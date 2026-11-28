@@ -5653,6 +5653,7 @@ function wireStation(){
       { v:'sk-bruna',  t:'🔥 Brunakerfisskýrsla',              dt:'brunakerfi',      vt:'brunakerfi' },
       { v:'rk-uttekt', t:'🧾 Slökkvitækjaþjónustu reikningur', dt:'reikningur',      vt:'uttekt' },
       { v:'rk-bruna',  t:'🧾 Brunakerfis reikningur',          dt:'reikningur',      vt:'brunakerfi' },
+      { v:'rk-uda',    t:'💦 Úðaslökkvikerfis reikningur',     dt:'reikningur',      vt:'vatnsudakerfi' },   // 28.11.2026 (Agnar): nýr flokkur, sami lykill og stadur_kerfi
       { v:'rk-bud',    t:'🏪 Walk-in sala (búð)',              dt:'reikningur',      vt:'bud' },
       { v:'sa-uttekt', t:'📜 Þjónustusamningur — slökkvitæki', dt:'samningur',       vt:'uttekt' },
       { v:'sa-bruna',  t:'📜 Þjónustusamningur — brunakerfi',  dt:'samningur',       vt:'brunakerfi' },
@@ -5660,7 +5661,7 @@ function wireStation(){
     var TEG_MAP = {}; TEG_OPTS.forEach(function(o){ TEG_MAP[o.v] = o; });
     function tegVal(d){
       var dt = d.doc_type, vt = d.vidskiptategund || '';
-      if (dt === 'reikningur') return vt === 'brunakerfi' ? 'rk-bruna' : (vt === 'bud' ? 'rk-bud' : (vt === 'uttekt' ? 'rk-uttekt' : ''));
+      if (dt === 'reikningur') return vt === 'brunakerfi' ? 'rk-bruna' : vt === 'vatnsudakerfi' ? 'rk-uda' : (vt === 'bud' ? 'rk-bud' : (vt === 'uttekt' ? 'rk-uttekt' : ''));
       if (dt === 'samningur')  return vt === 'brunakerfi' ? 'sa-bruna' : (vt === 'uttekt' ? 'sa-uttekt' : '');
       if (dt === 'brunakerfi') return 'sk-bruna';
       if (dt === 'uttektarskyrsla') return 'us-uttekt';
