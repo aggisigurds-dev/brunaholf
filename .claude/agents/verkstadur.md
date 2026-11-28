@@ -61,6 +61,9 @@ verkstjóra býr í `field_entries` með `kind='kostnadur'`.
    (Tímavera vs Ajour vs Redder) — ekki appið.
 4. **Kostnaður á reikning?** Skilaðu staðreyndunum (hvað, verslun, upphæð án vsk, einingaverk já/nei) og
    kallaðu á `bokari` — hann ákveður.
+5. **Útlitsbreyting á vettvangsappinu?** Það er notað í síma á verkstað: skoðaðu `brunathettingar.html` í Símaherminum
+   fyrir og eftir (skill `simahermir`, 27.11.2026) — `node ../slokkvitaeki/tools/simahermir.cjs skot "brunathettingar.html" --vefur bh --taeki 360,390,412`.
+   Ein samanburðarmynd; segðu „prófað í hermi", ekki „virkar í símum starfsmanna".
 
 ### Skilaform
 ```

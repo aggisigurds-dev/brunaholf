@@ -407,6 +407,12 @@ er ÚRELTUR — sá sem fylgir honum endurvekur villuna sem Agnar kvartaði yfir
 
 ## Lærdómur
 
+- **28.11.2026 — Símahermirinn** (skill `simahermir`, tólið býr í systurrepóinu): flipi sem þú breytir eða bætir við er
+  skoðaður í síma og spjaldtölvu áður en hann er sýndur — `node ../slokkvitaeki/tools/simahermir.cjs skot "#flipi" --vefur bh --taeki 390,tafla,tolva`
+  (iframe-undirsíða ein og sér: `skot "eydublod.html" --vefur bh`; óbirt breyting: `skot "http://localhost:5601/"`). Ein
+  samanburðarmynd með `innerWidth` og láréttu skruni undir hverju tæki. Hubbinn velur símaútlit af breidd (`@media`), svo
+  engan sýnarham þarf að þvinga. Útlitið sjálft á `joker`; þú notar tólið til að sjá að flipaskelin brotni ekki.
+
 - **04.11.2026 — 22 flipa-auðkenni sem skráin nefndi ekki** (fall í index.html; eigandi skv. `.claude/sidukort.json`):
   `stjornbord` renderStjornbord 24628 (framendi) · `vinnustofa` renderVinnustofa 10860 · `afkost` renderAfkost 18577 (jarvis) ·
   `ajour` renderAjour 17618 (gagnaleidslur) · `efniskostnadur` renderEfniskostnadur 23285 · `gerdreikninga` renderGerdReikninga 11590 ·
