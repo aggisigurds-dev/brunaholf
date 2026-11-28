@@ -1229,7 +1229,9 @@ async function applyFile(token, body) {
   // vidskiptategund (Pakki 8): úr forskoðuninni (body) þegar hún fylgir, annars
   // reiknuð hér (sala-erfð + búðarmöppur; enginn texti á apply-stigi). Sett
   // gildi á fyrirliggjandi röð er ALDREI yfirskrifað.
-  let vt = ['uttekt', 'bud', 'ovisst'].includes(body.vidskiptategund) ? body.vidskiptategund : null;
+  // 28.11.2026: + brunakerfi/slokkvikerfi/vatnsudakerfi — sami hvítlisti og match-station.js; forskoðunin (vidskiptategundSkjals
+  // les solur.vidskiptategund fyrst) skilar þeim, og án þeirra hér féll gildið og var reiknað upp á nýtt.
+  let vt = ['uttekt', 'brunakerfi', 'vatnsudakerfi', 'slokkvikerfi', 'bud', 'ovisst'].includes(body.vidskiptategund) ? body.vidskiptategund : null;
   if (!vt && doc_type === 'reikningur') {
     try { vt = await vidskiptategundSkjals({ inv: invoice_number, folderIds: parents }); } catch (_) { vt = 'ovisst'; }
   }
