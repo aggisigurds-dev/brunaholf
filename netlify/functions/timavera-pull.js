@@ -27,6 +27,10 @@
 //     → fetch + map worklogs (default 14 days back), return rows + what the
 //       reconcile WOULD delete, NO write of any kind.
 //
+//   GET /api/timavera-pull?saga=1&from=YYYY-MM-DD&to=YYYY-MM-DD[&starfsmadur=nafn]   (28.11.2026)
+//     → breytingasaga: hvenær hver færsla var raunverulega slegin inn, hver bjó hana til, hvort staðsetning
+//       fylgdi og athugasemdir. Aðeins lestur, aðeins innskráður stjórnandi (fellur lokað), hvítlisti reita.
+//
 //   GET /api/timavera-pull[?days=N|&from=YYYY-MM-DD&to=YYYY-MM-DD]
 //     → real run: fetch → map → upsert on_conflict=entry_key → spegla gluggann,
 //       stamp timavera_meta, log automation_runs(job_name='timavera-pull').
@@ -94,6 +98,21 @@ exports.handler = async (event) => {
         projects: projs.length,
         project_names: projs.slice(0, 30).map(pr => pr.name),
       });
+    }
+
+    // Breytingasaga (28.11.2026): ?saga=1&from=…&to=… skilar hráu stimplunum sem timavera_entries geymir EKKI —
+    // hvenær færslan var raunverulega slegin inn (original_start_time/original_end_time), hver bjó hana til,
+    // hvort staðsetning fylgdi og athugasemdir starfsmanns. AÐEINS LESTUR, skrifar hvergi. Krefst innskráðs
+    // stjórnanda (hub_user-kakan) og fellur LOKAÐ: þetta eru starfsmannagögn, ekki rekstrartölur.
+    if (p.saga === '1' || p.saga === 'true') {
+      const hv = await require('./_vord').hver(event);
+      if (!hv || hv.villa || !hv.stjornandi) {
+        return json(hv && (hv.villa === 502 || hv.villa === 503) ? hv.villa : 401, { error: 'Innskráning stjórnanda' });
+      }
+      const hra = await tvGet(apiKey, '/worklogs?from=' + encodeURIComponent(from) + '&to=' + encodeURIComponent(to));
+      const sia = String(p.starfsmadur || '').trim().toLowerCase();
+      const faerslur = hra.map(sagaRod).filter((r) => r && (!sia || r.starfsmadur.toLowerCase().includes(sia)));
+      return json(200, { ok: true, saga: true, from, to, sott: hra.length, faerslur });
     }
 
     const started = new Date().toISOString();
@@ -295,6 +314,35 @@ function mapWorkLog(w) {
     source_file: 'timavera-api',
   };
 }
+
+// Ein hrá færsla → röð í breytingasögunni (?saga=1). HVÍTLISTI: aðeins það sem þarf til að sjá hvenær og hvernig
+// færslan varð til. Símanúmer, hlutverk, innskráningartími og annað úr employee-hlutnum fer ALDREI út.
+function sagaRod(w) {
+  if (!w || typeof w !== 'object' || !w.start_time) return null;
+  const starfsmadur = String((w.employee && w.employee.name) || '').trim();
+  if (!starfsmadur) return null;
+  return {
+    id: w.id == null ? null : w.id,
+    starfsmadur,
+    verk: String((w.project && w.project.name) || '').trim(),
+    inn: w.start_time,
+    ut: w.end_time || null,
+    sek: w.total_time == null ? null : Number(w.total_time),
+    inn_slegid: w.original_start_time || null,
+    ut_slegid: w.original_end_time || null,
+    upphaflegt_verk_id: w.original_project_id == null ? null : w.original_project_id,
+    buid_til_af: typeof w.created_by === 'string' ? w.created_by : null,
+    stadsetning: w.has_location === true ? true : (w.has_location === false ? false : null),
+    samthykkt: w.approved === true,
+    athugasemdir: (Array.isArray(w.work_log_comments) ? w.work_log_comments : []).map((c) => ({
+      texti: String((c && c.comment) || '').slice(0, 500),
+      skrad: (c && c.created) || null,
+      af: c && typeof c.created_by === 'string' ? c.created_by : null,
+      mynd: !!(c && (c.img_width || c.img_blurhash)),
+    })),
+  };
+}
+exports._sagaRod = sagaRod;
 
 // date|employee|project of a raw work log — the entry_key without `time_in`.
 // Used to shield a group from the reconcile while one of its logs is open.
