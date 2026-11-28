@@ -71,14 +71,17 @@ test('óinnskráður, fölsuð, útrunnin og gömul kaka og óvirkur notandi fá
 
 test('innskráður fær tákn Slökkvitækis; aðeins kakan fer yfir; no-store', async () => {
   const s = gervi();
-  const r = await kalla(s, event({ uid: 1 }));
+  // Kakan er myntuð EINU SINNI: toki() ber exp í sekúndum frá núinu, og tvær myntanir sitt hvorum megin við sekúndumörk
+  // gáfu ólíka köku (CI rautt 28.11.2026 kl. 21:19 á e13d369 — …378 á móti …377 — án nokkurrar kóðabreytingar hér).
+  const kaka = toki(1);
+  const r = await kalla(s, event({ t: kaka }));
   assert.strictEqual(r.status, 200);
   assert.strictEqual(r.body.uppruni, 'slokkvitaeki');
   assert.ok(r.body.sb_jwt && r.body.exp > nu());
   assert.strictEqual(r.headers['Cache-Control'], 'no-store');
   assert.strictEqual(s.utkoll.length, 1);
   assert.strictEqual(s.utkoll[0].url, SLOKK);
-  assert.strictEqual(s.utkoll[0].cookie, 'hub_user=' + toki(1));
+  assert.strictEqual(s.utkoll[0].cookie, 'hub_user=' + kaka);
 });
 
 test('tákn fyrir annan notanda, annað hlutverk, anon eða útrunnið → 502', async () => {
