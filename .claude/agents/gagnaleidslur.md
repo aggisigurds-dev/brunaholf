@@ -155,6 +155,16 @@ for several Supabase tables this app reads:
   from the user's `Downloads` folder, parses with `xlsx` lib,
   upserts to `timavera_entries`. Dedupe key:
   `date|employee.toLowerCase()|project.toLowerCase()|time_in`.
+- **Breytingasaga stimplana — `/api/timavera-pull?saga=1&from=…&to=…[&starfsmadur=…]` (28.11.2026).**
+  `timavera_entries` geymir aðeins dag/inn/út/klst. Hráa API-svarið ber meira, og `?saga=1` skilar því (aðeins lestur,
+  aðeins innskráður stjórnandi, fellur lokað; hvítlisti: ekkert símanúmer). Reitir og merking, mæld á 1.629 færslum:
+  `inn_slegid` / `ut_slegid` (= `original_start_time` / `original_end_time`) eru **aðeins til þegar tímanum var breytt**
+  og geyma þá upphaflegu stimplunina; `inn` / `ut` er núverandi gildi. Óbreytt stimplun ber sekúndubrot í `inn`/`ut`.
+  `buid_til_af` er `Employee` eða `Company` (skrifstofan, t.d. veikindadagar), `stadsetning` segir aðeins HVORT
+  staðsetning fylgdi (ekki hvar), `athugasemdir` eru texti starfsmanns. **Sést ekki:** hver breytti færslu og hvenær
+  (aðeins í Tímaveru sjálfri). **Gildra:** `timavera_entries` geymir úreltar raðir frá júní 2026 (færslur sem var breytt
+  eða eytt í Tímaveru áður en speglunin kom); mánaðarsummur þaðan eru hærri en í Tímaveru (Lukasz júní 203,3 á móti
+  186,5 klst.). Nota `?saga=1` þegar tala þarf að standast. Próf: `test/timavera-pull-saga.test.js`.
   Columns matched fuzzily by header substring (`dagsetning`/`date`,
   `inn`, `út`/`ut`/`out`, `tímar`/`hours`, `starfsma…`/`employee`,
   `verkefn…`/`project`).
