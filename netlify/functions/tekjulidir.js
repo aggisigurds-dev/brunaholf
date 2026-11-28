@@ -27,7 +27,8 @@ exports.handler = async (event) => {
     let j = null;
     try { j = await r.json(); } catch (e) { j = null; }
     if (!r.ok) return RS._svar(502, { villa: 'Tekjuliðir ómældir — Slökkvitækjavefurinn svaraði ' + r.status + (j && j.error ? ': ' + String(j.error).slice(0, 160) : '') });
-    if (!j || !Array.isArray(j.flokkar) || j.flokkar.length !== 15 || !Array.isArray(j.manudir)) return RS._svar(502, { villa: 'Tekjuliðir ómældir — óvænt snið frá Slökkvitækjavefnum' });
+    // Sniðið: minnst 15 flokkar (28.11.2026 bættist 16 Úðaslökkvikerfi við — flokkalistinn kemur frá Slökkvitæki og síðan teiknar hann sem gögn)
+    if (!j || !Array.isArray(j.flokkar) || j.flokkar.length < 15 || !Array.isArray(j.manudir)) return RS._svar(502, { villa: 'Tekjuliðir ómældir — óvænt snið frá Slökkvitækjavefnum' });
     return RS._svar(200, j);
   } catch (e) {
     return RS._svar(502, { villa: e && e.name === 'TimeoutError' ? 'Tekjuliðir ómældir — Slökkvitækjavefurinn svaraði of seint' : 'Tekjuliðir ómældir — Slökkvitækjavefurinn náðist ekki' });
