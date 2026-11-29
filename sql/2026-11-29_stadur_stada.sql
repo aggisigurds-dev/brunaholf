@@ -61,8 +61,8 @@ comment on table public.stadur_atburdir is 'Atburðabók staðar (29.11.2026): h
 
 alter table public.stadur_atburdir enable row level security;
 drop policy if exists stadur_atburdir_lesa on public.stadur_atburdir;
-create policy stadur_atburdir_lesa on public.stadur_atburdir for select to anon, authenticated using (true);
-grant select on public.stadur_atburdir to anon, authenticated;
+create policy stadur_atburdir_lesa on public.stadur_atburdir for select to authenticated using (true);
+grant select on public.stadur_atburdir to authenticated;
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 2. Bakfylling — idempotent, keyrð á nóttunni
@@ -171,7 +171,7 @@ with blob as (
          case when jsonb_typeof(blob.b->(f.id::text))='object' then blob.b->(f.id::text) else '{}'::jsonb end v,
          case when jsonb_typeof(blob.bk->(f.id::text))='object' then blob.bk->(f.id::text) else null end bv
   from fyrirtaeki f cross join blob
-), rf as (   -- nýjasta skýrslustaðreynd (ein röð per stað í dag; röðun ver gegn tvítökum)
+), rf as (   -- nýjasta skýrslustaðreynd (ein röð per stað í dag; röðun ver gegn tvítökum) — sama og v_stadur_yfirlit.rf
   select distinct on (fyrirtaeki_id) fyrirtaeki_id, inspect_month, report_year, total_devices, source_doc_id,
          (select coalesce(sum(e.v::integer),0) from jsonb_each_text(coalesce(equipment,'{}'::jsonb)) e(k,v) where e.v ~ '^\d+$') eq_total
   from arsskodun_report_facts where fyrirtaeki_id is not null
@@ -180,15 +180,20 @@ with blob as (
   select distinct on (fyrirtaeki_id) fyrirtaeki_id, inspect_month::int inspect_month
   from arsskodun_report_facts where fyrirtaeki_id is not null and inspect_month between 1 and 12
   order by fyrirtaeki_id, report_year desc nulls last, parsed_at desc nulls last
-), ri as (   -- nýjasti úttektarreikningur sem ber mánuð (kreditfærðir Stólpa-reikningar undanskildir, sbr. v_stadur_yfirlit)
+), ri as (   -- nýjasti úttektarreikningur sem ber mánuð (kreditfærðir Stólpa-reikningar undanskildir)
   select distinct on (u.fyrirtaeki_id) u.fyrirtaeki_id, u.inspect_month::int inspect_month, u.invoice_year, u.invoice_number, u.total_devices
   from uttekt_reikningur_facts u
   where u.fyrirtaeki_id is not null and u.inspect_month between 1 and 12
     and not exists (select 1 from stolpi_reikningar s where s.reikn_nr = regexp_replace(u.invoice_number, '\D', '', 'g') and s.stada in ('kreditfaert','kreditreikningur'))
   order by u.fyrirtaeki_id, u.invoice_date desc nulls last, u.invoice_year desc nulls last
+), rix as (  -- NÁKVÆMLEGA v_stadur_yfirlit.ri: nýjasti reikningur eftir ÁRI, kreditfærðir undanskildir — ber reikningsfacts_ar og tækin í taeki_count
+  select distinct on (u.fyrirtaeki_id) u.fyrirtaeki_id, u.invoice_year, u.total_devices
+  from uttekt_reikningur_facts u
+  where u.fyrirtaeki_id is not null
+    and not exists (select 1 from stolpi_reikningar s where s.reikn_nr = regexp_replace(u.invoice_number, '\D', '', 'g') and s.stada in ('kreditfaert','kreditreikningur'))
+  order by u.fyrirtaeki_id, u.invoice_year desc nulls last
 ), riy as (
-  select fyrirtaeki_id, max(invoice_year) ar, (array_agg(invoice_number order by invoice_date desc nulls last))[1] nr,
-         (array_agg(total_devices order by invoice_date desc nulls last))[1] taeki
+  select fyrirtaeki_id, max(invoice_year) ar, (array_agg(invoice_number order by invoice_date desc nulls last))[1] nr
   from uttekt_reikningur_facts where fyrirtaeki_id is not null group by 1
 ), dsk as (
   select fyrirtaeki_id, max(year) ar, count(*) n from customer_documents
@@ -265,7 +270,7 @@ select
   ri.inspect_month                       as manudur_reikningur,
   extract(month from tk.naesta)::int     as manudur_taeki,
   coalesce(mm.osammala,false)            as manudur_osammala,
-  -- ÁRIN
+  -- ÁRIN (víðu árin: skjöl + staðreyndir + sölur; facts-árin ein og sér eru aftast, fyrir 312/nextDateOf)
   greatest(dsk.ar, rf.report_year)       as skyrsla_ar,
   dsk.n                                  as skyrslur,
   rf.total_devices                       as skyrsla_taeki,
@@ -315,9 +320,12 @@ select
     case when coalesce(sg.virkur,false) and not coalesce(f.er_i_thjonustu,false) then 'samningur_an_thjonustu' end,
     case when coalesce(f.er_i_thjonustu,false) and (bl.v->>'removed_from_service_at') is not null and (bl.v->>'skrad_i_thjonustu_at') is null then 'blob_segir_ur_thjonustu' end
   ], null)                               as osamraemi,
-  -- tækjafjöldi, sama formúla og v_stadur_yfirlit: handvirkt > skýrsla > reikningur
-  coalesce(m.eq_manual, nullif(rf.eq_total,0), nullif(riy.taeki,0))     as taeki_count,
-  case when m.eq_manual is not null then 'blob' when rf.eq_total > 0 then 'skyrsla' when riy.taeki > 0 then 'reikningur' else 'ekkert' end as count_source
+  -- tækjafjöldi, NÁKVÆMLEGA formúla v_stadur_yfirlit: handvirkt > skýrsla > reikningur (eftir ári, án kreditfærðra)
+  coalesce(m.eq_manual, nullif(rf.eq_total,0), nullif(rix.total_devices,0)::bigint) as taeki_count,
+  case when m.eq_manual is not null then 'blob' when rf.eq_total > 0 then 'skyrsla' when rix.total_devices > 0 then 'reikningur' else 'ekkert' end as count_source,
+  -- facts-árin ein og sér (= v_stadur_yfirlit.report_year / invoice_year) — 312 ber þau áfram sem report_year/invoice_year svo nextDateOf breytist ekki
+  rf.report_year                         as skyrslufacts_ar,
+  rix.invoice_year                       as reikningsfacts_ar
 from fyrirtaeki f
 join bl      on bl.fid = f.id
 join m       on m.fid = f.id
@@ -325,6 +333,7 @@ join mm      on mm.fid = f.id
 left join rf    on rf.fyrirtaeki_id = f.id
 left join rfm   on rfm.fyrirtaeki_id = f.id
 left join ri    on ri.fyrirtaeki_id = f.id
+left join rix   on rix.fyrirtaeki_id = f.id
 left join riy   on riy.fyrirtaeki_id = f.id
 left join dsk   on dsk.fyrirtaeki_id = f.id
 left join drk   on drk.fyrirtaeki_id = f.id
@@ -342,7 +351,7 @@ left join tvi   on tvi.k = regexp_replace(coalesce(f.kennitala,''),'\D','','g') 
 where f.deleted_at is null;
 
 comment on view public.v_stadur_stada is 'EIN röð per lifandi stað (29.11.2026): skoðunarmánuður með heimild (handvirkt > blob > skýrsla > reikningur; tæki aldrei), ár skýrslu/reiknings, tæki, brunakerfi, samningur, gátt, samskipti og listi ósamræmis. Allir lesarar eiga að lesa hana, ekki eigin keðju.';
-grant select on public.v_stadur_stada to anon, authenticated;
+grant select on public.v_stadur_stada to authenticated;  -- EKKI anon: fyrirtaeki sjálf er lokuð anon síðan ~24.11.2026; viewið ber kt, nafn, heimilisfang
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 4. v_stadur_osamraemi — ein röð per (staður, flokkur)
@@ -354,7 +363,7 @@ select s.fyrirtaeki_id, s.nafn, s.kennitala, s.stadur_nr, s.er_i_thjonustu, s.re
        s.bru_i_thjonustu, s.bru_skyrsla_ar, s.samningur_virkur, s.i_gatt
 from public.v_stadur_stada s, unnest(s.osamraemi) o(flokkur);
 comment on view public.v_stadur_osamraemi is 'Lagfæringarlistinn: hver lína er einn staður með einn ósamræmisflokk úr v_stadur_stada.';
-grant select on public.v_stadur_osamraemi to anon, authenticated;
+grant select on public.v_stadur_osamraemi to authenticated;
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 5. v_next_inspection — sömu dálkar, les nú v_stadur_stada (gáttin + vikupósturinn)
@@ -362,7 +371,7 @@ grant select on public.v_stadur_osamraemi to anon, authenticated;
 create or replace view public.v_next_inspection as
 select s.fyrirtaeki_id as site_id, s.customer_base_id as base_id, s.manudur::smallint as inspect_month
 from public.v_stadur_stada s;
-grant select on public.v_next_inspection to anon, authenticated;
+grant select on public.v_next_inspection to authenticated;  -- gáttin les hana með þjónslykli (gatt.cjs)
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 6. Dagleg talning ósamræmis
@@ -373,8 +382,8 @@ create table if not exists public.stadur_osamraemi_saga (
 );
 alter table public.stadur_osamraemi_saga enable row level security;
 drop policy if exists stadur_osamraemi_saga_lesa on public.stadur_osamraemi_saga;
-create policy stadur_osamraemi_saga_lesa on public.stadur_osamraemi_saga for select to anon, authenticated using (true);
-grant select on public.stadur_osamraemi_saga to anon, authenticated;
+create policy stadur_osamraemi_saga_lesa on public.stadur_osamraemi_saga for select to authenticated using (true);
+grant select on public.stadur_osamraemi_saga to authenticated;
 
 create or replace function public.stadur_osamraemi_maela()
 returns integer language plpgsql security definer set search_path = public as $$
