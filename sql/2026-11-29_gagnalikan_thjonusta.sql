@@ -31,7 +31,7 @@
 --   alter table stadur_atburdir drop column kerfi; drop table thjonusta; drop table kerfi;
 --
 -- KEYRT LIVE 29.11.2026: gagnalikan_1_kerfi_thjonusta · gagnalikan_2_kveikjur_rpc · gagnalikan_2b_spegill_byr_til_faerslu · gagnalikan_3_views_cron
--- · gagnalikan_4_v_stadur_stada_les_thjonusta (viewið sjálft er í 2026-11-29_stadur_stada.sql). Prófað á 1334 (eydd röð): blobb→kveikja→thjonusta
+-- · gagnalikan_4_v_stadur_stada_les_thjonusta (viewið sjálft er í 2026-11-29_stadur_stada.sql) · gagnalikan_5_heimild_og_cascade (netvörður). Prófað á 1334 (eydd röð): blobb→kveikja→thjonusta
 -- (7 handvirkt, atburður), RPC→thjonusta+blobbspegill (9, enginn tvítekinn atburður), hreinsað eftir á. Bakfyllt: slökkvitæki 1.309 raðir
 -- (644 í þjónustu, 614 með mánuð, 39 handvirkt) · brunaviðvörunarkerfi 34 · vatnsúðakerfi 2 · slökkvikerfi eldhús 1.
 
@@ -82,7 +82,7 @@ on conflict (kodi) do nothing;
 
 create table if not exists public.thjonusta (
   id              bigserial primary key,
-  fyrirtaeki_id   bigint not null references public.fyrirtaeki(id),
+  fyrirtaeki_id   bigint not null references public.fyrirtaeki(id) on delete cascade,  -- hörð eyðing staðar (110, 00-legacy 🗑️) tekur röðina með (gagnalikan_5)
   kerfi           text   not null references public.kerfi(kodi),
   i_thjonustu     boolean not null default true,
   fra             date,
@@ -229,7 +229,9 @@ begin
     end if;
   end if;
   if p_manudur is not null or p_handvirkt is not null then
-    perform thjonusta_manudur_skra(p_fid, p_kerfi, p_manudur, coalesce(p_handvirkt, false), 'handvirkt', af);
+    -- sama heimild og kveikjan reiknar úr speglinum: handvirkt → 'handvirkt', annars 'blob' (netvörður 29.11.: annars tvöfaldur atburður)
+    perform thjonusta_manudur_skra(p_fid, p_kerfi, p_manudur, coalesce(p_handvirkt, false),
+                                   case when coalesce(p_handvirkt,false) then 'handvirkt' else 'blob' end, af);
     -- spegillinn býr til blob-færsluna sé hún ekki til (2b): annars sæju gamlir lesarar ekki nýtt handvirkt val
     if p_kerfi = 'slokkvitaeki' then
       update app_settings set settings = jsonb_set(settings, array['arsskodun_customers', p_fid::text],
