@@ -31,7 +31,7 @@
 --   alter table stadur_atburdir drop column kerfi; drop table thjonusta; drop table kerfi;
 --
 -- KEYRT LIVE 29.11.2026: gagnalikan_1_kerfi_thjonusta · gagnalikan_2_kveikjur_rpc · gagnalikan_2b_spegill_byr_til_faerslu · gagnalikan_3_views_cron
--- · gagnalikan_4_v_stadur_stada_les_thjonusta (viewið sjálft er í 2026-11-29_stadur_stada.sql) · gagnalikan_5_heimild_og_cascade (netvörður). Prófað á 1334 (eydd röð): blobb→kveikja→thjonusta
+-- · gagnalikan_4_v_stadur_stada_les_thjonusta (viewið sjálft er í 2026-11-29_stadur_stada.sql) · gagnalikan_5_heimild_og_cascade (netvörður) · gagnalikan_6_sjalfgefid_fylgir_stad. Prófað á 1334 (eydd röð): blobb→kveikja→thjonusta
 -- (7 handvirkt, atburður), RPC→thjonusta+blobbspegill (9, enginn tvítekinn atburður), hreinsað eftir á. Bakfyllt: slökkvitæki 1.309 raðir
 -- (644 í þjónustu, 614 með mánuð, 39 handvirkt) · brunaviðvörunarkerfi 34 · vatnsúðakerfi 2 · slökkvikerfi eldhús 1.
 
@@ -197,12 +197,16 @@ revoke all on function public.thjonusta_manudur_skra(bigint,text,integer,boolean
 create or replace function public.thjonusta_setja(p_fid bigint, p_kerfi text, p_i_thjonustu boolean default null, p_manudur integer default null,
                                                   p_handvirkt boolean default null, p_af text default null, p_athugasemd text default null)
 returns public.thjonusta language plpgsql security definer set search_path = public as $$
-declare r thjonusta; fyrri boolean; af text := coalesce(p_af, current_user);
+declare r thjonusta; fyrri boolean; af text := coalesce(p_af, current_user); sid smallint; sjalfgefid boolean;
 begin
   if not exists (select 1 from kerfi where kodi = p_kerfi) then raise exception 'óþekkt kerfi: %', p_kerfi; end if;
+  select min(id) into sid from app_settings;
   select i_thjonustu into fyrri from thjonusta where fyrirtaeki_id = p_fid and kerfi = p_kerfi;
+  -- sjálfgefið gildi nýrrar raðar fylgir stöðu staðarins (gagnalikan_6): slökkvitæki = er_i_thjonustu og ekki eytt; önnur kerfi false
+  select case when p_kerfi = 'slokkvitaeki' then coalesce(f.er_i_thjonustu,false) and f.deleted_at is null else false end
+    into sjalfgefid from fyrirtaeki f where f.id = p_fid;
   insert into thjonusta (fyrirtaeki_id, kerfi, i_thjonustu, fra, athugasemd, uppruni, uppfaert_af)
-  values (p_fid, p_kerfi, coalesce(p_i_thjonustu, true), case when coalesce(p_i_thjonustu,true) then current_date end, p_athugasemd, 'thjonusta_setja', af)
+  values (p_fid, p_kerfi, coalesce(p_i_thjonustu, sjalfgefid, false), case when coalesce(p_i_thjonustu, sjalfgefid, false) then current_date end, p_athugasemd, 'thjonusta_setja', af)
   on conflict (fyrirtaeki_id, kerfi) do update set
     i_thjonustu = coalesce(p_i_thjonustu, thjonusta.i_thjonustu),
     fra = case when p_i_thjonustu and not thjonusta.i_thjonustu then current_date else thjonusta.fra end,
@@ -221,10 +225,10 @@ begin
       if p_i_thjonustu then
         update app_settings set settings = jsonb_set(settings, array['brunakerfi_customers', p_fid::text],
           coalesce(settings->'brunakerfi_customers'->(p_fid::text), jsonb_build_object('co_id', p_fid)), true)
-        where id = (select min(id) from app_settings) and not (coalesce(settings->'brunakerfi_customers','{}'::jsonb) ? p_fid::text);
+        where id = sid and not (coalesce(settings->'brunakerfi_customers','{}'::jsonb) ? p_fid::text);
       else
         update app_settings set settings = jsonb_set(settings, array['brunakerfi_customers'], (settings->'brunakerfi_customers') - p_fid::text)
-        where id = (select min(id) from app_settings) and (coalesce(settings->'brunakerfi_customers','{}'::jsonb) ? p_fid::text);
+        where id = sid and (coalesce(settings->'brunakerfi_customers','{}'::jsonb) ? p_fid::text);
       end if;
     end if;
   end if;
@@ -237,12 +241,12 @@ begin
       update app_settings set settings = jsonb_set(settings, array['arsskodun_customers', p_fid::text],
         coalesce(case when jsonb_typeof(settings->'arsskodun_customers'->(p_fid::text))='object' then settings->'arsskodun_customers'->(p_fid::text) end, jsonb_build_object('co_id', p_fid))
         || jsonb_build_object('inspect_month', coalesce(p_manudur,0), 'inspect_month_manual', (coalesce(p_handvirkt,false) and p_manudur is not null)), true)
-      where id = (select min(id) from app_settings);
+      where id = sid;
     elsif p_kerfi = 'brunavidvorunarkerfi' then
       update app_settings set settings = jsonb_set(settings, array['brunakerfi_customers', p_fid::text],
         coalesce(case when jsonb_typeof(settings->'brunakerfi_customers'->(p_fid::text))='object' then settings->'brunakerfi_customers'->(p_fid::text) end, jsonb_build_object('co_id', p_fid))
         || jsonb_build_object('inspect_month', p_manudur), true)
-      where id = (select min(id) from app_settings);
+      where id = sid;
     end if;
   end if;
   select * into r from thjonusta where fyrirtaeki_id = p_fid and kerfi = p_kerfi;
