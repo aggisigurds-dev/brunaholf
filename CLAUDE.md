@@ -85,6 +85,11 @@ data from Ajour, Google Drive/Sheets/Gmail integration, and a tilbod
   no TypeScript. Each function is self-contained.
 - **DB**: Supabase project `osfdzskyvisifcwyjkuk` (region eu-west-1).
   Connection via `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` env vars.
+- **Gagnalíkanið (29.11.2026, stjórnarskrá `../slokkvitaeki/docs/GAGNALIKAN.md`):** `kerfi` (þjónustutegundir sem gögn) · `thjonusta`
+  (ein röð per stað og kerfi: í þjónustu, frá/til, mánuður með heimild) · `stadur_atburdir` (atburðir með kerfi) · `v_thjonusta_stada` og
+  `v_stadur_stada` (staða reiknuð) · `v_stadur_osamraemi` (lagfæringarlistinn) · `thjonusta_setja()` (skrifleiðin). SQL með afturköllun:
+  `sql/2026-11-29_stadur_stada.sql` og `sql/2026-11-29_gagnalikan_thjonusta.sql`. Föll hér sem lesa `arsskodun_customers`-blobbið eða
+  `er_i_thjonustu` fyrir stöðu eiga að færast á viewin; ný þjónustutegund er röð í `kerfi`, ekki nýtt fall.
 - **Auth**: Google OAuth (tokens in `google_oauth` table), used for
   Drive/Sheets/Gmail. See `netlify/functions/_google.js`.
 - **Static site**: `public/tilbod/` is the standalone tilbod generator.
