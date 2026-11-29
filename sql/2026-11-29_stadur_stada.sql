@@ -171,6 +171,13 @@ with blob as (
          case when jsonb_typeof(blob.b->(f.id::text))='object' then blob.b->(f.id::text) else '{}'::jsonb end v,
          case when jsonb_typeof(blob.bk->(f.id::text))='object' then blob.bk->(f.id::text) else null end bv
   from fyrirtaeki f cross join blob
+), th as (   -- thjonusta(slokkvitaeki) — SANNLEIKURINN um mánuð og þjónustustöðu síðan 29.11.2026; blobbið er varaleið fyrir raðir sem vantar
+  select fyrirtaeki_id, i_thjonustu, manudur::int manudur, manudur_heimild from thjonusta where kerfi = 'slokkvitaeki'
+), thb as (  -- thjonusta(brunavidvorunarkerfi)
+  select fyrirtaeki_id, i_thjonustu, manudur::int manudur from thjonusta where kerfi = 'brunavidvorunarkerfi'
+), thk as (  -- allar þjónustur staðarins
+  select t.fyrirtaeki_id, array_agg(t.kerfi order by k.rod) filter (where t.i_thjonustu) thjonustur
+  from thjonusta t join kerfi k on k.kodi = t.kerfi group by 1
 ), rf as (   -- nýjasta skýrslustaðreynd (ein röð per stað í dag; röðun ver gegn tvítökum) — sama og v_stadur_yfirlit.rf
   select distinct on (fyrirtaeki_id) fyrirtaeki_id, inspect_month, report_year, total_devices, source_doc_id,
          (select coalesce(sum(e.v::integer),0) from jsonb_each_text(coalesce(equipment,'{}'::jsonb)) e(k,v) where e.v ~ '^\d+$') eq_total
@@ -230,13 +237,14 @@ with blob as (
 ), tvi as (
   select regexp_replace(kennitala,'\D','','g') k, coalesce(stadur_nr,1) nr from fyrirtaeki
   where deleted_at is null and coalesce(kennitala,'')<>'' group by 1,2 having count(*)>1
-), m as (
+), m as (  -- geymdi mánuðurinn: thjonusta fyrst, blobbið varaleið (þau eru samstillt með kveikjum)
   select bl.fid,
-    case when (bl.v->>'inspect_month') ~ '^\d+$' and (bl.v->>'inspect_month')::int between 1 and 12 then (bl.v->>'inspect_month')::int end bm,
-    coalesce((bl.v->>'inspect_month_manual')::boolean, false) man,
+    coalesce(th.manudur,
+             case when (bl.v->>'inspect_month') ~ '^\d+$' and (bl.v->>'inspect_month')::int between 1 and 12 then (bl.v->>'inspect_month')::int end) bm,
+    coalesce(th.manudur_heimild = 'handvirkt', coalesce((bl.v->>'inspect_month_manual')::boolean, false)) man,
     case when coalesce((bl.v->>'equipment_manual')::boolean,false)
          then (select coalesce(sum(e.v::integer),0) from jsonb_each_text(coalesce(bl.v->'equipment','{}'::jsonb)) e(k,v) where e.v ~ '^\d+$') end eq_manual
-  from bl
+  from bl left join th on th.fyrirtaeki_id = bl.fid
 ), mm as (  -- ósammála = raunverulegt misræmi. Reikningur mánuðinn EFTIR skoðun er venjan (mælt 29.11.2026: 150 af 192), ekki misræmi.
   select m.fid,
     ( (m.bm is not null and rfm.inspect_month is not null and m.bm <> rfm.inspect_month)
@@ -289,9 +297,9 @@ select
   tk.sidasta                             as taeki_sidasta_skodun,
   tk.naesta                              as taeki_naesta_skodun,
   coalesce(tk.nm,0) > 1                  as taeki_misjafnir_manudir,
-  -- BRUNAKERFI
-  bl.bv is not null                      as bru_i_thjonustu,
-  case when (bl.bv->>'inspect_month') ~ '^\d+$' then (bl.bv->>'inspect_month')::int end as bru_manudur,
+  -- BRUNAKERFI (thjonusta fyrst, blobbið varaleið)
+  coalesce(thb.i_thjonustu, bl.bv is not null) as bru_i_thjonustu,
+  coalesce(thb.manudur, case when (bl.bv->>'inspect_month') ~ '^\d+$' then (bl.bv->>'inspect_month')::int end) as bru_manudur,
   greatest(dbk.ar, bks.ar)               as bru_skyrsla_ar,
   coalesce(bru_k.til_stadar,false)       as bru_kerfi_til_stadar,
   -- SAMNINGUR · GÁTT · SAMSKIPTI
@@ -315,21 +323,28 @@ select
     case when coalesce(f.er_i_thjonustu,false) and coalesce(f.kennitala,'') = '' then 'kt_vantar' end,
     case when coalesce(ktn.n,1) > 1 and f.stadur_nr is null then 'stadur_nr_vantar' end,
     case when tvi.k is not null then 'tvitak_kt_nr' end,
-    case when dbk.n > 0 and bl.bv is null then 'bru_skjal_an_merkis' end,
-    case when bl.bv is not null and dbk.n is null and bks.ar is null then 'bru_merki_an_skjals' end,
+    case when dbk.n > 0 and not coalesce(thb.i_thjonustu, bl.bv is not null) then 'bru_skjal_an_merkis' end,
+    case when coalesce(thb.i_thjonustu, bl.bv is not null) and dbk.n is null and bks.ar is null then 'bru_merki_an_skjals' end,
     case when coalesce(sg.virkur,false) and not coalesce(f.er_i_thjonustu,false) then 'samningur_an_thjonustu' end,
-    case when coalesce(f.er_i_thjonustu,false) and (bl.v->>'removed_from_service_at') is not null and (bl.v->>'skrad_i_thjonustu_at') is null then 'blob_segir_ur_thjonustu' end
+    case when coalesce(f.er_i_thjonustu,false) and (bl.v->>'removed_from_service_at') is not null and (bl.v->>'skrad_i_thjonustu_at') is null then 'blob_segir_ur_thjonustu' end,
+    case when th.fyrirtaeki_id is not null and th.i_thjonustu is distinct from coalesce(f.er_i_thjonustu,false) then 'thjonusta_vs_fyrirtaeki' end
   ], null)                               as osamraemi,
   -- tækjafjöldi, NÁKVÆMLEGA formúla v_stadur_yfirlit: handvirkt > skýrsla > reikningur (eftir ári, án kreditfærðra)
   coalesce(m.eq_manual, nullif(rf.eq_total,0), nullif(rix.total_devices,0)::bigint) as taeki_count,
   case when m.eq_manual is not null then 'blob' when rf.eq_total > 0 then 'skyrsla' when rix.total_devices > 0 then 'reikningur' else 'ekkert' end as count_source,
   -- facts-árin ein og sér (= v_stadur_yfirlit.report_year / invoice_year) — 312 ber þau áfram sem report_year/invoice_year svo nextDateOf breytist ekki
   rf.report_year                         as skyrslufacts_ar,
-  rix.invoice_year                       as reikningsfacts_ar
+  rix.invoice_year                       as reikningsfacts_ar,
+  -- þjónusturnar (kerfi) sem staðurinn er í — úr thjonusta
+  coalesce(thk.thjonustur, '{}'::text[]) as thjonustur,
+  coalesce(cardinality(thk.thjonustur),0) as thjonustur_fjoldi
 from fyrirtaeki f
 join bl      on bl.fid = f.id
 join m       on m.fid = f.id
 join mm      on mm.fid = f.id
+left join th    on th.fyrirtaeki_id = f.id
+left join thb   on thb.fyrirtaeki_id = f.id
+left join thk   on thk.fyrirtaeki_id = f.id
 left join rf    on rf.fyrirtaeki_id = f.id
 left join rfm   on rfm.fyrirtaeki_id = f.id
 left join ri    on ri.fyrirtaeki_id = f.id
