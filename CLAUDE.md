@@ -85,6 +85,10 @@ data from Ajour, Google Drive/Sheets/Gmail integration, and a tilbod
   no TypeScript. Each function is self-contained.
 - **DB**: Supabase project `osfdzskyvisifcwyjkuk` (region eu-west-1).
   Connection via `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` env vars.
+- **Staða staðar (29.11.2026):** `v_stadur_stada` er EIN röð per lifandi stað (mánuður með heimild, ár, tæki, brunakerfi, samningur,
+  gátt, samskipti, `osamraemi[]`); `v_stadur_osamraemi` er lagfæringarlistinn; `stadur_atburdir` atburðabókin. Skilgreining og
+  afturköllun í `sql/2026-11-29_stadur_stada.sql`, leiðarvísir `../slokkvitaeki/docs/STADUR-STADA.md`. Föll hér sem lesa
+  `arsskodun_customers`-blobbið fyrir mánuð eða ár eiga að færast á viewið.
 - **Auth**: Google OAuth (tokens in `google_oauth` table), used for
   Drive/Sheets/Gmail. See `netlify/functions/_google.js`.
 - **Static site**: `public/tilbod/` is the standalone tilbod generator.
