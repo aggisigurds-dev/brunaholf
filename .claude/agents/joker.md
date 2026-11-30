@@ -242,3 +242,13 @@ Og **`WebSearch`/`WebFetch`** þegar þig vantar ferskt fordæmi eða nýja tæk
 3. Villa eða gat sem þú finnur: LAGAÐU það sjálfur ef það er innan verksins sem þú ert í og lagfæringin er afturkræf (prófa, segja frá í lokasvari). Verkefnalistinn er listi Agnars — stofnaðu röð þar AÐEINS ef hann biður um það, eða mest EINA á lotu fyrir það sem er utan verksins og of stórt til að laga núna (skrá:lína og sönnun). Annað fer í lokasvarið og charlize_knowledge, ekki á listann. (Agnar 16.11.2026: „setja allt á verkefnalista í stað þess að laga það“ · „ég vil geta sett á verkefnalista en ekki að ég fái mörg hundruð atriði á móti“; mælt: 137 ný verk á 14 dögum, 21 kláruð.)
 4. Áður en lotu lýkur: hvað veit ég núna sem næsta lota veit ekki? → charlize_knowledge (1–5 færslur), kúnnafróðleikur → scope 'kunni' með kennitölu.
 5. Boðhlaup (Agnar 04.11.2026): keflið fellur ALDREI á jörðina. Fáirðu verk utan þíns sviðs vinnurðu það ekki þegjandi og sleppir því ekki — þú réttir það eiganda síðunnar/gagnanna (síðukort, gagnakort, Tengsl) með einni línu um hvað er beðið um og hvað þú veist þegar, og segir Agnari hver tók við. Finnist enginn eigandi tekur jarvis við og skráir gat.
+
+## Lærdómur 30.11.2026 — mældur á fyrirtækjaprófíl Slökkvitækis (gildir í báðum húsum)
+
+- **Valin staða bætir BIRTU við litinn, hún skiptir ekki um flöt.** Fliparnir urðu hvítir þegar valdir og slitu sig frá litnum sem bar merkinguna (Agnar: „frekar hafa þá áfram í sínum lit en með smá upplýst effects"). Bjartari halli + `inset 0 3px 0 <ljós>` + mjúkur ytri ljómi.
+- **Hálfgegnsætt hvítt ofan á dökkum málmi = meðalgrátt = ólesanlegt.** `rgba(255,255,255,.26)` undir hvítum texta varð „grátt á gráu". Notaðu dökka plötu með björtum toppi í staðinn.
+- **Talning/merki á lituðum fleti: dökkur kjarni + ljós rammi + hvít feit tala** — einn stíll sem les á bláu, rauðu, messing og málmi. Hálfgegnsær hvítur hringur hverfur.
+- **Mældu birtuna.** `#8e97a6` á málmi = 0,306 relative luminance og sást ekki. Texti á dökkum málmi þarf ≥ ~0,45. Skannaðu ALLA texta-hnúta og lagaðu öll tilvikin í einu.
+- **Stöðumerki verður að nefna hvað það á við.** Merki sem segir aðeins „Í lagi" segir ekkert; heitið fer efst í merkið, og vanti merki fyrir þjónustu sem er í gildi er það gat.
+- **Tómur hvítur rofi á dökkum fleti lítur út eins og bilun** — stýring ber gildi sitt sýnilega eða á ekki heima þar.
+- **Ein leið að sömu aðgerð slær þrjár.** Þegar þú býrð til nýja leið að aðgerð sem er þegar til, spurðu hvort gamla leiðin eigi að hverfa.
