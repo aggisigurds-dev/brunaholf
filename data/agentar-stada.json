@@ -1,6 +1,6 @@
 {
  "utgafa": 1,
- "nyjast": "2026-11-28",
+ "nyjast": "2026-11-29",
  "throskuldur": 6,
  "osnert_dagar": 30,
  "uppspretta": "slokkvitaeki/tools/audit-agentar.cjs --json",
@@ -75,7 +75,7 @@
    "sidast": "2026-11-28",
    "skrif": 78,
    "gaetir": 56,
-   "breytt": 1,
+   "breytt": 5,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Flettur, borð og navigation í Slökkvitæki-appinu — Þjónustuborð (368) og undirborð, Bakendi, Bílstjóri, Aksturslisti, URL-routing (218), bakk (3 lög) og app-síð"
@@ -105,9 +105,9 @@
    "sidast": "2026-11-27",
    "skrif": 6,
    "gaetir": 1,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Center Hótel-agentinn 🏨 — ber alla söguna um Center Hotels (Miðbæjarhótel/Centerhotels ehf., kt 450905-1430, 11 hótel, Melissa) svo hún sé aldrei rannsökuð aft"
   },
   {
@@ -132,10 +132,10 @@
    "slod": ".claude/agents/elon-musk.md",
    "hud": "Elon Musk",
    "emoji": "⚡",
-   "sidast": "2026-11-16",
-   "skrif": 17,
-   "gaetir": 8,
-   "breytt": 5,
+   "sidast": "2026-11-29",
+   "skrif": 18,
+   "gaetir": 9,
+   "breytt": 4,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Elon Musk — byggingarstjóri rafkerfisins. As-built yfir tengingar á staðnum: útreikningar (verð, VSK, afsláttur, KPI, TÆKI, FULLBÚIÐ), skjala-lyklar (fyrirtaeki"
@@ -150,7 +150,7 @@
    "sidast": "2026-11-23",
    "skrif": 13,
    "gaetir": 11,
-   "breytt": 3,
+   "breytt": 4,
    "daudir": [],
    "merki": "🟡",
    "lysing": "M (Judi Dench) 🕴️ — stjóri fyrirtækja í þjónustu. Opnar hvert mál um eitt fyrirtæki á charlize_yfirlit(kt) og kúnnaminni, vísar á sérfræðing (kunnaskra: kt/rek"
@@ -180,9 +180,9 @@
    "sidast": "2026-11-20",
    "skrif": 15,
    "gaetir": 1,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Heimaleigu-agentinn 🏘️ — ber alla söguna um Heimaleigu-hópinn (11 kennitölur, 19 eignir, Dimka og Eva) svo hún sé aldrei rannsökuð aftur: hver greiðir fyrir hv"
   },
   {
@@ -207,9 +207,9 @@
    "slod": ".claude/agents/joker.md",
    "hud": "Joker",
    "emoji": "🃏",
-   "sidast": "2026-11-28",
-   "skrif": 29,
-   "gaetir": 24,
+   "sidast": "2026-11-29",
+   "skrif": 30,
+   "gaetir": 25,
    "breytt": 1,
    "daudir": [],
    "merki": "🟡",
@@ -225,9 +225,9 @@
    "sidast": "2026-11-28",
    "skrif": 4,
    "gaetir": 5,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Kerfisrýnirinn (Stephen Hawking) — fer yfir breytingu á ÖLLU kerfinu í einu, tölvu, síma og öppum, á þremur vefjum (Slökkvitæki-appið, Brunahólfs-hubbinn, Kjarn"
   },
   {
@@ -240,7 +240,7 @@
    "sidast": "2026-11-24",
    "skrif": 9,
    "gaetir": 24,
-   "breytt": 1,
+   "breytt": 5,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Kóðafræðingurinn (Lisbeth Salander) — gætir þess að RÉTTA aðferðin sé notuð í kóðavinnu í Slökkvitæki-appinu: patch-mynstrið (IIFE, wrap, ?v= cache-bump), engin"
@@ -312,10 +312,10 @@
    "slod": ".claude/agents/netvordur.md",
    "hud": null,
    "emoji": null,
-   "sidast": "2026-11-17",
-   "skrif": 17,
-   "gaetir": 15,
-   "breytt": 4,
+   "sidast": "2026-11-29",
+   "skrif": 18,
+   "gaetir": 17,
+   "breytt": 1,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Netvörður — gætir öryggisnetsins: kallaðu á hann ÁÐUR og EFTIR breytingu á vörðum leiðum (reikninga-OUT 10/233/254, kennitala 121/pos.js, payday-push, tilbúið 1"
@@ -330,9 +330,9 @@
    "sidast": "2026-11-25",
    "skrif": 9,
    "gaetir": 3,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Óðinn 👁️ — UMSJÓNARMAÐUR SAMÞYKKTA OG VERKEFNALISTANS, ráðinn af Agnari 16.11.2026. Stendur á milli lota, varða og Agnars — tekur við öllu sem vill verða samþy"
   },
   {
@@ -345,9 +345,9 @@
    "sidast": "2026-11-28",
    "skrif": 10,
    "gaetir": 7,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Öpp-sérfræðingurinn (Ant-Man) — á app-skelina „firestarter\" (261 PAGES/APPS, 316, 354), app-síðurnar br-* (iframe á brunaholf), síðuskipti í öppunum, zoom og sk"
   },
   {
@@ -360,7 +360,7 @@
    "sidast": "2026-11-20",
    "skrif": 13,
    "gaetir": 10,
-   "breytt": 4,
+   "breytt": 5,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Meg Ryan ✉️ („You've Got Mail“) — póstvörðurinn. Les, flokkar og tengir tölvupóst beggja félaga (eldklar@, bokhald@eldklar, Brunaholf@, bokhald@brunaholf + brun"
@@ -405,7 +405,7 @@
    "sidast": "2026-11-17",
    "skrif": 10,
    "gaetir": 9,
-   "breytt": 4,
+   "breytt": 5,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Rukkarinn — spegill í slokkvitaeki af heimaagentinum í brunaholf: einn agent fyrir öll rukkunarmál beggja félaga; les kynninguna sjálfur, athugar tengingar, Drö"
@@ -420,7 +420,7 @@
    "sidast": "2026-11-26",
    "skrif": 58,
    "gaetir": 40,
-   "breytt": 4,
+   "breytt": 5,
    "daudir": [],
    "merki": "🟡",
    "lysing": "EINI agentinn sem býr til, leiðréttir, kreditfærir og færir reikninga í Slökkvitæki-appinu — eftir verkferlinu efst í skránni (greiðandi fyrst, lokaathugun síða"
@@ -432,10 +432,10 @@
    "slod": ".claude/agents/samthykktir.md",
    "hud": "Columbo",
    "emoji": "🕵️",
-   "sidast": "2026-11-16",
-   "skrif": 25,
-   "gaetir": 13,
-   "breytt": 5,
+   "sidast": "2026-11-29",
+   "skrif": 26,
+   "gaetir": 14,
+   "breytt": 1,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Samþykktirnar — á öll svör Agnars á Þjónustuborðinu og vinnur úr þeim. Les biðröðina (svar:samthykkt / vinnsla / endurmeta), ENDURMÆLIR forsendur hvers máls áðu"
@@ -450,7 +450,7 @@
    "sidast": "2026-11-23",
    "skrif": 17,
    "gaetir": 9,
-   "breytt": 2,
+   "breytt": 3,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Fyllir út úttektarskýrslur LIVE gegnum Cowork/MCP og skilar heimsókninni „í vinnslu“ — klárar ALDREI reikning (það gerir sala-reikningar). Skrifar úttektar-text"
@@ -495,9 +495,9 @@
    "sidast": "2026-11-28",
    "skrif": 10,
    "gaetir": 8,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "theme.css hönnunarkerfið (Brunastál) og per-page skeletons — endursköpun og skinnun síðna. Þemað er FROSIÐ síðan 17.08.2026; byrjaðu ekki á samræmingu óumbeðið."
   },
   {
@@ -510,7 +510,7 @@
    "sidast": "2026-11-18",
    "skrif": 7,
    "gaetir": 13,
-   "breytt": 2,
+   "breytt": 3,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Heimdall (Idris Elba) 🌈 gætir hliðsins að kúnnanum: Þjónustugáttin (/gatt, gatt-admin, Tilkynna-QR), opna ársskoðunarformið skoda.html, rýmingaráætlun, vefvers"
@@ -540,9 +540,9 @@
    "sidast": "2026-11-28",
    "skrif": 4,
    "gaetir": 6,
-   "breytt": 0,
+   "breytt": 2,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Útlitsgagnrýnandinn (Miranda Priestly) — fer YFIR útlit og hafnar því sem stenst ekki: síma-layout passar alltaf (S26 980 px + venjulegur sími), ekkert klúður í"
   },
   {
@@ -585,7 +585,7 @@
    "sidast": "2026-11-11",
    "skrif": 2,
    "gaetir": 8,
-   "breytt": 3,
+   "breytt": 4,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Verkferlið „Agenta-samstilling\" — uppfæra alla agenta og skills á móti þekkingargrunninum Charlize eftir föstu ferli, svo enginn sérfræðingur vinni eftir úreltr"
@@ -765,7 +765,7 @@
    "sidast": "2026-11-11",
    "skrif": 2,
    "gaetir": 6,
-   "breytt": 2,
+   "breytt": 3,
    "daudir": [
     "docs/LISTASKRA.md"
    ],
@@ -788,6 +788,21 @@
    "lysing": "Verkferlið „Lotuúttekt í þekkingargrunn\" — fara yfir Claude-lotur (sessions) tiltekins tímabils, lesa hvað hver gerði og lærði, endurmæla það sem var sagt „búið"
   },
   {
+   "nafn": "mockup-i-sidu",
+   "tegund": "skill",
+   "heim": "slokkvitaeki",
+   "slod": ".claude/skills/mockup-i-sidu/SKILL.md",
+   "hud": null,
+   "emoji": null,
+   "sidast": "2026-11-29",
+   "skrif": 1,
+   "gaetir": 1,
+   "breytt": 0,
+   "daudir": [],
+   "merki": "🟢",
+   "lysing": "Venjulega leiðin: ChatGPT-mockup af HLUTA tilbúinnar síðu limt inn, Claude Code á að breyta samkvæmt — quality hrynur alltaf nema þessi playbook sé notuð. Notað"
+  },
+  {
    "nafn": "profa-fyrir-birtingu",
    "tegund": "skill",
    "heim": "slokkvitaeki",
@@ -797,7 +812,7 @@
    "sidast": "2026-11-11",
    "skrif": 1,
    "gaetir": 3,
-   "breytt": 1,
+   "breytt": 2,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Verkferlið „Prófa fyrir birtingu\" — skylduhlið áður en nokkur breyting á Slökkvitæki-appinu er sögð búin eða birt með [deploy]: málfræði allra skráa, verðir, br"
