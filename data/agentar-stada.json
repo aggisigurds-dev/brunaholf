@@ -1,6 +1,6 @@
 {
  "utgafa": 1,
- "nyjast": "2026-11-29",
+ "nyjast": "2026-11-30",
  "throskuldur": 6,
  "osnert_dagar": 30,
  "uppspretta": "slokkvitaeki/tools/audit-agentar.cjs --json",
@@ -75,9 +75,9 @@
    "sidast": "2026-11-28",
    "skrif": 78,
    "gaetir": 56,
-   "breytt": 5,
+   "breytt": 8,
    "daudir": [],
-   "merki": "🟡",
+   "merki": "🔴",
    "lysing": "Flettur, borð og navigation í Slökkvitæki-appinu — Þjónustuborð (368) og undirborð, Bakendi, Bílstjóri, Aksturslisti, URL-routing (218), bakk (3 lög) og app-síð"
   },
   {
@@ -207,12 +207,12 @@
    "slod": ".claude/agents/joker.md",
    "hud": "Joker",
    "emoji": "🃏",
-   "sidast": "2026-11-29",
-   "skrif": 30,
+   "sidast": "2026-11-30",
+   "skrif": 31,
    "gaetir": 25,
-   "breytt": 1,
+   "breytt": 0,
    "daudir": [],
-   "merki": "🟡",
+   "merki": "🟢",
    "lysing": "Hönnuðurinn — lagar útlit, farsímaskjái (mobile view) og hannar skjái/app-view í Slökkvitæki-appinu. Notaðu þegar síða eða flipi lítur illa út, brotnar eða er þ"
   },
   {
@@ -315,7 +315,7 @@
    "sidast": "2026-11-29",
    "skrif": 18,
    "gaetir": 17,
-   "breytt": 1,
+   "breytt": 2,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Netvörður — gætir öryggisnetsins: kallaðu á hann ÁÐUR og EFTIR breytingu á vörðum leiðum (reikninga-OUT 10/233/254, kennitala 121/pos.js, payday-push, tilbúið 1"
@@ -420,9 +420,9 @@
    "sidast": "2026-11-26",
    "skrif": 58,
    "gaetir": 40,
-   "breytt": 5,
+   "breytt": 6,
    "daudir": [],
-   "merki": "🟡",
+   "merki": "🔴",
    "lysing": "EINI agentinn sem býr til, leiðréttir, kreditfærir og færir reikninga í Slökkvitæki-appinu — eftir verkferlinu efst í skránni (greiðandi fyrst, lokaathugun síða"
   },
   {
@@ -435,7 +435,7 @@
    "sidast": "2026-11-29",
    "skrif": 26,
    "gaetir": 14,
-   "breytt": 1,
+   "breytt": 2,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Samþykktirnar — á öll svör Agnars á Þjónustuborðinu og vinnur úr þeim. Les biðröðina (svar:samthykkt / vinnsla / endurmeta), ENDURMÆLIR forsendur hvers máls áðu"
@@ -902,7 +902,7 @@
    "sidast": "2026-11-10",
    "skrif": 7,
    "gaetir": 19,
-   "breytt": 10,
+   "breytt": 11,
    "daudir": [],
    "merki": "🔴",
    "lysing": "Layout, CSS and responsive rules specific to the Slokkvitaeki app. Use BEFORE writing any CSS, media query, or layout change in this repo - including mobile/des"
@@ -1173,8 +1173,8 @@
    "slod": ".claude/agents/joker.md",
    "hud": "Joker",
    "emoji": "🃏",
-   "sidast": "2026-11-27",
-   "skrif": 8,
+   "sidast": "2026-11-30",
+   "skrif": 9,
    "gaetir": 7,
    "breytt": 0,
    "daudir": [],
