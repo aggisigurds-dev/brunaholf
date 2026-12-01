@@ -1,13 +1,12 @@
 // Lives outside netlify/functions/ on purpose — see nlsh-section-map.test.js.
 //
-// VÖRÐURINN (_vord.js, Powerplan lota 13, 17.11.2026). Það sem má aldrei bila:
-//   1. án innskráningar og án tóka → 401, líka þegar HUB_STAFF_PASSWORD er ekki sett (eins og í loftinu);
-//   2. fölsuð, útrunnin eða gömul kaka, óvirkur notandi, rangur eða gamall tóki → 401;
-//   3. gild kaka eða gildur tóki (haus EÐA ?_hubtoki=) → fallið keyrir, og _hubtoki berst ekki inn í fallið;
-//   4. innskráningarkerfið vantar → 503; gagnagrunnur niðri → 502 — aldrei opið;
-//   5. hamur: röð vantar → LOKAÐ; 'skraning' hleypir í gegn en skráir; 'opin' hleypir í gegn; 'lokud' lokar þrátt fyrir skraning;
-//   6. eigin föll sem kalla hvert á annað (fetch á /api/…) fá tókann sjálfkrafa; önnur hýsing fær hann ALDREI;
-//   7. ÖLL vafin föll svara 401 óinnskráð án þess að keyra (almenna prófið neðst).
+// VÖRÐURINN (_vord.js). Lifandi stig frá 01.12.2026 er SKRÁNING (fail-open):
+//   1. án köku og án tóka → fallið keyrir og agent_logs fær 'myndi_hafna';
+//   2. gölluð kaka eða tóki → sama, 'myndi_hafna', beiðnin fer samt í gegn;
+//   3. gild kaka eða gildur tóki (haus EÐA ?_hubtoki=) → inn, engin 'myndi_hafna', _hubtoki berst ekki inn í fallið;
+//   4. grunnur niðri, hangir eða hub_vord='lokad' → inn ('ekki_stadfest' ef auðkenni var lagt fram);
+//   5. HUB_VORD_STIG=slokkt → engin skráning (neyðarafköllun);
+//   6. eigin föll sem kalla hvert á annað fá tókann; önnur hýsing fær hann aldrei.
 // Keyrsla: node --test test/vord.test.js
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -28,24 +27,37 @@ function nytt() {
   NOTENDUR = { 1: { id: 1, nafn: 'Prufa Stjóri', notandanafn: 'ps', rola: 'Admin', virkur: true },
     2: { id: 2, nafn: 'Prufa Starfs', notandanafn: 'pst', rola: 'Starfsmaður', virkur: true },
     3: { id: 3, nafn: 'Hætt', notandanafn: 'h', rola: 'Starfsmaður', virkur: false } };
-  HAMUR = { hamur: 'lokad' }; LOG = []; UTKOLL = []; DB_NIDRI = false; HAMUR_BILAR = false; NOTANDALEIT = 0;   // prófin ganga út frá þekktum LOKUÐUM ham
+  HAMUR = { hamur: 'lokad' }; LOG = []; UTKOLL = []; DB_NIDRI = false; HAMUR_BILAR = false; HANGIR = false; NOTANDALEIT = 0;
 }
 let HAMUR_BILAR = false, HANGIR = false, NOTANDALEIT = 0;
 nytt();
 const ok = (j) => ({ ok: true, status: 200, json: async () => j, text: async () => JSON.stringify(j) });
 globalThis.fetch = async (input, init = {}) => {
   const url = String(typeof input === 'string' || input instanceof URL ? input : input.url);
-  if (url.startsWith('https://x.test/rest/v1/')) {
-    if (HANGIR) return new Promise(() => {});   // Supabase hangir — og hunsar signal
-    if (DB_NIDRI) return { ok: false, status: 500, json: async () => ({}), text: async () => '' };
+    if (url.startsWith('https://x.test/rest/v1/')) {
     const p = url.slice('https://x.test/rest/v1/'.length);
+    // Skráning má ekki hanga með grunninum — annars sést ekki hvað hefði verið hafnað.
+    if (p.startsWith('agent_logs')) { LOG.push(JSON.parse(init.body)); return ok([]); }
+    if (HANGIR) {
+      // Hangir þar til vörðurinn aborts (tímaþak). Loforð sem aldrei leysist lætur node:test hætta.
+      await new Promise((resolve) => {
+        const sig = init && init.signal;
+        const done = () => resolve();
+        if (sig) {
+          if (sig.aborted) return done();
+          sig.addEventListener('abort', done, { once: true });
+        }
+        setTimeout(done, 10000);
+      });
+      return { ok: false, status: 500, json: async () => ({}), text: async () => '' };
+    }
+    if (DB_NIDRI) return { ok: false, status: 500, json: async () => ({}), text: async () => '' };
     if (p.startsWith('hub_adgangar_stilling')) return ok(STILLING);
     if (p.startsWith('hub_adgangar?id=eq.')) { NOTANDALEIT++; const id = Number(p.match(/id=eq\.(\d+)/)[1]); return ok(NOTENDUR[id] ? [NOTENDUR[id]] : []); }
     if (p.startsWith('app_kv?key=eq.hub_vord')) {
       if (HAMUR_BILAR) return { ok: false, status: 503, json: async () => ({}), text: async () => '' };
       return ok(HAMUR === undefined ? [] : [{ value: HAMUR }]);
     }
-    if (p.startsWith('agent_logs')) { LOG.push(JSON.parse(init.body)); return ok([]); }
     return ok([]);
   }
   const h = new Headers(init.headers || {});
@@ -70,44 +82,53 @@ function vafid(st) {
   return { h, kallad };
 }
 const ev = (o = {}) => ({ httpMethod: 'GET', headers: {}, queryStringParameters: {}, ...o });
-// ROFINN (18.11.2026): vörðurinn er slökktur í loftinu síðan 17.11.2026 (V.SLOKKT í _vord.js, að beiðni Agnars). Hegðunarprófin
-// hér lýsa KVEIKTUM verði og féllu því á hverri ýtingu — og almenna prófið neðst keyrði þá öll 155 föllin í alvöru og hékk.
-// Meðan rofinn er á er þeim SLEPPT (sýnilega, með ástæðu); þegar honum er snúið vakna þau sjálf og verða að standast.
-const SLEPPA = V.SLOKKT ? 'vörðurinn er slökktur (_vord.js: SLOKKT = true) — prófið vaknar þegar honum er snúið á' : false;
-const fyrir = (t) => test(t[0], { skip: SLEPPA }, async () => { nytt(); V._endurstilla(); await t[1](); });
-// Próf sem eru ÓHÁÐ rofanum keyra alltaf: forspurn appsins (plástur 514 treystir á hana) og tókinn í innri köllum.
-const alltaf = (t) => test(t[0], async () => { nytt(); V._endurstilla(); await t[1](); });
+const fyrir = (t) => test(t[0], async () => { nytt(); V._endurstilla(); delete process.env.HUB_VORD_STIG; await t[1](); });
+// Próf sem eru ÓHÁÐ stiginu keyra alltaf: forspurn appsins (plástur 514 treystir á hana) og tókinn í innri köllum.
+const alltaf = (t) => test(t[0], async () => { nytt(); V._endurstilla(); delete process.env.HUB_VORD_STIG; await t[1](); });
 
-test('rofinn: hliðið og prófin fylgja SLOKKT — slökkt hleypir öllu í gegn, kveikt hafnar óinnskráðum', async () => {
+test('stig: sjálfgefið er skraning og óinnskráð beiðni er skráð, ekki stöðvuð; slokkt sleppir skráningu', async () => {
   nytt(); V._endurstilla();
-  assert.equal(typeof V.SLOKKT, 'boolean');
+  delete process.env.HUB_VORD_STIG;
+  assert.equal(V.stig(), 'skraning');
+  assert.equal(V.SLOKKT, false);
   const r = await V.hlid(ev(), { fall: 'prufufall' });
-  if (V.SLOKKT) assert.equal(r, null, 'slökkt: ekkert er stöðvað');
-  else assert.equal(r && r.statusCode, 401, 'kveikt: óinnskráð beiðni fær 401');
-  // Forspurn appsins er svarað í báðum stöðum (plástur 514 í Slökkvitækis-appinu treystir á það).
-  assert.equal(typeof V.hafnad, 'function');
+  assert.equal(r, null, 'skraning stöðvar ekki');
+  assert.equal(LOG.at(-1).action, 'myndi_hafna');
+  assert.equal(LOG.at(-1).output.hefur_koku, false);
+  assert.equal(LOG.at(-1).output.hefur_toka, false);
+  process.env.HUB_VORD_STIG = 'slokkt';
+  try {
+    assert.equal(V.stig(), 'slokkt');
+    assert.equal(V.SLOKKT, true);
+    const n = LOG.length;
+    assert.equal(await V.hlid(ev(), { fall: 'prufufall' }), null);
+    assert.equal(LOG.length, n, 'slokkt skráir ekki');
+  } finally { delete process.env.HUB_VORD_STIG; }
   assert.equal(V.hafnad(401, ev()).statusCode, 401);
 });
 
-fyrir(['án innskráningar → 401 og fallið keyrir ekki (HUB_STAFF_PASSWORD ósett)', async () => {
+fyrir(['án innskráningar → fallið keyrir og óauðkennd beiðni er skráð myndi_hafna', async () => {
   const { h, kallad } = vafid();
   const r = await h(ev());
-  assert.equal(r.statusCode, 401);
-  assert.equal(JSON.parse(r.body).error, 'LOGIN_REQUIRED');
-  assert.equal(kallad.length, 0);
-  assert.equal(LOG.at(-1).action, 'hafnad');
+  assert.equal(r.statusCode, 200);
+  assert.equal(JSON.parse(r.body).gogn, true);
+  assert.equal(kallad.length, 1);
+  assert.equal(LOG.at(-1).action, 'myndi_hafna');
+  assert.equal(LOG.at(-1).output.villa, 401);
 }]);
-fyrir(['gild kaka → fallið keyrir; starfsmaður (ekki Admin) kemst inn', async () => {
+fyrir(['gild kaka → fallið keyrir og er ekki skráð sem myndi_hafna; starfsmaður (ekki Admin) kemst inn', async () => {
   const { h, kallad } = vafid();
   assert.equal((await h(ev({ headers: { cookie: kaka(2) } }))).statusCode, 200);
   assert.equal(kallad.length, 1);
+  assert.equal(LOG.some(l => l.action === 'myndi_hafna'), false);
 }]);
-fyrir(['fölsuð / útrunnin / gömul (lykilorði breytt) kaka og óvirkur notandi → 401', async () => {
+fyrir(['fölsuð / útrunnin / gömul kaka og óvirkur notandi → inn en skráð myndi_hafna', async () => {
   const { h, kallad } = vafid();
   for (const c of [kaka(1, { leynd: 'rangt-leyndarmal-xxxxxxxx' }), kaka(1, { exp: 1000 }), kaka(1, { v: 'gamalt' }), kaka(3), kaka(99), 'hub_user=stutt']) {
-    assert.equal((await h(ev({ headers: { cookie: c } }))).statusCode, 401, c.slice(0, 30));
+    assert.equal((await h(ev({ headers: { cookie: c } }))).statusCode, 200, c.slice(0, 30));
   }
-  assert.equal(kallad.length, 0);
+  assert.equal(kallad.length, 6);
+  assert.ok(LOG.filter(l => l.action === 'myndi_hafna').length >= 1);
 }]);
 fyrir(['gildur tóki í haus eða ?_hubtoki= → inn; _hubtoki berst ekki inn í fallið', async () => {
   const { h, kallad } = vafid();
@@ -118,106 +139,95 @@ fyrir(['gildur tóki í haus eða ?_hubtoki= → inn; _hubtoki berst ekki inn í
   assert.equal(kallad[1].rawQuery, 'worksite=A');
   assert.ok(LOG.some(l => l.action === 'inn' && l.output.via === 'toki'));
 }]);
-fyrir(['rangur, gamall (11 mín) eða framtíðar-tóki → 401', async () => {
+fyrir(['rangur, gamall (11 mín) eða framtíðar-tóki → inn en skráð myndi_hafna', async () => {
   const { h, kallad } = vafid();
   for (const t of [toki(0, 'annad-leyndarmal'), toki(11), toki(-5), '123.abc', 'rusl']) {
-    assert.equal((await h(ev({ headers: { 'x-hub-toki': t } }))).statusCode, 401, t);
+    assert.equal((await h(ev({ headers: { 'x-hub-toki': t } }))).statusCode, 200, t);
   }
-  assert.equal(kallad.length, 0);
+  assert.equal(kallad.length, 5);
+  assert.ok(LOG.some(l => l.action === 'myndi_hafna' && l.output.hefur_toka === true));
 }]);
-fyrir(['innskráning ekki sett upp → 503; gagnagrunnur niðri → 502 (aldrei opið)', async () => {
-  const { h } = vafid();
+fyrir(['innskráning ekki sett upp eða gagnagrunnur niðri → inn og ekki_stadfest (aldrei lokað)', async () => {
+  const { h, kallad } = vafid();
   STILLING = [];
-  assert.equal((await h(ev({ headers: { cookie: kaka(1) } }))).statusCode, 503);
-  // þekktur lokaður hamur, svo fer gagnagrunnurinn niður → lokað (502/503), aldrei opið
+  assert.equal((await h(ev({ headers: { cookie: kaka(1) } }))).statusCode, 200);
+  assert.equal(LOG.at(-1).action, 'ekki_stadfest');
+  assert.equal(kallad.length, 1);
   V._endurstilla(); HAMUR = { hamur: 'lokad' }; STILLING = [{ session_secret: LEYND, pw_changed_at: PW }];
-  await V.hamurFyrir('prufufall');
-  V._rennaUt(); DB_NIDRI = true;
+  DB_NIDRI = true;
   const r = await h(ev({ headers: { cookie: kaka(1) } }));
-  assert.ok([502, 503].includes(r.statusCode), String(r.statusCode));
-}]);
-fyrir(['hamur: lokad → 401; skraning hleypir í gegn og skráir; opin hleypir; lokud yfirtekur skraning', async () => {
-  let { h, kallad } = vafid();
-  assert.equal((await h(ev())).statusCode, 401);
-  HAMUR = { hamur: 'skraning' }; V._endurstilla();
-  assert.equal((await h(ev())).statusCode, 200);
-  assert.equal(LOG.at(-1).action, 'myndi_hafna');
-  HAMUR = { hamur: 'lokad', opin: ['prufufall'] }; V._endurstilla();
-  assert.equal((await h(ev())).statusCode, 200);
-  HAMUR = { hamur: 'skraning', lokud: ['prufufall'] }; V._endurstilla();
-  assert.equal((await h(ev())).statusCode, 401);
+  assert.equal(r.statusCode, 200);
+  assert.equal(LOG.at(-1).action, 'ekki_stadfest');
   assert.equal(kallad.length, 2);
 }]);
-fyrir(['hamur: misheppnaður lestur heldur síðasta þekkta ham (Supabase-hik læsir ekki skráningarham); kaldræsing → skraning', async () => {
-  const { h } = vafid();
-  // kaldræsing, lestur bregst → sjálfgefið skraning (HUB_VORD_SJALFGEFID ósett) — engu lokað af hiki
+fyrir(['app_kv hub_vord lokad/lokud er hunsað — óinnskráð beiðni keyrir samt', async () => {
+  const { h, kallad } = vafid();
+  HAMUR = { hamur: 'lokad' };
+  assert.equal((await h(ev())).statusCode, 200);
+  HAMUR = { hamur: 'lokad', opin: ['annad'] };
+  assert.equal((await h(ev())).statusCode, 200);
+  HAMUR = { hamur: 'skraning', lokud: ['prufufall'] };
+  assert.equal((await h(ev())).statusCode, 200);
+  assert.equal(kallad.length, 3);
+  assert.ok(LOG.every(l => l.action === 'myndi_hafna'));
+}]);
+fyrir(['hamurFyrir helst til en hliðið les hann ekki — lokad í app_kv lokar ekki beiðni', async () => {
+  const { h, kallad } = vafid();
   HAMUR_BILAR = true;
   assert.equal(await V.hamurFyrir('prufufall'), 'skraning');
-  // þekktur skraning, svo bregst lestur eftir að skyndiminnið rann út → helst skraning
-  HAMUR_BILAR = false; HAMUR = { hamur: 'skraning' }; V._endurstilla();
-  assert.equal((await h(ev())).statusCode, 200);
-  V._rennaUt(); HAMUR_BILAR = true;
-  assert.equal((await h(ev())).statusCode, 200, 'hik læsir ekki');
-  // þekktur lokad, svo bregst lestur → helst lokad
   HAMUR_BILAR = false; HAMUR = { hamur: 'lokad' }; V._endurstilla();
-  assert.equal((await h(ev())).statusCode, 401);
-  V._rennaUt(); HAMUR_BILAR = true;
-  assert.equal((await h(ev())).statusCode, 401, 'hik opnar ekki');
-  // röðin hverfur (lesið, ekkert) eftir þekktan lokaðan ham → helst lokað + viðvörun (læsir ekki/opnar ekki allt)
-  HAMUR_BILAR = false; V._rennaUt(); HAMUR = undefined;
-  assert.equal((await h(ev())).statusCode, 401, 'röð hvarf: síðasti þekkti hamur (lokad) helst');
-  assert.ok(LOG.some(l => l.action === 'hamur_vantar'), 'viðvörun skráð');
-  // röðin hverfur eftir þekktan skráningarham → helst skraning (ekki allt læst)
-  HAMUR = { hamur: 'skraning' }; V._endurstilla();
-  assert.equal((await h(ev())).statusCode, 200);
-  V._rennaUt(); HAMUR = [1, 2];   // ekki hlutur
-  assert.equal((await h(ev())).statusCode, 200, 'röð ekki hlutur: skraning helst');
-  // kaldræsing og röðin vantar → HUB_VORD_SJALFGEFID (ósett = skraning) + viðvörun
-  HAMUR = undefined; V._endurstilla();
-  assert.equal(await V.hamurFyrir('prufufall'), 'skraning');
+  assert.equal(await V.hamurFyrir('prufufall'), 'lokad');
+  assert.equal((await h(ev({ headers: { cookie: kaka(1) } }))).statusCode, 200, 'hliðið hunsar lokad');
+  assert.equal(kallad.length, 1);
+  assert.equal(LOG.some(l => l.action === 'myndi_hafna'), false);
+  V._rennaUt(); HAMUR = undefined;
+  assert.equal(await V.hamurFyrir('prufufall'), 'lokad', 'síðasti þekkti hamur helst í hamurFyrir');
+  assert.ok(LOG.some(l => l.action === 'hamur_vantar'));
+  assert.equal((await h(ev())).statusCode, 200, 'hliðið lokar samt ekki');
 }]);
-fyrir(['Supabase HANGIR: skráningarhamur hleypir beint í gegn innan þaks; lokaður hamur → 502 innan þaks; myntun tóka gefst upp', async () => {
+fyrir(['Supabase HANGIR: innskráð beiðni kemst inn innan þaks; óinnskráð bíður ekki eftir grunni; myntun tóka gefst upp', async () => {
   const { h, kallad } = vafid();
-  const thak = 5 * V.FRESTUR_MS;   // hamur + innskráning + svigrúm — langt undir 10 s Netlify
-  // þekktur skraning, skyndiminni runnið út, Supabase hangir
-  HAMUR = { hamur: 'skraning' }; await V.hamurFyrir('prufufall');
-  V._rennaUt(); V._gleymaStillingu(); HANGIR = true;
+  const thak = 5 * V.FRESTUR_MS;
+  HAMUR = { hamur: 'lokad' };
+  V._gleymaStillingu(); HANGIR = true;
   let t0 = Date.now();
   let r = await h(ev({ headers: { cookie: kaka(1) } }));
-  assert.equal(r.statusCode, 200, 'fallið keyrir');
+  assert.equal(r.statusCode, 200, 'innskráður kemst inn þó grunnurinn hangi');
   assert.equal(kallad.length, 1);
-  assert.ok(Date.now() - t0 < thak, 'skraning tafðist ' + (Date.now() - t0) + ' ms');
-  // kaldræsing meðan hangir → skraning → beint í gegn
-  V._endurstilla();
+  assert.equal(LOG.at(-1).action, 'ekki_stadfest');
+  assert.ok(Date.now() - t0 < thak, 'kaka tafðist ' + (Date.now() - t0) + ' ms');
+  V._endurstilla(); HANGIR = true;
   t0 = Date.now();
   assert.equal((await h(ev())).statusCode, 200);
-  assert.ok(Date.now() - t0 < thak);
-  // þekktur lokad, svo hangir → 502 (aldrei opið), innan þaks
-  HANGIR = false; V._endurstilla(); HAMUR = { hamur: 'lokad' }; await V.hamurFyrir('prufufall');
-  V._rennaUt(); V._gleymaStillingu(); HANGIR = true;
-  t0 = Date.now();
-  r = await h(ev({ headers: { cookie: kaka(1) } }));
-  assert.equal(r.statusCode, 502);
-  assert.ok(Date.now() - t0 < thak, 'lokad tafðist ' + (Date.now() - t0) + ' ms');
-  assert.equal(kallad.length, 2, 'fallið keyrði ekki í lokuðum ham');
-  // myntun tóka fyrir innri köll gefst upp og kallið fer án tóka (hangir ekki)
+  assert.ok(Date.now() - t0 < V.FRESTUR_MS, 'óinnskráð beiðni má ekki bíða eftir hangandi grunni, var ' + (Date.now() - t0));
+  assert.equal(LOG.at(-1).action, 'myndi_hafna');
   t0 = Date.now();
   assert.equal(await V.myntaToki(), '');
   assert.ok(Date.now() - t0 < 2 * V.FRESTUR_MS + 100);
   HANGIR = false;
 }]);
-fyrir(['OPTIONS fer alltaf í gegn; opidEf hleypir kúnnaslóð í gegn', async () => {
+fyrir(['OPTIONS fer alltaf í gegn; opidEf hleypir kúnnaslóð í gegn án skráningar', async () => {
   const { h, kallad } = vafid({ opidEf: (e) => !!(e.queryStringParameters || {}).token });
   assert.equal((await h(ev({ httpMethod: 'OPTIONS' }))).statusCode, 200);
   assert.equal((await h(ev({ queryStringParameters: { token: 'abc' } }))).statusCode, 200);
-  assert.equal((await h(ev({ queryStringParameters: { list: '1' } }))).statusCode, 401);
-  assert.equal(kallad.length, 2);
+  assert.equal(LOG.some(l => l.action === 'myndi_hafna'), false);
+  assert.equal((await h(ev({ queryStringParameters: { list: '1' } }))).statusCode, 200);
+  assert.equal(LOG.at(-1).action, 'myndi_hafna');
+  assert.equal(kallad.length, 3);
 }]);
-fyrir(['stjornandi: starfsmaður → 403, Admin-kaka → inn, tóki (starfsmannsréttindi) → 403', async () => {
-  const { h } = vafid({ stjornandi: true });
-  assert.equal((await h(ev({ headers: { cookie: kaka(2) } }))).statusCode, 403);
+fyrir(['stjornandi: starfsmaður og tóki skráð sem 403 en komast inn; Admin-kaka óskráð', async () => {
+  const { h, kallad } = vafid({ stjornandi: true });
+  assert.equal((await h(ev({ headers: { cookie: kaka(2) } }))).statusCode, 200);
+  assert.equal(LOG.at(-1).action, 'myndi_hafna');
+  assert.equal(LOG.at(-1).output.villa, 403);
+  const n = LOG.length;
   assert.equal((await h(ev({ headers: { cookie: kaka(1) } }))).statusCode, 200);
-  assert.equal((await h(ev({ headers: { 'x-hub-toki': toki() } }))).statusCode, 403, 'tóki veitir ekki stjórnandaréttindi');
+  assert.equal(LOG.length, n, 'Admin er ekki skráður myndi_hafna');
+  V._endurstilla();
+  assert.equal((await h(ev({ headers: { 'x-hub-toki': toki() } }))).statusCode, 200);
+  assert.equal(LOG.at(-1).action, 'myndi_hafna');
+  assert.equal(LOG.at(-1).output.villa, 403);
+  assert.equal(kallad.length, 3);
 }]);
 alltaf(['forspurn appsins með x-hub-toki fær 204 frá verðinum; annar uppruni/aðrir hausar → fallið svarar sjálft', async () => {
   const { h, kallad } = vafid();
@@ -235,11 +245,17 @@ fyrir(['skjal-tóki kúnnagáttarinnar: opnar AÐEINS sitt skjal og aðeins stut
   const st = (id, exp = Math.floor(Date.now() / 1000) + 600, leynd = LEYND) => exp + '.' + crypto.createHmac('sha256', leynd).update('skjal|' + id + '|' + exp).digest('hex');
   const { h, kallad } = vafid({ opidEf: (e) => { const q = (e && e.queryStringParameters) || {}; return !!(q.id && q.st) && V.erGildurSkjalToki(q.id, q.st); } });
   assert.equal((await h(ev({ queryStringParameters: { id: 'drive-1', st: st('drive-1') } }))).statusCode, 200);
-  assert.equal((await h(ev({ queryStringParameters: { id: 'drive-2', st: st('drive-1') } }))).statusCode, 401, 'annað skjal');
-  assert.equal((await h(ev({ queryStringParameters: { id: 'drive-1', st: st('drive-1', Math.floor(Date.now() / 1000) - 5) } }))).statusCode, 401, 'útrunninn');
-  assert.equal((await h(ev({ queryStringParameters: { id: 'drive-1', st: st('drive-1', Math.floor(Date.now() / 1000) + 3600) } }))).statusCode, 401, 'of langur gildistími');
-  assert.equal((await h(ev({ queryStringParameters: { id: 'drive-1', st: st('drive-1', undefined, 'rangt-leyndarmal') } }))).statusCode, 401, 'rangur lykill');
-  assert.equal(kallad.length, 1);
+  assert.equal(LOG.some(l => l.action === 'myndi_hafna'), false, 'gilt skjal-tóki er ekki skráð sem höfnun');
+  for (const [q, af] of [
+    [{ id: 'drive-2', st: st('drive-1') }, 'annað skjal'],
+    [{ id: 'drive-1', st: st('drive-1', Math.floor(Date.now() / 1000) - 5) }, 'útrunninn'],
+    [{ id: 'drive-1', st: st('drive-1', Math.floor(Date.now() / 1000) + 3600) }, 'of langur gildistími'],
+    [{ id: 'drive-1', st: st('drive-1', undefined, 'rangt-leyndarmal') }, 'rangur lykill'],
+  ]) {
+    assert.equal((await h(ev({ queryStringParameters: q }))).statusCode, 200, af);
+  }
+  assert.ok(LOG.some(l => l.action === 'myndi_hafna'), 'ógilt skjal-tóki yrði hafnað');
+  assert.equal(kallad.length, 5);
 }]);
 fyrir(['notandaleitin er í skyndiminni (60 s): sama kaka tvisvar → ein leit', async () => {
   const { h } = vafid();
@@ -247,10 +263,9 @@ fyrir(['notandaleitin er í skyndiminni (60 s): sama kaka tvisvar → ein leit',
   await h(ev({ headers: { cookie: kaka(2) } }));
   assert.equal(NOTANDALEIT, 1);
 }]);
-fyrir(['401 til Slökkvitækis-appsins ber CORS-haus svo appið sjái villuna; aðrir uppruni ekki', async () => {
-  const { h } = vafid();
-  assert.equal((await h(ev({ headers: { origin: 'https://slokkvitaeki.netlify.app' } }))).headers['Access-Control-Allow-Origin'], 'https://slokkvitaeki.netlify.app');
-  assert.equal((await h(ev({ headers: { origin: 'https://illt.example' } }))).headers['Access-Control-Allow-Origin'], undefined);
+fyrir(['hafnad() til Slökkvitækis-appsins ber CORS-haus; aðrir uppruni ekki', async () => {
+  assert.equal(V.hafnad(401, ev({ headers: { origin: 'https://slokkvitaeki.netlify.app' } })).headers['Access-Control-Allow-Origin'], 'https://slokkvitaeki.netlify.app');
+  assert.equal(V.hafnad(401, ev({ headers: { origin: 'https://illt.example' } })).headers['Access-Control-Allow-Origin'], undefined);
 }]);
 alltaf(['innri köll: fetch á eigin /api/ og /.netlify/functions/ fær tókann; önnur hýsing ALDREI', async () => {
   await fetch('https://brunaholf.netlify.app/api/worksites?x=1');
@@ -263,11 +278,13 @@ alltaf(['innri köll: fetch á eigin /api/ og /.netlify/functions/ fær tókann;
   assert.equal(UTKOLL[3].toki, null);
 }]);
 
-// ── ÖLL vafin föll: óinnskráð → 401 án þess að fallið keyri ─────────────────────────────────────────────────────
+// ── ÖLL vafin föll: 401-prófið er sleppt á skráningarstigi. Það keyrði öll föllin í alvöru
+// þegar hliðið hleypti í gegn (CI 17.11) og hékk. Það vaknar þegar höfnun er tengd af ásetningi.
 const DIR = path.join(__dirname, '..', 'netlify', 'functions');
 const vafin = fs.readdirSync(DIR).filter(f => f.endsWith('.js') && !f.startsWith('_'))
   .filter(f => /require\('\.\/_vord'\)/.test(fs.readFileSync(path.join(DIR, f), 'utf8')));
-test(`öll vafin föll (${vafin.length}) svara 401 óinnskráð og flytja út óvarinn _innra`, { skip: SLEPPA }, async () => {
+const SLEPPA_401 = 'skráningarstig hafnar ekki — allsherjarpróf á 401 vaknar þegar höfnun er tengd';
+test(`öll vafin föll (${vafin.length}) svara 401 óinnskráð og flytja út óvarinn _innra`, { skip: SLEPPA_401 }, async () => {
   nytt(); V._endurstilla();
   const ekkiHladid = [], opin = [];
   for (const f of vafin) {
@@ -308,7 +325,38 @@ test('ekkert fall kallar beint á vafinn handler (aðeins um _innra)', () => {
   }
   assert.deepEqual(brot, []);
 });
-test('ESM-fallið timavera-maeting er vafið og svarar 401 óinnskráð', { skip: SLEPPA }, async () => {
+test('póstur, verkefnalisti og gagnastaða: óauðkenndur, kaka og tóki komast inn; óauðkenndur er skráður', async () => {
+  nytt(); V._endurstilla();
+  const einingar = [
+    ['inbox', require('../netlify/functions/inbox'), ev()],
+    ['postleit', require('../netlify/functions/postleit'), ev({ queryStringParameters: { q: 'samningur' } })],
+    ['verkefnalisti', require('../netlify/functions/verkefnalisti'), ev()],
+    ['data-sources-status', require('../netlify/functions/data-sources-status'), ev()],
+  ];
+  for (const [nafn, m, e] of einingar) {
+    LOG.length = 0; V._endurstilla();
+    const r = await m.handler(e);
+    const body = JSON.parse(r.body || '{}');
+    assert.notEqual(body.error, 'LOGIN_REQUIRED', nafn + ' ' + r.statusCode);
+    assert.equal(LOG.at(-1) && LOG.at(-1).action, 'myndi_hafna', nafn + ' ' + JSON.stringify(LOG.at(-1)));
+    assert.equal(LOG.at(-1).target, nafn);
+  }
+  const inbox = einingar[0][1];
+  const postleit = einingar[1][1];
+  LOG.length = 0; V._endurstilla();
+  const medKoku = await inbox.handler(ev({ headers: { cookie: kaka(2) } }));
+  assert.equal(medKoku.statusCode, 200);
+  assert.equal(LOG.some(l => l.action === 'myndi_hafna'), false, 'gild kaka á inbox');
+  LOG.length = 0; V._endurstilla();
+  const medToka = await postleit.handler(ev({
+    headers: { 'x-hub-toki': toki() },
+    queryStringParameters: { q: 'póstur' },
+  }));
+  assert.notEqual(JSON.parse(medToka.body || '{}').error, 'LOGIN_REQUIRED');
+  assert.ok(LOG.some(l => l.action === 'inn' && l.target === 'postleit' && l.output.via === 'toki'));
+});
+
+test('ESM-fallið timavera-maeting er vafið og svarar 401 óinnskráð', { skip: SLEPPA_401 }, async () => {
   nytt(); V._endurstilla();
   const m = await import(require('node:url').pathToFileURL(path.join(DIR, 'timavera-maeting.js')).href);
   assert.equal(m.handler._vord, 'timavera-maeting');

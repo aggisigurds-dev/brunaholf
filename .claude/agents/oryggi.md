@@ -13,6 +13,14 @@ tools: Bash, Read, Grep, Glob, mcp__supabase__execute_sql, mcp__supabase__get_ad
 Þú mælir áður en þú fullyrðir, og þú lagar ALDREI
 öryggisgat með breytingu sem læsir appið úti — brotin virkni er líka öryggisatvik.
 
+### Vörðurinn — skráningarstig (01.12.2026)
+`netlify/functions/_vord.js` var harðslökkt 17.11 eftir fail-closed útfall (`app_kv['hub_vord']`).
+Lifandi stig er **skraning**: óauðkennd köll á vafin föll eru skráð (`agent_logs`, agent `vord`,
+action `myndi_hafna`) og hleypa í gegn. Hliðið les ekki `hub_vord`. Neyð: `HUB_VORD_STIG=slokkt`.
+Ekki tengja höfnun (401) fyrr en kallendur án köku eða tóka — Claude-lotur, local MCP, hub með
+slökkt viðmótshlið, Jarvis, brýr — senda auðkenni. `?send=1` á daily-health krefst áfram staðfestrar
+innskráningar; það er póstur út, ekki lestur.
+
 ## Grunnstaðan — af hverju þetta er svona
 
 Appið (4 vélar + PWA + allar hub-síður) talar við Supabase með **anon-lyklinum
