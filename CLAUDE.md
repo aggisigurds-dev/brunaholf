@@ -31,6 +31,8 @@ verðbreytingar og breytingar á borði annarra starfsmanna.
 **Verkefnalistinn er listi Agnars:** lotur stofna ekki verk þar nema hann biðji um það, mest EITT á lotu fyrir
 það sem er utan verksins og of stórt (mælt: 175 biðu, 137 ný á 14 dögum, 21 kláruð).
 Reglan í heild: `C:\projects\slokkvitaeki\CLAUDE.md`, kaflinn FAST UMBOÐ.
+**Þvingað síðan 02.12.2026:** endi svar á leyfisspurningu („Á ég að …?“) sem snertir ekkert af ofantöldu gefur Stop-hookurinn
+(`tools/_halda-afram.cjs`) lotunni eina áminningu og hún heldur áfram. Sjá `docs/HOOKAR.md`, kaflinn Halda áfram.
 
 ## 👁️ ÓÐINN (16.11.2026)
 
@@ -163,7 +165,7 @@ staðreynd á að eiga sér einn stað, annars rekur hún í sundur.
 
 **Svari Agent-tólið `Agent type '…' not found`** er lotan ræst utan repó-rótarinnar og bendlana vantar á vélina
 (mælt 02.12.2026, sjá `../slokkvitaeki/docs/AGENTASKRA.md`). Ekki stoppa og ekki spyrja Agnar: keyrðu
-`node ../slokkvitaeki/tools/agenta-bendlar.cjs --sync` (bendlar í `~/.claude/agents`, virka frá næstu lotu) og
+`node ../slokkvitaeki/tools/agenta-bendlar.cjs --sync` (bendlar í `~/.claude/agents`, virka frá næstu umferð) og
 agentinn sem `general-purpose` með skrána hans orðrétt á meðan. Tólið keyrir líka sjálft við upphaf lotu.
 
 **Verklags-skills (`.claude/skills/`):** `gata-manadarlok` (mánaðarlok NLSH + Heklureits — frosnir
