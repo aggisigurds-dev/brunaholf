@@ -297,4 +297,11 @@
     }
     return ar.syn === 'lyklar' ? synaLykla() : synaAr();
   };
+
+  // 02.12.2026: skráin er `defer` og hleðst EFTIR fyrstu teikningu hubbsins. Sé flipinn opnaður beint
+  // (/#bokhald eða síðast opni flipinn) stóð biðtextinn „Bókhald hleðst…“ fastur, því ekkert teiknaði aftur.
+  try {
+    const v = document.getElementById('view');
+    if (v && /Bókhald hleðst/.test(v.textContent || '') && !v.querySelector('#bk-ar-host,#bk-listi')) window.renderBokhald({ id: 'bokhald' }, v);
+  } catch (_) {}
 })();

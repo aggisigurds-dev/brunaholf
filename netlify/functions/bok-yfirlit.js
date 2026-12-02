@@ -43,7 +43,7 @@ exports.handler = async (event) => {
       allt('solur?select=invoiced_at,created_at,upphaed_an_vsk,vsk_upphaed,hidden&status=eq.final&or=(invoiced_at.gte.' + fra + ',created_at.gte.' + fra + ')'),
       allt('stolpi_reikningar?select=dags,upphaed&dags=gte.' + fra + '&dags=lt.' + til),
       allt('invoices?select=utgafudagur,hofudstoll,upphaed_total&source=eq.payday&utgafudagur=gte.' + fra + '&utgafudagur=lt.' + til),
-      allt('v_bok_innkaup?select=felag,dags,flokkur,upphaed,upphaed_an_vsk,vsk,seljandi,reikningsnr,stada&dags=gte.' + fra + '&dags=lt.' + til + '&stada=neq.hunsad'),
+      allt('v_bok_innkaup?select=felag,dags,flokkur,upphaed,upphaed_an_vsk,vsk,seljandi,reikningsnr,stada&dags=gte.' + fra + '&dags=lt.' + til + '&stada=neq.hunsad&gjaldmidill=eq.ISK'),   // erlendar upphæðir eru ekki krónur — teljast ekki fyrr en gengi er skráð
       allt('redder_invoices?select=invoice_nr,dagsetning,an_vsk,m_vsk&dagsetning=gte.' + fra + '&dagsetning=lt.' + til),
       allt('bok_timabil?select=felag,timabil,stada,tolur&timabil=gte.' + ar + '-01&timabil=lte.' + ar + '-12'),
     ]);
