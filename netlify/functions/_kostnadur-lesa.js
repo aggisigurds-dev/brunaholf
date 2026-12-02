@@ -125,7 +125,8 @@ function visbendingUr(account, mappa) {
   if (/sl[oö]kkvit/.test(m)) return 'slokkvitaeki';
   if (/brunah[oó]lf/.test(m)) return 'brunaholf';
   const a = String(account || '').toLowerCase();
-  if (/@eldklar\.is$/.test(a)) return 'slokkvitaeki';
+  // slokkvitaeki@brunaholf.is er pósthólf Slökkvitækja á Brunahólfs-léninu (fannst við leit í öllum hólfum 02.12.2026).
+  if (/@eldklar\.is$/.test(a) || /^sl[oö]kkvit[^@]*@/.test(a)) return 'slokkvitaeki';
   if (/@brunaholf\.is$/.test(a)) return 'brunaholf';
   return null;
 }

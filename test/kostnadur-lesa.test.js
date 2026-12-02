@@ -20,6 +20,8 @@ test('vísbending: mappan „Slökkvitæki/…“ í Brunahólfs-hólfinu vinnur
   assert.strictEqual(L.visbendingUr('Brunaholf@brunaholf.is', 'Slökkvitæki/Innkaup'), 'slokkvitaeki');
   assert.strictEqual(L.visbendingUr('bokhald@brunaholf.is', 'INBOX/Reikninga - 2026'), 'brunaholf');
   assert.strictEqual(L.visbendingUr('bokhald@eldklar.is', 'INBOX'), 'slokkvitaeki');
+  assert.strictEqual(L.visbendingUr('slokkvitaeki@brunaholf.is', 'INBOX'), 'slokkvitaeki');
+  assert.strictEqual(L.visbendingUr('brunaholfehf@gmail.com', 'INBOX'), null, 'óþekkt lén: skjalið sjálft (kennitala kaupanda) ræður');
   assert.strictEqual(L.visbendingUr('', 'Brunahólf 2026'), 'brunaholf');
   assert.strictEqual(L.visbendingUr('', ''), null);
 });
