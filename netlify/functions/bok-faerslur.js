@@ -107,7 +107,10 @@ exports.handler = async (event) => {
         'content-type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'cache-control': 'no-store',
         'content-disposition': 'attachment; filename="Faerslur_' + ar + '_' + new Date().toISOString().slice(0, 10) + '.xlsx"' } };
     }
-    return B.json(200, { ar, faerslur, lyklar: lyklar || [], flokkar: B.KOSTN_FLOKKAR, sott: new Date().toISOString() });
+    // Drive-mappan með bókhaldsreikningunum (Agnar 02.12.2026: „mátt setja hlekk inn á drive frá þessari síðu“) — úr stillingum, ekki föst í kóða.
+    let drive = null;
+    try { const st = ((await B.sb('app_kv?select=value&key=eq.bok_stillingar')) || [])[0]; drive = (st && st.value && st.value.drive_mappa) || null; } catch (_) { drive = null; }
+    return B.json(200, { ar, faerslur, lyklar: lyklar || [], flokkar: B.KOSTN_FLOKKAR, drive_mappa: drive, sott: new Date().toISOString() });
   } catch (e) {
     return B.json(500, { error: String(e.message || e).slice(0, 300) });
   }
