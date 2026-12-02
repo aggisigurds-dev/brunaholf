@@ -189,3 +189,38 @@ create table if not exists public.bok_undirflokkar (
 alter table public.bok_undirflokkar enable row level security;
 alter table public.kostnadur add column if not exists undirflokkur text;
 alter table public.bok_reglur add column if not exists undirflokkur text, add column if not exists seljandi_nafn text;
+
+-- ── 9. Vörureglur (02.12.2026): regla á vöruheiti/vörunúmer, hjá einum seljanda eða öllum ──
+-- undirflokkur_ur segir hvaðan flokkunin kom: 'regla:<id>', 'bakfall' eða 'handvirkt' (handvirkt er aldrei yfirskrifað).
+-- rod: 20 = seljandi + vara, 30 = vara hjá öllum, 40 = seljandi einn (búið til af notanda), 50 = upphafsreglur.
+alter table public.kostnadur add column if not exists undirflokkur_ur text;
+
+create or replace function public.bok_beita_reglum() returns integer
+language plpgsql security definer set search_path to 'public' as $function$
+declare n integer := 0; m integer := 0;
+begin
+  -- Reglum er beitt á öll fylgiskjöl sem EKKI voru flokkuð handvirkt. Lægsta rod vinnur (sértækasta reglan).
+  -- Texti reglunnar er leitað í samantekt skjalsins OG í vörulínum þess (lýsing og vörunúmer).
+  with hitt as (
+    select distinct on (k.id) k.id, r.undirflokkur, r.id as regla
+    from kostnadur k join bok_reglur r on r.virk and r.undirflokkur is not null
+      and (r.seljandi_kt is not null or r.seljandi_nafn is not null or r.texti is not null)
+      and (r.seljandi_kt is null or r.seljandi_kt = k.seljandi_kt)
+      and (r.seljandi_nafn is null or k.seljandi ilike r.seljandi_nafn)
+      and (r.felag is null or r.felag = k.felag)
+      and (r.texti is null or k.samantekt ilike '%' || r.texti || '%'
+           or exists (select 1 from jsonb_array_elements(case when jsonb_typeof(k.linur) = 'array' then k.linur else '[]'::jsonb end) l
+                      where (l->>'lysing') ilike '%' || r.texti || '%' or (l->>'vorunr') ilike '%' || r.texti || '%'))
+    where coalesce(k.undirflokkur_ur, '') <> 'handvirkt' and k.tegund in ('reikningur','kreditreikningur','kvittun','tollskjal')
+    order by k.id, r.rod, r.id desc)
+  update kostnadur k set undirflokkur = hitt.undirflokkur, undirflokkur_ur = 'regla:' || hitt.regla
+    from hitt where hitt.id = k.id and (k.undirflokkur is distinct from hitt.undirflokkur or k.undirflokkur_ur is distinct from 'regla:' || hitt.regla);
+  get diagnostics n = row_count;
+  update kostnadur k set undirflokkur_ur = 'bakfall', undirflokkur = case k.flokkur when 'lager' then 'vorur_endursala' when 'efni' then 'brunathettiefni' when 'bill' then 'bilar'
+      when 'hugbunadur' then 'hugbunadur' when 'verkstaedi' then 'verkstaedi' when 'verk' then 'undirverktakar' when 'rekstur' then 'annar_rekstur' else 'til_urskurdar' end
+    where k.undirflokkur is null and k.tegund in ('reikningur','kreditreikningur','kvittun','tollskjal');
+  get diagnostics m = row_count;
+  return n + m;
+end $function$;
+revoke all on function public.bok_beita_reglum() from public, anon, authenticated;
+grant execute on function public.bok_beita_reglum() to service_role;

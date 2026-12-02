@@ -143,4 +143,22 @@ function yfirfaraBreytingu(b, lyklar, undirflokkar) {
   return { id, breyting: ut };
 }
 
-module.exports = { json, sb, sbH, krefjastStjornanda, FLOKKAR, FLOKKA_ID, VSK_THREP, yfirfaraLykil, thattaLista, KOSTN_FLOKKAR, KOSTN_STODUR, yfirfaraBreytingu };
+/* Innlestrarregla: seljandi (kennitala) og/eða texti sem á að finnast í vörulínum eða samantekt → undirflokkur.
+ * Sértækasta reglan vinnur: seljandi + texti (rod 20) > texti hjá öllum seljendum (30) > seljandi einn (40) > upphafsreglur (50).
+ * Skilar { regla } eða { villa }. */
+function yfirfaraReglu(b, undirflokkar) {
+  const inn = b || {};
+  const kt = String(inn.seljandi_kt == null ? '' : inn.seljandi_kt).replace(/\D/g, '');
+  if (kt && kt.length !== 10) return { villa: 'Kennitala seljanda á að vera 10 tölustafir' };
+  const texti = String(inn.texti == null ? '' : inn.texti).replace(/[%_\\]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (texti && texti.length < 2) return { villa: 'Vörutexti þarf að vera minnst 2 stafir' };
+  if (texti.length > 80) return { villa: 'Vörutexti má mest vera 80 stafir' };
+  if (!kt && !texti) return { villa: 'Regla þarf seljanda, vörutexta eða hvort tveggja' };
+  const uf = String(inn.undirflokkur || '');
+  if (!/^[a-z0-9_]{2,40}$/.test(uf) || (undirflokkar && !undirflokkar.has(uf))) return { villa: 'Veldu undirflokk sem reglan setur á skjölin' };
+  const nafn = String(inn.seljandi || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  const heiti = String(inn.heiti || '').trim().slice(0, 100) || [nafn || (kt ? 'kt. ' + kt : 'Allir seljendur'), texti ? '„' + texti + '“' : ''].filter(Boolean).join(' · ');
+  return { regla: { heiti, seljandi_kt: kt || null, texti: texti || null, undirflokkur: uf, rod: kt && texti ? 20 : texti ? 30 : 40, virk: true } };
+}
+
+module.exports = { json, sb, sbH, krefjastStjornanda, FLOKKAR, FLOKKA_ID, VSK_THREP, yfirfaraLykil, thattaLista, KOSTN_FLOKKAR, KOSTN_STODUR, yfirfaraBreytingu, yfirfaraReglu };

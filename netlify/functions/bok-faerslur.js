@@ -21,7 +21,7 @@ const dagsXl = (d) => (d ? new Date(String(d).slice(0, 10) + 'T00:00:00Z') : nul
 // [haus, gildi(f), breidd]
 const FAERSLU_DALKAR = [
   ['Nr.', (f) => f.id, 7], ['Dags.', (f) => dagsXl(f.dags), 11], ['Seljandi', (f) => f.seljandi || '', 30], ['Kt. seljanda', (f) => f.seljandi_kt || '', 12],
-  ['Reikn.nr.', (f) => f.reikningsnr || '', 16], ['Hvað er þetta', (f) => f.samantekt || '', 50], ['Tegund', (f) => f.tegund || '', 16], ['Flokkur', (f) => f._yfirflokkur || '', 22], ['Undirflokkur', (f) => f._undirflokkur || '', 38], ['Lykill', (f) => f.lykill || '', 8],
+  ['Reikn.nr.', (f) => f.reikningsnr || '', 16], ['Hvað er þetta', (f) => f.samantekt || '', 50], ['Vörur', (f) => f.vorur || '', 60], ['Tegund', (f) => f.tegund || '', 16], ['Flokkur', (f) => f._yfirflokkur || '', 22], ['Undirflokkur', (f) => f._undirflokkur || '', 38], ['Lykill', (f) => f.lykill || '', 8],
   ['Án VSK', (f) => f.upphaed_an_vsk, 12], ['VSK', (f) => f.vsk, 11], ['VSK 24 %', (f) => f.vsk_24, 11], ['VSK 11 %', (f) => f.vsk_11, 11], ['Með VSK', (f) => f.upphaed, 12],
   ['Gjaldmiðill', (f) => f.gjaldmidill || 'ISK', 6], ['Gjalddagi', (f) => dagsXl(f.gjalddagi), 11],
   ['Telst með', (f) => (telstMed(f) ? 'já' : 'nei'), 9], ['Innskattur frádráttarbær', (f) => (f.innskattur_fradrattarbaer === true ? 'já' : f.innskattur_fradrattarbaer === false ? 'nei' : ''), 12],
@@ -53,17 +53,37 @@ exports.handler = async (event) => {
     const p = event.queryStringParameters || {};
     if (event.httpMethod === 'POST') {
       let b = {}; try { b = JSON.parse(event.body || '{}'); } catch (_) { return B.json(400, { error: 'Ógilt JSON' }); }
+      const undirfl = new Set(((await B.sb('bok_undirflokkar?select=id&limit=500')) || []).map((x) => x.id));
+      const beita = async () => { try { return await B.sb('rpc/bok_beita_reglum', { method: 'POST', body: '{}' }); } catch (e) { return null; } };
+      if (b.action === 'regla') {
+        // Ný regla (Agnar 02.12.2026: „vörufilter, nafn filter — bæði universal og á söluaðila + vörunafn“). Reglunni er
+        // beitt strax á öll skjöl sem voru ekki flokkuð handvirkt.
+        const y = B.yfirfaraReglu(b, undirfl);
+        if (y.villa) return B.json(400, { error: y.villa });
+        const ny = await B.sb('bok_reglur', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(Object.assign({}, y.regla, { buin_til_af: hl.nafn })) });
+        return B.json(200, { ok: true, regla: ny && ny[0], breytt: await beita() });
+      }
+      if (b.action === 'regla_virk') {
+        const id = parseInt(b.id, 10);
+        if (!id) return B.json(400, { error: 'id vantar' });
+        const ut = await B.sb('bok_reglur?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ virk: !!b.virk, updated_at: new Date().toISOString() }) });
+        if (!ut || !ut.length) return B.json(404, { error: 'Regla fannst ekki' });
+        return B.json(200, { ok: true, regla: ut[0], breytt: await beita() });
+      }
       if (b.action !== 'breyta') return B.json(400, { error: 'action óþekkt' });
       const lyklar = new Set(((await B.sb('bok_lyklar?select=numer&limit=5000')) || []).map((x) => x.numer));
-      const undirfl = new Set(((await B.sb('bok_undirflokkar?select=id&limit=500')) || []).map((x) => x.id));
       const y = B.yfirfaraBreytingu(b, lyklar, undirfl);
       if (y.villa) return B.json(400, { error: y.villa });
-      const ut = await B.sb('kostnadur?id=eq.' + y.id + '&select=' + REITIR, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(Object.assign({}, y.breyting, { breytt_af: hl.nafn })) });
+      const ut = await B.sb('kostnadur?id=eq.' + y.id + '&select=' + REITIR, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(Object.assign({}, y.breyting, { breytt_af: hl.nafn }, Object.prototype.hasOwnProperty.call(y.breyting, 'undirflokkur') ? { undirflokkur_ur: 'handvirkt' } : {})) });
       if (!ut || !ut.length) return B.json(404, { error: 'Færsla ' + y.id + ' fannst ekki' });
       return B.json(200, { ok: true, faersla: ut[0] });
     }
     if (event.httpMethod !== 'GET') return B.json(405, { error: 'Aðferð ekki leyfð' });
 
+    if (p.reglur) {
+      const reglur = await B.sb('bok_reglur?select=id,heiti,seljandi_kt,seljandi_nafn,texti,undirflokkur,rod,virk,buin_til_af,created_at&undirflokkur=not.is.null&order=rod,heiti&limit=2000');
+      return B.json(200, { reglur: reglur || [] });
+    }
     if (p.id) {
       const id = parseInt(p.id, 10);
       if (!id) return B.json(400, { error: 'id vantar' });
@@ -88,10 +108,15 @@ exports.handler = async (event) => {
     const fra = ar + '-01-01', til = (ar + 1) + '-01-01';
     // Ár skjalsins = útgáfudagur; skjal án dagsetningar fylgir móttökudegi svo það týnist ekki úr listanum.
     const [faerslur, lyklar, undirflokkar] = await Promise.all([
-      allt('kostnadur?select=' + REITIR + '&or=(and(dags.gte.' + fra + ',dags.lt.' + til + '),and(dags.is.null,mottekid_at.gte.' + fra + ',mottekid_at.lt.' + til + '))&order=dags.desc.nullslast,id.desc'),
+      allt('kostnadur?select=' + REITIR + ',undirflokkur_ur,linur&or=(and(dags.gte.' + fra + ',dags.lt.' + til + '),and(dags.is.null,mottekid_at.gte.' + fra + ',mottekid_at.lt.' + til + '))&order=dags.desc.nullslast,id.desc'),
       B.sb('bok_lyklar?select=numer,heiti,flokkur&virkur=is.true&order=numer&limit=5000'),
       B.sb('bok_undirflokkar?select=id,heiti,yfirflokkur,framtalslykill,lykill,rod&virkur=is.true&order=rod&limit=500'),
     ]);
+    // Vörutexti hvers skjals (lýsing og vörunúmer vörulína) í einum streng, svo listinn geti síað eftir vöru án þess að bera allar línurnar.
+    faerslur.forEach((f) => {
+      f.vorur = (Array.isArray(f.linur) ? f.linur : []).map((l) => [l && l.vorunr, l && l.lysing].filter(Boolean).join(' ')).filter(Boolean).join(' · ').slice(0, 1500);
+      delete f.linur;
+    });
     if (p.snid === 'xlsx') {
       // Excel-skjal: eitt blað á félag (félögunum er aldrei blandað) + „Án félags“. Allt sem var lesið er með og
       // dálkurinn „Telst með“ segir hvað fer í samtölur (ekki tvítak, ekki hunsað, reikningur/kredit/kvittun/tollskjal).
