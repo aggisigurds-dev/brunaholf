@@ -1,6 +1,6 @@
 {
  "utgafa": 1,
- "nyjast": "2026-11-30",
+ "nyjast": "2026-12-01",
  "throskuldur": 6,
  "osnert_dagar": 30,
  "uppspretta": "slokkvitaeki/tools/audit-agentar.cjs --json",
@@ -72,12 +72,12 @@
    "slod": ".claude/agents/bord-flettur.md",
    "hud": null,
    "emoji": null,
-   "sidast": "2026-11-28",
-   "skrif": 78,
+   "sidast": "2026-12-01",
+   "skrif": 79,
    "gaetir": 56,
-   "breytt": 8,
+   "breytt": 0,
    "daudir": [],
-   "merki": "🔴",
+   "merki": "🟢",
    "lysing": "Flettur, borð og navigation í Slökkvitæki-appinu — Þjónustuborð (368) og undirborð, Bakendi, Bílstjóri, Aksturslisti, URL-routing (218), bakk (3 lög) og app-síð"
   },
   {
@@ -417,12 +417,12 @@
    "slod": ".claude/agents/sala-reikningar.md",
    "hud": null,
    "emoji": null,
-   "sidast": "2026-11-26",
-   "skrif": 58,
+   "sidast": "2026-12-01",
+   "skrif": 59,
    "gaetir": 40,
-   "breytt": 6,
+   "breytt": 0,
    "daudir": [],
-   "merki": "🔴",
+   "merki": "🟢",
    "lysing": "EINI agentinn sem býr til, leiðréttir, kreditfærir og færir reikninga í Slökkvitæki-appinu — eftir verkferlinu efst í skránni (greiðandi fyrst, lokaathugun síða"
   },
   {
