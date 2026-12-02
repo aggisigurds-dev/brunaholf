@@ -16,7 +16,7 @@ const nrLykill = (s) => String(s || '').replace(/\D/g, '').replace(/^0+/, '');
 function tomtFelag(ar) {
   return {
     manudir: MAN.map((heiti, i) => ({ man: ar + '-' + String(i + 1).padStart(2, '0'), heiti, sala: 0, utskattur: 0, solufjoldi: 0, sala_ur_stolpa: 0,
-      innkaup: 0, innskattur: 0, skjol: 0, skjol_an_vsk: 0, flokkar: {} })),
+      innkaup: 0, innskattur: 0, innskattur_hafnad: 0, skjol: 0, skjol_an_vsk: 0, flokkar: {} })),
     timabil: [0, 2, 4, 6, 8, 10].map((i) => ({ timabil: ar + '-' + String(i + 1).padStart(2, '0'), heiti: MAN[i] + '–' + MAN[i + 1], utskattur: 0, innskattur: 0, til_greidslu: 0, skilad: null, mismunur: null, stada: 'opid' })),
   };
 }
@@ -34,9 +34,11 @@ function safna(ar, g) {
   (g.stolpi || []).forEach((r) => { const u = tala(r.upphaed), an = Math.round(u / 1.24); const m = sala('slokkvitaeki', r.d, an, u - an); if (m) { m.sala_ur_stolpa += an; stolpi++; } });
   if (stolpi) ut.athugasemdir.push('Slökkvitæki jan–maí: ' + stolpi + ' reikningar úr Stólpa (eldra kerfi) bera aðeins heildarupphæð; VSK er áætlaður sem 24/124 og þarf staðfestingu bókara.');
 
-  const kaup = (felag, d, flokkur, an, vsk, vskVantar) => {
+  // fradrattur === false: bókari/Agnar hefur úrskurðað að innskattur fáist ekki (einkaúttekt, fólksbíll, risna …).
+  // Kostnaðurinn telst áfram, VSK-inn ekki — hann er sýndur sér sem „innskattur_hafnad“.
+  const kaup = (felag, d, flokkur, an, vsk, vskVantar, fradrattur) => {
     const i = manIx(d, ar); if (i < 0 || !ut.felog[felag]) return;
-    const m = ut.felog[felag].manudir[i]; m.innkaup += tala(an); m.innskattur += tala(vsk); m.skjol++; if (vskVantar) m.skjol_an_vsk++;
+    const m = ut.felog[felag].manudir[i]; m.innkaup += tala(an); if (fradrattur === false) m.innskattur_hafnad += tala(vsk); else m.innskattur += tala(vsk); m.skjol++; if (vskVantar) m.skjol_an_vsk++;
     const f = (m.flokkar[flokkur || 'annad'] = m.flokkar[flokkur || 'annad'] || { an_vsk: 0, vsk: 0, n: 0 }); f.an_vsk += tala(an); f.vsk += tala(vsk); f.n++;
   };
   const redderLesid = new Set();
@@ -44,7 +46,7 @@ function safna(ar, g) {
   (g.innkaup || []).forEach((r) => {
     if (!FELOG.includes(r.felag)) { ovist++; return; }
     if (/redder/i.test(String(r.seljandi || ''))) redderLesid.add(nrLykill(r.reikningsnr));
-    kaup(r.felag, r.d, r.flokkur, r.an_vsk, r.vsk, r.vsk == null);
+    kaup(r.felag, r.d, r.flokkur, r.an_vsk, r.vsk, r.vsk == null, r.fradrattur);
   });
   if (ovist) ut.athugasemdir.push(ovist + ' innkaupaskjöl eru án félags (kaupandi óþekktur) og teljast hvergi fyrr en þau eru flokkuð.');
   // Redder-reikningar Brunahólfs eru til í sér töflu. Sami reikningur lesinn úr pósti/Drive telst aðeins einu sinni.
@@ -53,7 +55,7 @@ function safna(ar, g) {
   const skil = {}; (g.timabil || []).forEach((t) => { skil[t.felag + '|' + t.timabil] = t; });
   FELOG.forEach((felag) => {
     const f = ut.felog[felag];
-    f.manudir.forEach((m) => { ['sala', 'utskattur', 'sala_ur_stolpa', 'innkaup', 'innskattur'].forEach((k) => { m[k] = Math.round(m[k]); }); m.til_greidslu = m.utskattur - m.innskattur; });
+    f.manudir.forEach((m) => { ['sala', 'utskattur', 'sala_ur_stolpa', 'innkaup', 'innskattur', 'innskattur_hafnad'].forEach((k) => { m[k] = Math.round(m[k]); }); m.til_greidslu = m.utskattur - m.innskattur; });
     f.timabil.forEach((t, i) => {
       const a = f.manudir[i * 2], b = f.manudir[i * 2 + 1];
       t.utskattur = a.utskattur + b.utskattur; t.innskattur = a.innskattur + b.innskattur; t.til_greidslu = t.utskattur - t.innskattur;
@@ -68,7 +70,7 @@ function safna(ar, g) {
         }
       }
     });
-    f.samtals = ['sala', 'utskattur', 'innkaup', 'innskattur', 'til_greidslu', 'skjol', 'solufjoldi'].reduce((o, k) => { o[k] = f.manudir.reduce((s, m) => s + m[k], 0); return o; }, {});
+    f.samtals = ['sala', 'utskattur', 'innkaup', 'innskattur', 'innskattur_hafnad', 'til_greidslu', 'skjol', 'solufjoldi'].reduce((o, k) => { o[k] = f.manudir.reduce((s, m) => s + m[k], 0); return o; }, {});
   });
   return ut;
 }
