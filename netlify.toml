@@ -343,6 +343,21 @@
 # gomul medan index.html var alltaf ferskt -> "klessa" i Krofu yfirliti eftir ad hun
 # var logud (Agnar og Anni sau nyja HTML med gamla theme.css). Nu endurstadfest eins
 # og HTML: einn 304 per skra per hledslu, aldrei gamalt utlit.
+
+# Service worker must ALWAYS be revalidated — browsers compare bytes to detect
+# updates. If this were cached, an installed PWA would never see sw.js changes.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# HTML pages must always revalidate so installed PWAs get the latest version.
+# Without this, Android WebAPKs can serve stale HTML indefinitely (02.12.2026).
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
 [[headers]]
   for = "/js/*"
   [headers.values]
