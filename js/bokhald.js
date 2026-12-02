@@ -216,12 +216,11 @@
     const lina = (heiti, gildi, o) => {
       o = o || {};
       const tolur = M.map((m, i) => gildi(m, i));
-      const mest = Math.max(1, ...tolur.map((x) => Math.abs(x || 0)));
       return '<tr class="' + (o.kl || '') + '"' + (o.attr || '') + '><th scope="row">' + heiti + '</th>'
         + tolur.map((x, i) => {
           if (!lidinn(i)) return '<td class="bk-tom">—</td>';
-          const br = o.sula === false ? 0 : Math.round(Math.abs(x || 0) / mest * 100);
-          return '<td' + (br ? ' style="background:linear-gradient(to right,rgba(143,106,28,.16) ' + br + '%,transparent ' + br + '%)"' : '') + (x < 0 ? ' class="bk-neg"' : '')
+          // Súlurnar í reitunum voru teknar út 02.12.2026 (Agnar: „taka burtu brúnu línurnar, frekar ruglandi“).
+          return '<td' + (x < 0 ? ' class="bk-neg"' : '')
             + (o.faerslur ? ' data-fman="' + String(i + 1).padStart(2, '0') + '" title="Sjá skjölin í ' + esc(M[i].heiti) + '"' : '') + '>' + (o.faerslur ? '<span class="bk-tengill">' + kr(x) + '</span>' : kr(x)) + (o.merki ? o.merki(M[i]) : '') + '</td>';
         }).join('')
         + '<td class="bk-sam">' + (o.samtals === false ? '' : kr(tolur.reduce((s, x, i) => s + (lidinn(i) ? (x || 0) : 0), 0))) + '</td></tr>';
@@ -273,7 +272,7 @@
     view.innerHTML = '<div class="rg-wrap">' + flipar('arid') + '<div class="rg-header"><div>'
       + '<div style="font-size:10.5px;font-weight:600;letter-spacing:2.5px;color:var(--gold-deep);text-transform:uppercase;margin-bottom:6px">Bókhald · árið í mánuðum</div>'
       + '<h1 class="rg-h1">' + esc((FELOG.find((x) => x[0] === ar.felag) || [])[1]) + ' ' + ar.ar + ' <span class="rg-sub" id="bk-meta">Sækir…</span></h1>'
-      + '<div class="rg-sub">Hvort félag fyrir sig: tvær kennitölur, tvær VSK-skrár. Súlan í hverjum reit sýnir mánuðinn á móti stærsta mánuði línunnar.</div></div>'
+      + '<div class="rg-sub">Hvort félag fyrir sig: tvær kennitölur, tvær VSK-skrár. Smelltu á tölu í línunum Innskattur eða Innkaupaskjöl til að sjá skjölin á bak við hana.</div></div>'
       + '<div class="rg-controls">' + FELOG.map((x) => '<button class="rg-tool' + (x[0] === ar.felag ? ' bk-virkt' : '') + '" data-felag="' + x[0] + '" aria-pressed="' + (x[0] === ar.felag) + '">' + x[1] + '</button>').join('')
       + '<select id="bk-ar-val" aria-label="Ár" style="padding:6px 8px;font-size:12px;border:1px solid var(--border);border-radius:6px">' + [0, 1].map((d) => { const a = new Date().getFullYear() - d; return '<option' + (a === ar.ar ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select></div></div>'
       + '<div id="bk-ar-host"><div class="bk-kort"><div class="bk-tomt">Sækir árið…</div></div></div></div>';
