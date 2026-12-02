@@ -50,7 +50,7 @@ function safna(ar, g) {
   });
   if (ovist) ut.athugasemdir.push(ovist + ' innkaupaskjöl eru án félags (kaupandi óþekktur) og teljast hvergi fyrr en þau eru flokkuð.');
   // Redder-reikningar Brunahólfs eru til í sér töflu. Sami reikningur lesinn úr pósti/Drive telst aðeins einu sinni.
-  (g.redder || []).forEach((r) => { if (!redderLesid.has(nrLykill(r.nr))) kaup('brunaholf', r.d, 'efni', r.an_vsk, r.vsk, false); });
+  (g.redder || []).forEach((r) => { if (!redderLesid.has(nrLykill(r.nr))) kaup('brunaholf', r.d, r.flokkur || 'efni', r.an_vsk, r.vsk, false); });
 
   const skil = {}; (g.timabil || []).forEach((t) => { skil[t.felag + '|' + t.timabil] = t; });
   FELOG.forEach((felag) => {

@@ -110,7 +110,7 @@ const KOSTN_STODUR = ['nytt', 'yfirfarid', 'hunsad'];
 /* Úrskurður á einu fylgiskjali. Aðeins flokkun og merkingar — ALDREI það sem stendur á skjalinu sjálfu
  * (seljandi, númer, dagsetning, upphæðir): því er ekki breytt hér. Skilar { breyting } með þeim reitum sem
  * komu inn, eða { villa }. lyklar = Set af gildum lykilnúmerum (null = ekki athugað). */
-function yfirfaraBreytingu(b, lyklar) {
+function yfirfaraBreytingu(b, lyklar, undirflokkar) {
   const inn = b || {}, ut = {};
   const id = parseInt(inn.id, 10);
   if (!Number.isInteger(id) || id < 1) return { villa: 'id vantar' };
@@ -121,6 +121,12 @@ function yfirfaraBreytingu(b, lyklar) {
   }
   if (a('stada')) { if (!KOSTN_STODUR.includes(inn.stada)) return { villa: 'Staða á að vera nytt, yfirfarid eða hunsad' }; ut.stada = inn.stada; }
   if (a('flokkur')) { if (!KOSTN_FLOKKAR.includes(inn.flokkur)) return { villa: 'Óþekktur flokkur' }; ut.flokkur = inn.flokkur; }
+  if (a('undirflokkur')) {
+    const u = inn.undirflokkur == null || inn.undirflokkur === '' ? null : String(inn.undirflokkur);
+    if (u && !/^[a-z0-9_]{2,40}$/.test(u)) return { villa: 'Ógildur undirflokkur' };
+    if (u && undirflokkar && !undirflokkar.has(u)) return { villa: 'Undirflokkur „' + u + '“ er ekki til' };
+    ut.undirflokkur = u;
+  }
   if (a('lykill')) {
     const l = inn.lykill == null || inn.lykill === '' ? null : String(inn.lykill).trim();
     if (l && !/^\d{3,6}$/.test(l)) return { villa: 'Lykilnúmer á að vera 3–6 tölustafir' };
@@ -137,4 +143,22 @@ function yfirfaraBreytingu(b, lyklar) {
   return { id, breyting: ut };
 }
 
-module.exports = { json, sb, sbH, krefjastStjornanda, FLOKKAR, FLOKKA_ID, VSK_THREP, yfirfaraLykil, thattaLista, KOSTN_FLOKKAR, KOSTN_STODUR, yfirfaraBreytingu };
+/* Innlestrarregla: seljandi (kennitala) og/eða texti sem á að finnast í vörulínum eða samantekt → undirflokkur.
+ * Sértækasta reglan vinnur: seljandi + texti (rod 20) > texti hjá öllum seljendum (30) > seljandi einn (40) > upphafsreglur (50).
+ * Skilar { regla } eða { villa }. */
+function yfirfaraReglu(b, undirflokkar) {
+  const inn = b || {};
+  const kt = String(inn.seljandi_kt == null ? '' : inn.seljandi_kt).replace(/\D/g, '');
+  if (kt && kt.length !== 10) return { villa: 'Kennitala seljanda á að vera 10 tölustafir' };
+  const texti = String(inn.texti == null ? '' : inn.texti).replace(/[%_\\]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (texti && texti.length < 2) return { villa: 'Vörutexti þarf að vera minnst 2 stafir' };
+  if (texti.length > 80) return { villa: 'Vörutexti má mest vera 80 stafir' };
+  if (!kt && !texti) return { villa: 'Regla þarf seljanda, vörutexta eða hvort tveggja' };
+  const uf = String(inn.undirflokkur || '');
+  if (!/^[a-z0-9_]{2,40}$/.test(uf) || (undirflokkar && !undirflokkar.has(uf))) return { villa: 'Veldu undirflokk sem reglan setur á skjölin' };
+  const nafn = String(inn.seljandi || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  const heiti = String(inn.heiti || '').trim().slice(0, 100) || [nafn || (kt ? 'kt. ' + kt : 'Allir seljendur'), texti ? '„' + texti + '“' : ''].filter(Boolean).join(' · ');
+  return { regla: { heiti, seljandi_kt: kt || null, texti: texti || null, undirflokkur: uf, rod: kt && texti ? 20 : texti ? 30 : 40, virk: true } };
+}
+
+module.exports = { json, sb, sbH, krefjastStjornanda, FLOKKAR, FLOKKA_ID, VSK_THREP, yfirfaraLykil, thattaLista, KOSTN_FLOKKAR, KOSTN_STODUR, yfirfaraBreytingu, yfirfaraReglu };

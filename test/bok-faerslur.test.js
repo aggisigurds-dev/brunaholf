@@ -40,3 +40,11 @@ test('ársyfirlit: úrskurðað „enginn innskattur“ → kostnaður telst, VS
   assert.strictEqual(bh.timabil[4].innskattur, 360);
   assert.strictEqual(bh.samtals.innskattur_hafnad, 96729);
 });
+
+test('yfirfaraBreytingu: undirflokkur verður að vera til; tómt hreinsar', () => {
+  const uf = new Set(['bilar', 'til_urskurdar']);
+  assert.deepStrictEqual(B.yfirfaraBreytingu({ id: 3, undirflokkur: 'bilar' }, null, uf).breyting, { undirflokkur: 'bilar' });
+  assert.deepStrictEqual(B.yfirfaraBreytingu({ id: 3, undirflokkur: '' }, null, uf).breyting, { undirflokkur: null });
+  assert.match(B.yfirfaraBreytingu({ id: 3, undirflokkur: 'einka' }, null, uf).villa, /ekki til/);
+  assert.match(B.yfirfaraBreytingu({ id: 3, undirflokkur: 'Bílar og ökutæki' }, null, uf).villa, /Ógildur/);
+});
