@@ -12,7 +12,7 @@
 const B = require('./_bok');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
-const REITIR = 'id,felag,uppruni,uppruna_id,account,efni,tegund,flokkur,lykill,seljandi,seljandi_kt,seljandi_vsknr,kaupandi,reikningsnr,dags,gjalddagi,'
+const REITIR = 'id,felag,uppruni,uppruna_id,account,efni,tegund,flokkur,undirflokkur,lykill,seljandi,seljandi_kt,seljandi_vsknr,kaupandi,reikningsnr,dags,gjalddagi,'
   + 'upphaed,upphaed_an_vsk,vsk,vsk_24,vsk_11,gjaldmidill,stada,ai_vissa,ai_villa,innskattur_fradrattarbaer,tvitak_af,samantekt,tilvisun,nota,skra_nafn,mime,mottekid_at,breytt_af';
 
 const GILD_TEGUND = new Set(['reikningur', 'kreditreikningur', 'kvittun', 'tollskjal']);
@@ -21,11 +21,11 @@ const dagsXl = (d) => (d ? new Date(String(d).slice(0, 10) + 'T00:00:00Z') : nul
 // [haus, gildi(f), breidd]
 const FAERSLU_DALKAR = [
   ['Nr.', (f) => f.id, 7], ['Dags.', (f) => dagsXl(f.dags), 11], ['Seljandi', (f) => f.seljandi || '', 30], ['Kt. seljanda', (f) => f.seljandi_kt || '', 12],
-  ['Reikn.nr.', (f) => f.reikningsnr || '', 16], ['Tegund', (f) => f.tegund || '', 16], ['Flokkur', (f) => f.flokkur || '', 14], ['Lykill', (f) => f.lykill || '', 8],
+  ['Reikn.nr.', (f) => f.reikningsnr || '', 16], ['Hvað er þetta', (f) => f.samantekt || '', 50], ['Tegund', (f) => f.tegund || '', 16], ['Flokkur', (f) => f._yfirflokkur || '', 22], ['Undirflokkur', (f) => f._undirflokkur || '', 38], ['Lykill', (f) => f.lykill || '', 8],
   ['Án VSK', (f) => f.upphaed_an_vsk, 12], ['VSK', (f) => f.vsk, 11], ['VSK 24 %', (f) => f.vsk_24, 11], ['VSK 11 %', (f) => f.vsk_11, 11], ['Með VSK', (f) => f.upphaed, 12],
   ['Gjaldmiðill', (f) => f.gjaldmidill || 'ISK', 6], ['Gjalddagi', (f) => dagsXl(f.gjalddagi), 11],
   ['Telst með', (f) => (telstMed(f) ? 'já' : 'nei'), 9], ['Innskattur frádráttarbær', (f) => (f.innskattur_fradrattarbaer === true ? 'já' : f.innskattur_fradrattarbaer === false ? 'nei' : ''), 12],
-  ['Staða', (f) => f.stada || '', 10], ['Tvítak af nr.', (f) => f.tvitak_af || '', 9], ['Stílað á', (f) => f.kaupandi || '', 26], ['Samantekt', (f) => f.samantekt || '', 60],
+  ['Staða', (f) => f.stada || '', 10], ['Tvítak af nr.', (f) => f.tvitak_af || '', 9], ['Stílað á', (f) => f.kaupandi || '', 26],
   ['Athugasemd', (f) => f.nota || '', 30], ['Pósthólf', (f) => f.account || '', 24], ['Mappa', (f) => f.efni || '', 24], ['Skrá', (f) => f.skra_nafn || '', 34], ['Barst', (f) => dagsXl(f.mottekid_at), 11],
 ];
 
@@ -55,7 +55,8 @@ exports.handler = async (event) => {
       let b = {}; try { b = JSON.parse(event.body || '{}'); } catch (_) { return B.json(400, { error: 'Ógilt JSON' }); }
       if (b.action !== 'breyta') return B.json(400, { error: 'action óþekkt' });
       const lyklar = new Set(((await B.sb('bok_lyklar?select=numer&limit=5000')) || []).map((x) => x.numer));
-      const y = B.yfirfaraBreytingu(b, lyklar);
+      const undirfl = new Set(((await B.sb('bok_undirflokkar?select=id&limit=500')) || []).map((x) => x.id));
+      const y = B.yfirfaraBreytingu(b, lyklar, undirfl);
       if (y.villa) return B.json(400, { error: y.villa });
       const ut = await B.sb('kostnadur?id=eq.' + y.id + '&select=' + REITIR, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(Object.assign({}, y.breyting, { breytt_af: hl.nafn })) });
       if (!ut || !ut.length) return B.json(404, { error: 'Færsla ' + y.id + ' fannst ekki' });
@@ -86,9 +87,10 @@ exports.handler = async (event) => {
     const ar = Math.min(Math.max(parseInt(p.ar || String(new Date().getUTCFullYear()), 10) || 2026, 2020), 2100);
     const fra = ar + '-01-01', til = (ar + 1) + '-01-01';
     // Ár skjalsins = útgáfudagur; skjal án dagsetningar fylgir móttökudegi svo það týnist ekki úr listanum.
-    const [faerslur, lyklar] = await Promise.all([
+    const [faerslur, lyklar, undirflokkar] = await Promise.all([
       allt('kostnadur?select=' + REITIR + '&or=(and(dags.gte.' + fra + ',dags.lt.' + til + '),and(dags.is.null,mottekid_at.gte.' + fra + ',mottekid_at.lt.' + til + '))&order=dags.desc.nullslast,id.desc'),
       B.sb('bok_lyklar?select=numer,heiti,flokkur&virkur=is.true&order=numer&limit=5000'),
+      B.sb('bok_undirflokkar?select=id,heiti,yfirflokkur,framtalslykill,lykill,rod&virkur=is.true&order=rod&limit=500'),
     ]);
     if (p.snid === 'xlsx') {
       // Excel-skjal: eitt blað á félag (félögunum er aldrei blandað) + „Án félags“. Allt sem var lesið er með og
@@ -96,6 +98,8 @@ exports.handler = async (event) => {
       const XLSX = require('xlsx');
       const wb = XLSX.utils.book_new();
       for (const [felag, heiti] of [['slokkvitaeki', 'Slökkvitæki'], ['brunaholf', 'Brunahólf'], [null, 'Án félags']]) {
+        const uf = {}; (undirflokkar || []).forEach((u) => { uf[u.id] = u; });
+        faerslur.forEach((f) => { const u = uf[f.undirflokkur]; f._yfirflokkur = u ? u.yfirflokkur : ''; f._undirflokkur = u ? u.heiti : ''; });
         const radir = faerslur.filter((f) => (felag ? f.felag === felag : !f.felag)).sort((a, b) => String(a.dags || '9').localeCompare(String(b.dags || '9')) || a.id - b.id);
         const ws = XLSX.utils.aoa_to_sheet([FAERSLU_DALKAR.map((d) => d[0])].concat(radir.map((f) => FAERSLU_DALKAR.map((d) => d[1](f)))));
         ws['!cols'] = FAERSLU_DALKAR.map((d) => ({ wch: d[2] }));
@@ -110,7 +114,7 @@ exports.handler = async (event) => {
     // Drive-mappan með bókhaldsreikningunum (Agnar 02.12.2026: „mátt setja hlekk inn á drive frá þessari síðu“) — úr stillingum, ekki föst í kóða.
     let drive = null;
     try { const st = ((await B.sb('app_kv?select=value&key=eq.bok_stillingar')) || [])[0]; drive = (st && st.value && st.value.drive_mappa) || null; } catch (_) { drive = null; }
-    return B.json(200, { ar, faerslur, lyklar: lyklar || [], flokkar: B.KOSTN_FLOKKAR, drive_mappa: drive, sott: new Date().toISOString() });
+    return B.json(200, { ar, faerslur, lyklar: lyklar || [], flokkar: B.KOSTN_FLOKKAR, undirflokkar: undirflokkar || [], drive_mappa: drive, sott: new Date().toISOString() });
   } catch (e) {
     return B.json(500, { error: String(e.message || e).slice(0, 300) });
   }

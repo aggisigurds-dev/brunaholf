@@ -110,7 +110,7 @@ const KOSTN_STODUR = ['nytt', 'yfirfarid', 'hunsad'];
 /* Úrskurður á einu fylgiskjali. Aðeins flokkun og merkingar — ALDREI það sem stendur á skjalinu sjálfu
  * (seljandi, númer, dagsetning, upphæðir): því er ekki breytt hér. Skilar { breyting } með þeim reitum sem
  * komu inn, eða { villa }. lyklar = Set af gildum lykilnúmerum (null = ekki athugað). */
-function yfirfaraBreytingu(b, lyklar) {
+function yfirfaraBreytingu(b, lyklar, undirflokkar) {
   const inn = b || {}, ut = {};
   const id = parseInt(inn.id, 10);
   if (!Number.isInteger(id) || id < 1) return { villa: 'id vantar' };
@@ -121,6 +121,12 @@ function yfirfaraBreytingu(b, lyklar) {
   }
   if (a('stada')) { if (!KOSTN_STODUR.includes(inn.stada)) return { villa: 'Staða á að vera nytt, yfirfarid eða hunsad' }; ut.stada = inn.stada; }
   if (a('flokkur')) { if (!KOSTN_FLOKKAR.includes(inn.flokkur)) return { villa: 'Óþekktur flokkur' }; ut.flokkur = inn.flokkur; }
+  if (a('undirflokkur')) {
+    const u = inn.undirflokkur == null || inn.undirflokkur === '' ? null : String(inn.undirflokkur);
+    if (u && !/^[a-z0-9_]{2,40}$/.test(u)) return { villa: 'Ógildur undirflokkur' };
+    if (u && undirflokkar && !undirflokkar.has(u)) return { villa: 'Undirflokkur „' + u + '“ er ekki til' };
+    ut.undirflokkur = u;
+  }
   if (a('lykill')) {
     const l = inn.lykill == null || inn.lykill === '' ? null : String(inn.lykill).trim();
     if (l && !/^\d{3,6}$/.test(l)) return { villa: 'Lykilnúmer á að vera 3–6 tölustafir' };

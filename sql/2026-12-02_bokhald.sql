@@ -168,3 +168,24 @@ alter table public.bok_lyklar
 
 -- ── 7. VSK-kóði lykils (U2 = sala efra þrep, I1 = innkaup neðra þrep …), eins og í lyklalistum Reglu og DK.
 alter table public.bok_lyklar add column if not exists vsk_kodi text;
+
+-- ── 8. Undirflokkar (Agnar 02.12.2026: „þú mátt alveg búa til einhverja flokka, sem við finnum lykil á síðar“) ──
+-- bok_undirflokkar: flokkur (yfirflokkur) + undirflokkur með TILLÖGU að framtalsreit; `lykill` er tómur þar til
+-- bókhaldslykill er valinn. kostnadur.undirflokkur vísar hingað. Reglur eftir seljanda eru í bok_reglur
+-- (undirflokkur, seljandi_kt / seljandi_nafn, texti) og þeim er beitt með bok_beita_reglum(): aðeins á skjöl sem
+-- hafa ENGAN undirflokk, svo handvirkt val yfirskrifast aldrei. Upphafsgögnin (18 undirflokkar, 108 reglur) voru
+-- sett inn með migration `bokhald_undirflokkar_2026_12_02`; þau eru gögn, ekki skema, og eru ekki endurtekin hér.
+create table if not exists public.bok_undirflokkar (
+  id            text primary key,
+  heiti         text not null,
+  yfirflokkur   text not null,
+  framtalslykill text,
+  lykill        text,
+  rod           integer not null default 100,
+  virkur        boolean not null default true,
+  nota          text,
+  created_at    timestamptz not null default now()
+);
+alter table public.bok_undirflokkar enable row level security;
+alter table public.kostnadur add column if not exists undirflokkur text;
+alter table public.bok_reglur add column if not exists undirflokkur text, add column if not exists seljandi_nafn text;
