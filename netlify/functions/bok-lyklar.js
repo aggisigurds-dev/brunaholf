@@ -2,7 +2,7 @@
 // setja inn bókhaldslykla stýringu“).
 //
 //   GET  /api/bok-lyklar                      → { lyklar, framtalslyklar, flokkar, notkun }
-//   POST /api/bok-lyklar { action:'vista', lykill:{ numer, heiti, flokkur?, vsk_threp?, framtalslykill?, virkur?, rod?, nota? } }
+//   POST /api/bok-lyklar { action:'vista', lykill:{ numer, heiti, flokkur?, vsk_threp?, vsk_kodi?, framtalslykill?, virkur?, rod?, nota? } }
 //   POST /api/bok-lyklar { action:'flytja_inn', texti:'<límdur listi>', profa?:true }   → { nyir, uppfaerdir, hafnad }
 //   POST /api/bok-lyklar { action:'virkni', numer, virkur:true|false }
 //
@@ -18,7 +18,7 @@ const B = require('./_bok');
 
 async function lesa() {
   const [lyklar, framtal, kost, reglur] = await Promise.all([
-    B.sb('bok_lyklar?select=numer,heiti,flokkur,vsk_threp,framtalslykill,virkur,rod,nota,stadfest_af,updated_at&order=numer&limit=5000'),
+    B.sb('bok_lyklar?select=numer,heiti,flokkur,vsk_threp,vsk_kodi,framtalslykill,virkur,rod,nota,stadfest_af,updated_at&order=numer&limit=5000'),
     B.sb('bok_framtalslyklar?select=numer,heiti,kafli,tegund,utgafa,stadfest&order=rod,numer&limit=2000'),
     B.sb('kostnadur?select=lykill&lykill=not.is.null&limit=20000'),
     B.sb('bok_reglur?select=lykill&lykill=not.is.null&virk=is.true&limit=5000'),
@@ -66,10 +66,18 @@ exports.handler = async (event) => {
       const til = new Map(((await B.sb('bok_lyklar?select=numer,heiti,flokkur&limit=5000')) || []).map((x) => [x.numer, x]));
       const nyir = gildir.filter((l) => !til.has(l.numer));
       const breyttir = gildir.filter((l) => til.has(l.numer) && (til.get(l.numer).heiti !== l.heiti || (l.flokkur && til.get(l.numer).flokkur !== l.flokkur)));
+      // Skattlyklar í listanum sem eru ekki í framtalslyklaskránni: skráðir sem ÓSTAÐFESTIR (heiti óþekkt) svo
+      // tengingin tapist ekki — þeir fá heiti og staðfestingu þegar reitaskrá Skattsins er lesin inn.
+      const nyirFramtal = [...new Set(nyir.map((l) => l.framtalslykill).filter((x) => x && !framtal.has(x)))];
       if (!b.profa) {
+        if (nyirFramtal.length) {
+          await B.sb('bok_framtalslyklar?on_conflict=numer', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
+            body: JSON.stringify(nyirFramtal.map((n) => ({ numer: n, heiti: 'Óþekktur reitur (úr innfluttum lyklalista)', stadfest: false, heimild: 'innflutningur lyklalista' }))) });
+        }
         if (nyir.length) {
           await B.sb('bok_lyklar', { method: 'POST', headers: { Prefer: 'return=minimal' },
-            body: JSON.stringify(nyir.map((l) => ({ numer: l.numer, heiti: l.heiti, flokkur: l.flokkur, stadfest_af: hl.nafn + ' (innflutningur)', updated_at: nu }))) });
+            body: JSON.stringify(nyir.map((l) => ({ numer: l.numer, heiti: l.heiti, flokkur: l.flokkur, vsk_threp: l.vsk_threp, vsk_kodi: l.vsk_kodi, framtalslykill: l.framtalslykill,
+              stadfest_af: hl.nafn + ' (innflutningur)', updated_at: nu }))) });
         }
         for (const l of breyttir) {
           const p = { heiti: l.heiti, updated_at: nu };
@@ -77,7 +85,7 @@ exports.handler = async (event) => {
           await B.sb('bok_lyklar?numer=eq.' + l.numer, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(p) });
         }
       }
-      return B.json(200, { ok: true, profa: !!b.profa, nyir: nyir.length, uppfaerdir: breyttir.length, obreyttir: gildir.length - nyir.length - breyttir.length, hafnad: hafnad.slice(0, 100) });
+      return B.json(200, { ok: true, profa: !!b.profa, nyir: nyir.length, uppfaerdir: breyttir.length, obreyttir: gildir.length - nyir.length - breyttir.length, nyir_framtalslyklar: nyirFramtal.length, hafnad: hafnad.slice(0, 100) });
     }
     return B.json(400, { error: 'action óþekkt' });
   } catch (e) {

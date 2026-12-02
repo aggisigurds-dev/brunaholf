@@ -68,7 +68,7 @@
       const n = (g.notkun || {})[l.numer];
       return '<div class="bk-r bk-l' + (l.virkur === false ? ' bk-ov' : '') + (st.valinn === l.numer ? ' bk-val' : '') + '" data-lykill="' + esc(l.numer) + '">'
         + '<span class="bk-nr">' + esc(l.numer) + '</span><span class="bk-h" title="' + esc(l.heiti) + '">' + esc(l.heiti) + '</span>'
-        + (l.vsk_threp == null ? '' : '<span class="bk-m">VSK ' + esc(l.vsk_threp) + ' %</span>')
+        + (l.vsk_threp == null && !l.vsk_kodi ? '' : '<span class="bk-m">VSK ' + esc([l.vsk_kodi, l.vsk_threp == null ? null : l.vsk_threp + ' %'].filter(Boolean).join(' · ')) + '</span>')
         + (l.framtalslykill ? '<span class="bk-m" title="' + esc((framtal[l.framtalslykill] || {}).heiti || '') + '">RSK ' + esc(l.framtalslykill) + '</span>' : '<span class="bk-m vantar">Framtalslykil vantar</span>')
         + (n ? '<span class="bk-m" title="Skjöl og reglur sem nota lykilinn">' + (n.skjol + n.reglur) + ' í notkun</span>' : '')
         + (l.virkur === false ? '<span class="bk-m">Óvirkur</span>' : '') + '</div>';
@@ -116,7 +116,8 @@
       + '<label for="bk-flokkur">Flokkur í rekstrar- eða efnahagsreikningi</label><select id="bk-flokkur"><option value="">Óflokkað</option>'
       + g.flokkar.map((f) => '<option value="' + esc(f.id) + '"' + val(l.flokkur, f.id) + '>' + esc((f.hluti === 'rekstur' ? 'Rekstur · ' : 'Efnahagur · ') + f.heiti) + '</option>').join('') + '</select>'
       + '<label for="bk-vsk">Sjálfgefið VSK-þrep</label><select id="bk-vsk"><option value="">Ekkert</option><option value="24"' + val(l.vsk_threp, 24) + '>24 %</option><option value="11"' + val(l.vsk_threp, 11) + '>11 %</option><option value="0"' + val(l.vsk_threp, 0) + '>0 % / undanþegið</option></select>'
-      + '<label for="bk-framtal">Framtalslykill (RSK 1.04)</label><select id="bk-framtal"><option value="">Ótengt</option>' + frOpt + '</select>'
+      + '<label for="bk-vskkodi">VSK-kóði (t.d. U2 = sala efra þrep, I1 = innkaup neðra þrep)</label><input type="text" id="bk-vskkodi" value="' + esc(l.vsk_kodi || '') + '" placeholder="U2" maxlength="2">'
+      + '<label for="bk-framtal">Framtalslykill / skattlykill (RSK 1.04)</label><select id="bk-framtal"><option value="">Ótengt</option>' + frOpt + '</select>'
       + (!(g.framtalslyklar || []).length ? '<div class="rg-sub">Framtalslyklar Skattsins eru ekki komnir í skrána enn.</div>' : '')
       + '<label for="bk-nota">Athugasemd</label><textarea id="bk-nota">' + esc(l.nota || '') + '</textarea>'
       + (n ? '<div class="rg-sub">Í notkun: ' + n.skjol + ' skjöl, ' + n.reglur + ' innlestrarreglur.</div>' : '')
@@ -140,7 +141,7 @@
       if (id === 'bk-loka' || id === 'bk-haetta') { st.valinn = null; st.innfl = false; st.bod = ''; return teikna(); }
       if (id === 'bk-vista') {
         const lykill = { numer: view.querySelector('#bk-numer').value.trim(), heiti: view.querySelector('#bk-heiti').value, flokkur: view.querySelector('#bk-flokkur').value || null,
-          vsk_threp: view.querySelector('#bk-vsk').value, framtalslykill: view.querySelector('#bk-framtal').value || null, nota: view.querySelector('#bk-nota').value };
+          vsk_threp: view.querySelector('#bk-vsk').value, vsk_kodi: view.querySelector('#bk-vskkodi').value, framtalslykill: view.querySelector('#bk-framtal').value || null, nota: view.querySelector('#bk-nota').value };
         const til = (st.gogn.lyklar || []).find((x) => x.numer === lykill.numer);
         if (st.valinn === '+' && til) return bod('Lykill ' + lykill.numer + ' er þegar til. Opnaðu hann til að breyta.', true);
         if (til) lykill.virkur = til.virkur;
@@ -158,7 +159,7 @@
         if (!texti.trim()) return bod('Límdu listann inn fyrst.', true);
         t.disabled = true;
         const j = await kalla({ action: 'flytja_inn', texti, profa: id === 'bk-profa' });
-        const sam = j.nyir + ' nýir, ' + j.uppfaerdir + ' með nýtt heiti, ' + j.obreyttir + ' óbreyttir' + (j.hafnad.length ? ', ' + j.hafnad.length + ' línum hafnað' : '');
+        const sam = j.nyir + ' nýir, ' + j.uppfaerdir + ' með nýtt heiti, ' + j.obreyttir + ' óbreyttir' + (j.nyir_framtalslyklar ? ', ' + j.nyir_framtalslyklar + ' nýir skattlyklar (óstaðfestir)' : '') + (j.hafnad.length ? ', ' + j.hafnad.length + ' línum hafnað' : '');
         const haf = j.hafnad.slice(0, 8).map((h) => '<div class="bk-villa">' + esc((h.lina ? 'Lína ' + h.lina + ': ' : '') + h.texti + ' — ' + h.astaeda) + '</div>').join('');
         st.bod = '<span class="bk-ok">' + esc((j.profa ? 'Prófun: ' : 'Flutt inn: ') + sam) + '</span>' + haf;
         if (!j.profa) { await saekja(); teiknaLista(); }

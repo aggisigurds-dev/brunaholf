@@ -165,3 +165,6 @@ alter table public.bok_lyklar
   add column if not exists virkur boolean not null default true,   -- lykli er aldrei eytt, aðeins gerður óvirkur
   add column if not exists nota text,
   add column if not exists updated_at timestamptz not null default now();
+
+-- ── 7. VSK-kóði lykils (U2 = sala efra þrep, I1 = innkaup neðra þrep …), eins og í lyklalistum Reglu og DK.
+alter table public.bok_lyklar add column if not exists vsk_kodi text;

@@ -63,8 +63,11 @@ function yfirfaraLykil(inn, framtal) {
   }
   const fl = l.framtalslykill == null || String(l.framtalslykill).trim() === '' ? null : String(l.framtalslykill).trim();
   if (fl && framtal && !framtal.has(fl)) return { villa: 'Framtalslykill „' + fl + '“ er ekki í skránni (lykill ' + numer + ')' };
+  // VSK-kóði að hætti bókhaldskerfa (U = útskattur, I = innskattur + tala, t.d. U2 = sala í efra þrepi).
+  const kodi = l.vsk_kodi == null || String(l.vsk_kodi).trim() === '' ? null : String(l.vsk_kodi).trim().toUpperCase();
+  if (kodi && !/^[UI]\d$/.test(kodi)) return { villa: 'VSK-kóði lykils ' + numer + ' á að vera U eða I og ein tala (t.d. U2, I1)' };
   return { lykill: {
-    numer, heiti, flokkur, vsk_threp: vsk, framtalslykill: fl,
+    numer, heiti, flokkur, vsk_threp: vsk, vsk_kodi: kodi, framtalslykill: fl,
     virkur: l.virkur == null ? true : !!l.virkur,
     rod: l.rod == null || l.rod === '' || isNaN(+l.rod) ? null : Math.round(+l.rod),
     nota: l.nota ? String(l.nota).slice(0, 400) : null,
@@ -72,21 +75,31 @@ function yfirfaraLykil(inn, framtal) {
 }
 
 /* Límdur lyklalisti (úr DK-útflutningi eða Excel): ein lína per lykil, „númer<skil>heiti[<skil>flokkur]“ þar
- * sem skil eru tab, semíkomma eða 2+ bil. Hauslínur og tómar línur detta út. Skilar { lyklar, hafnad }. */
+ * sem skil eru tab, semíkomma eða 2+ bil. Fleiri dálkar (VSK-kóði, %, skattlykill) mega fylgja með tab eða
+ * semíkommu. Hauslínur, yfirlyklar án heitis og tómar línur detta út. Skilar { lyklar, hafnad }. */
 function thattaLista(texti) {
   const lyklar = [], hafnad = [], sed = new Set();
   String(texti || '').split(/\r?\n/).forEach((lina, i) => {
     const hrein = lina.replace(/^﻿/, '').trim();
     if (!hrein) return;
     const m = hrein.match(/^"?(\d{3,6})"?\s*(?:\t|;|,|\s{2,}|\s[-–]\s|\s)\s*(.+)$/);
-    if (!m) { if (/\d/.test(hrein) || hafnad.length < 50) hafnad.push({ lina: i + 1, texti: hrein.slice(0, 80), astaeda: 'ekki „númer heiti“' }); return; }
+    if (!m) { if (/\d/.test(hrein)) hafnad.push({ lina: i + 1, texti: hrein.slice(0, 80), astaeda: 'ekki „númer heiti“' }); return; }
     const hlutar = m[2].split(/\t|;/).map((x) => x.replace(/^"|"$/g, '').trim());
     const heiti = hlutar[0];
     if (!heiti) { hafnad.push({ lina: i + 1, texti: hrein.slice(0, 80), astaeda: 'heiti vantar' }); return; }
     if (sed.has(m[1])) { hafnad.push({ lina: i + 1, texti: hrein.slice(0, 80), astaeda: 'númer tvítekið í listanum' }); return; }
     sed.add(m[1]);
-    const fl = hlutar[1] && FLOKKA_ID.has(hlutar[1]) ? hlutar[1] : null;
-    lyklar.push({ numer: m[1], heiti, flokkur: fl });
+    // Aukadálkar (tab/semíkomma) þekkjast á sniði, óháð röð: flokkur, VSK-kóði (U2/I1), VSK-% (24/11/0) og
+    // skattlykill = framtalslykill (fjögurra stafa reitur á RSK 1.04), eins og í lyklalista Reglu og DK.
+    const l = { numer: m[1], heiti, flokkur: null };
+    hlutar.slice(1).forEach((h) => {
+      if (!h) return;
+      if (FLOKKA_ID.has(h)) l.flokkur = h;
+      else if (/^[UIui]\d$/.test(h)) l.vsk_kodi = h.toUpperCase();
+      else if (/^(24|11|0)([.,]0+)?\s*%?$/.test(h)) l.vsk_threp = parseInt(h, 10);
+      else if (/^\d{4}$/.test(h)) l.framtalslykill = h;
+    });
+    lyklar.push(l);
   });
   return { lyklar, hafnad };
 }
