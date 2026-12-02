@@ -109,8 +109,10 @@ async function vinna(verk, fjoldi, fall) {
 }
 
 exports.handler = async (event) => {
+  // _vord-hliðið er slökkt og ver ekki: fallið kostar AI-lestur, svo stjórnandakakan er staðfest hér.
+  if ((await require('./_bok').krefjastStjornanda(event)).svar) return;
   const p = (event && event.queryStringParameters) || {};
-  const uppruni = ['pv', 'drive', 'allt'].includes(p.uppruni) ? p.uppruni : 'allt';
+  const uppruni =['pv', 'drive', 'allt'].includes(p.uppruni) ? p.uppruni : 'allt';
   const fra = L.dagsEda(p.fra) || '2026-01-01';
   const tilD = L.dagsEda(p.til) || '2100-01-01';
   const max = Math.min(Math.max(parseInt(p.max || '120', 10) || 120, 1), 400);

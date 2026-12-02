@@ -143,3 +143,25 @@ order by coalesce(k.seljandi_kt, 'x' || k.id::text),
 insert into public.app_kv (key, value, updated_at)
 values ('bok_stillingar', '{"drive_mappa":"1U0Xhh1wXP5qnKqr-Hsuah6WhvpCBpCzk"}'::jsonb, now())
 on conflict (key) do nothing;
+
+-- ── 6. Lyklastýring (02.12.2026): framtalslyklar RSK 1.04 + tenging bókhaldslykils við framtalsreit ──
+-- bok_framtalslyklar: reitir skattframtals rekstraraðila. Aðeins reitir sem sáust í frumheimild Skattsins
+-- fá stadfest = true; utgafa = tekjuárið sem eyðublaðið á við (reitir breytast milli ára).
+create table if not exists public.bok_framtalslyklar (
+  numer       text primary key,
+  heiti       text not null,
+  kafli       text,
+  tegund      text,                          -- tekjur | gjold | eignir | skuldir | eigid_fe | skattur | annad
+  formerki    text,
+  utgafa      text,
+  stadfest    boolean not null default false,
+  heimild     text,
+  rod         integer,
+  created_at  timestamptz not null default now()
+);
+alter table public.bok_framtalslyklar enable row level security;
+alter table public.bok_lyklar
+  add column if not exists framtalslykill text,            -- → bok_framtalslyklar.numer
+  add column if not exists virkur boolean not null default true,   -- lykli er aldrei eytt, aðeins gerður óvirkur
+  add column if not exists nota text,
+  add column if not exists updated_at timestamptz not null default now();

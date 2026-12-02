@@ -1,0 +1,94 @@
+// _bok.js — deilt fyrir bókhaldsföllin (bok-*.js): Supabase-köll, stjórnandahlið og hrein lyklaföll.
+//
+// HLIÐIÐ: _vord.vafinn er SLÖKKT (SLOKKT = true síðan 17.11.2026) og hleypir öllu í gegn. Bókhaldsgögn
+// (lyklar, birgjar, bankafærslur) mega ekki standa opin á netinu, svo bok-föllin staðfesta SJÁLF undirrituðu
+// hub_user-kökuna með _vord.hver() og krefjast stjórnanda. Sama aðferð og daily-health.js / timavera-pull.js.
+'use strict';
+
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+const json = (code, body) => ({ statusCode: code, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, body: JSON.stringify(body) });
+const sbH = (extra) => Object.assign({ apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }, extra || {});
+async function sb(path, opt) {
+  const r = await fetch(SUPABASE_URL + '/rest/v1/' + path, Object.assign({}, opt, { headers: sbH(Object.assign({ 'content-type': 'application/json' }, (opt && opt.headers) || {})) }));
+  if (!r.ok) throw new Error('Supabase ' + r.status + ' ' + (await r.text()).slice(0, 200));
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+}
+
+/* Skilar { nafn } fyrir innskráðan stjórnanda, annars { svar } (401/403/502) sem fallið skilar óbreyttu. */
+async function krefjastStjornanda(event) {
+  const h = await require('./_vord').hver(event);
+  if (h.villa) return { svar: json(h.villa === 502 || h.villa === 503 ? h.villa : 401, { error: 'Innskráning vantar' }) };
+  if (!h.stjornandi) return { svar: json(403, { error: 'Aðeins stjórnandi' }) };
+  return { nafn: h.nafn };
+}
+
+// ── Lyklar ───────────────────────────────────────────────────────────────────────────────────────────
+// Flokkarnir raða lyklum í rekstrarreikning og efnahag. Röðin hér er röðin á skjánum.
+const FLOKKAR = [
+  { id: 'tekjur', heiti: 'Rekstrartekjur', hluti: 'rekstur' },
+  { id: 'vorunotkun', heiti: 'Vörunotkun og aðkeypt efni', hluti: 'rekstur' },
+  { id: 'laun', heiti: 'Laun og launatengd gjöld', hluti: 'rekstur' },
+  { id: 'annar_rekstrarkostnadur', heiti: 'Annar rekstrarkostnaður', hluti: 'rekstur' },
+  { id: 'afskriftir', heiti: 'Afskriftir', hluti: 'rekstur' },
+  { id: 'fjarmagnslidir', heiti: 'Fjármunatekjur og fjármagnsgjöld', hluti: 'rekstur' },
+  { id: 'skattar', heiti: 'Skattar', hluti: 'rekstur' },
+  { id: 'fastafjarmunir', heiti: 'Fastafjármunir', hluti: 'efnahagur' },
+  { id: 'veltufjarmunir', heiti: 'Veltufjármunir', hluti: 'efnahagur' },
+  { id: 'eigid_fe', heiti: 'Eigið fé', hluti: 'efnahagur' },
+  { id: 'langtimaskuldir', heiti: 'Langtímaskuldir', hluti: 'efnahagur' },
+  { id: 'skammtimaskuldir', heiti: 'Skammtímaskuldir', hluti: 'efnahagur' },
+  { id: 'vsk', heiti: 'Virðisaukaskattur (uppgjörslyklar)', hluti: 'efnahagur' },
+];
+const FLOKKA_ID = new Set(FLOKKAR.map((f) => f.id));
+const VSK_THREP = [24, 11, 0];
+
+/* Yfirfer einn lykil. Skilar { lykill } hreinsaðan eða { villa }. framtal = Set af gildum framtalslyklum
+ * (null = ekki athugað). Númerið er ALDREI búið til hér — það kemur úr DK-lista bókara eða frá notanda. */
+function yfirfaraLykil(inn, framtal) {
+  const l = inn || {};
+  const numer = String(l.numer == null ? '' : l.numer).trim();
+  if (!/^\d{3,6}$/.test(numer)) return { villa: 'Lykilnúmer á að vera 3–6 tölustafir (fékk „' + numer.slice(0, 20) + '“)' };
+  const heiti = String(l.heiti == null ? '' : l.heiti).replace(/\s+/g, ' ').trim();
+  if (!heiti) return { villa: 'Heiti vantar á lykil ' + numer };
+  if (heiti.length > 120) return { villa: 'Heiti lykils ' + numer + ' er lengra en 120 stafir' };
+  const flokkur = l.flokkur == null || l.flokkur === '' ? null : String(l.flokkur);
+  if (flokkur && !FLOKKA_ID.has(flokkur)) return { villa: 'Óþekktur flokkur „' + flokkur + '“ á lykli ' + numer };
+  let vsk = null;
+  if (!(l.vsk_threp == null || l.vsk_threp === '')) {
+    vsk = +String(l.vsk_threp).replace(',', '.').replace('%', '');
+    if (!VSK_THREP.includes(vsk)) return { villa: 'VSK-þrep lykils ' + numer + ' á að vera 24, 11, 0 eða autt' };
+  }
+  const fl = l.framtalslykill == null || String(l.framtalslykill).trim() === '' ? null : String(l.framtalslykill).trim();
+  if (fl && framtal && !framtal.has(fl)) return { villa: 'Framtalslykill „' + fl + '“ er ekki í skránni (lykill ' + numer + ')' };
+  return { lykill: {
+    numer, heiti, flokkur, vsk_threp: vsk, framtalslykill: fl,
+    virkur: l.virkur == null ? true : !!l.virkur,
+    rod: l.rod == null || l.rod === '' || isNaN(+l.rod) ? null : Math.round(+l.rod),
+    nota: l.nota ? String(l.nota).slice(0, 400) : null,
+  } };
+}
+
+/* Límdur lyklalisti (úr DK-útflutningi eða Excel): ein lína per lykil, „númer<skil>heiti[<skil>flokkur]“ þar
+ * sem skil eru tab, semíkomma eða 2+ bil. Hauslínur og tómar línur detta út. Skilar { lyklar, hafnad }. */
+function thattaLista(texti) {
+  const lyklar = [], hafnad = [], sed = new Set();
+  String(texti || '').split(/\r?\n/).forEach((lina, i) => {
+    const hrein = lina.replace(/^﻿/, '').trim();
+    if (!hrein) return;
+    const m = hrein.match(/^"?(\d{3,6})"?\s*(?:\t|;|,|\s{2,}|\s[-–]\s|\s)\s*(.+)$/);
+    if (!m) { if (/\d/.test(hrein) || hafnad.length < 50) hafnad.push({ lina: i + 1, texti: hrein.slice(0, 80), astaeda: 'ekki „númer heiti“' }); return; }
+    const hlutar = m[2].split(/\t|;/).map((x) => x.replace(/^"|"$/g, '').trim());
+    const heiti = hlutar[0];
+    if (!heiti) { hafnad.push({ lina: i + 1, texti: hrein.slice(0, 80), astaeda: 'heiti vantar' }); return; }
+    if (sed.has(m[1])) { hafnad.push({ lina: i + 1, texti: hrein.slice(0, 80), astaeda: 'númer tvítekið í listanum' }); return; }
+    sed.add(m[1]);
+    const fl = hlutar[1] && FLOKKA_ID.has(hlutar[1]) ? hlutar[1] : null;
+    lyklar.push({ numer: m[1], heiti, flokkur: fl });
+  });
+  return { lyklar, hafnad };
+}
+
+module.exports = { json, sb, sbH, krefjastStjornanda, FLOKKAR, FLOKKA_ID, VSK_THREP, yfirfaraLykil, thattaLista };
