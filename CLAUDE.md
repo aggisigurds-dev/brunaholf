@@ -161,10 +161,10 @@ fært, orðrétt. Hver þeirra hleðst AÐEINS þegar hann er kallaður til.
 hans beint þegar þú þarft bara þekkinguna. **Ekki afrita innihald þeirra hingað** — ein
 staðreynd á að eiga sér einn stað, annars rekur hún í sundur.
 
-**Svari Agent-tólið `Agent type '…' not found`** er lotan ræst utan repó-rótarinnar (t.d. í möppunni fyrir
-ofan). Þá hlaðast hvorki agentar, skills né `SessionStart`-hookurinn (mælt 02.12.2026, sjá
-`../slokkvitaeki/docs/AGENTASKRA.md`). Segðu Agnari það í einni línu og keyrðu agentinn sem `general-purpose`
-með skrána hans orðrétt á meðan.
+**Svari Agent-tólið `Agent type '…' not found`** er lotan ræst utan repó-rótarinnar og bendlana vantar á vélina
+(mælt 02.12.2026, sjá `../slokkvitaeki/docs/AGENTASKRA.md`). Ekki stoppa og ekki spyrja Agnar: keyrðu
+`node ../slokkvitaeki/tools/agenta-bendlar.cjs --sync` (bendlar í `~/.claude/agents`, virka frá næstu lotu) og
+agentinn sem `general-purpose` með skrána hans orðrétt á meðan. Tólið keyrir líka sjálft við upphaf lotu.
 
 **Verklags-skills (`.claude/skills/`):** `gata-manadarlok` (mánaðarlok NLSH + Heklureits — frosnir
 mánuðir, drög, PDF) · `bh-pdf` (jsPDF-útlit: haus, Playfair, töflustílar) · `vidmotsprof` (prófa í
