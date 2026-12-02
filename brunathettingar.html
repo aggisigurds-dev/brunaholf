@@ -121,6 +121,8 @@
   @media(min-width:720px){.items{grid-template-columns:1fr 1fr 1fr}.names{grid-template-columns:1fr 1fr 1fr}}
 </style>
   <script src="/js/dags-snid.js?v=20260918b"></script>
+<!-- PWA service worker: same as index.html — clears caches, ensures fresh content (02.12.2026). -->
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){try{if(window.caches&&caches.keys){caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));});}}catch(e){}navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(r){try{r.update();}catch(e){}}).catch(function(){});});}</script>
 </head>
 <body>
 <header class="bt-head">
