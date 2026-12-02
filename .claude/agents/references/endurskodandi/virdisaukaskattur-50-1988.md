@@ -12,5 +12,5 @@
 | **20. gr.** | Reikningur skal sýna: útgáfudag, nafn og kt kaupanda og seljanda, VSK-númer seljanda, tegund sölu, magn, einingarverð, heildarverð og fjárhæð VSK. Reikningar skulu **fyrir fram tölusettir í samfelldri töluröð**. Við sölu til skattskylds aðila skal VSK-fjárhæðin ætíð koma fram. |
 | 21. gr. | Við staðgreiðslusölu smásöluverslana er ekki skylt að gefa út reikning (sjóðvélarstrimill nægir). |
 | 23. gr. | Reglugerðarheimild um bókhald og fylgiskjöl (rg. 50/1993). |
-| **24. gr.** | **Uppgjörstímabil eru tveir mánuðir** (jan–feb, mar–apr, maí–jún, júl–ágú, sep–okt, nóv–des). Ráðherra ákveður rafræn skil í reglugerð. Gjalddagi er 5. dagur annars mánaðar eftir lok tímabils (skv. rg. 667/1995; regluna sjálfa er að finna í lögunum um sérskil, en gjalddagi almennra skila er óstaðfestur í frumtexta reglugerðarinnar). |
+| **24. gr.** | **Uppgjörstímabil eru tveir mánuðir** (jan–feb, mar–apr, maí–jún, júl–ágú, sep–okt, nóv–des). Ráðherra ákveður rafræn skil í reglugerð. Gjalddagi er 5. dagur annars mánaðar eftir lok tímabils og færist á næsta virkan dag beri hann upp á helgidag eða almennan frídag (4. mgr. 24. gr.; lesið 02.12.2026, sjá `vinnubrogd-og-skil-2026.md`). Skattadagatal Skattsins 2026 skráir sep–okt á 7.12.2026. |
 | 25.–27. gr. | Áætlun, endurákvörðun og álag við vanskil á skýrslu. |

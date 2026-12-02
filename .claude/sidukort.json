@@ -487,6 +487,31 @@
    ]
   },
   {
+   "id": "bokhald",
+   "titill": "Bókhald",
+   "tegund": "flipi",
+   "leid": "/#bokhald",
+   "skilgreind": [
+    "js/bokhald.js#renderBokhald",
+    "netlify/functions/bok-lyklar.js"
+   ],
+   "yfir": null,
+   "eigandi": "endurskodandi",
+   "undiragentar": [
+    "bokari",
+    "rukkari",
+    "gagnaleidslur"
+   ],
+   "kveikjuord": [
+    "bókhaldslykill",
+    "bókhaldslyklar",
+    "framtalslykill",
+    "lyklastýring",
+    "fylgiskjöl",
+    "bok-lesa"
+   ]
+  },
+  {
    "id": "nlsh",
    "titill": "Landsspítalinn",
    "tegund": "flipi",

@@ -22,7 +22,6 @@ const { freshAccessTokenFor } = require('./_google');
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const ANTHROPIC = process.env.ANTHROPIC_API_KEY || '';
-const MODEL = process.env.KOSTNADUR_MODEL || 'claude-opus-5';
 const ACCOUNT = 'eldklar@eldklar.is';
 const BUCKET = 'kostnadur';
 const TIMA_HAMARK_MS = 13 * 60 * 1000;   // skilur eftir svigrúm innan 15 mín hámarks Netlify
@@ -113,82 +112,12 @@ async function vista(pathName, buf, mime) {
 }
 
 // ── Claude ───────────────────────────────────────────────────────────────────
-const nullable = (t) => ({ anyOf: [{ type: t }, { type: 'null' }] });
-const SCHEMA = {
-  type: 'object', additionalProperties: false,
-  properties: {
-    tegund: { type: 'string', enum: ['reikningur', 'kvittun', 'teya_yfirlit', 'kortayfirlit', 'greidsluselill', 'okkar_reikningur', 'tilbod', 'annad'] },
-    flokkur: { type: 'string', enum: ['verkstaedi', 'verk', 'lager', 'efni', 'rekstur', 'bill', 'hugbunadur', 'annad', 'ekki_kostnadur'] },
-    seljandi: nullable('string'),
-    seljandi_kt: nullable('string'),
-    reikningsnr: nullable('string'),
-    dags: nullable('string'),
-    gjalddagi: nullable('string'),
-    upphaed: nullable('number'),
-    vsk: nullable('number'),
-    gjaldmidill: nullable('string'),
-    tilvisun: nullable('string'),
-    samantekt: { type: 'string' },
-    vissa: { type: 'number' },
-    linur: {
-      type: 'array',
-      items: {
-        type: 'object', additionalProperties: false,
-        properties: { lysing: { type: 'string' }, magn: nullable('number'), einingarverd: nullable('number'), upphaed: nullable('number'), dags: nullable('string'), kort: nullable('string') },
-        required: ['lysing', 'magn', 'einingarverd', 'upphaed', 'dags', 'kort'],
-      },
-    },
-  },
-  required: ['tegund', 'flokkur', 'seljandi', 'seljandi_kt', 'reikningsnr', 'dags', 'gjalddagi', 'upphaed', 'vsk', 'gjaldmidill', 'tilvisun', 'samantekt', 'vissa', 'linur'],
-};
-const SYSTEM =
-  'Þú lest viðhengi sem bárust í pósthólf Slökkvitækis ehf. (eldklar@eldklar.is), íslensks fyrirtækis sem ' +
-  'þjónustar slökkvitæki, brunaslöngur og reykskynjara, rekur verkstæði og fer í úttektir hjá viðskiptavinum. ' +
-  'Móðurfélagið er Brunahólf ehf. Dragðu út gögnin og flokkaðu skjalið.\n' +
-  'tegund: reikningur (reikningur frá birgi/seljanda á okkur), kvittun, teya_yfirlit (uppgjör/yfirlit frá Teya ' +
-  'kortafyrirtækinu — færslur í linur), kortayfirlit (kreditkortayfirlit), greidsluselill, okkar_reikningur ' +
-  '(reikningur sem VIÐ gáfum út — Slökkvitæki/Brunahólf er seljandinn), tilbod, annad.\n' +
-  'flokkur: verkstaedi (rekstrarvörur/varahlutir/áfyllingarefni fyrir verkstæðið sjálft), verk (kostnaður sem ' +
-  'tilheyrir ákveðnu verki eða viðskiptavini — t.d. verknúmer, heimilisfang eða kúnni nefndur), lager (vörur keyptar ' +
-  'á lager: slökkvitæki, reykskynjarar, brunaslöngur, skilti og varahlutir til endursölu), efni (annað efni og ' +
-  'vörukaup), rekstur (sími, húsnæði, tryggingar, bókhald, skattar, gjöld), bill (eldsneyti, viðgerðir, ' +
-  'dekk), hugbunadur (áskriftir, hugbúnaður), annad, ekki_kostnadur (okkar eigin reikningar, auglýsingar, ' +
-  'skjöl sem eru ekki kostnaður).\n' +
-  'Upphæðir í krónum sem tölur án þúsundaskila (12.400 kr → 12400). upphaed = heildarupphæð MEÐ VSK. ' +
-  'Dagsetningar sem YYYY-MM-DD. seljandi_kt sem 10 tölustafir án bandstriks. tilvisun = verknúmer, tilvísun, ' +
-  'pöntunarnúmer, heimilisfang eða nafn viðskiptavinar sem skjalið nefnir (null ef ekkert). linur = vörulínur ' +
-  'reiknings, eða færslur á Teya-/kortayfirliti (dags + upphaed + kort ef sést). samantekt = ein stutt setning ' +
-  'á íslensku um hvað þetta er. vissa = 0–1 hversu viss þú ert um flokkunina. Notaðu null þegar gildi sést ekki ' +
-  '— aldrei giska á tölur.';
-
-async function lesa(att, buf, efni, fra) {
-  let blokk;
-  if (att.mime === 'application/pdf') blokk = { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: buf.toString('base64') } };
-  else if (att.mime === 'text/csv') blokk = { type: 'text', text: 'CSV-SKRÁ (' + att.fn + '):\n' + buf.toString('utf8').slice(0, 60000) };
-  else blokk = { type: 'image', source: { type: 'base64', media_type: att.mime === 'image/jpg' ? 'image/jpeg' : att.mime, data: buf.toString('base64') } };
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json', 'x-api-key': ANTHROPIC, 'anthropic-version': '2023-06-01',
-      'anthropic-beta': 'server-side-fallback-2026-07-01',
-    },
-    body: JSON.stringify({
-      model: MODEL, max_tokens: 12000, system: SYSTEM,
-      fallbacks: 'default',
-      output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
-      messages: [{ role: 'user', content: [blokk, { type: 'text', text: 'Skráarheiti: ' + att.fn + '\nEfnislína póstsins: ' + (efni || '') + '\nSendandi: ' + (fra || '') }] }],
-    }),
-  });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error('Claude ' + r.status + ': ' + JSON.stringify(j.error || j).slice(0, 240));
-  if (j.stop_reason === 'refusal') throw new Error('Claude hafnaði skjalinu' + (j.stop_details && j.stop_details.category ? ' (' + j.stop_details.category + ')' : ''));
-  if (j.stop_reason === 'max_tokens') throw new Error('Svarið klipptist (max_tokens)');
-  const text = (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
-  return JSON.parse(text);
-}
-const dagsEda = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) ? s : null);
-const tala = (v) => (v == null || v === '' || isNaN(+v) ? null : Math.round(+v));
-const kt = (s) => { const d = String(s || '').replace(/\D/g, ''); return d.length === 10 ? d : null; };
+// 02.12.2026: lesturinn sjálfur (snið, kerfisboð, kall) er í _kostnadur-lesa.js — sami lestur og
+// bok-lesa-background.js notar fyrir hin pósthólfin og Drive, svo skjal lesist eins hvaðan sem það kemur.
+const L = require('./_kostnadur-lesa');
+const MODEL = L.MODEL;
+const lesa = (att, buf, efni, fra) => L.lesa(att, buf, 'Efnislína póstsins: ' + (efni || '') + '\nSendandi: ' + (fra || ''));
+const VISB = L.visbendingUr(ACCOUNT, '');
 
 exports.handler = async (event) => {
   const p = (event && event.queryStringParameters) || {};
@@ -218,7 +147,9 @@ exports.handler = async (event) => {
     const endurMax = Math.min(Math.max(parseInt(p.endur || '20', 10) || 20, 0), 100);
     if (endurMax > 0) {
       const rr = await sb('kostnadur?select=id,storage_path,skra_nafn,mime,efni,sendandi,sendandi_email&ai_villa=not.is.null&breytt_af=is.null&order=id.desc&limit=' + endurMax);
-      const radir = rr.ok ? await rr.json() : [];
+      // 02.12.2026: sb() skilar þáttuðu JSON, ekki Response — `rr.ok` var alltaf undefined og
+      // endurlesturinn las því ALDREI neitt (raðir með ai_villa stóðu fastar).
+      const radir = Array.isArray(rr) ? rr : [];
       s.endurlesid = 0; s.endur_mistokst = 0;
       for (const rad of radir) {
         if (Date.now() - t0 > TIMA_HAMARK_MS) break;
@@ -228,16 +159,8 @@ exports.handler = async (event) => {
           if (!dl.ok) throw new Error('Storage ' + dl.status);
           const buf = Buffer.from(await dl.arrayBuffer());
           const ai = await lesa({ fn: rad.skra_nafn, mime: rad.mime }, buf, rad.efni || '', (rad.sendandi || '') + ' <' + (rad.sendandi_email || '') + '>');
-          const patch = {
-            tegund: ai.tegund, flokkur: ai.flokkur, seljandi: ai.seljandi, seljandi_kt: kt(ai.seljandi_kt),
-            reikningsnr: ai.reikningsnr, dags: dagsEda(ai.dags), gjalddagi: dagsEda(ai.gjalddagi),
-            upphaed: tala(ai.upphaed), vsk: tala(ai.vsk), gjaldmidill: ai.gjaldmidill || 'ISK',
-            linur: Array.isArray(ai.linur) ? ai.linur.slice(0, 300) : [], samantekt: ai.samantekt, tilvisun: ai.tilvisun,
-            ai_vissa: typeof ai.vissa === 'number' ? ai.vissa : null,
-            ai: { model: MODEL, lesid: new Date().toISOString(), endurlesid: true },
-            ai_villa: null,
-          };
-          if (ai.flokkur === 'ekki_kostnadur' || ai.tegund === 'okkar_reikningur') patch.stada = 'hunsad';
+          const patch = Object.assign(L.radUrAi(ai), { ai: { model: MODEL, lesid: new Date().toISOString(), endurlesid: true }, ai_villa: null, felag: L.felagUr(ai, VISB) });
+          if (L.erHunsad(ai)) patch.stada = 'hunsad';
           await sb('kostnadur?id=eq.' + rad.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(patch) });
           s.endurlesid++;
         } catch (e) {
@@ -286,14 +209,8 @@ exports.handler = async (event) => {
           row.storage_path = pathName;
           try {
             const ai = await lesa(att, buf, efni, (fra.nafn || '') + ' <' + (fra.email || '') + '>');
-            Object.assign(row, {
-              tegund: ai.tegund, flokkur: ai.flokkur, seljandi: ai.seljandi, seljandi_kt: kt(ai.seljandi_kt),
-              reikningsnr: ai.reikningsnr, dags: dagsEda(ai.dags), gjalddagi: dagsEda(ai.gjalddagi),
-              upphaed: tala(ai.upphaed), vsk: tala(ai.vsk), gjaldmidill: ai.gjaldmidill || 'ISK',
-              linur: Array.isArray(ai.linur) ? ai.linur.slice(0, 300) : [], samantekt: ai.samantekt, tilvisun: ai.tilvisun,
-              ai_vissa: typeof ai.vissa === 'number' ? ai.vissa : null, ai: { model: MODEL, lesid: new Date().toISOString() },
-            });
-            if (ai.flokkur === 'ekki_kostnadur' || ai.tegund === 'okkar_reikningur') row.stada = 'hunsad';
+            Object.assign(row, L.radUrAi(ai), { ai: { model: MODEL, lesid: new Date().toISOString() }, felag: L.felagUr(ai, VISB) });
+            if (L.erHunsad(ai)) row.stada = 'hunsad';
           } catch (e) { row.ai_villa = String(e.message || e).slice(0, 400); }
           await sb('kostnadur?on_conflict=message_id,attachment_key', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(row) });
           s.nyjar++;

@@ -1,0 +1,91 @@
+// _bok-yfirlit.js — hrein samantekt: árið í mánuðum og VSK-tímabilum, hvort félag fyrir sig (02.12.2026).
+//
+// Agnar: „þarf örugglega að leiðrétta fyrir allt árið · þarf líka að sjá allt árið, alla mánuðina, comparison“.
+// Fallið tekur hráar raðir og skilar 12 mánuðum + 6 tvímánaðatímabilum per félag. Fyrir hvert tímabil:
+// REIKNAÐ (úr kerfinu), SKILAÐ (það sem bókari skilaði til Skattsins, skráð í bok_timabil.tolur) og
+// MISMUNUR = reiknað − skilað → það sem leiðréttingarskýrsla þyrfti að bera. Skilað = null → enginn mismunur
+// sýndur (aldrei giskað á hvað var skilað). Félögunum er aldrei blandað og engin samtala beggja er til.
+'use strict';
+
+const FELOG = ['brunaholf', 'slokkvitaeki'];
+const MAN = ['jan', 'feb', 'mar', 'apr', 'maí', 'jún', 'júl', 'ágú', 'sep', 'okt', 'nóv', 'des'];
+const tala = (v) => (v == null || v === '' || isNaN(+v) ? 0 : +v);
+const manIx = (d, ar) => { const m = /^(\d{4})-(\d{2})/.exec(String(d || '')); return m && +m[1] === ar ? +m[2] - 1 : -1; };
+const nrLykill = (s) => String(s || '').replace(/\D/g, '').replace(/^0+/, '');
+
+function tomtFelag(ar) {
+  return {
+    manudir: MAN.map((heiti, i) => ({ man: ar + '-' + String(i + 1).padStart(2, '0'), heiti, sala: 0, utskattur: 0, solufjoldi: 0, sala_ur_stolpa: 0,
+      innkaup: 0, innskattur: 0, skjol: 0, skjol_an_vsk: 0, flokkar: {} })),
+    timabil: [0, 2, 4, 6, 8, 10].map((i) => ({ timabil: ar + '-' + String(i + 1).padStart(2, '0'), heiti: MAN[i] + '–' + MAN[i + 1], utskattur: 0, innskattur: 0, til_greidslu: 0, skilad: null, mismunur: null, stada: 'opid' })),
+  };
+}
+
+/* g = { sl:[{d,an_vsk,vsk}], stolpi:[{d,upphaed}], bh:[{d,an_vsk,vsk}], innkaup:[{felag,d,flokkur,an_vsk,vsk,seljandi,reikningsnr}],
+ *       redder:[{d,nr,an_vsk,vsk}], timabil:[{felag,timabil,stada,tolur}] } */
+function safna(ar, g) {
+  const ut = { ar, felog: { brunaholf: tomtFelag(ar), slokkvitaeki: tomtFelag(ar) }, athugasemdir: [] };
+  const sala = (felag, d, an, vsk) => { const i = manIx(d, ar); if (i < 0) return null; const m = ut.felog[felag].manudir[i]; m.sala += tala(an); m.utskattur += tala(vsk); m.solufjoldi++; return m; };
+  (g.sl || []).forEach((r) => sala('slokkvitaeki', r.d, r.an_vsk, r.vsk));
+  (g.bh || []).forEach((r) => sala('brunaholf', r.d, r.an_vsk, r.vsk));
+  // Stólpi (eldra sölukerfi Slökkvitækja, til maí 2026) geymir aðeins heildarupphæð. VSK er ÁÆTLAÐUR 24/124 og
+  // upphæðin merkt sérstaklega svo enginn lesi hana sem staðfesta tölu.
+  let stolpi = 0;
+  (g.stolpi || []).forEach((r) => { const u = tala(r.upphaed), an = Math.round(u / 1.24); const m = sala('slokkvitaeki', r.d, an, u - an); if (m) { m.sala_ur_stolpa += an; stolpi++; } });
+  if (stolpi) ut.athugasemdir.push('Slökkvitæki jan–maí: ' + stolpi + ' reikningar úr Stólpa (eldra kerfi) bera aðeins heildarupphæð; VSK er áætlaður sem 24/124 og þarf staðfestingu bókara.');
+
+  const kaup = (felag, d, flokkur, an, vsk, vskVantar) => {
+    const i = manIx(d, ar); if (i < 0 || !ut.felog[felag]) return;
+    const m = ut.felog[felag].manudir[i]; m.innkaup += tala(an); m.innskattur += tala(vsk); m.skjol++; if (vskVantar) m.skjol_an_vsk++;
+    const f = (m.flokkar[flokkur || 'annad'] = m.flokkar[flokkur || 'annad'] || { an_vsk: 0, vsk: 0, n: 0 }); f.an_vsk += tala(an); f.vsk += tala(vsk); f.n++;
+  };
+  const redderLesid = new Set();
+  let ovist = 0;
+  (g.innkaup || []).forEach((r) => {
+    if (!FELOG.includes(r.felag)) { ovist++; return; }
+    if (/redder/i.test(String(r.seljandi || ''))) redderLesid.add(nrLykill(r.reikningsnr));
+    kaup(r.felag, r.d, r.flokkur, r.an_vsk, r.vsk, r.vsk == null);
+  });
+  if (ovist) ut.athugasemdir.push(ovist + ' innkaupaskjöl eru án félags (kaupandi óþekktur) og teljast hvergi fyrr en þau eru flokkuð.');
+  // Redder-reikningar Brunahólfs eru til í sér töflu. Sami reikningur lesinn úr pósti/Drive telst aðeins einu sinni.
+  (g.redder || []).forEach((r) => { if (!redderLesid.has(nrLykill(r.nr))) kaup('brunaholf', r.d, 'efni', r.an_vsk, r.vsk, false); });
+
+  const skil = {}; (g.timabil || []).forEach((t) => { skil[t.felag + '|' + t.timabil] = t; });
+  FELOG.forEach((felag) => {
+    const f = ut.felog[felag];
+    f.manudir.forEach((m) => { ['sala', 'utskattur', 'sala_ur_stolpa', 'innkaup', 'innskattur'].forEach((k) => { m[k] = Math.round(m[k]); }); m.til_greidslu = m.utskattur - m.innskattur; });
+    f.timabil.forEach((t, i) => {
+      const a = f.manudir[i * 2], b = f.manudir[i * 2 + 1];
+      t.utskattur = a.utskattur + b.utskattur; t.innskattur = a.innskattur + b.innskattur; t.til_greidslu = t.utskattur - t.innskattur;
+      const s = skil[felag + '|' + t.timabil];
+      if (s) {
+        t.stada = s.stada || 'opid';
+        const tl = s.tolur || {};
+        if (tl.utskattur != null && tl.innskattur != null) {
+          t.skilad = { utskattur: Math.round(tala(tl.utskattur)), innskattur: Math.round(tala(tl.innskattur)) };
+          t.skilad.til_greidslu = t.skilad.utskattur - t.skilad.innskattur;
+          t.mismunur = { utskattur: t.utskattur - t.skilad.utskattur, innskattur: t.innskattur - t.skilad.innskattur, til_greidslu: t.til_greidslu - t.skilad.til_greidslu };
+        }
+      }
+    });
+    f.samtals = ['sala', 'utskattur', 'innkaup', 'innskattur', 'til_greidslu', 'skjol', 'solufjoldi'].reduce((o, k) => { o[k] = f.manudir.reduce((s, m) => s + m[k], 0); return o; }, {});
+  });
+  return ut;
+}
+
+/* Yfirfer skráningu á því sem var skilað. Skilar { rad } eða { villa }. Báðar tölur tómar = hreinsa skráninguna. */
+function yfirfaraSkil(b, ar) {
+  const felag = String((b && b.felag) || '');
+  if (!FELOG.includes(felag)) return { villa: 'Félag vantar (brunaholf eða slokkvitaeki)' };
+  const timabil = String((b && b.timabil) || '');
+  if (!/^\d{4}-(01|03|05|07|09|11)$/.test(timabil)) return { villa: 'Tímabil á að vera fyrri mánuður tvímánaðatímabils, t.d. 2026-09' };
+  if (ar && +timabil.slice(0, 4) !== ar) return { villa: 'Tímabil er utan ársins ' + ar };
+  const tomt = (v) => v == null || String(v).trim() === '';
+  if (tomt(b.utskattur) && tomt(b.innskattur)) return { rad: { felag, timabil, tolur: null, stada: 'opid' } };
+  const lesa = (v) => { const s = String(v).replace(/\s|kr\.?/gi, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'); return /^-?\d+(\.\d+)?$/.test(s) ? Math.round(+s) : NaN; };
+  const u = lesa(b.utskattur), i = lesa(b.innskattur);
+  if (isNaN(u) || isNaN(i)) return { villa: 'Bæði útskattur og innskattur þurfa að vera tölur (eða báðir tómir)' };
+  return { rad: { felag, timabil, tolur: { utskattur: u, innskattur: i }, stada: 'skilad' } };
+}
+
+module.exports = { FELOG, MAN, safna, yfirfaraSkil, nrLykill };
