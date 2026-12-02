@@ -59,8 +59,9 @@ const SYSTEM =
   'Slökkvitæki ehf.: þjónusta við slökkvitæki, brunaslöngur og reykskynjara, verkstæði og vörusala). ' +
   'Dragðu út gögnin nákvæmlega eins og þau standa á skjalinu og flokkaðu það.\n' +
   'tegund: reikningur (reikningur frá birgi/seljanda á annað félagið), kreditreikningur (kredit frá birgi — ' +
-  'upphæðir NEIKVÆÐAR), kvittun, tollskjal (tollskýrsla/skuldfærsla aðflutningsgjalda, t.d. frá Eimskip eða ' +
-  'Samskipum — vsk = aðflutnings-VSK), teya_yfirlit (uppgjör frá Teya — færslur í linur), kortayfirlit, ' +
+  'upphæðir NEIKVÆÐAR), kvittun, tollskjal (tollskýrsla, skuldfærslutilkynning eða greiðsluskjal tollyfirvalda ' +
+  'vegna innflutnings — vsk = aðflutnings-VSK eins og hann stendur á skjalinu; á FLUTNINGSREIKNINGI frá Eimskip/' +
+  'Samskipum er tegundin reikningur og útlögð aðflutningsgjöld eru EKKI vsk reikningsins), teya_yfirlit (uppgjör frá Teya — færslur í linur), kortayfirlit, ' +
   'yfirlit_lanardrottins (hreyfinga-/stöðuyfirlit frá birgi, ekki reikningur), greidsluselill, okkar_reikningur ' +
   '(reikningur sem annað félagið OKKAR gaf út — við erum seljandinn), tilbod, annad.\n' +
   'flokkur: verkstaedi (rekstrarvörur/varahlutir/áfyllingarefni fyrir verkstæðið), verk (kostnaður á ákveðið ' +
