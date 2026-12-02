@@ -43,7 +43,7 @@ exports.handler = async (event) => {
       allt('solur?select=invoiced_at,created_at,upphaed_an_vsk,vsk_upphaed,hidden&status=eq.final&or=(invoiced_at.gte.' + fra + ',created_at.gte.' + fra + ')'),
       allt('stolpi_reikningar?select=dags,upphaed&dags=gte.' + fra + '&dags=lt.' + til),
       allt('invoices?select=utgafudagur,hofudstoll,upphaed_total&source=eq.payday&utgafudagur=gte.' + fra + '&utgafudagur=lt.' + til),
-      allt('v_bok_innkaup?select=felag,dags,flokkur,upphaed,upphaed_an_vsk,vsk,seljandi,reikningsnr,stada&dags=gte.' + fra + '&dags=lt.' + til + '&stada=neq.hunsad&gjaldmidill=eq.ISK'),   // erlendar upphæðir eru ekki krónur — teljast ekki fyrr en gengi er skráð
+      allt('v_bok_innkaup?select=felag,dags,flokkur,upphaed,upphaed_an_vsk,vsk,seljandi,reikningsnr,stada,innskattur_fradrattarbaer&dags=gte.' + fra + '&dags=lt.' + til + '&stada=neq.hunsad&gjaldmidill=eq.ISK'),   // erlendar upphæðir eru ekki krónur — teljast ekki fyrr en gengi er skráð
       allt('redder_invoices?select=invoice_nr,dagsetning,an_vsk,m_vsk&dagsetning=gte.' + fra + '&dagsetning=lt.' + til),
       allt('bok_timabil?select=felag,timabil,stada,tolur&timabil=gte.' + ar + '-01&timabil=lte.' + ar + '-12'),
     ]);
@@ -51,7 +51,7 @@ exports.handler = async (event) => {
       sl: sl.filter((r) => !r.hidden).map((r) => ({ d: String(r.invoiced_at || r.created_at).slice(0, 10), an_vsk: r.upphaed_an_vsk, vsk: r.vsk_upphaed })),
       stolpi: stolpi.map((r) => ({ d: r.dags, upphaed: r.upphaed })),
       bh: bh.map((r) => ({ d: r.utgafudagur, an_vsk: r.hofudstoll, vsk: (+r.upphaed_total || 0) - (+r.hofudstoll || 0) })),
-      innkaup: innkaup.map((r) => ({ felag: r.felag, d: r.dags, flokkur: r.flokkur, an_vsk: r.upphaed_an_vsk != null ? r.upphaed_an_vsk : (+r.upphaed || 0) - (+r.vsk || 0), vsk: r.vsk, seljandi: r.seljandi, reikningsnr: r.reikningsnr })),
+      innkaup: innkaup.map((r) => ({ felag: r.felag, d: r.dags, flokkur: r.flokkur, an_vsk: r.upphaed_an_vsk != null ? r.upphaed_an_vsk : (+r.upphaed || 0) - (+r.vsk || 0), vsk: r.vsk, seljandi: r.seljandi, reikningsnr: r.reikningsnr, fradrattur: r.innskattur_fradrattarbaer })),
       redder: redder.map((r) => ({ d: r.dagsetning, nr: r.invoice_nr, an_vsk: r.an_vsk, vsk: (+r.m_vsk || 0) - (+r.an_vsk || 0) })),
       timabil,
     });

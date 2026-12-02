@@ -104,4 +104,37 @@ function thattaLista(texti) {
   return { lyklar, hafnad };
 }
 
-module.exports = { json, sb, sbH, krefjastStjornanda, FLOKKAR, FLOKKA_ID, VSK_THREP, yfirfaraLykil, thattaLista };
+// ── Færslur (fylgiskjöl) ─────────────────────────────────────────────────────────────────────────────
+const KOSTN_FLOKKAR = ['verkstaedi', 'verk', 'lager', 'efni', 'rekstur', 'bill', 'hugbunadur', 'annad', 'ekki_kostnadur'];
+const KOSTN_STODUR = ['nytt', 'yfirfarid', 'hunsad'];
+/* Úrskurður á einu fylgiskjali. Aðeins flokkun og merkingar — ALDREI það sem stendur á skjalinu sjálfu
+ * (seljandi, númer, dagsetning, upphæðir): því er ekki breytt hér. Skilar { breyting } með þeim reitum sem
+ * komu inn, eða { villa }. lyklar = Set af gildum lykilnúmerum (null = ekki athugað). */
+function yfirfaraBreytingu(b, lyklar) {
+  const inn = b || {}, ut = {};
+  const id = parseInt(inn.id, 10);
+  if (!Number.isInteger(id) || id < 1) return { villa: 'id vantar' };
+  const a = (k) => Object.prototype.hasOwnProperty.call(inn, k);
+  if (a('felag')) {
+    if (!(inn.felag == null || inn.felag === '' || inn.felag === 'brunaholf' || inn.felag === 'slokkvitaeki')) return { villa: 'Félag á að vera brunaholf, slokkvitaeki eða autt' };
+    ut.felag = inn.felag || null;
+  }
+  if (a('stada')) { if (!KOSTN_STODUR.includes(inn.stada)) return { villa: 'Staða á að vera nytt, yfirfarid eða hunsad' }; ut.stada = inn.stada; }
+  if (a('flokkur')) { if (!KOSTN_FLOKKAR.includes(inn.flokkur)) return { villa: 'Óþekktur flokkur' }; ut.flokkur = inn.flokkur; }
+  if (a('lykill')) {
+    const l = inn.lykill == null || inn.lykill === '' ? null : String(inn.lykill).trim();
+    if (l && !/^\d{3,6}$/.test(l)) return { villa: 'Lykilnúmer á að vera 3–6 tölustafir' };
+    if (l && lyklar && !lyklar.has(l)) return { villa: 'Lykill ' + l + ' er ekki í lyklaskránni' };
+    ut.lykill = l;
+  }
+  if (a('innskattur_fradrattarbaer')) {
+    const v = inn.innskattur_fradrattarbaer;
+    if (!(v === true || v === false || v == null || v === '')) return { villa: 'Innskattur frádráttarbær á að vera já, nei eða óákveðið' };
+    ut.innskattur_fradrattarbaer = v === true ? true : v === false ? false : null;
+  }
+  if (a('nota')) ut.nota = inn.nota ? String(inn.nota).slice(0, 600) : null;
+  if (!Object.keys(ut).length) return { villa: 'Engin breyting' };
+  return { id, breyting: ut };
+}
+
+module.exports = { json, sb, sbH, krefjastStjornanda, FLOKKAR, FLOKKA_ID, VSK_THREP, yfirfaraLykil, thattaLista, KOSTN_FLOKKAR, KOSTN_STODUR, yfirfaraBreytingu };

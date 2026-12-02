@@ -43,6 +43,20 @@
       '.bk-inn{width:104px;box-sizing:border-box;padding:5px 7px;font:inherit;font-size:12.5px;text-align:right;border:1px solid var(--line,var(--border));border-radius:6px;background:var(--card,#fff);color:var(--text)}',
       '.bk-tb .bk-bod{margin-top:2px;font-size:11.5px}.bk-h2{font-size:15px;font-weight:600;margin:22px 0 4px}',
       '.bk-ath{font-size:12.5px;color:var(--muted);margin:14px 0 0;padding-left:18px;line-height:1.6}',
+      '.bk-grid-fs{grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr)}@media(max-width:900px){.bk-grid-fs{grid-template-columns:minmax(0,1fr)}}',
+      '.bk-fs td.bk-vinstri{text-align:left;max-width:220px;overflow:hidden;text-overflow:ellipsis}.bk-fs .bk-m{margin-right:4px}',
+      '.bk-fs tr.bk-smell:hover td,.bk-fs tr.bk-smell:hover th{background:rgba(127,127,127,.08)}.bk-fs tr.bk-valrod td,.bk-fs tr.bk-valrod th{background:rgba(143,106,28,.14)}',
+      '.bk-fs tfoot td,.bk-fs tfoot th{border-top:2px solid var(--line,var(--border));border-bottom:0}',
+      '.bk-pdf{width:100%;height:460px;border:1px solid var(--line,var(--border));border-radius:6px;margin:10px 0;background:#fff}.bk-mynd{max-width:100%;border-radius:6px;margin:10px 0}',
+      '.bk-k{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0}.bk-k span:first-child{color:var(--muted);white-space:nowrap}.bk-k span:last-child{text-align:right}',
+      '.bk-val2{padding:6px 8px;font-size:12px;border:1px solid var(--border);border-radius:6px;background:var(--card,#fff);color:var(--text)}',
+      '.bk-tengill{text-decoration:underline dotted;cursor:pointer}td[data-fman]{cursor:pointer}',
+      '.bk-grid-fs.bk-ein{grid-template-columns:minmax(0,1fr)}.bk-xlhost{max-height:72vh;overflow:auto}',
+      '.bk-xl{font-size:12px;border-collapse:separate;border-spacing:0}.bk-xl th,.bk-xl td{padding:4px 7px;border-right:1px solid var(--line,var(--border));border-bottom:1px solid var(--line,var(--border))}',
+      '.bk-xl thead th{position:sticky;top:0;z-index:3;background:var(--bg-2,#efece4);color:var(--text);text-align:center;font-weight:600}.bk-xl thead tr.bk-stafir th{font-weight:400;color:var(--muted);font-size:11px;padding:2px 7px}',
+      '.bk-xl thead tr:nth-child(2) th{top:21px}.bk-xl tbody th[scope=row],.bk-xl thead th:first-child,.bk-xl tfoot th:first-child{position:sticky;left:0;z-index:2;background:var(--bg-2,#efece4);color:var(--muted);text-align:center;min-width:34px;font-weight:400}',
+      '.bk-xl thead th:first-child{z-index:4}.bk-xl td.bk-breyta{cursor:cell}.bk-xl td.bk-breyta:hover,.bk-xl td.bk-breyta:focus{outline:2px solid var(--gold-deep);outline-offset:-2px}',
+      '.bk-reitval{font:inherit;font-size:12px;max-width:190px;padding:1px 2px;border:0;background:var(--card,#fff);color:var(--text)}',
     ].join('\n');
     document.head.appendChild(s);
   }
@@ -194,7 +208,7 @@
   // Eigin þúsundaskil: toLocaleString('is-IS') fellur á ensku (kommur) í vöfrum án íslenskra staðfærslugagna.
   const kr = (n) => { const x = Math.round(n || 0); return (x < 0 ? '−' : '') + String(Math.abs(x)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
   const flipar = (virkur) => '<div class="rg-controls" style="margin-bottom:12px" role="tablist">'
-    + [['arid', 'Árið'], ['lyklar', 'Bókhaldslyklar']].map((f) => '<button class="rg-tool' + (f[0] === virkur ? ' bk-virkt' : '') + '" role="tab" aria-selected="' + (f[0] === virkur) + '" data-syn="' + f[0] + '">' + f[1] + '</button>').join('') + '</div>';
+    + [['arid', 'Árið'], ['faerslur', 'Færslur'], ['lyklar', 'Bókhaldslyklar']].map((f) => '<button class="rg-tool' + (f[0] === virkur ? ' bk-virkt' : '') + '" role="tab" aria-selected="' + (f[0] === virkur) + '" data-syn="' + f[0] + '">' + f[1] + '</button>').join('') + '</div>';
 
   function arsTafla() {
     const f = ar.gogn.felog[ar.felag], nu = new Date(), M = f.manudir;
@@ -207,7 +221,8 @@
         + tolur.map((x, i) => {
           if (!lidinn(i)) return '<td class="bk-tom">—</td>';
           const br = o.sula === false ? 0 : Math.round(Math.abs(x || 0) / mest * 100);
-          return '<td' + (br ? ' style="background:linear-gradient(to right,rgba(143,106,28,.16) ' + br + '%,transparent ' + br + '%)"' : '') + (x < 0 ? ' class="bk-neg"' : '') + '>' + kr(x) + (o.merki ? o.merki(M[i]) : '') + '</td>';
+          return '<td' + (br ? ' style="background:linear-gradient(to right,rgba(143,106,28,.16) ' + br + '%,transparent ' + br + '%)"' : '') + (x < 0 ? ' class="bk-neg"' : '')
+            + (o.faerslur ? ' data-fman="' + String(i + 1).padStart(2, '0') + '" title="Sjá skjölin í ' + esc(M[i].heiti) + '"' : '') + '>' + (o.faerslur ? '<span class="bk-tengill">' + kr(x) + '</span>' : kr(x)) + (o.merki ? o.merki(M[i]) : '') + '</td>';
         }).join('')
         + '<td class="bk-sam">' + (o.samtals === false ? '' : kr(tolur.reduce((s, x, i) => s + (lidinn(i) ? (x || 0) : 0), 0))) + '</td></tr>';
     };
@@ -217,9 +232,10 @@
     h += lina('Útskattur', (m) => m.utskattur);
     h += lina('<span class="bk-or">' + (ar.opid.innkaup ? '▾' : '▸') + '</span> Innkaup án VSK', (m) => m.innkaup, { kl: 'bk-adal bk-smell', attr: ' data-opna="innkaup"' });
     if (ar.opid.innkaup) Object.keys(flokkar).sort().forEach((k) => { h += lina('&nbsp;&nbsp;&nbsp;' + esc(FLOKKAHEITI[k] || k), (m) => (m.flokkar[k] ? m.flokkar[k].an_vsk : 0), { kl: 'bk-und' }); });
-    h += lina('Innskattur (lesin skjöl)', (m) => m.innskattur, { merki: (m) => (m.skjol_an_vsk ? '<span class="bk-st" title="' + m.skjol_an_vsk + ' skjöl án lesins VSK">!</span>' : '') });
+    h += lina('Innskattur (lesin skjöl)', (m) => m.innskattur, { faerslur: true, merki: (m) => (m.skjol_an_vsk ? '<span class="bk-st" title="' + m.skjol_an_vsk + ' skjöl án lesins VSK">!</span>' : '') });
     h += lina('VSK til greiðslu (reiknað)', (m) => m.til_greidslu, { kl: 'bk-adal', sula: false });
-    h += lina('Innkaupaskjöl', (m) => m.skjol, { kl: 'bk-und', sula: false });
+    if (f.samtals.innskattur_hafnad) h += lina('Innskattur sem fæst ekki (úrskurðað)', (m) => m.innskattur_hafnad || 0, { kl: 'bk-und', sula: false });
+    h += lina('Innkaupaskjöl', (m) => m.skjol, { kl: 'bk-und', sula: false, faerslur: true });
     h += lina('Sölureikningar', (m) => m.solufjoldi, { kl: 'bk-und', sula: false });
     return h + '</tbody></table>';
   }
@@ -280,6 +296,189 @@
     } catch (err) { ar.bod[tb] = '<span class="bk-villa">' + esc(err.message || err) + '</span>'; rod.querySelector('.bk-bod').innerHTML = ar.bod[tb]; t.disabled = false; }
   }
 
+  // ── Færslur: hvert fylgiskjal fyrir sig, skjalið í forskoðun til hliðar ──────────────────────────────
+  const fs = { gogn: null, felag: null, man: '', syna: 'gild', leit: '', valin: null, skjal: null, bod: '' };
+  const GILD = { reikningur: 1, kreditreikningur: 1, kvittun: 1, tollskjal: 1 };
+  const TEGUNDIR = { reikningur: 'Reikningur', kreditreikningur: 'Kreditreikningur', kvittun: 'Kvittun', tollskjal: 'Tollskjal', teya_yfirlit: 'Teya-uppgjör', kortayfirlit: 'Kortayfirlit',
+    yfirlit_lanardrottins: 'Yfirlit lánardrottins', greidsluselill: 'Greiðsluseðill', okkar_reikningur: 'Okkar reikningur', tilbod: 'Tilboð', annad: 'Annað' };
+  const FLOKKAR_F = Object.assign({ ekki_kostnadur: 'Ekki kostnaður' }, FLOKKAHEITI);
+  const dagur = (d) => (d ? String(d).slice(8, 10) + '.' + String(d).slice(5, 7) + '.' + String(d).slice(0, 4) : '—');
+  const fsFelag = () => fs.felag || ar.felag;
+  const erGild = (f) => GILD[f.tegund] && f.stada !== 'hunsad' && !f.tvitak_af;
+  function fsSia() {
+    const q = fs.leit.trim().toLowerCase(), fel = fsFelag();
+    return (fs.gogn.faerslur || []).filter((f) => {
+      if (fel === 'ovist' ? !!f.felag : f.felag !== fel) return false;
+      const d = String(f.dags || f.mottekid_at || '');
+      if (fs.man && d.slice(5, 7) !== fs.man) return false;
+      if (fs.syna === 'gild' && !erGild(f)) return false;
+      if (fs.syna === 'ourskurdad' && !(erGild(f) && f.innskattur_fradrattarbaer == null && (f.vsk || 0) !== 0)) return false;
+      if (fs.syna === 'tvitok' && !f.tvitak_af) return false;
+      if (fs.syna === 'hunsad' && (erGild(f) || f.tvitak_af)) return false;
+      if (q && [f.seljandi, f.reikningsnr, f.samantekt, f.kaupandi, f.tilvisun].join(' ').toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+  function teiknaFaerslur() {
+    const host = view.querySelector('#bk-fs-listi'); if (!host) return;
+    const rad = fsSia();
+    const isk = rad.filter((f) => (f.gjaldmidill || 'ISK') === 'ISK');
+    const sum = (k) => isk.reduce((s, f) => s + (+f[k] || 0), 0);
+    const merki = (f) => (f.tvitak_af ? '<span class="bk-m vantar">Tvítak</span>' : '')
+      + (f.stada === 'hunsad' ? '<span class="bk-m">Telst ekki með</span>' : '')
+      + (f.innskattur_fradrattarbaer === false ? '<span class="bk-m vantar">Enginn innskattur</span>' : '')
+      + (f.innskattur_fradrattarbaer === true ? '<span class="bk-m">Innskattur samþykktur</span>' : '')
+      + (f.stada === 'yfirfarid' ? '<span class="bk-m">Yfirfarið</span>' : '')
+      + (!f.dags ? '<span class="bk-m vantar">Án dagsetningar</span>' : '')
+      + ((f.gjaldmidill || 'ISK') !== 'ISK' ? '<span class="bk-m">' + esc(f.gjaldmidill) + '</span>' : '');
+    // Töflureiknis-snið (Agnar 02.12.2026: „helst hafa excel layout bara þarna inná“): dálkabókstafir og línunúmer,
+    // rúðunet, röðun með smelli á dálkhaus, og reitirnir Flokkur / Lykill / Innskattur breytast með smelli í reitinn.
+    const DALKAR = [['dags', 'Dags.'], ['seljandi', 'Seljandi'], ['reikningsnr', 'Reikn.nr.'], ['tegund', 'Tegund'], ['flokkur', 'Flokkur'], ['lykill', 'Lykill'],
+      ['upphaed_an_vsk', 'Án VSK'], ['vsk', 'VSK'], ['upphaed', 'Með VSK'], ['innskattur_fradrattarbaer', 'Innskattur'], ['', 'Merki']];
+    const r0 = fs.rod || { k: 'dags', att: -1 };
+    const gildi = (f, k) => (k === 'innskattur_fradrattarbaer' ? (f[k] === true ? 2 : f[k] === false ? 0 : 1) : f[k]);
+    rad.sort((a, b) => {
+      let x = gildi(a, r0.k), y = gildi(b, r0.k);
+      const tx = x == null || x === '', ty = y == null || y === '';
+      if (tx || ty) return tx && ty ? b.id - a.id : tx ? 1 : -1;            // tómir reitir alltaf neðst
+      if (typeof x === 'string') { x = x.toLowerCase(); y = String(y).toLowerCase(); }
+      return x < y ? -r0.att : x > y ? r0.att : b.id - a.id;
+    });
+    const innsk = (f) => (f.innskattur_fradrattarbaer === true ? 'Já' : f.innskattur_fradrattarbaer === false ? 'Nei' : '');
+    const tala = (v, neg) => '<td' + (neg ? ' class="bk-neg"' : '') + '>' + (v == null ? '' : kr(v)) + '</td>';
+    host.innerHTML = !rad.length ? '<div class="bk-tomt">Engin skjöl passa við valið.</div>'
+      : '<table class="bk-ar bk-fs bk-xl"><thead><tr class="bk-stafir"><th></th>' + DALKAR.map((d, i) => '<th>' + String.fromCharCode(65 + i) + '</th>').join('') + '</tr>'
+      + '<tr><th scope="col">#</th>' + DALKAR.map((d) => '<th scope="col"' + (d[0] ? ' data-rod="' + d[0] + '" class="bk-smell" title="Raða eftir dálki"' : '') + '>' + d[1] + (d[0] && r0.k === d[0] ? (r0.att < 0 ? ' ▾' : ' ▴') : '') + '</th>').join('') + '</tr></thead><tbody>'
+      + rad.slice(0, 600).map((f, i) => '<tr class="' + (fs.valin === f.id ? 'bk-valrod' : '') + (erGild(f) ? '' : ' bk-und') + '" data-rod-id="' + f.id + '"><th scope="row" class="bk-smell" data-faersla="' + f.id + '" tabindex="0" title="Opna skjalið til hliðar">' + (i + 1) + '</th>'
+        + '<td class="bk-vinstri bk-smell" data-faersla="' + f.id + '">' + dagur(f.dags) + '</td>'
+        + '<td class="bk-vinstri bk-smell" data-faersla="' + f.id + '" title="' + esc(f.samantekt || '') + '">' + esc(f.seljandi || f.skra_nafn || '') + '</td><td class="bk-vinstri bk-smell" data-faersla="' + f.id + '">' + esc(f.reikningsnr || '') + '</td>'
+        + '<td class="bk-vinstri">' + esc(TEGUNDIR[f.tegund] || f.tegund || '') + '</td>'
+        + '<td class="bk-vinstri bk-breyta" data-breyta="flokkur" data-id="' + f.id + '" tabindex="0">' + esc(FLOKKAR_F[f.flokkur] || f.flokkur || '') + '</td>'
+        + '<td class="bk-vinstri bk-breyta" data-breyta="lykill" data-id="' + f.id + '" tabindex="0">' + esc(f.lykill || '') + '</td>'
+        + tala(f.upphaed_an_vsk, f.upphaed_an_vsk < 0) + tala(f.vsk, f.vsk < 0) + tala(f.upphaed, f.upphaed < 0)
+        + '<td class="bk-vinstri bk-breyta' + (f.innskattur_fradrattarbaer === false ? ' bk-neg' : '') + '" data-breyta="innskattur_fradrattarbaer" data-id="' + f.id + '" tabindex="0">' + innsk(f) + '</td>'
+        + '<td class="bk-vinstri">' + merki(f) + '</td></tr>').join('')
+      + '</tbody><tfoot><tr class="bk-adal"><th></th><th scope="row" colspan="6" style="text-align:left">' + rad.length + ' skjöl' + (rad.length > 600 ? ' (600 fyrstu sýnd)' : '') + (isk.length < rad.length ? ' · erlendar upphæðir ekki í samtölu' : '') + '</th><td>' + kr(sum('upphaed_an_vsk')) + '</td><td>' + kr(sum('vsk')) + '</td><td>' + kr(sum('upphaed')) + '</td><td colspan="2"></td></tr></tfoot></table>';
+    const m = view.querySelector('#bk-meta'); if (m) m.textContent = rad.length + ' skjöl · ' + kr(sum('upphaed')) + ' kr. með VSK · VSK ' + kr(sum('vsk'));
+  }
+  function teiknaSkjal() {
+    const host = view.querySelector('#bk-fs-skjal'); if (!host) return;
+    const s = fs.skjal;
+    // Taflan fær alla breiddina þar til skjal er valið; þá opnast skjalið til hliðar.
+    const grind = view.querySelector('#bk-fs-grind'); if (grind) grind.classList.toggle('bk-ein', !fs.valin);
+    host.style.display = fs.valin ? '' : 'none';
+    if (!fs.valin) { host.innerHTML = ''; return; }
+    if (!s) { host.innerHTML = '<div class="bk-tomt">Sækir skjalið…</div>'; return; }
+    if (s.villa) { host.innerHTML = '<div class="bk-tomt bk-villa">' + esc(s.villa) + '</div>'; return; }
+    const f = s.faersla, val = (a, b) => (String(a == null ? '' : a) === String(b) ? ' selected' : '');
+    const lina = (h, v) => '<div class="bk-k"><span>' + h + '</span><span>' + v + '</span></div>';
+    const mynd = /^image\//.test(f.mime || '');
+    host.innerHTML = '<div class="bk-sp">'
+      + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><div style="font-weight:600">' + esc(f.seljandi || f.skra_nafn || 'Skjal') + (f.reikningsnr ? ' · ' + esc(f.reikningsnr) : '') + '</div>'
+      + (s.url ? '<a class="rg-tool" href="' + esc(s.url) + '" target="_blank" rel="noopener">Opna skjal</a>' : '') + '</div>'
+      + (s.url ? (mynd ? '<img class="bk-mynd" src="' + esc(s.url) + '" alt="Skjalið ' + esc(f.skra_nafn || '') + '">' : '<iframe class="bk-pdf" src="' + esc(s.url) + '#toolbar=0&view=FitH" title="Skjalið ' + esc(f.skra_nafn || '') + '"></iframe>')
+        : '<div class="bk-tomt">Frumskjalið fannst ekki í geymslunni.</div>')
+      + (f.tvitak_af ? '<div class="bk-bod bk-villa">Tvítak: sama skjal og færsla ' + f.tvitak_af + (s.frumrod ? ' (' + esc(s.frumrod.seljandi || '') + ' ' + esc(s.frumrod.reikningsnr || '') + ', ' + dagur(s.frumrod.dags) + ')' : '') + '. Telst ekki með.</div>' : '')
+      + lina('Tegund', esc(TEGUNDIR[f.tegund] || f.tegund || '—')) + lina('Útgáfudagur', dagur(f.dags)) + lina('Gjalddagi', dagur(f.gjalddagi))
+      + lina('Seljandi', esc(f.seljandi || '—') + (f.seljandi_kt ? ' · kt. ' + esc(f.seljandi_kt.slice(0, 6) + '-' + f.seljandi_kt.slice(6)) : '')) + lina('VSK-nr. seljanda', esc(f.seljandi_vsknr || '—'))
+      + lina('Stílað á', esc(f.kaupandi || '—')) + lina('Án VSK', f.upphaed_an_vsk == null ? '—' : kr(f.upphaed_an_vsk)) + lina('VSK', f.vsk == null ? '—' : kr(f.vsk) + (f.vsk_11 ? ' (þar af 11 %: ' + kr(f.vsk_11) + ')' : ''))
+      + lina('Með VSK', (f.upphaed == null ? '—' : kr(f.upphaed)) + ((f.gjaldmidill || 'ISK') !== 'ISK' ? ' ' + esc(f.gjaldmidill) : ''))
+      + lina('Barst', dagur(f.mottekid_at) + ' · ' + esc(f.account || '') + (f.efni ? ' · ' + esc(f.efni) : ''))
+      + (f.samantekt ? '<div class="rg-sub" style="margin:8px 0">' + esc(f.samantekt) + '</div>' : '')
+      + ((f.linur || []).length ? '<details><summary class="rg-sub" style="cursor:pointer">Vörulínur (' + f.linur.length + ')</summary><table class="bk-ar" style="font-size:12px"><tbody>'
+        + f.linur.map((l) => '<tr><td class="bk-vinstri" style="white-space:normal">' + esc(l.lysing || '') + (l.vorunr ? ' <span class="rg-sub">' + esc(l.vorunr) + '</span>' : '') + '</td><td>' + (l.magn == null ? '' : esc(l.magn)) + '</td><td>' + (l.upphaed == null ? '' : kr(l.upphaed)) + '</td></tr>').join('') + '</tbody></table></details>' : '')
+      + '<label for="bk-f-felag">Félag</label><select id="bk-f-felag"><option value="">Óvíst</option>' + FELOG.map((x) => '<option value="' + x[0] + '"' + val(f.felag, x[0]) + '>' + x[1] + '</option>').join('') + '</select>'
+      + '<label for="bk-f-stada">Staða</label><select id="bk-f-stada"><option value="nytt"' + val(f.stada, 'nytt') + '>Nýtt</option><option value="yfirfarid"' + val(f.stada, 'yfirfarid') + '>Yfirfarið</option><option value="hunsad"' + val(f.stada, 'hunsad') + '>Telst ekki með</option></select>'
+      + '<label for="bk-f-flokkur">Flokkur</label><select id="bk-f-flokkur">' + (fs.gogn.flokkar || []).map((k) => '<option value="' + k + '"' + val(f.flokkur, k) + '>' + esc(FLOKKAR_F[k] || k) + '</option>').join('') + '</select>'
+      + '<label for="bk-f-lykill">Bókhaldslykill</label><select id="bk-f-lykill"><option value="">Enginn</option>' + (fs.gogn.lyklar || []).map((l) => '<option value="' + esc(l.numer) + '"' + val(f.lykill, l.numer) + '>' + esc(l.numer + ' ' + l.heiti) + '</option>').join('') + '</select>'
+      + '<label for="bk-f-innsk">Innskattur frádráttarbær</label><select id="bk-f-innsk"><option value="">Óákveðið</option><option value="ja"' + (f.innskattur_fradrattarbaer === true ? ' selected' : '') + '>Já</option><option value="nei"' + (f.innskattur_fradrattarbaer === false ? ' selected' : '') + '>Nei (einkaúttekt, fólksbíll, risna, gjafakort …)</option></select>'
+      + '<label for="bk-f-nota">Athugasemd</label><textarea id="bk-f-nota">' + esc(f.nota || '') + '</textarea>'
+      + '<div class="bk-takkar"><button class="rg-tool" id="bk-f-vista">Vista úrskurð</button><button class="rg-tool" id="bk-f-loka">Loka</button></div>'
+      + (f.breytt_af ? '<div class="rg-sub">Síðast breytt af: ' + esc(f.breytt_af) + '</div>' : '') + '<div class="bk-bod" id="bk-f-bod">' + fs.bod + '</div></div>';
+  }
+  async function saekjaFaerslur() {
+    const r = await fetch('/api/bok-faerslur?ar=' + ar.ar);
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('Villa ' + r.status));
+    fs.gogn = j;
+  }
+  async function veljaFaerslu(id) {
+    fs.valin = id; fs.skjal = null; fs.bod = ''; teiknaFaerslur(); teiknaSkjal();
+    try {
+      const r = await fetch('/api/bok-faerslur?id=' + id);
+      const j = await r.json().catch(() => ({}));
+      if (fs.valin !== id) return;
+      fs.skjal = r.ok ? j : { villa: j.error || ('Villa ' + r.status) };
+    } catch (err) { if (fs.valin === id) fs.skjal = { villa: err.message || String(err) }; }
+    teiknaSkjal();
+  }
+  async function synaFaerslur() {
+    stilar();
+    const fel = fsFelag();
+    view.innerHTML = '<div class="rg-wrap">' + flipar('faerslur') + '<div class="rg-header"><div>'
+      + '<div style="font-size:10.5px;font-weight:600;letter-spacing:2.5px;color:var(--gold-deep);text-transform:uppercase;margin-bottom:6px">Bókhald · færslur</div>'
+      + '<h1 class="rg-h1">Fylgiskjöl ' + ar.ar + '</h1><div class="rg-sub" id="bk-meta">Sækir…</div></div>'
+      + '<div class="rg-controls"><select id="bk-fs-felag" aria-label="Félag" class="bk-val2">' + FELOG.map((x) => '<option value="' + x[0] + '"' + (x[0] === fel ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '<option value="ovist"' + (fel === 'ovist' ? ' selected' : '') + '>Án félags</option></select>'
+      + '<select id="bk-fs-man" aria-label="Mánuður" class="bk-val2"><option value="">Allt árið</option>' + ['janúar', 'febrúar', 'mars', 'apríl', 'maí', 'júní', 'júlí', 'ágúst', 'september', 'október', 'nóvember', 'desember'].map((h, i) => { const v = String(i + 1).padStart(2, '0'); return '<option value="' + v + '"' + (fs.man === v ? ' selected' : '') + '>' + h + '</option>'; }).join('') + '</select>'
+      + '<select id="bk-fs-syna" aria-label="Hvað á að sýna" class="bk-val2">' + [['gild', 'Reikningar sem teljast með'], ['ourskurdad', 'Innskattur óúrskurðaður'], ['tvitok', 'Tvítök'], ['hunsad', 'Telst ekki með (yfirlit, tilboð …)'], ['allt', 'Allt']].map((x) => '<option value="' + x[0] + '"' + (fs.syna === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select>'
+      + '<input type="search" id="bk-fs-leit" placeholder="Leita: seljandi, númer, texti" aria-label="Leita í færslum" value="' + esc(fs.leit) + '" class="bk-val2" style="min-width:190px">'
+      + '<button class="rg-tool" id="bk-fs-xlsx" title="Allar færslur ársins sem Excel-skjal (.xlsx), eitt blað á félag">Sækja Excel</button></div></div>'
+      + '<div class="bk-grid bk-grid-fs" id="bk-fs-grind"><div class="bk-kort bk-skrun bk-xlhost" id="bk-fs-listi"><div class="bk-tomt">Sækir færslur…</div></div><div class="bk-kort" id="bk-fs-skjal"></div></div></div>';
+    try { if (!fs.gogn || fs.gogn.ar !== ar.ar) await saekjaFaerslur(); teiknaFaerslur(); teiknaSkjal(); }
+    catch (err) { const h = view.querySelector('#bk-fs-listi'); if (h) h.innerHTML = '<div class="bk-tomt bk-villa">' + esc(err.message || err) + '</div>'; const m = view.querySelector('#bk-meta'); if (m) m.textContent = ''; }
+  }
+  /* Reitur í töflunni verður að vallista við smell (eins og að breyta reit í töflureikni); val vistast strax. */
+  function breytaReit(td) {
+    if (td.querySelector('select')) return;
+    const id = +td.dataset.id, k = td.dataset.breyta, f = fs.gogn.faerslur.find((x) => x.id === id); if (!f) return;
+    const kostir = k === 'flokkur' ? (fs.gogn.flokkar || []).map((x) => [x, FLOKKAR_F[x] || x])
+      : k === 'lykill' ? [['', 'Enginn']].concat((fs.gogn.lyklar || []).map((l) => [l.numer, l.numer + ' ' + l.heiti]))
+        : [['', 'Óákveðið'], ['ja', 'Já'], ['nei', 'Nei']];
+    const nu = k === 'innskattur_fradrattarbaer' ? (f[k] === true ? 'ja' : f[k] === false ? 'nei' : '') : (f[k] || '');
+    td.innerHTML = '<select class="bk-reitval" aria-label="Breyta reit">' + kostir.map((o) => '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(nu) ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select>';
+    const sel = td.querySelector('select'); sel.focus();
+    let buid = false;
+    const loka = () => { if (!buid) { buid = true; teiknaFaerslur(); } };
+    sel.addEventListener('blur', loka);
+    sel.addEventListener('change', async () => {
+      const v = sel.value, body = { action: 'breyta', id };
+      body[k] = k === 'innskattur_fradrattarbaer' ? (v === 'ja' ? true : v === 'nei' ? false : null) : (v || null);
+      buid = true; sel.disabled = true;
+      try {
+        const res = await fetch('/api/bok-faerslur', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(j.error || ('Villa ' + res.status));
+        const i = fs.gogn.faerslur.findIndex((x) => x.id === id); if (i >= 0) fs.gogn.faerslur[i] = j.faersla;
+        if (fs.skjal && fs.skjal.faersla && fs.skjal.faersla.id === id) { Object.assign(fs.skjal.faersla, j.faersla); teiknaSkjal(); }
+        ar.gogn = null;
+      } catch (err) { const m = view.querySelector('#bk-meta'); if (m) m.innerHTML = '<span class="bk-villa">' + esc(err.message || err) + '</span>'; }
+      teiknaFaerslur();
+    });
+  }
+  async function smelltFaerslur(e) {
+    const hd = e.target.closest('[data-rod]');
+    if (hd) { const k = hd.dataset.rod, r0 = fs.rod || { k: 'dags', att: -1 }; fs.rod = { k, att: r0.k === k ? -r0.att : (k === 'dags' || /upphaed|vsk/.test(k) ? -1 : 1) }; return teiknaFaerslur(); }
+    const br = e.target.closest('[data-breyta]');
+    if (br) return breytaReit(br);
+    if (e.target.closest('#bk-fs-xlsx')) { window.location.href = '/api/bok-faerslur?ar=' + ar.ar + '&snid=xlsx'; return; }
+    const r = e.target.closest('[data-faersla]');
+    if (r) return veljaFaerslu(+r.dataset.faersla);
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.id === 'bk-f-loka') { fs.valin = null; fs.skjal = null; teiknaFaerslur(); return teiknaSkjal(); }
+    if (t.id !== 'bk-f-vista') return;
+    const g = (id) => view.querySelector(id).value, innsk = g('#bk-f-innsk');
+    t.disabled = true;
+    try {
+      const res = await fetch('/api/bok-faerslur', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'breyta', id: fs.valin, felag: g('#bk-f-felag') || null, stada: g('#bk-f-stada'),
+        flokkur: g('#bk-f-flokkur'), lykill: g('#bk-f-lykill') || null, innskattur_fradrattarbaer: innsk === 'ja' ? true : innsk === 'nei' ? false : null, nota: g('#bk-f-nota') }) });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(j.error || ('Villa ' + res.status));
+      const i = fs.gogn.faerslur.findIndex((x) => x.id === j.faersla.id); if (i >= 0) fs.gogn.faerslur[i] = j.faersla;
+      Object.assign(fs.skjal.faersla, j.faersla); fs.bod = '<span class="bk-ok">Vistað</span>'; ar.gogn = null;
+      teiknaFaerslur(); teiknaSkjal();
+    } catch (err) { fs.bod = '<span class="bk-villa">' + esc(err.message || err) + '</span>'; const b = view.querySelector('#bk-f-bod'); if (b) b.innerHTML = fs.bod; t.disabled = false; }
+  }
+
   window.renderBokhald = async function (t, $view) {
     view = $view || document.getElementById('view');
     if (!view.__bkHlustar) {
@@ -287,21 +486,33 @@
       view.addEventListener('click', (e) => {
         const s = e.target.closest('[data-syn]');
         if (s && view.contains(s)) { ar.syn = s.dataset.syn; return window.renderBokhald(t, view); }
-        if (view.querySelector('#bk-listi')) smellt(e); else if (view.querySelector('#bk-ar-host')) smelltAr(e);
+        const fm = e.target.closest('[data-fman]');
+        if (fm && view.contains(fm)) { fs.man = fm.dataset.fman; fs.felag = null; fs.syna = 'gild'; fs.valin = null; fs.skjal = null; ar.syn = 'faerslur'; return window.renderBokhald(t, view); }
+        if (view.querySelector('#bk-listi')) smellt(e); else if (view.querySelector('#bk-fs-listi')) smelltFaerslur(e); else if (view.querySelector('#bk-ar-host')) smelltAr(e);
       });
-      view.addEventListener('input', (e) => { if (e.target.id === 'bk-leit') { st.leit = e.target.value; teiknaLista(); } });
+      view.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' || !e.target.dataset) return;
+        if (e.target.dataset.breyta) breytaReit(e.target); else if (e.target.dataset.faersla) veljaFaerslu(+e.target.dataset.faersla);
+      });
+      view.addEventListener('input', (e) => {
+        if (e.target.id === 'bk-leit') { st.leit = e.target.value; teiknaLista(); }
+        if (e.target.id === 'bk-fs-leit') { fs.leit = e.target.value; teiknaFaerslur(); }
+      });
       view.addEventListener('change', (e) => {
         if (e.target.id === 'bk-ovirkir') { st.syna_ovirka = e.target.checked; teiknaLista(); }
         if (e.target.id === 'bk-ar-val') { ar.ar = +e.target.value; ar.gogn = null; ar.bod = {}; synaAr(); }
+        if (e.target.id === 'bk-fs-felag') { fs.felag = e.target.value; if (e.target.value !== 'ovist') ar.felag = e.target.value; teiknaFaerslur(); }
+        if (e.target.id === 'bk-fs-man') { fs.man = e.target.value; teiknaFaerslur(); }
+        if (e.target.id === 'bk-fs-syna') { fs.syna = e.target.value; teiknaFaerslur(); }
       });
     }
-    return ar.syn === 'lyklar' ? synaLykla() : synaAr();
+    return ar.syn === 'lyklar' ? synaLykla() : ar.syn === 'faerslur' ? synaFaerslur() : synaAr();
   };
 
   // 02.12.2026: skráin er `defer` og hleðst EFTIR fyrstu teikningu hubbsins. Sé flipinn opnaður beint
   // (/#bokhald eða síðast opni flipinn) stóð biðtextinn „Bókhald hleðst…“ fastur, því ekkert teiknaði aftur.
   try {
     const v = document.getElementById('view');
-    if (v && /Bókhald hleðst/.test(v.textContent || '') && !v.querySelector('#bk-ar-host,#bk-listi')) window.renderBokhald({ id: 'bokhald' }, v);
+    if (v && /Bókhald hleðst/.test(v.textContent || '') && !v.querySelector('#bk-ar-host,#bk-listi,#bk-fs-listi')) window.renderBokhald({ id: 'bokhald' }, v);
   } catch (_) {}
 })();
