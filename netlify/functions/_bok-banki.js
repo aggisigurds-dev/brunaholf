@@ -4,6 +4,7 @@
 'use strict';
 
 const EIGIN_KT = new Set(['5204172300', '6005080400']);
+const KT_FELAGS = { brunaholf: '5204172300', slokkvitaeki: '6005080400' };
 const hrein = (s) => (s == null ? null : String(s).replace(/\s+/g, ' ').trim() || null);
 
 /* Dagsetning úr reit: ISO-strengur eða Excel-raðtala (útflutningurinn ber 23:59:52 daginn á undan → námundað). */
@@ -51,16 +52,24 @@ function lesaYfirlit(radir) {
 
 /* Tegund færslu: á hún að hafa fylgiskjal ('skjal') eða skýrist hún öðruvísi? */
 const TEGUND_HEITI = { skjal: 'Á að hafa fylgiskjal', innborgun: 'Innborgun', millifaersla: 'Milli eigin reikninga og félaga', laun: 'Laun og launatengt',
-  skattar: 'Skattar og opinber gjöld', banki: 'Bankakostnaður', kortagreidsla: 'Greiðsla á kreditkort', einstaklingur: 'Til einstaklings' };
+  skattar: 'Skattar og opinber gjöld', banki: 'Bankakostnaður', kortagreidsla: 'Greiðsla á kreditkort: vantar kortayfirlit og kvittanir', einstaklingur: 'Til einstaklings: þarf skýringu',
+  tengt_felag: 'Milli félaganna tveggja: þarf skýringu', skattar_skyra: 'Opinber innheimta: þarf skýringu' };
+/* Þessar tegundir parast sjaldan við reikning en mega ALDREI hverfa sem „þarf ekki“ (rýni endurskoðanda 03.12.2026). */
+const TARF_SKYRINGU = new Set(['tengt_felag', 'einstaklingur', 'kortagreidsla', 'skattar_skyra']);
 function tegundFaerslu(f) {
   const s = (f.skyring || '').toLowerCase(), n = (f.motadili || '').toLowerCase(), kt = f.motadili_kt || '';
   if (/innborgun á greiðslukort/.test(s) || s === 'visa') return 'kortagreidsla';
-  if (EIGIN_KT.has(kt) && !/úttekt/.test(s)) return 'millifaersla';
+  const g = (f.skyring_greidslu || '').toLowerCase();
+  // Færsla við HITT félagið (tvær kennitölur, tvær VSK-skrár) er ekki millifærsla á milli eigin reikninga.
+  if (EIGIN_KT.has(kt) && !/úttekt/.test(s)) return KT_FELAGS[f.felag] && kt !== KT_FELAGS[f.felag] ? 'tengt_felag' : 'millifaersla';
   if (f.upphaed > 0) return 'innborgun';
   if (/^(laun|orlof|greiðslubunki|félagsgjöld|iðgjöld|lífeyrissjóður)$/.test(s) || /lífeyr|stéttarfél|verkalýðs|efling|bandalag háskólam|allianz|versicherung|rafiðnaðarsamband|vélstjóra/.test(n)) return 'laun';
-  if (/fjársýsla|ríkissjóðsinnheimtur|^skatturinn|sýslumaðurinn/.test(n) || /skattur|staðgreiðsl|skatts á/.test(s)) return 'skattar';
+  if (/aðflutningsgj|(^| )toll/.test(s + ' ' + g)) return 'skjal';                       // innflutnings-VSK: tollskjalið þarf
+  const opinber = /fjársýsla|ríkissjóðsinnheimtur|^skatturinn|sýslumaðurinn/.test(n);
+  if (/sýslumaðurinn/.test(n) || /eftirstöðvar/.test(s) || (opinber && /kostnaður/.test(s) && -f.upphaed > 50000) || (/fjármagnstekj/.test(s + ' ' + g) && -f.upphaed > 100000)) return 'skattar_skyra';
+  if (opinber || /skattur|staðgreiðsl|skatts á/.test(s)) return 'skattar';
   if (/innheimtukrafa - kostnaður|færslugjöld|vaxtaleiðrétting|útvextir|yfirdrátt/.test(s) || (kt === '4710080280' && /gjald|þóknun|vext/.test(s))) return 'banki';
-  if (kt && +kt.slice(0, 2) <= 31) return 'einstaklingur';
+  if (kt && +kt.slice(0, 2) <= 31) return /^(laun|orlof)/.test(g) ? 'laun' : /^(reikningur|innheimt)/.test(s) ? 'skjal' : 'einstaklingur';
   return 'skjal';
 }
 
@@ -108,7 +117,7 @@ function para(faerslur, skjol, handvirkt) {
     x.skjol.push(p.kostnadur_id); nidur.set(p.bank_tx_id, x); notud.add(p.kostnadur_id);
   });
   const gild = skjol.filter(gildSkjal);
-  const opnar = faerslur.filter((f) => !nidur.has(f.id) && f.upphaed < 0 && !f.handvirk_merking && ['skjal', 'einstaklingur', 'skattar', 'laun'].includes(tegundFaerslu(f)));
+  const opnar = faerslur.filter((f) => !nidur.has(f.id) && f.upphaed < 0 && !f.handvirk_merking && ['skjal', 'einstaklingur', 'skattar', 'skattar_skyra', 'laun'].includes(tegundFaerslu(f)));
   const laus = (f, k) => !notud.has(k.id) && !hafnad.has(f.id + ':' + k.id);
   const innanTima = (f, k, fyrir, eftir) => { if (!k.dags) return false; const d = dagarMilli(f.bokunardagur, k.dags); return d <= fyrir && d >= -eftir; };
   // 0) Mánaðarviðskipti (Redder o.fl.): greiðslan er summa ALLRA reikninga seljandans í einum almanaksmánuði, stundum
@@ -177,13 +186,14 @@ function para(faerslur, skjol, handvirkt) {
   return nidur;
 }
 
-/* Staða færslu fyrir hakið: 'parad' | 'tillaga' | 'vantar' | 'tharf_ekki'. */
+/* Staða færslu fyrir hakið: 'parad' | 'tillaga' | 'vantar' | 'skyring' | 'tharf_ekki'. */
 function stadaFaerslu(f, p) {
   if (p && p.hvernig !== 'tillaga') return 'parad';
   if (f.handvirk_merking === 'tharf_ekki') return 'tharf_ekki';
   if (p) return 'tillaga';
   if (f.handvirk_merking === 'vantar') return 'vantar';
-  return tegundFaerslu(f) === 'skjal' ? 'vantar' : 'tharf_ekki';
+  const t = tegundFaerslu(f);
+  return t === 'skjal' ? 'vantar' : TARF_SKYRINGU.has(t) ? 'skyring' : 'tharf_ekki';
 }
 
 module.exports = { dagur, lesaYfirlit, tegundFaerslu, TEGUND_HEITI, nafnPassar, para, stadaFaerslu, summuLausnir, EIGIN_KT };

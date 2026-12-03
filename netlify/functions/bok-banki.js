@@ -1,7 +1,7 @@
 // bok-banki.js — bankayfirlit bókhaldsins: innlestur, hak við hverja færslu og tenging við fylgiskjöl (03.12.2026).
 //
 //   GET  /api/bok-banki?ar=2026            → { reikningar, faerslur:[… tegund, stada_skjals, por], skjol:{id→stutt} }
-//   GET  /api/bok-banki?ar=2026&snid=xlsx  → færslur sem vantar skjal (og tillögur), eitt blað á félag
+//   GET  /api/bok-banki?ar=2026&snid=xlsx  → færslur sem vantar skjal eða skýringu (og tillögur), eitt blað á félag
 //   POST { action:'flytja_inn', felag, skra_b64, profa? }          hreyfingayfirlit Landsbankans (.xlsx); tvítekning ómöguleg
 //   POST { action:'tengja'|'hafna', tx, kostnadur_id }              staðfesta eða hafna pörun
 //   POST { action:'merkja', tx, merking:'tharf_ekki'|'vantar'|null, nota? }
@@ -47,11 +47,11 @@ function excel(g) {
   const XLSX = require('xlsx');
   const wb = XLSX.utils.book_new();
   for (const [felag, heiti] of FELOG) {
-    const r = g.faerslur.filter((f) => f.felag === felag && (f.stada_skjals === 'vantar' || f.stada_skjals === 'tillaga'));
-    const haus = ['Dags.', 'Reikningur', 'Mótaðili', 'Kennitala', 'Skýring', 'Skýring greiðslu', 'Upphæð', 'Staða skjals', 'Tillaga', 'Athugasemd'];
+    const r = g.faerslur.filter((f) => f.felag === felag && (f.stada_skjals === 'vantar' || f.stada_skjals === 'tillaga' || f.stada_skjals === 'skyring'));
+    const haus = ['Dags.', 'Reikningur', 'Mótaðili', 'Kennitala', 'Skýring', 'Skýring greiðslu', 'Upphæð', 'Staða skjals', 'Tillaga', 'Athugasemd', 'Tegund'];
     const ws = XLSX.utils.aoa_to_sheet([haus].concat(r.map((f) => [new Date(f.bokunardagur + 'T00:00:00Z'), f.reikningur, f.motadili || '', f.motadili_kt || '', f.skyring || '', f.skyring_greidslu || '', f.upphaed,
-      f.stada_skjals === 'vantar' ? 'Vantar skjal' : 'Tillaga, óstaðfest', f.por ? f.por.skjol.map((id) => { const k = g.skjol[id] || {}; return (k.seljandi || '') + ' ' + (k.reikningsnr || '') + ' ' + (k.dags || ''); }).join('; ') : '', f.nota || ''])));
-    ws['!cols'] = [11, 15, 34, 12, 24, 20, 13, 18, 40, 30].map((w) => ({ wch: w }));
+      f.stada_skjals === 'vantar' ? 'Vantar skjal' : f.stada_skjals === 'skyring' ? 'Þarf skýringu eða yfirlit' : 'Tillaga, óstaðfest', f.por ? f.por.skjol.map((id) => { const k = g.skjol[id] || {}; return (k.seljandi || '') + ' ' + (k.reikningsnr || '') + ' ' + (k.dags || ''); }).join('; ') : '', f.nota || '', K.TEGUND_HEITI[f.tegund] || ''])));
+    ws['!cols'] = [11, 15, 34, 12, 24, 20, 13, 24, 40, 30, 44].map((w) => ({ wch: w }));
     ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: Math.max(r.length, 1), c: haus.length - 1 } }) };
     XLSX.utils.book_append_sheet(wb, ws, heiti);
   }

@@ -36,6 +36,20 @@ test('flokkun: laun, skattar, banki, kort og eigin millifærslur þurfa ekki rei
   assert.strictEqual(t('Reikningur', 'Y ehf.', '4501001234'), 'skjal');
   assert.strictEqual(t('Reikningur', 'Y ehf.', '4501001234', 5000), 'innborgun');
 });
+test('rýni endurskoðanda: hitt félagið, einstaklingar, kort og tollur hverfa ekki sem „þarf ekki“', () => {
+  const f = (o) => Object.assign({ felag: 'brunaholf', skyring: 'Millifært', motadili: 'X', motadili_kt: null, upphaed: -300000 }, o);
+  assert.strictEqual(K.tegundFaerslu(f({ motadili_kt: '6005080400' })), 'tengt_felag');
+  assert.strictEqual(K.tegundFaerslu(f({ motadili_kt: '6005080400', upphaed: 5000 })), 'tengt_felag');
+  assert.strictEqual(K.tegundFaerslu(f({ motadili_kt: '5204172300' })), 'millifaersla');
+  assert.strictEqual(K.tegundFaerslu(f({ motadili_kt: '0101019999', skyring: 'Reikningur' })), 'skjal');
+  assert.strictEqual(K.tegundFaerslu(f({ motadili_kt: '0101019999', skyring_greidslu: 'Laun okt' })), 'laun');
+  assert.strictEqual(K.tegundFaerslu(f({ motadili: 'Fjársýsla ríkisins', motadili_kt: '5402697509', skyring: 'Gr.frestur aðflutningsgjalda' })), 'skjal');
+  assert.strictEqual(K.tegundFaerslu(f({ motadili: 'Fjársýsla ríkisins', motadili_kt: '5402697509', skyring: 'Eftirstöðvar innheimta' })), 'skattar_skyra');
+  assert.strictEqual(K.tegundFaerslu(f({ motadili: 'Fjársýsla ríkisins', motadili_kt: '5402697509', skyring: 'Virðisaukaskattur' })), 'skattar');
+  assert.strictEqual(K.stadaFaerslu(f({ motadili_kt: '0101019999' }), null), 'skyring');
+  assert.strictEqual(K.stadaFaerslu(f({ skyring: 'Innborgun á greiðslukort' }), null), 'skyring');
+  assert.strictEqual(K.stadaFaerslu(f({ motadili_kt: '6005080400', handvirk_merking: 'tharf_ekki' }), null), 'tharf_ekki');
+});
 const F = (id, o) => Object.assign({ id, felag: 'brunaholf', bokunardagur: '2026-03-10', upphaed: -1000, skyring: 'Reikningur', motadili: 'Efni ehf.', motadili_kt: '4501001234' }, o);
 const S = (id, o) => Object.assign({ id, felag: 'brunaholf', tegund: 'reikningur', stada: 'nytt', tvitak_af: null, gjaldmidill: 'ISK', seljandi: 'Efni ehf.', seljandi_kt: '4501001234', dags: '2026-02-28', upphaed: 1000, reikningsnr: 'A-' + (7000 + id) }, o);
 

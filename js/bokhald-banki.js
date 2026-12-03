@@ -8,7 +8,7 @@
   const dagur = (d) => (d ? String(d).slice(8, 10) + '.' + String(d).slice(5, 7) + '.' + String(d).slice(0, 4) : '—');
   const FELOG = [['brunaholf', 'Brunahólf'], ['slokkvitaeki', 'Brunahólf Slökkvitæki']];
   const MAN = ['janúar', 'febrúar', 'mars', 'apríl', 'maí', 'júní', 'júlí', 'ágúst', 'september', 'október', 'nóvember', 'desember'];
-  const MERKI = { parad: ['✓', 'Skjal tengt', '#2f6b1f'], tillaga: ['?', 'Tillaga, óstaðfest', '#8f6a1c'], vantar: ['✗', 'Vantar skjal', '#a32d2d'], tharf_ekki: ['–', 'Þarf ekki reikning', '#888'] };
+  const MERKI = { parad: ['✓', 'Skjal tengt', '#2f6b1f'], tillaga: ['?', 'Tillaga, óstaðfest', '#8f6a1c'], vantar: ['✗', 'Vantar skjal', '#a32d2d'], skyring: ['!', 'Þarf skýringu eða yfirlit', '#6d3f8c'], tharf_ekki: ['–', 'Þarf ekki reikning', '#888'] };
   const s = { ar: new Date().getFullYear(), gogn: null, felag: 'brunaholf', reikningur: '', man: '', syna: 'vantar', leit: '', valin: null, skjal: null, bod: '', innflbod: '' };
   let view = null, hausar = '';
 
@@ -24,7 +24,7 @@
   function sia() {
     const q = s.leit.trim().toLowerCase();
     return grunnur().filter((f) => {
-      if ((s.syna === 'vantar' || s.syna === 'tillaga' || s.syna === 'parad') && f.stada_skjals !== s.syna) return false;
+      if (['vantar', 'tillaga', 'parad', 'skyring'].includes(s.syna) && f.stada_skjals !== s.syna) return false;
       if (s.syna === 'ut' && f.upphaed >= 0) return false;
       if (s.syna === 'inn' && f.upphaed <= 0) return false;
       return !q || [f.motadili, f.motadili_kt, f.skyring, f.skyring_greidslu, f.nota, String(Math.abs(f.upphaed)), kr(Math.abs(f.upphaed))].join(' ').toLowerCase().indexOf(q) >= 0;
@@ -68,14 +68,14 @@
     const still = (v) => 'class="rg-tool" style="text-align:left;padding:8px 12px;line-height:1.5' + (s.syna === v ? ';outline:2px solid var(--gold-deep,#8f6a1c)' : '') + '"';
     const kassi = (k) => '<button ' + still(k) + ' data-bk-syna="' + k + '" aria-pressed="' + (s.syna === k) + '"><span style="color:' + MERKI[k][2] + ';font-weight:700">' + MERKI[k][0] + '</span> ' + MERKI[k][1]
       + '<br><b>' + (t[k] ? t[k].n : 0) + '</b> færslur' + (k === 'tharf_ekki' ? '' : ' · ' + kr(t[k] ? t[k].kr : 0) + ' kr.') + '</button>';
-    host.innerHTML = g.length ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' + kassi('vantar') + kassi('tillaga') + kassi('parad')
+    host.innerHTML = g.length ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' + kassi('vantar') + kassi('skyring') + kassi('tillaga') + kassi('parad')
       + '<button ' + still('allt') + ' data-bk-syna="allt">Allar færslur<br><b>' + g.length + '</b>' + (alls ? ' · skjal fyrir ' + Math.round(100 * (t.parad ? t.parad.kr : 0) / alls) + ' % útgjalda' : '') + '</button></div>' : '';
   }
 
   function teiknaLista() {
     const host = view.querySelector('#bk-bk-listi'); if (!host || !s.gogn) return;
     const rad = sia(), sk = s.gogn.skjol || {};
-    const stutt = (f) => (f.por ? f.por.skjol.map((id) => { const k = sk[id]; return k ? (k.seljandi || '') + (k.reikningsnr ? ' ' + k.reikningsnr : '') : 'skjal ' + id; }).join(' + ') : (f.stada_skjals === 'tharf_ekki' ? s.gogn.tegundir[f.tegund] || '' : ''));
+    const stutt = (f) => (f.por ? f.por.skjol.map((id) => { const k = sk[id]; return k ? (k.seljandi || '') + (k.reikningsnr ? ' ' + k.reikningsnr : '') : 'skjal ' + id; }).join(' + ') : (f.stada_skjals === 'tharf_ekki' || f.stada_skjals === 'skyring' ? s.gogn.tegundir[f.tegund] || '' : ''));
     host.innerHTML = !s.gogn.faerslur.some((f) => f.felag === s.felag) ? '<div class="bk-tomt">Ekkert bankayfirlit hefur verið lesið inn fyrir þetta félag. Notaðu „Lesa inn yfirlit“ hér að ofan.</div>'
       : !rad.length ? '<div class="bk-tomt">Engar færslur passa við valið.</div>'
         : '<table class="bk-ar bk-fs bk-xl"><thead><tr><th scope="col">Hak</th><th scope="col">Dags.</th><th scope="col">Mótaðili</th><th scope="col">Skýring</th><th scope="col">Upphæð</th><th scope="col">Fylgiskjal / skýring</th></tr></thead><tbody>'
@@ -118,7 +118,7 @@
       + '<input type="search" id="bk-bk-skjalaleit" placeholder="Leita í ótengdum skjölum: seljandi, númer, upphæð" aria-label="Leita að fylgiskjali" class="bk-val2" style="width:100%;box-sizing:border-box;margin:6px 0">'
       + '<div id="bk-bk-kand"></div></details>'
       + '<label for="bk-bk-nota" style="display:block;margin-top:8px">Athugasemd</label><textarea id="bk-bk-nota" style="width:100%;box-sizing:border-box">' + esc(f.nota || '') + '</textarea>'
-      + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' + (f.handvirk_merking === 'tharf_ekki' ? '<button class="rg-tool" data-bk="merkja" data-m="">Hætta við „þarf ekki“</button>' : f.stada_skjals === 'tharf_ekki' ? '<button class="rg-tool" data-bk="merkja" data-m="vantar">Á að hafa reikning</button>' : '<button class="rg-tool" data-bk="merkja" data-m="tharf_ekki">Þarf ekki reikning</button>')
+      + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' + (f.handvirk_merking === 'tharf_ekki' ? '<button class="rg-tool" data-bk="merkja" data-m="">Hætta við „þarf ekki“</button>' : f.stada_skjals === 'tharf_ekki' ? '<button class="rg-tool" data-bk="merkja" data-m="vantar">Á að hafa reikning</button>' : '<button class="rg-tool" data-bk="merkja" data-m="tharf_ekki">' + (f.stada_skjals === 'skyring' ? 'Skýrt, þarf ekki reikning' : 'Þarf ekki reikning') + '</button>')
       + '<button class="rg-tool" data-bk="nota">Vista athugasemd</button></div><div class="bk-bod">' + s.bod + '</div></div>';
     teiknaKand('');
   }
@@ -191,7 +191,7 @@
       + '<select id="bk-bk-ar" aria-label="Ár" class="bk-val2">' + [0, 1].map((d) => { const a = new Date().getFullYear() - d; return '<option' + val(s.ar, a) + '>' + a + '</option>'; }).join('') + '</select>'
       + '<select id="bk-bk-felag" aria-label="Félag" class="bk-val2">' + FELOG.map((x) => '<option value="' + x[0] + '"' + val(s.felag, x[0]) + '>' + x[1] + '</option>').join('') + '</select>'
       + '<select id="bk-bk-man" aria-label="Mánuður" class="bk-val2"><option value="">Allt árið</option>' + MAN.map((h, i) => { const v = String(i + 1).padStart(2, '0'); return '<option value="' + v + '"' + val(s.man, v) + '>' + h + '</option>'; }).join('') + '</select>'
-      + '<select id="bk-bk-syna" aria-label="Hvað á að sýna" class="bk-val2">' + [['vantar', 'Vantar skjal'], ['tillaga', 'Tillögur'], ['parad', 'Skjal tengt'], ['ut', 'Allar útborganir'], ['inn', 'Innborganir'], ['allt', 'Allt']].map((x) => '<option value="' + x[0] + '"' + val(s.syna, x[0]) + '>' + x[1] + '</option>').join('') + '</select>'
+      + '<select id="bk-bk-syna" aria-label="Hvað á að sýna" class="bk-val2">' + [['vantar', 'Vantar skjal'], ['skyring', 'Þarf skýringu'], ['tillaga', 'Tillögur'], ['parad', 'Skjal tengt'], ['ut', 'Allar útborganir'], ['inn', 'Innborganir'], ['allt', 'Allt']].map((x) => '<option value="' + x[0] + '"' + val(s.syna, x[0]) + '>' + x[1] + '</option>').join('') + '</select>'
       + '<input type="search" id="bk-bk-leit" placeholder="Leita: mótaðili, skýring, upphæð" aria-label="Leita í bankafærslum" class="bk-val2" style="min-width:200px" value="' + esc(s.leit) + '">'
       + '<input type="file" id="bk-bk-skra" accept=".xlsx" style="display:none"><button class="rg-tool" data-bk="innfl" title="Hreyfingayfirlit úr netbanka Landsbankans (.xlsx); fer á félagið sem er valið">Lesa inn yfirlit</button>'
       + '<button class="rg-tool" data-bk="xlsx" title="Færslur sem vantar skjal, sem Excel-skjal">Sækja „vantar“ í Excel</button></div></div>'
