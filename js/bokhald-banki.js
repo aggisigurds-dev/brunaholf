@@ -103,6 +103,7 @@
     const host = view.querySelector('#bk-bk-spjald'), grind = view.querySelector('#bk-bk-grind'); if (!host || !s.gogn) return;
     const f = s.valin && s.gogn.faerslur.find((x) => x.id === s.valin);
     host.style.display = f ? '' : 'none'; grind.classList.toggle('bk-ein', !f);
+    if (window.bkHausTopp) window.bkHausTopp();
     if (!f) { host.innerHTML = ''; return; }
     const lina = (h, v) => (v ? '<div class="bk-k"><span>' + h + '</span><span>' + esc(v) + '</span></div>' : '');
     const sk = s.gogn.skjol || {}, tengd = f.por ? f.por.skjol.map((id) => sk[id]).filter(Boolean) : [];

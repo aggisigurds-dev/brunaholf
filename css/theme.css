@@ -777,7 +777,41 @@ textarea.ky-note{display:block;resize:none;overflow-x:hidden;overflow-y:auto;max
 .kyf-greidslur .kg-d{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);white-space:nowrap}
 .kyf-greidslur .kg-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}
 .kyf-greidslur .kg-a{font-family:var(--font-mono);font-weight:600;color:var(--green);text-align:right;white-space:nowrap}
+.kyf-greidslur .kg-a .kg-up{font-size:8px;margin-right:3px;opacity:.75;vertical-align:1px}
+.kyf-greidslur .kg-r:hover{background:var(--green-bg)}
 @media(max-width:900px){.kyf-greidslur{flex:1 1 100%}}
+
+/* ------------------------------------------------------------
+   03.12.2026 — Agnar: „krofuyfirlit er half leiðinlegt ennþá" (síminn).
+   ÚTLIT AÐEINS, engin virkni breytt: samantektarspjöldin fá lit-punkt +
+   örlitla lyftu í snertingu, fyrirtækja-/greiðanda-spjöldin fá mjóa lit-
+   rönd vinstra megin sem endurómar forgangslitinn (rautt=ógreitt fyrst),
+   og stöðumerkið „Ógreitt í Payday" fær hægan æðaslátt svo mest áríðandi
+   staðan dragi augað að sér án þess að æpa.
+   ------------------------------------------------------------ */
+.kyf-cards .boss-kpi{transition:transform .15s ease,box-shadow .15s ease;overflow:hidden}
+.kyf-cards .boss-kpi:hover{transform:translateY(-2px);box-shadow:var(--kpi-shadow),0 10px 22px -10px rgba(22,21,19,.3)}
+.kyf-cards .boss-kpi.dark:hover{box-shadow:var(--kpi-dark-shadow),0 10px 26px -10px rgba(0,0,0,.6)}
+.kyf-cards .boss-kpi .k-head{gap:7px;justify-content:flex-start}
+.kyf-cards .boss-kpi .k-dot{width:8px;height:8px;border-radius:50%;flex:none;background:currentColor;box-shadow:0 0 0 3px currentColor;opacity:.18}
+.kyf-cards .boss-kpi.k-acc-red .k-dot{color:var(--red)}
+.kyf-cards .boss-kpi.k-acc-gold .k-dot{color:var(--gold-600)}
+.kyf-cards .boss-kpi.k-acc-blue .k-dot{color:var(--blue)}
+.kyf-cards .boss-kpi::before{content:"";position:absolute;top:-36px;right:-36px;width:92px;height:92px;border-radius:50%;opacity:.5;pointer-events:none;background:radial-gradient(circle,var(--k-tint,transparent) 0%,transparent 72%)}
+.kyf-cards .boss-kpi.k-acc-red{--k-tint:rgba(181,82,42,.16)}
+.kyf-cards .boss-kpi.k-acc-gold{--k-tint:rgba(201,165,74,.22)}
+.kyf-cards .boss-kpi.k-acc-blue{--k-tint:rgba(89,128,166,.18)}
+.kyf-cards .boss-kpi.dark{--k-tint:rgba(226,196,111,.14)}
+/* Lit-rönd á fyrirtækja-/greiðanda-spjöldum (companies-sýn og per-greiðanda-sýn) */
+.ky-card{border-left:3px solid transparent;transition:box-shadow .15s ease,transform .15s ease}
+.ky-card-head:hover{background:var(--row-hover)}
+.ky-card.ky-acc-red{border-left-color:var(--red)}
+.ky-card.ky-acc-gold{border-left-color:var(--gold-600)}
+.ky-card.ky-acc-blue{border-left-color:var(--blue)}
+.ky-card:has(.ky-card-head:hover){box-shadow:var(--panel-shadow),0 8px 18px -10px rgba(22,21,19,.25)}
+/* Hægur æðasláttur á „Ógreitt í Payday" dílnum — eina stöðumerkið sem kallar á viðbrögð */
+@keyframes kySt0greittPulse{0%,100%{box-shadow:0 0 0 0 rgba(181,82,42,.45)}50%{box-shadow:0 0 0 4px rgba(181,82,42,0)}}
+.ky-st-ogreitt b{border-radius:50%;animation:kySt0greittPulse 2.4s ease-in-out infinite}
 /* Prentun: stílhreint yfirlit (aðeins meðan body.kyf-printing er sett) */
 @media print{
   body.kyf-printing .topbar,body.kyf-printing .sidebar,body.kyf-printing #tabs{display:none !important}

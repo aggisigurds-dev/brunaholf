@@ -86,7 +86,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://osfdzskyvisifcwyjkuk.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/theme.css?v=20261102d">
+<link rel="stylesheet" href="/css/theme.css?v=20261203a">
 <script src="/js/verkstadur.js?v=20261118a"></script>
 <style>
 *{box-sizing:border-box}
@@ -1441,9 +1441,10 @@ body[data-tab="reikningatenglar"] #luna-fab{display:none !important}
 <script src="/js/utgafuvakt.js?v=20261116a" defer></script>
 <script src="/js/adgangur-hub.js?v=20261103a" defer></script>
 <!-- 02.12.2026: Bókhald — lyklastýring (flipinn „Bókhald“); renderBokhald(t, $view) -->
-<script src="/js/bokhald-banki.js?v=20261203e" defer></script>
+<script src="/js/bokhald-banki.js?v=20261203f" defer></script>
 <script src="/js/bokhald-stada.js?v=20261203b" defer></script>
-<script src="/js/bokhald.js?v=20261203e" defer></script>
+<script src="/js/bokhald-birgdir.js?v=20261203a" defer></script>
+<script src="/js/bokhald.js?v=20261203g" defer></script>
 <script src="/js/kerfisheilsa-widget.js?v=20260805a" defer></script>
   <script src="/js/dags-snid.js?v=20260918b"></script>
 <!-- PWA service worker: clears all caches on install, ensures fresh content.
@@ -19890,9 +19891,12 @@ async function renderKrofuyfirlit(t){
   function renderCards(l1,l2,l3){
     // Boss-þema: KPI-spjöld með gull-línu efst, CG-plata í horni, Playfair-tala;
     // fjórða spjaldið er dökk slab með gulltölu. Litur segir stöðuna (terra ógreitt).
-    const kpi = (label,value,sub,numColor,cg,dark)=>
-      `<div class="boss-kpi${dark?' dark cg-hero':''}">${cg?cgBadge(cg,value):''}
-        <div class="k-head"><span class="k-label">${esc(label)}</span></div>
+    // 03.12.2026 (Agnar: „hálf leiðinleg ennþá" — útlits-pússun, engin virkni breytt): hvert spjald fær
+    // lítinn lit-punkt (.k-dot) sem endurómar merkingarlitinn af röðunum sjálfum (rautt/gull/blátt/gull-hetja)
+    // svo spjöldin fjögur sjáist í sundur á svip, ekki bara á tölu-lit.
+    const kpi = (label,value,sub,numColor,cg,dark,accent)=>
+      `<div class="boss-kpi${dark?' dark cg-hero':''}${accent?' k-acc-'+accent:''}">${cg?cgBadge(cg,value):''}
+        <div class="k-head">${accent?'<span class="k-dot"></span>':''}<span class="k-label">${esc(label)}</span></div>
         <div class="k-num ky-num"${numColor?' style="color:'+numColor+'"':''}>${fmtNum(value)}<span class="boss-kr">kr</span></div>
         <div class="k-meta">${esc(sub)}</div>
       </div>`;
@@ -19900,9 +19904,9 @@ async function renderKrofuyfirlit(t){
     const tot1=sumKr(l1), tot2=sumKr(l2), tot3=sumKr(l3);
     const t3sub = state.newest ? ('til '+dayMon(state.newest)+' · '+n3+' liðir') : (n3+' liðir');
     $view.querySelector('.kyf-cards').innerHTML =
-      kpi('Ógreitt', tot1, n1+' '+(n1===1?'krafa':'kröfur')+' · '+l1.length+' aðilar', 'var(--red)', 'CG-01') +
-      kpi('Ósent', tot2, n2+' drög · '+l2.length+' aðilar', '', 'CG-02') +
-      kpi('Áunnið í mán.', tot3, t3sub, '', 'CG-03') +
+      kpi('Ógreitt', tot1, n1+' '+(n1===1?'krafa':'kröfur')+' · '+l1.length+' aðilar', 'var(--red)', 'CG-01', false, 'red') +
+      kpi('Ósent', tot2, n2+' drög · '+l2.length+' aðilar', '', 'CG-02', false, 'gold') +
+      kpi('Áunnið í mán.', tot3, t3sub, '', 'CG-03', false, 'blue') +
       kpi('Samtals í pípunni', tot1+tot2+tot3, 'ógreitt + ósent + áunnið', '', 'CG-04', true);
     // 29.10.2026 (664205fc): CG-01…04 fara líka í sameiginlega safnið (cg_entries) svo Skýrslur sjái þau á hverri tölvu.
     // Aðeins eftir FULLA hleðslu (t3ok = þrep 3 reiknað í þessari opnun) og þegar ekkert mistókst — annars færi hálf tala
@@ -20405,8 +20409,11 @@ async function renderKrofuyfirlit(t){
       <div class="${tier===2?'ky-tblock2':''}">
         ${buildInvoiceRows(d.invoices||[], tier)}
       </div>`;
+    // Lit-rönd vinstra megin á spjaldinu (ósk-forgangur: ógreitt > ósent > áunnið) — sama
+    // forgangsröð og stöðumerkin sjálf, svo spjaldið ber litinn á undan því að þú lesir röðina.
+    const cardAcc = c => c.s1 ? 'ky-acc-red' : c.s2 ? 'ky-acc-gold' : c.sAun ? 'ky-acc-blue' : '';
     const body = companies.map(c=>`
-      <div class="ky-card">
+      <div class="ky-card ${cardAcc(c)}">
         <div class="ky-card-head" role="button" tabindex="0" title="Smelltu til að opna/loka">
           <span class="ky-caret">▾</span>
           ${bannerMynd([...((c.t[1]||{}).invoices||[]), ...((c.t[2]||{}).invoices||[]), ...((c.t['2c']||{}).invoices||[]), ...((c.t[3]||{}).invoices||[])])}
@@ -20452,8 +20459,9 @@ async function renderKrofuyfirlit(t){
     // collapsed by default so they don't clutter the list; nonzero = expanded.
     const collapsed = (db.outstanding_kr||0) === 0;
     const cnt = `${(db.invoices||[]).length} ${tier===3?'liðir':(tier===2?'drög':'reikningar')}${tier===1?' · elsti gjalddagi '+(db.oldest_due ? db.oldest_due.split('-').reverse().join('/') : '—'):''}`;
+    const dbAcc = tier===1 ? 'ky-acc-red' : tier===2 ? 'ky-acc-gold' : 'ky-acc-blue';
     return `
-      <div class="ky-card">
+      <div class="ky-card ${dbAcc}">
         <div class="ky-card-head" role="button" tabindex="0" title="Smelltu til að opna/loka">
           <span class="ky-caret">${collapsed?'▸':'▾'}</span>
           ${bannerMynd(db.invoices)}
@@ -21584,7 +21592,7 @@ async function renderKrofuyfirlit(t){
         if(!x) return '<div class="kg-r"><span class="kg-d">—</span><span class="kg-n">&nbsp;</span><span class="kg-a">—</span></div>';
         const nafn = x.customer_name || '';
         const tit = (x.tilvisun ? 'R-'+x.tilvisun+' · ' : '') + nafn + ' · greitt ' + fmtDate(x.greidsla_date) + ' · ' + fmtNum(x.upphaed_total) + ' kr';
-        return '<div class="kg-r" title="'+esc(tit)+'"><span class="kg-d">'+esc(fmtDate(x.greidsla_date))+'</span><span class="kg-n">'+esc(nafn)+'</span><span class="kg-a">'+fmtNum(x.upphaed_total)+' kr</span></div>';
+        return '<div class="kg-r" title="'+esc(tit)+'"><span class="kg-d">'+esc(fmtDate(x.greidsla_date))+'</span><span class="kg-n">'+esc(nafn)+'</span><span class="kg-a"><b class="kg-up">▲</b>'+fmtNum(x.upphaed_total)+' kr</span></div>';
       }).join('');
       const sig = html;
       if(box.dataset.sig === sig) return;           // ekkert breyttist → engin DOM-skrif
@@ -29019,6 +29027,6 @@ setTimeout(syncFromServer, 200);
 </script>
 
 <!-- 04.11.2026 fasi 6 G: „Spyrja <agent>“ á hverri síðu — síðukortið velur eigandann, spyrja.html + /api/spyrja-agent -->
-<script defer src="/js/spyrja-agent.js?v=20261104a"></script>
+<script defer src="/js/spyrja-agent.js?v=20261203a"></script>
 </body>
 </html>

@@ -9,7 +9,16 @@
   const st = { gogn: null, valinn: null, leit: '', lokad: {}, syna_ovirka: false, innfl: false, bod: '' };
   let view = null;
 
+  /* Hausinn á forskoðuninni á að stoppa NEÐAN við fastan efsta borða hubbsins; annars fer lokatakkinn undir hann. */
+  function hausTopp() {
+    const tb = document.querySelector('header.topbar'), c = tb && getComputedStyle(tb);
+    const h = c && (c.position === 'sticky' || c.position === 'fixed') ? tb.offsetHeight : 0;
+    document.documentElement.style.setProperty('--bk-haus-topp', h + 'px');
+  }
+  window.bkHausTopp = hausTopp;
+  window.addEventListener('resize', hausTopp);
   function stilar() {
+    hausTopp();
     if (document.getElementById('bk-stilar')) return;
     const s = document.createElement('style');
     s.id = 'bk-stilar';
@@ -494,6 +503,7 @@
   function teiknaSkjal() {
     const host = view.querySelector('#bk-fs-skjal'); if (!host) return;
     const s = fs.skjal;
+    hausTopp();
     // Taflan fær alla breiddina þar til skjal er valið; þá opnast skjalið til hliðar.
     const grind = view.querySelector('#bk-fs-grind'); if (grind) grind.classList.toggle('bk-ein', !fs.valin);
     host.style.display = fs.valin ? '' : 'none';
@@ -518,7 +528,8 @@
       + lina('Með VSK', (f.upphaed == null ? '—' : kr(f.upphaed)) + ((f.gjaldmidill || 'ISK') !== 'ISK' ? ' ' + esc(f.gjaldmidill) : ''))
       + lina('Barst', dagur(f.mottekid_at) + ' · ' + esc(f.account || '') + (f.efni ? ' · ' + esc(f.efni) : ''))
       + (f.samantekt ? '<div class="rg-sub" style="margin:8px 0">' + esc(f.samantekt) + '</div>' : '')
-      + ((f.linur || []).length ? '<details open><summary class="rg-sub" style="cursor:pointer">Vörulínur (' + f.linur.length + ')</summary><table class="bk-ar" style="font-size:12px"><tbody>'
+      + (f.tegund === 'reikningur' || f.tegund === 'kvittun' ? '<div data-bk-bg></div>' : '')
+      + ((f.linur || []).length ? '<details open class="bk-vl"><summary class="rg-sub" style="cursor:pointer">Vörulínur eins og á skjalinu (' + f.linur.length + ')</summary><table class="bk-ar" style="font-size:12px"><tbody>'
         + f.linur.map((l) => '<tr><td class="bk-vinstri" style="white-space:normal">' + esc(l.lysing || '') + (l.vorunr ? ' <span class="rg-sub">' + esc(l.vorunr) + '</span>' : '') + '</td><td>' + (l.magn == null ? '' : esc(l.magn)) + '</td><td>' + (l.upphaed == null ? '' : kr(l.upphaed)) + '</td></tr>').join('') + '</tbody></table></details>' : '')
       + '<label for="bk-f-felag">Félag</label><select id="bk-f-felag"><option value="">Óvíst</option>' + FELOG.map((x) => '<option value="' + x[0] + '"' + val(f.felag, x[0]) + '>' + x[1] + '</option>').join('') + '</select>'
       + '<label for="bk-f-stada">Staða</label><select id="bk-f-stada"><option value="nytt"' + val(f.stada, 'nytt') + '>Nýtt</option><option value="yfirfarid"' + val(f.stada, 'yfirfarid') + '>Yfirfarið</option><option value="hunsad"' + val(f.stada, 'hunsad') + '>Telst ekki með</option></select>'
@@ -528,6 +539,8 @@
       + '<label for="bk-f-nota">Athugasemd</label><textarea id="bk-f-nota">' + esc(f.nota || '') + '</textarea>'
       + '<div class="bk-takkar"><button class="rg-tool" id="bk-f-vista">Vista úrskurð</button><button class="rg-tool" id="bk-f-loka">Loka</button></div>'
       + (f.breytt_af ? '<div class="rg-sub">Síðast breytt af: ' + esc(f.breytt_af) + '</div>' : '') + '<div class="bk-bod" id="bk-f-bod">' + fs.bod + '</div></div>';
+    const bg = host.querySelector('[data-bk-bg]');
+    if (bg && window.bokBirgdir) window.bokBirgdir.setja(bg, f.id);
   }
   async function saekjaFaerslur() {
     const r = await fetch('/api/bok-faerslur?ar=' + ar.ar);
