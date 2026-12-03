@@ -9,7 +9,16 @@
   const st = { gogn: null, valinn: null, leit: '', lokad: {}, syna_ovirka: false, innfl: false, bod: '' };
   let view = null;
 
+  /* Hausinn á forskoðuninni á að stoppa NEÐAN við fastan efsta borða hubbsins; annars fer lokatakkinn undir hann. */
+  function hausTopp() {
+    const tb = document.querySelector('header.topbar'), c = tb && getComputedStyle(tb);
+    const h = c && (c.position === 'sticky' || c.position === 'fixed') ? tb.offsetHeight : 0;
+    document.documentElement.style.setProperty('--bk-haus-topp', h + 'px');
+  }
+  window.bkHausTopp = hausTopp;
+  window.addEventListener('resize', hausTopp);
   function stilar() {
+    hausTopp();
     if (document.getElementById('bk-stilar')) return;
     const s = document.createElement('style');
     s.id = 'bk-stilar';
@@ -494,6 +503,7 @@
   function teiknaSkjal() {
     const host = view.querySelector('#bk-fs-skjal'); if (!host) return;
     const s = fs.skjal;
+    hausTopp();
     // Taflan fær alla breiddina þar til skjal er valið; þá opnast skjalið til hliðar.
     const grind = view.querySelector('#bk-fs-grind'); if (grind) grind.classList.toggle('bk-ein', !fs.valin);
     host.style.display = fs.valin ? '' : 'none';
