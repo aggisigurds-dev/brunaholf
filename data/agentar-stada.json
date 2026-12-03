@@ -1,6 +1,6 @@
 {
  "utgafa": 1,
- "nyjast": "2026-12-01",
+ "nyjast": "2026-12-02",
  "throskuldur": 6,
  "osnert_dagar": 30,
  "uppspretta": "slokkvitaeki/tools/audit-agentar.cjs --json",
@@ -75,9 +75,9 @@
    "sidast": "2026-12-01",
    "skrif": 79,
    "gaetir": 56,
-   "breytt": 0,
+   "breytt": 3,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Flettur, borð og navigation í Slökkvitæki-appinu — Þjónustuborð (368) og undirborð, Bakendi, Bílstjóri, Aksturslisti, URL-routing (218), bakk (3 lög) og app-síð"
   },
   {
@@ -210,9 +210,9 @@
    "sidast": "2026-11-30",
    "skrif": 31,
    "gaetir": 25,
-   "breytt": 0,
+   "breytt": 2,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Hönnuðurinn — lagar útlit, farsímaskjái (mobile view) og hannar skjái/app-view í Slökkvitæki-appinu. Notaðu þegar síða eða flipi lítur illa út, brotnar eða er þ"
   },
   {
@@ -315,7 +315,7 @@
    "sidast": "2026-11-29",
    "skrif": 18,
    "gaetir": 17,
-   "breytt": 2,
+   "breytt": 4,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Netvörður — gætir öryggisnetsins: kallaðu á hann ÁÐUR og EFTIR breytingu á vörðum leiðum (reikninga-OUT 10/233/254, kennitala 121/pos.js, payday-push, tilbúið 1"
@@ -420,9 +420,9 @@
    "sidast": "2026-12-01",
    "skrif": 59,
    "gaetir": 40,
-   "breytt": 0,
+   "breytt": 4,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "EINI agentinn sem býr til, leiðréttir, kreditfærir og færir reikninga í Slökkvitæki-appinu — eftir verkferlinu efst í skránni (greiðandi fyrst, lokaathugun síða"
   },
   {
@@ -435,7 +435,7 @@
    "sidast": "2026-11-29",
    "skrif": 26,
    "gaetir": 14,
-   "breytt": 2,
+   "breytt": 4,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Samþykktirnar — á öll svör Agnars á Þjónustuborðinu og vinnur úr þeim. Les biðröðina (svar:samthykkt / vinnsla / endurmeta), ENDURMÆLIR forsendur hvers máls áðu"
@@ -582,10 +582,10 @@
    "slod": ".claude/skills/agenta-samstilling/SKILL.md",
    "hud": null,
    "emoji": null,
-   "sidast": "2026-11-11",
-   "skrif": 2,
-   "gaetir": 8,
-   "breytt": 4,
+   "sidast": "2026-12-02",
+   "skrif": 3,
+   "gaetir": 9,
+   "breytt": 1,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Verkferlið „Agenta-samstilling\" — uppfæra alla agenta og skills á móti þekkingargrunninum Charlize eftir föstu ferli, svo enginn sérfræðingur vinni eftir úreltr"
@@ -1099,9 +1099,9 @@
    "sidast": "2026-11-28",
    "skrif": 47,
    "gaetir": 13,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Gagnaleiðslurnar — Tímavera, Ajour, Payday, Redder, email-innsog, luna-bridge róbótarnir og sjálfvirkni-skráin. Notaðu þegar gögn vantar, innsog brotnar eða spu"
   },
   {
@@ -1206,7 +1206,7 @@
    "sidast": "2026-11-16",
    "skrif": 4,
    "gaetir": 10,
-   "breytt": 4,
+   "breytt": 5,
    "daudir": [
     "netlify/functions/_adgangur.js"
    ],
