@@ -25,7 +25,7 @@
     return '<div class="bk-kort" style="flex:1 1 360px;padding:14px;min-width:0"><div style="font-weight:700">' + esc(f.heiti) + '</div>'
       + '<div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><span style="font-size:34px;font-weight:700;font-variant-numeric:tabular-nums">' + hl(t.pct_kr) + '</span><span>tilbúið, eftir upphæð</span></div>' + sula(t.pct_kr)
       + '<div class="rg-sub" style="margin:6px 0 10px">' + t.parad.n + ' af ' + t.alls.n + ' útborgunum (' + hl(t.pct_n) + ') · ' + kr(t.parad.kr) + ' af ' + kr(t.alls.kr) + ' kr. á innlesnum bankareikningum. '
-      + 'Án skýringafærslnanna eru skjöl tengd ' + hl(t.tengd_pct_kr) + '. Handstaðfestar: ' + t.stadfest_n + '; hitt er parað sjálfvirkt og óyfirfarið.</div>'
+      + 'Án skýringafærslnanna eru skjöl tengd ' + hl(t.tengd_pct_kr) + '. Handstaðfestar: ' + t.stadfest_n + '; hitt er parað sjálfvirkt og óyfirfarið. Kassarnir telja útborganir; í Banka-listanum sjást líka innborganir sem þarf að skýra.</div>'
       + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">'
       + KASSAR.map((k) => banka(f.felag, { syna: k[0] }, '<span style="color:' + k[3] + ';font-weight:700">' + k[1] + '</span> ' + k[2] + '<br><b>' + t[k[0]].n + '</b> · ' + kr(t[k[0]].kr) + ' kr.', 'display:block;text-align:left;padding:8px 10px;line-height:1.5;white-space:normal', 'Opna í Banka')).join('') + '</div>'
       + '<div style="margin-top:10px;font-size:13px"><b>Sést ekki enn:</b> engin kortayfirlit hafa verið lesin inn' + (f.kort.n ? ' (' + f.kort.n + ' greiðslur inn á kort, ' + kr(f.kort.kr) + ' kr., bíða sundurliðunar)' : '') + '.</div></div>';
