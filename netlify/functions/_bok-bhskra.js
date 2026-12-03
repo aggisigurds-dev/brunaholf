@@ -3,7 +3,9 @@
 
 const tala = (v) => {
   if (v === null || v === undefined || String(v).trim() === '') return null;
-  const n = Number(String(v).replace(/\s/g, '').replace(',', '.'));
+  let s = String(v).replace(/\s/g, '');
+  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, ''); // „1.200“ er tólf hundruð, eins og skjárinn sýnir það
+  const n = Number(s.replace(',', '.'));
   return Number.isFinite(n) ? n : NaN;
 };
 const texti = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);

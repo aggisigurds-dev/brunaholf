@@ -51,7 +51,7 @@ declare
   l bok_birgdalinur%rowtype;
   k kostnadur%rowtype;
   v bh_vorur%rowtype;
-  kt text; nr text; eining numeric; b_eftir numeric; kv_eftir numeric; h bigint; ny boolean := false;
+  kt text; nr text; eining numeric; b_eftir numeric; kv_eftir numeric; h bigint; ny boolean := false; talid date; thegar_talid boolean;
 begin
   select * into l from bok_birgdalinur where id = p_id for update;
   if not found then raise exception 'Línan fannst ekki'; end if;
@@ -87,12 +87,16 @@ begin
     end if;
   end if;
 
-  b_eftir := case when v.birgdir is not null then v.birgdir + l.magn when l.byrja_fra_null then l.magn else null end;
+  -- Vara sem kom í hús fyrir síðustu talningu er þegar í talningunni: þá bætist magnið ekki aftur við.
+  select max(t.dags) into talid from bh_vorur_hreyfingar t where t.vara_id = v.id and t.tegund = 'talning';
+  thegar_talid := talid is not null and k.dags is not null and k.dags <= talid;
+  b_eftir := case when thegar_talid then v.birgdir when v.birgdir is not null then v.birgdir + l.magn when l.byrja_fra_null then l.magn else null end;
   kv_eftir := case when v.kostnadarverd is null or l.uppfaera_kaupverd or ny then eining else v.kostnadarverd end;
   update bh_vorur set birgdir = b_eftir, kostnadarverd = kv_eftir, updated_at = now() where id = v.id;
-  insert into bh_vorur_hreyfingar (vara_id, dags, tegund, magn, einingaverd, kostn_fyrir, kostn_eftir, birgdir_fyrir, birgdir_eftir, tilvisun, utreikningur, skrad_af)
+  insert into bh_vorur_hreyfingar (vara_id, dags, tegund, magn, einingaverd, kostn_fyrir, kostn_eftir, birgdir_fyrir, birgdir_eftir, tilvisun, utreikningur, athugasemd, skrad_af)
   values (v.id, coalesce(k.dags, current_date), 'innkaup', l.magn, eining, v.kostnadarverd, kv_eftir, v.birgdir, b_eftir,
-    concat_ws(' ', k.seljandi, k.reikningsnr), jsonb_build_object('kostnadur_id', k.id, 'lina_id', l.id), p_hver)
+    concat_ws(' ', k.seljandi, k.reikningsnr), jsonb_build_object('kostnadur_id', k.id, 'lina_id', l.id),
+    case when thegar_talid then 'dagsett fyrir talningu, magn óbreytt' end, p_hver)
   returning id into h;
   update bok_birgdalinur set bh_vara_id = v.id, bh_hreyfing_id = h, faert_at = now(), faert_af = p_hver, updated_at = now() where id = l.id;
   return jsonb_build_object('vara_id', v.id, 'hreyfing_id', h, 'ny', ny, 'birgdir_fyrir', v.birgdir, 'birgdir_eftir', b_eftir, 'kostn_eftir', kv_eftir);
@@ -112,10 +116,11 @@ begin
   if not found then raise exception 'Birgðahreyfingin fannst ekki'; end if;
   select * into v from bh_vorur where id = m.vara_id for update;
   -- Talning eftir færsluna stendur: þá er hvorki magni né dagsetningu talningar breytt.
-  b_ok := v.birgdir is not distinct from m.birgdir_eftir
-          and not exists (select 1 from bh_vorur_hreyfingar t where t.vara_id = v.id and t.id > m.id and t.tegund = 'talning');
+  b_ok := m.birgdir_fyrir is not distinct from m.birgdir_eftir -- færslan breytti engu magni
+          or (v.birgdir is not distinct from m.birgdir_eftir
+          and not exists (select 1 from bh_vorur_hreyfingar t where t.vara_id = v.id and t.id > m.id and t.tegund = 'talning'));
   k_ok := v.kostnadarverd is not distinct from m.kostn_eftir;
-  update bh_vorur set birgdir = case when b_ok then m.birgdir_fyrir else birgdir end,
+  update bh_vorur set birgdir = case when b_ok and m.birgdir_fyrir is distinct from m.birgdir_eftir then m.birgdir_fyrir else birgdir end,
                       kostnadarverd = case when k_ok then m.kostn_fyrir else kostnadarverd end, updated_at = now()
   where id = v.id;
   update bh_vorur_hreyfingar set afturkallad_at = now(),

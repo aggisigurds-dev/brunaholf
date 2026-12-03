@@ -71,7 +71,7 @@
     if (g.kveikt) {
       const gr = g.grunnur.grunnur;
       if (g.astaeda) h += '<div class="bk-ath bk-vid">' + esc(g.astaeda) + '</div>';
-      else if (g.felag === 'brunaholf') h += '<div class="bk-ath">Færist í birgðaskrá Brunahólfs. Magn á lager verður ekki tala fyrr en varan hefur verið talin (flipinn Birgðir).</div>';
+      else if (g.felag === 'brunaholf') h += '<div class="bk-ath">Færist í birgðaskrá Brunahólfs. Magn á lager verður ekki tala fyrr en varan hefur verið talin (flipinn Birgðir). Reikningur dagsettur fyrir síðustu talningu bætist ekki við magnið.</div>';
       if (gr === 'med') h += '<div class="bk-ath">Línurnar eru með VSK á skjalinu; hér eru þær án VSK.</div>';
       if (gr === 'stemmir_ekki') h += '<div class="bk-ath bk-vid">Lesnu línurnar (' + kr(g.grunnur.summa) + ' kr.) stemma ekki við upphæð skjalsins (' + kr(g.upphaed_an_vsk) + ' kr. án VSK). Engin birgðafærsla er lögð til á þeim.</div>';
       if (gr === 'engar') h += '<div class="bk-ath">Engar vörulínur voru lesnar af skjalinu. Bættu þeim við hér fyrir neðan.</div>';

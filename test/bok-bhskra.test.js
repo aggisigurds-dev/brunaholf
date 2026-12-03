@@ -16,6 +16,8 @@ test('ekkert metið gefur null, ekki 0', () => {
 test('talning: núll er gilt, autt og neikvætt ekki; ný vara þarf heiti', () => {
   assert.strictEqual(S.yfirfaraTalningu({ id: 1, magn: '0' }).magn, 0);
   assert.strictEqual(S.yfirfaraTalningu({ id: 1, magn: '2,5' }).magn, 2.5);
+  assert.strictEqual(S.yfirfaraTalningu({ id: 1, magn: '1.200' }).magn, 1200);
+  assert.strictEqual(S.yfirfaraTalningu({ id: 1, magn: '2.5' }).magn, 2.5);
   assert.ok(S.yfirfaraTalningu({ id: 1, magn: '' }).villa); assert.ok(S.yfirfaraTalningu({ id: 1, magn: -1 }).villa);
   assert.ok(S.yfirfaraVoru({ nafn: ' ' }).villa); assert.strictEqual(S.yfirfaraVoru({ nafn: 'Efni' }).vara.nafn, 'Efni');
 });
