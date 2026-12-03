@@ -211,7 +211,7 @@
   // Eigin þúsundaskil: toLocaleString('is-IS') fellur á ensku (kommur) í vöfrum án íslenskra staðfærslugagna.
   const kr = (n) => { const x = Math.round(n || 0); return (x < 0 ? '−' : '') + String(Math.abs(x)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
   const flipar = (virkur) => '<div class="rg-controls" style="margin-bottom:12px" role="tablist">'
-    + [['arid', 'Árið'], ['faerslur', 'Færslur'], ['reglur', 'Reglur'], ['lyklar', 'Bókhaldslyklar']].map((f) => '<button class="rg-tool' + (f[0] === virkur ? ' bk-virkt' : '') + '" role="tab" aria-selected="' + (f[0] === virkur) + '" data-syn="' + f[0] + '">' + f[1] + '</button>').join('') + '</div>';
+    + [['arid', 'Árið'], ['faerslur', 'Færslur'], ['banki', 'Banki'], ['reglur', 'Reglur'], ['lyklar', 'Bókhaldslyklar']].map((f) => '<button class="rg-tool' + (f[0] === virkur ? ' bk-virkt' : '') + '" role="tab" aria-selected="' + (f[0] === virkur) + '" data-syn="' + f[0] + '">' + f[1] + '</button>').join('') + '</div>';
 
   function arsTafla() {
     const f = ar.gogn.felog[ar.felag], nu = new Date(), M = f.manudir;
@@ -656,6 +656,11 @@
         if (e.target.id === 'bk-fs-undirflokkur') { fs.undirflokkur = e.target.value; teiknaFaerslur(); }
         if (e.target.id === 'bk-fs-lykill') { fs.lykill = e.target.value; teiknaFaerslur(); }
       });
+    }
+    if (ar.syn === 'banki') {
+      stilar();
+      if (window.bokBanki) { window.bokBanki.hreinsa(); return window.bokBanki.syna(view, flipar('banki'), ar.ar); }
+      view.innerHTML = '<div class="rg-wrap">' + flipar('banki') + '<div class="bk-tomt">Bankasýnin hlóðst ekki. Endurhlaðaðu síðuna.</div></div>'; return;
     }
     return ar.syn === 'lyklar' ? synaLykla() : ar.syn === 'faerslur' ? synaFaerslur() : ar.syn === 'reglur' ? synaReglur() : synaAr();
   };

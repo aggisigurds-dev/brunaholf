@@ -224,3 +224,23 @@ begin
 end $function$;
 revoke all on function public.bok_beita_reglum() from public, anon, authenticated;
 grant execute on function public.bok_beita_reglum() to service_role;
+
+-- ── 10. Bankayfirlit (03.12.2026): hreyfingar bankareikninga beggja félaga. Aðeins þjónustulykill (RLS án reglna).
+-- Pörun við fylgiskjöl er reiknuð í bok-banki.js; aðeins ákvarðanir notanda vistast (bok_paranir.bank_tx_id → þessi tafla).
+create table if not exists public.bok_bankafaerslur (
+  id bigint generated always as identity primary key,
+  felag text not null check (felag in ('brunaholf','slokkvitaeki')),
+  reikningur text not null,
+  bokunardagur date not null,
+  vaxtadagur date,
+  motadili text, motadili_kt text, skyring text, skyring_greidslu text, tilvisun text, tilvisunarnr text, innlausnarbanki text,
+  upphaed bigint not null,
+  stada bigint not null,
+  lykill text not null unique,
+  handvirk_merking text check (handvirk_merking in ('tharf_ekki','vantar')),
+  nota text, merkt_af text, flutt_af text,
+  created_at timestamptz not null default now()
+);
+create index if not exists bok_bankafaerslur_dags_idx on public.bok_bankafaerslur (felag, bokunardagur);
+alter table public.bok_bankafaerslur enable row level security;
+revoke all on public.bok_bankafaerslur from anon, authenticated;
