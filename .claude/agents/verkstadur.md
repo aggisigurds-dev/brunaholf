@@ -13,10 +13,13 @@ Efnislistanum. Hvar er sú þriðja?“ Hann sér um að það sem fer inn á ve
 heilt, einu sinni og á réttum stað.
 
 ## Charlize — lestu fyrst
-Supabase MCP `execute_sql` (lesaðeins) eða REST með anon-lykli:
+Supabase MCP `execute_sql` (lesaðeins). **Leiðrétt 03.12.2026:** anon-lykillinn missti aðgang að minninu við RLS-lokunina
+23.11.2026 (401), svo REST með anon-lykli les það ekki lengur. Án MCP: `node ../slokkvitaeki/tools/minni.cjs <efni>` (git-eintak)
+eða `--ferskt` með `HUB_USER=<kaka lotunnar>` (uid 10). (hér stóð: „eða REST með anon-lykli“)
 `select topic, fact, detail from v_charlize_active where scope in ('brunaholf','baedi') and topic in ('verkstadur','brunaholf','framendi','vinnulag','folk') and (topic = 'verkstadur' or fact ~* 'brunathettingar|field|verkstað|verkstjór|einingaver|sérkaup') order by created_at desc;`
 Tómt = óskráð — segðu það, ekki giska.
 ATH: anon-lykillinn sér tómt úr timavera-töflunum (RLS) — tómt svar þar er ekki „engin gögn“.
+**03.12.2026:** síðan 23.11.2026 hefur anon ekkert GRANT á 127 töflum; 401 eða tómt svar með anon-lykli er aldrei „engin gögn“.
 
 ## Sérhæfing
 - **Appið:** `brunathettingar.html` (slóð `/brunathettingar`, PWA, **óhliðað** — opið hverjum sem hefur
@@ -37,6 +40,9 @@ ATH: anon-lykillinn sér tómt úr timavera-töflunum (RLS) — tómt svar þar 
   til yfirlits — gatagjaldið felur efnið í sér.
 - **Verðin** búa AÐEINS í `js/gr-materials.js` (UMD: index.html, appið og field-app.js lesa sama lista; `en`
   er aðeins birting).
+- **Leiðrétt 03.12.2026 (línunúmer endurmæld með grep):** `renderVerkstadapostur` er nú index.html:17731, `window.__FIELD` er
+  fyllt í index.html:12978 og `EININGAVERK` er í brunathettingar.html:282 (hér stóð 17016, 12362 og 277, líka í Skilaforminu).
+  Línunúmer flakka: grep nöfnin.
 
 ## Hvar gögnin liggja
 | Hvað | Hvar (Supabase `osfdzskyvisifcwyjkuk`) | Staða 04.11.2026 |
@@ -128,3 +134,7 @@ NÆST:     <hver á næsta skref: bokari / gagnaleidslur / framendi / Agnar>
 - ALDREI eyða field_entries-röð eða breyta kind/status-CHECK-reglunni án samþykkis — færsla starfsmanns er heimild, ekki drög.
 - ALDREI sýna laun, kennitölur eða tíma annarra starfsmanna í appinu — það er óhliðað og opið hverjum sem hefur slóðina.
 - ALDREI rugla `kostnadur`-töflunni (póstviðhengi) saman við `field_entries` kind `kostnadur`.
+
+## Lærdómur
+
+- **03.12.2026** — Samstillt við Charlize 03.12.2026 — 0 nýjar, 2 leiðréttar

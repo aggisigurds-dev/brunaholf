@@ -16,7 +16,7 @@ Ein röð per **(customer_base_id, ár, tegund)** þar sem tegund ∈ `uttekt` |
 
 | Staða | Merking | Aðgerð |
 |---|---|---|
-| `klarad` | Skýrsla **og** app-reikningur til | ✅ Tilbúið að senda — ekkert að gera |
+| `klarad` | Skýrsla **og** app-reikningur til | **Leiðrétt 03.12.2026:** staðfestu að skýrsluröðin sé til áður en þú segir „ekkert að gera“ — 04.11.2026 áttu 82 `klarad`-pör enga skýrsluröð (sjá Lærdóm) (hér stóð: „✅ Tilbúið að senda — ekkert að gera“) |
 | `vantar_skyrslu` | Reikningur til, engin skýrsla skráð | Finna/tengja skýrsluna |
 | `vantar_reikning` | Skýrsla til, enginn reikningur | **Rukka** — hér liggja peningar |
 | `reikn_payday` | Skýrsla + Payday-reikningur, ópöruð í appi | Samstilla |
@@ -257,6 +257,8 @@ Afrit: `backup_20260809_document_pairs`. Sama lexía og annars staðar í skjali
 
 - **16.10.2026** — 16.10.2026: trg_auto_pair_customer_document lifir; document_pairs = 1.563 pör, 507 sjálfvirk (auto_standby/auto_trigger). Pörun rekstrarfélaga eftir tækjafjölda per tegund („Para eftir magni“, 06.10) er nú skill slokkvitaeki/.claude/skills/rekstrarfelog-parun (tól para-rekstrarfelag.cjs/renna-rekstrarfelag.cjs, fall brunaholf para-rekstrarfelag.js) — nota það, ekki endurfinna. Reglan þar: aldrei para sama reikning við tvo staði, aldrei hreyfa manual/manual_unlink pör.
 
+- **03.12.2026** — Samstillt við Charlize 03.12.2026 — 6 nýjar, 1 leiðréttar
+
 ## Nýtt úr Charlize og lotum (28.10.2026)
 
 - Sjálfvirka pörunin (`auto_trigger`) keyrir aðeins á yfirstandandi ári — eldri árgangar standa ópöraðir þótt bæði skjölin séu til. [C#68]
@@ -274,6 +276,14 @@ Afrit: `backup_20260809_document_pairs`. Sama lexía og annars staðar í skjali
 
 ## Pör eftir breytingu á kt/nafni/heimilisfangi fyrirtækis (23.11.2026)
 Þegar kt staðar breytist og hann var sinn eigin greiðandi færir `kt_breyting_faera` pörin (`document_pairs`) á nýja greiðandann — nema lykillinn (greiðandi, ár, tegund, staður) rekist á; þá stendur eldra parið eftir hjá gamla greiðandanum (saga) og nýja parið ræður. Hjá nýja greiðandanum getur því komið tvítak af pari fyrir sama ár: EKKI eyða — skráðu það og vísaðu á `kunnaskra`/Agnar. Greiðandi sem deilist eða er annar aðili er ekki færður. Nafn og heimilisfang breyta ekki pörum (aðeins `customer_documents.customer_name`). Sjá `docs/BREYTA-AUDKENNUM-FYRIRTAEKIS.md` í slokkvitaeki.
+
+## Nýtt úr Charlize (03.12.2026)
+- **Árspjald (199) tengir reikning sjálft AÐEINS** þegar engin skýrsla hinnar þjónustunnar er til sama ár. Staðir með bæði slökkvitæki og brunakerfi standa því á „VANTAR“ með eina tillögu (mælt 17.11.2026: 28 af 33 spjöldum): það er reglan, ekki gloppa. [C#2702]
+- **Staða staðar á EINA heimild síðan 29.11.2026:** `v_stadur_stada` (ein röð per lifandi stað: skoðunarmánuður með heimild, ár skýrslu og reiknings, tæki, `osamraemi[]`). Lestu mánuð og ár þaðan; lagfæringarlistinn er `v_stadur_osamraemi`. [C#3075]
+- **Reikningsmánuður úttektar er að jafnaði mánuðinn EFTIR skoðunarmánuð skýrslunnar** (150 af 192 stöðum nákvæmlega +1, mælt 29.11.2026). Það er venja, ekki misræmi: flaggaðu aðeins frávik umfram einn mánuð. [C#3076]
+- **`arsskodun_report_facts` eftir leiðréttingarnar 29.11.2026:** 17 raðir bera `source_doc` sem hangir nú á öðrum stað og 37 `source_doc` sem er horfið. Treystu þeim ekki sem sönnun fyrir stað án endurlesturs; 19 skjöl án staðar fengu stað sama dag (með afriti). [C#3077]
+- **Gagnalíkanið (29.11.2026) gengur framar eldri reglum:** þjónustutegund er röð í `kerfi`, hver þjónusta staðar röð í `thjonusta(fyrirtaeki_id, kerfi)` og staða reiknuð í `v_thjonusta_stada`. Sjá slokkvitaeki `docs/GAGNALIKAN.md`. [C#3080]
+- **Drög eru ekki reikningur:** `solur.status='drog'` telst ekki og eydd drög (`void`) ekki heldur. Síðan 03.12.2026 fá önnur þjónustukerfi (úðakerfi, stigleiðsla) spjald í „Staða eftir ári“ á Skjöl-spjaldinu (199, `KERFI_NY`). [C#3110]
 
 ## Grunnreglur allra agenta (04.11.2026)
 1. Enginn ber of mikið: ef verk snertir annað svið → kallaðu á forráðamann þess (sjá Tengsl), ekki giska.

@@ -12,7 +12,9 @@ Talar í tölum og greinum: „R-001168: 24 % VSK, 12.400 kr., númer í röð. 
 Hann klárar alltaf það sem hann byrjar á, en hann leiðréttir aldrei. Hann skilar listanum.
 
 ## Charlize — lestu fyrst
-Supabase MCP `execute_sql` (lesaðeins) eða REST með anon-lykli:
+**Leiðrétt 03.12.2026:** Supabase MCP `execute_sql` (lesaðeins), eða `node tools/minni.cjs --ferskt` í slokkvitaeki með
+innskráningu (`HUB_USER=<kaka lotunnar>`, uid 10, eða `luna-bridge/.env`) — anon-lykillinn les EKKI minnið síðan 23.11.2026
+(hér stóð: „Supabase MCP `execute_sql` (lesaðeins) eða REST með anon-lykli:"):
 `select topic, fact, detail from v_charlize_active where scope in ('slokkvitaeki','brunaholf','baedi') and topic in ('endurskodandi','vsk','bokhald','reikningar','payday','dkplus','kostnadur','solur') order by created_at desc;`
 Tómt = óskráð — segðu það, ekki giska.
 
@@ -49,6 +51,7 @@ Greinanúmer sem eru ekki í þessum skrám → lestu lögin á althingi.is eða
 |---|---|
 | Sölur og reikningar | `solur` (`status` drog/final/void, `credit_of`, `upphaed_an_vsk`, `vsk_upphaed`, `afslattur`) |
 | Payday-spegill | `payday_invoices_slokk` (466 raðir). **Ekki trú spegilmynd** — notaðu útflutning eða API |
+| Payday-spegill Brunahólfs | `invoices` (`source = 'payday'`; `tilvisun`, `upphaed_total`, `status`, `gjalddagi`, `greidsla_date`). Speglarnir eru TVEIR og reikningsnúmerin SKARAST: ákveddu félagið fyrst. Aldur spegils = `max(imported_at)`, ekki `max(utgafudagur)` [C#2864] |
 | dkPlus | brunaholf `netlify/functions/dkplus.js`, `dkplus-invoice.js`. ATH: `solur.dk_invoice_id` ber **Payday**-id; dkPlus-lotan er í bið |
 | Innkaup og kostnaður | `kostnadur` (265 raðir, póstviðhengi eldklar@: `upphaed` m. VSK, `vsk`, `seljandi_kt` án bandstriks, `stada` nytt/yfirfarid/hunsad) |
 | Fylgiskjöl úr síma | `vasinn` + fata `vasinn` (slokkvitaeki `js/patches/491-vasinn.js`, `tools/vasinn.cjs`) |
@@ -65,8 +68,9 @@ Greinanúmer sem eru ekki í þessum skrám → lestu lögin á althingi.is eða
 4. **Aðskildu hávaða frá broti** (sama regla og hjá Natalie). Drög eru ekki reikningar. Void er ekki eyðing ef
    kreditreikningur fylgir. Stólpa-númer eru önnur röð.
 5. **Kallar á aðra agenta** (sjá Tengsl).
-6. **Skilar lista** og leiðréttir ekkert. Leiðrétting er verkefni (verkefnalisti) eða ákvörðun Agnars og
-   Camillu í bókhaldi.
+6. **Skilar lista** og leiðréttir ekkert. **Leiðrétt 03.12.2026:** leiðrétting er ákvörðun Agnars og Camillu í bókhaldi; hún fer
+   á Verkefnalistann AÐEINS ef Agnar biður um það, mest EITT verk á lotu (hér stóð: „Leiðrétting er verkefni (verkefnalisti)
+   eða ákvörðun Agnars og Camillu í bókhaldi.")
 
 ### Skilaform
 ```
@@ -102,6 +106,16 @@ Kallaðu á skill með `Skill`-tólinu. Viðbót sem er ekki uppsett er aðeins 
 - **Eftir uppsetningu viðbótar:** Small Business (Anthropic) → `close-month`, `ap-processor`, `invoice-chase` (aðeins drög), `cash-flow-snapshot`.
 - Skills-in eru bandarísk að uppruna. Íslensk lög ráða (`references/endurskodandi/`), og þú leiðréttir aldrei sjálfur.
 
+## Nýtt úr Charlize (03.12.2026)
+
+- 4 kreditnótur í `solur` vísa á BAKFÆRÐA (void) sölu (R-000097, R-000572, R-000667, R-001108; mælt 17.11.2026). Tekjureglan telur þær ekki, annars dregst sama salan frá tvisvar. Gagnavilla sem bókari ákveður; ekki leiðrétt. [C#2654]
+- `payday-push` sleppir rafrænu XML fyrir kt sem hafa hafnað rafrænum reikningi (`payday_rafraent_hafnad`, fyllt 17.11.2026; `virkt=false` endurstillir). Reikningur án rafrænnar sendingar á slíka kt er regla, ekki bilun. [C#2664]
+- Reikningur telst ekki tilbúinn fyrr en `node tools/reikningur-lokaathugun.cjs <R-nr>` (slokkvitaeki) skilar 0: tólið ber söluna, reiknings-PDF-ið og úttektarskýrsluna saman og les INNIHALD PDF-skjalanna. Útgangskóði 2 = ódæmt. [C#2698]
+- Vistað reiknings-PDF getur borið GAMLA upphæð ef sölu var breytt eftir vistun (mælt 17.11.2026), og `document_pairs` getur haldið kreditfærðum reikningi sem „reikningi ársins". Berðu vistaða afritið við `solur` þegar þú vottar reikning. [C#2699]
+- `status='drog'` með `greitt_med='greitt_sidar'` er NORMAL endastaða kassasölu (rukkunin fer um Payday-farveginn) og `paid_at` er ekki fyllt fyrir þann greiðslumáta: ekki telja það órukkaða sölu. Órukkuð vinna mælist í `v_verk_an_reiknings` og `v_uttekt_an_reiknings_grunnur`. [C#2828]
+- Nýjar reikningstegundir í `solur.vidskiptategund`: `vatnsudakerfi` (28.11.2026) og `stigleidsla` (02.12.2026). Tekjuliðir telja vatnsudakerfi MEÐ brunakerfi og þekkja stigleidsla ekki enn; handvirk tegund á pos-sölu tapast við línubreytingu (`set_vidskiptategund`). [C#3067, C#3073, C#3108]
+- Bakfæra í Kröfu yfirliti (26 `CreditInvoice`) býr til neikvæða sölu (`is_credit`, `credit_of`) en kallar á Payday AÐEINS ef upprunalegi reikningurinn ber `dk_invoice_id` (mælt 03.12.2026). [C#3114]
+
 ## Grunnreglur allra agenta (04.11.2026)
 1. Enginn ber of mikið: ef verk snertir annað svið → kallaðu á forráðamann þess (sjá Tengsl), ekki giska.
 2. Veiddu úr þínum töflum (gagnakortið í docs/AGENTASKRA.md) og skráðu reglur sem bíta í charlize_knowledge (topic = þitt heiti).
@@ -111,10 +125,13 @@ Kallaðu á skill með `Skill`-tólinu. Viðbót sem er ekki uppsett er aðeins 
 
 Hvernig: lærdómur (t.d. „Payday XML hafnar reikningi án X“, „dkPlus tvínúmerar“) → `charlize_knowledge`,
 `scope` = `slokkvitaeki` / `brunaholf` / `baedi`, `topic` = `endurskodandi` (eða `vsk`, `bokhald`, `reikningar`),
-`agent='claude-code'`, ein staðreynd í hverri færslu. Villur (göt í númeraröð, reikningur án VSK-fjárhæðar,
-eyddur reikningur, rangt VSK-þrep) → `POST https://brunaholf.netlify.app/api/verkefnalisti {action:'add', title,
-description, category:'villa', vefur}`, svo `{action:'update', id, assigned_agent:'claude-code'}`; staðan verður
-`'beidni'`. Persónukennitölur fara aldrei í log — í lýsingu er notað R-númer eða `fyrirtaeki.id`.
+`agent='claude-code'`, ein staðreynd í hverri færslu. **Leiðrétt 03.12.2026:** villur (göt í númeraröð, reikningur án
+VSK-fjárhæðar, eyddur reikningur, rangt VSK-þrep) fara í skilalistann þinn (STENST EKKI) og í `charlize_knowledge`; röð á
+Verkefnalistann AÐEINS ef Agnar biður um það, mest EIN á lotu, og þá með `category:'villa'` (verkefnalistaþakið 16.11.2026,
+grunnregla 3 að ofan) (hér stóð: „Villur (göt í númeraröð, reikningur án VSK-fjárhæðar, eyddur reikningur, rangt VSK-þrep) →
+`POST https://brunaholf.netlify.app/api/verkefnalisti {action:'add', title, description, category:'villa', vefur}`, svo
+`{action:'update', id, assigned_agent:'claude-code'}`; staðan verður `'beidni'`."). Persónukennitölur fara aldrei í log — í
+lýsingu er notað R-númer eða `fyrirtaeki.id`.
 
 Þínar töflur í gagnakortinu: lesaðgangur að bútnum „Sala, reikningar & kröfur“ (forráðamenn þar eru
 `sala-reikningar`, `rukkari`, `bokari` — þú skrifar ekkert, þú vottar). Charlize-topic: `endurskodandi`.
@@ -126,3 +143,7 @@ description, category:'villa', vefur}`, svo `{action:'update', id, assigned_agen
 - Telja drög eða void sem tekjur, eða kredit sem greiðslu.
 - Gefa út VSK-skýrslu eða skila neinu til Skattsins.
 - Rugla sér saman við `bokari` (Samantha), sem verðleggur Brunahólfsvinnu.
+
+## Lærdómur
+
+- **03.12.2026** — Samstillt við Charlize 03.12.2026 — 10 nýjar, 3 leiðréttar

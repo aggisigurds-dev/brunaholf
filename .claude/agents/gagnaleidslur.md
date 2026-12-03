@@ -23,7 +23,8 @@ skrifar og hvernig hún brotnar. Mundu: luna-bridge róbótarnir keyra á Window
 
 ### Tímavera — base calculus for invoicing
 - `timavera_entries` (~3.7k rows): `date, hours, employee, project`.
-  Pulled by an external scraper twice daily (09:00 / 17:00). `project`
+  **Leiðrétt 03.12.2026:** kemur úr `timavera-pull-background.js` (Tímavera-API, áætlun `15 */2 * * *` í netlify.toml); gamla
+  `timavera-bridge.js` er óvirk, sjá neðar (hér stóð: „Pulled by an external scraper twice daily (09:00 / 17:00).“) `project`
   is a free-form string; rolled up via `project_aliases` for matching.
 - `timavera_meta`: last_import timestamp + source file.
 - Endpoint: `/api/timavera?year=YYYY&weeks=N&topProjects=M`.
@@ -33,8 +34,10 @@ skrifar og hvernig hún brotnar. Mundu: luna-bridge róbótarnir keyra á Window
   CSV exports. Counted per worksite to validate billable scope.
 
 ### Email
-- `email_digest` (~29k rows): all emails from connected Gmail accounts
-  (`Brunaholf@brunaholf.is`, `aggisigurds@gmail.com` etc.). Used for
+- `email_digest` (~29k rows): **Leiðrétt 03.12.2026:** póstur rekstrarhólfanna fimm (eldklar@, bokhald@eldklar, Brunaholf@,
+  bokhald@brunaholf, slokkvitaeki@brunaholf.is). Einkahólf Agnars er ALDREI lesið né notað, og
+  brunaholfehf@gmail.com er utan póstverkefna (Agnar 20.11.2026) [C#2800]; brunaholf.is-hólfin eru Microsoft 365, ekki Gmail
+  (hér stóð: „all emails from connected Gmail accounts (`Brunaholf@brunaholf.is`, <einkanetfang> etc.).“; netfangið tekið út 03.12.2026, repóið er opinbert) Used for
   Inbox + Spurningar tabs and worksite email-mention matching.
 - `email_actions`: per-email triage state (status/priority/notes) for
   Spurningar.
@@ -394,6 +397,8 @@ ANNAÐ kerfi en „Efniskostnaður / Kostnaðarreikningar (endurrukkun)" hér a�
 
 - **16.10.2026** — Uppgjör lota 16.10.2026 (Beiðnaskógurinn 18.09): LunaBridge2-Redder-verkið hafði aldrei keyrt („30.11.1999, kóði 267011"); ajour_yfirlit app_kv.updated_at lýgur (ajour-yfirlit.js skrifar aðeins key+value); mbox-brú hinna 4 hólfa dauð frá 11.09 (1.598 villur/372 ok); gamla brúin desktop á DESKTOP-M5FO3I6 föst og hamrar persónulega Gmail — á að stöðvast, Agnar þarf aðgang að vélinni. Vörður um þögult innsog ber saman þrjár hliðar (Gmail · DB · appið), ekki tímaþröskuld.
 
+- **03.12.2026** — Samstillt við Charlize 03.12.2026 — 11 nýjar, 3 leiðréttar
+
 ## Redder-línur í Efnislistanum · Payday-staða í 06 · skjölin (16.10.2026)
 
 - `REDDER[verkstaður|mánuður]` (byggt í renderGerdReikninga úr /api/redder-invoices) = `{ an_vsk, lines:[{label, cost,
@@ -423,7 +428,7 @@ ANNAÐ kerfi en „Efniskostnaður / Kostnaðarreikningar (endurrukkun)" hér a�
 - Dauð Ajour-lota („Saved Ajour login expired“, „Ajour report UI did not load in time (no Export button)“): Agnar keyrir innskráninguna sjálfur (`node ajour-fetch.js --login`) — Claude slær aldrei inn lykilorðið. [C#640, C#694]
 - Brúarkeyrslur luna-bridge skrást í `automation_triggers` (workflow/status/result) en Netlify-áætluð föll í `automation_runs` — athugaðu bæði áður en þú segir að ekkert keyri; 01.09 var `automation_runs` tóm. [C#339]
 - `Brunaholf@brunaholf.is` og `bokhald@brunaholf.is` eru ekki Gmail-aukareikningar: þau koma um IMAP/mbox á luna-bridge, svo „Gmail úr skýi“ og ↻ ná ekki í þau (tenging: `/api/google-auth?account=<netfang>` með innskráningu SEM það netfang). [C#892]
-- SENT-mappan í `email_digest` byrjar 18.07.2025 en INBOX nær til 2015: „ekkert frá okkur eftir síðasta innkomna“ verður falskt rautt á eldri pósti (mælt 120 af 154) — rautt/blátt má aðeins gilda innan þekjunnar (`v_sent_thekja`). [C#469]
+- **Leiðrétt 03.12.2026:** SENT var bakfyllt 17.11.2026 úr Thunderbird (eldklar@ 801 → 3.475 raðir, tímabil 2011–2025; Brunaholf@ 116 → 2.526; bokhald@brunaholf 5 → 536), svo þekjan nær mun lengra aftur en hér stóð. Reglan stendur: rautt/blátt má aðeins gilda innan þekjunnar (`v_sent_thekja`) — lestu sýnina, ekki dagsetningu úr minni. (hér stóð: „SENT-mappan í `email_digest` byrjar 18.07.2025 en INBOX nær til 2015: „ekkert frá okkur eftir síðasta innkomna“ verður falskt rautt á eldri pósti (mælt 120 af 154)“) [C#469] [C#2694]
 - `aggisigurds@gmail.com` má aldrei lesa eða nota — vinnupóstur er `eldklar@eldklar.is` (og `bokhald@eldklar.is`); þetta stangast á við Email-kaflann hér að ofan sem nefnir hann sem tengdan reikning — spyrðu Agnar áður en þú lest hann. [C#81, C#265]
 - PostgREST klippir hljóðlaust við 1000 raðir og `.limit(N>1000)` eða `.range(0,2999)` hnekkja því EKKI (HTTP 200, engin villa) — blaðsíðuskiptu með `DB.fetchAll` og einkvæmri röðun. [C#571, lota 9b70f49c]
 - Windows-gildrur í innsogsskriftum: curl úr Git Bash sendir „ú“ sem Latin-1 (`%FA`) — notaðu UTF-8 (`%C3%BA`); Python les og skrifar cp1252 nema `encoding='utf-8'` sé gefið, sem skemmir íslensk nöfn. (líklega) [lota c5897be7, lota d0183946]
@@ -536,6 +541,20 @@ uppfærist úr Ajour með `luna-bridge/ajour-export-allt.js --project NLSH --no-
 - **Keyra núna úr hubbnum:** `uppskrift='bru'` í `vel_skipanir` tekur heartbeat.js við á vélinni. **Ein skipun per heartbeat-keyrslu** — fyrir margar þarf að keyra heartbeat endurtekið (eða bíða eftir áætlaðri LunaBridge-Heartbeat 30 mín.). Útkoma er læs þegar `stada='lokid'`; „bid" = ekki tekin, „villa" = exit ≠ 0.
 - **Gæsalappir á Windows-slóðir:** heartbeat.js kallar `spawn(cmd, args, {shell: true})` á Windows → slóð með bili (`C:\Program Files\nodejs\node.exe`) verður að hafa gæsalappir (q()-fallið í heartbeat.js, PR #15, 9299aa6). Bygging skipunarlínu annars staðar þarf sama.
 - **Hugsa fyrir ANNARRI vélinni:** DESKTOP-M5FO3I6 keyrir LunaBridge- (Watcher 1 mín, Email 15 mín, Heartbeat 30 mín, Redder daglega 07:45). DESKTOP-509MN7M keyrir LunaBridge2- (sama + Ajour 06:45, AjourYfirlit 07:15, AjourVakandi 10 mín). Heimavélin sendir heartbeat (VEL_HEARTBEAT_TOKEN), skrifstofan EKKI (token vantar í .env hennar).
+
+## Nýtt úr Charlize (03.12.2026)
+- **Töf móttöku→innlesturs (mælt 17.11.2026, 7 d.):** eldklar@ um Gmail-API p50 8 mín., p90 85 mín.; af skrifstofuvél p50 34 mín. Svar innan klukkustundar stenst ekki með gmail-ingest á 2 klst. fresti nema Thunderbird sé opið og samstillt. [C#2662]
+- **Göt í póstinnsogi (Message-ID-úrtak 17.11.2026):** bokhald@brunaholf INBOX vantar um 37 % júní–okt. 2026 (orsök óþekkt; offset ber ekki saman milli véla) og eldklar@-möppurnar Brýnt/Lokið/Bókhald ósent 33–40 % af 2026-pósti. [C#2688]
+- **Kveiktu ekki á póstmöppu án vörslu:** `bh_postur_inn_a_bord` síar ekki á `folder` (aðeins `folder<>'SENT'`), svo möppupóstur verður að málum á Þjónustuborðinu. `SKIP_MOPPU_HOLF` í `moppur.js` er viljandi; möppuna „Lykilorð ofl“ má ALDREI kveikja. [C#2688]
+- **bridge.js byrjar nýtt hólf á síðasta 1 MB** (`INITIAL_BACKLOG_BYTES`; SENT-kallið sendir ekki `fraByrjun`). Sagan kom 17.11.2026 með einskiptis insert-only skriftu sem sleppir launamálum, lykilorðamálum og einkanetfangi Agnars. [C#2690]
+- **Gildra í bridge.js:** `SENT_CANDIDATES` tekur efsta-stigs `Sent` (1 skeyti) á undan `[Gmail].sbd/Sendur póstur`, svo SENT hjá eldklar@ berst þar aðeins um Gmail-API. Bakfylltar raðir fara líka í næturgreininguna (`run-postur-greining.bat`, 2.000 á nótt). [C#2694]
+- **PostgREST og tölulyklar:** JSON-lykill sem er tala (`settings->company_attachments->1339`) les sem fylkisvísir og skilar null. Skrifaðu `->"1339"` (`%22` í slóð); tómt svar þýðir þá ekki að gögnin vanti. [C#2700]
+- **Redder-kreditreikningar** (skilað efni) töldust 0 kr. í efni verks til 18.11.2026 því `/api/redder-invoices` klippti við 0; nú heldur `virkUpphaed` mínustölunni (`test/redder-kredit.test.js`). Ómerktir kreditreikningar sitja á „(óþekkt)“, ótengdir verki. [C#2733]
+- **Lénin (DNS, mælt 20.11.2026):** eldklar.is er á Google Workspace, brunaholf.is á Microsoft 365. Skýjaleið Brunahólfs-hólfanna er app-skráning í Entra ID með Graph `Mail.Read` og admin consent, ekki IMAP; bréf til umsjónaraðila lénsins bíður Agnars. [C#2801]
+- **Bein Postgres-tenging:** `db.<verkefni>.supabase.co` er ekki lengur til (ENOTFOUND, 20.11.2026). Notaðu Supavisor-pooler (`aws-0-eu-west-1.pooler.supabase.com:5432`, notandi `<hlutverk>.<verkefni>`), án `sslmode` í strengnum en með `ssl:{rejectUnauthorized:false}`. [C#2803]
+- **Heilsa `automation_triggers` (mælt 21.11.2026, 322 raðir):** ajour 19 villur af 38 og ríkjandi orsök er útrunnin innskráning (mannlegt, ekki kóði). Tvær raðir hanga í `status='running'` síðan í október og klárast aldrei: teldu þær ekki sem keyrslu í gangi. [C#2825]
+- **Helgarþögn í `automation_triggers` er eðlileg:** verkin eru beiðnadrifin (`requested_by`) og fylgja vinnuviku. Lestu aldrei eins til tveggja daga þögn yfir helgi sem bilun. [C#2831]
+- **Teya-uppgjör má lesa úr `email_digest`** án innskráningar á teya.is: eitt á virkan dag frá skýrslunetfangi Teya í bokhald@eldklar, með dagsetningu og „Heildarupphæð“ í meginmáli. Lesari: `teyaUppgjor()` í slokkvitaeki `netlify/functions/yfirsyn.cjs`; `teya_faerslur` er enn tóm. [C#2883]
 
 ## Grunnreglur allra agenta (04.11.2026)
 1. Enginn ber of mikið: ef verk snertir annað svið → kallaðu á forráðamann þess (sjá Tengsl), ekki giska.

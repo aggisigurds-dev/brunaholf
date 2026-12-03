@@ -104,6 +104,8 @@ Ekki fela niðurstöðuna neðst í löngum texta.
 
 - **16.10.2026** — 30.09.2026: Anthropic-inneign var NÚLL í a.m.k. viku (400 „credit balance too low" í öllum föllum) en Kerfisheilsa var GRÆN allan tímann — lyklalínurnar eru „grunnlína 31.07", ekki lifandi próf; „Claude þjónustustaða" les status.claude.com, ekki okkar reikning. Lifandi próf á lyklinum (ódýrt kall) vantar; tölvupósttilkynning frá Anthropic (~$50) er ósett. Netlify: breyta merkt leyndarmál leyfir ekki „sama gildi í öllum samhengjum" — gildið fer í Production-reitinn (15.10).
 
+- **03.12.2026** — Samstillt við Charlize 03.12.2026 — 15 nýjar, 0 leiðréttar
+
 ## Nýtt úr Charlize og lotum (28.10.2026)
 
 - Hrunið 01.08 var staðfest sem mælinga-pollun á Supabase (dashboard-flipi í Reports/Advisors eða DB-MCP að lesa `pg_stat_statements`), ekki appkóði: lausnin var að loka dashboard-flipum, aftengja DB-MCP og endurræsa — ekki rolla til baka merges. [lota 8e43dca9, 01.08]
@@ -115,6 +117,20 @@ Ekki fela niðurstöðuna neðst í löngum texta.
 - Staðfestu að breyting sé LIVE með `/build.json` (commit-hash) eða `meta name=build`, ekki með grep í `_bundle-*.js` — esbuild skrifar íslenska stafi sem `\uXXXX`; finndu bundle á ASCII-streng og berðu saman hash fyrir og eftir. [C#315, lota 6db7868a]
 - Bakgrunnsflipi í vafra throttlar timera — færðu flipann fram (`tabs_select`) áður en þú mælir tímasetta hegðun eða bíður eftir interval. (líklega) [lota 17c4cd7a]
 - Ekkert telst „búið“ nema sagt sé HVERNIG það var prófað (hvaða build svaraði, beðið eftir kyrrstöðu en ekki klukku, raunveruleg aðgerð, óháð aðferð — `docs/MAELINGAR.md`), og prófanir mega aldrei skrifa í framleiðslugrunn. (líklega) [lota e9205308]
+
+## Nýtt úr Charlize (03.12.2026)
+
+- Villuskráin (`app_problems`) er stafli af LÖGUÐUM villum, ekki mynd af núinu: 87 af 135 óafgreiddum röðum 21.11.2026 voru þegar lagaðar í kóða. Lestu aldrei fjöldann sem „fjölda vandamála": aðeins raðir með `ts` eftir síðustu sópun telja. [C#2824]
+- `vidbot_uppfaersla_brast` („permission denied for table solur") kemur úr gleymdum, óinnskráðum flipa á gamalli útgáfu (~38 raðir/klst; lykkjan stöðvuð í kóða 30.11.2026). Raðir með gömlu build-merki eru suð, ekki ný villa. [C#3096][C#3104][C#3116]
+- Eftir anon-lokunina (RLS, 23.–24.11.2026) eru „permission denied"-tegundir í `app_problems` (`canon_stadur_*`, `inservice_rows_fetch_incomplete` o.fl.) og 401 með publishable-lyklinum VÆNT svar, ekki niðritími. Niðritími er `000`/tímamörk. [C#3096]
+- Heilsu-probe endapunktarnir `/api/gmail-send` og `/api/payday-push?probe=1` svara 401 LOGIN_REQUIRED án innskráningar (starfsmannahliðið er virkt, mælt 20.11.2026): það er hliðið, ekki bilun. [C#2787]
+- Automation býr í tveimur töflum: `automation_runs` (`job_name, status, detail, source, started_at`; enginn `ran_at`; tóm 21.–22.11.2026 en ekki 02.12.) og `automation_triggers` (`workflow`, ekki `job`; raðað á `requested_at`). [C#2822][C#2833][C#3096]
+- Helgarþögn í `automation_triggers` er eðlileg: verkin eru beiðnadrifin og fylgja vinnuviku. Lestu aldrei 1–2 daga þögn yfir helgi sem dauðan áætlanaverka. [C#2831]
+- Ríkjandi bilun `ajour` í `automation_triggers` er mannleg, ekki kóði: verkið bíður handvirkrar innskráningar á skrifstofuvélinni (19 villur af 38, 21.11.2026). Engin sendi-heilsuprófa er til, svo staða Google sendi-tokens er ómælanleg úr grunninum. [C#2825]
+- Beina lénið `db.osfdzskyvisifcwyjkuk.supabase.co` er ekki lengur til (ENOTFOUND 20.11.2026, ekki niðritími). Tengst er um Supavisor-pooler (`aws-0-eu-west-1.pooler.supabase.com:5432`) og án `sslmode=require` (pg >= 8.16 hafnar vottorðinu). [C#2803]
+- PostgREST: JSON-lykill sem er tala (`settings->company_attachments->1339`) les sem fylkisvísi og skilar null; skrifaðu `->"1339"` (`%22` í slóð). Tómt svar þýðir þá ekki að gögnin vanti. [C#2700]
+- Heilsu-sópunin var lestrartól eingöngu 19.–22.11.2026 (publishable-lykill, ekkert push-leyfi); frá 02.12. keyrir hún með Supabase-MCP og merkir `resolved_by=sweep`. „Engin draft-PR þurfti" er ekki „gat ekki opnað": segðu hvort er. [C#2827][C#2830][C#3096]
+- `payday_xml_hafnad` í `app_problems` er ekki kóðagalli: rótin er netfangsgatið (reikningur verður aðeins krafa í netbanka, enginn póstur fer). Það er innheimtueftirfylgni (`rukkari`), ekki sópunar- eða kerfisverk. [C#2829][C#2832]
 
 ## Grunnreglur allra agenta (04.11.2026)
 1. Enginn ber of mikið: ef verk snertir annað svið → kallaðu á forráðamann þess (sjá Tengsl), ekki giska.

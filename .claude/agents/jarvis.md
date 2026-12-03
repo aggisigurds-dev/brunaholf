@@ -53,6 +53,8 @@ Lyklar: `bord-uppfaersla`, `reikningalota`, `lotu-uttekt`, `agenta-samstilling`,
 | `jarvis.html` roster | HUD-sæti (handskrifað, útlit) + disk-listi 31.08.2026 | 16 HUD + 6 án sætis + villuleit |
 | `docs/AGENTASKRA.md` | Kanónísk áhöfn (spegluð úr slokkvitaeki) | 23 |
 
+**Leiðrétt 03.12.2026:** tölurnar í töflunni eru frá ágúst 2026 og hafa ekki fylgt leiðréttingunum í Lærdómi neðar: `AGENTS` 21 rödd og `SVID` 14 svið (16.10.2026), `docs/AGENTASKRA.md` 42 raðir (10.11.2026). Teldu í skránum sjálfum áður en tala er notuð (hér stóð: „15“ · „12“ · „23“).
+
 2026-08-20 fengu `jarvis` (safnaJarvis: opin verk, rauð kerfi, útistandandi,
 vantar_reikning), `oryggi` (RPC `oryggi_counts()`, rödd Arnold), `prentun`
 (DeVito) og `kort` (Ramsay) eigin svið; `yfirlit` fékk `agent:'hype'`.
@@ -118,7 +120,7 @@ Atburðir: `jarvis:speak` / `jarvis:done`. **„▶ Öll"** les `PLAY_ORDER` (ja
 
 ## Töluð svör (aðal-röddin)
 
-`localStorage.jarvis_main_voice` (sjálfgefið `"jarvis"`, ★ í 🎙️-prufuborðinu).
+`localStorage.jarvis_main_voice` (sjálfgefið `"jarvis"`, ★ í 🎙️-prufuborðinu). **Leiðrétt 03.12.2026:** valið er Vidmot-lykill á þjóninum frá 15.10.2026, sjá kaflann um lyklana (hér stóð: „`localStorage.jarvis_main_voice`“).
 Svarleiðin er `POST /api/raddminni {action:'spyrja', spurning, mal}` →
 `claude-opus-4-7`, `max_tokens:350`, samhengi: verkefnalisti (25 nýjustu
 beidni/i_vinnu) + raddminni (10 nýjustu) + `finnaFelag(q)` (~1.400 félög,
@@ -126,6 +128,8 @@ broddstafa-felling æ→ae/þ→th/ð→d/ö→o, 5-mín cache; aðeins hástafa
 leitað). Kerfisreglan: 1-3 setningar, aldrei fundin upp tala/dagsetning/nafn.
 
 ## localStorage-lyklarnir
+
+**Leiðrétt 03.12.2026:** frá 15.10.2026 eru `radd_mal`, `jarvis_utlit_v1`, sérsniðin (einn lykill per útlit, `jarvis_utlit_sersnid.<útlit>`), `jarvis_main_voice` og `jarvis_thema_v1` Vidmot-lyklar á þjóninum (`js/vidmot.js` → `hub_state.ui.vidmot`); localStorage er þar aðeins skyndiminni eða einskiptis upphafsgildi. Aðeins `jarvis_notandi_v2` (hver er við vélina) býr enn í localStorage einu (hér stóð í fyrirsögn: „localStorage-lyklarnir“) [C#2712]
 
 `radd_mal` (is|en) · `jarvis_notandi_v2` (agnar|anni, sjálfg. anni) ·
 `jarvis_utlit_v1` (adal|kerfi|thjonusta|fjarmal) · `jarvis_utlit_sersnid_v1`
@@ -242,11 +246,11 @@ Agnar biður um íslensku; upplesturinn á jarvis.html er alltaf enska.
   það virki í raun, endurbættu það sem er hægt, uppfærðu þekkingargrunn agenta").** Aðferð sem virkaði (lota 2ef635f0, 59 beiðnir í
   15 þráðum, Charlize #2291): (1) dragðu beiðnirnar úr afriti lotunnar — `~/.claude/projects/<verkefni>/<lota>.jsonl`, `type:"user"`,
   slepptu `tool_result`, `isMeta` og `isCompactSummary`; (2) flokkaðu í þræði og sannreyndu hvern á LIFANDI gögnum (build.json, SQL,
-  búntar; Slökkvitæki krefst innskráningar frá 09.11 → staðbundinn þjónn á móti lifandi grunni); lesaðeins undiragentar mega keyra
+  búntar; Slökkvitæki krefst innskráningar frá 09.11 → staðbundinn þjónn á móti lifandi grunni; **Leiðrétt 03.12.2026:** frá 18.11.2026 skráir lotan sig inn sjálf með aðganginum „Lota (Claude)“, uid 10, aldrei uid 1, sem `innri.lotu_koku` hafnar (hér stóð: „→ staðbundinn þjónn á móti lifandi grunni“) [C#2760]); lesaðeins undiragentar mega keyra
   samhliða en aðeins EINN með vafrann; (3) þrjár bilanir koma aftur og aftur: **dagsett gögn úreldast** (vikuyfirlitinu var lokað og
   Aðalmál stóð tómt), **beiðni sem önnur beiðni tók við var aldrei kláruð** (Brunahólfs-málaglugginn) og **nótur bera gamlar tölur**
   (drög #344 sögðu 4.357.923 þegar reikningurinn var 5.006.681); (4) lagaðu í sér vinnutré ef önnur lota á óvistað í repóinu;
-  (5) villur → `verkefnalisti`, reglur → Charlize, viðbætur → agent-skrá eiganda. Segðu Agnari hvað var EKKI gert og hvers vegna.
+  (5) **Leiðrétt 03.12.2026:** villur innan verksins eru LAGAÐAR í lotunni; röð á `verkefnalisti` aðeins ef Agnar biður um það, mest EIN á lotu (Verkefnalistaþakið 16.11.2026, grunnregla 3) (hér stóð: „villur → `verkefnalisti`“); reglur → Charlize, viðbætur → agent-skrá eiganda. Segðu Agnari hvað var EKKI gert og hvers vegna.
 - **10.11.2026 — notkun agenta:** `charlize_sessions` er að 80 % Arnold-vaktin („Biðröð tóm", skráir bord-flettur, elon-musk, framendi,
   arnold í hvert sinn) — síaðu hana út áður en þú lest hver er kallaður. Síðustu 7 daga aldrei kallaðir: `innkaupabokari`,
   `kerfisrynir`, `rambo`, `samthykktir`, `sara-organizer`, `verkstadur`. `agent_notes` er tóm — „Bæta við upplýsingum" hefur aldrei
@@ -267,10 +271,11 @@ Agnar biður um íslensku; upplesturinn á jarvis.html er alltaf enska.
   Charlize er kúnnaskrá (`kunnaskra`); verkstaðir eru nú `verkstadur` (The Rock). Sama skrá :88 merkir Statham „Rukkarinn — ógreitt“
   (rukkari er Jóakim, Statham er gagnaleidslur) og :41 gefur Arnold tvö störf (oryggi heitir nú Ripley). Fer á verkefnalistann.
 
-- **16.10.2026** — Tölur 16.10.2026: js/jarvis-voice.js AGENTS = 21 raddir (skráin segir 16), svid-status.js SVID = 14 svið, 13 svið-takkar á jarvis.html. Ragnarök-útlit (11.09, js/ragnarok.js, localStorage jarvis_thema_v1, ?thema=ragnarok; klassískt sjálfgefið) og Tengingar-spjaldið (sama /api/kerfisheilsa-svar) eru á jarvis.html — sjá minni project_jarvis_ragnarok. Ratsjár-gildra: striginn er 1×1 í földu iframe → arc() kastar og drepur allt á eftir; panta rAF fyrst og hætta ef R er ekki > 0. Sérfræðinga-spjaldið er handskrifað HTML (ósnert síðan 18.09) — lifandi roster úr tools/audit-agentar.cjs er kort task_900c0d44. Tillaga 16.10: hype-agentinn (ein rödd, ekkert eigið svæði) sameinist þessari skrá.
+- **16.10.2026** — Tölur 16.10.2026: js/jarvis-voice.js AGENTS = 21 raddir (skráin segir 16), svid-status.js SVID = 14 svið, 13 svið-takkar á jarvis.html. Ragnarök-útlit (11.09, js/ragnarok.js, localStorage jarvis_thema_v1, ?thema=ragnarok; klassískt sjálfgefið; **Leiðrétt 03.12.2026:** útlitsvalið vistast á þjóninum, `hub_state.ui.vidmot.jarvis_thema_v1`, og localStorage er aðeins skyndiminni; hér stóð: „localStorage jarvis_thema_v1“ [C#2712]) og Tengingar-spjaldið (sama /api/kerfisheilsa-svar) eru á jarvis.html — sjá minni project_jarvis_ragnarok. Ratsjár-gildra: striginn er 1×1 í földu iframe → arc() kastar og drepur allt á eftir; panta rAF fyrst og hætta ef R er ekki > 0. Sérfræðinga-spjaldið er handskrifað HTML (ósnert síðan 18.09) — lifandi roster úr tools/audit-agentar.cjs er kort task_900c0d44. Tillaga 16.10: hype-agentinn (ein rödd, ekkert eigið svæði) sameinist þessari skrá.
 
 - **Úr hype.md (sameinað 23.10.2026)** — **16.10.2026** — 16.10.2026: skráin er enn rétt (svid-status.js óbreytt síðan 06.09, fjórar tölur). Tillaga: sameinast jarvis.md sem kafli — engin eigin skrá/svæði, ein rödd.
 - **23.10.2026** — `hype` sameinaður sem kaflinn „Svið `yfirlit`“ (mál #1239). Engin virkni breyttist.
+- **03.12.2026** — Samstillt við Charlize 03.12.2026 — 11 nýjar, 4 leiðréttar
 
 ## Nýtt úr Charlize og lotum (28.10.2026)
 
@@ -295,6 +300,20 @@ Agnar biður um íslensku; upplesturinn á jarvis.html er alltaf enska.
 - „Skýrsla vantar" í ársskoðun 2026 er í meirihluta ógjaldfallin skoðun, ekki gat (198 af 326 gap-röðum). [C#204]
 - Spjöldin þrjú efst á Fyrirtæki í þjónustu (Fjöldi/Búið/Eftir) telja úr SÖMU síu og flögurnar (Agnar 08.09.2026: „Eftir-takkinn gefur 157 en rauði kassinn segir 236") — stangist tölur á, athugaðu hvaða síu hver notar. [C#463]
 - Tækjafjöldi býr á tveimur stöðum (blob + `uttaeki`-raðir): talan 260 „án tækja" var röng SKILGREINING, raunverulega tóm eru 92 (mælt 01.09.2026) — hæpaðu aldrei „án tækja" úr blobbinum einum. [C#310]
+
+## Nýtt úr Charlize (03.12.2026)
+
+- Svari Agent-tólið „Agent type … not found“ er lotan ræst utan repó-rótar: þá hlaðast hvorki agentar repósins, skills né SessionStart-hookurinn, aðeins `~/.claude/agents`. Ræstu lotuna í repó-rótinni. [C#3093]
+- `node tools/agenta-bendlar.cjs --sync` (slokkvitaeki) skrifar bendil á hvern agent í `~/.claude/agents`, svo allir eru kallanlegir úr hvaða möppu sem er; keyrir sjálft við upphaf lotu og eftir `git pull`. Skills og hookar: aðeins í repó-rót. [C#3095]
+- Stop-hookurinn (`tools/_halda-afram.cjs`) gefur lotu sem endar á leyfisspurningu EINA áminningu og hún heldur áfram; spurningar um póst, kröfur, peninga, eyðingu, kennitölu, verð, starfsmenn og þjónustustöðu standa. Slökkt á vél: `BH_HALDA_AFRAM=0`. [C#3097]
+- Lotukerfið (18.11.2026): kaflinn „Lokanir“ berst í hverja lotu (`tools/_lokanir.cjs`); frumritið er `claude-global/CLAUDE.md` milli lotukerfi-merkja og berst aðeins þegar „útgáfa N“ HÆKKAR (+ lína í SAGA í `test/lokanir.test.js`). [C#2760]
+- Vinnuskjöl með kúnnagögnum fara í `_vinnuskjol` VIÐ HLIÐ repóanna, aldrei í repó: auto-sync á skrifstofuvélinni ýtir öllu óvistuðu í opinbera repóið á 15 mín fresti. [C#2760]
+- Rautt CI á aðalgrein sendir Agnari póst við HVERJA ýtingu: keyrðu `npm test` + `node tools/test-gmail-send-hlid.cjs` (brunaholf) og `node tools/audit-all.cjs --static` (slokkvitaeki) fyrir ýtingu, lagaðu rautt strax og opnaðu ekki PR að óþörfu. [C#2766]
+- Netlify byggir brunaholf AÐEINS af main og PR-forsýningum; ýting á aðra grein gefur enga slóð (404), líka með `[deploy]`. Forsýning á jarvis.html: PR eða staðbundið (`python -m http.server` í vinnutré; `/api` virkar ekki þar). [C#2708]
+- `?thema=ragnarok|klassiskt` á jarvis.html VISTAR útlitið á þjóninum (`Vidmot.setja` → `/api/app-state`), líka á Netlify-forsýningu (sami grunnur). Í prófunum: opnaðu síðuna ÁN `?thema=` eða keyrðu staðbundið. [C#2712]
+- Kjarnahringur Ragnarök-útlitsins er vefhlutinn `<ragnarok-ring>` (`js/ragnarok-ring.js`): stærð 3,4·R um miðju hnattarins, `active` meðan `#hnappur.on`. Gildra: `inset` OG `width/height:100%` á agnastriganum hliðruðu honum (tveir kjarnar). [C#2710]
+- Yfirsýnarröndin í Slökkvitæki-appinu (523, `yfirsyn.cjs`) ber kröfutölur saman við CG-gildi Kröfu yfirlits BH og SL („Samræmi N/N“); SL-kröfur reiknast eftir reglu 166 `loadAll`, ekki `v_krafa_ogreidd` (aðeins kröfur sendar í banka). [C#2879]
+- `tools/minni.cjs` (slokkvitaeki) hrundi 03.12.2026 á skrifstofuvélinni („Assertion failed … UV_HANDLE_CLOSING“) í `--skra` og `--uppfaera` og ekkert skráðist. Varaleið: insert beint í `charlize_knowledge` um Supabase-tólið. [C#3115]
 
 ## Grunnreglur allra agenta (04.11.2026)
 1. Enginn ber of mikið: ef verk snertir annað svið → kallaðu á forráðamann þess (sjá Tengsl), ekki giska.

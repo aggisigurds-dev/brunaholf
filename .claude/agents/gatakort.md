@@ -201,3 +201,13 @@ dagsetning, orð Agnars. Dagbókin fer í commit í brunaholf, kóðinn í commi
 - ALDREI kalla áætlun eða tillögu talningu, og aldrei birta forsendur NLSH (110 milliloft á deild, 104 rafmagn á deild)
   í skýrslu annars húsnæðis.
 - ALDREI `vercel --prod`, aldrei bert `git stash`, aldrei breyta agentaskrám sem eru merktar „Afrit".
+
+## Nýtt úr Charlize (03.12.2026)
+
+- Gatakortsverk 9 „Borgarspítalinn Fossvogi · gatakort" (stofnað 25.11.2026): 8 hæðir (0H–7H) sem RASTAMYNDIR úr glærum, `ajour_nafn` NULL, 0 skráningar; engin vörpun, deildaskipting né vektor. Dagbók: `FOSSVOGUR-DAGBOK.md` í skill-möppunni. [C#2862]
+- Á Fossvogsmyndunum mega `-veggir`, `-nemar` og `-skr-festa` EKKI keyrast óbreytt: rauð, gul og blá MERKI (181 alls) eru brennd inn í rastann og rauða er ekki EI-veggur. Glærur 9–10 vantar (ómælt hvað þær sýna). [C#2862]
+- Keðjan Ajour → skýrsla: Done − faldar án teikningar − milliloft ofan frá − utan áætlunar = `kl` (tölurnar frá 20.11.2026 eru í NLSH-dagbókinni). Uppgjörið telur útboðsliði í heilum og krónum og á EKKI að stemma upp á staka tölu við skýrsluna. [C#2797]
+
+## Lærdómur
+
+- **03.12.2026** — Samstillt við Charlize 03.12.2026 — 3 nýjar, 0 leiðréttar

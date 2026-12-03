@@ -51,7 +51,9 @@ Verðin eru samningsbundin (t.d. 2.5 Ø40-50 stálrör = 7.366 m/vsk; 2.10 Ø400
 loftstokkar = 46.128). **Sæktu þau úr gagnagrunni — ekki muna þau.**
 
 **Mánaðaruppgjör NLSH er MISMUNUR**, ekki summa mánaðarins: `rukkað = uppsafnað núna −
-uppsafnað síðast`. Það leiðréttir sjálfkrafa afturvirkar stærðar-endurflokkanir.
+uppsafnað síðast`. **Leiðrétt 03.12.2026:** mismunurinn leiðréttir EKKI seinkomna endurflokkun eftir að mánuður er
+frosinn: hún kemur hvergi fram sjálfkrafa og lokatala verkliðarins er hækkuð með hendi í næsta opna mánuði (mælt
+10.11.2026, sjá Lærdóm) (hér stóð: „Það leiðréttir sjálfkrafa afturvirkar stærðar-endurflokkanir.")
 
 **Sendur mánuður er FROSINN (Agnar 06.10.2026):** „það má ekki breyta fyrri mánuðum eftir að hann er
 sendur út … tek bara lokastöðuna og við sendum reikning fyrir mismuninum." `nlsh_manadarlok` ber
@@ -363,6 +365,11 @@ has a "🔗 Deila síðu" button that copies this URL.
 per-day drill-down (`byStaffDay` in the dashboard JSON). A shared notes thread
 (manager ↔ staff) lives in the `nlsh_notes` table via `/api/nlsh-notes`
 (GET list / POST {author, body}); shown on both the tab and nlsh.html, polled 15s.
+
+**Leiðrétt 03.12.2026:** snapshot-leiðin hér að neðan er úrelt sem uppgjör. Frá 06.10.2026 býr mánaðaruppgjörið í
+`nlsh_manadarlok` (frosnir mánuðir, sjá „Sendur mánuður er FROSINN" efst); `nlsh_month_snapshot` stöðvaðist 11.06.2026
+(síðasti mánuður 2026-05) þótt `nlsh-monthly.js` lesi hana enn (Lærdómur 04.11.2026) (hér stóð, og stendur óstytt á
+eftir sem saga: „`nlsh_month_snapshot` … holds each month-end total via `/api/nlsh-monthly`").
 
 **Mánaðaruppgjör (snapshot-delta billing)**: NLSH is invoiced by the *change*
 in the cumulative total Done between month-ends (it self-corrects retroactive
@@ -736,6 +743,8 @@ punktar. `ready` = allt grænt. Sameinuð/sleppt/rukkuð drög og `paid` í meta
 
 - **16.10.2026** — Uppgjör lota 16.10.2026: (1) Gerð reikninga/Efnislisti 15.10: gluggi sem Agnar hafði opinn (óvistaður, gömul gildi) var vistaður 18:01 og þurrkaði bæði leiðrétta yfirvinnu OG efnið sem lotan hafði sett (Áland 6 79.478 kr) — þriðja skiptið sama kvöld; verklag: eftir að lota skrifar í drög má EKKI vista úr opnum glugga — loka og opna aftur; tveir ritlar staflast með sömu auðkenni (gr-ws/gr-save/gr-mat-pick). (2) Drög bera ákvörðun um dagvinnu/yfirvinnu (ev=0/ev>0) frá 15.10 — drog-timar les ekki lengur dv/ev úr /api/timabok (Charlize #880 leysir af #836). (3) Efniskostnaður-kortið „Reikningar í gagnagrunni" (15.10) opnar lista 391 reikninga (255 tengdir, 136 ótengdir) með 🔗 Tengja / ✏️, hver mánuður í ramma með samtölu; Redder 137012 (22.06, Landspítalinn, 90.750) og 136032 höfðu sloppið framhjá möppunni — Landspítala-reikningurinn aldrei á Efnislista júní (sendir mánuðir frosnir, ákvörðun Agnars).
 
+- **03.12.2026** — Samstillt við Charlize 03.12.2026 — 2 nýjar, 2 leiðréttar
+
 ## Efnislisti 16.10.2026 — Redder-innkaup, efnishlutfall, 06 Fyrri reikningar, talnasnið
 
 - **03 Efni · Redder:** kassinn `#gr-redder-box` telur upp vörulínur mánaðarins (innkaupsverð = upphæð eftir afslátt /
@@ -771,8 +780,8 @@ punktar. `ready` = allt grænt. Sameinuð/sleppt/rukkuð drög og `paid` í meta
 
 - **TE-númerið er TOLLSKJALANÚMER, EKKI reikningsnúmer.** „TE190039" vísar í tollskýrslu Tollstjóra, ekki Eimskip-reikning. Rammaðu þetta inn áður en leitað er.
 - **Eimskip Ísland ehf. (kt 421104-3520, Sundabakki 2, 104 Reykjavík)** sendir TVO pósta per sendingu frá Póllandi:
-  1. **Flutningsreikningur** frá `kolh@eimskip.com` eða svipaðri bókhalds-slóð, efni oft „Afrit af reikning". Reikningsnr. sniðið „SINV26xxxxxxx" (Sales invoice), útgefinn 1–2 vikum FYRIR tollafgreiðslu. Línur: `ETS & Fuel EU Maritime (FEUM) - LCL`, `Freight & Charges` (sjógjald + afgreiðsla), `Transport` (innanlandsakstur), `Customs doc - Present. of shipper's doc`. Samtals m. VSK. Þessi pappír fer á **bokhald@brunaholf.is/INBOX/Reikninga - 2026**.
-  2. **Tollafgreiðslupóstur** frá `ccs@eimskip.is`, efni „Sending tollafgreidd Lxxxxxxxx ESKOxxxxxxxxx...". Tvö viðhengi: `Tollskýrsla TExxxxxx.pdf` (tollverð, tollskrárnúmer, aðflutningsgjöld) og `Skuldfærsla TExxxxxx.pdf` (skuldfært með eindaga, inniheldur VSK og önnur gjöld). Þessi pappír fer á **Brunaholf@brunaholf.is/INBOX** (ekki Reikninga-möppuna).
+  1. **Flutningsreikningur** frá sendanda á léninu eimskip.com (netfang tekið út 03.12.2026, repóið er opinbert) eða svipaðri bókhalds-slóð, efni oft „Afrit af reikning". Reikningsnr. sniðið „SINV26xxxxxxx" (Sales invoice), útgefinn 1–2 vikum FYRIR tollafgreiðslu. Línur: `ETS & Fuel EU Maritime (FEUM) - LCL`, `Freight & Charges` (sjógjald + afgreiðsla), `Transport` (innanlandsakstur), `Customs doc - Present. of shipper's doc`. Samtals m. VSK. Þessi pappír fer á **bokhald@brunaholf.is/INBOX/Reikninga - 2026**.
+  2. **Tollafgreiðslupóstur** frá sendanda á léninu eimskip.is, efni „Sending tollafgreidd Lxxxxxxxx ESKOxxxxxxxxx...". Tvö viðhengi: `Tollskýrsla TExxxxxx.pdf` (tollverð, tollskrárnúmer, aðflutningsgjöld) og `Skuldfærsla TExxxxxx.pdf` (skuldfært með eindaga, inniheldur VSK og önnur gjöld). Þessi pappír fer á **Brunaholf@brunaholf.is/INBOX** (ekki Reikninga-möppuna).
 - **Þrjár tengdar tölur sem bruglast auðveldlega:**
   - **Tollverð** (CIF): FOB + flutningur + vátrygging — á tollskýrslunni. Ekki reikningur.
   - **Aðflutningsgjöld** (á skuldfærslunni, eindagi 30 d. frá útgáfu): tollur + VSK 24 % + úrvinnslugjald. Greitt beint til ríkisins í gegnum Eimskip.
@@ -782,6 +791,12 @@ punktar. `ready` = allt grænt. Sameinuð/sleppt/rukkuð drög og `paid` í meta
   - Tollskýrsla TE190039 (30.07.2026): tollverð 2.768.203 ISK, FOB 2.248.872 + flutningsgjald 491.923 + vátrygging 27.408.
   - Skuldfærsla TE190039 (05.08.2026, eindagi 15.09.2026): 680.685 ISK (tollur 13.768 + VSK 666.917).
 - **Þegar Agnar spyr „hvar er reikningur Eimskips?":** sá reikningur er SINV (ekki TE). Leitaðu í `email_digest` eftir `sender_email ilike '%eimskip%'` og `folder='INBOX/Reikninga - 2026'`, eða í `postur_vidhengi` eftir `filename ilike '%Sales%invoice%'` og pöruðu við sendinguna (shipment nr. L… eða ESKO… úr Tollskýrslu-póstinum).
+
+## Nýtt úr Charlize (03.12.2026)
+
+- Kreditreikningar frá Redder (skilað efni) töldust 0 kr í efni verks til 18.11.2026 (`/api/redder-invoices` klippti við 0); nú halda þeir mínustölunni (`virkUpphaed`). Efnistala verks lesin fyrir þann dag getur verið of há. [C#2733]
+- Stafsetning verks á Redder-reikningi ræður hvort hann birtist á drögunum („Síðumíli 21" ≠ „Sidumuli 21"); ómerktir reikningar sitja á „(óþekkt)". Tenging: `POST /api/redder-invoices {action:'rename_worksite', from, to, learn_alias}`. [C#2733]
+- Tekjur hvors félags eru reiknaðar á EINUM stað: `netlify/functions/_tekjur.cjs` í slokkvitaeki (17.11.2026). Brunahólf telst eftir `invoices.utgafudagur`, ekki gjalddaga: gjalddagareglan færði reikninga útgefna í lok mánaðar yfir á næsta mánuð. [C#2653]
 
 ## Grunnreglur allra agenta (04.11.2026)
 1. Enginn ber of mikið: ef verk snertir annað svið → kallaðu á forráðamann þess (sjá Tengsl), ekki giska.
