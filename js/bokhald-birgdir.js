@@ -31,15 +31,17 @@
     const valkostur = (v) => '<option value="' + v.id + '"' + (valin === String(v.id) ? ' selected' : '') + '>' + esc(v.nafn) + (v.virkt === false ? ' (falin)' : '') + '</option>';
     const eftir = new Map(g.vorur.map((v) => [v.id, v]));
     const efst = [l.munad].concat(l.likar).filter((x, i, a) => x && a.indexOf(x) === i).map((x) => eftir.get(x)).filter(Boolean);
-    return '<select data-bg-f="vara" aria-label="Vara í vörulistanum"><option value="">— veldu vöru —</option><option value="ny"' + (valin === 'ny' ? ' selected' : '') + '>➕ Ný vara (falin á Sölu þar til verðlögð)</option>'
+    const bh = g.felag === 'brunaholf';
+    return '<select data-bg-f="vara" aria-label="Vara í birgðaskrá"><option value="">' + (bh && l.sjalfvirk ? 'Eftir vörunúmeri birgis (finnst eða stofnast)' : '— veldu vöru —') + '</option><option value="ny"' + (valin === 'ny' ? ' selected' : '') + '>' + (bh ? '➕ Ný vara í birgðaskrá Brunahólfs' : '➕ Ný vara (falin á Sölu þar til verðlögð)') + '</option>'
       + (efst.length ? '<optgroup label="Líklegar">' + efst.map(valkostur).join('') + '</optgroup>' : '')
       + '<optgroup label="Allar vörur">' + g.vorur.filter((v) => !efst.includes(v)).map(valkostur).join('') + '</optgroup></select>';
   }
 
+  const tilbuin = (l) => !l.faert_at && l.flokkun === 'lager' && !!(l.vara_id || l.ny_vara || l.sjalfvirk);
   function linaHtml(g, l) {
     const verd = talan(l.magn) + ' stk × ' + verdEin(l.einingaverd) + ' = ' + kr(l.upphaed_an_vsk) + ' kr. án VSK';
     const haus = '<div class="bk-bl-h">' + esc(l.lysing || 'Lína') + (l.vorunr ? ' <span class="rg-sub">' + esc(l.vorunr) + '</span>' : '') + (l.handbaett ? ' <span class="bk-m">handbætt</span>' : '') + '</div><div class="rg-sub">' + verd + '</div>';
-    const vara = l.vara_id ? g.vorur.find((v) => v.id === l.vara_id) : null;
+    const vara = l.vara_id && (!l.faert_at || l.faert_i === g.felag) ? g.vorur.find((v) => v.id === l.vara_id) : null;
     if (l.faert_at) return '<div class="bk-bl" data-nr="' + l.nr + '">' + haus + '<div class="bk-fært">✓ Fært í birgðir ' + dagur(l.faert_at) + (vara ? ' · ' + esc(vara.nafn) + ' · lager nú ' + (vara.birgdir == null ? 'ótalinn' : talan(vara.birgdir)) : '') + '</div><div><button class="rg-tool" data-bg="afturkalla" data-lina="' + l.id + '">Afturkalla</button></div></div>';
     const birgdahaft = !g.astaeda;
     let val = '';
@@ -69,6 +71,7 @@
     if (g.kveikt) {
       const gr = g.grunnur.grunnur;
       if (g.astaeda) h += '<div class="bk-ath bk-vid">' + esc(g.astaeda) + '</div>';
+      else if (g.felag === 'brunaholf') h += '<div class="bk-ath">Færist í birgðaskrá Brunahólfs. Magn á lager verður ekki tala fyrr en varan hefur verið talin (flipinn Birgðir).</div>';
       if (gr === 'med') h += '<div class="bk-ath">Línurnar eru með VSK á skjalinu; hér eru þær án VSK.</div>';
       if (gr === 'stemmir_ekki') h += '<div class="bk-ath bk-vid">Lesnu línurnar (' + kr(g.grunnur.summa) + ' kr.) stemma ekki við upphæð skjalsins (' + kr(g.upphaed_an_vsk) + ' kr. án VSK). Engin birgðafærsla er lögð til á þeim.</div>';
       if (gr === 'engar') h += '<div class="bk-ath">Engar vörulínur voru lesnar af skjalinu. Bættu þeim við hér fyrir neðan.</div>';
@@ -76,7 +79,7 @@
       if (opnar.length > 1) h += '<div class="bk-takkar"><span class="rg-sub" style="align-self:center">Merkja allar:</span><button class="rg-tool" data-bg="allar" data-fl="lager">Lager</button><button class="rg-tool" data-bg="allar" data-fl="kostnadur">Kostnaður</button><button class="rg-tool" data-bg="allar" data-fl="verk">Verk</button></div>';
       h += g.linur.map((l) => linaHtml(g, l)).join('');
       h += s.ny.map((n, i) => '<div class="bk-bl" data-ny="' + i + '"><div class="bk-bl-nyr"><input type="text" data-bg-n="lysing" placeholder="Lýsing" aria-label="Lýsing" value="' + esc(n.lysing) + '"><input type="number" data-bg-n="magn" placeholder="Magn" aria-label="Magn" step="any" min="0" value="' + esc(n.magn) + '"><input type="number" data-bg-n="upphaed_an_vsk" placeholder="Kr. án VSK" aria-label="Upphæð án VSK" step="any" min="0" value="' + esc(n.upphaed_an_vsk) + '"></div></div>').join('');
-      const bida = g.linur.filter((l) => !l.faert_at && l.flokkun === 'lager' && (l.vara_id || l.ny_vara)).length;
+      const bida = g.linur.filter(tilbuin).length;
       h += '<div class="bk-takkar"><button class="rg-tool" data-bg="nylina">+ Lína</button><button class="rg-tool" data-bg="vista">Vista flokkun' + (s.oviss ? ' •' : '') + '</button>'
         + (!g.astaeda ? '<button class="rg-tool" data-bg="faera"' + (bida ? '' : ' disabled') + '>Færa í birgðir (' + bida + ')</button>' : '') + '</div>';
     }
@@ -115,8 +118,8 @@
     if (a === 'munad') { const l = s.g.linur.find((x) => x.nr === +t.closest('[data-nr]').dataset.nr); l.vara_id = l.munad; l.ny_vara = false; s.oviss = true; return teikna(el); }
     if (a === 'vista') return adgerd(id, async () => { await vistaLinur(id, s); return '<span class="bk-ok">Vistað</span>'; });
     if (a === 'faera') {
-      const n = s.g.linur.filter((l) => !l.faert_at && l.flokkun === 'lager' && (l.vara_id || l.ny_vara)).length;
-      if (!window.confirm('Færa ' + n + (n === 1 ? ' línu' : ' línur') + ' í birgðir Slökkvitækis?\nLagerstaða og eftir atvikum kaupverð vörunnar breytast. Hægt er að afturkalla.')) return;
+      const n = s.g.linur.filter(tilbuin).length;
+      if (!window.confirm('Færa ' + n + (n === 1 ? ' línu' : ' línur') + ' í birgðaskrá ' + (s.g.felag === 'brunaholf' ? 'Brunahólfs' : 'Slökkvitækis') + '?\nLagerstaða og eftir atvikum kaupverð vörunnar breytast. Hægt er að afturkalla.')) return;
       return adgerd(id, async () => {
         await vistaLinur(id, s);
         const j = await kalla(id, { action: 'faera' }); s.g = j;

@@ -1,4 +1,5 @@
-// bok-birgdir.js — /api/bok-birgdir: innkaupareikningur brotinn niður í línur og (hjá Slökkvitæki) færður í birgðir.
+// bok-birgdir.js — /api/bok-birgdir: innkaupareikningur brotinn niður í línur og færður í birgðaskrá félagsins
+// á skjalinu (Slökkvitæki: vorur · Brunahólf: bh_vorur). Vafrinn velur aldrei skrána.
 // Aðeins stjórnandi. Ekkert færist nema með sérstakri 'faera' aðgerð; hver færsla er afturkræf (03.12.2026).
 //   GET  ?id=<kostnadur.id>                         → rofinn, línurnar, tillögur og vörulistinn
 //   POST { action:'rofi', id, gildi, birgir? }      → kveikja/slökkva á skjalinu (birgir:true = muna fyrir birginn)
@@ -18,27 +19,28 @@ async function safna(id) {
   const [f] = (await B.sb('kostnadur?id=eq.' + id + '&select=' + SKJAL)) || [];
   if (!f) return null;
   const kt = /^\d{10}$/.test(String(f.seljandi_kt || '')) ? f.seljandi_kt : null;
+  const bh = f.felag === 'brunaholf', dalkur = bh ? 'bh_vara_id' : 'vara_id';
   const [vistadar, vorur, birgir, munad] = await Promise.all([
     B.sb('bok_birgdalinur?kostnadur_id=eq.' + id + '&select=*&order=lina_nr&limit=500'),
-    B.sb('vorur?select=id,nafn,birgdir,kostnadarverd,virkt,dk_vorunr&order=nafn&limit=1000'),
+    bh ? B.sb('bh_vorur?select=id,nafn,birgdir,kostnadarverd,virkt,vorunr,birgi_kt&order=nafn&limit=2000')
+      : f.felag === 'slokkvitaeki' ? B.sb('vorur?select=id,nafn,birgdir,kostnadarverd,virkt,dk_vorunr&order=nafn&limit=1000') : [],
     kt ? B.sb('bok_birgjar?kt=eq.' + kt + '&select=kt,uppfaerir_birgdir') : [],
-    kt ? B.sb('bok_birgdalinur?seljandi_kt=eq.' + kt + '&vara_id=not.is.null&select=vorunr,lysing,vara_id&order=updated_at.desc&limit=500') : [],
+    kt ? B.sb('bok_birgdalinur?seljandi_kt=eq.' + kt + '&' + dalkur + '=not.is.null&select=vorunr,lysing,' + dalkur + '&order=updated_at.desc&limit=500') : [],
   ]);
   const b = (birgir || [])[0] || null;
-  return { f, kt, vistadar: vistadar || [], vorur: vorur || [], birgir: b, munad: munad || [] };
+  return { f, kt, vistadar: vistadar || [], vorur: vorur || [], birgir: b, munad: (munad || []).map((m) => ({ vorunr: m.vorunr, lysing: m.lysing, vara_id: m[dalkur] })) };
 }
 
 function svar(g) {
   const { f } = g;
   const astaeda = R.faerAstaeda(f);
   const birgir = !!(g.birgir && g.birgir.uppfaerir_birgdir);
-  const sl = f.felag === 'slokkvitaeki';
   return {
     id: f.id, felag: f.felag, kveikt: f.uppfaerir_birgdir === null || f.uppfaerir_birgdir === undefined ? birgir : !!f.uppfaerir_birgdir,
     kveikt_skjal: f.uppfaerir_birgdir, kveikt_birgir: birgir, hefur_kt: !!g.kt,
     grunnur: R.vskGrunnur(f), upphaed_an_vsk: f.upphaed_an_vsk, astaeda,
-    linur: R.linuListi(f, g.vistadar, g.munad, sl ? g.vorur : []),
-    vorur: sl ? g.vorur : [],
+    linur: R.linuListi(f, g.vistadar, g.munad, g.vorur),
+    vorur: g.vorur,
   };
 }
 
@@ -84,12 +86,12 @@ exports.handler = async (event) => {
       const nidurstada = [];
       for (const l of R.linuListi(g.f, g.vistadar, [], g.vorur)) {
         if (!l.id || l.faert_at || l.flokkun !== 'lager') continue;
-        const vantar = R.linaVantar(l);
+        const vantar = R.linaVantar(l, g.f.felag);
         if (vantar) { nidurstada.push({ nr: l.nr, ok: false, villa: vantar }); continue; }
         try {
           // Magn og upphæð endurreiknuð af skjalinu rétt fyrir færslu.
           await patch('bok_birgdalinur?id=eq.' + l.id + '&faert_at=is.null', { magn: l.magn, upphaed_an_vsk: l.upphaed_an_vsk });
-          const r = await post('rpc/bok_faera_birgdalinu', { p_id: l.id, p_hver: hl.nafn });
+          const r = await post(g.f.felag === 'brunaholf' ? 'rpc/bok_faera_bh_linu' : 'rpc/bok_faera_birgdalinu', { p_id: l.id, p_hver: hl.nafn });
           nidurstada.push(Object.assign({ nr: l.nr, ok: true }, r));
         } catch (e) { nidurstada.push({ nr: l.nr, ok: false, villa: villutexti(e) }); }
       }
@@ -99,7 +101,8 @@ exports.handler = async (event) => {
     if (b.action === 'afturkalla') {
       const lina = g.vistadar.find((v) => v.id === heilt(b.lina_id));
       if (!lina) return B.json(404, { error: 'Línan fannst ekki á þessu skjali' });
-      try { return aftur({ afturkallad: await post('rpc/bok_afturkalla_birgdalinu', { p_id: lina.id, p_hver: hl.nafn }) }); }
+      // Afturköllun fylgir því HVAR línan var færð, þótt félaginu á skjalinu hafi verið breytt síðan.
+      try { return aftur({ afturkallad: await post(lina.bh_hreyfing_id ? 'rpc/bok_afturkalla_bh_linu' : 'rpc/bok_afturkalla_birgdalinu', { p_id: lina.id, p_hver: hl.nafn }) }); }
       catch (e) { return B.json(409, { error: villutexti(e) }); }
     }
     return B.json(400, { error: 'action óþekkt' });

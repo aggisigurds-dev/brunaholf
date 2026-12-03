@@ -24,7 +24,8 @@ test('VSK-grunnur mældur á hverju skjali; stemmi hvorugt er engin upphæð lö
 });
 test('birgðir færast aðeins af gildum ISK-reikningum Slökkvitækis', () => {
   assert.strictEqual(R.faerAstaeda(F({})), null);
-  for (const o of [{ felag: 'brunaholf' }, { felag: null }, { tegund: 'kreditreikningur' }, { gjaldmidill: 'EUR' }, { tvitak_af: 3 }, { stada: 'hunsad' }]) assert.ok(R.faerAstaeda(F(o)), JSON.stringify(o));
+  assert.strictEqual(R.faerAstaeda(F({ felag: 'brunaholf' })), null);
+  for (const o of [{ felag: null }, { tegund: 'kreditreikningur' }, { gjaldmidill: 'EUR' }, { tvitak_af: 3 }, { stada: 'hunsad' }]) assert.ok(R.faerAstaeda(F(o)), JSON.stringify(o));
 });
 test('vafrinn ræður ekki magni eða upphæð línu skjalsins; handbættar línur þurfa allt þrennt; færðar línur ósnertar', () => {
   const y = R.yfirfaraLinur(F({}), [{ nr: 0, flokkun: 'lager', vara_id: 7, magn: 999, upphaed_an_vsk: 1 }], [], V);
@@ -42,4 +43,15 @@ test('fyrri tenging sama vörunúmers er boðin, en ekkert valið sjálfkrafa; l
 });
 test('óheilt magn færist ekki', () => {
   assert.strictEqual(R.linaVantar({ flokkun: 'lager', vara_id: 7, magn: 1.5, upphaed_an_vsk: 10 }), 'magn þarf að vera heil tala');
+});
+test('Brunahólf: eigin reitur fyrir vöruna, sjálfvirk pörun á vörunúmeri og brotamagn leyft; auðkenni skránna blandast aldrei', () => {
+  const bh = F({ felag: 'brunaholf' });
+  const y = R.yfirfaraLinur(bh, [{ nr: 0, flokkun: 'lager', vara_id: 7 }], [], V);
+  assert.strictEqual(y.radir[0].bh_vara_id, 7); assert.ok(!('vara_id' in y.radir[0]));
+  assert.strictEqual(R.linuListi(bh, [{ lina_nr: 0, vara_id: 8, flokkun: 'lager' }], [], V)[0].vara_id, null);
+  assert.strictEqual(R.linuListi(F({}), [{ lina_nr: 0, bh_vara_id: 8, flokkun: 'lager' }], [], V)[0].vara_id, null);
+  const l = Object.assign(R.linuListi(bh, [], [], [])[0], { flokkun: 'lager' });
+  assert.strictEqual(l.sjalfvirk, true); assert.strictEqual(R.linaVantar(l, 'brunaholf'), null);
+  assert.strictEqual(R.linaVantar(Object.assign({}, l, { magn: 2.5 }), 'brunaholf'), null);
+  assert.strictEqual(R.linaVantar(Object.assign({}, l, { sjalfvirk: false }), 'brunaholf'), 'vöru vantar');
 });

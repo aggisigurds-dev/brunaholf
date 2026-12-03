@@ -3,7 +3,8 @@
 // Þrennt skiptir máli:
 //  1. Einingaverð = línuupphæð ÷ magn. `einingarverd` á skjalinu er oft verð FYRIR afslátt.
 //  2. Sum skjöl hafa línur án VSK, önnur með. Það er mælt á hverju skjali; stemmi hvorugt er ekkert lagt til.
-//  3. vorur er vörulisti Slökkvitækis. Brunahólf fær sundurliðun og flokkun, aldrei birgðafærslu.
+//  3. Tvær aðskildar birgðaskrár: vorur (Slökkvitæki) og bh_vorur (Brunahólf). Auðkennin fara í sinn reitinn
+//     hvort (vara_id / bh_vara_id) og blandast aldrei.
 'use strict';
 
 const FLOKKANIR = ['lager', 'kostnadur', 'verk'];
@@ -27,7 +28,7 @@ function vskGrunnur(f) {
 /* Af hverju má EKKI færa þetta skjal í birgðir? null = það má. */
 function faerAstaeda(f) {
   if (!f.felag) return 'Veldu fyrst félag á skjalinu.';
-  if (f.felag !== 'slokkvitaeki') return 'Brunahólf á enga birgðaskrá: línurnar má sundurliða og flokka, en ekkert færist í birgðir.';
+  if (f.felag !== 'slokkvitaeki' && f.felag !== 'brunaholf') return 'Óþekkt félag.';
   if (f.tvitak_af) return 'Skjalið er tvítak og færist ekki í birgðir.';
   if (f.stada === 'hunsad') return 'Skjalið telst ekki með og færist ekki í birgðir.';
   if (f.tegund !== 'reikningur' && f.tegund !== 'kvittun') return 'Aðeins reikningar og kvittanir færast í birgðir.';
@@ -56,6 +57,8 @@ function linuListi(f, vistadar, munad, vorur) {
   const minni = new Map();
   (munad || []).forEach((m) => { const k = minnisLykill(m.vorunr, m.lysing); if (m.vara_id && !minni.has(k)) minni.set(k, m.vara_id); });
   const til = new Set((vorur || []).map((v) => v.id));
+  const bh = f.felag === 'brunaholf';
+  const kt = /^\d{10}$/.test(String(f.seljandi_kt || ''));
   const ein = (nr, grunnl, v, handbaett) => {
     const faert = !!(v && v.faert_at);
     const magn = faert || handbaett ? tala(v.magn) : tala(grunnl.magn);
@@ -66,9 +69,10 @@ function linuListi(f, vistadar, munad, vorur) {
       nr, id: v ? v.id : null, handbaett, lysing, vorunr, magn, upphaed_an_vsk: upp,
       a_skjali: handbaett ? null : tala(grunnl.upphaed),
       einingaverd: magn > 0 && upp !== null ? aura(upp / magn) : null,
-      flokkun: (v && v.flokkun) || null, vara_id: (v && v.vara_id) || null, ny_vara: !!(v && v.ny_vara),
+      flokkun: (v && v.flokkun) || null, vara_id: (v && (bh ? v.bh_vara_id : v.vara_id)) || null, ny_vara: !!(v && v.ny_vara),
+      sjalfvirk: bh && kt && !!vorunr, // varan finnst eða stofnast eftir vörunúmeri birgis við færslu
       uppfaera_kaupverd: !!(v && v.uppfaera_kaupverd), byrja_fra_null: !!(v && v.byrja_fra_null),
-      faert_at: (v && v.faert_at) || null, faert_af: (v && v.faert_af) || null,
+      faert_at: (v && v.faert_at) || null, faert_af: (v && v.faert_af) || null, faert_i: faert ? (v.bh_hreyfing_id ? 'brunaholf' : 'slokkvitaeki') : null,
       munad: m && til.has(m) ? m : null, likar: likar(lysing, vorur),
     };
   };
@@ -96,7 +100,7 @@ function yfirfaraLinur(f, innsendar, vistadar, vorur) {
     const flokkun = x.flokkun || null;
     if (flokkun && !FLOKKANIR.includes(flokkun)) return { villa: 'Flokkun á að vera lager, kostnadur eða verk' };
     const vara = flokkun === 'lager' && !x.ny_vara && x.vara_id ? Number(x.vara_id) : null;
-    if (vara && !til.has(vara)) return { villa: 'Varan er ekki til' };
+    if (vara && !til.has(vara)) return { villa: 'Varan er ekki til í birgðaskrá félagsins' };
     let magn, upp, lysing, vorunr;
     if (handbaett) {
       lysing = String(x.lysing || '').trim().slice(0, 200); magn = tala(x.magn); upp = tala(x.upphaed_an_vsk); vorunr = String(x.vorunr || '').trim().slice(0, 60) || null;
@@ -104,7 +108,7 @@ function yfirfaraLinur(f, innsendar, vistadar, vorur) {
     } else { lysing = l.lysing.slice(0, 200); magn = l.magn; upp = l.upphaed_an_vsk; vorunr = l.vorunr; }
     radir.push({
       kostnadur_id: f.id, lina_nr: nr, seljandi_kt: f.seljandi_kt || null, vorunr, lysing, magn, upphaed_an_vsk: upp, flokkun,
-      vara_id: vara, ny_vara: flokkun === 'lager' && !!x.ny_vara,
+      ...(f.felag === 'brunaholf' ? { bh_vara_id: vara } : { vara_id: vara }), ny_vara: flokkun === 'lager' && !!x.ny_vara,
       uppfaera_kaupverd: flokkun === 'lager' && !!x.uppfaera_kaupverd, byrja_fra_null: flokkun === 'lager' && !!x.byrja_fra_null,
     });
   }
@@ -112,10 +116,11 @@ function yfirfaraLinur(f, innsendar, vistadar, vorur) {
 }
 
 /* Er vistuð lína tilbúin til færslu? Skilar texta með því sem vantar, annars null. */
-function linaVantar(l) {
+function linaVantar(l, felag) {
   if (l.flokkun !== 'lager') return 'ekki merkt sem lagervara';
-  if (!l.vara_id && !l.ny_vara) return 'vöru vantar';
-  if (!(l.magn > 0) || l.magn !== Math.trunc(l.magn)) return 'magn þarf að vera heil tala';
+  if (!l.vara_id && !l.ny_vara && !l.sjalfvirk) return 'vöru vantar';
+  if (!(l.magn > 0)) return 'magn vantar';
+  if (felag !== 'brunaholf' && l.magn !== Math.trunc(l.magn)) return 'magn þarf að vera heil tala';
   if (!(l.upphaed_an_vsk > 0)) return 'upphæð án VSK er óþekkt';
   return null;
 }
