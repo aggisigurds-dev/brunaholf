@@ -91,13 +91,13 @@
     const allir = Object.values(s.gogn.skjol || {}), mark = Math.abs(f.upphaed), t = (q || '').trim().toLowerCase();
     const bil = (k) => (k.dags ? Math.abs(Date.parse(f.bokunardagur) - Date.parse(k.dags)) / 86400000 : 999);
     return allir.filter((k) => !k.tx).map((k) => {
-      if (t) return [k.seljandi, k.reikningsnr, k.samantekt, String(Math.round(k.upphaed))].join(' ').toLowerCase().indexOf(t) >= 0 ? { k, stig: 1000 - bil(k) } : null;
+      if (t) return [k.seljandi, k.reikningsnr, k.samantekt, k.tilvisun, String(Math.round(k.upphaed))].join(' ').toLowerCase().indexOf(t) >= 0 ? { k, stig: 1000 - bil(k) } : null;
       const kt = f.motadili_kt && k.seljandi_kt === f.motadili_kt, munur = Math.abs(Math.round(k.upphaed) - mark);
       if (!kt && !(munur <= Math.max(2, mark * 0.01) && bil(k) <= 60)) return null;
       return { k, stig: (kt ? 500 : 0) + (munur <= 1 ? 300 : 0) - bil(k) - Math.min(munur / 1000, 100) };
     }).filter(Boolean).sort((a, b) => b.stig - a.stig).slice(0, 12).map((x) => x.k);
   }
-  const skjalLina = (k, takkar) => '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;border-bottom:1px solid var(--line,var(--border));padding:6px 0"><span><b>' + esc(k.seljandi || '—') + '</b> ' + esc(k.reikningsnr || '') + '<br><span class="rg-sub">' + dagur(k.dags) + ' · ' + kr(k.upphaed) + ' kr.' + (k.felag && k.felag !== s.felag ? ' · skráð á hitt félagið' : '') + (k.samantekt ? ' · ' + esc(k.samantekt) : '') + '</span></span><span style="white-space:nowrap">' + takkar + '</span></div>';
+  const skjalLina = (k, takkar) => '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;border-bottom:1px solid var(--line,var(--border));padding:6px 0"><span><b>' + esc(k.seljandi || '—') + '</b> ' + esc(k.reikningsnr || '') + '<br><span class="rg-sub">' + dagur(k.dags) + ' · ' + kr(k.upphaed) + ' kr.' + (k.felag && k.felag !== s.felag ? ' · skráð á hitt félagið' : '') + (k.samantekt ? ' · ' + esc(k.samantekt) : '') + (k.tilvisun ? '<br>Vegna: ' + esc(k.tilvisun) : '') + '</span></span><span style="white-space:nowrap">' + takkar + '</span></div>';
 
   function teiknaSpjald() {
     const host = view.querySelector('#bk-bk-spjald'), grind = view.querySelector('#bk-bk-grind'); if (!host || !s.gogn) return;
@@ -107,7 +107,8 @@
     const lina = (h, v) => (v ? '<div class="bk-k"><span>' + h + '</span><span>' + esc(v) + '</span></div>' : '');
     const sk = s.gogn.skjol || {}, tengd = f.por ? f.por.skjol.map((id) => sk[id]).filter(Boolean) : [];
     const sj = s.skjal;
-    host.innerHTML = '<div class="bk-sp"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><div style="font-weight:600">' + esc(f.motadili || f.skyring || 'Færsla') + ' · ' + kr(f.upphaed) + ' kr.</div><button class="rg-tool" data-bk="loka">Loka</button></div>'
+    host.innerHTML = '<div class="bk-sp"><div class="bk-haus"><div class="bk-haus-t">' + esc(f.motadili || f.skyring || 'Færsla') + ' · ' + kr(f.upphaed) + ' kr.</div><div class="bk-haus-k"><button class="rg-tool bk-x" data-bk="loka" title="Loka forskoðun" aria-label="Loka forskoðun">✕</button></div></div>'
+      + tengd.filter((k) => k.tilvisun).map((k) => '<div class="bk-vegna"><b>Vegna:</b>' + esc(k.tilvisun) + (tengd.length > 1 ? ' <span class="rg-sub">' + esc(k.reikningsnr || '') + '</span>' : '') + '</div>').join('')
       + lina('Bókunardagur', dagur(f.bokunardagur)) + lina('Reikningur', f.reikningur) + lina('Kennitala', f.motadili_kt) + lina('Skýring', f.skyring) + lina('Skýring greiðslu', f.skyring_greidslu) + lina('Tilvísunarnr.', f.tilvisunarnr) + lina('Tegund', s.gogn.tegundir[f.tegund])
       + (f.por ? '<div class="bk-h2">' + (f.por.hvernig === 'tillaga' ? 'Tillaga (óstaðfest)' : 'Tengd fylgiskjöl') + '</div><div class="rg-sub">' + esc(f.por.rok) + '</div>'
         + tengd.map((k) => skjalLina(k, '<button class="rg-tool" data-bk="skoda" data-id="' + k.id + '">Skoða</button> '

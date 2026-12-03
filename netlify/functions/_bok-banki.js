@@ -197,7 +197,7 @@ function stadaFaerslu(f, p) {
 }
 
 /* Gögn bankasýnarinnar og Stöðunnar. sb = Supabase-kallið (_bok.sb), gefið inn svo einingin haldist prófanleg. */
-const STUTT = 'id,felag,tegund,stada,tvitak_af,seljandi,seljandi_kt,reikningsnr,dags,upphaed,gjaldmidill,samantekt';
+const STUTT = 'id,felag,tegund,stada,tvitak_af,seljandi,seljandi_kt,reikningsnr,dags,upphaed,gjaldmidill,samantekt,tilvisun';
 async function allt(sb, path) {
   const ut = [];
   for (let fra = 0; ; fra += 1000) {

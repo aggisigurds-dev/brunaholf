@@ -21,7 +21,7 @@ const dagsXl = (d) => (d ? new Date(String(d).slice(0, 10) + 'T00:00:00Z') : nul
 // [haus, gildi(f), breidd]
 const FAERSLU_DALKAR = [
   ['Nr.', (f) => f.id, 7], ['Dags.', (f) => dagsXl(f.dags), 11], ['Seljandi', (f) => f.seljandi || '', 30], ['Kt. seljanda', (f) => f.seljandi_kt || '', 12],
-  ['Reikn.nr.', (f) => f.reikningsnr || '', 16], ['Hvað er þetta', (f) => f.samantekt || '', 50], ['Vörur', (f) => f.vorur || '', 60], ['Tegund', (f) => f.tegund || '', 16], ['Flokkur', (f) => f._yfirflokkur || '', 22], ['Undirflokkur', (f) => f._undirflokkur || '', 38], ['Lykill', (f) => f.lykill || '', 8],
+  ['Reikn.nr.', (f) => f.reikningsnr || '', 16], ['Hvað er þetta', (f) => f.samantekt || '', 50], ['Vegna', (f) => f.tilvisun || '', 34], ['Vörur', (f) => f.vorur || '', 60], ['Tegund', (f) => f.tegund || '', 16], ['Flokkur', (f) => f._yfirflokkur || '', 22], ['Undirflokkur', (f) => f._undirflokkur || '', 38], ['Lykill', (f) => f.lykill || '', 8],
   ['Án VSK', (f) => f.upphaed_an_vsk, 12], ['VSK', (f) => f.vsk, 11], ['VSK 24 %', (f) => f.vsk_24, 11], ['VSK 11 %', (f) => f.vsk_11, 11], ['Með VSK', (f) => f.upphaed, 12],
   ['Gjaldmiðill', (f) => f.gjaldmidill || 'ISK', 6], ['Gjalddagi', (f) => dagsXl(f.gjalddagi), 11],
   ['Telst með', (f) => (telstMed(f) ? 'já' : 'nei'), 9], ['Innskattur frádráttarbær', (f) => (f.innskattur_fradrattarbaer === true ? 'já' : f.innskattur_fradrattarbaer === false ? 'nei' : ''), 12],
