@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-20",
+ "generated": "2026-12-03",
  "_athugasemd": "GENERATED af tools/build-agents-registry.cjs úr <repo>/.claude/sidukort.json — breyttu síðukortunum, ekki hér.",
  "vefir": [
   {
@@ -7,8 +7,8 @@
    "repo": "brunaholf",
    "utgafa": 1,
    "vefagent": "framendi",
-   "alls": 104,
-   "med_eiganda": 104,
+   "alls": 105,
+   "med_eiganda": 105,
    "vidvorun": 0,
    "an_eiganda": 0,
    "hlutfall": 100
@@ -29,8 +29,8 @@
    "repo": "kjarni",
    "utgafa": 1,
    "vefagent": "kjarni-vefur",
-   "alls": 106,
-   "med_eiganda": 106,
+   "alls": 107,
+   "med_eiganda": 107,
    "vidvorun": 0,
    "an_eiganda": 0,
    "hlutfall": 100
@@ -682,6 +682,38 @@
    "stada": "✅",
    "astaeda": [],
    "eigandi_nafn": "rukkari",
+   "eigandi_utan": false
+  },
+  {
+   "vefur": "brunaholf",
+   "repo": "brunaholf",
+   "id": "bokhald",
+   "titill": "Bókhald",
+   "tegund": "flipi",
+   "leid": "/#bokhald",
+   "skilgreind": [
+    "js/bokhald.js#renderBokhald",
+    "netlify/functions/bok-lyklar.js"
+   ],
+   "yfir": null,
+   "eigandi": "endurskodandi",
+   "undiragentar": [
+    "bokari",
+    "rukkari",
+    "gagnaleidslur"
+   ],
+   "kveikjuord": [
+    "bókhaldslykill",
+    "bókhaldslyklar",
+    "framtalslykill",
+    "lyklastýring",
+    "fylgiskjöl",
+    "bok-lesa"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "endurskodandi",
    "eigandi_utan": false
   },
   {
@@ -5140,7 +5172,7 @@
    ],
    "kveikjuord": [
     "Ráðgjafinn",
-    "morgunráð",
+    "morgunráð Tony",
     "top 10",
     "2 mánaða plan",
     "markmiðsröndin",
@@ -6463,6 +6495,33 @@
    "kveikjuord": [
     "OfficeCraft",
     "skrifstofuforrit"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "artcraft",
+   "eigandi_utan": false
+  },
+  {
+   "vefur": "kjarni",
+   "repo": "kjarni",
+   "id": "slokkvitaeki:/kjarni/officecraft/skyrslur",
+   "titill": "Skýrslur — PDF-ritill",
+   "tegund": "sida",
+   "leid": "/kjarni/officecraft/skyrslur",
+   "skilgreind": [
+    "apps/slokkvitaeki/app/kjarni/officecraft/skyrslur/page.tsx"
+   ],
+   "yfir": "slokkvitaeki:/kjarni/officecraft",
+   "eigandi": "artcraft",
+   "undiragentar": [
+    "kjarni-vefur",
+    "skjol"
+   ],
+   "kveikjuord": [
+    "Skýrslur",
+    "PDF-ritill",
+    "úttektarskýrsla"
    ],
    "merki": null,
    "stada": "✅",
