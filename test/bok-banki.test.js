@@ -49,6 +49,17 @@ test('pörun: önnur kennitala parast aldrei; tvítök og hunsuð skjöl ekki he
   assert.strictEqual(K.para([F(1)], [S(10, { seljandi_kt: '9999999999' })], []).size, 0);
   assert.strictEqual(K.para([F(1)], [S(10, { tvitak_af: 3 }), S(11, { stada: 'hunsad' }), S(12, { tegund: 'tilbod' })], []).size, 0);
 });
+test('pörun: gamall jafnhár reikningur verður aðeins tillaga nema númerið stemmi', () => {
+  const gamalt = S(10, { dags: '2025-11-20' });
+  assert.strictEqual(K.para([F(1)], [gamalt], []).get(1).hvernig, 'tillaga');
+  assert.strictEqual(K.para([F(1, { skyring_greidslu: String(7010) })], [gamalt], []).get(1).hvernig, 'sjalfvirk');
+});
+test('pörun: greiðsla fyrir allan mánuðinn, með seðilgjaldi, tengir alla reikninga mánaðarins', () => {
+  const skjol = [1000, 2000, 3000, 4000, 5000, 6000, 7000].map((u, i) => S(10 + i, { upphaed: u, dags: '2026-02-' + String(i + 3).padStart(2, '0') }));
+  const p = K.para([F(1, { upphaed: -28250, bokunardagur: '2026-03-15' })], skjol, []).get(1);
+  assert.strictEqual(p.skjol.length, 7); assert.strictEqual(p.hvernig, 'sjalfvirk'); assert.match(p.rok, /02.2026.*250 kr/);
+  assert.strictEqual(K.para([F(1, { upphaed: -29000, bokunardagur: '2026-03-15' })], skjol, []).size, 0);
+});
 test('pörun: skjal hins félagsins fær aldrei grænt hak af sjálfu sér', () => {
   const p = K.para([F(1)], [S(10, { felag: 'slokkvitaeki' })], []).get(1);
   assert.strictEqual(p.hvernig, 'tillaga'); assert.match(p.rok, /hitt félagið/);

@@ -111,6 +111,26 @@ function para(faerslur, skjol, handvirkt) {
   const opnar = faerslur.filter((f) => !nidur.has(f.id) && f.upphaed < 0 && !f.handvirk_merking && ['skjal', 'einstaklingur', 'skattar', 'laun'].includes(tegundFaerslu(f)));
   const laus = (f, k) => !notud.has(k.id) && !hafnad.has(f.id + ':' + k.id);
   const innanTima = (f, k, fyrir, eftir) => { if (!k.dags) return false; const d = dagarMilli(f.bokunardagur, k.dags); return d <= fyrir && d >= -eftir; };
+  // 0) Mánaðarviðskipti (Redder o.fl.): greiðslan er summa ALLRA reikninga seljandans í einum almanaksmánuði, stundum
+  //    auk seðilgjalds. Prófað fyrst: annars tæki stök samsvörun eitt skjalið út úr mánuðinum.
+  const manudir = new Map();
+  gild.forEach((k) => { if (!k.seljandi_kt || !k.dags) return; const l = k.seljandi_kt + '|' + String(k.dags).slice(0, 7); if (!manudir.has(l)) manudir.set(l, []); manudir.get(l).push(k); });
+  for (const f of opnar.slice().sort((a, b) => a.bokunardagur.localeCompare(b.bokunardagur))) {
+    if (!f.motadili_kt) continue;
+    const kostir = [];
+    for (let aftur = 1; aftur <= 3; aftur++) {
+      const d = new Date(Date.UTC(+f.bokunardagur.slice(0, 4), +f.bokunardagur.slice(5, 7) - 1 - aftur, 1)).toISOString().slice(0, 7);
+      const hopur = (manudir.get(f.motadili_kt + '|' + d) || []).filter((k) => laus(f, k));
+      if (hopur.length < 2) continue;
+      const gjald = -f.upphaed - Math.round(hopur.reduce((s, k) => s + +k.upphaed, 0));
+      if (gjald >= -2 && gjald <= 500) kostir.push({ hopur, gjald, d });
+    }
+    if (!kostir.length) continue;
+    const v = kostir[0], hitt = v.hopur.some((k) => hittFelagid(f, k));
+    nidur.set(f.id, { skjol: v.hopur.map((k) => k.id), hvernig: kostir.length === 1 && !hitt ? 'sjalfvirk' : 'tillaga',
+      rok: 'Allir ' + v.hopur.length + ' reikningar seljandans í ' + v.d.slice(5) + '.' + v.d.slice(0, 4) + ' leggjast upp í upphæðina' + (v.gjald > 2 ? ' (+' + v.gjald + ' kr. seðilgjald)' : '') + (hitt ? HITT : '') });
+    v.hopur.forEach((k) => notud.add(k.id));
+  }
   // 1) Ein færsla ↔ eitt skjal með sömu upphæð. Öll pör stiguð fyrst, bestu úthlutuð fyrst.
   const por = [];
   const eftirUpph = new Map(); gild.forEach((k) => { const u = Math.round(+k.upphaed); if (!eftirUpph.has(u)) eftirUpph.set(u, []); eftirUpph.get(u).push(k); });
@@ -124,7 +144,8 @@ function para(faerslur, skjol, handvirkt) {
       if (!kt && !nr && !nafn && !kort) continue;
       const d = Math.abs(dagarMilli(f.bokunardagur, k.dags));
       const stig = (nr ? 400 : 0) + (kt ? 300 : 0) + (nafn ? 150 : 0) + (k.felag === f.felag ? 20 : 0) - d - Math.abs(u - mark) * 5;
-      por.push({ f, k, stig, oruggt: kt || nr || nafn, rok: [nr && 'reikningsnúmer', kt && 'kennitala', nafn && !kt && 'nafn', 'upphæð'].filter(Boolean).join(' + ') + ', ' + d + ' d. á milli' });
+      // Mánaðarlegar jafnháar greiðslur: án reikningsnúmers má gamall reikningur ekki fá grænt hak (reikningur mánaðarins gæti vantað).
+      por.push({ f, k, stig, oruggt: nr || ((kt || nafn) && d <= 60), rok: [nr && 'reikningsnúmer', kt && 'kennitala', nafn && !kt && 'nafn', 'upphæð'].filter(Boolean).join(' + ') + ', ' + d + ' d. á milli' });
     }
   }
   por.sort((a, b) => b.stig - a.stig);
