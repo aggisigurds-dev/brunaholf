@@ -70,11 +70,6 @@
             "type": "command",
             "command": "node tools/lotu-byrjun.cjs",
             "timeout": 5
-          },
-          {
-            "type": "command",
-            "command": "node -e \"try{require('../slokkvitaeki/tools/agenta-bendlar.cjs').samstilla({skrifa:true})}catch(e){}\"",
-            "timeout": 5
           }
         ]
       }

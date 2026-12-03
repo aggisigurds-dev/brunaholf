@@ -66,6 +66,10 @@ async function keyra(arg = process.argv.slice(2)) {
       LOK.tryggjaVinnuskjol(); LOK.merkja(inn.session_id);
     }
   } catch (_) {}
+  // 03.12.2026: agentar repóanna eiga að vera kallanlegir úr hvaða möppu sem lota er ræst í (bendlar í ~/.claude/agents,
+  // slokkvitaeki/tools/agenta-bendlar.cjs). Þessi hookur keyrir líka úr ~/.claude/settings.json, svo vélin lagar sig sjálf
+  // þótt lotan sé ræst utan repó-rótar og git-hookarnir séu ekki virkjaðir. Skrifar aðeins það sem vantar; fellir aldrei lotu.
+  if (!skoda) try { require(require('path').join(G.REPO.slokkvitaeki, 'tools', 'agenta-bendlar.cjs')).samstilla({ skrifa: true }); } catch (_) {}
   // Sé vélin á eftir fær lotan eina línu um að sækja nýju útgáfuna (annars situr lagfæring á vélinni þar sem hún var skrifuð).
   try { const ferskt = bid ? await bid : null; const l = UPP ? UPP.lina({ ferskt }) : ''; if (l) lokanir += l + '\n'; } catch (_) {}
   texti = KEFLI + '\n' + lokanir + texti;
