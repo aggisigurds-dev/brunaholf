@@ -13,36 +13,6 @@ const B = require('./_bok');
 const K = require('./_bok-banki');
 
 const FELOG = [['slokkvitaeki', 'Slökkvitæki'], ['brunaholf', 'Brunahólf']];
-async function allt(path) {
-  const ut = [];
-  for (let fra = 0; ; fra += 1000) {
-    const h = await B.sb(path + '&limit=1000&offset=' + fra);
-    ut.push(...(h || []));
-    if (!h || h.length < 1000) return ut;
-  }
-}
-const STUTT = 'id,felag,tegund,stada,tvitak_af,seljandi,seljandi_kt,reikningsnr,dags,upphaed,gjaldmidill,samantekt';
-
-async function safna(ar) {
-  const [reikningar, faerslur, skjol, handvirkt] = await Promise.all([
-    B.sb('bank_reikningar?select=id,felag,banki,numer,heiti&order=felag,numer'),
-    allt('bok_bankafaerslur?select=*&bokunardagur=gte.' + ar + '-01-01&bokunardagur=lt.' + (ar + 1) + '-01-01&order=bokunardagur,id'),
-    // Skjöl frá hausti árið áður fylgja með: janúargreiðslur eru oft á desemberreikningum.
-    allt('kostnadur?select=' + STUTT + '&or=(dags.gte.' + (ar - 1) + '-09-01,dags.is.null)&order=id'),
-    allt('bok_paranir?select=bank_tx_id,kostnadur_id,stada&bank_tx_id=not.is.null&order=id'),
-  ]);
-  const por = K.para(faerslur, skjol || [], handvirkt);
-  const notad = {};
-  faerslur.forEach((f) => {
-    const p = por.get(f.id) || null;
-    f.tegund = K.tegundFaerslu(f); f.por = p; f.stada_skjals = K.stadaFaerslu(f, p); delete f.lykill;
-    if (p) p.skjol.forEach((id) => { notad[id] = f.id; });
-  });
-  const skj = {};
-  (skjol || []).forEach((k) => { if (k.tegund && ['reikningur', 'kvittun', 'tollskjal', 'kreditreikningur'].includes(k.tegund) && k.stada !== 'hunsad' && !k.tvitak_af) skj[k.id] = Object.assign({}, k, { tx: notad[k.id] || null, tvitak_af: undefined, stada: undefined }); });
-  return { ar, reikningar: reikningar || [], faerslur, skjol: skj, tegundir: K.TEGUND_HEITI };
-}
-
 function excel(g) {
   const XLSX = require('xlsx');
   const wb = XLSX.utils.book_new();
@@ -115,7 +85,7 @@ exports.handler = async (event) => {
     }
     if (event.httpMethod !== 'GET') return B.json(405, { error: 'Aðferð ekki leyfð' });
     const ar = Math.min(Math.max(parseInt(p.ar || String(new Date().getUTCFullYear()), 10) || 2026, 2020), 2100);
-    const g = await safna(ar);
+    const g = await K.safna(B.sb, ar);
     if (p.snid === 'xlsx') {
       return { statusCode: 200, isBase64Encoded: true, body: excel(g).toString('base64'), headers: {
         'content-type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'cache-control': 'no-store',

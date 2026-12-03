@@ -224,5 +224,7 @@
     try { if (!s.gogn) { await saekja(); if (!view.querySelector('#bk-bk-listi')) return; skel(); } allt(); }
     catch (err) { const h = view.querySelector('#bk-bk-listi'); if (h) h.innerHTML = '<div class="bk-tomt bk-villa">' + esc(err.message) + '</div>'; }
   }
-  window.bokBanki = { syna: synaBanka, hreinsa: () => { s.gogn = null; } };
+  /* Opnað úr Stöðunni með síu (félag, mánuður, staða eða leit). */
+  const opna = (o) => { Object.assign(s, { reikningur: '', man: '', leit: '', syna: 'vantar', valin: null, skjal: null, innflbod: '' }, o); };
+  window.bokBanki = { syna: synaBanka, opna, hreinsa: () => { s.gogn = null; } };
 })();

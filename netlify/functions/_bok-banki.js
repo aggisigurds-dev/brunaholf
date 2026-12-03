@@ -196,4 +196,34 @@ function stadaFaerslu(f, p) {
   return t === 'skjal' ? 'vantar' : TARF_SKYRINGU.has(t) ? 'skyring' : 'tharf_ekki';
 }
 
-module.exports = { dagur, lesaYfirlit, tegundFaerslu, TEGUND_HEITI, nafnPassar, para, stadaFaerslu, summuLausnir, EIGIN_KT };
+/* Gögn bankasýnarinnar og Stöðunnar. sb = Supabase-kallið (_bok.sb), gefið inn svo einingin haldist prófanleg. */
+const STUTT = 'id,felag,tegund,stada,tvitak_af,seljandi,seljandi_kt,reikningsnr,dags,upphaed,gjaldmidill,samantekt';
+async function allt(sb, path) {
+  const ut = [];
+  for (let fra = 0; ; fra += 1000) {
+    const h = await sb(path + '&limit=1000&offset=' + fra);
+    ut.push(...(h || []));
+    if (!h || h.length < 1000) return ut;
+  }
+}
+async function safna(sb, ar) {
+  const [reikningar, faerslur, skjol, handvirkt] = await Promise.all([
+    sb('bank_reikningar?select=id,felag,banki,numer,heiti&order=felag,numer'),
+    allt(sb, 'bok_bankafaerslur?select=*&bokunardagur=gte.' + ar + '-01-01&bokunardagur=lt.' + (ar + 1) + '-01-01&order=bokunardagur,id'),
+    // Skjöl frá hausti árið áður fylgja með: janúargreiðslur eru oft á desemberreikningum.
+    allt(sb, 'kostnadur?select=' + STUTT + '&or=(dags.gte.' + (ar - 1) + '-09-01,dags.is.null)&order=id'),
+    allt(sb, 'bok_paranir?select=bank_tx_id,kostnadur_id,stada&bank_tx_id=not.is.null&order=id'),
+  ]);
+  const por = para(faerslur, skjol || [], handvirkt);
+  const notad = {};
+  faerslur.forEach((f) => {
+    const p = por.get(f.id) || null;
+    f.tegund = tegundFaerslu(f); f.por = p; f.stada_skjals = stadaFaerslu(f, p); delete f.lykill;
+    if (p) p.skjol.forEach((id) => { notad[id] = f.id; });
+  });
+  const skj = {};
+  (skjol || []).forEach((k) => { if (k.tegund && ['reikningur', 'kvittun', 'tollskjal', 'kreditreikningur'].includes(k.tegund) && k.stada !== 'hunsad' && !k.tvitak_af) skj[k.id] = Object.assign({}, k, { tx: notad[k.id] || null, tvitak_af: undefined, stada: undefined }); });
+  return { ar, reikningar: reikningar || [], faerslur, skjol: skj, tegundir: TEGUND_HEITI };
+}
+
+module.exports = { dagur, lesaYfirlit, tegundFaerslu, TEGUND_HEITI, nafnPassar, para, stadaFaerslu, summuLausnir, EIGIN_KT, safna };

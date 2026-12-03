@@ -205,13 +205,13 @@
   }
 
   // ── Árið: allir mánuðir hlið við hlið + VSK-tímabil (reiknað · skilað · mismunur) ────────────────────
-  const ar = { syn: 'arid', felag: 'slokkvitaeki', ar: new Date().getFullYear(), gogn: null, opid: {}, bod: {} };
+  const ar = { syn: 'stada', felag: 'slokkvitaeki', ar: new Date().getFullYear(), gogn: null, opid: {}, bod: {} };
   const FELOG = [['slokkvitaeki', 'Brunahólf Slökkvitæki'], ['brunaholf', 'Brunahólf']];
   const FLOKKAHEITI = { verkstaedi: 'Verkstæði', verk: 'Verk', lager: 'Lager', efni: 'Efni', rekstur: 'Rekstur', bill: 'Bíll', hugbunadur: 'Hugbúnaður', annad: 'Annað' };
   // Eigin þúsundaskil: toLocaleString('is-IS') fellur á ensku (kommur) í vöfrum án íslenskra staðfærslugagna.
   const kr = (n) => { const x = Math.round(n || 0); return (x < 0 ? '−' : '') + String(Math.abs(x)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
   const flipar = (virkur) => '<div class="rg-controls" style="margin-bottom:12px" role="tablist">'
-    + [['arid', 'Árið'], ['faerslur', 'Færslur'], ['banki', 'Banki'], ['reglur', 'Reglur'], ['lyklar', 'Bókhaldslyklar']].map((f) => '<button class="rg-tool' + (f[0] === virkur ? ' bk-virkt' : '') + '" role="tab" aria-selected="' + (f[0] === virkur) + '" data-syn="' + f[0] + '">' + f[1] + '</button>').join('') + '</div>';
+    + [['stada', 'Staða'], ['arid', 'Árið'], ['faerslur', 'Færslur'], ['banki', 'Banki'], ['reglur', 'Reglur'], ['lyklar', 'Bókhaldslyklar']].map((f) => '<button class="rg-tool' + (f[0] === virkur ? ' bk-virkt' : '') + '" role="tab" aria-selected="' + (f[0] === virkur) + '" data-syn="' + f[0] + '">' + f[1] + '</button>').join('') + '</div>';
 
   function arsTafla() {
     const f = ar.gogn.felog[ar.felag], nu = new Date(), M = f.manudir;
@@ -657,6 +657,11 @@
         if (e.target.id === 'bk-fs-lykill') { fs.lykill = e.target.value; teiknaFaerslur(); }
       });
     }
+    if (ar.syn === 'stada') {
+      stilar();
+      if (window.bokStada) return window.bokStada.syna(view, flipar('stada'), ar.ar, { ar: (y) => { ar.ar = y; ar.gogn = null; ar.bod = {}; }, banki: (o) => { if (window.bokBanki) window.bokBanki.opna(o); ar.syn = 'banki'; window.renderBokhald(t, view); } });
+      view.innerHTML = '<div class="rg-wrap">' + flipar('stada') + '<div class="bk-tomt">Stöðusýnin hlóðst ekki. Endurhlaðaðu síðuna.</div></div>'; return;
+    }
     if (ar.syn === 'banki') {
       stilar();
       if (window.bokBanki) { window.bokBanki.hreinsa(); return window.bokBanki.syna(view, flipar('banki'), ar.ar); }
@@ -669,6 +674,6 @@
   // (/#bokhald eða síðast opni flipinn) stóð biðtextinn „Bókhald hleðst…“ fastur, því ekkert teiknaði aftur.
   try {
     const v = document.getElementById('view');
-    if (v && /Bókhald hleðst/.test(v.textContent || '') && !v.querySelector('#bk-ar-host,#bk-listi,#bk-fs-listi,#bk-rg-listi')) window.renderBokhald({ id: 'bokhald' }, v);
+    if (v && /Bókhald hleðst/.test(v.textContent || '') && !v.querySelector('#bk-st-host,#bk-ar-host,#bk-listi,#bk-fs-listi,#bk-rg-listi')) window.renderBokhald({ id: 'bokhald' }, v);
   } catch (_) {}
 })();
