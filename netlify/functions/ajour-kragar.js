@@ -28,7 +28,7 @@ exports.handler = async (event) => {
   try {
     const sel = 'select=serial_number,project_name,subject,category_group,checked_date,execution_date';
     const [a, b, aliases] = await Promise.all([
-      sb(`ajour_registrations?${sel}&registration_status=eq.Done&subject=ilike.*krag*&order=serial_number.asc,project_name.asc&limit=5000`),
+      sb(`ajour_registrations?${sel}&registration_status=eq.Done&or=(subject.ilike.*krag*,subject.ilike.*collar*)&order=serial_number.asc,project_name.asc&limit=5000`),
       sb(`ajour_registrations?${sel}&registration_status=eq.Done&category_group=ilike.*krag*&order=serial_number.asc,project_name.asc&limit=5000`),
       sb('project_aliases?select=canonical_name,alias').catch(() => []),
     ]);

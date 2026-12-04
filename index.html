@@ -13353,7 +13353,7 @@ async function renderGerdReikninga(t){
     const kragar = (window.__KRAGAR||{})[name+'|'+month] || null;
     // Efnislína telst kragi af stærð X ef heitið nefnir kraga og fyrsta „NN mm" er X — Redder-línur heita t.d.
     // „Eldv.kragi 110mm 30mm hvítur" og „Eldvarnarkragi PCP - 55mm" (mælt 04.12.2026, Fjarðagata feb.), ekki „Kragi 110mm".
-    const kragiMm = lbl => { const t = String(lbl||''); if(!/krag/i.test(t)) return 0; const m = t.match(/(\d{2,3})\s*mm/i); return m ? Number(m[1]) : 0; };
+    const kragiMm = lbl => { const t = String(lbl||''); if(!/krag|collar/i.test(t)) return 0; const m = t.match(/(\d{2,3})\s*mm/i); return m ? Number(m[1]) : 0; };
     const kragaMm = l => parseInt(String(l).replace(/\D/g,''),10) || 0;
     const kragaIEfni = lines => { const o = {}; for(const m of lines){ const mm = kragiMm(m.label); if(mm) o[mm] = (o[mm]||0) + (Number(m.qty)||0); } return o; };
     const kragaVantar = (lines) => { if(!kragar) return []; const ie = kragaIEfni(lines || mats); return Object.entries(kragar.stk||{}).filter(([l,x]) => (ie[kragaMm(l)]||0) < x.n).map(([l,x]) => ({label:l, n:x.n, i:ie[kragaMm(l)]||0, price:x.price})); };

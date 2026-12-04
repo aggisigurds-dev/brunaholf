@@ -9,15 +9,16 @@
 // („Orkur. Niðurfall með kraga 110+"). Fallið skilar stærðinni í mm, eða null þegar hún verður ekki lesin
 // (þá sýnir Efnislistinn textann svo maður meti sjálfur). Engin ágiskun: aðeins tala sem stendur VIÐ orðið kragi.
 
-const KRAGI = /krag/i;
+// Erlendir starfsmenn skrifa á ensku (mælt 04.12.2026: „wraps“, „borðar“) — „collar“ telst líka kragi.
+const KRAGI = /krag|collar/i;
 
 function kragaStaerd(subject) {
   const s = String(subject || '').toLowerCase().replace(/\s+/g, ' ');
   if (!KRAGI.test(s)) return null;
   // Tala Á UNDAN orðinu: „55 kragi", „110 mm kragi", „55mm kragi", „110mmkragi"
-  let m = s.match(/(?:^|[^\d])(\d{2,3})\s*(?:mm|m)?\.?\s*krag/);
+  let m = s.match(/(?:^|[^\d])(\d{2,3})\s*(?:mm|m)?\.?\s*(?:krag|collar)/);
   // Tala Á EFTIR orðinu: „kragi 82mm", „kragi.75mm/30mm", „kragi82mm", „kraggi 90mm", „kragi. 50mm", „kragi 090mm"
-  if (!m) m = s.match(/krag+[a-zíáéóúýðþæö]*[\s.:]*0?(\d{2,3})(?!\d)/);
+  if (!m) m = s.match(/(?:krag+|collar)[a-zíáéóúýðþæö]*[\s.:]*0?(\d{2,3})(?!\d)/);
   if (!m) return null;
   const n = Number(m[1]);
   return n >= 20 && n <= 400 ? n : null;

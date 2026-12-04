@@ -12,6 +12,7 @@ test('stærð lesin úr rithættum sem sjást í Ajour', () => {
     'Kragi 110mm(Borði var nú þegar)': 110, 'Kragi 63mmBorði (var nú þegar)': 63,
     'Stærð gats 110mmKragi 110mm': 110, 'Kragi 75mmStarfsmaður 16 og 182x 50mm þettull': 75,
     'kragi 82mm akríl starfsmaður 1': 82, 'Kragi 90mmStærð gats 90mm': 90,
+    'collar 110mm': 110, '2 x 55mm collar': 55, 'Collar 90': 90,
   };
   for (const [s, v] of Object.entries(T)) assert.equal(K.kragaStaerd(s), v, s);
 });
