@@ -162,6 +162,23 @@ test('handvirk viðbót lifir keyrslur; ókláruð göt sem klárast tvítelja e
   assert.equal(magnA(32), 7); assert.equal(magnA(60), 7);
 });
 
+test('flutt göt haldast þótt ókláruð göt mánaðarins klárist', async () => {
+  // 2 flutt á Ø60-109 þar sem 2 göt mánaðarins eru enn ókláruð
+  const d = drag(349, '2026-11', [Object.assign(lina(60, 109, 7, 5), { opin: 2, flutt: 2 })]);
+  const h = heimur({ drafts: [d], kv: { gata_drog_stofnud: ['Heklu reitur|2026-12'] } });
+  stub(h);
+  await D.keyraGata({ now: NU });
+  const l = () => h.drafts[0].materials_jsonb.find((m) => m.size_min_mm === 60);
+  assert.equal(l().qty, 7); assert.equal(l().flutt, 2);
+  h.ajour = h.ajour.map((r) => (r.execution_date.startsWith('2026-11') ? { ...r, registration_status: 'Done' } : r));
+  stub(h);
+  await D.keyraGata({ now: NU });
+  assert.equal(l().ajour, 7); assert.equal(l().qty, 9); assert.equal(l().flutt, 2);
+  // lækkun í höndunum minnkar flutta fjöldann, aldrei fleiri flutt en viðbótin sjálf
+  const s = G.sameina(drag(1, '2026-11', [Object.assign(lina(60, 109, 8, 7), { opin: 0, flutt: 2 })]), { all_rates: rates, holes: [{ size_min_mm: 60, size_max_mm: 109, stakar: 7 }] });
+  assert.equal(s.linur[0].qty, 8); assert.equal(s.linur[0].flutt, 1);
+});
+
 test('gata-uppgjor ?drog=1: sama tala og starfið; send drög merkt fest', async () => {
   stub(heimur());
   const q = { worksite: 'Heklu reitur', month: '2026-11', klarad: '1', drog: '1' };

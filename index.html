@@ -14700,8 +14700,11 @@ async function renderGerdReikninga(t){
       return w;
     }
     let qty = {};
-    const fromAjour = () => { const q = {}; for(const [k,v] of Object.entries(ajourByKey)) if(v>0) q[k] = v; return q; };
+    // Flutt göt (kláruð í öðrum mánuði, `flutt` á línunni) eru föst viðbót — haldast líka við „Magn úr Ajour".
+    const flutt = {};
+    const fromAjour = () => { const q = {}; for(const [k,v] of Object.entries(ajourByKey)) if(v>0) q[k] = v; for(const [k,v] of Object.entries(flutt)) q[k] = (q[k]||0) + v; return q; };
     const grunnur = talidUpp ? dr.linur : saved;
+    for(const m of grunnur){ if(Number(m.flutt)>0) flutt[`${m.size_min_mm}-${m.size_max_mm}`] = Number(m.flutt); }
     if(grunnur.length){ for(const m of grunnur){ const k = `${m.size_min_mm}-${m.size_max_mm}`; if(rateByKey.has(k)) qty[k] = Number(m.qty)||0; } }
     else qty = fromAjour();
     const shownKeys = () => allRates.map(rateKey).filter(k => (qty[k]||0) > 0 || (ajourByKey[k]||0) > 0 || k in qty);
@@ -14713,7 +14716,7 @@ async function renderGerdReikninga(t){
     const ferskt = [fr.last_sync, fr.last_import].filter(Boolean).sort().pop() || null;
     const stale = ferskt && (Date.now() - new Date(ferskt).getTime()) > 3*864e5 && til >= String(ferskt).slice(0,10);
 
-    const lines = () => shownKeys().map(k => { const r = rateByKey.get(k); const q = Number(qty[k])||0; return { key:k, label:r.label, size_label:r.size_label, size_min_mm:r.size_min_mm, size_max_mm:r.size_max_mm, price:r.rate_an_vsk, qty:q, total:Math.round(q*r.rate_an_vsk), ajour: ajourByKey[k]||0, opin: (data.opnar_staerdir||{})[k]||0 }; });
+    const lines = () => shownKeys().map(k => { const r = rateByKey.get(k); const q = Number(qty[k])||0; return { key:k, label:r.label, size_label:r.size_label, size_min_mm:r.size_min_mm, size_max_mm:r.size_max_mm, price:r.rate_an_vsk, qty:q, total:Math.round(q*r.rate_an_vsk), ajour: ajourByKey[k]||0, opin: (data.opnar_staerdir||{})[k]||0, flutt: Math.max(0, Math.min(flutt[k]||0, q - (ajourByKey[k]||0))) }; });
     // 02.11.2026 (Agnar: „setja hak í að rukka staðfestingu brunalokana"): ein lína GR_STADF (20.000 án vsk),
     // geymd í invoice_drafts.stadfesting og tekin með í fixed_total — sama og í Efnislista Tímaveru-verka.
     let stadf = !!(existing && Number(existing.stadfesting) > 0);
@@ -14736,7 +14739,7 @@ async function renderGerdReikninga(t){
           <tbody>${ls.length ? ls.map(l => `
             <tr class="${l.qty!==l.ajour?'hk-diff':''} ${l.qty?'':'hk-zero'}">
               <td class="l" title="${escapeAttr(l.label)}"><b>${escapeHtml(String(l.label).replace(/^Brunalokanir á stærðum\s*/,''))}</b></td>
-              <td class="aj">${l.ajour||'–'}</td>
+              <td class="aj">${l.ajour||'–'}<small data-hk-fl title="Göt kláruð í öðrum mánuði og bætt á þennan reikning">${l.flutt?' +'+l.flutt+' flutt':''}</small></td>
               <td><input type="number" min="0" step="1" inputmode="numeric" data-hk-q="${l.key}" value="${l.qty||''}"></td>
               <td>${fmt(l.price)}</td>
               <td data-hk-t="${l.key}">${l.qty?fmt(l.total):'–'}</td>
@@ -14752,7 +14755,7 @@ async function renderGerdReikninga(t){
       $body.querySelectorAll('[data-hk-q]').forEach(inp => inp.addEventListener('input', () => {
         const v = Math.max(0, Math.round(Number(inp.value)||0)); qty[inp.dataset.hkQ] = v;
         const l = lines().find(x=>x.key===inp.dataset.hkQ);
-        const tr = inp.closest('tr'); if(tr && l){ tr.classList.toggle('hk-diff', l.qty!==l.ajour); tr.classList.toggle('hk-zero', !l.qty); }
+        const tr = inp.closest('tr'); if(tr && l){ tr.classList.toggle('hk-diff', l.qty!==l.ajour); tr.classList.toggle('hk-zero', !l.qty); const fl = tr.querySelector('[data-hk-fl]'); if(fl) fl.textContent = l.flutt?' +'+l.flutt+' flutt':''; }
         const cell = $body.querySelector(`[data-hk-t="${inp.dataset.hkQ}"]`); if(cell && l) cell.textContent = l.qty?fmt(l.total):'–';
         const st0 = document.getElementById('hk-st'); if(st0) st0.textContent = '';
         setDirty(true); refresh();
@@ -14822,7 +14825,7 @@ async function renderGerdReikninga(t){
           hours_dagvinna: 0, hours_eftirvinna: 0, rate_dagvinna: 0, rate_eftirvinna: 0,
           akstur_km: 0, akstur_ferdir: 0, akstur_gjald: 0, smahlutagjald: 0, stadfesting: c.stadf,
           // Lína með magn 0 en göt í Ajour vistast líka: það er handvirk útilokun sem sjálfvirka talningin á að virða.
-          materials_jsonb: lines().filter(l => l.qty > 0 || l.ajour > 0).map(l => ({ gat:true, label:l.label, size_label:l.size_label, size_min_mm:l.size_min_mm, size_max_mm:l.size_max_mm, price:l.price, qty:l.qty, total:l.total, ajour:l.ajour, opin:l.opin })),
+          materials_jsonb: lines().filter(l => l.qty > 0 || l.ajour > 0).map(l => ({ gat:true, label:l.label, size_label:l.size_label, size_min_mm:l.size_min_mm, size_max_mm:l.size_max_mm, price:l.price, qty:l.qty, total:l.total, ajour:l.ajour, opin:l.opin, ...(l.flutt?{flutt:l.flutt}:{}) })),
           materials_total: 0,
           net_an_vsk: c.net, vsk_amount: c.vsk, total_m_vsk: c.total, fixed_total: c.total || null, discount_pct: 0,
           status: cur?.status || 'draft',

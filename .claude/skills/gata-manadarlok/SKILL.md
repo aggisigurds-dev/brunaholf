@@ -93,7 +93,9 @@ Kláraðar Ajour-skráningar (`registration_status='Done'`) × eigin verðskrá
    **Ósend Heklureits-drög telja sjálf úr Ajour** (04.12.2026): `drog-timar-background` → `_gata-drog.js` á 2 tíma
    fresti uppfærir þau, líka eftir mánaðamót, og stofnar drög mánaðar sem á kláruð göt en enga röð. Reglan um magn er í
    `_gata-magn.js` (handvirk leiðrétting helst). Ósnert: send, reikningsfærð, Payday-tengd, falin og 🔒-merkt drög.
-   Seinkomin göt þegar reikningsfærðra mánaða teljast EKKI sjálf — mæla í 4b.
+   Seinkomin göt þegar reikningsfærðra mánaða teljast EKKI sjálf — mæla í 4b. Eigi þau að fara á opin drög: hækka
+   magn sömu stærðar OG skrá fjöldann í `flutt` á gatalínunni (annars getur talningin gleypt þau þegar ókláruð göt
+   mánaðarins klárast), og nefna þau í `notes` drögunum.
 5. Ajour-raðirnar koma frá luna-bridge `ajour-yfirlit.js syncVerkefnaRadir` — útrunnin
    Ajour-innskráning brúarinnar = gamlar tölur (`retry-ajour-login.bat`).
 

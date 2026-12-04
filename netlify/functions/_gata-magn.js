@@ -20,6 +20,10 @@ function magn(q, a0, a1, o0, o1) {
   return a1 + Math.max(0, d - Math.max(0, num(o0) - num(o1)));
 }
 
+// Flutt göt: kláruð í ÖÐRUM mánuði og bætt á þessi drög (reiturinn `flutt` á gatalínunni). Þau eru aldrei ókláruð göt
+// þessa mánaðar, svo þau gleypast ekki þótt ókláruðum fækki. Aldrei fleiri en handvirka viðbótin sjálf.
+const fluttI = (m) => ((!m || m.ajour == null) ? 0 : Math.max(0, Math.min(num(m.flutt), num(m.qty) - num(m.ajour))));
+
 // Sama formúla og calc() í Efnislista · göt (index.html, openHeklureitur).
 function summa(linur, stadf) {
   const net = linur.reduce((a, m) => a + num(m.total), 0) + stadf;
@@ -63,16 +67,17 @@ function sameina(d, uppgjor) {
     const r = verd.get(k), m = vistad.get(k), a1 = ajour.get(k) || 0;
     if (!r) { if (m) linur.push(m); continue; }  // stærð sem er horfin úr verðskránni: vistaða línan stendur
     const o1 = num(opin[k]);
-    const q = m ? magn(num(m.qty), m.ajour == null ? null : num(m.ajour), a1, m.opin, o1) : a1;
+    const f = fluttI(m);
+    const q = m ? magn(num(m.qty) - f, m.ajour == null ? null : num(m.ajour), a1, m.opin, o1) + f : a1;
     if (!(q > 0) && !(a1 > 0)) continue;         // qty 0 með Ajour > 0 lifir: það er handvirk útilokun
     linur.push({ gat: true, label: r.label, size_label: r.size_label, size_min_mm: num(r.size_min_mm), size_max_mm: num(r.size_max_mm),
-      price: num(r.rate_an_vsk), qty: q, total: Math.round(q * num(r.rate_an_vsk)), ajour: a1, opin: o1 });
+      price: num(r.rate_an_vsk), qty: q, total: Math.round(q * num(r.rate_an_vsk)), ajour: a1, opin: o1, ...(f > 0 ? { flutt: f } : {}) });
   }
   const stadf = num(d && d.stadfesting);
   return { linur, stadf, ...summa(linur, stadf) };
 }
 
-const mynd = (linur) => linur.map((m) => `${lykill(m)}:${num(m.qty)}:${m.ajour == null ? '' : num(m.ajour)}:${num(m.opin)}:${num(m.price)}`).sort().join('|');
+const mynd = (linur) => linur.map((m) => `${lykill(m)}:${num(m.qty)}:${m.ajour == null ? '' : num(m.ajour)}:${num(m.opin)}:${num(m.flutt)}:${num(m.price)}`).sort().join('|');
 const breytt = (d, s) => mynd(gatLinur(d)) !== mynd(s.linur) || num(d.total_m_vsk) !== s.total;
 
 module.exports = { VSK_PCT, magn, summa, gatLinur, frosid, tomtSvar, sameina, breytt };
