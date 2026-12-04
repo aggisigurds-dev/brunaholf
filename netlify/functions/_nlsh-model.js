@@ -8,6 +8,10 @@
 //   staðan núna    = kláraðar skráningar í Ajour í dag (flokkurinn sem þær bera í dag, líka þær sem hafa
 //                    enga dagsetningu) + föst leiðrétting línunnar;  2.11 = metraskráin (sjá neðar).
 //
+// LÍNA LÆKKAR ALDREI (Agnar 04.12.2026: „getum eiginlega ekki sett - í sumar af tölunum … breyta þeim í 0 og vona
+// að þær vinnist upp"): sýni Ajour færri en síðasti listi stendur fyrri talan; það sem vantar vinnst upp áður en
+// nýtt rukkast.
+//
 // MÁNAÐASKIPTIN (Agnar 04.12.2026: „Já, skipta mánuðum"): lokanir sem Ajour dagsetur eftir mánaðamót eru áunnar
 // á þeim mánuði og dragast frá stöðunni á lista fyrri mánaðar (nlsh-stada.js, seinniUnnid). Listarnir leggjast
 // saman í staðan núna − síðasti sendi listi.

@@ -102,6 +102,7 @@ exports.handler = async (event) => {
         tillaga: M0[i0].lines[k].tillaga,
         eftir: M0.slice(i0 + 1).reduce((a, m) => a + (Number(m.lines[k].ny_ajour_hratt) || 0), 0),
         ajour_nu: M0[i0].lines[k].ajour_nu,
+        hra: M0[i0].lines[k].hra, vantar: M0[i0].lines[k].vantar,
         lokatala: M0[i0].lines[k].lokatala, ajour_vid_vistun: M0[i0].lines[k].ajour_vid_vistun,
       }]));
     } catch (_) { fyrir = null; }   // tekst ekki að reikna → teknar_fram 0 (eins og áður)
@@ -124,9 +125,11 @@ exports.handler = async (event) => {
       // Teknar fram (tf): lokatalan nær yfir lokanir sem Ajour dagsetur eftir mánaðamót → þær teljast með í talningunni
       // við vistun. Annars færi þær inn í bilið (3.1) og næsti mánuður rukkaði þær aftur.
       const talid = klient != null ? klient : (f && f.ajour_nu != null ? f.ajour_nu : null);
+      // Lína sem var haldið uppi (Ajour sýnir færri en síðasti listi): það sem vantar telst með í talningunni.
+      const haldid = f && f.vantar > 0 ? Math.min(f.vantar, Math.max(0, lok - f.hra)) : 0;
       const avv = metrarLina ? null
         : (f && f.ajour_vid_vistun != null && f.lokatala != null && Number(f.lokatala) === lok) ? Number(f.ajour_vid_vistun)
-        : talid != null ? Math.round(talid + tf) : null;
+        : talid != null ? Math.round(talid + tf + haldid) : null;
       upserts.push({ month, verk_nr, lokatala: lok, teknar_fram: Math.round(tf * 100) / 100,
         ajour_vid_vistun: avv,
         athugasemd: l.athugasemd ? String(l.athugasemd).slice(0, 200) : null, updated_at: now });
@@ -169,7 +172,7 @@ async function frysta(month) {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/nlsh_manadarlok?on_conflict=month,verk_nr`, {
       method: 'POST', headers: { ...H(), Prefer: 'resolution=merge-duplicates,return=minimal' },
       body: JSON.stringify(Man.lines.map(l => ({ month, verk_nr: l.verk_nr, lokatala: l.stada, stakar_man: l.delta, heilar_man: l.delta_heilar,
-        upphaed_man: l.upphaed_man, ajour_vid_vistun: l.ajour_vid_vistun != null ? l.ajour_vid_vistun : l.ajour_nu,
+        upphaed_man: l.upphaed_man, ajour_vid_vistun: l.ajour_vid_vistun != null ? l.ajour_vid_vistun : l.talning,
         fryst_at: now, fryst_heimild: 'Efnislisti NLSH — fest handvirkt', updated_at: now }))) });
     if (!r.ok) throw new Error(`frysta: ${r.status} ${(await r.text()).slice(0, 200)}`);
     return json(200, await reikna(month));
@@ -333,13 +336,19 @@ async function reikna(month) {
       const ajour_cum = cum.get(vn);
       const eftirM = seinniUnnid(vn, mo, v.metrar);
       const ajourMan = v.metrar ? null : ajourNu.get(vn) - eftirM;   // talningin í lok mánaðarins
+      const leidr = v.metrar ? null : M.leidretting(vn, mo, lokRows);
+      const stadaNu = v.metrar ? (RS ? M.r2(RS.stada - eftirM) : null) : M.r2(ajourMan + leidr);
+      const fyrriStada = prevStada.get(vn);
+      // Talningin sem geymist með lokatölunni st: sé línunni haldið uppi (Ajour sýnir færri en síðasti listi) telst
+      // það sem vantar með, svo bilið (3.1) haldist og skorturinn vinnist upp.
+      const talningVid = (st) => v.metrar ? null : Math.round(ajourMan + Math.min(Math.max(0, fyrriStada - stadaNu), Math.max(0, st - stadaNu)));
       let s = lm.get(vn);
       if (urDrogum) {
         const x = dLin.find(l => String(l.verk_nr) === vn);
         const stakar = x ? Number(x.stakar) || 0 : 0, h = x ? Number(x.qty) || 0 : 0;
         s = { month: mo, verk_nr: vn, lokatala: r3(prevStada.get(vn) + stakar), stakar_man: stakar, heilar_man: h,
           upphaed_man: x ? Math.round(h * (Number(x.rate_m_vsk) || v.rate)) : 0, fryst_at: nowIso,
-          ajour_vid_vistun: s && s.ajour_vid_vistun != null ? Number(s.ajour_vid_vistun) : ajourMan,
+          ajour_vid_vistun: s && s.ajour_vid_vistun != null ? Number(s.ajour_vid_vistun) : talningVid(r3(fyrriStada + stakar)),
           fryst_heimild: `reikningsdrög #${d.id} (sent)`, athugasemd: s ? s.athugasemd : null, updated_at: nowIso };
         nyFrysting.push(s);
       }
@@ -351,11 +360,14 @@ async function reikna(month) {
       // neikvæður (stærð breytt eftir á: gamli flokkurinn lækkar, nýi hækkar).
       // Gamla reglan (06.10.2026: staða fyrri mánaðar + nýjar lokanir mánaðarins í Ajour) gildir áfram fyrir opinn
       // mánuð á undan sendum mánuði, og á 2.11 þegar metraskráin næst hvergi.
-      const leidr = v.metrar ? null : M.leidretting(vn, mo, lokRows);
-      const stadaNu = v.metrar ? (RS ? M.r2(RS.stada - eftirM) : null) : M.r2(ajourMan + leidr);
       const nyRegla = !fryst && stadaNu != null && (!sidastiFrosni || mo > sidastiFrosni);
       const seinni = nyRegla && (sidastaLok.get(vn) || '') > mo;
-      const tillaga = nyRegla ? (seinni ? prevStada.get(vn) : stadaNu) : prevStada.get(vn) + nyMan;
+      // LÍNA LÆKKAR ALDREI (04.12.2026, Agnar: „getum eiginlega ekki sett - í sumar af tölunum … breyta þeim í 0 og
+      // vona að þær vinnist upp"): sýni Ajour færri en síðasti listi stendur fyrri talan (Δ 0) og það sem vantar
+      // vinnst upp áður en nýtt rukkast. Handslegin lægri tala gildir áfram.
+      const hra = nyRegla ? (seinni ? fyrriStada : stadaNu) : fyrriStada + nyMan;   // staðan áður en gólfið er sett
+      const tillaga = nyRegla ? Math.max(fyrriStada, hra) : hra;
+      const vantar = M.r2(tillaga - hra);
       const regla = fryst ? 'fryst' : nyRegla ? (seinni ? 'seinni' : 'nu') : 'manudur';
       const st = lokatala != null ? lokatala : tillaga;
       const stud = studull(v, mo);
@@ -367,7 +379,8 @@ async function reikna(month) {
       prevTF.set(vn, s && s.teknar_fram != null ? Number(s.teknar_fram) || 0 : 0);
       return { verk_nr: vn, ajour_cum: Math.round(ajour_cum * 100) / 100, ny_ajour: nyMan, ny_ajour_hratt: nyHratt, teknar_fram: s && s.teknar_fram != null ? Number(s.teknar_fram) : 0, tillaga: Math.round(tillaga * 100) / 100, lokatala, stada: st, studull: stud, heilar, upphaed,
         delta, delta_heilar, upphaed_man, fryst,
-        regla, ajour_nu: ajourMan, eftir_manud: eftirM, leidr, stada_nu: stadaNu,
+        regla, ajour_nu: ajourMan, eftir_manud: eftirM, leidr, stada_nu: stadaNu, hra: M.r2(hra), vantar,
+        talning: nyRegla ? talningVid(st) : ajourMan,
         ajour_vid_vistun: s && s.ajour_vid_vistun != null ? Number(s.ajour_vid_vistun) : null };
     });
     const t = rows.reduce((a, r) => { a.stakar += r.stada; a.heilar += r.heilar; a.upphaed += r.upphaed; a.delta += r.delta; a.upphaed_man += r.upphaed_man; return a; },
@@ -397,7 +410,7 @@ async function reikna(month) {
     skyrsla: {
       verk: VERK.map(v => ({ verk_nr: v.verk_nr, label: v.label, rate: v.rate, fjoldi: v.target || null, full: studull(v, month) === 1, studull: studull(v, month), metrar: !!v.metrar })),
       manudir: skyrslaMan,
-      reglur: 'Nýr efnislisti = staðan núna − staðan á síðasta efnislista. Staðan núna = kláraðar skráningar í Ajour í dag + föst leiðrétting (1.2: −35); 2.11 í metrum úr metraskrá stokka. Lokanir sem Ajour dagsetur eftir mánaðamót teljast á þeim mánuði, ekki á listanum. Heild = stakar/2 nema gólf/hæðarskil (1=1). Sendir mánuðir eru frosnir eins og þeir voru sendir.',
+      reglur: 'Nýr efnislisti = staðan núna − staðan á síðasta efnislista. Lína lækkar aldrei: sýni Ajour færri en síðasti listi stendur fyrri talan (Δ 0) og það sem vantar vinnst upp áður en nýtt rukkast. Staðan núna = kláraðar skráningar í Ajour í dag + föst leiðrétting (1.2: −35); 2.11 í metrum úr metraskrá stokka. Lokanir sem Ajour dagsetur eftir mánaðamót teljast á þeim mánuði, ekki á listanum. Heild = stakar/2 nema gólf/hæðarskil (1=1). Sendir mánuðir eru frosnir eins og þeir voru sendir.',
     },
     // Kláraðar skráningar í Ajour núna, skiptar: Efnislistinn ber göt sín saman við „Done" í Ajour (raufar eru taldar
     // þar sem skráningar en á listanum í metrum; „utan" = flokkar sem eru ekki samningsliðir).

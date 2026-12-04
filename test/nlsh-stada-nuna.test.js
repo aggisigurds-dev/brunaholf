@@ -180,12 +180,37 @@ test('opinn mánuður: tillaga = staðan í lok mánaðar, upphæð = (hún − 
   assert.equal(raf.ajour_nu, 532); assert.equal(raf.leidr, 119); assert.equal(raf.tillaga, 651); assert.equal(raf.delta, 40);
   assert.equal(raf.upphaed_man, Math.round(40 * 0.5 * 9766));
 });
-test('stærð breytt eftir á: gamli flokkurinn lækkar (neikvæður mismunur), nýi hækkar', async () => {
+test('stærð breytt eftir á: gamli flokkurinn lækkar aldrei (Δ 0, vantar upp), nýi hækkar', async () => {
   const h = heimur(); stub(h);
   const P = await S._reikna('2026-11');
   const a = lina(P, '2026-11', '2.7'), b = lina(P, '2026-11', '2.9');
-  assert.equal(a.delta, -9); assert.equal(a.upphaed_man, Math.round(-9 * 0.5 * 8066));
-  assert.equal(b.delta, 9); assert.equal(b.upphaed_man, Math.round(9 * 0.5 * 23064));
+  assert.deepEqual([a.hra, a.tillaga, a.vantar, a.delta, a.upphaed_man], [290, 299, 9, 0, 0]);
+  assert.equal(b.delta, 9); assert.equal(b.upphaed_man, Math.round(9 * 0.5 * 23064)); assert.equal(b.vantar, 0);
+});
+test('það sem vantar vinnst upp áður en nýtt rukkast — líka á næsta mánuði', async () => {
+  const h = heimur(); const stal = () => h.nu.find((r) => /Ø110-160/.test(r.category_group));
+  h.manudir.push({ manudur: '2026-12', category_group: 'Stál Ø110-160 LV', nyjar: 4 });
+  stal().done_alls = 294; stub(h);                          // lok nóv. 290, í dag 294, síðasti listi 299
+  let P = await S._reikna('2026-12');
+  assert.deepEqual([lina(P, '2026-11', '2.7').delta, lina(P, '2026-12', '2.7').delta, lina(P, '2026-12', '2.7').vantar], [0, 0, 5]);
+  h.manudir[h.manudir.length - 1].nyjar = 12; stal().done_alls = 302; stub(h);
+  P = await S._reikna('2026-12');
+  assert.deepEqual([lina(P, '2026-11', '2.7').delta, lina(P, '2026-12', '2.7').delta, lina(P, '2026-12', '2.7').vantar], [0, 3, 0]);
+});
+test('3.1 haldið uppi: vistun geymir bilið óbreytt, svo skorturinn vinnst upp', async () => {
+  const h = heimur({ kv: { nlsh_metraskra: { rows: M.lesaMetraskra(BLAD()), saekt_at: '2026-12-04T10:00:00Z' } } });
+  const raf = () => h.nu.find((r) => /^Raflagna/.test(r.category_group));
+  raf().done_alls = 281; stub(h);                           // 482 + 119 = 601, síðasti listi 611
+  let P = await S._reikna('2026-11');
+  assert.deepEqual([lina(P, '2026-11', '3.1').tillaga, lina(P, '2026-11', '3.1').vantar], [611, 10]);
+  await S._innra({ httpMethod: 'POST', body: JSON.stringify({ month: '2026-11', lines: [{ verk_nr: '3.1', lokatala: 611, ajour_nu: 482 }] }) });
+  assert.equal(h.lok.find((r) => r.month === '2026-11' && r.verk_nr === '3.1').ajour_vid_vistun, 492);   // 611 − 119
+  raf().done_alls = 285; stub(h);
+  P = await S._reikna('2026-12');
+  assert.deepEqual([lina(P, '2026-12', '3.1').delta, lina(P, '2026-12', '3.1').vantar], [0, 6]);
+  raf().done_alls = 294; stub(h);
+  P = await S._reikna('2026-12');
+  assert.equal(lina(P, '2026-12', '3.1').delta, 3);
 });
 test('frosinn mánuður breytist ekki þótt Ajour og reglan segi annað', async () => {
   const h = heimur(); stub(h);

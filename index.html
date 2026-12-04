@@ -15100,6 +15100,12 @@ async function renderGerdReikninga(t){
       }
       if(month >= NOW) out.push(`<div class="nle-note">${escapeHtml(manLang(month))} er ekki búinn — staðan er bráðabirgða þar til mánuðurinn klárast.</div>`);
       // Mánaðaskiptin (04.12.2026): það sem Ajour dagsetur eftir mánuðinn er ekki á listanum hans — sagt hve mikið.
+      // Línur sem Ajour sýnir færri á en síðasti listi: fyrri talan stendur, ekkert í mínus (04.12.2026).
+      const upp = M.valinn.fryst ? [] : M.rows.filter(r => r.l.vantar>0);
+      if(upp.length){
+        const st = upp.filter(r => !r.v.metrar).reduce((a,r) => a + r.l.vantar, 0), m = upp.filter(r => r.v.metrar).reduce((a,r) => a + r.l.vantar, 0);
+        out.push(`<div class="nle-note">Ajour sýnir færri en síðasti listi á ${upp.map(r => escapeHtml(r.v.verk_nr)+' ('+nf(r.l.vantar)+(r.v.metrar?' m':'')+')').join(', ')} — alls ${[st ? nf(st)+' göt' : '', m ? nf(m)+' m' : ''].filter(Boolean).join(' og ')}. Þar stendur fyrri talan (ekkert í mínus) og það sem vantar vinnst upp áður en nýtt rukkast.</div>`);
+      }
       const seinna = M.valinn.fryst ? [] : M.rows.filter(r => r.l.regla==='nu' && r.l.eftir_manud>0);
       if(seinna.length){
         const st = seinna.filter(r => !r.v.metrar).reduce((a,r) => a + r.l.eftir_manud, 0);
@@ -15138,8 +15144,10 @@ async function renderGerdReikninga(t){
       const eftir = r => (r.l.regla==='nu' && r.l.eftir_manud>0) ? r.l.eftir_manud : 0;
       const skipt = M.rows.some(r => eftir(r));   // einhver vinna er dagsett eftir valinn mánuð
       const ajT = r => (r.l.regla==='fryst' ? '·' : r.v.metrar ? (r.l.stada_nu!=null ? nf(r.l.stada_nu)+' m' : '—') : (r.l.ajour_nu!=null ? nf(r.l.ajour_nu) : '—'))
-        + (eftir(r) ? ` <small style="color:var(--muted);font-weight:500" title="Dagsett í Ajour eftir mánaðamót — telst á næsta mánuði">(+${nf(eftir(r))} síðar)</small>` : '');
-      const tip = r => r.l.regla==='nu' ? (r.v.metrar ? `Tillaga ${nf(r.l.tillaga)} m = metraskrá stokka + Ajour utan hennar${eftir(r)?', án '+nf(eftir(r))+' m sem eru dagsettir eftir mánaðamót':''}` : `Tillaga ${nf(r.l.tillaga)} = ${nf(r.l.ajour_nu)} kláraðar í Ajour ${eftir(r)?'í lok mánaðar ('+nf(eftir(r))+' dagsettar síðar ekki taldar)':'núna'}${r.l.leidr?' '+pm(r.l.leidr)+' leiðrétting':''}`)
+        + (eftir(r) ? ` <small style="color:var(--muted);font-weight:500" title="Dagsett í Ajour eftir mánaðamót — telst á næsta mánuði">(+${nf(eftir(r))} síðar)</small>` : '')
+        + (r.l.vantar>0 ? ` <small style="color:#8f6a1c;font-weight:600" title="Ajour sýnir færri en síðasti listi. Fyrri talan stendur (Δ 0) og þetta vinnst upp áður en nýtt rukkast.">(${nf(r.l.vantar)} vantar upp)</small>` : '');
+      const tip = r => r.l.vantar>0 ? `Ajour sýnir ${nf(r.l.hra)} en síðasti listi ${nf(r.p.stada)} — fyrri talan stendur (Δ 0) og ${nf(r.l.vantar)} vinnast upp áður en nýtt rukkast`
+        : r.l.regla==='nu' ? (r.v.metrar ? `Tillaga ${nf(r.l.tillaga)} m = metraskrá stokka + Ajour utan hennar${eftir(r)?', án '+nf(eftir(r))+' m sem eru dagsettir eftir mánaðamót':''}` : `Tillaga ${nf(r.l.tillaga)} = ${nf(r.l.ajour_nu)} kláraðar í Ajour ${eftir(r)?'í lok mánaðar ('+nf(eftir(r))+' dagsettar síðar ekki taldar)':'núna'}${r.l.leidr?' '+pm(r.l.leidr)+' leiðrétting':''}`)
         : r.l.regla==='seinni' ? 'Seinni mánuður er þegar vistaður með þessa línu — ekkert nýtt hér'
         : `Tillaga ${nf(r.l.tillaga)} = ${nf(r.p.stada)} + ${nf(r.l.ny_ajour||0)} nýjar í Ajour`;
       $('nle-ws').innerHTML = `<table class="nle-tbl">
@@ -15220,11 +15228,11 @@ async function renderGerdReikninga(t){
       const rows = M.rows.filter(r => !r.v.metrar), Y = D && D.ajour_yfirlit;
       if(!Y || M.valinn.fryst || !M.valinn.ny_regla || rows.some(r => r.l.ajour_nu==null)){ box.hidden = true; return; }
       const s = f => Math.round(rows.reduce((a,r) => a + (Number(f(r))||0), 0)*1000)/1000;
-      const aj = s(r => r.l.ajour_nu), leidr = s(r => r.l.leidr), hand = Math.round((G.st - aj - leidr)*1000)/1000, seinna = s(r => r.l.eftir_manud);
+      const aj = s(r => r.l.ajour_nu), leidr = s(r => r.l.leidr), upp = s(r => r.l.vantar), hand = Math.round((G.st - aj - leidr - upp)*1000)/1000, seinna = s(r => r.l.eftir_manud);
       const lidur = (n, t) => n ? ` ${n>0?'+':'−'} ${nf(Math.abs(n))} ${t}` : '';
       const leidrLidir = rows.filter(r => r.l.leidr).map(r => lidur(r.l.leidr, 'leiðrétting ('+escapeHtml(r.v.verk_nr)+' '+escapeHtml(r.v.label)+')')).join('');
       const L = [
-        `<b>Göt á listanum ${nf(G.st)}</b> = ${nf(aj)} kláruð í Ajour ${seinna ? 'til loka mánaðarins' : 'í dag'}${leidrLidir}${lidur(hand,'handbreytt')}. Auk þess ${nf(R.st)} m af raufum meðfram stokkum.`,
+        `<b>Göt á listanum ${nf(G.st)}</b> = ${nf(aj)} kláruð í Ajour ${seinna ? 'til loka mánaðarins' : 'í dag'}${leidrLidir}${lidur(upp,'haldið í fyrri tölu (vantar upp)')}${lidur(hand,'handbreytt')}. Auk þess ${nf(R.st)} m af raufum meðfram stokkum.`,
         `<b>Ajour „Done“ alls ${nf(Y.done)}</b> = ${nf(aj)}${lidur(seinna,'dagsett eftir mánuðinn')} + ${nf(Y.raufar)} raufaskráningar (á listanum í metrum) + ${nf(Y.utan)} utan samnings.`,
       ];
       // Göt mánaðarins á móti sendum lista á undan: nýtt í Ajour − það sem sá listi hafði umfram Ajour til þess tíma.
@@ -15232,7 +15240,7 @@ async function renderGerdReikninga(t){
         const nytt = s(r => r.l.ny_ajour_hratt), fyrriListi = s(r => r.p.stada);
         const sjalf = s(r => ((M.S && D.regla && D.regla.leidrettingar[r.v.verk_nr])||{}).sjalf ? r.l.leidr : 0);
         const umfram = Math.round((fyrriListi - (aj - nytt) - sjalf)*1000)/1000;
-        L.push(`<b>Göt í ${escapeHtml(manLang(month))}: ${G.d>0?'+':''}${nf(G.d)}</b> = ${nf(nytt)} dagsett í mánuðinum í Ajour${lidur(-umfram, umfram>0 ? 'sem sendi listinn á undan hafði umfram það sem Ajour sýnir nú til þess tíma' : 'sem vantaði á listann á undan')}${lidur(leidr - sjalf,'föst leiðrétting')}${lidur(hand,'handbreytt')}.`);
+        L.push(`<b>Göt í ${escapeHtml(manLang(month))}: ${G.d>0?'+':''}${nf(G.d)}</b> = ${nf(nytt)} dagsett í mánuðinum í Ajour${lidur(-umfram, umfram>0 ? 'sem sendi listinn á undan hafði umfram það sem Ajour sýnir nú til þess tíma' : 'sem vantaði á listann á undan')}${lidur(leidr - sjalf,'föst leiðrétting')}${lidur(upp,'mínuslínur settar í 0')}${lidur(hand,'handbreytt')}.`);
       }
       box.innerHTML = L.join('<br>'); box.hidden = false;
     };
