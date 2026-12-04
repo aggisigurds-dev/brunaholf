@@ -166,14 +166,15 @@ test('leiðrétting: 1.2 fast −35; 3.1 fylgir síðasta vistaða efnislista, a
 });
 
 // ── Reglan í heild ─────────────────────────────────────────────────────────────────────────────────
-test('opinn mánuður: tillaga = staðan núna, upphæð = (staðan núna − síðasti efnislisti) × stuðull × verð', async () => {
+test('opinn mánuður: tillaga = staðan í lok mánaðar, upphæð = (hún − síðasti efnislisti) × stuðull × verð', async () => {
   const h = heimur(); stub(h);
   const P = await S._reikna('2026-11');
   const g = lina(P, '2026-11', '1.2');
-  assert.equal(g.ajour_nu, 991); assert.equal(g.leidr, -35); assert.equal(g.stada_nu, 956);
-  assert.equal(g.tillaga, 956); assert.equal(g.regla, 'nu');
-  assert.equal(g.delta, 122);                              // 956 − 834 (gamla reglan: 834 + 159 − 13 = 980 → +146)
-  assert.equal(g.upphaed_man, 122 * 56224);
+  assert.equal(g.eftir_manud, 18);                         // dagsettar í desember — líka þótt beðið sé um nóvember einan
+  assert.equal(g.ajour_nu, 973); assert.equal(g.leidr, -35); assert.equal(g.stada_nu, 938);   // 991 − 18 − 35
+  assert.equal(g.tillaga, 938); assert.equal(g.regla, 'nu');
+  assert.equal(g.delta, 104);                              // 938 − 834
+  assert.equal(g.upphaed_man, 104 * 56224);
   const raf = lina(P, '2026-11', '3.1');
   assert.equal(raf.ajour_nu, 532); assert.equal(raf.leidr, 119); assert.equal(raf.tillaga, 651); assert.equal(raf.delta, 40);
   assert.equal(raf.upphaed_man, Math.round(40 * 0.5 * 9766));
@@ -200,19 +201,43 @@ test('frosinn mánuður breytist ekki þótt Ajour og reglan segi annað', async
   assert.equal(lina(P2, FROSINN, '1.2').upphaed_man, 2530080);
   assert.equal(lina(P2, FROSINN, '1.2').stada, 834);
 });
-test('−35 og mismunurinn teljast EINU SINNI: næsti opni mánuður er 0 þar til sá fyrri er vistaður', async () => {
+test('mánuðunum skipt: desember fær það sem er dagsett í desember; −35 og mismunurinn teljast EINU SINNI', async () => {
   const h = heimur(); stub(h);
   const P = await S._reikna('2026-12');
-  assert.equal(lina(P, '2026-11', '1.2').delta, 122);
-  assert.equal(lina(P, '2026-12', '1.2').delta, 0);
-  assert.equal(lina(P, '2026-12', '1.2').upphaed_man, 0);
-  assert.equal(P.skyrsla.manudir.find((m) => m.month === '2026-12').totals.upphaed_man, 0);
-  // nóvember vistaður á 950 → desember tekur það sem bættist við eftir það (956 − 950), ekki −35 aftur
-  h.lok.push({ month: '2026-11', verk_nr: '1.2', lokatala: 950, ajour_vid_vistun: 985, teknar_fram: 0, updated_at: '2026-12-05T10:00:00Z' }); stub(h);
+  assert.equal(lina(P, '2026-11', '1.2').delta, 104);
+  assert.equal(lina(P, '2026-12', '1.2').delta, 18);
+  assert.equal(lina(P, '2026-12', '1.2').upphaed_man, 18 * 56224);
+  assert.equal(lina(P, '2026-12', '1.2').tillaga, 956);    // 991 − 35
+  assert.equal(lina(P, '2026-11', '1.2').delta + lina(P, '2026-12', '1.2').delta, 122);   // staðan núna − síðasti listi
+  // nóvember vistaður á 950 (12 af desemberlokunum teknar með) → desember fær hinar 6, ekki −35 aftur
+  h.lok.push({ month: '2026-11', verk_nr: '1.2', lokatala: 950, ajour_vid_vistun: 985, teknar_fram: 12, updated_at: '2026-12-05T10:00:00Z' }); stub(h);
   const P2 = await S._reikna('2026-12');
   assert.equal(lina(P2, '2026-11', '1.2').delta, 116);     // 950 − 834
   assert.equal(lina(P2, '2026-12', '1.2').delta, 6);
-  assert.equal(lina(P2, '2026-11', '1.2').delta + lina(P2, '2026-12', '1.2').delta, 122);
+});
+test('3.1 með vinnu eftir mánaðamót: handtekin með í fyrri mánuð rukkast ekki aftur, annars á sínum mánuði', async () => {
+  const heim = () => { const h = heimur({ kv: { nlsh_metraskra: { rows: M.lesaMetraskra(BLAD()), saekt_at: '2026-12-04T10:00:00Z' } } });
+    h.manudir.push({ manudur: '2026-12', category_group: 'Raflagnaþéttingar, göt og raufar', nyjar: 5 }); return h; };
+  const vista = async (h, lokatala) => { stub(h); await S._innra({ httpMethod: 'POST', body: JSON.stringify({ month: '2026-11', lines: [{ verk_nr: '3.1', lokatala, ajour_nu: 527 }] }) });
+    stub(h); const P = await S._reikna('2026-12'); return [lina(P, '2026-11', '3.1').delta, lina(P, '2026-12', '3.1').delta, h.lok.find((r) => r.month === '2026-11' && r.verk_nr === '3.1')]; };
+  const h0 = heim(); stub(h0);
+  const P0 = await S._reikna('2026-11');
+  assert.equal(lina(P0, '2026-11', '3.1').ajour_nu, 527); assert.equal(lina(P0, '2026-11', '3.1').tillaga, 646);   // 532 − 5 + 119
+  const [n1, d1, r1] = await vista(heim(), 646);           // tillagan samþykkt
+  assert.deepEqual([n1, d1, r1.ajour_vid_vistun, r1.teknar_fram], [35, 5, 527, 0]);
+  const [n2, d2, r2] = await vista(heim(), 651);           // desemberverkin 5 sett á nóvember í höndunum
+  assert.deepEqual([n2, d2, r2.ajour_vid_vistun, r2.teknar_fram], [40, 0, 532, 5]);
+  const [n3, d3, r3] = await vista(heim(), 660);           // þau 5 + 9 handbætt umfram Ajour
+  assert.deepEqual([n3, d3, r3.ajour_vid_vistun, r3.teknar_fram], [49, 0, 532, 5]);
+});
+test('2.11 metrar dagsettir eftir mánaðamót teljast á þeim mánuði', async () => {
+  const h = heimur();
+  h.raufar.push({ serial_number: '12000', registration_status: 'Done', checked_date: '2026-12-02', execution_date: null, subject: '500x400' });
+  stub(h);
+  const P = await S._reikna('2026-12');
+  assert.equal(P.raufar.stada_nu, 17.08);                  // heildin núna: 15,28 + 1,8
+  assert.equal(lina(P, '2026-11', '2.11').tillaga, 15.28); assert.equal(lina(P, '2026-11', '2.11').delta, 6.28);
+  assert.equal(lina(P, '2026-12', '2.11').tillaga, 17.08); assert.equal(lina(P, '2026-12', '2.11').delta, 1.8);
 });
 test('seinni mánuður vistaður á undan: fyrri opni mánuðurinn fær ekkert (sama verk ekki á tveimur listum)', async () => {
   const h = heimur({ lok: [...lokOkt(), { month: '2026-12', verk_nr: '1.2', lokatala: 956, ajour_vid_vistun: 991, teknar_fram: 0, updated_at: '2026-12-20T10:00:00Z' }] }); stub(h);
@@ -274,7 +299,7 @@ test('GET skrifar ekkert þegar blaðið er óbreytt; vistun geymir talningu Ajo
   assert.equal(r1.statusCode, 200);
   const vist = skrif(kall).filter((k) => k.tafla === 'nlsh_manadarlok');
   assert.equal(vist.length, 1);
-  assert.deepEqual(vist[0].body.map((x) => [x.verk_nr, x.lokatala, x.ajour_vid_vistun]), [['1.2', 950, 991], ['3.1', 651, 532], ['2.11', 15.28, null]]);
+  assert.deepEqual(vist[0].body.map((x) => [x.verk_nr, x.lokatala, x.ajour_vid_vistun, x.teknar_fram]), [['1.2', 950, 985, 12], ['3.1', 651, 532, 0], ['2.11', 15.28, null, 0]]);   // 1.2: 973 + 12 teknar fram
   assert.equal(lina(JSON.parse(r1.body), '2026-11', '1.2').delta, 116);
   kall = stub(h);
   const r2 = await S._innra({ httpMethod: 'POST', body: JSON.stringify({ month: FROSINN, lines: [{ verk_nr: '1.2', lokatala: 1 }] }) });

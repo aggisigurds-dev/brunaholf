@@ -15032,7 +15032,7 @@ async function renderGerdReikninga(t){
         <div class="gr-form">
           <div class="nle-bar">
             <label style="font-size:12.5px;font-weight:600">Lok mánaðar <select id="nle-man">${manudirTil().map(m=>`<option value="${m}"${m===month?' selected':''}>${escapeHtml(manLang(m))}</option>`).join('')}</select></label>
-            <button class="gr-btn" id="nle-tillaga" type="button" title="Setja stöðuna eins og hún er núna í Ajour (með leiðréttingu) í reitina">↺ Staðan núna úr Ajour</button>
+            <button class="gr-btn" id="nle-tillaga" type="button" title="Setja tillöguna úr Ajour (með leiðréttingu) í reitina">↺ Tillaga úr Ajour</button>
             <button class="gr-btn" id="nle-metrar" type="button" title="2.11 — metrar úr metraskrá stokka og ummálum Ajour-skráninga">📐 2.11 metrar</button>
             <button class="gr-btn" id="nle-metraskra" type="button" title="Opna metraskrá stokka (Google Sheets) í aukaglugga">↗ Metraskrá stokka</button>
             <label class="nle-chk" title="Fyrri mánuðir sýna aðeins heilar á skjalinu — valinn mánuður heldur stökum og heilum"><input type="checkbox" id="nle-baraheil"> Fyrri mánuðir: aðeins heilar</label>
@@ -15085,7 +15085,7 @@ async function renderGerdReikninga(t){
     const renderNotes = () => {
       const M = model(), out = [];
       if(M.fyrri && !M.fyrri.vistad) out.push(M.valinn.ny_regla
-        ? `<div class="nle-note nle-warn"><b>${escapeHtml(manLang(M.fyrri.month))}</b> er óvistaður — allt sem er órukkað stendur á honum og ${escapeHtml(manLang(month))} sýnir 0 þar til hann er vistaður.<button type="button" data-nle-goto="${M.fyrri.month}">Opna ${escapeHtml(manLang(M.fyrri.month))}</button></div>`
+        ? `<div class="nle-note nle-warn"><b>${escapeHtml(manLang(M.fyrri.month))}</b> er óvistaður — ${escapeHtml(manLang(month))} sýnir aðeins lokanir sem Ajour dagsetur eftir hann. Vistaðu hann fyrst svo listarnir leggist rétt saman.<button type="button" data-nle-goto="${M.fyrri.month}">Opna ${escapeHtml(manLang(M.fyrri.month))}</button></div>`
         : `<div class="nle-note nle-warn"><b>${escapeHtml(manLang(M.fyrri.month))}</b> hefur engar lokatölur vistaðar — tillaga úr Ajour notuð sem upphafsstaða mánaðarins.<button type="button" data-nle-goto="${M.fyrri.month}">Opna ${escapeHtml(manLang(M.fyrri.month))}</button></div>`);
       const d = draftOf(month);
       if(M.valinn.fryst){
@@ -15096,6 +15096,14 @@ async function renderGerdReikninga(t){
         out.push(`<div class="nle-note ${Math.abs(munur)>500?'nle-bad':'nle-warn'}">Reikningur fyrir ${escapeHtml(manLang(month))} er sendur (${fmt(sent)} kr m. vsk) en mánuðurinn er ekki festur.${Math.abs(munur)>500?` Tölurnar hér gefa <b>${fmt(M.T.um)} kr</b> — munur <b>${munur>0?'+':''}${fmt(munur)} kr</b>.`:''} <button type="button" id="nle-frysta">🔒 Festa ${escapeHtml(manLang(month))} eins og hann stendur</button></div>`);
       }
       if(month >= NOW) out.push(`<div class="nle-note">${escapeHtml(manLang(month))} er ekki búinn — staðan er bráðabirgða þar til mánuðurinn klárast.</div>`);
+      // Mánaðaskiptin (04.12.2026): það sem Ajour dagsetur eftir mánuðinn er ekki á listanum hans — sagt hve mikið.
+      const seinna = M.valinn.fryst ? [] : M.rows.filter(r => r.l.regla==='nu' && r.l.eftir_manud>0);
+      if(seinna.length){
+        const st = seinna.filter(r => !r.v.metrar).reduce((a,r) => a + r.l.eftir_manud, 0);
+        const m = seinna.filter(r => r.v.metrar).reduce((a,r) => a + r.l.eftir_manud, 0);
+        const kr = seinna.reduce((a,r) => a + Math.round(r.l.eftir_manud * r.stud * r.v.rate), 0);
+        out.push(`<div class="nle-note">Ajour dagsetur ${[st ? nf(st)+' lokanir' : '', m ? nf(m)+' m af raufum' : ''].filter(Boolean).join(' og ')} eftir lok mánaðarins ${escapeHtml(manLang(month))} (${fmt(kr)} kr m. vsk). Þær teljast á næsta mánuði og eru ekki í tillögunni hér. Eigi þær að fara á þennan lista skrifarðu hærri stöðu í reitinn.<button type="button" data-nle-goto="${nextMan(month)}">Opna ${escapeHtml(manLang(nextMan(month)))}</button></div>`);
+      }
       const rf = D.raufar || {}; const ol = rf.olesin || 0;
       // Metraskrá stokka (Google Sheets) náðist ekki lifandi → sagt hvaða eintak gildir (aldrei þögult).
       if(rf.skra && !rf.skra.lifandi && !M.valinn.fryst) out.push(`<div class="nle-note nle-warn">Metraskrá stokka náðist ekki úr Google Sheets${rf.skra.villa?` (${escapeHtml(rf.skra.villa)})`:''} — ${rf.skra.linur ? '2.11 notar síðasta lesna eintak'+(rf.skra.saekt_at?' frá '+escapeHtml(dmy(String(rf.skra.saekt_at).slice(0,10))):'') : '2.11 reiknast eftir gömlu reglunni (nýjar lokanir í mánuðinum)'}.</div>`);
@@ -15124,12 +15132,15 @@ async function renderGerdReikninga(t){
       const M = model(), fy = M.fyrri ? manNafn(M.fyrri.month) : '—';
       // 04.12.2026 — dálkarnir sýna regluna: efnislisti fyrri mánaðar · Ajour núna · leiðrétting · staðan (reitur) · mismunur.
       const pm = n => (n>0?'+':'−')+nf(Math.abs(n));
-      const ajT = r => r.l.regla==='fryst' ? '·' : r.v.metrar ? (r.l.stada_nu!=null ? nf(r.l.stada_nu)+' m' : '—') : (r.l.ajour_nu!=null ? nf(r.l.ajour_nu) : '—');
-      const tip = r => r.l.regla==='nu' ? (r.v.metrar ? `Tillaga ${nf(r.l.tillaga)} m = metraskrá stokka + Ajour utan hennar` : `Tillaga ${nf(r.l.tillaga)} = ${nf(r.l.ajour_nu)} kláraðar í Ajour núna${r.l.leidr?' '+pm(r.l.leidr)+' leiðrétting':''}`)
+      const eftir = r => (r.l.regla==='nu' && r.l.eftir_manud>0) ? r.l.eftir_manud : 0;
+      const skipt = M.rows.some(r => eftir(r));   // einhver vinna er dagsett eftir valinn mánuð
+      const ajT = r => (r.l.regla==='fryst' ? '·' : r.v.metrar ? (r.l.stada_nu!=null ? nf(r.l.stada_nu)+' m' : '—') : (r.l.ajour_nu!=null ? nf(r.l.ajour_nu) : '—'))
+        + (eftir(r) ? ` <small style="color:var(--muted);font-weight:500" title="Dagsett í Ajour eftir mánaðamót — telst á næsta mánuði">(+${nf(eftir(r))} síðar)</small>` : '');
+      const tip = r => r.l.regla==='nu' ? (r.v.metrar ? `Tillaga ${nf(r.l.tillaga)} m = metraskrá stokka + Ajour utan hennar${eftir(r)?', án '+nf(eftir(r))+' m sem eru dagsettir eftir mánaðamót':''}` : `Tillaga ${nf(r.l.tillaga)} = ${nf(r.l.ajour_nu)} kláraðar í Ajour ${eftir(r)?'í lok mánaðar ('+nf(eftir(r))+' dagsettar síðar ekki taldar)':'núna'}${r.l.leidr?' '+pm(r.l.leidr)+' leiðrétting':''}`)
         : r.l.regla==='seinni' ? 'Seinni mánuður er þegar vistaður með þessa línu — ekkert nýtt hér'
         : `Tillaga ${nf(r.l.tillaga)} = ${nf(r.p.stada)} + ${nf(r.l.ny_ajour||0)} nýjar í Ajour`;
       $('nle-ws').innerHTML = `<table class="nle-tbl">
-        <thead><tr><th class="l">Verk</th><th class="l">Verkliður</th><th>Verð/heild</th><th title="Staðan á síðasta efnislista">Efnislisti ${escapeHtml(fy)}</th><th title="Kláraðar skráningar í Ajour í dag — 2.11: metrar úr metraskrá stokka">Ajour núna</th><th title="Föst leiðrétting á stöðu línunnar">Leiðr.</th><th class="st">Staða í lok ${escapeHtml(manNafn(month))}</th><th>Δ stakar</th><th>Δ heilar</th><th>Upphæð í ${escapeHtml(manNafn(month))}</th></tr></thead>
+        <thead><tr><th class="l">Verk</th><th class="l">Verkliður</th><th>Verð/heild</th><th title="Staðan á síðasta efnislista">Efnislisti ${escapeHtml(fy)}</th><th title="Kláraðar skráningar í Ajour í dag, án þeirra sem eru dagsettar eftir mánuðinn — 2.11: metrar úr metraskrá stokka">${skipt ? 'Ajour í lok mán.' : 'Ajour núna'}</th><th title="Föst leiðrétting á stöðu línunnar">Leiðr.</th><th class="st">Staða í lok ${escapeHtml(manNafn(month))}</th><th>Δ stakar</th><th>Δ heilar</th><th>Upphæð í ${escapeHtml(manNafn(month))}</th></tr></thead>
         <tbody>${M.rows.map(r => `<tr class="${r.sett!=null&&r.sett!==r.l.tillaga?'nle-ed':''}">
           <td class="l">${escapeHtml(r.v.verk_nr)}</td>
           <td class="l">${escapeHtml(r.v.label)}${r.stud===1?' <span style="color:#8f6a1c;font-size:10.5px">1=1</span>':''}${r.v.metrar?` <button type="button" class="nle-link" data-nle-metrar="1" title="Metrar úr metraskrá stokka og ummálum Ajour-skráninga">📐 metrar</button>`:''}</td>
@@ -15244,7 +15255,7 @@ async function renderGerdReikninga(t){
     $('nle-man').onchange = () => skiptaMan($('nle-man').value);
     // Reitirnir sýna alltaf tölu (vistuð lokatala, annars tillaga) — gráar „placeholder"-tölur litu út fyrir að vera
     // læstar (Agnar 07.10: „get ég samt ekki alveg breytt september heildar talningartölunum").
-    $('nle-tillaga').onclick = () => { if(!D || fryst()) return; const L = D.skyrsla.manudir[D.skyrsla.manudir.length-1].lines; D.skyrsla.verk.forEach((v,i) => { const e = $('nle-in-'+i); if(e) e.value = String(L[i].tillaga).replace('.',','); }); dirty = true; $('nle-hd-status-t').textContent='óvistað'; refresh(); $('nle-st').textContent = 'Staðan núna úr Ajour sett í reitina. Ýttu á Vista til að festa hana.'; };
+    $('nle-tillaga').onclick = () => { if(!D || fryst()) return; const L = D.skyrsla.manudir[D.skyrsla.manudir.length-1].lines; D.skyrsla.verk.forEach((v,i) => { const e = $('nle-in-'+i); if(e) e.value = String(L[i].tillaga).replace('.',','); }); dirty = true; $('nle-hd-status-t').textContent='óvistað'; refresh(); $('nle-st').textContent = 'Tillagan úr Ajour sett í reitina. Ýttu á Vista til að festa hana.'; };
 
     // 2.11 — aukagluggi: metrar per Ajour-skráningu. Metraskrá stokka (Google Sheets) í SÉR DÁLKI (Agnar 04.12.2026:
     // „lesa metrana … í sér dálk"); þar sem skráin ber tölu gildir hún, annars ummálið úr Description (leiðréttanlegt).
@@ -19893,8 +19904,8 @@ async function renderKrofuyfirlit(t){
     };
     /* 04.12.2026 (Agnar: „miðumst alltaf við stöðu núna og hvað er búið að rukka áður og nýji efnislistinn er
      * munurinn þar á milli"): línan kemur úr /api/nlsh-stada — hver ósendur mánuður ber það sem Efnislisti · NLSH
-     * myndi sýna (staðan núna − staðan á síðasta efnislista). Allt órukkað stendur á FYRSTA ósenda mánuðinum;
-     * næsti mánuður fær aðeins það sem bætist við eftir að sá fyrri er vistaður. Mánuður með drögum er sýndur
+     * myndi sýna (staðan núna − staðan á síðasta efnislista). Mánaðaskiptin (04.12.2026, „Já, skipta mánuðum"):
+     * lokanir sem Ajour dagsetur eftir mánaðamót teljast á þeim mánuði; samtala opnu mánaðanna er óbreytt. Mánuður með drögum er sýndur
      * sem drögin (þrep 2) — viðbótarlína (`nlsh-vidbot|…`) verður ekki lengur til. */
     for(const m of ((nl && nl.skyrsla && nl.skyrsla.manudir) || [])){
       if(m.fryst || m.sent || !WINDOW.includes(m.month)) continue;

@@ -8,6 +8,10 @@
 //   staðan núna    = kláraðar skráningar í Ajour í dag (flokkurinn sem þær bera í dag, líka þær sem hafa
 //                    enga dagsetningu) + föst leiðrétting línunnar;  2.11 = metraskráin (sjá neðar).
 //
+// MÁNAÐASKIPTIN (Agnar 04.12.2026: „Já, skipta mánuðum"): lokanir sem Ajour dagsetur eftir mánaðamót eru áunnar
+// á þeim mánuði og dragast frá stöðunni á lista fyrri mánaðar (nlsh-stada.js, seinniUnnid). Listarnir leggjast
+// saman í staðan núna − síðasti sendi listi.
+//
 // Gamla reglan (staða fyrri mánaðar + nýjar lokanir með dagsetningu í mánuðinum) taldi skráningu aftur þegar
 // dagsetning hennar færðist milli mánaða og sá aldrei stærð sem var breytt eftir á. Hún gildir áfram aðeins
 // fyrir opinn mánuð sem á SENDAN mánuð á eftir sér. Sendir (frosnir) mánuðir breytast aldrei.

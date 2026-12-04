@@ -121,9 +121,12 @@ exports.handler = async (event) => {
       // sýndi þegar talan var slegin inn (l.ajour_nu), (3) talning þjónsins núna. 2.11 (metrar) ber enga.
       const metrarLina = !!(RULE[verk_nr] || {}).metrar;
       const klient = l.ajour_nu != null && l.ajour_nu !== '' && Number.isFinite(Number(l.ajour_nu)) ? Number(l.ajour_nu) : null;
+      // Teknar fram (tf): lokatalan nær yfir lokanir sem Ajour dagsetur eftir mánaðamót → þær teljast með í talningunni
+      // við vistun. Annars færi þær inn í bilið (3.1) og næsti mánuður rukkaði þær aftur.
+      const talid = klient != null ? klient : (f && f.ajour_nu != null ? f.ajour_nu : null);
       const avv = metrarLina ? null
         : (f && f.ajour_vid_vistun != null && f.lokatala != null && Number(f.lokatala) === lok) ? Number(f.ajour_vid_vistun)
-        : klient != null ? klient : (f && f.ajour_nu != null ? f.ajour_nu : null);
+        : talid != null ? Math.round(talid + tf) : null;
       upserts.push({ month, verk_nr, lokatala: lok, teknar_fram: Math.round(tf * 100) / 100,
         ajour_vid_vistun: avv,
         athugasemd: l.athugasemd ? String(l.athugasemd).slice(0, 200) : null, updated_at: now });
@@ -177,13 +180,18 @@ async function reikna(month) {
   const [y, m] = month.split('-').map(Number);
   const fra = `${month}-01`;
   const til = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);   // fyrsti dagur næsta mánaðar
+  // Nýjar lokanir per mánuð eru sóttar upp að LÍÐANDI mánuði líka þegar beðið er um eldri: listi liðins mánaðar
+  // þarf að vita hvað var unnið eftir hann (sjá seinniUnnid).
+  const nuMan = new Date().toISOString().slice(0, 7);
+  const thakMan = nuMan > month ? nuMan : month;
+  const thakTil = new Date(Date.UTC(+thakMan.slice(0, 4), +thakMan.slice(5), 1)).toISOString().slice(0, 10);
 
   let groups, manRows, lokRows, nuRows, skra = null, raufRows = [], raufYfir = [], drogRows = [], tvRows = [];
   {
     const nofn = `project_name=in.(${NLSH_NAMES.map(n => `"${n}"`).join(',')})`;
     const [g, mr, lr, rr, ry, dr, tv, nu, ms] = await Promise.all([
       fetch(`${SUPABASE_URL}/rest/v1/rpc/nlsh_stada`, { method: 'POST', headers: H(), body: JSON.stringify({ p_names: NLSH_NAMES, p_fra: fra, p_til: til }) }),
-      fetch(`${SUPABASE_URL}/rest/v1/rpc/nlsh_stada_manudir`, { method: 'POST', headers: H(), body: JSON.stringify({ p_names: NLSH_NAMES, p_til: til }) }),
+      fetch(`${SUPABASE_URL}/rest/v1/rpc/nlsh_stada_manudir`, { method: 'POST', headers: H(), body: JSON.stringify({ p_names: NLSH_NAMES, p_til: thakTil }) }),
       fetch(`${SUPABASE_URL}/rest/v1/nlsh_manadarlok?select=month,verk_nr,lokatala,athugasemd,updated_at,stakar_man,heilar_man,upphaed_man,fryst_at,fryst_heimild,teknar_fram,ajour_vid_vistun&order=month`, { headers: H() }),
       fetch(`${SUPABASE_URL}/rest/v1/ajour_registrations?select=serial_number,registration_status,checked_date,execution_date,subject&${nofn}&category_group=ilike.Raufar*&limit=5000`, { headers: H() }),
       fetch(`${SUPABASE_URL}/rest/v1/nlsh_raufar_metrar?select=serial_number,metrar,athugasemd,updated_at&limit=5000`, { headers: H() }),
@@ -281,6 +289,17 @@ async function reikna(month) {
   const sidastaLok = new Map();
   for (const r of lokRows) if (r.lokatala != null && (!sidastaLok.has(r.verk_nr) || r.month > sidastaLok.get(r.verk_nr))) sidastaLok.set(r.verk_nr, r.month);
 
+  // ── UNNIÐ EFTIR MÁNUÐINN (04.12.2026, Agnar: „Já, skipta mánuðum") ────
+  // Lokanir sem Ajour dagsetur á seinni mánuð (upp að líðandi) eru áunnar þar og dragast frá „stöðunni núna" á
+  // lista fyrri mánaðar. Samtalan er óbreytt: listarnir leggjast saman í staðan núna − síðasti sendi listi.
+  // Ódagsettar skráningar og stærðir sem var breytt eftir á lenda á fyrsta opna mánuðinum.
+  const seinniUnnid = (vn, mo, metrar) => {
+    let s = 0;
+    if (metrar) { for (const [m2, x] of raufMan) if (m2 > mo && m2 <= thakMan) s += x; }
+    else for (const [m2, mp] of nyjar) if (m2 > mo && m2 <= thakMan) s += mp.get(vn) || 0;
+    return M.r2(s);
+  };
+
   // ── Sendir mánuðir eru FROSNIR (Agnar 06.10.2026) ──────────────────────
   // Frosin röð (fryst_at) ber stakar/heilar/upphæð mánaðarins eins og þau voru send og er aldrei
   // endurreiknuð — hvorki eftir reglunni né Ajour. Sept 2025 – ágúst 2026 frystir úr senda blaðinu
@@ -312,26 +331,28 @@ async function reikna(month) {
       const nyMan = Math.max(0, Math.round((nyHratt - (prevTF.get(vn) || 0)) * 100) / 100);
       cum.set(vn, (cum.get(vn) || 0) + nyHratt);
       const ajour_cum = cum.get(vn);
+      const eftirM = seinniUnnid(vn, mo, v.metrar);
+      const ajourMan = v.metrar ? null : ajourNu.get(vn) - eftirM;   // talningin í lok mánaðarins
       let s = lm.get(vn);
       if (urDrogum) {
         const x = dLin.find(l => String(l.verk_nr) === vn);
         const stakar = x ? Number(x.stakar) || 0 : 0, h = x ? Number(x.qty) || 0 : 0;
         s = { month: mo, verk_nr: vn, lokatala: r3(prevStada.get(vn) + stakar), stakar_man: stakar, heilar_man: h,
           upphaed_man: x ? Math.round(h * (Number(x.rate_m_vsk) || v.rate)) : 0, fryst_at: nowIso,
-          ajour_vid_vistun: s && s.ajour_vid_vistun != null ? Number(s.ajour_vid_vistun) : (v.metrar ? null : ajourNu.get(vn)),
+          ajour_vid_vistun: s && s.ajour_vid_vistun != null ? Number(s.ajour_vid_vistun) : ajourMan,
           fryst_heimild: `reikningsdrög #${d.id} (sent)`, athugasemd: s ? s.athugasemd : null, updated_at: nowIso };
         nyFrysting.push(s);
       }
       const fryst = !!(s && s.fryst_at);
       const lokatala = s ? Number(s.lokatala) : null;
       // TILLAGA (04.12.2026, Agnar: „alltaf notast við síðasta mánuðs efnislista til að gera þann nýja"):
-      // STAÐAN NÚNA — talning Ajour í dag + leiðrétting línunnar (1.2: −35; 3.1: bilið við síðasta vistaða
-      // efnislista; 2.11: metraskráin). Mismunurinn við stöðu fyrri mánaðar er nýi efnislistinn; hann má vera
+      // STAÐAN NÚNA — talning Ajour í dag (án þess sem er dagsett eftir mánuðinn) + leiðrétting línunnar (1.2: −35;
+      // 3.1: bilið við síðasta vistaða efnislista; 2.11: metraskráin). Mismunurinn við stöðu fyrri mánaðar er nýi efnislistinn; hann má vera
       // neikvæður (stærð breytt eftir á: gamli flokkurinn lækkar, nýi hækkar).
       // Gamla reglan (06.10.2026: staða fyrri mánaðar + nýjar lokanir mánaðarins í Ajour) gildir áfram fyrir opinn
       // mánuð á undan sendum mánuði, og á 2.11 þegar metraskráin næst hvergi.
       const leidr = v.metrar ? null : M.leidretting(vn, mo, lokRows);
-      const stadaNu = v.metrar ? (RS ? RS.stada : null) : M.r2(ajourNu.get(vn) + leidr);
+      const stadaNu = v.metrar ? (RS ? M.r2(RS.stada - eftirM) : null) : M.r2(ajourMan + leidr);
       const nyRegla = !fryst && stadaNu != null && (!sidastiFrosni || mo > sidastiFrosni);
       const seinni = nyRegla && (sidastaLok.get(vn) || '') > mo;
       const tillaga = nyRegla ? (seinni ? prevStada.get(vn) : stadaNu) : prevStada.get(vn) + nyMan;
@@ -346,7 +367,7 @@ async function reikna(month) {
       prevTF.set(vn, s && s.teknar_fram != null ? Number(s.teknar_fram) || 0 : 0);
       return { verk_nr: vn, ajour_cum: Math.round(ajour_cum * 100) / 100, ny_ajour: nyMan, ny_ajour_hratt: nyHratt, teknar_fram: s && s.teknar_fram != null ? Number(s.teknar_fram) : 0, tillaga: Math.round(tillaga * 100) / 100, lokatala, stada: st, studull: stud, heilar, upphaed,
         delta, delta_heilar, upphaed_man, fryst,
-        regla, ajour_nu: v.metrar ? null : ajourNu.get(vn), leidr, stada_nu: stadaNu,
+        regla, ajour_nu: ajourMan, eftir_manud: eftirM, leidr, stada_nu: stadaNu,
         ajour_vid_vistun: s && s.ajour_vid_vistun != null ? Number(s.ajour_vid_vistun) : null };
     });
     const t = rows.reduce((a, r) => { a.stakar += r.stada; a.heilar += r.heilar; a.upphaed += r.upphaed; a.delta += r.delta; a.upphaed_man += r.upphaed_man; return a; },
@@ -376,7 +397,7 @@ async function reikna(month) {
     skyrsla: {
       verk: VERK.map(v => ({ verk_nr: v.verk_nr, label: v.label, rate: v.rate, fjoldi: v.target || null, full: studull(v, month) === 1, studull: studull(v, month), metrar: !!v.metrar })),
       manudir: skyrslaMan,
-      reglur: 'Nýr efnislisti = staðan núna − staðan á síðasta efnislista. Staðan núna = kláraðar skráningar í Ajour í dag + föst leiðrétting (1.2: −35); 2.11 í metrum úr metraskrá stokka. Heild = stakar/2 nema gólf/hæðarskil (1=1). Sendir mánuðir eru frosnir eins og þeir voru sendir.',
+      reglur: 'Nýr efnislisti = staðan núna − staðan á síðasta efnislista. Staðan núna = kláraðar skráningar í Ajour í dag + föst leiðrétting (1.2: −35); 2.11 í metrum úr metraskrá stokka. Lokanir sem Ajour dagsetur eftir mánaðamót teljast á þeim mánuði, ekki á listanum. Heild = stakar/2 nema gólf/hæðarskil (1=1). Sendir mánuðir eru frosnir eins og þeir voru sendir.',
     },
     regla: { heiti: 'stada-nuna', sidasti_sendi: sidastiFrosni,
       leidrettingar: Object.fromEntries(Object.entries(M.LEIDR).map(([k, x]) => [k, { fast: x.fast != null ? x.fast : null, sjalf: !!x.sjalf, heimild: x.heimild }])) },
