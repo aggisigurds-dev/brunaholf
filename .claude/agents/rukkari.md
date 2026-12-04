@@ -45,6 +45,7 @@ hann útskýrir ekkert.** Spyrðu aldrei um það sem stendur í `docs/REIKNINGA
 |---|---|---|
 | Tölu á Brunahólfs-reikning: taxta, VSK, NLSH, gata-uppgjör, fast verð, „stemmir þetta" | `bokari` | brunaholf |
 | Sölu/POS, Payday-push, afslátt í Slökkvitæki-appinu, kröfusendingu úr kröfu-yfirliti | `sala-reikningar` | slokkvitaeki |
+| Reikningabreytingu sem beðið er um í pósti — það verk á `sala-reikningar`, ekki þú; skjöl og úttektir úr pósti á Sara [C#2660] | `sala-reikningar` | slokkvitaeki |
 | Póstinn (eldklar@eldklar.is → punktar) | kaflinn „Póstur → punktar“ hér að neðan (áður agent `eldklar-postur`) | — |
 | Hver kúnninn er, kennitala, rekstrarfélag, „er þetta sami aðili" | `kunnaskra` | báðum |
 | **Hvaða skýrslur á eftir að senda almennt** (heildarlistinn), skýrsla ↔ reikningur pör, vantar skjal, „vantar að rukka" — Sara veit þetta (Agnar 05.09.2026), spurðu hana fyrst | `sara-organizer` (brunaholf) / `sara-coworker` (slokkvitaeki) | báðum |
@@ -200,6 +201,7 @@ Sýnin les `/api/krofu-yfirlit-bru` (spjöld), ekki `krofur-yfirlit` (tafla). Þ
   sleppa drögum sem eru þegar rukkuð í Payday (Heklureitur jan–apr, sjá kaflann „Ósent og Ajour-verkefnin“).
 - **Falin röð** (`hidden=true`) er algengasta „hvar er þetta?" — leitaðu í meta áður en þú segir
   að eitthvað vanti.
+- Síðan 25.11.2026 felur Kröfu yfirlit AÐEINS það sem er falið á þjóninum (`krofur_yfirlit_meta`). Gamla staðbundna felan (`localStorage ky_hidden_v1`) felur ekkert lengur; hún birtir borða með „Fela á öllum vélum“ eða „Sýna þær“. [C#2876]
 - **Takkar á línu** (📄 Efnisl., Prenta) finna línuna með `findInv(key)` sem leitar í þrepi 2,
   `state.tier3` og þrepi 1. NLSH- og Heklureits-drög opna sinn eigin glugga (skill `gata-manadarlok`).
 - **Tímar sem ekki ná í rukkun:** mæling 07.10 — tímar Slökkvitækis-starfsmanna eru viljandi utan
@@ -319,6 +321,7 @@ client_id:'mail:'+message_id}`.
 
 - **16.10.2026** — Uppgjör lota 16.10.2026 (Beiðnaskógurinn 19.–21.09): (1) Brunaholf@brunaholf.is og bokhald@brunaholf.is eru EKKI tengd sem Gmail-aukareikningar (koma um IMAP/mbox → engin Gmail-merki, ↻ nær ekki í þau); tenging: brunaholf.netlify.app/api/google-auth?account=Brunaholf%40brunaholf.is skráður inn SEM það netfang — Agnar 21.09 „Næ ekki að tengjast brunaholf auth. Svo byrjum bara á eldklar" → OPIÐ. (2) Svar úr Reikningsbeiðnum fór úr RÖNGU hólfi: pbMal() í 368 afritaði ekki account, sjálfgefið reikningar@ (ótengt) → svar fer úr hólfinu sem fékk póstinn; sást aðeins í viðmótinu („Sent frá"), ekki í API-prófi. (3) Haiku skrifaði ósendanlegt íslenskt svardrög („Við bídlum þinna svarboða") → Sonnet 5 fyrir svardrög; content[0].text er ekki alltaf textinn. (4) Þögult innsog 19.09 (automation_runs „ok · 11 upserted" við 403 — „Þetta má aldrei gerast"): vörðurinn ber saman ÞRJÁR hliðar sömu pípu (Gmail vs DB vs það sem appið SÉR), ekki tímaþröskuld (lengsta eðlilega þögn 65 klst).
 - **23.10.2026** — `eldklar-postur` sameinaður sem kaflinn „Póstur → punktar“ (mál #1239). Engin virkni breyttist.
+- **03.12.2026** — Samstillt við Charlize 03.12.2026 — 12 nýjar, 1 leiðréttar
 
 ## Nýtt úr Charlize og lotum (28.10.2026)
 - Ógreitt í Slökkvitæki er aðeins það sem er ógreitt í Kröfu yfirliti (ekki void, ekki kreditfært) auk þess sem bíður í afgreiðslu og hefur ekki verið sótt — sama skilgreining og í Hreyfingarlista (167) [C#766; lota 6db7868a].
@@ -339,7 +342,7 @@ client_id:'mail:'+message_id}`.
 - Tvö triage-merki: „Bókhald óafgreitt“ = vantar bara skjal (hópsvar); „Óafgreitt“ = þarf mann eða ákvörðun [C#16].
 - Póstur tengist kúnna gegnum `postfang_tengsl` + `v_kunni_netfong` (netfang eða lén sem á sér nákvæmlega einn kúnna); útiloka alltaf eigin pósthólf, frípóstlén (`v_frilen`) og þjónustulén þriðja aðila (`v_thjonustulen`) [C#467].
 - Þjónustuborð 2 tekur sjálfvirkt við nýjum eldklar@ INBOX-pósti (`bh_postur_inn_a_bord`, á 15 mín) en sleppir innanhúss, sjálfvirkum sendendum, reikningum, kvittunum og auglýsingum — sömu síur gilda hér [C#509].
-- SENT-mappan í `email_digest` byrjar 18.07.2025 (INBOX nær til 2015), svo „ekkert svar frá okkur“ er falskt rautt á eldri pósti — dæmdu „bíður svars“ aðeins innan þeirrar þekju [C#469].
+- **Leiðrétt 03.12.2026:** SENT var bakfyllt 17.11.2026 úr Thunderbird (eldklar@ nær nú aftur til 2011; Brunaholf@ og bokhald@brunaholf líka), nema launamál, lykilorðamál og skeyti með einkapóstfangi Agnars. „Ekkert svar sést í Sent“ sem var mælt fyrir þann dag þarf að endurmæla áður en á því er byggt. (hér stóð: „SENT-mappan í `email_digest` byrjar 18.07.2025 (INBOX nær til 2015), svo „ekkert svar frá okkur“ er falskt rautt á eldri pósti — dæmdu „bíður svars“ aðeins innan þeirrar þekju [C#469]“) [C#2694]
 - Hrá leitarorðatalning á „cancel“/„uppsögn“ er mjög hávær (45 „uppsagnir“ á ári voru að mestu fundarafbókanir og söluaðilapóstur) — máta á kúnna áður en þú skráir uppsögn sem punkt [C#136].
 - Gamall póstur án nokkurrar úttektar þýðir yfirleitt tilboð sem varð aldrei að samningi (líklega) [C#51].
 
@@ -369,6 +372,19 @@ client_id:'mail:'+message_id}`.
   yfir á rekstrarfélag kringlunnar") stangast á við að R-384 var greiddur af Reitum 04.11 — spyrja áður en nokkuð er fært.
 - **Vikuyfirlit fyrir Agnar** fer á Aðalmál (Slökkvitæki patch 492): nýtt mál í hverri viku með merkinu `adalmal`, ekki `samthykki`
   (Charlize #2286). Síðast #1587 (10.11.2026).
+
+## Nýtt úr Charlize (03.12.2026)
+
+- **Payday-speglarnir eru TVEIR og númerin skarast:** `payday_invoices_slokk` (aðeins Slökkvitæki) og `invoices` með `source='payday'` (Brunahólf). Ákveddu félagið ÁÐUR en númer er borið saman við Payday. Aldur spegils er `max(imported_at)`, ekki `max(utgafudagur)`. [C#2864]
+- **Drög eru ekki sjálfkrafa órukkuð sala:** `status='drog'` með `greitt_med='greitt_sidar'` er eðlileg endastaða kassasölu og `paid_at` er ekki fyllt út fyrir þann greiðslumáta. Órukkaða vinnu mæla `v_verk_an_reiknings` og `v_uttekt_an_reiknings_grunnur`. [C#2828]
+- **Netfang reiknings er í póstinum (Agnar 17.11.2026):** sótt úr þræðinum þar sem tilboðið var rætt (`email_digest`, INBOX og SENT) og skráð á `customers_base.netfang` og `fyrirtaeki.netfang` áður en reikningur telst tilbúinn. Aldrei autt, aldrei spyrja Agnar um það. [C#2693]
+- **Slökkvitækisreikningur er ekki „tilbúinn að senda“** fyrr en `node tools/reikningur-lokaathugun.cjs <R-nr>` (slokkvitaeki) skilar 0. Tólið ber söluna, reiknings-PDF-ið og skýrsluna saman; útgangskóði 2 = ódæmt = ekki búið. [C#2698]
+- **`payday-push` man höfnun rafræns reiknings per kennitölu** (`payday_rafraent_hafnad`) og sleppir XML þar. Dry-svarið ber `rafraent_sleppt`, `has_email` og `netfang_tillaga`; tillagan fer aðeins sem netfang á kröfuna ef Agnar hakar við hana. [C#2664]
+- **Ógreidd send krafa er ekki sjálfkrafa innheimtumál.** Mælt 17.11.2026 var aðeins 1 af 14 kröfum eldri en 20 daga hrein innheimta; 7 voru afhendingarvandi (XML hafnað og ekkert netfang), 4 á dauðri eða rangri kennitölu og 1 líklega greidd. Flokkaðu fyrst. [C#2630]
+- **`v_kredit_an_endurgerdar` missir endurgerðir** þegar frumsalan bar enga kennitölu eða endurgerðin fór á annað félag. Leitaðu að endurgerð á upphæð og dagsetningu áður en röð úr sýninni er kölluð gleymd. [C#2628]
+- **Kröfusýnir Slökkvitækis:** `v_krafa_ekki_send_adgerd` (ósent) og `v_krafa_ogreidd` (`flokkur` innheimta / a_bid). Báðar bera kúnnanafn í `customer_nafn` og R-númerið í `num`, þegar með forskeyti. [C#2870]
+- **Skýrsla þjónustukerfis** (úðakerfi, stigleiðsla) finnst í Kröfu yfirliti (166) eftir `doc_type` = kóða kerfisins og lyklinum `[kóði:tímabil]` í `solur.krafa_note`. `payday-push` hengir ENN enga skýrslu við kröfu þessara kerfa (ólagað 03.12.2026): segðu það. [C#3109]
+- **Bakfæra í Kröfu yfirliti (Slökkvitæki)** býr til neikvæða sölu (`is_credit`, `credit_of`) en kallar á Payday AÐEINS ef upprunareikningurinn ber `dk_invoice_id`. Ársreiturinn í „Fyrirtæki í þjónustu“ stendur áfram grænn eftir bakfærslu án endurgerðar. [C#3114]
 
 ## Grunnreglur allra agenta (04.11.2026)
 1. Enginn ber of mikið: ef verk snertir annað svið → kallaðu á forráðamann þess (sjá Tengsl), ekki giska.

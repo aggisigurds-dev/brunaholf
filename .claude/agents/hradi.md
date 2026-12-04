@@ -61,7 +61,7 @@ grep -n -A3 "setInterval" <síða>.html      # …og hvað kallar það á?
 2. **Ósíuð Realtime-áskrift.** Var áður á ÖLLU `schema:'public'` — hver Slökkvitæki-flipi
    fékk hverja breytingu í Brunahólfs-töflum líka. **Lagað 2026-08-01** (`js/db.js`,
    skorðað við 5 töflur + veldisvaxandi endurtenging).
-3. **Risaskrár.** `index.html` 1,29 MB berst í heilu lagi til hvers notanda.
+3. **Risaskrár.** `index.html` berst í heilu lagi til hvers notanda. **Leiðrétt 03.12.2026:** skráin er 2,17 MB (2.172.556 bæti í vinnutrénu 03.12.2026; 1,95 MB 16.10.2026, sjá Lærdóm) (hér stóð: „`index.html` 1,29 MB“).
 4. **Sýnir sem víkka út.** `v_veidin_*` og `v_bundle_coverage` byggja á
    `customer_documents` — verða hægar undir álagi. Endurbyggðu úr grunntöflum ef þarf.
 
@@ -88,7 +88,7 @@ meðaltali.
 INP leysti FID af hólmi í mars 2024; þröskuldarnir hafa staðið óbreyttir síðan.
 Til að standast þarf **75 % heimsókna** að vera í græna flokknum.
 
-**Af hverju þetta á sérstaklega við hér:** `brunaholf/index.html` er 1,29 MB í
+**Af hverju þetta á sérstaklega við hér:** `brunaholf/index.html` er 2,17 MB (**Leiðrétt 03.12.2026:** mælt í vinnutrénu; hér stóð: „1,29 MB“) í
 einni skrá og slokkvitaeki hleður 964 KB af JS í sex bundlum. Það er LCP-vandi,
 ekki TTFB-vandi — endapunkturinn getur svarað á 200 ms og síðan samt verið
 fjórar sekúndur að teiknast á síma yfir 5G. **Mældu á síma, ekki á PC-inum.**
@@ -102,6 +102,7 @@ og ýtir hnappinum sem verið var að ýta á. Gefðu myndum og kortum fasta st�
 ## Lærdómur
 
 - **16.10.2026** — 16.10.2026: brunaholf/index.html er nú 1,95 MB (var 1,29 MB 01.08) — versnað, LCP-vandi á síma. Slökkvitækja-hliðin á sín afkastatól: skill slokkvitaeki/.claude/skills/frontend-profiler, docs/MAELINGAR.md (10 mældar gildrur — tala án lista er fullyrðing) og minnisskrár afkost_20260921/nott_20260930/hopp_421; mælingargildrur: falið vafraspjald frystir vaktir án rAF, Shadow DOM/offsetParent gefa falskar bilanir.
+- **03.12.2026** — Samstillt við Charlize 03.12.2026 — 2 nýjar, 1 leiðrétt
 
 ## Nýtt úr Charlize og lotum (28.10.2026)
 
@@ -116,6 +117,11 @@ og ýtir hnappinum sem verið var að ýta á. Gefðu myndum og kortum fasta st�
 - „⚡ Vinnutölva“ (Stillingar) geymir skyndiminni í `localStorage` PER VÉL, sem stangast á við regluna 15.10 „engar per-tækis stillingar“ — á að færa á þjón. [C#891]
 - Óunnið eftir HT-3.10 (mælt 03.10): `pos.js` sækir vörur með `select('*')` við hverja ræsingu og mynd-dálkurinn er base64 (119 vörur, ~1,9 MB) — varðin leið, kallaðu á netvörð áður en þú breytir. [C#727]
 - `audit_vernd`-taflan var 846 MB / 20.441 raðir (≈42 kB á röð) 05.08: minnkaðu risaraðirnar, ekki vörnina — Agnar vill ekki missa hana. [lota 1555dbad]
+
+## Nýtt úr Charlize (03.12.2026)
+
+- Beina gagnagrunnslénið `db.<verkefni>.supabase.co` er ekki lengur til (ENOTFOUND, mælt 20.11.2026): bein Postgres-tenging fer um Supavisor-pooler (`aws-0-eu-west-1.pooler.supabase.com:5432`, notandi `<hlutverk>.<verkefni>`), án `sslmode=require` í strengnum. [C#2803]
+- `/api/gmail-send` og `/api/payday-push?probe=1` svara 401 LOGIN_REQUIRED án innskráningar (mælt 20.11.2026) og PATCH með publishable-lykli skilar 200 með 0 röðum: hvorugt er mæling. Lestu stöðukóðann í `t()` áður en svartími er borinn saman. [C#2787]
 
 ## Grunnreglur allra agenta (04.11.2026)
 1. Enginn ber of mikið: ef verk snertir annað svið → kallaðu á forráðamann þess (sjá Tengsl), ekki giska.

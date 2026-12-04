@@ -12,12 +12,14 @@
  *   --notandi  (í ~/.claude/settings.json) þegir ef verkefnið hefur hookinn sjálft
  *
  * Ástand: ~/.claude/lotu-state/<session_id>.json {offset, turns, agentar, facts, kt, got, started, hash}.
- * Aldrei stdout í hook-ham, alltaf exit 0, öll netköll með AbortSignal.timeout(2000). */
+ * Eina stdout í hook-ham er áminningin úr _halda-afram.cjs (02.12.2026: lota sem endar á augljósri leyfisspurningu heldur
+ * áfram). Alltaf exit 0, öll netköll með AbortSignal.timeout(2000). */
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const G = require('./_lotu-grunnur.cjs');
+let HA = null; try { HA = require('./_halda-afram.cjs'); } catch (_) { /* vanti eininguna stöðvast lotan eins og áður */ }
 
 const HAMARK_LESTUR = 32 * 1024 * 1024;   // les mest 32 MB í einu (transcript getur verið 90+ MB)
 
@@ -152,7 +154,7 @@ async function keyra(arg = process.argv.slice(2)) {
     if (r.ok) st.hash = hash;        // misheppnað → reynt aftur í næsta svari
   }
   try { fs.mkdirSync(stDir, { recursive: true }); fs.writeFileSync(stSkra, JSON.stringify(st)); } catch (_) {}
-  return G.ljuka('', 0);
+  return G.ljuka(HA ? HA.aminning(inn) : '', 0);
 }
 
 module.exports = { keyra, greinaLinur };

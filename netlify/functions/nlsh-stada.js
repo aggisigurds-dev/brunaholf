@@ -15,10 +15,13 @@
 // digital form."
 //
 // Þrjú lög:
-//   1. AJOUR-TILLAGA — stakir SerialNumber með registration_status = Done, fyrsta
-//      Done-dagsetning (checked_date, annars execution_date) bucketuð per mánuð
-//      (SQL nlsh_stada_manudir, EITT kall fyrir alla mánuði) og uppsöfnuð hér.
-//      Sama tala og nlsh_stada gefur fyrir hvern mánuð fyrir sig.
+//   1. AJOUR-TILLAGA (04.12.2026, Agnar: „miðumst alltaf við stöðu núna og hvað er búið að rukka áður og
+//      nýji efnislistinn er munurinn þar á milli") — STAÐAN NÚNA: kláraðar skráningar í Ajour í dag per
+//      verklið (SQL nlsh_stada_nuna; líka þær sem bera enga dagsetningu) + föst leiðrétting línunnar
+//      (1.2: −35), 2.11 úr metraskrá stokka (Google Sheets). Nýr efnislisti = sú staða − staðan á síðasta
+//      efnislista. Gamla reglan (nýjar lokanir með dagsetningu í mánuðinum, nlsh_stada_manudir) gildir
+//      aðeins fyrir opinn mánuð sem á sendan mánuð á eftir sér; hún taldi skráningu aftur þegar dagsetning
+//      færðist milli mánaða og sá ekki stærð sem var breytt eftir á.
 //   2. LOKATALA — talan sem Agnar sendir, vistuð per mánuð+verklið í nlsh_manadarlok
 //      (RLS, service_role). Auð = Ajour gildir. Metrar mega hafa aukastafi.
 //   3. SKÝRSLAN — reiknuð eins og samningsblaðið: heilar, upphæð heild (heilar ×
@@ -31,24 +34,10 @@
 
 const { VERK, NLSH_NAMES, studull } = require('./nlsh-uppgjor.js');
 
-// 2.11 „Frágangur raufa meðfram köntuðum stokkum" er EINI liðurinn í metrum (Agnar 06.10.2026):
-// hver Ajour-skráning ber ummál stokksins í Description („860mm*430mm", „800mm-350mm",
-// „1,3 m") og metrarnir eru ummálið: (L+L+B+B)/1000 — t.d. 34 skráningar → 102 m.
-// Lesið úr ajour_registrations.subject (Description úr CSV); yfirskrift per skráningu í
-// nlsh_raufar_metrar (handleiðrétt þegar textinn er óljós). Fjöldi skráninga skiptir engu.
-function raufMetrar(desc) {
-  const d = String(desc || '').replace(/(\d),(\d)/g, '$1.$2')
-    .replace(/\b\d{1,2}[-./]\d{1,2}[-./]\d{2,4}\b/g, ' ');   // dagsetningar („02-07-2026") eru ekki ummál
-  const finna = (re) => { const out = []; let m; while ((m = re.exec(d))) out.push([+m[1], +m[2]]); return out; };
-  // „860mm*430mm", „650 x 400", „850×400" ganga framar „800mm-350mm" / „240_250"
-  let por = finna(/(\d{2,4})\s*(?:mm)?\s*[x×*X]\s*(\d{2,4})\s*(?:mm)?/g);
-  if (!por.length) por = finna(/(\d{2,4})\s*(?:mm)?\s*[\-–_]\s*(\d{2,4})\s*(?:mm|m)?/g);
-  por = por.filter(([a, b]) => a >= 20 && b >= 20);
-  if (por.length) { const [a, b] = por[por.length - 1]; return { metrar: Math.round(2 * a + 2 * b) / 1000, lengd: a, breidd: b, adferd: 'ummál' }; }
-  const mm = d.match(/(\d+(?:\.\d+)?)\s*(?:m\b|metr)/i);
-  if (mm && +mm[1] > 0 && +mm[1] < 20) return { metrar: +mm[1], lengd: null, breidd: null, adferd: 'metrar' };
-  return null;
-}
+// 2.11 „Frágangur raufa meðfram köntuðum stokkum" er EINI liðurinn í metrum (Agnar 06.10.2026). Lestur ummáls
+// (raufMetrar), metraskráin og reglan „staðan núna − síðasti efnislisti" (04.12.2026) eru í _nlsh-model.js.
+const M = require('./_nlsh-model.js');
+const { raufMetrar } = M;
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -112,6 +101,8 @@ exports.handler = async (event) => {
       if (i0 >= 0) fyrir = Object.fromEntries(P0.skyrsla.verk.map((v, k) => [v.verk_nr, {
         tillaga: M0[i0].lines[k].tillaga,
         eftir: M0.slice(i0 + 1).reduce((a, m) => a + (Number(m.lines[k].ny_ajour_hratt) || 0), 0),
+        ajour_nu: M0[i0].lines[k].ajour_nu,
+        lokatala: M0[i0].lines[k].lokatala, ajour_vid_vistun: M0[i0].lines[k].ajour_vid_vistun,
       }]));
     } catch (_) { fyrir = null; }   // tekst ekki að reikna → teknar_fram 0 (eins og áður)
     for (const l of lines) {
@@ -124,9 +115,21 @@ exports.handler = async (event) => {
       const lok = metrar ? Math.round(n * 100) / 100 : Math.round(n);
       const f = fyrir && fyrir[verk_nr];
       const tf = f ? Math.max(0, Math.min(lok - (Number(f.tillaga) || 0), Number(f.eftir) || 0)) : 0;
+      // ajour_vid_vistun: talning Ajour á línunni við vistun — næsti efnislisti ber sig saman við hana á
+      // liðum þar sem staðan er ekki fjöldi skráninga (3.1). Röð: (1) óbreytt lokatala → vistaða talningin helst
+      // (endurvistun eða vistun annarrar línu má ekki færa bilið og týna skráningum), (2) talningin sem skjárinn
+      // sýndi þegar talan var slegin inn (l.ajour_nu), (3) talning þjónsins núna. 2.11 (metrar) ber enga.
+      const metrarLina = !!(RULE[verk_nr] || {}).metrar;
+      const klient = l.ajour_nu != null && l.ajour_nu !== '' && Number.isFinite(Number(l.ajour_nu)) ? Number(l.ajour_nu) : null;
+      const avv = metrarLina ? null
+        : (f && f.ajour_vid_vistun != null && f.lokatala != null && Number(f.lokatala) === lok) ? Number(f.ajour_vid_vistun)
+        : klient != null ? klient : (f && f.ajour_nu != null ? f.ajour_nu : null);
       upserts.push({ month, verk_nr, lokatala: lok, teknar_fram: Math.round(tf * 100) / 100,
+        ajour_vid_vistun: avv,
         athugasemd: l.athugasemd ? String(l.athugasemd).slice(0, 200) : null, updated_at: now });
     }
+    // Forreikningurinn brást og skjárinn sendi enga talningu → dálkurinn er ekki sendur (vistuð talning helst).
+    if (!fyrir && upserts.every(u => u.ajour_vid_vistun == null)) for (const u of upserts) delete u.ajour_vid_vistun;
     try {
       if (eyda.length) {
         const r = await fetch(`${SUPABASE_URL}/rest/v1/nlsh_manadarlok?month=eq.${month}&verk_nr=in.(${eyda.map(v => `"${v}"`).join(',')})`, { method: 'DELETE', headers: H() });
@@ -157,13 +160,14 @@ async function stada(month) {
 async function frysta(month) {
   try {
     const P = await reikna(month);
-    const M = P.skyrsla.manudir[P.skyrsla.manudir.length - 1];
-    if (M.fryst) return json(200, P);
+    const Man = P.skyrsla.manudir[P.skyrsla.manudir.length - 1];
+    if (Man.fryst) return json(200, P);
     const now = new Date().toISOString();
     const r = await fetch(`${SUPABASE_URL}/rest/v1/nlsh_manadarlok?on_conflict=month,verk_nr`, {
       method: 'POST', headers: { ...H(), Prefer: 'resolution=merge-duplicates,return=minimal' },
-      body: JSON.stringify(M.lines.map(l => ({ month, verk_nr: l.verk_nr, lokatala: l.stada, stakar_man: l.delta, heilar_man: l.delta_heilar,
-        upphaed_man: l.upphaed_man, fryst_at: now, fryst_heimild: 'Efnislisti NLSH — fest handvirkt', updated_at: now }))) });
+      body: JSON.stringify(Man.lines.map(l => ({ month, verk_nr: l.verk_nr, lokatala: l.stada, stakar_man: l.delta, heilar_man: l.delta_heilar,
+        upphaed_man: l.upphaed_man, ajour_vid_vistun: l.ajour_vid_vistun != null ? l.ajour_vid_vistun : l.ajour_nu,
+        fryst_at: now, fryst_heimild: 'Efnislisti NLSH — fest handvirkt', updated_at: now }))) });
     if (!r.ok) throw new Error(`frysta: ${r.status} ${(await r.text()).slice(0, 200)}`);
     return json(200, await reikna(month));
   } catch (e) { return json(502, { error: e.message }); }
@@ -174,23 +178,27 @@ async function reikna(month) {
   const fra = `${month}-01`;
   const til = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);   // fyrsti dagur næsta mánaðar
 
-  let groups, manRows, lokRows, raufRows = [], raufYfir = [], drogRows = [], tvRows = [];
+  let groups, manRows, lokRows, nuRows, skra = null, raufRows = [], raufYfir = [], drogRows = [], tvRows = [];
   {
     const nofn = `project_name=in.(${NLSH_NAMES.map(n => `"${n}"`).join(',')})`;
-    const [g, mr, lr, rr, ry, dr, tv] = await Promise.all([
+    const [g, mr, lr, rr, ry, dr, tv, nu, ms] = await Promise.all([
       fetch(`${SUPABASE_URL}/rest/v1/rpc/nlsh_stada`, { method: 'POST', headers: H(), body: JSON.stringify({ p_names: NLSH_NAMES, p_fra: fra, p_til: til }) }),
       fetch(`${SUPABASE_URL}/rest/v1/rpc/nlsh_stada_manudir`, { method: 'POST', headers: H(), body: JSON.stringify({ p_names: NLSH_NAMES, p_til: til }) }),
-      fetch(`${SUPABASE_URL}/rest/v1/nlsh_manadarlok?select=month,verk_nr,lokatala,athugasemd,updated_at,stakar_man,heilar_man,upphaed_man,fryst_at,fryst_heimild,teknar_fram&order=month`, { headers: H() }),
+      fetch(`${SUPABASE_URL}/rest/v1/nlsh_manadarlok?select=month,verk_nr,lokatala,athugasemd,updated_at,stakar_man,heilar_man,upphaed_man,fryst_at,fryst_heimild,teknar_fram,ajour_vid_vistun&order=month`, { headers: H() }),
       fetch(`${SUPABASE_URL}/rest/v1/ajour_registrations?select=serial_number,registration_status,checked_date,execution_date,subject&${nofn}&category_group=ilike.Raufar*&limit=5000`, { headers: H() }),
       fetch(`${SUPABASE_URL}/rest/v1/nlsh_raufar_metrar?select=serial_number,metrar,athugasemd,updated_at&limit=5000`, { headers: H() }),
       fetch(`${SUPABASE_URL}/rest/v1/invoice_drafts?worksite_name=ilike.*landssp*&select=id,work_month,status,payday_invoice_id,total_m_vsk,materials_jsonb`, { headers: H() }),
       // Kort-merkt tvítök (skr_skraningar.ajour_gogn.tvitak_af) — innlestrar-tvítök sem mega ekki teljast í sjálfvirku raufa-tillögunni (16.11 innlestrargalli). Endurheimsóknir/lagfæringar án tvitak_af haldast.
       fetch(`${SUPABASE_URL}/rest/v1/skr_skraningar?verk_id=eq.4&ajour_gogn->>tvitak_af=not.is.null&eytt=not.is.true&ajour_serial=not.is.null&select=ajour_serial&limit=5000`, { headers: H() }),
+      // STAÐAN NÚNA (04.12.2026): kláraðar skráningar per flokk eins og þær standa í dag — líka án dagsetningar.
+      fetch(`${SUPABASE_URL}/rest/v1/rpc/nlsh_stada_nuna`, { method: 'POST', headers: H(), body: JSON.stringify({ p_names: NLSH_NAMES }) }),
+      saekjaMetraskra(),   // 2.11: metraskrá stokka úr Google Sheets (annars síðasta lesna eintak) — kastar aldrei
     ]);
-    for (const [r, n] of [[g, 'nlsh_stada'], [mr, 'nlsh_stada_manudir'], [lr, 'lokatölur']]) {
+    for (const [r, n] of [[g, 'nlsh_stada'], [mr, 'nlsh_stada_manudir'], [lr, 'lokatölur'], [nu, 'nlsh_stada_nuna']]) {
       if (!r.ok) throw new Error(`${n}: ${r.status} ${(await r.text()).slice(0, 200)}`);
     }
-    [groups, manRows, lokRows] = await Promise.all([g.json(), mr.json(), lr.json()]);
+    [groups, manRows, lokRows, nuRows] = await Promise.all([g.json(), mr.json(), lr.json(), nu.json()]);
+    skra = ms;
     if (rr.ok) raufRows = await rr.json();
     if (ry.ok) raufYfir = await ry.json();   // taflan getur vantað í eldra umhverfi — þá bara Description
     if (dr.ok) drogRows = await dr.json();
@@ -210,13 +218,18 @@ async function reikna(month) {
     if (r.subject && !e.subject) e.subject = r.subject;
     raufBy.set(sn, e);
   }
-  const raufar = [...raufBy.values()].map(e => {
+  let raufar = [...raufBy.values()].map(e => {
     const lesid = raufMetrar(e.subject), y = yfir.get(e.serial_number);
     const metrar = y ? Number(y.metrar) : (lesid ? lesid.metrar : null);
     return { serial_number: e.serial_number, done: e.done, dags: e.dags, man: e.dags ? String(e.dags).slice(0, 7) : null,
       lysing: e.subject, lesid, yfirskrift: y ? Number(y.metrar) : null, athugasemd: y ? y.athugasemd : null, metrar,
       tvitak: tvitak.has(e.serial_number) };
   }).sort((a, b) => String(b.dags || '').localeCompare(String(a.dags || '')) || (+b.serial_number - +a.serial_number));
+  // Metraskráin (04.12.2026, Agnar: „lesa metrana … í sér dálk"): hver skráning fær skra_metrar; þar sem skráin
+  // ber tölu gildir hún, annars yfirskrift / lesið ummál. RS.stada = staða 2.11 núna (allar línur skrárinnar,
+  // líka án verknúmers, + kláraðar Ajour-skráningar utan hennar). RS = null → skráin náðist hvergi.
+  const RS = M.raufarStada(raufar, skra ? skra.rows : null);
+  if (RS) raufar = RS.rows;
   const raufMan = new Map();   // month → metrar (Done) — tvítök (tvitak_af) teljast ekki
   for (const r of raufar) if (r.done && r.man && r.metrar != null && !r.tvitak) raufMan.set(r.man, (raufMan.get(r.man) || 0) + r.metrar);
 
@@ -253,6 +266,21 @@ async function reikna(month) {
     if (!nyjar.has(r.manudur)) nyjar.set(r.manudur, new Map());
     const mp = nyjar.get(r.manudur); mp.set(vn, (mp.get(vn) || 0) + (Number(r.nyjar) || 0));
   }
+  // ── STAÐAN NÚNA per verklið (04.12.2026) ────────────────────────────────
+  const ajourNu = new Map(VERK.map(v => [v.verk_nr, 0]));
+  for (const r of nuRows) { const vn = verkAf(r.category_group); if (vn) ajourNu.set(vn, ajourNu.get(vn) + (Number(r.done_alls) || 0)); }
+  // Nýja reglan gildir fyrir opna mánuði EFTIR síðasta senda mánuð (frosinn, eða drög send með NLSH-línum).
+  let sidastiFrosni = null;
+  for (const r of lokRows) if (r.fryst_at && (!sidastiFrosni || r.month > sidastiFrosni)) sidastiFrosni = r.month;
+  for (const d of drogRows) {
+    const sent = !!(d.payday_invoice_id || d.status === 'invoiced');
+    if (sent && Array.isArray(d.materials_jsonb) && d.materials_jsonb.some(x => x && x.nlsh && x.verk_nr) && (!sidastiFrosni || d.work_month > sidastiFrosni)) sidastiFrosni = d.work_month;
+  }
+  // Seinni mánuður með vistaða lokatölu tók stöðuna: opinn mánuður á undan honum fær þá ekkert nýtt (tillaga = fyrri
+  // staða), annars teldist sama verk á tveimur efnislistum.
+  const sidastaLok = new Map();
+  for (const r of lokRows) if (r.lokatala != null && (!sidastaLok.has(r.verk_nr) || r.month > sidastaLok.get(r.verk_nr))) sidastaLok.set(r.verk_nr, r.month);
+
   // ── Sendir mánuðir eru FROSNIR (Agnar 06.10.2026) ──────────────────────
   // Frosin röð (fryst_at) ber stakar/heilar/upphæð mánaðarins eins og þau voru send og er aldrei
   // endurreiknuð — hvorki eftir reglunni né Ajour. Sept 2025 – ágúst 2026 frystir úr senda blaðinu
@@ -290,16 +318,24 @@ async function reikna(month) {
         const stakar = x ? Number(x.stakar) || 0 : 0, h = x ? Number(x.qty) || 0 : 0;
         s = { month: mo, verk_nr: vn, lokatala: r3(prevStada.get(vn) + stakar), stakar_man: stakar, heilar_man: h,
           upphaed_man: x ? Math.round(h * (Number(x.rate_m_vsk) || v.rate)) : 0, fryst_at: nowIso,
+          ajour_vid_vistun: s && s.ajour_vid_vistun != null ? Number(s.ajour_vid_vistun) : (v.metrar ? null : ajourNu.get(vn)),
           fryst_heimild: `reikningsdrög #${d.id} (sent)`, athugasemd: s ? s.athugasemd : null, updated_at: nowIso };
         nyFrysting.push(s);
       }
       const fryst = !!(s && s.fryst_at);
       const lokatala = s ? Number(s.lokatala) : null;
-      // TILLAGA (06.10.2026): staða í lok fyrri mánaðar + nýjar lokanir mánaðarins í Ajour.
-      // Áður var heildartala Ajour notuð þegar lokatölu vantaði — en lokatölurnar (Aðalskjalið)
-      // eru hærri en Ajour á 2.11 og 3.1, svo ágúst 2026 sýndi −131 og −24 (lokanir ganga ekki
-      // til baka). Án nokkurra lokatalna er tillagan = heildartala Ajour, eins og áður.
-      const tillaga = prevStada.get(vn) + nyMan;
+      // TILLAGA (04.12.2026, Agnar: „alltaf notast við síðasta mánuðs efnislista til að gera þann nýja"):
+      // STAÐAN NÚNA — talning Ajour í dag + leiðrétting línunnar (1.2: −35; 3.1: bilið við síðasta vistaða
+      // efnislista; 2.11: metraskráin). Mismunurinn við stöðu fyrri mánaðar er nýi efnislistinn; hann má vera
+      // neikvæður (stærð breytt eftir á: gamli flokkurinn lækkar, nýi hækkar).
+      // Gamla reglan (06.10.2026: staða fyrri mánaðar + nýjar lokanir mánaðarins í Ajour) gildir áfram fyrir opinn
+      // mánuð á undan sendum mánuði, og á 2.11 þegar metraskráin næst hvergi.
+      const leidr = v.metrar ? null : M.leidretting(vn, mo, lokRows);
+      const stadaNu = v.metrar ? (RS ? RS.stada : null) : M.r2(ajourNu.get(vn) + leidr);
+      const nyRegla = !fryst && stadaNu != null && (!sidastiFrosni || mo > sidastiFrosni);
+      const seinni = nyRegla && (sidastaLok.get(vn) || '') > mo;
+      const tillaga = nyRegla ? (seinni ? prevStada.get(vn) : stadaNu) : prevStada.get(vn) + nyMan;
+      const regla = fryst ? 'fryst' : nyRegla ? (seinni ? 'seinni' : 'nu') : 'manudur';
       const st = lokatala != null ? lokatala : tillaga;
       const stud = studull(v, mo);
       const delta = fryst ? r3(Number(s.stakar_man) || 0) : r3(st - prevStada.get(vn));
@@ -309,13 +345,15 @@ async function reikna(month) {
       prevStada.set(vn, st); prevHeilar.set(vn, heilar); prevUpph.set(vn, upphaed);
       prevTF.set(vn, s && s.teknar_fram != null ? Number(s.teknar_fram) || 0 : 0);
       return { verk_nr: vn, ajour_cum: Math.round(ajour_cum * 100) / 100, ny_ajour: nyMan, ny_ajour_hratt: nyHratt, teknar_fram: s && s.teknar_fram != null ? Number(s.teknar_fram) : 0, tillaga: Math.round(tillaga * 100) / 100, lokatala, stada: st, studull: stud, heilar, upphaed,
-        delta, delta_heilar, upphaed_man, fryst };
+        delta, delta_heilar, upphaed_man, fryst,
+        regla, ajour_nu: v.metrar ? null : ajourNu.get(vn), leidr, stada_nu: stadaNu,
+        ajour_vid_vistun: s && s.ajour_vid_vistun != null ? Number(s.ajour_vid_vistun) : null };
     });
     const t = rows.reduce((a, r) => { a.stakar += r.stada; a.heilar += r.heilar; a.upphaed += r.upphaed; a.delta += r.delta; a.upphaed_man += r.upphaed_man; return a; },
       { stakar: 0, heilar: 0, upphaed: 0, delta: 0, upphaed_man: 0 });
     const fr = rows.every(r => r.fryst);
     const fsr = fr ? [...lm.values()].concat(nyFrysting.filter(x => x.month === mo)).find(r => r.fryst_at) : null;
-    skyrslaMan.push({ month: mo, lines: rows, totals: t, vistad: lm.size, fryst: fr,
+    skyrslaMan.push({ month: mo, lines: rows, totals: t, vistad: lm.size, fryst: fr, ny_regla: rows.some(r => r.regla === 'nu' || r.regla === 'seinni'),
       fryst_heimild: fsr ? fsr.fryst_heimild : null,
       sent: dSent ? { id: d.id, total_m_vsk: Math.round(Number(d.total_m_vsk) || 0), payday_invoice_id: d.payday_invoice_id || null } : null });
   }
@@ -338,15 +376,62 @@ async function reikna(month) {
     skyrsla: {
       verk: VERK.map(v => ({ verk_nr: v.verk_nr, label: v.label, rate: v.rate, fjoldi: v.target || null, full: studull(v, month) === 1, studull: studull(v, month), metrar: !!v.metrar })),
       manudir: skyrslaMan,
-      reglur: 'Opnir mánuðir: heild = stakar/2 nema gólf/hæðarskil (1=1). 2.11 í metrum (ummál úr Ajour). Sendir mánuðir eru frosnir eins og þeir voru sendir — leiðrétting kemur fram sem mismunur í næsta mánuði. Án lokatölu: staða fyrri mánaðar + nýjar lokanir í Ajour.',
+      reglur: 'Nýr efnislisti = staðan núna − staðan á síðasta efnislista. Staðan núna = kláraðar skráningar í Ajour í dag + föst leiðrétting (1.2: −35); 2.11 í metrum úr metraskrá stokka. Heild = stakar/2 nema gólf/hæðarskil (1=1). Sendir mánuðir eru frosnir eins og þeir voru sendir.',
     },
+    regla: { heiti: 'stada-nuna', sidasti_sendi: sidastiFrosni,
+      leidrettingar: Object.fromEntries(Object.entries(M.LEIDR).map(([k, x]) => [k, { fast: x.fast != null ? x.fast : null, sjalf: !!x.sjalf, heimild: x.heimild }])) },
     raufar: {
       rows: raufar,
+      // Metraskráin: stada_nu = staða 2.11 núna; skra = eintakið sem gilti (lifandi úr Google Sheets, annars síðasta lesna).
+      stada_nu: RS ? RS.stada : null,
+      skra: skra && RS ? { lifandi: !!skra.lifandi, saekt_at: skra.saekt_at || null, villa: skra.villa || null, linur: skra.rows.length,
+        samtals: RS.skra_m, utan_m: RS.utan_m, an_numers: RS.an_numers, an_numers_m: RS.an_numers_m, ekki_i_ajour: RS.ekki_i_ajour,
+        kontroll: skra.rows.kontroll != null ? skra.rows.kontroll : null, villur: RS.villur } : { lifandi: false, villa: 'metraskráin náðist ekki og ekkert eintak er til', linur: 0 },
       per_man: Object.fromEntries([...raufMan.entries()].sort().map(([k, v]) => [k, Math.round(v * 100) / 100])),
       olesin: raufar.filter(r => r.done && r.metrar == null).length,
       tvitok: raufar.filter(r => r.tvitak).length,   // sleppt úr sjálfvirku tillögunni
     },
   };
+}
+
+// ── Metraskrá stokka (2.11) ─────────────────────────────────────────────────────────────────────────
+// Aðalskjalið „Landsspítalinn" → flipinn „loftstokkar" (sheetId — flipinn má heita hvað sem er). Lesið lifandi
+// með Google-tengingu hubbsins (6 s þak); bregðist það eða komi tómt/hálft blað gildir síðasta lesna eintak í
+// app_kv['nlsh_metraskra'] (veljaMetraskra) — staðan fer aldrei í núll af því að blað náðist ekki.
+const METRASKRA = { id: '1X46Cf11JCE_PMdA3C6LsOtlVbv6ZDlS53-9WLC-pezI', sheetId: 225827156, kv: 'nlsh_metraskra' };
+let _msMinni = null;   // sami lestur dugar innan eins kalls (POST reiknar tvisvar)
+async function saekjaMetraskra() {
+  if (_msMinni && Date.now() - _msMinni.t < 20000) return _msMinni.v;
+  const geymtP = fetch(`${SUPABASE_URL}/rest/v1/app_kv?key=eq.${METRASKRA.kv}&select=value`, { headers: H() })
+    .then(r => (r.ok ? r.json() : [])).then(a => (a[0] && a[0].value) || null).catch(() => null);
+  let lifandi = null, villa = null;
+  try {
+    const token = await Promise.race([require('./_google.js').freshAccessToken(),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('Google-tóki svaraði ekki á 6 s')), 6000))]);
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 6000);
+    try {
+      const r = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${METRASKRA.id}/values:batchGetByDataFilter`, {
+        method: 'POST', signal: ac.signal, headers: { Authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ valueRenderOption: 'UNFORMATTED_VALUE',
+          dataFilters: [{ gridRange: { sheetId: METRASKRA.sheetId, startRowIndex: 0, endRowIndex: 1000, startColumnIndex: 0, endColumnIndex: 14 } }] }) });
+      if (!r.ok) throw new Error(`Google Sheets ${r.status}`);
+      const j = await r.json();
+      const values = ((((j.valueRanges || [])[0] || {}).valueRange) || {}).values;
+      lifandi = M.lesaMetraskra(values);
+      if (!lifandi || !lifandi.length) { lifandi = null; throw new Error('metraskráin las tóm eða hausinn fannst ekki'); }
+    } finally { clearTimeout(tm); }
+  } catch (e) { villa = String((e && e.message) || e).slice(0, 200); }
+  const geymt = await geymtP;
+  const v = M.veljaMetraskra(lifandi, geymt, villa);
+  // Nýtt eintak geymt aðeins þegar skráin breyttist; bregðist skrifin er lesturinn samt gildur.
+  if (v && v.lifandi && JSON.stringify(v.rows) !== JSON.stringify((geymt && geymt.rows) || null)) {
+    try {
+      await fetch(`${SUPABASE_URL}/rest/v1/app_kv?on_conflict=key`, { method: 'POST', headers: { ...H(), Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify({ key: METRASKRA.kv, value: { rows: v.rows, saekt_at: v.saekt_at, samtals: M.skraSumma(v.rows) } }) });
+    } catch (_) { /* eintakið er aðeins varaleið */ }
+  }
+  _msMinni = { t: Date.now(), v };
+  return v;
 }
 
 function sidastiManudur() {
@@ -360,4 +445,6 @@ function json(statusCode, payload) { return resp(statusCode, JSON.stringify(payl
 function resp(statusCode, body, headers) { return { statusCode, headers, body }; }
 
 // ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+exports._reikna = reikna;                                  // próf
+exports._nullaMinni = () => { _msMinni = null; };          // próf
 { const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'nlsh-stada' }); }

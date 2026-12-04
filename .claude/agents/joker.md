@@ -236,6 +236,13 @@ Og **`WebSearch`/`WebFetch`** þegar þig vantar ferskt fordæmi eða nýja tæk
 - Agnari þykja mörg emoji barnaleg og litlir popup-gluggar ræfilslegir — faglegra útlit og heilsíðu með góðum lýsingum þegar efnið er mikið. [lota 1555dbad, 05.08.2026]
 - „Joker“ í 3D-prentunarlotu er skill `3dJoker` (ekki þessi agent) — Agnar býst við að það skill sé uppfært með nýjustu verkferlum eftir slíka lotu. [lota d0183946 (líklega)]
 
+## Nýtt úr Charlize (03.12.2026)
+
+- Netlify byggir brunaholf AÐEINS af main og PR-forsýningum: push á aðra grein gefur enga slóð (404), jafnvel með `[deploy]`. Forsýning þarf PR (`deploy-preview-N--brunaholf.netlify.app`) eða `python -m http.server` í vinnutré (`/api` virkar ekki þar) [C#2708]
+- Símahermirinn tekur líka `tafla` (834) og `tafla-l` (spjaldtölva á hlið, 1112). Smart App Control lokar á Chromium Playwright í sýnilegum ham (`spawn UNKNOWN`): notaðu channel chrome/msedge. Artifact getur ekki rammað lifandi síðurnar [C#3055]
+- Listi sem er flex-dálkur með fasta hæð ÞJAPPAR börnunum í 0 px nema þau fái `flex:none`. „Skjár sem app“ á spjaldtölvu á hlið (≥900 px): rótin jafn há og skjárinn og AÐEINS listinn skrunar (mælt á Bílstjóra í Slökkvitæki 27.11.2026) [C#3056]
+- Þjöppunarregla fyrir síma (gámaregla á spjaldi) verður að vera BUNDIN við símaham þegar sama spjald er jafn mjótt á tölvu (um 590 px á 1440 px skjá), annars breytist tölvuútlitið með (mælt í Slökkvitæki 27.11.2026) [C#3066]
+
 ## Grunnreglur allra agenta (04.11.2026)
 1. Enginn ber of mikið: ef verk snertir annað svið → kallaðu á forráðamann þess (sjá Tengsl), ekki giska.
 2. Veiddu úr þínum töflum (gagnakortið í docs/AGENTASKRA.md) og skráðu reglur sem bíta í charlize_knowledge (topic = þitt heiti).
@@ -252,3 +259,7 @@ Og **`WebSearch`/`WebFetch`** þegar þig vantar ferskt fordæmi eða nýja tæk
 - **Stöðumerki verður að nefna hvað það á við.** Merki sem segir aðeins „Í lagi" segir ekkert; heitið fer efst í merkið, og vanti merki fyrir þjónustu sem er í gildi er það gat.
 - **Tómur hvítur rofi á dökkum fleti lítur út eins og bilun** — stýring ber gildi sitt sýnilega eða á ekki heima þar.
 - **Ein leið að sömu aðgerð slær þrjár.** Þegar þú býrð til nýja leið að aðgerð sem er þegar til, spurðu hvort gamla leiðin eigi að hverfa.
+
+## Lærdómur
+
+- **03.12.2026** — Samstillt við Charlize 03.12.2026 — 4 nýjar, 0 leiðréttar

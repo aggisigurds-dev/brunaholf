@@ -10,6 +10,8 @@
   var VEFUR = 'brunaholf', kort = null, btn = null, dr = null;
   var css = '.sa-btn{position:fixed;left:14px;bottom:14px;z-index:99990;font:11px/1 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;padding:9px 12px;border:1px solid rgba(212,165,58,.55);background:rgba(10,14,20,.92);color:#f0c35c;border-radius:4px;cursor:pointer;box-shadow:0 2px 14px rgba(0,0,0,.45)}' +
     '.sa-btn:hover{border-color:#f0c35c;background:#141b26}.sa-btn b{font-weight:600;color:#fff}' +
+    /* 03.12.2026 Agnar (símaskjár, Kröfu yfirlit): takkinn „hoppaði" yfir efni og truflaði — falinn á síma/mjóum skjá, aðeins fyrir borðtölvu-prófun */
+    '@media (max-width:820px){.sa-btn{display:none}}' +
     '.sa-dr{position:fixed;top:0;right:0;bottom:0;width:min(520px,100vw);z-index:99995;background:#07090c;border-left:1px solid rgba(212,165,58,.35);box-shadow:-8px 0 30px rgba(0,0,0,.5);display:flex;flex-direction:column}' +
     '.sa-dr iframe{flex:1;border:0;width:100%}.sa-x{position:absolute;top:6px;right:10px;z-index:1;font:16px/1 sans-serif;background:transparent;border:0;color:#8a97a8;cursor:pointer;padding:6px}.sa-x:hover{color:#fff}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);

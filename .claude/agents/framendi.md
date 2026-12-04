@@ -289,7 +289,7 @@ tekjur (klárað en ógreitt). `renderSkyrslur(t)` í `index.html`.
   uppfærir, eigið id-nafnrými `CG-Sxx` svo það rekist ekki á staðbundna `cg_user` teljara).
   `window.cgFetchShared()` (kallað við ræsingu) sækir þessar færslur og bætir í
   `CG_SHARED`/`CG_REGISTRY`/`CG_VALUES`. Á Slökkvitæki-hliðinni: `js/patches/
-  296-cg-capture.js` — fljótandi „🎯 CG" takki neðst t.v. á ÖLLUM síðum, sami
+  297-cg-capture.js` (**leiðrétt 03.12.2026:** skráin heitir 297, mælt með `ls`; hér stóð „296-cg-capture.js“) — fljótandi „🎯 CG" takki neðst t.v. á ÖLLUM síðum, sami
   smell-á-töluna-flæði, POSTar beint á `https://brunaholf.netlify.app/api/cg-entries`
   með `source_app:'slokkvitaeki'`.
 - **CG-01…04 í cg_entries (2026-10-29, verkefnalisti 664205fc)**: innbyggðu CG skrifast líka í
@@ -384,9 +384,13 @@ fjórar tölvur í sama rými vinna
   gagna** (krafa send/staðfest/greidd/falin, nótur, drög, körfur, punktar, breytingar á tímum,
   stillingar sem snerta reikninga) **VERÐUR að skrifast á þjóninn** (Supabase-tafla eða
   `/api/app-state` með SÉR-lykli) **og lesast þaðan** — aldrei aðeins í `localStorage`,
-  `sessionStorage` eða `state.ui`. `localStorage` er leyfilegt fyrir útlitsval eins vafra
-  (sía, röðun, samanbrot, þema, hver er við vélina) og fyrir skyndiminni sem þjónninn
-  endurhleður. `state.ui` (hub_state) er heilt object sem hver vél yfirskrifar — vinnustaða
+  `sessionStorage` eða `state.ui`. **Leiðrétt 03.12.2026:** undanþágan um „útlitsval eins vafra" féll úr gildi 15.10.2026
+  (Agnar: „ég vill ekki sjá neinstaðar neina slíka stillingu að það virki bara í einhverju ákveðnu tæki"). Hvert val notandans
+  (sía, röðun, samanbrot, þema, sýn, hamur, kveikt/slökkt, dálkabreidd) fer í hub_state (`state.ui.<lykill>` + `save()`,
+  `vidmotLesa`/`vidmotSetja`) og er eins á öllum vélum; nýjasta valið ræður. Í `localStorage` mega aðeins vera: skyndiminni sem
+  þjónninn endurhleður, tímabundin staða (activeTab, bakk, ósend drög) og „hver er við vélina" (`bh_me`). Skrif á þjón aðeins við
+  raunverulegan smell. (hér stóð: „`localStorage` er leyfilegt fyrir útlitsval eins vafra (sía, röðun, samanbrot, þema, hver
+  er við vélina) og fyrir skyndiminni sem þjónninn endurhleður.“) `state.ui` (hub_state) er heilt object sem hver vél yfirskrifar — vinnustaða
   á ekki heima þar. Dæmi um rétta leið: `krofur_yfirlit_meta` (confirmed/sent/done/hidden/
   paid/note), `invoice_drafts`, `reikningspunktar.karfa`, `app_kv` (`ky_settings`).
   Úttekt á vafra-lyklum: `docs/UTTEKT-VAFRASTADA-20260905.txt` (brunaholf).
@@ -403,7 +407,8 @@ er ÚRELTUR — sá sem fylgir honum endurvekur villuna sem Agnar kvartaði yfir
 - `state.tabs` er aðeins SKRÁ yfir flipana (heiti, tákn, url). **Röð þess skiptir engu.** Nýr flipi sem skjalið
   þekkir ekki birtist aftast (fyrir ofan Stillingar).
 - Útlit óbreytt: merkt lína = gull ◆-flokkafyrirsögn (`css/theme.css` `.tab-sep .sep-label`), síður 30 px
-  inndregnar. Lestu athugasemdina við index.html:2607 áður en þú snertir stikuna.
+  inndregnar. Lestu athugasemdina við index.html:2607 áður en þú snertir stikuna. (**Leiðrétt 03.12.2026:** athugasemdin er nú
+  í index.html:2644; línunúmerið flakkar, grep `HLIÐARSTIKA v2`.)
 
 ## Lærdómur
 
@@ -424,12 +429,15 @@ er ÚRELTUR — sá sem fylgir honum endurvekur villuna sem Agnar kvartaði yfir
   `verkkaupar` (iframe → verkkaupar.html) · `verkfaeri` (ytri slóð verkfaeri.netlify.app). Dreifarinn `render()` er index.html:2875–2933.
 - **04.11.2026 — dauður kóði og smávillur:** `renderVerkefnalisti` (index.html:25480) er aldrei kallað (~120 línur); `vidskiptavinir`
   er tvítekinn í `DEFAULT_STATE.tabs` (1593 og 1643); `verkefnastada`/`gogn`/`utgjold` hafa `sheetCsv:''` → tómir nema slóð sé sett.
-  Ekki laga framhjá verkefnalistanum.
+  **Leiðrétt 03.12.2026:** lagaðu þetta sjálfur þegar það er innan verksins sem þú ert í og lagfæringin er afturkræf; röð á
+  Verkefnalistann aðeins ef Agnar biður um það, mest ein á lotu (grunnregla 3). (hér stóð: „Ekki laga framhjá verkefnalistanum.“)
 - **04.11.2026 — skil:** Efnislistinn er `bokari`, Drög-stöðin `rukkari` — þú á aðeins flipaskelina, ekki efnið.
 
 - **16.10.2026** — Uppgjör 16.10.2026 úr Stílstjóra-lotunni: Sími Agnars keyrir Force Dark sem ekki slekkst — allar hub-síður þurfa `<meta name="color-scheme">` (lagað 28.08 á 32/32, en starfsmenn.html er í dag EINA af 36 síðum sem vantar hann). Kröfu yfirlit-strimillinn (04.09 „Þetta er enþá í klessu … jafnt alls staðar á milli“): mæla bil á hverjum hnapp fyrir sig, ekki eitt gildi.
 
 - **16.10.2026** — 15.10.2026 — hliðarstikan „alltaf í veseni": rótin var hub_state-samstillingin — let _serverHasRecord = false í HVERRI hleðslu ⇒ hver vistun á undan fyrstu heppnuðu samstillingu sendi ALLT staðbundið ástand ({key:hub_state, value:state}) og skipti þjónsfærslunni út; flushSyncNow keyrir á pagehide svo vél sem er SLÖKKT með gamla stiku sendi hana á leiðinni út og þurrkaði hinar þrjár (grunnmynd 68 flipar/6 flokkalínur/30 faldir → þjónn 61/0/2). Lagað: null = óvitað, heilskrif aðeins eftir séð 404 + engin snapshot, annars alltaf patch; stikan endurheimt úr tmp/stika-grunnmynd.json; nýr „✓ Vista" skolar strax og borði segir satt. VÖRNIN VIRKAR FYRST ÞEGAR HVER VÉL HEFUR GERT Ctrl+F5. Útilokað með mælingu 12.10: ensureNewTabs endurraðar ekki, migration endurnefnir ekki, RPC skiptir topp-lykli út heilum.
+
+- **03.12.2026** — Samstillt við Charlize 03.12.2026 — 1 ný, 5 leiðréttar
 
 ## Efnislisti .gb2 · Viðskiptavinir · Kröfu yfirlit — hvar hlutirnir búa (16.10.2026)
 
@@ -441,8 +449,11 @@ Lota 16.10.2026 (commit 8860d86 → 9f78dd9), allt í `index.html`, grep á nöf
   fullt við flipaskipti). Titilröðin: nafn verkkaupa er `button#gr-cust-open.gb-custlink` → Viðskiptavinir.
   Kr/klst-reitir sýna `fmtInn()` (þúsundapunktur) og endursníðast við `blur`, aldrei við ásláttur.
 - **Afhending milli flipa í sömu síðu:** `window.__bhOpna = { kt, nafn }`, eytt við lestur. ALDREI sessionStorage/
-  localStorage fyrir slíkt — `tools/audit-vafrastada.cjs` (slokkvitaeki, pre-push) telur lyklana á móti grunnlínu
-  (brunaholf ls 35) og stöðvar ýtingar beggja repóa ef nýr lykill bætist við.
+  localStorage fyrir slíkt — `tools/audit-vafrastada.cjs` (slokkvitaeki) telur lyklana á móti grunnlínu
+  (brunaholf ls 35). **Leiðrétt 03.12.2026:** pre-push vörðurinn er AF síðan 10.11.2026 (`exit 0`), svo ekkert stöðvar
+  ýtinguna sjálfkrafa: keyrðu vörðinn (eða `node tools/audit-all.cjs --static`) handvirkt í slokkvitaeki þegar þú bætir við
+  vafralykli og segðu frá rauðu. (hér stóð: „(slokkvitaeki, pre-push) telur lyklana … og stöðvar ýtingar beggja repóa ef nýr
+  lykill bætist við.“)
 - **Viðskiptavinir (`renderVidskiptavinir`):** grindin `.vk-grid` teiknuð einu sinni; `teiknaLista()` (vinstri
   listi, leit `#vk-search`) og `velja(name)` → `loadDetail()` (hægri spjald 02–08) uppfæra hvort í sínu lagi.
   `openModal()` (verðskrá per verkstað) og `load()` óbreytt frá fyrri útgáfu. Sjálfgefið fyrsta félag valið >980 px.
@@ -512,6 +523,10 @@ og Landsbanka-kröfur teljast EKKI. Sótt úr `load()` í Kröfu yfirliti (ekki 
 - Vinnubók er readonly — Agnar er „eiginlega hættur að nota vinnubók“ og vill Kröfu yfirlit sem aðalstað; drög bera ákvörðun um dagvinnu/yfirvinnu (ev=0 eða ev>0) frá 15.10.2026. [C#888]
 - Agnari þykja mörg emoji barnaleg og litlir popup-gluggar ræfilslegir — hann vill faglegra útlit og heilsíðu með góðum lýsingum þegar efnið er mikið. [lota 1555dbad, 05.08.2026]
 - Bætir þú endapunkti við í brunaholf, uppfærðu viðkomandi agent í `.claude/agents/` í sömu lotu; birting er aðeins þegar HEAD-commit hefur `[deploy]` (engin build-skref). [lota e9205308 (líklega); netlify.toml]
+
+## Nýtt úr Charlize (03.12.2026)
+
+- Forsýning óbirtrar breytingar: Netlify byggir brunaholf aðeins af `main` og af PR (`deploy-preview-N--brunaholf.netlify.app`), aldrei af stakri grein (404, líka með `[deploy]`). Án PR: staðbundinn þjónn í vinnutré; þar virkar `/api` ekki. [C#2708]
 
 ## Grunnreglur allra agenta (04.11.2026)
 1. Enginn ber of mikið: ef verk snertir annað svið → kallaðu á forráðamann þess (sjá Tengsl), ekki giska.

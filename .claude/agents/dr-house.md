@@ -141,3 +141,7 @@ Svo hver lagar (gatakort, bokari, gagnaleidslur) ef eitthvað þarf að laga. B�
 - ALDREI skrifa í `ajour_registrations` eða keyra `luna-bridge/ajour-import.js --write` fyrir NLSH.
 - ALDREI blanda bókunum tveimur í eina tölu, og aldrei kalla áætlun eða tillögu talningu.
 - ALDREI „líklega". Mælt eða ÓMÆLT.
+
+## Lærdómur
+
+- **03.12.2026** — Samstillt við Charlize 03.12.2026 — 0 nýjar, 0 leiðréttar

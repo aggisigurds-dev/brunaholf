@@ -86,7 +86,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://osfdzskyvisifcwyjkuk.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/theme.css?v=20261102d">
+<link rel="stylesheet" href="/css/theme.css?v=20261203a">
 <script src="/js/verkstadur.js?v=20261118a"></script>
 <style>
 *{box-sizing:border-box}
@@ -1440,6 +1440,12 @@ body[data-tab="reikningatenglar"] #luna-fab{display:none !important}
 <!-- 16.11.2026: útgáfuvakt — gylltur borði þegar ný útgáfa er komin í loftið (opinn flipi keyrði gamlan kóða allan daginn) -->
 <script src="/js/utgafuvakt.js?v=20261116a" defer></script>
 <script src="/js/adgangur-hub.js?v=20261103a" defer></script>
+<!-- 02.12.2026: Bókhald — lyklastýring (flipinn „Bókhald“); renderBokhald(t, $view) -->
+<script src="/js/bokhald-banki.js?v=20261203f" defer></script>
+<script src="/js/bokhald-stada.js?v=20261203b" defer></script>
+<script src="/js/bokhald-birgdir.js?v=20261203c" defer></script>
+<script src="/js/bokhald-bhskra.js?v=20261203b" defer></script>
+<script src="/js/bokhald.js?v=20261203i" defer></script>
 <script src="/js/kerfisheilsa-widget.js?v=20260805a" defer></script>
   <script src="/js/dags-snid.js?v=20260918b"></script>
 <!-- PWA service worker: clears all caches on install, ensures fresh content.
@@ -1614,6 +1620,7 @@ const DEFAULT_STATE = {
     {id:'vidskiptavinir', label:'Viðskiptavinir', icon:'🏢'},
     {id:'krofur', label:'Kröfur & Tekjur', icon:'📊'},
     {id:'hreyfingaryfirlit', label:'Hreyfingaryfirlit', icon:'📒'},
+    {id:'bokhald', label:'Bókhald', icon:'🧮'},
     {id:'nlsh',        label:'Landsspítalinn', icon:'🏥'},
     {id:'ajour',       label:'Ajour', icon:'📍'},
     {id:'maeting',    label:'Mæting', icon:'👥', sheetCsv:'https://docs.google.com/spreadsheets/d/e/2PACX-1vRXUTGE4Ui3eadS0kGX0d-5LvFbyt5SNWD6ToeRRn1MJ6zoiGng7RK5ZJOVEq6s_x8wkiNLpgU8nHJk/pub?output=csv'},
@@ -1907,7 +1914,7 @@ function clearDataCache(){
 function ensureNewTabs(s){
   if(!s || !Array.isArray(s.tabs)) return;
   if(!Array.isArray(s.bakendiLinks)) s.bakendiLinks = BAKENDI_LINK_SEED.map(x=>({...x}));
-  ['verkkaupar','dagurinn','jarvis','stjornbord','leidsogn','reikningatenglar','gerdreikninga','tilbunirReikningar','vinnubok','vinnustofa','verdskra','efniskostnadur','verdlisti','vorubirgdir','kvittanir','minverkefni','verkefnaskra','gogn','samthaetting','slokkvitaeki','okkarVerkefni','inbox','timavera','tvmaeting','verkstadapostur','verdsamanburdur','verkstadir','skuldunautar','skyrslur','skyrslustod','afkost','krofuyfirlit','drogstod','rekstrarskyrsla','fjarmalyfirlit','vidskiptavinir','krofur','hreyfingaryfirlit','nlsh','ajour','turbopaint','pdftools','spurningar','sjalfvirkni','vefryni','skodanir','brunayfirlit','verkfaeri','eydublod','multitool','skraalisti','driveleit','postleit','bakendi'].forEach(id=>{
+  ['verkkaupar','dagurinn','jarvis','stjornbord','leidsogn','reikningatenglar','gerdreikninga','tilbunirReikningar','vinnubok','vinnustofa','verdskra','efniskostnadur','verdlisti','vorubirgdir','kvittanir','minverkefni','verkefnaskra','gogn','samthaetting','slokkvitaeki','okkarVerkefni','inbox','timavera','tvmaeting','verkstadapostur','verdsamanburdur','verkstadir','skuldunautar','skyrslur','skyrslustod','afkost','krofuyfirlit','drogstod','rekstrarskyrsla','fjarmalyfirlit','vidskiptavinir','krofur','hreyfingaryfirlit','bokhald','nlsh','ajour','turbopaint','pdftools','spurningar','sjalfvirkni','vefryni','skodanir','brunayfirlit','verkfaeri','eydublod','multitool','skraalisti','driveleit','postleit','bakendi'].forEach(id=>{
     if(!s.tabs.find(t=>t.id===id)){
       const d = DEFAULT_STATE.tabs.find(t=>t.id===id);
       if(d){
@@ -2104,6 +2111,10 @@ function ensureNewTabs(s){
           const idx = s.tabs.findIndex(t=>t.id==='skyrslur');
           const idx2 = s.tabs.findIndex(t=>t.id==='krofuyfirlit');
           target = idx >= 0 ? idx + 1 : (idx2 >= 0 ? idx2 : -1);
+        } else if(id === 'bokhald'){
+          // Bókhald (02.12.2026) situr beint á eftir Hreyfingaryfirliti.
+          const idx = s.tabs.findIndex(t=>t.id==='hreyfingaryfirlit');
+          target = idx >= 0 ? idx + 1 : s.tabs.findIndex(t=>t.id==='tenglar');
         } else {
           target = s.tabs.findIndex(t=>t.id==='tenglar');
         }
@@ -2927,6 +2938,7 @@ function render(){
   if(t.id==='fjarmalyfirlit') return renderFjarmalyfirlit(t);
   if(t.id==='krofur') return renderKrofur(t);
   if(t.id==='hreyfingaryfirlit') return renderHreyfingar(t);
+  if(t.id==='bokhald') return (window.renderBokhald ? window.renderBokhald(t, $view) : ($view.innerHTML = '<div class="rg-wrap"><div class="rg-sub">Bókhald hleðst…</div></div>'));
   if(t.id==='reikningar') return renderReikningagerd(t);
   if(t.id==='gerdreikninga') return renderGerdReikninga(t);
   if(t.id==='vidskiptavinir') return renderVidskiptavinir(t);
@@ -12541,6 +12553,7 @@ async function renderGerdReikninga(t){
       .gb-field .k{font-family:var(--font-mono,ui-monospace,monospace);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#8f6a1c;margin-bottom:6px;display:flex;gap:8px;align-items:center}.gb-field .k .n{margin-left:auto;letter-spacing:0;text-transform:none;font-size:11px}
       .gb-field .fl{padding:3px 0;border-top:1px dashed rgba(143,106,28,.35)}.gb-field .fl small{color:#8f6a1c;margin-left:6px;font-size:11px}.gb-field .fl.p{white-space:pre-wrap}
       .gb-field .fb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.gb-field .fb .h{font-size:10.5px;color:#8f6a1c;flex:1 1 100%}.gb-field .fb .h a{color:#8f6a1c}
+      .gr-modal-bg.boss .gb-kragar{background:linear-gradient(180deg,#fbfaf6,#f1ede3);border-color:var(--edge,#c9c2b3);color:#2b2a27}.gr-modal-bg.boss .gb-kragar.vantar{background:linear-gradient(180deg,#fbf3d9,#f4e6b8);border-color:#d9b25a;color:#3e2c06}
       .gb-field-btn{height:30px;padding:0 10px;border:1px solid #5a4410;border-top-color:#f7e6b8;border-bottom-color:#2e2004;border-radius:4px;background:var(--gold-face,linear-gradient(180deg,#f3dc95,#b8892e));font:inherit;font-size:12px;font-weight:800;color:#161513;cursor:pointer}.gb-field-btn.ivory{border-color:var(--edge,#c9c2b3);border-bottom-color:#a89f8c;background:linear-gradient(180deg,#fff,#efeae0);font-weight:700}.gb-field-btn[disabled]{opacity:.6;cursor:default}
       .gr-modal-bg.boss .gb-samr{display:inline-block;padding:1px 7px;margin-right:6px;border-radius:2px;border:1px solid #5a4410;background:var(--gold-face,linear-gradient(180deg,#f3dc95,#b8892e));color:#2e2004;font-family:var(--font-mono,ui-monospace,monospace);font-size:10px;letter-spacing:.08em}
       .gb-hours{margin-top:2px}
@@ -12915,13 +12928,14 @@ async function renderGerdReikninga(t){
     }
     if(!painted) $meta.textContent = 'Sækir…';
     try{
-      const [wsR, pgR, drR, rdR, nlR, fdR] = await Promise.all([
+      const [wsR, pgR, drR, rdR, nlR, fdR, krR] = await Promise.all([
         cachedFetch('/api/worksites?year=combined', {force:!!force}),
         cachedFetch('/api/pricing-guide', {force:!!force}).catch(()=>null),
         cachedFetch('/api/invoice-drafts', {force:true}).catch(()=>null),
         cachedFetch('/api/redder-invoices', {force:!!force}).catch(()=>null),
         cachedFetch('/api/nlsh-dashboard', {force:!!force}).catch(()=>null),
         cachedFetch('/api/field-app?op=entries&days=400&shares=0', {force:true}).catch(()=>null),
+        cachedFetch('/api/ajour-kragar', {force:!!force}).catch(()=>null),
       ]);
       const ws = wsR ? await wsR.json() : {worksites:[]};
       // Fail (net-villa → pgR null, eða HTTP-villa → !pgR.ok) er AÐGREINT frá
@@ -12966,6 +12980,8 @@ async function renderGerdReikninga(t){
       }
       // Frá verkstað (Brunaþéttingar-appið): efni af lager + punktar per verkstað|mánuður → window.__FIELD
       try{ const fd = fdR && fdR.ok ? await fdR.json() : {rows:[]}; const F = {}; for(const e of (fd.rows||[])){ if(!e.worksite_name || !e.work_month) continue; const k = e.worksite_name+'|'+e.work_month; (F[k] = F[k] || {efni:[], punktar:[], kostn:[]}); if(e.kind==='efni') F[k].efni.push(e); else if(e.kind==='punktur') F[k].punktar.push(e); else if(e.kind==='kostnadur') F[k].kostn.push(e); } window.__FIELD = F; }catch(_){ window.__FIELD = window.__FIELD || {}; }
+      // 🔥 Kragar í Ajour (04.12.2026): kragar eru rukkaðir aukalega sem efni — Efnislistinn varar við ef þeir gleymast
+      try{ const kr = krR && krR.ok ? await krR.json() : null; if(kr && kr.kragar) window.__KRAGAR = kr.kragar; }catch(_){}
       // Persist a snapshot so the next open paints instantly (stale-while-revalidate).
       try{ localStorage.setItem('gr_snapshot_v1', JSON.stringify({WS,PG,DRAFTS,REDDER,NLSH_MONTHLY,ts:Date.now()})); }catch(_){}
       renderList();
@@ -13330,6 +13346,22 @@ async function renderGerdReikninga(t){
         + K0.map(e => '<div class="fl">💳 ' + escapeHtml(e.item_label||'') + (e.category ? ' · ' + escapeHtml(e.category) : '') + ' <b>' + fmt((Number(e.qty)||1)*(Number(e.unit_price)||0)) + ' kr án vsk</b><small>' + escapeHtml(e.author||'') + ' · ' + dm(e.entry_date) + (e.note ? ' · ' + escapeHtml(e.note) : '') + '</small></div>').join('')
         + F.punktar.map(p => '<div class="fl p">📝 ' + escapeHtml(p.note||'') + '<small>' + escapeHtml(p.author||'') + ' · ' + dm(p.entry_date) + '</small></div>').join('')
         + '<div class="fb">' + (F.efni.length ? '<button type="button" class="gb-field-btn" id="gr-field-add">➕ Setja efnið í listann</button>' : '') + (K0.length ? '<button type="button" class="gb-field-btn" id="gr-field-kostn" title="Sérkaup á kostnaðarverði án vsk — bættu við álagi í verðinu">➕ Setja sérkaup í listann</button>' : '') +(F.punktar.length ? '<button type="button" class="gb-field-btn ivory" id="gr-field-notes">📝 Punktar í athugasemd</button>' : '') + '<span class="h">efnið fór sjálfkrafa í fyrstu forútfyllingu · úr <a href="/brunathettingar" target="_blank" rel="noopener">Brunaþéttingar-appinu</a></span></div></div>'; };
+    // 🔥 Kragar í Ajour (Agnar 04.12.2026: „við rukkum aukalega í efniskostnað ef það er notast við kraga í Ajour,
+    // kanski gleymist að setja þann kostnað inn í efnislistann undir efni"). Kragar per stærð úr kláruðum Ajour-
+    // skráningum verkstaðarins í mánuðinum (/api/ajour-kragar). Gulur kassi ef þeir eru ekki allir í efninu; takkinn
+    // setur magnið á verðskrárverði og hækkar aldrei línu sem er þegar með jafnmikið eða meira (enginn tvítalning).
+    const kragar = (window.__KRAGAR||{})[name+'|'+month] || null;
+    // Efnislína telst kragi af stærð X ef heitið nefnir kraga og fyrsta „NN mm" er X — Redder-línur heita t.d.
+    // „Eldv.kragi 110mm 30mm hvítur" og „Eldvarnarkragi PCP - 55mm" (mælt 04.12.2026, Fjarðagata feb.), ekki „Kragi 110mm".
+    const kragiMm = lbl => { const t = String(lbl||''); if(!/krag|collar/i.test(t)) return 0; const m = t.match(/(\d{2,3})\s*mm/i); return m ? Number(m[1]) : 0; };
+    const kragaMm = l => parseInt(String(l).replace(/\D/g,''),10) || 0;
+    const kragaIEfni = lines => { const o = {}; for(const m of lines){ const mm = kragiMm(m.label); if(mm) o[mm] = (o[mm]||0) + (Number(m.qty)||0); } return o; };
+    const kragaVantar = (lines) => { if(!kragar) return []; const ie = kragaIEfni(lines || mats); return Object.entries(kragar.stk||{}).filter(([l,x]) => (ie[kragaMm(l)]||0) < x.n).map(([l,x]) => ({label:l, n:x.n, i:ie[kragaMm(l)]||0, price:x.price})); };
+    const kragaBoxHtml = () => { if(!kragar || !kragar.alls) return ''; const st = Object.entries(kragar.stk||{}).sort((a,b) => parseInt(a[0].replace(/\D/g,''),10) - parseInt(b[0].replace(/\D/g,''),10)); const vant = kragaVantar(); const ovist = kragar.ovist||[];
+      return '<div class="gb-field gb-kragar' + (vant.length ? ' vantar' : '') + '" id="gr-kraga-box"><div class="k">Kragar í Ajour <span class="n">' + kragar.alls + ' skráningar · ' + [vant.length ? vant.length + ' stærð' + (vant.length===1?'':'ir') + ' ekki í efni' : (st.length ? 'í efni ✓' : ''), ovist.length ? ovist.length + ' án verðs' : ''].filter(Boolean).join(' · ') + '</span></div>'
+        + st.map(([l,x]) => { const v = vant.find(y => y.label===l); return '<div class="fl">' + escapeHtml(l) + ' <b>× ' + x.n + '</b><small>' + fmt(x.price) + ' kr/stk' + (v ? ' · í efni: ' + v.i : ' · í efni ✓ (' + (kragaIEfni(mats)[kragaMm(l)]||0) + ')') + '</small></div>'; }).join('')
+        + ovist.map(o => '<div class="fl p">' + escapeHtml(o.texti||'') + '<small>' + (o.staerd ? o.staerd + ' mm ekki í verðskrá' : 'stærð ekki skráð') + (o.sn ? ' · nr. ' + escapeHtml(String(o.sn)) : '') + '</small></div>').join('')
+        + '<div class="fb">' + (vant.length ? '<button type="button" class="gb-field-btn" id="gr-kraga-add">Setja kragana í efnið</button>' : '') + '<span class="h">Aðeins kláraðar skráningar. Skráningar án stærðar eða verðs eru ekki settar inn — metið þær sjálf.</span></div></div>'; };
 
     // Yfirferðar-hamur: opnað gegnum yfirferðar-hlekkinn (review=1) EÐA drögin
     // eru flögguð til yfirferðar. Snapshot af vistuðu drögunum tekið við opnun
@@ -13441,6 +13473,7 @@ async function renderGerdReikninga(t){
             <div class="gb-sec-b">
           ${(redderTotal>0||((REDDER[`${name}|${month}`]||{}).lines||[]).length)?`<div class="gr-redder-note gb-redder" id="gr-redder-box"><span class="k">Redder innkaup þennan mánuð</span><b class="v">${fmt(redderTotal)} kr</b><span class="d">án vsk · innkaupsverð eftir afslátt · smávara fellur undir smáhlutagjald</span><button type="button" class="gb-redder-open" id="gr-redder-open" title="Opna Redder-innkaup mánaðarins (Efniskostnaður)">Sýna innkaup ›</button><div class="gb-redder-lines" id="gr-redder-lines"></div><div class="gb-redder-warn" id="gr-redder-warn" hidden></div></div>`:''}
           ${fieldBoxHtml()}
+          ${kragaBoxHtml()}
           <div class="gb-mhead"><span>Vara</span><span>Söluverð</span><span>Magn</span><span class="r">Samtals</span><span></span></div>
           <div id="gr-mats"></div>
           <div class="gr-mat-add">${matSelect} <button type="button" id="gr-mat-custom" class="gr-btn" title="Bæta við handvirkri efnislínu">✎ Sérlína</button></div>
@@ -13828,8 +13861,12 @@ async function renderGerdReikninga(t){
         { const nRd = redderBox(c) || 0;
           const pct = c.net > 0 ? Math.round(100 * c.matSum / c.net) : 0;
           const ke = K('gr-k-efni'); if(ke){ const html = fmt(c.matSum) + ' kr<small class="gb-pct" title="Hlutfall efnis af reikningi án vsk">' + pct + '%</small>'; if(ke.innerHTML !== html) ke.innerHTML = html; }
-          sub('03', (c.matSum > 0 ? pct + '% af reikningi án vsk' : '') + (nRd ? (c.matSum > 0 ? ' · ' : '') + '⚠ Redder' : ''));
-          const td = K('gb-tdot-03'); if(td) td.hidden = !nRd; }
+          // Kragar í Ajour (04.12.2026): stærðir sem vantar í efnið — reiknað af línunum eins og þær standa núna
+          const nKr = kragaVantar(c.matLines).length;
+          const kbx = K('gr-kraga-box'); if(kbx) kbx.classList.toggle('vantar', nKr > 0);
+          const vv = [nRd ? '⚠ Redder' : '', nKr ? '⚠ Kragar úr Ajour vantar' : ''].filter(Boolean).join(' · ');
+          sub('03', (c.matSum > 0 ? pct + '% af reikningi án vsk' : '') + (vv ? (c.matSum > 0 ? ' · ' : '') + vv : ''));
+          const td = K('gb-tdot-03'); if(td){ td.hidden = !(nRd || nKr); td.title = [nRd ? 'Redder-innkaup stemma ekki við efnislistann' : '', nKr ? 'Kragar úr Ajour eru ekki allir í efninu' : ''].filter(Boolean).join(' · '); } }
       }
       const bossSums0 = bossSums; let bsBusy = false; bossSums = function(){ if(bsBusy) return; bsBusy = true; try{ bossSums0(); } finally { bsBusy = false; } };
       bg.__bossSums = bossSums; bossSums();
@@ -14107,6 +14144,7 @@ async function renderGerdReikninga(t){
       const fAdd = K('gr-field-add'); if(fAdd) fAdd.onclick = () => { const F = (window.__FIELD||{})[name+'|'+month]; if(!F) return; let n = 0; for(const e of F.efni){ const rows = [...bg.querySelectorAll('#gr-mats .gr-mat-line')]; const ex = rows.find(r => ((r.querySelector('.m-label')||{}).value||'') === e.item_label); if(ex){ const q = ex.querySelector('.m-qty'); q.value = (Number(q.value)||0) + (Number(e.qty)||0); } else { addMat({label:e.item_label, price:Number(e.unit_price)||0, qty:Number(e.qty)||0, cost:0}); } n++; } draw(); fAdd.textContent = '✓ ' + n + ' línur í listanum'; fAdd.disabled = true; };
       // 💳 Efniskostnaður verkstjóra: lína með sama texta og sama verði er ekki sett aftur (engin tvítalning við endurtekinn smell)
       const fKostn = K('gr-field-kostn'); if(fKostn) fKostn.onclick = () => { const F = (window.__FIELD||{})[name+'|'+month]; if(!F) return; let n = 0; const rows = () => [...bg.querySelectorAll('#gr-mats .gr-mat-line')]; for(const e of (F.kostn||[])){ const label = e.item_label + (e.category ? ' · ' + e.category : ''), p = Number(e.unit_price)||0; if(rows().some(r => ((r.querySelector('.m-label')||{}).value||'') === label && Number((r.querySelector('.m-price')||{}).value) === p)) continue; addMat({label, price:p, qty:Number(e.qty)||1, cost:p}); n++; } draw(); fKostn.textContent = n ? '✓ ' + n + ' línur í listanum' : '✓ allt komið í listann'; fKostn.disabled = true; };
+      const kAdd = K('gr-kraga-add'); if(kAdd) kAdd.onclick = () => { if(!kragar) return; let n = 0; for(const [l,x] of Object.entries(kragar.stk||{}).sort((a,b) => kragaMm(a[0]) - kragaMm(b[0]))){ const mm = kragaMm(l); const rows = [...bg.querySelectorAll('#gr-mats .gr-mat-line')].filter(r => kragiMm((r.querySelector('.m-label')||{}).value) === mm); const til = rows.reduce((a,r) => a + (Number((r.querySelector('.m-qty')||{}).value)||0), 0); if(til >= x.n) continue; if(rows.length){ const q = rows[0].querySelector('.m-qty'); q.value = (Number(q.value)||0) + (x.n - til); } else { addMat({label:l, price:x.price, qty:x.n - til, cost:0}); } n++; } draw(); kAdd.textContent = n ? '✓ ' + n + ' stærðir lagaðar í efninu' : '✓ þegar í efninu'; kAdd.disabled = true; };
       const fNotes = K('gr-field-notes'); if(fNotes) fNotes.onclick =() => { const F = (window.__FIELD||{})[name+'|'+month]; if(!F) return; const ta = K('gr-notes'); if(!ta) return; const dm = d => String(d||'').slice(8,10)+'.'+String(d||'').slice(5,7); const add = F.punktar.map(p => '• ' + (p.note||'') + ' (' + (p.author||'') + ' ' + dm(p.entry_date) + ')').join('\n'); ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + add; ta.dispatchEvent(new Event('input')); fNotes.textContent = '✓ í athugasemd'; fNotes.disabled = true; };
       ntLoad();
       tvLoad();
@@ -14560,7 +14598,7 @@ async function renderGerdReikninga(t){
     const wsName = /^heklureitur$/i.test(String(name||'').trim()) ? 'Heklu reitur' : name;
     const VSK_PCT = 24;
     const { fra, til } = monthRange(month);
-    const existing = DRAFTS[`${wsName}|${month}`];
+    let existing = DRAFTS[`${wsName}|${month}`];
     const payer = PAYER_OVERRIDE[wsName] || PAYER_OVERRIDE['Heklu reitur'] || {};
     const bg = document.createElement('div');
     bg.className = 'gr-modal-bg boss';
@@ -14647,13 +14685,27 @@ async function renderGerdReikninga(t){
 
     let data;
     try{
-      const resp = await fetch(`/api/gata-uppgjor?worksite=${encodeURIComponent(wsName)}&month=${encodeURIComponent(month)}&klarad=1`);
+      const resp = await fetch(`/api/gata-uppgjor?worksite=${encodeURIComponent(wsName)}&month=${encodeURIComponent(month)}&klarad=1&drog=1`);
       data = await resp.json();
       if(!resp.ok) throw new Error(data.error || ('HTTP '+resp.status));
     }catch(e){
       $body.innerHTML = `<div class="hk-warn hk-stale">Gat ekki sótt talningu úr Ajour (${escapeHtml(e.message||String(e))}).</div>`;
       return;
     }
+    // 04.12.2026: drögin geta hafa uppfærst á þjóninum (sjálfvirk talning) síðan síðan var hlaðin — nýjasta röðin ræður.
+    const dr = data.drag || null;
+    if(dr && (!existing || (existing.id === dr.id && existing.updated_at !== dr.updated_at))){
+      try{
+        const rod = (await fetch(`/api/invoice-drafts?worksite=${encodeURIComponent(wsName)}`, { cache:'no-store' }).then(r => r.ok ? r.json() : []));
+        const ny = (Array.isArray(rod) ? rod : (rod.drafts||rod.rows||[])).find(d => d.id === dr.id);
+        if(ny){
+          existing = ny; DRAFTS[`${wsName}|${month}`] = ny;
+          [['hk-cust','customer_name'],['hk-kt','kennitala'],['hk-addr','heimilisfang'],['hk-email','netfang']].forEach(([id,k]) => { const el = document.getElementById(id); if(el && ny[k]) el.value = ny[k]; });
+        }
+      }catch(_){ /* eldra eintakið stendur; vistun varar við árekstri (409) */ }
+    }
+    // Ósend drög fylgja Ajour (netlify/functions/_gata-magn.js); send og reikningsfærð halda vistuðu magni.
+    let talidUpp = !!(dr && !dr.frosid && dr.breytt && existing && existing.id === dr.id);
     const allRates = (data.all_rates||[]).filter(r => r.rate_an_vsk > 0);
     const rateKey = r => `${r.size_min_mm}-${r.size_max_mm}`;
     const rateByKey = new Map(allRates.map(r => [rateKey(r), r]));
@@ -14674,8 +14726,12 @@ async function renderGerdReikninga(t){
       return w;
     }
     let qty = {};
-    const fromAjour = () => { const q = {}; for(const [k,v] of Object.entries(ajourByKey)) if(v>0) q[k] = v; return q; };
-    if(saved.length){ for(const m of saved){ const k = `${m.size_min_mm}-${m.size_max_mm}`; if(rateByKey.has(k)) qty[k] = Number(m.qty)||0; } }
+    // Flutt göt (kláruð í öðrum mánuði, `flutt` á línunni) eru föst viðbót — haldast líka við „Magn úr Ajour".
+    const flutt = {};
+    const fromAjour = () => { const q = {}; for(const [k,v] of Object.entries(ajourByKey)) if(v>0) q[k] = v; for(const [k,v] of Object.entries(flutt)) q[k] = (q[k]||0) + v; return q; };
+    const grunnur = talidUpp ? dr.linur : saved;
+    for(const m of grunnur){ if(Number(m.flutt)>0) flutt[`${m.size_min_mm}-${m.size_max_mm}`] = Number(m.flutt); }
+    if(grunnur.length){ for(const m of grunnur){ const k = `${m.size_min_mm}-${m.size_max_mm}`; if(rateByKey.has(k)) qty[k] = Number(m.qty)||0; } }
     else qty = fromAjour();
     const shownKeys = () => allRates.map(rateKey).filter(k => (qty[k]||0) > 0 || (ajourByKey[k]||0) > 0 || k in qty);
 
@@ -14686,7 +14742,7 @@ async function renderGerdReikninga(t){
     const ferskt = [fr.last_sync, fr.last_import].filter(Boolean).sort().pop() || null;
     const stale = ferskt && (Date.now() - new Date(ferskt).getTime()) > 3*864e5 && til >= String(ferskt).slice(0,10);
 
-    const lines = () => shownKeys().map(k => { const r = rateByKey.get(k); const q = Number(qty[k])||0; return { key:k, label:r.label, size_label:r.size_label, size_min_mm:r.size_min_mm, size_max_mm:r.size_max_mm, price:r.rate_an_vsk, qty:q, total:Math.round(q*r.rate_an_vsk), ajour: ajourByKey[k]||0 }; });
+    const lines = () => shownKeys().map(k => { const r = rateByKey.get(k); const q = Number(qty[k])||0; return { key:k, label:r.label, size_label:r.size_label, size_min_mm:r.size_min_mm, size_max_mm:r.size_max_mm, price:r.rate_an_vsk, qty:q, total:Math.round(q*r.rate_an_vsk), ajour: ajourByKey[k]||0, opin: (data.opnar_staerdir||{})[k]||0, flutt: Math.max(0, Math.min(flutt[k]||0, q - (ajourByKey[k]||0))) }; });
     // 02.11.2026 (Agnar: „setja hak í að rukka staðfestingu brunalokana"): ein lína GR_STADF (20.000 án vsk),
     // geymd í invoice_drafts.stadfesting og tekin með í fixed_total — sama og í Efnislista Tímaveru-verka.
     let stadf = !!(existing && Number(existing.stadfesting) > 0);
@@ -14699,6 +14755,7 @@ async function renderGerdReikninga(t){
       $body.innerHTML = `
         <div class="hk-src${stale?' hk-stale':''}">
           Magn = <b>kláraðar brunalokanir</b> (Done) skráðar í Ajour ${escapeHtml(dmy(fra))}–${escapeHtml(dmy(til))}, verð úr Heklureits-verðskránni.
+          <br>Ósend drög telja sjálf úr Ajour (á 2 tíma fresti) þar til þau eru send; handvirk leiðrétting á magni helst.${dr && dr.frosid ? ' <b>Þessi mánuður er festur:</b> '+escapeHtml(dr.frosid)+'.' : ''}
           ${stale?'<br><b>⚠ Gögnin úr Ajour eru gömul</b> — sæktu nýjustu skráningar áður en þú sendir.':''}
           <br>Síðast sótt úr Ajour: <b>${escapeHtml(fmtTs(ferskt))}</b> · nýjasta skráning: <b>${escapeHtml(fr.last_registration?dmy(fr.last_registration):'—')}</b>
           ${dagar.length?`<div class="hk-days">${dagar.map(([d,n])=>`<span>${escapeHtml(dmy(d).slice(0,5))} · ${n}</span>`).join('')}</div>`:''}
@@ -14708,7 +14765,7 @@ async function renderGerdReikninga(t){
           <tbody>${ls.length ? ls.map(l => `
             <tr class="${l.qty!==l.ajour?'hk-diff':''} ${l.qty?'':'hk-zero'}">
               <td class="l" title="${escapeAttr(l.label)}"><b>${escapeHtml(String(l.label).replace(/^Brunalokanir á stærðum\s*/,''))}</b></td>
-              <td class="aj">${l.ajour||'–'}</td>
+              <td class="aj">${l.ajour||'–'}<small data-hk-fl title="Göt kláruð í öðrum mánuði og bætt á þennan reikning">${l.flutt?' +'+l.flutt+' flutt':''}</small></td>
               <td><input type="number" min="0" step="1" inputmode="numeric" data-hk-q="${l.key}" value="${l.qty||''}"></td>
               <td>${fmt(l.price)}</td>
               <td data-hk-t="${l.key}">${l.qty?fmt(l.total):'–'}</td>
@@ -14724,7 +14781,7 @@ async function renderGerdReikninga(t){
       $body.querySelectorAll('[data-hk-q]').forEach(inp => inp.addEventListener('input', () => {
         const v = Math.max(0, Math.round(Number(inp.value)||0)); qty[inp.dataset.hkQ] = v;
         const l = lines().find(x=>x.key===inp.dataset.hkQ);
-        const tr = inp.closest('tr'); if(tr && l){ tr.classList.toggle('hk-diff', l.qty!==l.ajour); tr.classList.toggle('hk-zero', !l.qty); }
+        const tr = inp.closest('tr'); if(tr && l){ tr.classList.toggle('hk-diff', l.qty!==l.ajour); tr.classList.toggle('hk-zero', !l.qty); const fl = tr.querySelector('[data-hk-fl]'); if(fl) fl.textContent = l.flutt?' +'+l.flutt+' flutt':''; }
         const cell = $body.querySelector(`[data-hk-t="${inp.dataset.hkQ}"]`); if(cell && l) cell.textContent = l.qty?fmt(l.total):'–';
         const st0 = document.getElementById('hk-st'); if(st0) st0.textContent = '';
         setDirty(true); refresh();
@@ -14765,6 +14822,7 @@ async function renderGerdReikninga(t){
     };
     ['hk-cust','hk-kt','hk-addr','hk-email'].forEach(id => document.getElementById(id).addEventListener('input', () => { setDirty(true); refresh(); }));
     renderBody(); refresh();
+    if(talidUpp){ const st = document.getElementById('hk-st'); if(st) st.textContent = `↺ Talið úr Ajour: ${dr.got_adur} → ${dr.got} göt síðan vistað. Vistast þegar þú vistar eða býrð til PDF (annars sjálfkrafa innan 2 klst).`; }
 
     // 02.11.2026 (Agnar: „gerist ekkert að ýta á magn úr ajour"): segja alltaf hvað gerðist — líka þegar magnið er þegar eins og Ajour.
     document.getElementById('hk-reset').onclick = () => {
@@ -14792,7 +14850,8 @@ async function renderGerdReikninga(t){
           source: 'ajour',
           hours_dagvinna: 0, hours_eftirvinna: 0, rate_dagvinna: 0, rate_eftirvinna: 0,
           akstur_km: 0, akstur_ferdir: 0, akstur_gjald: 0, smahlutagjald: 0, stadfesting: c.stadf,
-          materials_jsonb: c.ls.map(l => ({ gat:true, label:l.label, size_label:l.size_label, size_min_mm:l.size_min_mm, size_max_mm:l.size_max_mm, price:l.price, qty:l.qty, total:l.total, ajour:l.ajour })),
+          // Lína með magn 0 en göt í Ajour vistast líka: það er handvirk útilokun sem sjálfvirka talningin á að virða.
+          materials_jsonb: lines().filter(l => l.qty > 0 || l.ajour > 0).map(l => ({ gat:true, label:l.label, size_label:l.size_label, size_min_mm:l.size_min_mm, size_max_mm:l.size_max_mm, price:l.price, qty:l.qty, total:l.total, ajour:l.ajour, opin:l.opin, ...(l.flutt?{flutt:l.flutt}:{}) })),
           materials_total: 0,
           net_an_vsk: c.net, vsk_amount: c.vsk, total_m_vsk: c.total, fixed_total: c.total || null, discount_pct: 0,
           status: cur?.status || 'draft',
@@ -14808,7 +14867,7 @@ async function renderGerdReikninga(t){
         }
         if(!rr.ok) throw new Error('HTTP '+rr.status);
         const d = await rr.json();
-        DRAFTS[`${wsName}|${month}`] = d;
+        DRAFTS[`${wsName}|${month}`] = d; existing = d; talidUpp = false;
         setDirty(false);
         const t = new Date(); const tt = document.getElementById('hk-hd-status-t'); if(tt) tt.textContent = 'vistað '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
         document.getElementById('hk-hd-status')?.classList.remove('unsaved');
@@ -14822,7 +14881,7 @@ async function renderGerdReikninga(t){
       const btn = document.getElementById('hk-pdf'); const old = btn.textContent;
       btn.textContent = '⏳ Bý til PDF…'; btn.disabled = true;
       try{
-        if(dirty){ const ok = await doSave(); if(!ok) return; }
+        if(dirty || talidUpp){ const ok = await doSave(); if(!ok) return; }   // PDF og drög bera alltaf sömu tölu
         const res = await buildAndSaveGatEfnislistiPdf(wsName, month, pdfData());
         $st.innerHTML = `<span class="pdf-vistad">✓ PDF vistað <a class="pv-btn" href="${escapeAttr(res.webViewLink)}" target="_blank" rel="noopener">Opna</a><a class="pv-btn" href="${escapeAttr(res.downloadUrl)}" target="_blank" rel="noopener">Sækja</a></span>`;
         if(typeof window.__grReloadPdfList==='function') window.__grReloadPdfList();
@@ -14853,8 +14912,10 @@ async function renderGerdReikninga(t){
   // „Sérstakt Efnislista fyrir Nýja landsspítalann svo hún komi svipað út og fyrsta skjalið
   // [júlíblaðið] … ég þarf oft aðeins að lagfæra … hafðu Heildar lokanir / Stakar lokanir og
   // uppfærðu þar stöðuna í lok mánaðar en sýndu samt á vinnusvæðinu hver staðan er núna."
-  // Gögn: /api/nlsh-stada (lokatölur per mánuð + tillaga = staða fyrri mánaðar + nýjar í Ajour;
-  // 2.11 í metrum úr ummálum). Vista = festir stöðu mánaðarins (allar línur) + drög „Landsspitalinn".
+  // Gögn: /api/nlsh-stada (lokatölur per mánuð + tillaga). Vista = festir stöðu mánaðarins (allar línur) + drög „Landsspitalinn".
+  // REGLAN (Agnar 04.12.2026: „miðumst alltaf við stöðu núna og hvað er búið að rukka áður og nýji efnislistinn er
+  // munurinn þar á milli"): tillaga = STAÐAN NÚNA (kláraðar í Ajour í dag + föst leiðrétting, 1.2: −35; 2.11 úr
+  // metraskrá stokka í Google Sheets) og nýr efnislisti = sú staða − staðan á síðasta efnislista.
   async function openNlshEfnislisti(name, monthArg){
     // Eitt nafn á drögunum: Kröfu yfirlit sendir „Landsspítalinn" (með í), Gerð reikninga „Landsspitalinn".
     const wsName = isNlsh(name) ? 'Landsspitalinn' : name;
@@ -14971,8 +15032,8 @@ async function renderGerdReikninga(t){
         <div class="gr-form">
           <div class="nle-bar">
             <label style="font-size:12.5px;font-weight:600">Lok mánaðar <select id="nle-man">${manudirTil().map(m=>`<option value="${m}"${m===month?' selected':''}>${escapeHtml(manLang(m))}</option>`).join('')}</select></label>
-            <button class="gr-btn" id="nle-tillaga" type="button" title="Tæma reitina — tillagan (staða fyrri mánaðar + nýjar lokanir í Ajour) gildir">↺ Tillaga úr Ajour</button>
-            <button class="gr-btn" id="nle-metrar" type="button" title="2.11 — metrar úr ummálum Ajour-skráninga">📐 2.11 metrar</button>
+            <button class="gr-btn" id="nle-tillaga" type="button" title="Setja stöðuna eins og hún er núna í Ajour (með leiðréttingu) í reitina">↺ Staðan núna úr Ajour</button>
+            <button class="gr-btn" id="nle-metrar" type="button" title="2.11 — metrar úr metraskrá stokka og ummálum Ajour-skráninga">📐 2.11 metrar</button>
             <button class="gr-btn" id="nle-metraskra" type="button" title="Opna metraskrá stokka (Google Sheets) í aukaglugga">↗ Metraskrá stokka</button>
             <label class="nle-chk" title="Fyrri mánuðir sýna aðeins heilar á skjalinu — valinn mánuður heldur stökum og heilum"><input type="checkbox" id="nle-baraheil"> Fyrri mánuðir: aðeins heilar</label>
           </div>
@@ -15023,7 +15084,9 @@ async function renderGerdReikninga(t){
 
     const renderNotes = () => {
       const M = model(), out = [];
-      if(M.fyrri && !M.fyrri.vistad) out.push(`<div class="nle-note nle-warn"><b>${escapeHtml(manLang(M.fyrri.month))}</b> hefur engar lokatölur vistaðar — tillaga úr Ajour notuð sem upphafsstaða mánaðarins.<button type="button" data-nle-goto="${M.fyrri.month}">Opna ${escapeHtml(manLang(M.fyrri.month))}</button></div>`);
+      if(M.fyrri && !M.fyrri.vistad) out.push(M.valinn.ny_regla
+        ? `<div class="nle-note nle-warn"><b>${escapeHtml(manLang(M.fyrri.month))}</b> er óvistaður — allt sem er órukkað stendur á honum og ${escapeHtml(manLang(month))} sýnir 0 þar til hann er vistaður.<button type="button" data-nle-goto="${M.fyrri.month}">Opna ${escapeHtml(manLang(M.fyrri.month))}</button></div>`
+        : `<div class="nle-note nle-warn"><b>${escapeHtml(manLang(M.fyrri.month))}</b> hefur engar lokatölur vistaðar — tillaga úr Ajour notuð sem upphafsstaða mánaðarins.<button type="button" data-nle-goto="${M.fyrri.month}">Opna ${escapeHtml(manLang(M.fyrri.month))}</button></div>`);
       const d = draftOf(month);
       if(M.valinn.fryst){
         out.push(`<div class="nle-note">🔒 <b>${escapeHtml(manLang(month))} er sendur og læstur</b> — ${fmt(M.T.um)} kr m. vsk, eins og hann var sendur${M.valinn.fryst_heimild?` <span style="color:var(--muted)">(${escapeHtml(M.valinn.fryst_heimild)})</span>`:''}. Leiðréttingar fara í lokastöðu næsta mánaðar og mismunurinn rukkast þar.${month < NOW ? `<button type="button" data-nle-goto="${nextMan(month)}">Opna ${escapeHtml(manLang(nextMan(month)))}</button>` : ''}</div>`);
@@ -15034,6 +15097,10 @@ async function renderGerdReikninga(t){
       }
       if(month >= NOW) out.push(`<div class="nle-note">${escapeHtml(manLang(month))} er ekki búinn — staðan er bráðabirgða þar til mánuðurinn klárast.</div>`);
       const rf = D.raufar || {}; const ol = rf.olesin || 0;
+      // Metraskrá stokka (Google Sheets) náðist ekki lifandi → sagt hvaða eintak gildir (aldrei þögult).
+      if(rf.skra && !rf.skra.lifandi && !M.valinn.fryst) out.push(`<div class="nle-note nle-warn">Metraskrá stokka náðist ekki úr Google Sheets${rf.skra.villa?` (${escapeHtml(rf.skra.villa)})`:''} — ${rf.skra.linur ? '2.11 notar síðasta lesna eintak'+(rf.skra.saekt_at?' frá '+escapeHtml(dmy(String(rf.skra.saekt_at).slice(0,10))):'') : '2.11 reiknast eftir gömlu reglunni (nýjar lokanir í mánuðinum)'}.</div>`);
+      else if(rf.skra && rf.skra.villa && !M.valinn.fryst) out.push(`<div class="nle-note nle-warn">Metraskrá stokka: ${escapeHtml(rf.skra.villa)} — athugaðu blaðið.</div>`);
+      if(rf.skra && (rf.skra.villur||[]).length && !M.valinn.fryst) out.push(`<div class="nle-note nle-warn">Metraskrá stokka: ${(rf.skra.villur||[]).map(x => 'lína '+x.rod+(x.verk?' (#'+escapeHtml(x.verk)+')':'')).join(', ')} ber yfir 50 m — innsláttarvilla? Telst 0 m þar til blaðið er lagað.</div>`);
       if(ol) out.push(`<div class="nle-note">2.11: ${ol} kláruð skráning${ol===1?'':'ar'} án lesanlegs ummáls — opnaðu <b>📐 2.11 metrar</b> og settu metrana inn.</div>`);
       $('nle-notes').innerHTML = out.join('');
       $('nle-notes').querySelectorAll('[data-nle-goto]').forEach(b => b.onclick = () => skiptaMan(b.dataset.nleGoto));
@@ -15055,21 +15122,27 @@ async function renderGerdReikninga(t){
 
     const renderWs = () => {
       const M = model(), fy = M.fyrri ? manNafn(M.fyrri.month) : '—';
+      // 04.12.2026 — dálkarnir sýna regluna: efnislisti fyrri mánaðar · Ajour núna · leiðrétting · staðan (reitur) · mismunur.
+      const pm = n => (n>0?'+':'−')+nf(Math.abs(n));
+      const ajT = r => r.l.regla==='fryst' ? '·' : r.v.metrar ? (r.l.stada_nu!=null ? nf(r.l.stada_nu)+' m' : '—') : (r.l.ajour_nu!=null ? nf(r.l.ajour_nu) : '—');
+      const tip = r => r.l.regla==='nu' ? (r.v.metrar ? `Tillaga ${nf(r.l.tillaga)} m = metraskrá stokka + Ajour utan hennar` : `Tillaga ${nf(r.l.tillaga)} = ${nf(r.l.ajour_nu)} kláraðar í Ajour núna${r.l.leidr?' '+pm(r.l.leidr)+' leiðrétting':''}`)
+        : r.l.regla==='seinni' ? 'Seinni mánuður er þegar vistaður með þessa línu — ekkert nýtt hér'
+        : `Tillaga ${nf(r.l.tillaga)} = ${nf(r.p.stada)} + ${nf(r.l.ny_ajour||0)} nýjar í Ajour`;
       $('nle-ws').innerHTML = `<table class="nle-tbl">
-        <thead><tr><th class="l">Verk</th><th class="l">Verkliður</th><th>Verð/heild</th><th>Staða ${escapeHtml(fy)}</th><th title="Nýjar lokanir í Ajour í mánuðinum (2.11 í metrum)">+ Ajour</th><th class="st">Staða í lok ${escapeHtml(manNafn(month))}</th><th title="Staðan eins og hún er í dag (${escapeHtml(manLang(NOW))})">Staða núna</th><th>Δ stakar</th><th>Δ heilar</th><th>Upphæð í ${escapeHtml(manNafn(month))}</th></tr></thead>
+        <thead><tr><th class="l">Verk</th><th class="l">Verkliður</th><th>Verð/heild</th><th title="Staðan á síðasta efnislista">Efnislisti ${escapeHtml(fy)}</th><th title="Kláraðar skráningar í Ajour í dag — 2.11: metrar úr metraskrá stokka">Ajour núna</th><th title="Föst leiðrétting á stöðu línunnar">Leiðr.</th><th class="st">Staða í lok ${escapeHtml(manNafn(month))}</th><th>Δ stakar</th><th>Δ heilar</th><th>Upphæð í ${escapeHtml(manNafn(month))}</th></tr></thead>
         <tbody>${M.rows.map(r => `<tr class="${r.sett!=null&&r.sett!==r.l.tillaga?'nle-ed':''}">
           <td class="l">${escapeHtml(r.v.verk_nr)}</td>
-          <td class="l">${escapeHtml(r.v.label)}${r.stud===1?' <span style="color:#8f6a1c;font-size:10.5px">1=1</span>':''}${r.v.metrar?` <button type="button" class="nle-link" data-nle-metrar="1" title="Metrar úr ummálum Ajour-skráninga">📐 metrar</button>`:''}</td>
+          <td class="l">${escapeHtml(r.v.label)}${r.stud===1?' <span style="color:#8f6a1c;font-size:10.5px">1=1</span>':''}${r.v.metrar?` <button type="button" class="nle-link" data-nle-metrar="1" title="Metrar úr metraskrá stokka og ummálum Ajour-skráninga">📐 metrar</button>`:''}</td>
           <td>${fmt(r.v.rate)}</td>
           <td class="mut">${nf(r.p.stada)}</td>
-          <td class="mut">${r.l.ny_ajour?'+'+nf(r.l.ny_ajour):'·'}</td>
-          <td class="st"><input id="nle-in-${r.i}" inputmode="decimal"${M.valinn.fryst?' disabled':''} value="${String(r.l.lokatala!=null?r.l.lokatala:r.l.tillaga).replace('.',',')}" placeholder="${escapeAttr(nf(r.l.tillaga))}" title="Heildarstaða í lok mánaðar — skrifaðu þína tölu. Tillaga ${escapeAttr(nf(r.l.tillaga))} = ${escapeAttr(nf(r.p.stada))} + ${escapeAttr(nf(r.l.ny_ajour||0))} nýjar í Ajour"></td>
-          <td class="now">${r.now!=null?nf(r.now):'—'}</td>
+          <td class="now">${ajT(r)}</td>
+          <td class="mut">${r.l.leidr ? pm(r.l.leidr) : '·'}</td>
+          <td class="st"><input id="nle-in-${r.i}" inputmode="decimal"${M.valinn.fryst?' disabled':''} value="${String(r.l.lokatala!=null?r.l.lokatala:r.l.tillaga).replace('.',',')}" placeholder="${escapeAttr(nf(r.l.tillaga))}" title="Heildarstaða í lok mánaðar — skrifaðu þína tölu. ${escapeAttr(tip(r))}"></td>
           <td data-nle-d="${r.i}">${r.delta?(r.delta>0?'+':'')+nf(r.delta):'·'}</td>
           <td data-nle-dh="${r.i}">${r.dH?nf(r.dH,1):'·'}</td>
           <td data-nle-um="${r.i}">${r.um?fmt(r.um):'·'}</td></tr>`).join('')}</tbody>
-        <tfoot><tr><td class="l" colspan="3">Samtals</td><td class="mut">${nf(M.rows.reduce((a,r)=>a+r.p.stada,0))}</td><td class="mut">${nf(M.rows.reduce((a,r)=>a+(r.l.ny_ajour||0),0))}</td><td class="st" id="nle-f-st"></td><td class="now">${DN?nf(M.rows.reduce((a,r)=>a+(r.now||0),0)):'—'}</td><td id="nle-f-d"></td><td id="nle-f-dh"></td><td id="nle-f-um"></td></tr></tfoot></table>
-        <div style="font-size:11.5px;color:var(--muted);margin-top:6px">${escapeHtml((M.S.reglur||''))} Staða núna = ${escapeHtml(manLang(NOW))} (lifandi úr Ajour). Gula dálkinn festir Vista sem stöðu í lok mánaðar.</div>`;
+        <tfoot><tr><td class="l" colspan="3">Samtals</td><td class="mut">${nf(M.rows.reduce((a,r)=>a+r.p.stada,0))}</td><td></td><td></td><td class="st" id="nle-f-st"></td><td id="nle-f-d"></td><td id="nle-f-dh"></td><td id="nle-f-um"></td></tr></tfoot></table>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:6px">${escapeHtml((M.S.reglur||''))} Gula dálkinn festir Vista sem stöðu á efnislista mánaðarins; næsti efnislisti reiknast frá henni.</div>`;
       M.rows.forEach(r => { const inp = $('nle-in-'+r.i); if(inp) inp.addEventListener('input', () => { dirty = true; $('nle-hd-status-t').textContent='óvistað'; $('nle-hd-status').classList.add('unsaved'); refresh(); }); });
       $('nle-ws').querySelectorAll('[data-nle-metrar]').forEach(b => b.onclick = () => raufarGluggi());
     };
@@ -15144,8 +15217,7 @@ async function renderGerdReikninga(t){
       $('nle-ws').innerHTML = '<div class="gr-loading">Sæki stöðu Landsspítalans…</div>';
       try{
         const sok = async m => { const r = await fetch('/api/nlsh-stada?til='+encodeURIComponent(m)); const j = await r.json(); if(!r.ok || j.error) throw new Error(j.error || ('HTTP '+r.status)); return j; };
-        [D, DN] = await Promise.all([sok(month), month===NOW ? null : sok(NOW)]);
-        if(!DN) DN = D;
+        D = await sok(month); DN = D;   // 04.12.2026: staðan núna er í svarinu sjálfu (ajour_nu / stada_nu) — ein sókn
       }catch(e){ $('nle-ws').innerHTML = `<div class="nle-note nle-bad">Gat ekki sótt stöðuna (${escapeHtml(e.message||String(e))}).</div>`; return; }
       // Mánuður Gerðar reikninga getur staðið á sendum mánuði (ágúst) — þá opnast glugginn læstur og
       // ekkert er hægt að gera (Agnar 06.10: „það virkar ekki að ýta á efnislistann"). Við fyrstu opnun
@@ -15172,28 +15244,41 @@ async function renderGerdReikninga(t){
     $('nle-man').onchange = () => skiptaMan($('nle-man').value);
     // Reitirnir sýna alltaf tölu (vistuð lokatala, annars tillaga) — gráar „placeholder"-tölur litu út fyrir að vera
     // læstar (Agnar 07.10: „get ég samt ekki alveg breytt september heildar talningartölunum").
-    $('nle-tillaga').onclick = () => { if(!D || fryst()) return; const L = D.skyrsla.manudir[D.skyrsla.manudir.length-1].lines; D.skyrsla.verk.forEach((v,i) => { const e = $('nle-in-'+i); if(e) e.value = String(L[i].tillaga).replace('.',','); }); dirty = true; $('nle-hd-status-t').textContent='óvistað'; refresh(); $('nle-st').textContent = 'Tillagan úr Ajour sett í reitina. Ýttu á Vista til að festa hana.'; };
+    $('nle-tillaga').onclick = () => { if(!D || fryst()) return; const L = D.skyrsla.manudir[D.skyrsla.manudir.length-1].lines; D.skyrsla.verk.forEach((v,i) => { const e = $('nle-in-'+i); if(e) e.value = String(L[i].tillaga).replace('.',','); }); dirty = true; $('nle-hd-status-t').textContent='óvistað'; refresh(); $('nle-st').textContent = 'Staðan núna úr Ajour sett í reitina. Ýttu á Vista til að festa hana.'; };
 
-    // 2.11 — aukagluggi: metrar per Ajour-skráningu úr ummálinu í Description, leiðréttanlegt.
+    // 2.11 — aukagluggi: metrar per Ajour-skráningu. Metraskrá stokka (Google Sheets) í SÉR DÁLKI (Agnar 04.12.2026:
+    // „lesa metrana … í sér dálk"); þar sem skráin ber tölu gildir hún, annars ummálið úr Description (leiðréttanlegt).
+    // Línur skrárinnar án verknúmers eiga enga raufaskráningu í Ajour — taldar í stöðunni og sýndar neðst.
     function raufarGluggi(){
       if(!D) return;
       const rf = document.createElement('div'); rf.className = 'rf-bg'; bg.appendChild(rf);
-      let sia = month;
+      let sia = 'allt';   // staðan er heildin núna (ekki per mánuð) — mánaðarsían er til skoðunar
       const teikna = () => {
         const R = (D.raufar && D.raufar.rows) || [];
         const perMan = (D.raufar && D.raufar.per_man) || {};
-        const listi = R.filter(r => sia === 'allt' ? true : r.man === sia);
+        // Raðað eftir verknúmeri (Ajour-raðnúmeri), lægsta fyrst (Agnar 04.12.2026) — sama röð og í metraskránni.
+        const nrAf = (r) => { const n = parseInt(String(r.serial_number || '').replace(/\D/g, ''), 10); return isNaN(n) ? Infinity : n; };
+        const listi = R.filter(r => sia === 'allt' ? true : r.man === sia).sort((a, b) => nrAf(a) - nrAf(b) || String(a.serial_number).localeCompare(String(b.serial_number)));
         const sum = listi.filter(r=>r.done).reduce((a,r)=>a+(r.metrar||0),0);
         const manOpts = Object.keys(perMan).sort().reverse();
+        const SK = (D.raufar && D.raufar.skra) || null, stNu = D.raufar ? D.raufar.stada_nu : null;
+        const utanSkra = sia === 'allt' && SK ? [...(SK.ekki_i_ajour||[]), ...(SK.an_numers||[])] : [];
+        const skraLina = x => `<tr><td class="l mut">${x.verk?escapeHtml(x.verk):'—'}</td><td class="l mut">ekki í Ajour</td>
+              <td class="d">${escapeHtml([x.stads, (x.lengd&&x.breidd)?x.lengd+'×'+x.breidd:'', 'lína '+x.rod+' í metraskrá'].filter(Boolean).join(' · '))}</td>
+              <td class="mut">—</td><td>${nf(x.metrar)} m</td><td>${nf(x.metrar)} m</td></tr>`;
         rf.innerHTML = `<div class="rf">
-          <div class="rf-h"><b>2.11 · Frágangur raufa meðfram köntuðum stokkum</b><span style="font-size:12px;color:#b9b2a3">metrar = ummál úr Ajour (L+L+B+B)/1000</span>
+          <div class="rf-h"><b>2.11 · Frágangur raufa meðfram köntuðum stokkum</b><span style="font-size:12px;color:#b9b2a3">metraskrá stokka ræður · annars ummál úr Ajour (L+L+B+B)/1000</span>
             <select id="rf-sia" style="margin-left:auto"><option value="allt"${sia==='allt'?' selected':''}>Allir mánuðir</option>${[...new Set([month, ...manOpts])].sort().reverse().map(m=>`<option value="${m}"${m===sia?' selected':''}>${escapeHtml(manLang(m))}${perMan[m]!=null?' · '+nf(perMan[m])+' m':''}</option>`).join('')}</select></div>
-          <div class="rf-b"><table class="nle-tbl"><thead><tr><th class="l">Nr.</th><th class="l">Lokið</th><th class="l">Lýsing í Ajour</th><th>Lesið</th><th>Metrar</th></tr></thead><tbody>
-            ${listi.map(r => `<tr><td class="l">${escapeHtml(r.serial_number)}</td><td class="l mut">${r.dags?escapeHtml(dmy(String(r.dags).slice(0,10))):'—'}${r.done?'':' · <i>ekki lokið</i>'}</td>
+          <div class="rf-b"><table class="nle-tbl"><thead><tr><th class="l">Nr.</th><th class="l">Lokið</th><th class="l">Lýsing í Ajour</th><th>Lesið</th><th title="Metrar úr metraskrá stokka (Google Sheets)">Metraskrá</th><th>Metrar</th></tr></thead><tbody>
+            ${listi.map(r => `<tr><td class="l">${escapeHtml(r.serial_number)}</td><td class="l mut">${r.dags?escapeHtml(dmy(String(r.dags).slice(0,10))):'—'}${r.done?'':' · <i>ekki lokið</i>'}${r.tvitak?' · <i>tvítak</i>':''}</td>
               <td class="d">${escapeHtml(r.lysing||'— engin lýsing —')}</td>
               <td class="mut">${r.lesid?(r.lesid.lengd?escapeHtml(r.lesid.lengd+'×'+r.lesid.breidd)+' → ':'')+nf(r.lesid.metrar)+' m':'<span style="color:#c0392b">ólæsilegt</span>'}</td>
-              <td><input data-rf-sn="${escapeAttr(r.serial_number)}" inputmode="decimal" value="${r.yfirskrift!=null?String(r.yfirskrift).replace('.',','):''}" placeholder="${r.lesid?escapeAttr(nf(r.lesid.metrar)):'m'}" title="Auður reitur = lesið úr lýsingunni"></td></tr>`).join('') || '<tr><td colspan="5" class="l mut">Engar 2.11-skráningar í þessum mánuði.</td></tr>'}
-          </tbody><tfoot><tr><td class="l" colspan="4">Samtals (kláraðar)</td><td>${nf(sum)} m</td></tr></tfoot></table></div>
+              <td class="${r.skra_metrar>0?'now':'mut'}">${r.skra_metrar!=null?nf(r.skra_metrar)+' m':'—'}</td>
+              <td>${r.skra_metrar>0 ? `<span title="Úr metraskrá stokka — breytt þar">${nf(r.metrar)} m</span>` : `<input data-rf-sn="${escapeAttr(r.serial_number)}" inputmode="decimal" value="${r.yfirskrift!=null?String(r.yfirskrift).replace('.',','):''}" placeholder="${r.lesid?escapeAttr(nf(r.lesid.metrar)):'m'}" title="Auður reitur = lesið úr lýsingunni">`}</td></tr>`).join('') || (utanSkra.length ? '' : '<tr><td colspan="6" class="l mut">Engar 2.11-skráningar í þessum mánuði.</td></tr>')}
+            ${utanSkra.length ? `<tr><td class="l" colspan="6" style="padding-top:12px;font-weight:700">Í metraskrá en ekki skráð sem raufar í Ajour — ${utanSkra.length} línur · ${nf(utanSkra.reduce((a,x)=>a+(x.metrar||0),0))} m (taldar í stöðunni)</td></tr>${utanSkra.map(skraLina).join('')}` : ''}
+          </tbody><tfoot>${sia === 'allt' && SK && stNu != null
+            ? `<tr><td class="l" colspan="5">Staða 2.11 núna = metraskrá ${nf(SK.samtals)} m + Ajour utan skrár ${nf(SK.utan_m)} m</td><td>${nf(stNu)} m</td></tr>`
+            : `<tr><td class="l" colspan="5">Samtals (kláraðar)</td><td>${nf(sum)} m</td></tr>`}</tfoot></table></div>
           <div class="rf-a"><button class="gr-btn" id="rf-skra" type="button">↗ Metraskrá stokka (Google Sheets)</button><span id="rf-st" style="font-size:12px;color:var(--muted)"></span><button class="gr-btn" id="rf-loka" type="button" style="margin-left:auto">Loka</button></div></div>`;
         rf.querySelector('#rf-sia').onchange = e => { sia = e.target.value; teikna(); };
         rf.querySelector('#rf-skra').onclick = () => window.open(METRASKRA, 'nlsh-metraskra', 'popup,width=1280,height=860');
@@ -15217,7 +15302,7 @@ async function renderGerdReikninga(t){
       if(!D || fryst()) return;
       const M = model(), $st = $('nle-st'); $st.textContent = 'Vistar stöðu…';
       try{
-        const r = await fetch('/api/nlsh-stada', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ month, lines: M.rows.map(x => ({ verk_nr: x.v.verk_nr, lokatala: x.st })) }) });
+        const r = await fetch('/api/nlsh-stada', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ month, lines: M.rows.map(x => ({ verk_nr: x.v.verk_nr, lokatala: x.st, ajour_nu: x.l.ajour_nu })) }) });   // ajour_nu: talningin sem talan var byggð á (3.1)
         const j = await r.json(); if(!r.ok || j.error) throw new Error(j.error || ('HTTP '+r.status));
         D = j; if(month === NOW) DN = j;
         { const t = new Date(); $('nle-hd-status-t').textContent = 'staða vistuð '+String(t.getDate()).padStart(2,'0')+'/'+String(t.getMonth()+1).padStart(2,'0')+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'); $('nle-hd-status').classList.remove('unsaved'); }
@@ -19694,7 +19779,7 @@ async function renderKrofuyfirlit(t){
     return { debtors, total:debtors.reduce((a,d)=>a+d.outstanding_kr,0), n:rows.length, debtor_count:debtors.length };
   }
 
-  // Þrep 3 — reiknað í vafra úr /api/worksites (+ pricing-guide + nlsh-dashboard).
+  // Þrep 3 — reiknað í vafra úr /api/worksites (+ pricing-guide + nlsh-stada).
   /* Mál #1143 (b), samþykkt 09.10.2026: „drög merkt overdue fá nýja tíma reiknaða
    * inn eins og önnur". overdue = ÓRUKKAÐ (docs/ — Rukkunargögn merking), svo slík
    * drög eru ekki frágengin og viðbótartímar eftir vistun eiga að sjást eins og
@@ -19708,7 +19793,9 @@ async function renderKrofuyfirlit(t){
     const [ws, pg, nl, rd] = await Promise.all([
       fetch('/api/worksites?year=combined',{cache:'no-store'}).then(r=>{ if(!r.ok) throw 0; return r.json(); }).catch(()=>{ wsFail=true; return {worksites:[]}; }),
       fetch('/api/pricing-guide',{cache:'no-store'}).then(r=>{ if(!r.ok) throw 0; return r.json(); }).catch(()=>{ pgFail=true; return {rows:[]}; }),
-      fetch('/api/nlsh-dashboard',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
+      // NLSH (04.12.2026): SAMA regla og Efnislisti · NLSH — /api/nlsh-stada (staðan núna − síðasti efnislisti).
+      // Áður /api/nlsh-dashboard byMonth (Done eftir framkvæmdardegi × verð) — önnur regla sem gaf aðra tölu.
+      fetch('/api/nlsh-stada?til='+encodeURIComponent(CUR_MONTH),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
       fetch('/api/redder-invoices',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
     ]);
     state.pgFailed = pgFail; state.wsFailed = wsFail;
@@ -19801,22 +19888,16 @@ async function renderKrofuyfirlit(t){
         if(i > 0 && k.slice(i+1) === man && /landssp|nlsh/i.test(k.slice(0, i))) return k; }
       return null;
     };
-    for(const m of ((nl && nl.byMonth) || [])){
-      if(!WINDOW.includes(m.month)) continue;
-      const amt = Number(m.revenue_m_vsk)||0;
+    /* 04.12.2026 (Agnar: „miðumst alltaf við stöðu núna og hvað er búið að rukka áður og nýji efnislistinn er
+     * munurinn þar á milli"): línan kemur úr /api/nlsh-stada — hver ósendur mánuður ber það sem Efnislisti · NLSH
+     * myndi sýna (staðan núna − staðan á síðasta efnislista). Allt órukkað stendur á FYRSTA ósenda mánuðinum;
+     * næsti mánuður fær aðeins það sem bætist við eftir að sá fyrri er vistaður. Mánuður með drögum er sýndur
+     * sem drögin (þrep 2) — viðbótarlína (`nlsh-vidbot|…`) verður ekki lengur til. */
+    for(const m of ((nl && nl.skyrsla && nl.skyrsla.manudir) || [])){
+      if(m.fryst || m.sent || !WINDOW.includes(m.month)) continue;
+      const amt = Math.round(Number(m.totals && m.totals.upphaed_man)||0);
       if(amt<=0) continue;
-      const dKey = nlshDraftKey(m.month);
-      if(dKey){
-        const dr = REVIEWS[dKey];
-        if(!dr || !OSEND_DROG.has(String(dr.status||'')) || Number(dr.fixed_total)>0) continue;
-        const vidbot = amt - (Number(dr.total_m_vsk)||0);
-        if(vidbot < 1000) continue;   // drögin ná þegar yfir Ajour-tekjur mánaðarins
-        rows.push({ inv_key:`nlsh-vidbot|${m.month}`, id:null, tilvisun:null, source:'ajour',
-          kt:'', customer:'ÞG verktakar ehf.', worksite:'Landsspítalinn', work_month:m.month,
-          amount:vidbot, gjalddagi:null, days_overdue:null, partial: m.month===CUR_MONTH,
-          vidbot:true, vistad_dags:String(dr.updated_at||'').slice(0,10) });
-        continue;
-      }
+      if(nlshDraftKey(m.month)) continue;
       rows.push({ inv_key:`nlsh|${m.month}`, id:null, tilvisun:null, source:'ajour',
         kt:'', customer:'ÞG verktakar ehf.', worksite:'Landsspítalinn', work_month:m.month,
         amount:amt, gjalddagi:null, days_overdue:null, partial: m.month===CUR_MONTH });
@@ -19880,9 +19961,12 @@ async function renderKrofuyfirlit(t){
   function renderCards(l1,l2,l3){
     // Boss-þema: KPI-spjöld með gull-línu efst, CG-plata í horni, Playfair-tala;
     // fjórða spjaldið er dökk slab með gulltölu. Litur segir stöðuna (terra ógreitt).
-    const kpi = (label,value,sub,numColor,cg,dark)=>
-      `<div class="boss-kpi${dark?' dark cg-hero':''}">${cg?cgBadge(cg,value):''}
-        <div class="k-head"><span class="k-label">${esc(label)}</span></div>
+    // 03.12.2026 (Agnar: „hálf leiðinleg ennþá" — útlits-pússun, engin virkni breytt): hvert spjald fær
+    // lítinn lit-punkt (.k-dot) sem endurómar merkingarlitinn af röðunum sjálfum (rautt/gull/blátt/gull-hetja)
+    // svo spjöldin fjögur sjáist í sundur á svip, ekki bara á tölu-lit.
+    const kpi = (label,value,sub,numColor,cg,dark,accent)=>
+      `<div class="boss-kpi${dark?' dark cg-hero':''}${accent?' k-acc-'+accent:''}">${cg?cgBadge(cg,value):''}
+        <div class="k-head">${accent?'<span class="k-dot"></span>':''}<span class="k-label">${esc(label)}</span></div>
         <div class="k-num ky-num"${numColor?' style="color:'+numColor+'"':''}>${fmtNum(value)}<span class="boss-kr">kr</span></div>
         <div class="k-meta">${esc(sub)}</div>
       </div>`;
@@ -19890,9 +19974,9 @@ async function renderKrofuyfirlit(t){
     const tot1=sumKr(l1), tot2=sumKr(l2), tot3=sumKr(l3);
     const t3sub = state.newest ? ('til '+dayMon(state.newest)+' · '+n3+' liðir') : (n3+' liðir');
     $view.querySelector('.kyf-cards').innerHTML =
-      kpi('Ógreitt', tot1, n1+' '+(n1===1?'krafa':'kröfur')+' · '+l1.length+' aðilar', 'var(--red)', 'CG-01') +
-      kpi('Ósent', tot2, n2+' drög · '+l2.length+' aðilar', '', 'CG-02') +
-      kpi('Áunnið í mán.', tot3, t3sub, '', 'CG-03') +
+      kpi('Ógreitt', tot1, n1+' '+(n1===1?'krafa':'kröfur')+' · '+l1.length+' aðilar', 'var(--red)', 'CG-01', false, 'red') +
+      kpi('Ósent', tot2, n2+' drög · '+l2.length+' aðilar', '', 'CG-02', false, 'gold') +
+      kpi('Áunnið í mán.', tot3, t3sub, '', 'CG-03', false, 'blue') +
       kpi('Samtals í pípunni', tot1+tot2+tot3, 'ógreitt + ósent + áunnið', '', 'CG-04', true);
     // 29.10.2026 (664205fc): CG-01…04 fara líka í sameiginlega safnið (cg_entries) svo Skýrslur sjái þau á hverri tölvu.
     // Aðeins eftir FULLA hleðslu (t3ok = þrep 3 reiknað í þessari opnun) og þegar ekkert mistókst — annars færi hálf tala
@@ -20219,8 +20303,8 @@ async function renderKrofuyfirlit(t){
         const vb = vidbotFyrir(inv.worksite, inv.work_month);
         if(vb) sub += ' · <b title="Tímar sem hafa bæst við í Tímaveru síðan drögin voru vistuð '+esc(fmtDate(vb.vistad_dags))+' — þeir eru EKKI í drögunum enn. Meðan mánuðurinn stendur fara þeir SJÁLFIR inn á 2 tíma fresti (drog-timar, 10 mín eftir Tímaveru-sókn); eldri mánuði: opnaðu Gerð Reikninga, 📥 sæktu tímana og vistaðu. Viltu handstýra tímunum: skrifaðu 🔒tímar í athugasemd dragsins.">＋ '+(Math.round((Number(vb.hours)||0)*10)/10).toLocaleString('is-IS')+' klst nýir síðan vistað '+esc(fmtDate(vb.vistad_dags))+' · ≈ '+fmtNum(vb.amount)+' kr</b>';
       }
-      // Heklureitur líðandi mánaðar: upphæðin er LIFANDI gata-uppgjör (uppfærist út mánuðinn), ekki frosna dragið.
-      if(inv._hekluLive) sub += ' · <b title="Upphæðin er núverandi verðmæti kláraðra gata þennan mánuð (gata-uppgjör), uppfærist sjálfkrafa þegar fleiri göt klárast — eins og Tímavera-áætlun Landspítalans. Drögin sjálf uppfærast við mánaðarlok.">⟳ lifandi gata-staða</b>';
+      // Heklureitur (04.12.2026): ósend drög telja sjálf úr Ajour (drog-timar → _gata-drog.js), líka eftir mánaðamót.
+      if(tier===2 && inv.source==='gerd-drög' && !inv.sent && !inv.done && /heklu\s*reit/i.test(String(inv.worksite||''))) sub += ' · <b title="Magnið er kláruð göt mánaðarins í Ajour og uppfærist sjálfkrafa á 2 tíma fresti þar til drögin eru send. Handvirk leiðrétting á magni og staðfestingarhakið haldast.">⟳ telur sjálft úr Ajour</b>';
     }
     // Líklega-greitt vísbending (banka-krossvísun): grænn blær + skýringarlína.
     const lp = tier===1 && inv.likely_paid && inv.bank;
@@ -20395,8 +20479,11 @@ async function renderKrofuyfirlit(t){
       <div class="${tier===2?'ky-tblock2':''}">
         ${buildInvoiceRows(d.invoices||[], tier)}
       </div>`;
+    // Lit-rönd vinstra megin á spjaldinu (ósk-forgangur: ógreitt > ósent > áunnið) — sama
+    // forgangsröð og stöðumerkin sjálf, svo spjaldið ber litinn á undan því að þú lesir röðina.
+    const cardAcc = c => c.s1 ? 'ky-acc-red' : c.s2 ? 'ky-acc-gold' : c.sAun ? 'ky-acc-blue' : '';
     const body = companies.map(c=>`
-      <div class="ky-card">
+      <div class="ky-card ${cardAcc(c)}">
         <div class="ky-card-head" role="button" tabindex="0" title="Smelltu til að opna/loka">
           <span class="ky-caret">▾</span>
           ${bannerMynd([...((c.t[1]||{}).invoices||[]), ...((c.t[2]||{}).invoices||[]), ...((c.t['2c']||{}).invoices||[]), ...((c.t[3]||{}).invoices||[])])}
@@ -20442,8 +20529,9 @@ async function renderKrofuyfirlit(t){
     // collapsed by default so they don't clutter the list; nonzero = expanded.
     const collapsed = (db.outstanding_kr||0) === 0;
     const cnt = `${(db.invoices||[]).length} ${tier===3?'liðir':(tier===2?'drög':'reikningar')}${tier===1?' · elsti gjalddagi '+(db.oldest_due ? db.oldest_due.split('-').reverse().join('/') : '—'):''}`;
+    const dbAcc = tier===1 ? 'ky-acc-red' : tier===2 ? 'ky-acc-gold' : 'ky-acc-blue';
     return `
-      <div class="ky-card">
+      <div class="ky-card ${dbAcc}">
         <div class="ky-card-head" role="button" tabindex="0" title="Smelltu til að opna/loka">
           <span class="ky-caret">${collapsed?'▸':'▾'}</span>
           ${bannerMynd(db.invoices)}
@@ -20970,19 +21058,7 @@ async function renderKrofuyfirlit(t){
         if(ci.length) cur.push({...d, invoices:ci, outstanding_kr:ci.reduce((a,i)=>a+(i.amount||0),0)});
         if(pi.length) prior.push({...d, invoices:pi, outstanding_kr:pi.reduce((a,i)=>a+(i.amount||0),0)});
       } return {cur, prior}; };
-    // Heklureitur líðandi mánaðar (Agnar 26.11.2026: „bara að þessi tala sé að uppfærast út mánuðinn ef eitthvað bætist við,
-    // eins og með landsspitalann"): gata-drögin bera FROSNA upphæð (vistað snapshot). Við yfirskrifum hana með LIFANDI
-    // gata-uppgjör-tölu líðandi mánaðar (state.hekluLive, sótt í load) svo talan vaxi út mánuðinn eins og Tímavera-áætlun ÞG.
-    const hekLive = (state.hekluLive && Number(state.hekluLive.m_vsk));
-    const l2live = (hekLive != null && !isNaN(hekLive)) ? l2.map(d=>{
-      let changed=false;
-      const invs=(d.invoices||[]).map(iv=>{
-        if(iv.source==='gerd-drög' && iv.work_month===CURMON && /heklu/i.test(String(iv.worksite||''))){ changed=true; return {...iv, amount:hekLive, _hekluLive:true}; }
-        return iv;
-      });
-      return changed ? {...d, invoices:invs, outstanding_kr:invs.reduce((a,i)=>a+(i.amount||0),0)} : d;
-    }) : l2;
-    const _l2s = splitMon(l2live);
+    const _l2s = splitMon(l2);
     const l2sent = _l2s.prior;   // Ósent = fyrri mánuðir
     const l2aun  = _l2s.cur;     // ósend drög líðandi mánaðar → birtast í Áunnið
     renderCards(l1, l2sent, l2aun.concat(l3));
@@ -21574,7 +21650,7 @@ async function renderKrofuyfirlit(t){
         if(!x) return '<div class="kg-r"><span class="kg-d">—</span><span class="kg-n">&nbsp;</span><span class="kg-a">—</span></div>';
         const nafn = x.customer_name || '';
         const tit = (x.tilvisun ? 'R-'+x.tilvisun+' · ' : '') + nafn + ' · greitt ' + fmtDate(x.greidsla_date) + ' · ' + fmtNum(x.upphaed_total) + ' kr';
-        return '<div class="kg-r" title="'+esc(tit)+'"><span class="kg-d">'+esc(fmtDate(x.greidsla_date))+'</span><span class="kg-n">'+esc(nafn)+'</span><span class="kg-a">'+fmtNum(x.upphaed_total)+' kr</span></div>';
+        return '<div class="kg-r" title="'+esc(tit)+'"><span class="kg-d">'+esc(fmtDate(x.greidsla_date))+'</span><span class="kg-n">'+esc(nafn)+'</span><span class="kg-a"><b class="kg-up">▲</b>'+fmtNum(x.upphaed_total)+' kr</span></div>';
       }).join('');
       const sig = html;
       if(box.dataset.sig === sig) return;           // ekkert breyttist → engin DOM-skrif
@@ -21590,23 +21666,8 @@ async function renderKrofuyfirlit(t){
   // Laugavegur · Heklu reitur" sem birtast nú (eins og öll önnur vinna) sem venjulegt spjald í Áunnið-þrepinu. Göt/invoiced-sagan
   // er áfram í /api/gata-uppgjor?aunnid=1 og í Efnislistanum sjálfum. Þetta leysti „annað format"-athugasemd Agnars.
 
-  // Lifandi gata-tala Heklureits fyrir líðandi mánuð (Agnar 26.11.2026): draga-talan er frosinn snapshot; sækjum núverandi
-  // gata-uppgjör svo talan í Áunnið uppfærist út mánuðinn eins og Tímavera-áætlun Landspítalans. Vistað á state.hekluLive;
-  // renderList yfirskrifar upphæð Heklureits-dragsins með henni.
-  async function saekjaHekluLive(force){
-    if(state.hekluLive !== undefined && !force) return;
-    const CM = new Date().toISOString().slice(0,7);
-    try{
-      const j = await fetch('/api/gata-uppgjor?worksite=Heklureitur&month='+CM, { cache:'no-store' }).then(r=>r.ok?r.json():null);
-      const t = j && j.totals;
-      state.hekluLive = t ? { m_vsk: Number(t.total_m_vsk)||0, got: (j.holes||[]).reduce((a,h)=>a+(Number(h.stakar)||0),0) } : null;
-    }catch(_){ if(state.hekluLive===undefined) state.hekluLive = null; return; }
-    if(state.data) renderList();   // teikna aftur með lifandi tölunni þegar hún berst
-  }
-
   async function load(force){
     saekjaGreidslur(!!force);
-    saekjaHekluLive(!!force);
     const meta = $view.querySelector('#kyf-meta');
     const cache = (!force && window.__KYF_CACHE) || null;
     if(cache && cache.data){
@@ -29009,6 +29070,6 @@ setTimeout(syncFromServer, 200);
 </script>
 
 <!-- 04.11.2026 fasi 6 G: „Spyrja <agent>“ á hverri síðu — síðukortið velur eigandann, spyrja.html + /api/spyrja-agent -->
-<script defer src="/js/spyrja-agent.js?v=20261104a"></script>
+<script defer src="/js/spyrja-agent.js?v=20261203a"></script>
 </body>
 </html>

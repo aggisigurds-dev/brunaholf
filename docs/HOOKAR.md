@@ -150,3 +150,19 @@ Taktu færslurnar út úr `settings.json` (eða keyrðu `/hooks` og afvirkjaðu)
 - **Hawking:** `kerfisrynir` (Stephen Hawking, `slokkvitaeki/.claude/agents/kerfisrynir.md`) fer yfir tölvu + síma + öpp + RLS + Netlify-föll; Lisbeth kallar á hann þegar það er snert og skráir úrskurð hans með `--hawking`.
 - **Uppsetning:** í `.claude/settings.json` allra þriggja repóa (brunaholf beint, slokkvitaeki um `lotu-hookar.cjs deploy`, kjarni um `../brunaholf/tools/`) og í `~/.claude/settings.json` með `node tools/setja-hooka.cjs --pull` (fimmti hookurinn, matcher `Bash`, `--notandi` þegir þar sem repóið hefur hann sjálft).
 - **Log:** hver stöðvun og hver úrskurður fer í `~/.claude/router-log.jsonl` (`deploy: {repo, skref, gildur, hvers}`) → lotu-lok.
+
+## Halda áfram — lota stendur ekki kyrr á augljósri spurningu (02.12.2026)
+
+> Agnar 02.12.2026: „Vill losna við allar hömlur og truflanir." Mælt sama dag í 14 lotum: 0 leyfisgluggar (loturnar keyra í
+> bypass eða auto), en 8 af 30 lotum stóðu á spurningu.
+
+- **Hvað:** `tools/_halda-afram.cjs`, kallað úr `tools/lotu-lok.cjs` (Stop). Endi svarið á leyfisspurningu („Á ég að …?“,
+  „Má ég …?“, „Viltu að ég …?“, „Should I …?“) fær lotan EINA áminningu (`{"decision":"block","reason":…}`) og heldur áfram:
+  gera það sem hún mælti með ef það er afturkræft og innan verksins, annars endurtaka spurninguna í einni línu og hætta.
+- **Það sem Agnar á alltaf sjálfur stendur:** nefni síðasta málsgreinin póst, SMS, sendingu, kröfu, reikning, kredit, greiðslu,
+  eyðingu, sameiningu, kennitölu, verð, afslátt, starfsmann eða þjónustustöðu fær spurningin að standa óáreitt.
+- **Engin lykkja:** `stop_hook_active` er satt á seinni stöðvun sömu umferðar og þá þegir hookurinn.
+- **Slökkt á vél:** `BH_HALDA_AFRAM=0`. Prófun: `node --test test/halda-afram.test.js` (6 próf). Engin ný uppsetning: allir
+  staðir sem keyra `lotu-lok.cjs` fá þetta með `git pull`.
+- **Óprófað:** að Claude Code haldi áfram á lifandi lotu við þetta úttak (byggt á skjölun Stop-hooka; hookar keyra ekki í
+  skýjalotu með mörg repó, þar sem þetta var smíðað).
