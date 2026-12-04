@@ -101,7 +101,7 @@ Bæði slökkvitæki og brunahólf lesa sama Supabase `osfdzskyvisifcwyjkuk`.
 <!-- AGENT-KVEIKJUR:BEGIN -->
 ## Sjálfvirk tafla — kveikjuorð úr `description` (búin til af `node tools/build-agents-registry.cjs`)
 
-Byggð 2026-12-03. Þessi tafla er dregin beint úr agent- og skill-skránum og gildir ef hún stangast á við handskrifuðu töfluna hér að ofan. Breyttu kveikjuorðum í `description:` skrárinnar, ekki hér.
+Byggð 2026-12-04. Þessi tafla er dregin beint úr agent- og skill-skránum og gildir ef hún stangast á við handskrifuðu töfluna hér að ofan. Breyttu kveikjuorðum í `description:` skrárinnar, ekki hér.
 
 | Heiti | Tegund | Kveikjuorð | Skrá síðast uppfærð |
 |---|---|---|---|
@@ -174,7 +174,7 @@ Byggð 2026-12-03. Þessi tafla er dregin beint úr agent- og skill-skránum og 
 | `deploy` | skill | `deploy` · `merge` · `keyra deploy merge` · `ýta` · `git push` · `[deploy]` · `backup fyrst` · `er deployið komið` · `revert` | 10.11.2026 |
 | `elon-musk` | skill | `árs` · `ársreitur` · `pera` · `FULLBÚIÐ` · `VANTAR` · `SOURCE` · `FILTER` · `TÆKI` · `KPI` · `data-elon` · `RAFKERFI` · `röng join` · `FK-join` | 31.08.2026 |
 | `fact-check` | skill | `fact check` · `tríó` · `stemmir` · `úttekt vs reikningur` · `óskoðaður` · `fram yfir` · `þjónustulisti` · `tækjatala` | 08.11.2026 |
-| `gata-manadarlok` | skill | `loka mánuðinum` · `Efnislisti NLSH` · `Landsspítalinn september` · `Heklureitur göt` · `lokastaðan` · `setja stöðuna inn` · `sendi reikning fyrir mismuninum` | 10.11.2026 |
+| `gata-manadarlok` | skill | `loka mánuðinum` · `Efnislisti NLSH` · `Landsspítalinn september` · `Heklureitur göt` · `lokastaðan` · `setja stöðuna inn` · `sendi reikning fyrir mismuninum` | 04.12.2026 |
 | `gatakort-nytt-husnaedi` | skill | `mappa upp húsnæði` · `kortleggja nýja hæð` · `gatakort fyrir nýtt verk` · `púsla saman teikningum` · `bæta við lagi` · `setja fagteikningu yfir` · `stilla af teikningu` · `nýtt húsnæði á gatakort` · `hurðaop og línur` · `uppfæra gatakort úr Ajour` · `breyta í Ajour` · `skýrsla til eftirlits` | 20.11.2026 |
 | `google-drive` | skill | `Drive` · `Drive-mappa` · `skýrslumappa` · `endurnefna skjal` · `tvítök í möppunni` · `customer_documents` · `finna skýrslu` · `aldrei eyða` | 28.10.2026 |
 | `heidarlegt-vidmot` | skill | `lygandi takki` · `vistun segir OK` · `röðun` · `forgangur` · `hvað er efst` · `hnappur sem gerir ekkert` · `heiðarlegt viðmót` | 18.09.2026 |

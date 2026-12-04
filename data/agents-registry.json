@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-03",
+ "generated": "2026-12-04",
  "agents": 56,
- "skills": 64,
+ "skills": 68,
  "a_odrum_velum": 11,
  "list": [
   {
@@ -7728,6 +7728,39 @@
    "sidur": []
   },
   {
+   "id": "skill:ajour",
+   "type": "skill",
+   "name": "ajour",
+   "emoji": "🧩",
+   "rodd": null,
+   "flokkur": "verkfaeri",
+   "svid": null,
+   "lysing": "Kallar saman Ajour-teymið með einni skipun — gagnaleidslur stjórnar; skraning, gatakort, bokari, dr-house og rukkari koma að eftir því hvað verkið snertir. Notaðu þegar Ajour-gögn vantar eða eru gömul, innflutningur bilar, talning úr Ajour stemmir ekki við uppgjör eða drög, eða eitthvað í nýja Ajour (Skráning í Kjarna) er rangt, og rétti agentinn kallast ekki sjálfur.",
+   "serhaefing": [],
+   "kveikjuord": [
+    "Ajour-teymið",
+    "kalla saman Ajour-teymið",
+    "laga Ajour-talninguna",
+    "Ajour stemmir ekki"
+   ],
+   "aldrei": [],
+   "tools": [],
+   "heimili": [
+    "brunaholf"
+   ],
+   "skrar": [
+    {
+     "repo": "brunaholf",
+     "path": ".claude/skills/ajour/SKILL.md",
+     "uppfaert": "2026-12-04",
+     "linur": 53
+    }
+   ],
+   "afbrigdi": [],
+   "uppfaert": "2026-12-04",
+   "sidur": []
+  },
+  {
    "id": "skill:ajour-endpoint-capture",
    "type": "skill",
    "name": "ajour-endpoint-capture",
@@ -8550,12 +8583,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/gata-manadarlok/SKILL.md",
-     "uppfaert": "2026-11-10",
-     "linur": 99
+     "uppfaert": "2026-12-04",
+     "linur": 105
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-11-10",
+   "uppfaert": "2026-12-04",
    "sidur": []
   },
   {
@@ -8813,6 +8846,104 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-08-19",
+   "sidur": []
+  },
+  {
+   "id": "skill:krofuyfirlit",
+   "type": "skill",
+   "name": "krofuyfirlit",
+   "emoji": "🧩",
+   "rodd": null,
+   "flokkur": "verkfaeri",
+   "svid": null,
+   "lysing": "Kallar saman kröfuteymi Brunahólfs með einni skipun — rukkari stjórnar; bokari, framendi, gagnaleidslur, dr-house og kodafraedingur koma að eftir því hvað verkið snertir. Notaðu þegar laga á útreikning, flokkun eða viðmót í Kröfu yfirliti Brunahólfs (ógreitt, ósent, drög, Tími eftir, gata-drög) og rétti agentinn kallast ekki sjálfur.",
+   "serhaefing": [],
+   "kveikjuord": [
+    "kröfuteymið",
+    "kalla saman kröfuteymið",
+    "laga útreikninginn í kröfuyfirliti",
+    "útreiknimódelið í kröfuyfirliti",
+    "kröfugerð Brunahólfs"
+   ],
+   "aldrei": [],
+   "tools": [],
+   "heimili": [
+    "brunaholf"
+   ],
+   "skrar": [
+    {
+     "repo": "brunaholf",
+     "path": ".claude/skills/krofuyfirlit/SKILL.md",
+     "uppfaert": "2026-12-04",
+     "linur": 59
+    }
+   ],
+   "afbrigdi": [],
+   "uppfaert": "2026-12-04",
+   "sidur": []
+  },
+  {
+   "id": "skill:landspitalinn",
+   "type": "skill",
+   "name": "landspitalinn",
+   "emoji": "🧩",
+   "rodd": null,
+   "flokkur": "verkfaeri",
+   "svid": null,
+   "lysing": "Sama skipun og /landsspitalinn (ritháttur með einu s) — kallar saman Landspítalateymið (NLSH), dr-house stjórnar.",
+   "serhaefing": [],
+   "kveikjuord": [
+    "Landspítalinn teymið"
+   ],
+   "aldrei": [],
+   "tools": [],
+   "heimili": [
+    "brunaholf"
+   ],
+   "skrar": [
+    {
+     "repo": "brunaholf",
+     "path": ".claude/skills/landspitalinn/SKILL.md",
+     "uppfaert": "2026-12-04",
+     "linur": 11
+    }
+   ],
+   "afbrigdi": [],
+   "uppfaert": "2026-12-04",
+   "sidur": []
+  },
+  {
+   "id": "skill:landsspitalinn",
+   "type": "skill",
+   "name": "landsspitalinn",
+   "emoji": "🧩",
+   "rodd": null,
+   "flokkur": "verkfaeri",
+   "svid": null,
+   "lysing": "Kallar saman Landspítalateymið (NLSH) með einni skipun — dr-house stjórnar; bokari, gagnaleidslur, skraning, gatakort, verkstadur, framendi og kodafraedingur koma að eftir því hvað verkið snertir. Notaðu þegar laga á eða yfirfara útreikning, uppgjör, stöðuskýrslu eða viðmót Landspítalaverksins og rétti agentinn kallast ekki sjálfur.",
+   "serhaefing": [],
+   "kveikjuord": [
+    "Landspítalateymið",
+    "kalla saman Landspítalateymið",
+    "smala Landspítalateyminu",
+    "NLSH-teymið",
+    "laga NLSH-útreikninginn"
+   ],
+   "aldrei": [],
+   "tools": [],
+   "heimili": [
+    "brunaholf"
+   ],
+   "skrar": [
+    {
+     "repo": "brunaholf",
+     "path": ".claude/skills/landsspitalinn/SKILL.md",
+     "uppfaert": "2026-12-04",
+     "linur": 56
+    }
+   ],
+   "afbrigdi": [],
+   "uppfaert": "2026-12-04",
    "sidur": []
   },
   {
@@ -18222,6 +18353,7 @@
  ],
  "kjarni_afrit_sleppt": [
   "adstod.md",
+  "arnold.md",
   "birgdastjori.md",
   "black-widow.md",
   "bokari.md",
@@ -18250,6 +18382,7 @@
   "logfraedingur.md",
   "natalie.md",
   "netvordur.md",
+  "odin.md",
   "opp.md",
   "oryggi.md",
   "postur.md",

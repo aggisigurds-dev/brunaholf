@@ -159,6 +159,8 @@ fært, orðrétt. Hver þeirra hleðst AÐEINS þegar hann er kallaður til.
 | Gatakortið og stöðuskýrslan í nýja Ajour (Skráning í Kjarna): kortleggja húsnæði, púsla teikningum, lög, vörpun, finna og para punkta — kóðinn er í Kjarna, verkferlið er skill `gatakort-nytt-husnaedi` | `gatakort` | 🥋 Jackie Chan |
 | Landspítalaverkið (NLSH) í heild: hvernig allt reiknast (útboðsliðir, stakar/heilar, metrar 2.11, mánaðaruppgjör, frosnir mánuðir), uppgjörið á móti stöðuskýrslunni í Kjarna, hvað er búið og eftir, kúnnaskráin (ÞG verktakar, verkstaður, COWI) | `dr-house` | 🩻 Dr. House |
 
+**Heilt teymi í einni skipun (04.12.2026):** `/landsspitalinn` (NLSH, `dr-house` stjórnar) · `/krofuyfirlit` (Kröfu yfirlit Brunahólfs, `rukkari` stjórnar) · `/ajour` (`gagnaleidslur` stjórnar). Skipunin kallar teymið saman og aðallotan stýrir verkinu til enda. Hún virkar úr hvaða möppu sem er: `agenta-bendlar.cjs` skrifar bendil í `~/.claude/skills` fyrir hvert skill sem ber línuna `<!-- skipun-alls-stadar -->`. Heimaskrár: `brunaholf/.claude/skills/<nafn>/SKILL.md`.
+
 **Notkun:** kallaðu á sérfræðinginn með Agent-tólinu (`subagent_type`), eða lestu skrána
 hans beint þegar þú þarft bara þekkinguna. **Ekki afrita innihald þeirra hingað** — ein
 staðreynd á að eiga sér einn stað, annars rekur hún í sundur.
