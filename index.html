@@ -19019,7 +19019,7 @@ async function renderTvMaeting(t){
    ═══════════════════════════════════════════════════════════════════════ */
 window.CG_REGISTRY = [
   {id:'CG-01', label:'Ógreitt',           tab:'krofuyfirlit', formula:'Σ ógreiddar kröfur (þrep 1) úr /api/debtors'},
-  {id:'CG-02', label:'Ósent',             tab:'krofuyfirlit', formula:'Σ ósend drög (þrep 2) fyrir utan líðandi mánuð, úr /api/krofu-yfirlit-bru — raðir sem eru ekki faldar. Fjármála-yfirlit les SÖMU tölu þaðan.'},
+  {id:'CG-02', label:'Ósent',             tab:'krofuyfirlit', formula:'Liðnir mánuðir sem eru ósendir: drög (þrep 2, /api/krofu-yfirlit-bru) + unnin vinna án draga (Tímavera-áætlun og Landspítalinn). Faldar raðir ekki. Fjármála-yfirlit telur aðeins drögin.'},
   {id:'CG-03', label:'Áunnið í mán.',     tab:'krofuyfirlit', formula:'Vinna líðandi mánaðar, óinnheimt: Tímavera-tímar × dagvinnutaxti m.vsk + ósend drög mánaðarins (áætlaðar tekjur)'},
   {id:'CG-04', label:'Samtals í pípunni', tab:'krofuyfirlit', formula:'CG-01 + CG-02 + CG-03'},
 ];
@@ -19256,7 +19256,7 @@ async function renderSkyrslur(t){
   if(!Array.isArray(reports)) reports = [
     {name:'Óinnheimt virði — klárað en ógreitt', ids:['CG-01','CG-02','CG-03'], note:'Heildar-verðmæti sem er unnið/klárað en peningurinn ekki kominn í hús (óinnheimtar tekjur)'},
     {name:'Ógreitt — sent, bíður greiðslu', ids:['CG-01'], note:'Kröfur sendar en enn ógreiddar'},
-    {name:'Ósent — bíður sendingar', ids:['CG-02'], note:'Drög sem á eftir að senda sem kröfu (fyrir utan líðandi mánuð)'},
+    {name:'Ósent — bíður sendingar', ids:['CG-02'], note:'Liðnir mánuðir sem á eftir að senda sem kröfu (drög og vinna án draga)'},
     {name:'Áunnið í mánuðinum — klárað, ekki sent', ids:['CG-03'], note:'Vinna líðandi mánaðar sem er unnin en enn ekki send í bókun / komin í Payday (Tímavera-áætlun + ósend drög mánaðarins)'},
   ];
   window.__cgReports = reports;
@@ -19508,16 +19508,19 @@ async function renderKrofuyfirlit(t){
     osent:   ['Ósent',            'Drög tilbúin, ekki send'],
     bokun:   ['Sent í bókun',     'Skjölin farin á bókarann. Telur með ógreiddu þar til krafan í Payday parast við drögin'],
     send:    ['Krafa send',       'Krafan merkt send — kemur í Ógreitt þegar Payday skilar henni'],
-    timi:    ['Áunnið',           'Tímar skráðir í Tímaveru þennan mánuð, engin drög enn']
+    timi:    ['Áunnið',           'Vinna líðandi mánaðar, engin drög enn'],
+    eftir:   ['Ósent',            'Mánuðurinn er liðinn: unnið en engin drög til enn']
   };
+  // Liðinn mánuður er ÓSENDUR, ekki áunninn (Agnar 04.12.2026: „nóv ætti núna að flokkast sem ósent").
+  const kyLidinn = inv => !!(inv && inv.work_month && String(inv.work_month) < new Date().toISOString().slice(0,7));
   function kyStada(inv, tier){
     if(tier===1) return inv.bidur_porun ? 'bokun' : inv.likely_paid ? 'liklega' : (inv.days_overdue!=null && inv.days_overdue>0) ? 'ogreitt' : 'payday';
     if(tier===2) return sentMarked(inv) ? 'send' : inv.sent ? 'bokun' : 'osent';
-    return 'timi';
+    return kyLidinn(inv) ? 'eftir' : 'timi';
   }
   function kyStadaPilla(key){
     const s = KY_STODUR[key]; if(!s) return '';
-    return '<span class="ky-st ky-st-'+key+'" title="'+esc(s[1])+'"><b></b>'+esc(s[0])+'</span>';
+    return '<span class="ky-st ky-st-'+(key==='eftir'?'osent':key)+'" title="'+esc(s[1])+'"><b></b>'+esc(s[0])+'</span>';
   }
   // (Merkið var líka á fyrirtækjahausnum — Agnar 19.10.2026: „Dont put it in front of the
   //  company name" — svo það er aðeins á röðunum.)
@@ -19737,7 +19740,7 @@ async function renderKrofuyfirlit(t){
         <div class="kyf-help-body">
           <div style="font-weight:700;color:var(--ink);margin-bottom:4px">Þrepin þrjú</div>
           <div><b>🔴 Ógreiddar</b> — reikningar sem eru <b>sendir</b> en enn óborgaðir (Payday SENT + Landsbanki + handvirkir).</div>
-          <div><b>🟡 Ósendar</b> — <b>drög</b> sem á eftir að senda, <b>fyrir utan líðandi mánuð</b> (enginn gjalddagi enn).</div>
+          <div><b>🟡 Ósendar</b> — <b>liðnir mánuðir</b> sem á eftir að senda: drög, og unnin vinna sem á engin drög enn (enginn gjalddagi enn).</div>
           <div><b>⚪ Áunnið í mánuðinum</b> — vinna <b>líðandi mánaðar</b> sem er unnin en enn ekki send í bókun / komin í Payday (Tímavera-tímar × dagvinnutaxti m.vsk <b>+ ósend drög mánaðarins</b> = áætlaðar tekjur í pípunni).</div>
           <div style="font-weight:700;color:var(--ink);margin:10px 0 4px">Aldurs-litir (gjalddagi)</div>
           <div><span class="boss-badge greitt">grænt ≤30D</span> &nbsp;<span class="boss-badge osent">gull 31–60D</span> &nbsp;<span class="boss-badge ogreitt">terra &gt;60D</span> — hve langt síðan gjalddagi rann út.</div>
@@ -19958,6 +19961,9 @@ async function renderKrofuyfirlit(t){
     });
   }
 
+  // Fjöldi aðila þegar sami greiðandi á bæði drög og mánuð án draga — talinn einu sinni.
+  const adilaFj = (...listar) => new Set(listar.flat().map(d => ktDigits(d.kt) || String(d.customer||'').trim().toLowerCase())).size;
+
   function renderCards(l1,l2,l3){
     // Boss-þema: KPI-spjöld með gull-línu efst, CG-plata í horni, Playfair-tala;
     // fjórða spjaldið er dökk slab með gulltölu. Litur segir stöðuna (terra ógreitt).
@@ -19975,7 +19981,7 @@ async function renderKrofuyfirlit(t){
     const t3sub = state.newest ? ('til '+dayMon(state.newest)+' · '+n3+' liðir') : (n3+' liðir');
     $view.querySelector('.kyf-cards').innerHTML =
       kpi('Ógreitt', tot1, n1+' '+(n1===1?'krafa':'kröfur')+' · '+l1.length+' aðilar', 'var(--red)', 'CG-01', false, 'red') +
-      kpi('Ósent', tot2, n2+' drög · '+l2.length+' aðilar', '', 'CG-02', false, 'gold') +
+      kpi('Ósent', tot2, n2+' liðir · '+adilaFj(l2)+' aðilar', '', 'CG-02', false, 'gold') +
       kpi('Áunnið í mán.', tot3, t3sub, '', 'CG-03', false, 'blue') +
       kpi('Samtals í pípunni', tot1+tot2+tot3, 'ógreitt + ósent + áunnið', '', 'CG-04', true);
     // 29.10.2026 (664205fc): CG-01…04 fara líka í sameiginlega safnið (cg_entries) svo Skýrslur sjái þau á hverri tölvu.
@@ -20425,23 +20431,23 @@ async function renderKrofuyfirlit(t){
 
   // Per-fyrirtæki: eitt spjald per greiðanda með öll þrjú þrepin saman
   // (🔴 ógreitt · 🟡 ósent · ⚪ tími eftir). Sameinar l1/l2/l3 eftir kt (annars nafni).
-  function renderCompanyView(l1,l2,l2cur,l3){
+  function renderCompanyView(l1,l2,l2cur,l3,l3old){
     const normName = s => String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
     // name → kt úr ÖLLUM þrepum sem HAFA kt, svo kt-lausar raðir (t.d.
     // NLSH-punktavirði skráð sem „ÞG verktakar ehf." án kt í ⚪ Áunnið-þrepinu)
     // sameinist rétta fyrirtæki í stað þess að lenda á sér-spjaldi.
     // 26.11.2026: l2cur = ósend drög líðandi mánaðar (bucket '2c') teljast með Áunnið en rendera sem þrep 2 (sameina-hakið).
     const nameToKt = new Map();
-    for(const arr of [l1,l2,l2cur,l3]) for(const d of (arr||[])){ const kt=ktDigits(d.kt); const nn=normName(d.customer); if(kt && nn && !nameToKt.has(nn)) nameToKt.set(nn, kt); }
+    for(const arr of [l1,l2,l2cur,l3,l3old]) for(const d of (arr||[])){ const kt=ktDigits(d.kt); const nn=normName(d.customer); if(kt && nn && !nameToKt.has(nn)) nameToKt.set(nn, kt); }
     const keyf = d => { const kt=ktDigits(d.kt); if(kt) return kt; const nn=normName(d.customer); return nameToKt.get(nn) || nn; };
     const map = new Map();
     const add = (arr,tier)=>{ for(const d of (arr||[])){ const k=keyf(d); let g=map.get(k);
       if(!g) map.set(k, g={ kt:d.kt||'', customer:d.customer, t:{} });
       if(!g.kt && d.kt) g.kt=d.kt; if(!g.customer && d.customer) g.customer=d.customer;
       g.t[tier]=d; } };
-    add(l1,1); add(l2,2); add(l2cur,'2c'); add(l3,3);
+    add(l1,1); add(l2,2); add(l2cur,'2c'); add(l3,3); add(l3old,'3o');
     let companies = [...map.values()].map(g=>{
-      const s1=g.t[1]?g.t[1].outstanding_kr:0, s2=g.t[2]?g.t[2].outstanding_kr:0,
+      const s1=g.t[1]?g.t[1].outstanding_kr:0, s2=(g.t[2]?g.t[2].outstanding_kr:0)+(g.t['3o']?g.t['3o'].outstanding_kr:0),
             s2c=g.t['2c']?g.t['2c'].outstanding_kr:0, s3=g.t[3]?g.t[3].outstanding_kr:0;
       return {...g, s1,s2,s2c,s3, sAun:s2c+s3, total:s1+s2+s2c+s3};
     });
@@ -20486,16 +20492,17 @@ async function renderKrofuyfirlit(t){
       <div class="ky-card ${cardAcc(c)}">
         <div class="ky-card-head" role="button" tabindex="0" title="Smelltu til að opna/loka">
           <span class="ky-caret">▾</span>
-          ${bannerMynd([...((c.t[1]||{}).invoices||[]), ...((c.t[2]||{}).invoices||[]), ...((c.t['2c']||{}).invoices||[]), ...((c.t[3]||{}).invoices||[])])}
+          ${bannerMynd([...((c.t[1]||{}).invoices||[]), ...((c.t[2]||{}).invoices||[]), ...((c.t['3o']||{}).invoices||[]), ...((c.t['2c']||{}).invoices||[]), ...((c.t[3]||{}).invoices||[])])}
           <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
-            <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">${nafnTengill(c.customer, c.kt, wsDisp(c.customer)||'(óþekkt)')}${c.kt?`<span class="ky-kt">kt ${esc(ktFmt(c.kt))}</span>`:''}${greidHaus([...((c.t[2]||{}).invoices||[]), ...((c.t['2c']||{}).invoices||[]), ...((c.t[3]||{}).invoices||[])], c.customer, c.kt)}</div>
-            <div class="ky-tags" style="margin-top:0">${c.s1?badge('ogreitt','Ógreitt',c.s1):''}${c.s2?badge('osent','Ósent',c.s2):''}${c.sAun?badge('','Áunnið',c.sAun):''}${sameinaBtn([...((c.t[2]||{}).invoices||[]), ...((c.t['2c']||{}).invoices||[])], (c.t[3]||{}).invoices||[])}</div>
+            <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">${nafnTengill(c.customer, c.kt, wsDisp(c.customer)||'(óþekkt)')}${c.kt?`<span class="ky-kt">kt ${esc(ktFmt(c.kt))}</span>`:''}${greidHaus([...((c.t[2]||{}).invoices||[]), ...((c.t['3o']||{}).invoices||[]), ...((c.t['2c']||{}).invoices||[]), ...((c.t[3]||{}).invoices||[])], c.customer, c.kt)}</div>
+            <div class="ky-tags" style="margin-top:0">${c.s1?badge('ogreitt','Ógreitt',c.s1):''}${c.s2?badge('osent','Ósent',c.s2):''}${c.sAun?badge('','Áunnið',c.sAun):''}${sameinaBtn([...((c.t[2]||{}).invoices||[]), ...((c.t['2c']||{}).invoices||[])], [...((c.t['3o']||{}).invoices||[]), ...((c.t[3]||{}).invoices||[])])}</div>
           </div>
           <div class="ky-total"><div class="l">Samtals</div><div class="v ky-num">${fmtNum(c.total)} <span class="boss-kr">kr</span></div></div>
         </div>
         <div class="ky-card-rows" style="display:block">
           ${tierBlock(c.t[1],1,'Ógreitt','#b5522a')}
           ${tierBlock(c.t[2],2,'Ósendar','#c9a54a')}
+          ${tierBlock(c.t['3o'],3,'Ósent (án draga)','#c9a54a')}
           ${tierBlock(c.t['2c'],2,'Áunnið (drög)','#8f8776')}
           ${tierBlock(c.t[3],3,'Áunnið (tímar)','#8f8776')}
         </div>
@@ -20503,7 +20510,7 @@ async function renderKrofuyfirlit(t){
     return head + body;
   }
 
-  function renderDebtor(db, tier){
+  function renderDebtor(db, tier, lidid){
     const nm = db.customer || '(óþekkt)';
     // Þrep 3: titillinn er greiðandinn → sýnum verkstað(i) sem undirlínu (úr gögnum).
     let metaHtml = db.kt ? `<span class="ky-kt">kt ${esc(ktFmt(db.kt))}</span>` : '';
@@ -20529,7 +20536,7 @@ async function renderKrofuyfirlit(t){
     // collapsed by default so they don't clutter the list; nonzero = expanded.
     const collapsed = (db.outstanding_kr||0) === 0;
     const cnt = `${(db.invoices||[]).length} ${tier===3?'liðir':(tier===2?'drög':'reikningar')}${tier===1?' · elsti gjalddagi '+(db.oldest_due ? db.oldest_due.split('-').reverse().join('/') : '—'):''}`;
-    const dbAcc = tier===1 ? 'ky-acc-red' : tier===2 ? 'ky-acc-gold' : 'ky-acc-blue';
+    const dbAcc = tier===1 ? 'ky-acc-red' : (tier===2 || lidid) ? 'ky-acc-gold' : 'ky-acc-blue';
     return `
       <div class="ky-card ${dbAcc}">
         <div class="ky-card-head" role="button" tabindex="0" title="Smelltu til að opna/loka">
@@ -20542,27 +20549,29 @@ async function renderKrofuyfirlit(t){
           </div>
           <div style="margin-left:auto;display:flex;gap:10px;align-items:center">
             ${tier===2?sameinaBtn(db.invoices):''}
-            <div class="ky-total" style="margin-left:0"><div class="l">${tier===3?'Áætlað':(tier===2?'Ósent':'Útistandandi')}</div><div class="v ky-num">${fmtNum(db.outstanding_kr)} <span class="boss-kr">kr</span></div></div>
+            <div class="ky-total" style="margin-left:0"><div class="l">${tier===3?(lidid?'Ósent, áætlað':'Áætlað'):(tier===2?'Ósent':'Útistandandi')}</div><div class="v ky-num">${fmtNum(db.outstanding_kr)} <span class="boss-kr">kr</span></div></div>
           </div>
         </div>
         <div class="ky-card-rows" style="display:${collapsed?'none':'block'}">${rows}</div>
       </div>`;
   }
 
-  function section(tier, icon, title, subtitle, live){
-    const disp = searchSort(live);
-    const total = sumKr(live), n = countN(live);
+  function section(tier, icon, title, subtitle, live, lidid){
+    // lidid (aðeins þrep 2): liðnir mánuðir án draga — ósendir líka, rendera sem þrep 3 svo þeir haldi sínum aðgerðum.
+    const l3o = lidid || [];
+    const disp = searchSort(live), disp3 = searchSort(l3o);
+    const total = sumKr(live)+sumKr(l3o), n = countN(live)+countN(l3o);
     const selBtn = tier===2
       ? `<button class="kyf-t2-sel-toggle boss-btn ${t2SelectMode?'obsidian':'ivory'} sm" type="button">${t2SelectMode?'✗ Hætta':'☑ Sameina'}</button>`
       : '';
     const led = tier===1?'#b5522a':tier===2?'#c9a54a':'#8f8776';
     const header = `<div class="ky-sec"><i class="boss-led" style="--led:${led};align-self:center"></i><h2>${esc(title)}</h2>`+
-      `<span class="ky-sec-n">${n} ${n===1?'liður':'liðir'} · ${live.length} ${live.length===1?'aðili':'aðilar'}</span>`+
+      `<span class="ky-sec-n">${n} ${n===1?'liður':'liðir'} · ${adilaFj(live, l3o)} ${adilaFj(live, l3o)===1?'aðili':'aðilar'}</span>`+
       selBtn+
       `<span class="ky-sec-total ky-num">${fmtNum(total)} <span class="boss-kr">kr</span></span></div>`+
       (subtitle?`<div class="ky-sec-sub">${esc(subtitle)}</div>`:'');
-    const body = disp.length
-      ? disp.map(d=>renderDebtor(d, tier)).join('')
+    const body = (disp.length||disp3.length)
+      ? disp.map(d=>renderDebtor(d, tier)).join('') + disp3.map(d=>renderDebtor(d, 3, true)).join('')
       : emptyBox(state.search?'Ekkert passar við leit':'Engar kröfur');
     return header + body;
   }
@@ -21061,7 +21070,10 @@ async function renderKrofuyfirlit(t){
     const _l2s = splitMon(l2);
     const l2sent = _l2s.prior;   // Ósent = fyrri mánuðir
     const l2aun  = _l2s.cur;     // ósend drög líðandi mánaðar → birtast í Áunnið
-    renderCards(l1, l2sent, l2aun.concat(l3));
+    // Sama skipting á þrepi 3 (04.12.2026): liðinn mánuður sem á engin drög enn (Tímavera eða Landspítalinn) er ÓSENDUR.
+    const _l3s = splitMon(l3);
+    const l3old = _l3s.prior, l3cur = _l3s.cur;
+    renderCards(l1, l2sent.concat(l3old), l2aun.concat(l3cur));
 
     // Líklega-greitt banner (fjöldi/upphæð úr lifandi þrepi 1 svo tölur lækki þegar merkt er greitt).
     const likelyRows = l1.flatMap(d=>(d.invoices||[]).filter(i=>i.likely_paid));
@@ -21125,14 +21137,14 @@ async function renderKrofuyfirlit(t){
       (state.newest ? ' · til '+dayMon(state.newest)+' (hluti)' : '');
     let html = '';
     if(state.tierFilter==='company'){
-      html += renderCompanyView(l1, l2sent, l2aun, l3);
+      html += renderCompanyView(l1, l2sent, l2aun, l3cur, l3old);
     } else if(state.tierFilter==='likely'){
       html += section(1,'🏦','Líklega þegar greitt','Enn ógreiddar í Payday en fundust greiddar í banka (sama kt + upphæð) — smelltu ✓ Greitt til að staðfesta.', onlyLikely(l1));
     } else {
       const show = k => state.tierSel.has(k);
       if(show('t1')) html += section(1,'🔴','Ógreiddar kröfur','Sendir reikningar sem eru enn óborgaðir — Payday SENT + Landsbanki + handvirkir.', l1);
-      if(show('t2')) html += section(2,'🟡','Ósendar kröfur','Drög sem á eftir að senda, fyrir utan líðandi mánuð (engir gjalddagar enn).', l2sent);
-      if(show('t3')) html += aunnidSection(l2aun, l3, t3sub);
+      if(show('t2')) html += section(2,'🟡','Ósendar kröfur','Liðnir mánuðir sem á eftir að senda: drög og unnin vinna án draga (engir gjalddagar enn).', l2sent, l3old);
+      if(show('t3')) html += aunnidSection(l2aun, l3cur, t3sub);
     }
     listEl.innerHTML = html;
 

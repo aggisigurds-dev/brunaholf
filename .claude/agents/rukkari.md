@@ -246,6 +246,11 @@ sjálfum · heimilisfang draga sem stangast á við Payday. Reglan er `N.greidan
 
 ## Ósent og Ajour-verkefnin — gat sem sést hvergi (07.10.2026)
 
+> **04.12.2026 (Agnar: „nóv ætti núna að flokkast sem ósent"):** í **Kröfu yfirliti** telst liðinn mánuður án draga
+> (Tímaveru-áætlun og Landspítalinn, þrep 3) nú undir **Ósent**, ekki Áunnið (`l3old` í `renderList`). **Fjármála-yfirlit**
+> telur enn aðeins drögin, svo tölurnar tvær víkja um þann hluta. Landspítalinn: allt órukkað stendur á fyrsta ósenda
+> mánuðinum (`/api/nlsh-stada`, regla 04.12) og líðandi mánuður er 0 þar til sá fyrri er vistaður.
+
 Agnar 07.10 (skjáskot af Boss-yfirlitinu): „landsspítalinn og heklureitur eru ekki að teljast inn í upphæðina af
 ósendum kröfum".
 
