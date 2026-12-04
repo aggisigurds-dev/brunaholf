@@ -345,11 +345,13 @@
 # og HTML: einn 304 per skra per hledslu, aldrei gamalt utlit.
 
 # ── Security headers (all pages) ──────────────────────────────────────
+# Ekki X-Frame-Options: DENY bannar líka iframe á sama léni (hubbinn) og br-* app-síðurnar í Slökkvitæki-appinu.
+# frame-ancestors leyfir aðeins okkar eigin vefi að ramma síðurnar inn.
 [[headers]]
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
-    X-Frame-Options = "DENY"
+    Content-Security-Policy = "frame-ancestors 'self' https://slokkvitaeki.netlify.app https://kjarni.vercel.app https://kjarni-3dwork.vercel.app"
     Referrer-Policy = "strict-origin-when-cross-origin"
 
 # Service worker must ALWAYS be revalidated — browsers compare bytes to detect
