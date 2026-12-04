@@ -15087,8 +15087,9 @@ async function renderGerdReikninga(t){
 
     const renderNotes = () => {
       const M = model(), out = [];
-      if(M.fyrri && !M.fyrri.vistad) out.push(M.valinn.ny_regla
-        ? `<div class="nle-note nle-warn"><b>${escapeHtml(manLang(M.fyrri.month))}</b> er óvistaður — ${escapeHtml(manLang(month))} sýnir aðeins lokanir sem Ajour dagsetur eftir hann. Vistaðu hann fyrst svo listarnir leggist rétt saman.<button type="button" data-nle-goto="${M.fyrri.month}">Opna ${escapeHtml(manLang(M.fyrri.month))}</button></div>`
+      // Ein vistuð lína gerir mánuðinn ekki vistaðan (04.12.2026: gólflína nóvember var vistuð ein).
+      if(M.fyrri && !M.fyrri.fryst && (M.valinn.ny_regla ? M.fyrri.vistad < M.S.verk.length : !M.fyrri.vistad)) out.push(M.valinn.ny_regla
+        ? `<div class="nle-note nle-warn"><b>${escapeHtml(manLang(M.fyrri.month))}</b> ${M.fyrri.vistad ? 'er aðeins vistaður að hluta' : 'er óvistaður'} — ${escapeHtml(manLang(month))} sýnir aðeins lokanir sem Ajour dagsetur eftir hann. Vistaðu hann fyrst svo listarnir leggist rétt saman.<button type="button" data-nle-goto="${M.fyrri.month}">Opna ${escapeHtml(manLang(M.fyrri.month))}</button></div>`
         : `<div class="nle-note nle-warn"><b>${escapeHtml(manLang(M.fyrri.month))}</b> hefur engar lokatölur vistaðar — tillaga úr Ajour notuð sem upphafsstaða mánaðarins.<button type="button" data-nle-goto="${M.fyrri.month}">Opna ${escapeHtml(manLang(M.fyrri.month))}</button></div>`);
       const d = draftOf(month);
       if(M.valinn.fryst){
@@ -15111,7 +15112,8 @@ async function renderGerdReikninga(t){
         const st = seinna.filter(r => !r.v.metrar).reduce((a,r) => a + r.l.eftir_manud, 0);
         const m = seinna.filter(r => r.v.metrar).reduce((a,r) => a + r.l.eftir_manud, 0);
         const kr = seinna.reduce((a,r) => a + Math.round(r.l.eftir_manud * r.stud * r.v.rate), 0);
-        out.push(`<div class="nle-note">Ajour dagsetur ${[st ? nf(st)+' lokanir' : '', m ? nf(m)+' m af raufum' : ''].filter(Boolean).join(' og ')} eftir lok mánaðarins ${escapeHtml(manLang(month))} (${fmt(kr)} kr m. vsk). Þær teljast á næsta mánuði og eru ekki í tillögunni hér. Eigi þær að fara á þennan lista skrifarðu hærri stöðu í reitinn.<button type="button" data-nle-goto="${nextMan(month)}">Opna ${escapeHtml(manLang(nextMan(month)))}</button></div>`);
+        const tekid = seinna.reduce((a,r) => a + Math.min(Math.max(0, r.st - r.l.tillaga), r.l.eftir_manud), 0);
+        out.push(`<div class="nle-note">Ajour dagsetur ${[st ? nf(st)+' lokanir' : '', m ? nf(m)+' m af raufum' : ''].filter(Boolean).join(' og ')} eftir lok mánaðarins ${escapeHtml(manLang(month))} (${fmt(kr)} kr m. vsk). Þær teljast á næsta mánuði og eru ekki í tillögunni hér.${tekid ? ' <b>'+nf(tekid)+' þeirra eru teknar með á þennan lista</b> með hærri tölu í reitnum.' : ''} Eigi þær að fara á þennan lista skrifarðu hærri stöðu í reitinn.<button type="button" data-nle-goto="${nextMan(month)}">Opna ${escapeHtml(manLang(nextMan(month)))}</button></div>`);
       }
       const rf = D.raufar || {}; const ol = rf.olesin || 0;
       // Metraskrá stokka (Google Sheets) náðist ekki lifandi → sagt hvaða eintak gildir (aldrei þögult).
@@ -15288,8 +15290,9 @@ async function renderGerdReikninga(t){
           : '🔒 '+manLang(f)+' er sendur og læstur — opnaði '+manLang(month)+'. Fyrri mánuðir eru í „Lok mánaðar".'; }, 0); }
       dirty = false;
       const v = D.vistad_at ? new Date(D.vistad_at) : null;
-      $('nle-hd-status-t').textContent = fryst() ? '🔒 sendur · læstur' : v && !isNaN(v) ? ('staða vistuð '+String(v.getDate()).padStart(2,'0')+'/'+String(v.getMonth()+1).padStart(2,'0')+' '+String(v.getHours()).padStart(2,'0')+':'+String(v.getMinutes()).padStart(2,'0')) : 'staða óvistuð';
-      $('nle-hd-status').classList.toggle('unsaved', !v && !fryst());
+      const nVist = D.skyrsla.manudir[D.skyrsla.manudir.length-1].vistad, hluti = nVist > 0 && nVist < D.skyrsla.verk.length;
+      $('nle-hd-status-t').textContent = fryst() ? '🔒 sendur · læstur' : v && !isNaN(v) ? ((hluti ? nVist+(nVist===1?' lína vistuð ':' línur vistaðar ') : 'staða vistuð ')+String(v.getDate()).padStart(2,'0')+'/'+String(v.getMonth()+1).padStart(2,'0')+' '+String(v.getHours()).padStart(2,'0')+':'+String(v.getMinutes()).padStart(2,'0')) : 'staða óvistuð';
+      $('nle-hd-status').classList.toggle('unsaved', (!v || hluti) && !fryst());
       renderNotes(); renderWs(); refresh();
     }
     const skiptaMan = (m) => { if(dirty && !confirm('Óvistaðar breytingar tapast ef þú skiptir um mánuð. Halda áfram?')) { $('nle-man').value = month; return; } autoMan = false; month = m; $('nle-man').value = m; hlada(); };
