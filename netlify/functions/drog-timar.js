@@ -19,7 +19,8 @@
 //
 //   GET  /api/drog-timar         → áætlunin, ekkert vistað — ALLTAF, með eða án ?dry=1 (15.11.2026: GET framkvæmir aldrei
 //                                  verk; keyrslan stofnar nú drög, og fallið var opið hverjum sem kallaði)
-//   POST /api/drog-timar         → keyrir (?dry=1 = áætlun)
+//   POST /api/drog-timar         → keyrir (?dry=1 = áætlun; ?adeins=gata = aðeins Heklureitur)
+//   Heklureits-drög (talin eftir götum úr Ajour, ekki tímum) fylgja Ajour í _gata-drog.js — sama keyrsla, 04.12.2026.
 //   Hvort tveggja bak við starfsmanna-hliðið (P.requireStaff): áætlunin sýnir greiðendur, kt, upphæðir og tíma á veikindum.
 // Áætlunin situr á drog-timar-background (netlify.toml, 10 mín eftir timavera-pull) — ALDREI hér (403 á HTTP).
 
@@ -453,7 +454,14 @@ exports.handler = async (event) => {
   const g = P.requireStaff(event); if (g) return g;
   const q = event.queryStringParameters || {};
   const dry = event.httpMethod === 'GET' || q.dry === '1' || q.dry === 'true';   // GET = alltaf áætlun
-  try { return json(200, await keyra({ dry })); }
+  // Heklureits-drög (gata) talin úr Ajour — _gata-drog.js. ?adeins=gata sleppir Tímaveru-hlutanum.
+  const { keyraGata } = require('./_gata-drog');
+  try {
+    if (q.adeins === 'gata') return json(200, { gata: await keyraGata({ dry }) });
+    const ut = await keyra({ dry });
+    ut.gata = await keyraGata({ dry }).catch((e) => ({ villa: String(e.message || e) }));
+    return json(200, ut);
+  }
   catch (e) { return json(500, { error: String(e.message || e) }); }
 };
 

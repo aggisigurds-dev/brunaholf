@@ -91,6 +91,8 @@ Tímavera (klst per verkstað) → Gerð Reikninga / Efnislisti → invoice_draf
 - Tvö verðlíkön sem má **aldrei** rugla: Tímavera-verkstaðir (klst × taxti + efni) og
   **gata-verkefnin þrjú** (Landspítalinn/NLSH, Heklureitur, Dalvegur 30 — fjöldi gata úr Ajour).
   Allt í `bokari.md`. Taxtar eru **per verkstað** (`pricing_guide`) — fletta upp, ekki muna.
+- **Heklureitur telur sjálfur** (04.12.2026): ósend drög fylgja kláruðum götum í Ajour (`_gata-drog.js`, á 2 tíma
+  fresti) þar til þau eru send. Göt sem klárast eftir að mánuður var reikningsfærður þarf enn að mæla (4b).
 - **Fast verð** (`fixed_total` í Efnislistanum) ræður upphæðinni þegar það er sett —
   Landspítala-uppgjörið er dæmið; þá á klst-áætlunin ekki við.
 - Greiðandi ≠ verkstaður: `customer_worksite_map` → `pricing_guide` leysa verkstað í greiðanda.

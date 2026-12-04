@@ -14572,7 +14572,7 @@ async function renderGerdReikninga(t){
     const wsName = /^heklureitur$/i.test(String(name||'').trim()) ? 'Heklu reitur' : name;
     const VSK_PCT = 24;
     const { fra, til } = monthRange(month);
-    const existing = DRAFTS[`${wsName}|${month}`];
+    let existing = DRAFTS[`${wsName}|${month}`];
     const payer = PAYER_OVERRIDE[wsName] || PAYER_OVERRIDE['Heklu reitur'] || {};
     const bg = document.createElement('div');
     bg.className = 'gr-modal-bg boss';
@@ -14659,13 +14659,27 @@ async function renderGerdReikninga(t){
 
     let data;
     try{
-      const resp = await fetch(`/api/gata-uppgjor?worksite=${encodeURIComponent(wsName)}&month=${encodeURIComponent(month)}&klarad=1`);
+      const resp = await fetch(`/api/gata-uppgjor?worksite=${encodeURIComponent(wsName)}&month=${encodeURIComponent(month)}&klarad=1&drog=1`);
       data = await resp.json();
       if(!resp.ok) throw new Error(data.error || ('HTTP '+resp.status));
     }catch(e){
       $body.innerHTML = `<div class="hk-warn hk-stale">Gat ekki sótt talningu úr Ajour (${escapeHtml(e.message||String(e))}).</div>`;
       return;
     }
+    // 04.12.2026: drögin geta hafa uppfærst á þjóninum (sjálfvirk talning) síðan síðan var hlaðin — nýjasta röðin ræður.
+    const dr = data.drag || null;
+    if(dr && (!existing || (existing.id === dr.id && existing.updated_at !== dr.updated_at))){
+      try{
+        const rod = (await fetch(`/api/invoice-drafts?worksite=${encodeURIComponent(wsName)}`, { cache:'no-store' }).then(r => r.ok ? r.json() : []));
+        const ny = (Array.isArray(rod) ? rod : (rod.drafts||rod.rows||[])).find(d => d.id === dr.id);
+        if(ny){
+          existing = ny; DRAFTS[`${wsName}|${month}`] = ny;
+          [['hk-cust','customer_name'],['hk-kt','kennitala'],['hk-addr','heimilisfang'],['hk-email','netfang']].forEach(([id,k]) => { const el = document.getElementById(id); if(el && ny[k]) el.value = ny[k]; });
+        }
+      }catch(_){ /* eldra eintakið stendur; vistun varar við árekstri (409) */ }
+    }
+    // Ósend drög fylgja Ajour (netlify/functions/_gata-magn.js); send og reikningsfærð halda vistuðu magni.
+    let talidUpp = !!(dr && !dr.frosid && dr.breytt && existing && existing.id === dr.id);
     const allRates = (data.all_rates||[]).filter(r => r.rate_an_vsk > 0);
     const rateKey = r => `${r.size_min_mm}-${r.size_max_mm}`;
     const rateByKey = new Map(allRates.map(r => [rateKey(r), r]));
@@ -14687,7 +14701,8 @@ async function renderGerdReikninga(t){
     }
     let qty = {};
     const fromAjour = () => { const q = {}; for(const [k,v] of Object.entries(ajourByKey)) if(v>0) q[k] = v; return q; };
-    if(saved.length){ for(const m of saved){ const k = `${m.size_min_mm}-${m.size_max_mm}`; if(rateByKey.has(k)) qty[k] = Number(m.qty)||0; } }
+    const grunnur = talidUpp ? dr.linur : saved;
+    if(grunnur.length){ for(const m of grunnur){ const k = `${m.size_min_mm}-${m.size_max_mm}`; if(rateByKey.has(k)) qty[k] = Number(m.qty)||0; } }
     else qty = fromAjour();
     const shownKeys = () => allRates.map(rateKey).filter(k => (qty[k]||0) > 0 || (ajourByKey[k]||0) > 0 || k in qty);
 
@@ -14711,6 +14726,7 @@ async function renderGerdReikninga(t){
       $body.innerHTML = `
         <div class="hk-src${stale?' hk-stale':''}">
           Magn = <b>kláraðar brunalokanir</b> (Done) skráðar í Ajour ${escapeHtml(dmy(fra))}–${escapeHtml(dmy(til))}, verð úr Heklureits-verðskránni.
+          <br>Ósend drög telja sjálf úr Ajour (á 2 tíma fresti) þar til þau eru send; handvirk leiðrétting á magni helst.${dr && dr.frosid ? ' <b>Þessi mánuður er festur:</b> '+escapeHtml(dr.frosid)+'.' : ''}
           ${stale?'<br><b>⚠ Gögnin úr Ajour eru gömul</b> — sæktu nýjustu skráningar áður en þú sendir.':''}
           <br>Síðast sótt úr Ajour: <b>${escapeHtml(fmtTs(ferskt))}</b> · nýjasta skráning: <b>${escapeHtml(fr.last_registration?dmy(fr.last_registration):'—')}</b>
           ${dagar.length?`<div class="hk-days">${dagar.map(([d,n])=>`<span>${escapeHtml(dmy(d).slice(0,5))} · ${n}</span>`).join('')}</div>`:''}
@@ -14777,6 +14793,7 @@ async function renderGerdReikninga(t){
     };
     ['hk-cust','hk-kt','hk-addr','hk-email'].forEach(id => document.getElementById(id).addEventListener('input', () => { setDirty(true); refresh(); }));
     renderBody(); refresh();
+    if(talidUpp){ const st = document.getElementById('hk-st'); if(st) st.textContent = `↺ Talið úr Ajour: ${dr.got_adur} → ${dr.got} göt síðan vistað. Vistast þegar þú vistar eða býrð til PDF (annars sjálfkrafa innan 2 klst).`; }
 
     // 02.11.2026 (Agnar: „gerist ekkert að ýta á magn úr ajour"): segja alltaf hvað gerðist — líka þegar magnið er þegar eins og Ajour.
     document.getElementById('hk-reset').onclick = () => {
@@ -14804,7 +14821,8 @@ async function renderGerdReikninga(t){
           source: 'ajour',
           hours_dagvinna: 0, hours_eftirvinna: 0, rate_dagvinna: 0, rate_eftirvinna: 0,
           akstur_km: 0, akstur_ferdir: 0, akstur_gjald: 0, smahlutagjald: 0, stadfesting: c.stadf,
-          materials_jsonb: c.ls.map(l => ({ gat:true, label:l.label, size_label:l.size_label, size_min_mm:l.size_min_mm, size_max_mm:l.size_max_mm, price:l.price, qty:l.qty, total:l.total, ajour:l.ajour })),
+          // Lína með magn 0 en göt í Ajour vistast líka: það er handvirk útilokun sem sjálfvirka talningin á að virða.
+          materials_jsonb: lines().filter(l => l.qty > 0 || l.ajour > 0).map(l => ({ gat:true, label:l.label, size_label:l.size_label, size_min_mm:l.size_min_mm, size_max_mm:l.size_max_mm, price:l.price, qty:l.qty, total:l.total, ajour:l.ajour })),
           materials_total: 0,
           net_an_vsk: c.net, vsk_amount: c.vsk, total_m_vsk: c.total, fixed_total: c.total || null, discount_pct: 0,
           status: cur?.status || 'draft',
@@ -14820,7 +14838,7 @@ async function renderGerdReikninga(t){
         }
         if(!rr.ok) throw new Error('HTTP '+rr.status);
         const d = await rr.json();
-        DRAFTS[`${wsName}|${month}`] = d;
+        DRAFTS[`${wsName}|${month}`] = d; existing = d; talidUpp = false;
         setDirty(false);
         const t = new Date(); const tt = document.getElementById('hk-hd-status-t'); if(tt) tt.textContent = 'vistað '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
         document.getElementById('hk-hd-status')?.classList.remove('unsaved');
@@ -14834,7 +14852,7 @@ async function renderGerdReikninga(t){
       const btn = document.getElementById('hk-pdf'); const old = btn.textContent;
       btn.textContent = '⏳ Bý til PDF…'; btn.disabled = true;
       try{
-        if(dirty){ const ok = await doSave(); if(!ok) return; }
+        if(dirty || talidUpp){ const ok = await doSave(); if(!ok) return; }   // PDF og drög bera alltaf sömu tölu
         const res = await buildAndSaveGatEfnislistiPdf(wsName, month, pdfData());
         $st.innerHTML = `<span class="pdf-vistad">✓ PDF vistað <a class="pv-btn" href="${escapeAttr(res.webViewLink)}" target="_blank" rel="noopener">Opna</a><a class="pv-btn" href="${escapeAttr(res.downloadUrl)}" target="_blank" rel="noopener">Sækja</a></span>`;
         if(typeof window.__grReloadPdfList==='function') window.__grReloadPdfList();
@@ -20234,8 +20252,8 @@ async function renderKrofuyfirlit(t){
         const vb = vidbotFyrir(inv.worksite, inv.work_month);
         if(vb) sub += ' · <b title="Tímar sem hafa bæst við í Tímaveru síðan drögin voru vistuð '+esc(fmtDate(vb.vistad_dags))+' — þeir eru EKKI í drögunum enn. Meðan mánuðurinn stendur fara þeir SJÁLFIR inn á 2 tíma fresti (drog-timar, 10 mín eftir Tímaveru-sókn); eldri mánuði: opnaðu Gerð Reikninga, 📥 sæktu tímana og vistaðu. Viltu handstýra tímunum: skrifaðu 🔒tímar í athugasemd dragsins.">＋ '+(Math.round((Number(vb.hours)||0)*10)/10).toLocaleString('is-IS')+' klst nýir síðan vistað '+esc(fmtDate(vb.vistad_dags))+' · ≈ '+fmtNum(vb.amount)+' kr</b>';
       }
-      // Heklureitur líðandi mánaðar: upphæðin er LIFANDI gata-uppgjör (uppfærist út mánuðinn), ekki frosna dragið.
-      if(inv._hekluLive) sub += ' · <b title="Upphæðin er núverandi verðmæti kláraðra gata þennan mánuð (gata-uppgjör), uppfærist sjálfkrafa þegar fleiri göt klárast — eins og Tímavera-áætlun Landspítalans. Drögin sjálf uppfærast við mánaðarlok.">⟳ lifandi gata-staða</b>';
+      // Heklureitur (04.12.2026): ósend drög telja sjálf úr Ajour (drog-timar → _gata-drog.js), líka eftir mánaðamót.
+      if(tier===2 && inv.source==='gerd-drög' && !inv.sent && !inv.done && /heklu\s*reit/i.test(String(inv.worksite||''))) sub += ' · <b title="Magnið er kláruð göt mánaðarins í Ajour og uppfærist sjálfkrafa á 2 tíma fresti þar til drögin eru send. Handvirk leiðrétting á magni og staðfestingarhakið haldast.">⟳ telur sjálft úr Ajour</b>';
     }
     // Líklega-greitt vísbending (banka-krossvísun): grænn blær + skýringarlína.
     const lp = tier===1 && inv.likely_paid && inv.bank;
@@ -20989,19 +21007,7 @@ async function renderKrofuyfirlit(t){
         if(ci.length) cur.push({...d, invoices:ci, outstanding_kr:ci.reduce((a,i)=>a+(i.amount||0),0)});
         if(pi.length) prior.push({...d, invoices:pi, outstanding_kr:pi.reduce((a,i)=>a+(i.amount||0),0)});
       } return {cur, prior}; };
-    // Heklureitur líðandi mánaðar (Agnar 26.11.2026: „bara að þessi tala sé að uppfærast út mánuðinn ef eitthvað bætist við,
-    // eins og með landsspitalann"): gata-drögin bera FROSNA upphæð (vistað snapshot). Við yfirskrifum hana með LIFANDI
-    // gata-uppgjör-tölu líðandi mánaðar (state.hekluLive, sótt í load) svo talan vaxi út mánuðinn eins og Tímavera-áætlun ÞG.
-    const hekLive = (state.hekluLive && Number(state.hekluLive.m_vsk));
-    const l2live = (hekLive != null && !isNaN(hekLive)) ? l2.map(d=>{
-      let changed=false;
-      const invs=(d.invoices||[]).map(iv=>{
-        if(iv.source==='gerd-drög' && iv.work_month===CURMON && /heklu/i.test(String(iv.worksite||''))){ changed=true; return {...iv, amount:hekLive, _hekluLive:true}; }
-        return iv;
-      });
-      return changed ? {...d, invoices:invs, outstanding_kr:invs.reduce((a,i)=>a+(i.amount||0),0)} : d;
-    }) : l2;
-    const _l2s = splitMon(l2live);
+    const _l2s = splitMon(l2);
     const l2sent = _l2s.prior;   // Ósent = fyrri mánuðir
     const l2aun  = _l2s.cur;     // ósend drög líðandi mánaðar → birtast í Áunnið
     renderCards(l1, l2sent, l2aun.concat(l3));
@@ -21609,23 +21615,8 @@ async function renderKrofuyfirlit(t){
   // Laugavegur · Heklu reitur" sem birtast nú (eins og öll önnur vinna) sem venjulegt spjald í Áunnið-þrepinu. Göt/invoiced-sagan
   // er áfram í /api/gata-uppgjor?aunnid=1 og í Efnislistanum sjálfum. Þetta leysti „annað format"-athugasemd Agnars.
 
-  // Lifandi gata-tala Heklureits fyrir líðandi mánuð (Agnar 26.11.2026): draga-talan er frosinn snapshot; sækjum núverandi
-  // gata-uppgjör svo talan í Áunnið uppfærist út mánuðinn eins og Tímavera-áætlun Landspítalans. Vistað á state.hekluLive;
-  // renderList yfirskrifar upphæð Heklureits-dragsins með henni.
-  async function saekjaHekluLive(force){
-    if(state.hekluLive !== undefined && !force) return;
-    const CM = new Date().toISOString().slice(0,7);
-    try{
-      const j = await fetch('/api/gata-uppgjor?worksite=Heklureitur&month='+CM, { cache:'no-store' }).then(r=>r.ok?r.json():null);
-      const t = j && j.totals;
-      state.hekluLive = t ? { m_vsk: Number(t.total_m_vsk)||0, got: (j.holes||[]).reduce((a,h)=>a+(Number(h.stakar)||0),0) } : null;
-    }catch(_){ if(state.hekluLive===undefined) state.hekluLive = null; return; }
-    if(state.data) renderList();   // teikna aftur með lifandi tölunni þegar hún berst
-  }
-
   async function load(force){
     saekjaGreidslur(!!force);
-    saekjaHekluLive(!!force);
     const meta = $view.querySelector('#kyf-meta');
     const cache = (!force && window.__KYF_CACHE) || null;
     if(cache && cache.data){
