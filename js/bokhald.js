@@ -487,9 +487,10 @@
   function setjaSkil() {
     const grind = view.querySelector('#bk-fs-grind'); if (!grind) return;
     if (!fs.valin || window.innerWidth <= 900) { grind.style.gridTemplateColumns = ''; return; }
-    if (fs.hlutfall == null) { let v = NaN; try { v = parseFloat(localStorage.getItem('bk_fs_hlutfall')); } catch (_) {} fs.hlutfall = v >= 0.2 && v <= 0.8 ? v : 0.5; }
+    if (fs.hlutfall == null) { let v = NaN; try { const w = typeof vidmotLesa === 'function' ? vidmotLesa('bk_fs_hlutfall', null) : null; v = parseFloat(w != null ? w : localStorage.getItem('bk_fs_hlutfall')); } catch (_) {} fs.hlutfall = v >= 0.2 && v <= 0.8 ? v : 0.5; }
     grind.style.gridTemplateColumns = 'minmax(0,' + fs.hlutfall.toFixed(3) + 'fr) 10px minmax(0,' + (1 - fs.hlutfall).toFixed(3) + 'fr)';
   }
+  function vistaSkil() { try { if (typeof vidmotSetja === 'function') vidmotSetja('bk_fs_hlutfall', +fs.hlutfall.toFixed(3)); } catch (_) {} }   // regla 15.10.2026: eins á öllum vélum
   function dragaSkil(e) {
     const grind = view.querySelector('#bk-fs-grind'); if (!grind) return;
     e.preventDefault();
@@ -497,7 +498,7 @@
     hlif.style.cssText = 'position:fixed;inset:0;z-index:9999;cursor:col-resize';   // yfir PDF-rammanum, annars gleypir hann músina
     document.body.appendChild(hlif);
     const faera = (ev) => { fs.hlutfall = Math.min(0.8, Math.max(0.2, (ev.clientX - kassi.left) / kassi.width)); setjaSkil(); };
-    const sleppa = () => { hlif.remove(); window.removeEventListener('pointermove', faera); window.removeEventListener('pointerup', sleppa); try { localStorage.setItem('bk_fs_hlutfall', fs.hlutfall.toFixed(3)); } catch (_) {} };
+    const sleppa = () => { hlif.remove(); window.removeEventListener('pointermove', faera); window.removeEventListener('pointerup', sleppa); vistaSkil(); };
     window.addEventListener('pointermove', faera); window.addEventListener('pointerup', sleppa);
   }
   function teiknaSkjal() {
@@ -653,7 +654,7 @@
       view.addEventListener('keydown', (e) => {
         if (e.target.id === 'bk-fs-skil' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
           fs.hlutfall = Math.min(0.8, Math.max(0.2, (fs.hlutfall || 0.5) + (e.key === 'ArrowLeft' ? -0.04 : 0.04))); setjaSkil();
-          try { localStorage.setItem('bk_fs_hlutfall', fs.hlutfall.toFixed(3)); } catch (_) {}
+          vistaSkil();
           return;
         }
         if (e.key !== 'Enter' || !e.target.dataset) return;
