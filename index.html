@@ -15215,7 +15215,9 @@ async function renderGerdReikninga(t){
       const teikna = () => {
         const R = (D.raufar && D.raufar.rows) || [];
         const perMan = (D.raufar && D.raufar.per_man) || {};
-        const listi = R.filter(r => sia === 'allt' ? true : r.man === sia);
+        // Raðað eftir verknúmeri (Ajour-raðnúmeri), lægsta fyrst (Agnar 04.12.2026) — sama röð og í metraskránni.
+        const nrAf = (r) => { const n = parseInt(String(r.serial_number || '').replace(/\D/g, ''), 10); return isNaN(n) ? Infinity : n; };
+        const listi = R.filter(r => sia === 'allt' ? true : r.man === sia).sort((a, b) => nrAf(a) - nrAf(b) || String(a.serial_number).localeCompare(String(b.serial_number)));
         const sum = listi.filter(r=>r.done).reduce((a,r)=>a+(r.metrar||0),0);
         const manOpts = Object.keys(perMan).sort().reverse();
         rf.innerHTML = `<div class="rf">
