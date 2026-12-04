@@ -10,12 +10,14 @@ const VSK_PCT = 24;
 const num = (v) => Number(v) || 0;
 const lykill = (m) => `${num(m.size_min_mm)}-${num(m.size_max_mm)}`;
 
-// Magn einnar stærðar. q = vistað magn, a0 = Ajour þegar vistað var, a1 = Ajour núna.
-function magn(q, a0, a1) {
+// Magn einnar stærðar. q = vistað magn, a0/a1 = kláruð göt í Ajour við vistun / núna, o0/o1 = ókláruð við vistun / núna.
+function magn(q, a0, a1, o0, o1) {
   if (a0 == null) return Math.max(q, a1);        // eldri lína án Ajour-viðmiðs
-  if (q === a0) return a1;                       // óhreyfð lína fylgir Ajour (upp og niður)
-  if (q > a0) return Math.max(q, a1);            // bætt við í höndunum: ekki tvítalið þegar sömu göt merkjast Done
-  return Math.max(0, a1 - (a0 - q));             // dregið frá í höndunum: frádrátturinn helst
+  const d = q - a0;                              // handvirk leiðrétting þegar vistað var
+  if (d <= 0) return Math.max(0, a1 + d);        // óhreyfð lína fylgir Ajour; frádráttur helst
+  // Bætt við í höndunum (oftast seinkomin göt fyrri mánaðar): leggst ofan á talninguna. Hafi ókláruðum götum sömu stærðar
+  // fækkað telst viðbótin hafa verið þau, svo gat sem var bætt við áður en það merktist klárað tvírukkist ekki.
+  return a1 + Math.max(0, d - Math.max(0, num(o0) - num(o1)));
 }
 
 // Sama formúla og calc() í Efnislista · göt (index.html, openHeklureitur).
@@ -54,21 +56,23 @@ function sameina(d, uppgjor) {
   const verd = new Map(((uppgjor && uppgjor.all_rates) || []).map((r) => [lykill(r), r]));
   const ajour = new Map(((uppgjor && uppgjor.holes) || []).map((h) => [lykill(h), num(h.stakar)]));
   const vistad = new Map(gatLinur(d).map((m) => [lykill(m), m]));
+  const opin = (uppgjor && uppgjor.opnar_staerdir) || {};
   const lyklar = [...new Set([...vistad.keys(), ...ajour.keys()])].sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
   const linur = [];
   for (const k of lyklar) {
     const r = verd.get(k), m = vistad.get(k), a1 = ajour.get(k) || 0;
     if (!r) { if (m) linur.push(m); continue; }  // stærð sem er horfin úr verðskránni: vistaða línan stendur
-    const q = m ? magn(num(m.qty), m.ajour == null ? null : num(m.ajour), a1) : a1;
+    const o1 = num(opin[k]);
+    const q = m ? magn(num(m.qty), m.ajour == null ? null : num(m.ajour), a1, m.opin, o1) : a1;
     if (!(q > 0) && !(a1 > 0)) continue;         // qty 0 með Ajour > 0 lifir: það er handvirk útilokun
     linur.push({ gat: true, label: r.label, size_label: r.size_label, size_min_mm: num(r.size_min_mm), size_max_mm: num(r.size_max_mm),
-      price: num(r.rate_an_vsk), qty: q, total: Math.round(q * num(r.rate_an_vsk)), ajour: a1 });
+      price: num(r.rate_an_vsk), qty: q, total: Math.round(q * num(r.rate_an_vsk)), ajour: a1, opin: o1 });
   }
   const stadf = num(d && d.stadfesting);
   return { linur, stadf, ...summa(linur, stadf) };
 }
 
-const mynd = (linur) => linur.map((m) => `${lykill(m)}:${num(m.qty)}:${m.ajour == null ? '' : num(m.ajour)}:${num(m.price)}`).sort().join('|');
+const mynd = (linur) => linur.map((m) => `${lykill(m)}:${num(m.qty)}:${m.ajour == null ? '' : num(m.ajour)}:${num(m.opin)}:${num(m.price)}`).sort().join('|');
 const breytt = (d, s) => mynd(gatLinur(d)) !== mynd(s.linur) || num(d.total_m_vsk) !== s.total;
 
 module.exports = { VSK_PCT, magn, summa, gatLinur, frosid, tomtSvar, sameina, breytt };

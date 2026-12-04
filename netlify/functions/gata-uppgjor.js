@@ -216,6 +216,16 @@ exports.handler = async (event) => {
   const bordar = bandRates.filter(r => r.category === 'bordi')
     .map(r => ({ size_label: r.size_label, size_mm: r.size_min_mm, rate_an_vsk: Number(r.rate_an_vsk) }));
 
+  // Ókláruð göt per verðskrárbil — vistast með drögunum svo handvirk viðbót tvítelst ekki þegar þau klárast (_gata-magn.js).
+  const opnar_staerdir = {};
+  for (const [group, n] of Object.entries(opnar)) {
+    const m = group.match(/(\d{3,4})-(\d{3,4})/);
+    if (!m) continue;
+    const lo = parseInt(m[1], 10), hi = parseInt(m[2], 10);
+    const r = rateBySize.get(`${lo}-${hi}`) || bilFyrirMidju(lo, hi);
+    if (r) { const k = `${Number(r.size_min_mm)}-${Number(r.size_max_mm)}`; opnar_staerdir[k] = (opnar_staerdir[k] || 0) + n; }
+  }
+
   // ?drog=1 (04.12.2026) → hvernig vistuð drög mánaðarins teljast upp úr Ajour NÚNA, sama regla og sjálfvirka starfið
   // (_gata-magn.js). `frosid` = ástæðan þegar þau eru ekki talin upp (send, reikningsfærð …). Les aðeins.
   let drag = null;
@@ -225,7 +235,7 @@ exports.handler = async (event) => {
     if (rod) {
       const metaLykill = encodeURIComponent(`draftinv|${rod.worksite_name}|${rod.work_month}`);
       const meta = await fetchAll('krofur_yfirlit_meta', `select=sent,done,hidden&inv_key=eq.${metaLykill}`).catch(() => null);
-      const uppgjor = { holes, all_rates: allRates };
+      const uppgjor = { holes, all_rates: allRates, opnar_staerdir };
       const frosid = meta === null ? 'staða sendingar náðist ekki' : (G.frosid(rod, meta[0]) || (G.tomtSvar(rod, uppgjor) ? 'Ajour skilaði engum götum' : null));
       drag = { id: rod.id, updated_at: rod.updated_at, frosid };
       if (!frosid) {
@@ -247,6 +257,7 @@ exports.handler = async (event) => {
     all_rates: allRates,
     by_day: byDay,
     opnar: Object.entries(opnar).map(([group, stakar]) => ({ group, stakar })),
+    opnar_staerdir,
     ferskleiki: { last_import: (nyjast[0] || {}).imported_at || null, last_registration: (seinast[0] || {}).execution_date || null, last_sync: (syncInfo && syncInfo.synced_at) || null },
     unmapped,
     samraemt,

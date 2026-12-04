@@ -70,8 +70,10 @@ const skrif = (kall) => kall.filter((k) => k.method !== 'GET');
 test('magn: óhreyfð lína fylgir Ajour, handvirk leiðrétting helst', () => {
   assert.equal(G.magn(6, 6, 13), 13);   // óhreyft → Ajour
   assert.equal(G.magn(6, 6, 4), 4);     // líka niður
-  assert.equal(G.magn(13, 4, 12), 13);  // bætt við í höndunum: ekki tvítalið
-  assert.equal(G.magn(13, 4, 15), 15);
+  assert.equal(G.magn(8, 5, 5), 8);     // 3 bætt við í höndunum (fyrri mánuður)
+  assert.equal(G.magn(8, 5, 7), 10);    // ný göt mánaðarins bætast ofan á — viðbótin étst ekki upp
+  assert.equal(G.magn(6, 4, 6, 2, 0), 6);  // viðbótin voru tvö ókláruð sem kláruðust: ekki tvítalið
+  assert.equal(G.magn(7, 4, 5, 2, 1), 7);  // annað þeirra klárað
   assert.equal(G.magn(2, 3, 5), 4);     // einu sleppt viljandi: áfram sleppt
   assert.equal(G.magn(0, 3, 3), 0);
   assert.equal(G.magn(3, null, 2), 3);
@@ -144,6 +146,20 @@ test('staðfesting helst, sent í bókun er ósnert, tómt Ajour núllar ekki', 
   const ut3 = await D.keyraGata({ now: NU });
   assert.equal(ut3.villur, 1);
   assert.deepEqual(skrif(k3), []);
+});
+
+test('handvirk viðbót lifir keyrslur; ókláruð göt sem klárast tvítelja ekki', async () => {
+  // 3 bætt við Ø32-59 (engin ókláruð) og 2 við Ø60-109 (þar sem 2 eru ókláruð)
+  const d = drag(349, '2026-11', [Object.assign(lina(32, 59, 6, 3), { opin: 0 }), Object.assign(lina(60, 109, 7, 5), { opin: 2 })]);
+  const h = heimur({ drafts: [d], kv: { gata_drog_stofnud: ['Heklu reitur|2026-12'] } });
+  stub(h);
+  await D.keyraGata({ now: NU });
+  const magnA = (x) => Object.fromEntries(h.drafts[0].materials_jsonb.map((m) => [m.size_min_mm, m.qty]))[x];
+  assert.equal(magnA(32), 6); assert.equal(magnA(60), 7);
+  h.ajour = h.ajour.map((r) => (r.execution_date.startsWith('2026-11') ? { ...r, registration_status: 'Done' } : r)).concat(gat(32, 59, 1, '2026-11'));
+  stub(h);
+  await D.keyraGata({ now: NU });
+  assert.equal(magnA(32), 7); assert.equal(magnA(60), 7);
 });
 
 test('gata-uppgjor ?drog=1: sama tala og starfið; send drög merkt fest', async () => {

@@ -14713,7 +14713,7 @@ async function renderGerdReikninga(t){
     const ferskt = [fr.last_sync, fr.last_import].filter(Boolean).sort().pop() || null;
     const stale = ferskt && (Date.now() - new Date(ferskt).getTime()) > 3*864e5 && til >= String(ferskt).slice(0,10);
 
-    const lines = () => shownKeys().map(k => { const r = rateByKey.get(k); const q = Number(qty[k])||0; return { key:k, label:r.label, size_label:r.size_label, size_min_mm:r.size_min_mm, size_max_mm:r.size_max_mm, price:r.rate_an_vsk, qty:q, total:Math.round(q*r.rate_an_vsk), ajour: ajourByKey[k]||0 }; });
+    const lines = () => shownKeys().map(k => { const r = rateByKey.get(k); const q = Number(qty[k])||0; return { key:k, label:r.label, size_label:r.size_label, size_min_mm:r.size_min_mm, size_max_mm:r.size_max_mm, price:r.rate_an_vsk, qty:q, total:Math.round(q*r.rate_an_vsk), ajour: ajourByKey[k]||0, opin: (data.opnar_staerdir||{})[k]||0 }; });
     // 02.11.2026 (Agnar: „setja hak í að rukka staðfestingu brunalokana"): ein lína GR_STADF (20.000 án vsk),
     // geymd í invoice_drafts.stadfesting og tekin með í fixed_total — sama og í Efnislista Tímaveru-verka.
     let stadf = !!(existing && Number(existing.stadfesting) > 0);
@@ -14822,7 +14822,7 @@ async function renderGerdReikninga(t){
           hours_dagvinna: 0, hours_eftirvinna: 0, rate_dagvinna: 0, rate_eftirvinna: 0,
           akstur_km: 0, akstur_ferdir: 0, akstur_gjald: 0, smahlutagjald: 0, stadfesting: c.stadf,
           // Lína með magn 0 en göt í Ajour vistast líka: það er handvirk útilokun sem sjálfvirka talningin á að virða.
-          materials_jsonb: lines().filter(l => l.qty > 0 || l.ajour > 0).map(l => ({ gat:true, label:l.label, size_label:l.size_label, size_min_mm:l.size_min_mm, size_max_mm:l.size_max_mm, price:l.price, qty:l.qty, total:l.total, ajour:l.ajour })),
+          materials_jsonb: lines().filter(l => l.qty > 0 || l.ajour > 0).map(l => ({ gat:true, label:l.label, size_label:l.size_label, size_min_mm:l.size_min_mm, size_max_mm:l.size_max_mm, price:l.price, qty:l.qty, total:l.total, ajour:l.ajour, opin:l.opin })),
           materials_total: 0,
           net_an_vsk: c.net, vsk_amount: c.vsk, total_m_vsk: c.total, fixed_total: c.total || null, discount_pct: 0,
           status: cur?.status || 'draft',
