@@ -12553,6 +12553,7 @@ async function renderGerdReikninga(t){
       .gb-field .k{font-family:var(--font-mono,ui-monospace,monospace);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#8f6a1c;margin-bottom:6px;display:flex;gap:8px;align-items:center}.gb-field .k .n{margin-left:auto;letter-spacing:0;text-transform:none;font-size:11px}
       .gb-field .fl{padding:3px 0;border-top:1px dashed rgba(143,106,28,.35)}.gb-field .fl small{color:#8f6a1c;margin-left:6px;font-size:11px}.gb-field .fl.p{white-space:pre-wrap}
       .gb-field .fb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.gb-field .fb .h{font-size:10.5px;color:#8f6a1c;flex:1 1 100%}.gb-field .fb .h a{color:#8f6a1c}
+      .gr-modal-bg.boss .gb-kragar{background:linear-gradient(180deg,#fbfaf6,#f1ede3);border-color:var(--edge,#c9c2b3);color:#2b2a27}.gr-modal-bg.boss .gb-kragar.vantar{background:linear-gradient(180deg,#fbf3d9,#f4e6b8);border-color:#d9b25a;color:#3e2c06}
       .gb-field-btn{height:30px;padding:0 10px;border:1px solid #5a4410;border-top-color:#f7e6b8;border-bottom-color:#2e2004;border-radius:4px;background:var(--gold-face,linear-gradient(180deg,#f3dc95,#b8892e));font:inherit;font-size:12px;font-weight:800;color:#161513;cursor:pointer}.gb-field-btn.ivory{border-color:var(--edge,#c9c2b3);border-bottom-color:#a89f8c;background:linear-gradient(180deg,#fff,#efeae0);font-weight:700}.gb-field-btn[disabled]{opacity:.6;cursor:default}
       .gr-modal-bg.boss .gb-samr{display:inline-block;padding:1px 7px;margin-right:6px;border-radius:2px;border:1px solid #5a4410;background:var(--gold-face,linear-gradient(180deg,#f3dc95,#b8892e));color:#2e2004;font-family:var(--font-mono,ui-monospace,monospace);font-size:10px;letter-spacing:.08em}
       .gb-hours{margin-top:2px}
@@ -12927,13 +12928,14 @@ async function renderGerdReikninga(t){
     }
     if(!painted) $meta.textContent = 'Sækir…';
     try{
-      const [wsR, pgR, drR, rdR, nlR, fdR] = await Promise.all([
+      const [wsR, pgR, drR, rdR, nlR, fdR, krR] = await Promise.all([
         cachedFetch('/api/worksites?year=combined', {force:!!force}),
         cachedFetch('/api/pricing-guide', {force:!!force}).catch(()=>null),
         cachedFetch('/api/invoice-drafts', {force:true}).catch(()=>null),
         cachedFetch('/api/redder-invoices', {force:!!force}).catch(()=>null),
         cachedFetch('/api/nlsh-dashboard', {force:!!force}).catch(()=>null),
         cachedFetch('/api/field-app?op=entries&days=400&shares=0', {force:true}).catch(()=>null),
+        cachedFetch('/api/ajour-kragar', {force:!!force}).catch(()=>null),
       ]);
       const ws = wsR ? await wsR.json() : {worksites:[]};
       // Fail (net-villa → pgR null, eða HTTP-villa → !pgR.ok) er AÐGREINT frá
@@ -12978,6 +12980,8 @@ async function renderGerdReikninga(t){
       }
       // Frá verkstað (Brunaþéttingar-appið): efni af lager + punktar per verkstað|mánuður → window.__FIELD
       try{ const fd = fdR && fdR.ok ? await fdR.json() : {rows:[]}; const F = {}; for(const e of (fd.rows||[])){ if(!e.worksite_name || !e.work_month) continue; const k = e.worksite_name+'|'+e.work_month; (F[k] = F[k] || {efni:[], punktar:[], kostn:[]}); if(e.kind==='efni') F[k].efni.push(e); else if(e.kind==='punktur') F[k].punktar.push(e); else if(e.kind==='kostnadur') F[k].kostn.push(e); } window.__FIELD = F; }catch(_){ window.__FIELD = window.__FIELD || {}; }
+      // 🔥 Kragar í Ajour (04.12.2026): kragar eru rukkaðir aukalega sem efni — Efnislistinn varar við ef þeir gleymast
+      try{ const kr = krR && krR.ok ? await krR.json() : null; if(kr && kr.kragar) window.__KRAGAR = kr.kragar; }catch(_){}
       // Persist a snapshot so the next open paints instantly (stale-while-revalidate).
       try{ localStorage.setItem('gr_snapshot_v1', JSON.stringify({WS,PG,DRAFTS,REDDER,NLSH_MONTHLY,ts:Date.now()})); }catch(_){}
       renderList();
@@ -13342,6 +13346,17 @@ async function renderGerdReikninga(t){
         + K0.map(e => '<div class="fl">💳 ' + escapeHtml(e.item_label||'') + (e.category ? ' · ' + escapeHtml(e.category) : '') + ' <b>' + fmt((Number(e.qty)||1)*(Number(e.unit_price)||0)) + ' kr án vsk</b><small>' + escapeHtml(e.author||'') + ' · ' + dm(e.entry_date) + (e.note ? ' · ' + escapeHtml(e.note) : '') + '</small></div>').join('')
         + F.punktar.map(p => '<div class="fl p">📝 ' + escapeHtml(p.note||'') + '<small>' + escapeHtml(p.author||'') + ' · ' + dm(p.entry_date) + '</small></div>').join('')
         + '<div class="fb">' + (F.efni.length ? '<button type="button" class="gb-field-btn" id="gr-field-add">➕ Setja efnið í listann</button>' : '') + (K0.length ? '<button type="button" class="gb-field-btn" id="gr-field-kostn" title="Sérkaup á kostnaðarverði án vsk — bættu við álagi í verðinu">➕ Setja sérkaup í listann</button>' : '') +(F.punktar.length ? '<button type="button" class="gb-field-btn ivory" id="gr-field-notes">📝 Punktar í athugasemd</button>' : '') + '<span class="h">efnið fór sjálfkrafa í fyrstu forútfyllingu · úr <a href="/brunathettingar" target="_blank" rel="noopener">Brunaþéttingar-appinu</a></span></div></div>'; };
+    // 🔥 Kragar í Ajour (Agnar 04.12.2026: „við rukkum aukalega í efniskostnað ef það er notast við kraga í Ajour,
+    // kanski gleymist að setja þann kostnað inn í efnislistann undir efni"). Kragar per stærð úr kláruðum Ajour-
+    // skráningum verkstaðarins í mánuðinum (/api/ajour-kragar). Gulur kassi ef þeir eru ekki allir í efninu; takkinn
+    // setur magnið á verðskrárverði og hækkar aldrei línu sem er þegar með jafnmikið eða meira (enginn tvítalning).
+    const kragar = (window.__KRAGAR||{})[name+'|'+month] || null;
+    const kragaVantar = () => { if(!kragar) return []; const ilist = {}; for(const m of mats) ilist[m.label] = (ilist[m.label]||0) + (Number(m.qty)||0); return Object.entries(kragar.stk||{}).filter(([l,x]) => (ilist[l]||0) < x.n).map(([l,x]) => ({label:l, n:x.n, i:ilist[l]||0, price:x.price})); };
+    const kragaBoxHtml = () => { if(!kragar || !kragar.alls) return ''; const st = Object.entries(kragar.stk||{}).sort((a,b) => parseInt(a[0].replace(/\D/g,''),10) - parseInt(b[0].replace(/\D/g,''),10)); const vant = kragaVantar(); const ovist = kragar.ovist||[];
+      return '<div class="gb-field gb-kragar' + (vant.length ? ' vantar' : '') + '" id="gr-kraga-box"><div class="k">Kragar í Ajour <span class="n">' + kragar.alls + ' skráningar · ' + [vant.length ? vant.length + ' stærð' + (vant.length===1?'':'ir') + ' ekki í efni' : (st.length ? 'í efni ✓' : ''), ovist.length ? ovist.length + ' án verðs' : ''].filter(Boolean).join(' · ') + '</span></div>'
+        + st.map(([l,x]) => { const v = vant.find(y => y.label===l); return '<div class="fl">' + escapeHtml(l) + ' <b>× ' + x.n + '</b><small>' + fmt(x.price) + ' kr/stk' + (v ? ' · í efni: ' + v.i : ' · í efni ✓') + '</small></div>'; }).join('')
+        + ovist.map(o => '<div class="fl p">' + escapeHtml(o.texti||'') + '<small>' + (o.staerd ? o.staerd + ' mm ekki í verðskrá' : 'stærð ekki skráð') + (o.sn ? ' · nr. ' + escapeHtml(String(o.sn)) : '') + '</small></div>').join('')
+        + '<div class="fb">' + (vant.length ? '<button type="button" class="gb-field-btn" id="gr-kraga-add">Setja kragana í efnið</button>' : '') + '<span class="h">Aðeins kláraðar skráningar. Skráningar án stærðar eru ekki settar inn — metið þær sjálf.</span></div></div>'; };
 
     // Yfirferðar-hamur: opnað gegnum yfirferðar-hlekkinn (review=1) EÐA drögin
     // eru flögguð til yfirferðar. Snapshot af vistuðu drögunum tekið við opnun
@@ -13453,6 +13468,7 @@ async function renderGerdReikninga(t){
             <div class="gb-sec-b">
           ${(redderTotal>0||((REDDER[`${name}|${month}`]||{}).lines||[]).length)?`<div class="gr-redder-note gb-redder" id="gr-redder-box"><span class="k">Redder innkaup þennan mánuð</span><b class="v">${fmt(redderTotal)} kr</b><span class="d">án vsk · innkaupsverð eftir afslátt · smávara fellur undir smáhlutagjald</span><button type="button" class="gb-redder-open" id="gr-redder-open" title="Opna Redder-innkaup mánaðarins (Efniskostnaður)">Sýna innkaup ›</button><div class="gb-redder-lines" id="gr-redder-lines"></div><div class="gb-redder-warn" id="gr-redder-warn" hidden></div></div>`:''}
           ${fieldBoxHtml()}
+          ${kragaBoxHtml()}
           <div class="gb-mhead"><span>Vara</span><span>Söluverð</span><span>Magn</span><span class="r">Samtals</span><span></span></div>
           <div id="gr-mats"></div>
           <div class="gr-mat-add">${matSelect} <button type="button" id="gr-mat-custom" class="gr-btn" title="Bæta við handvirkri efnislínu">✎ Sérlína</button></div>
@@ -14119,6 +14135,7 @@ async function renderGerdReikninga(t){
       const fAdd = K('gr-field-add'); if(fAdd) fAdd.onclick = () => { const F = (window.__FIELD||{})[name+'|'+month]; if(!F) return; let n = 0; for(const e of F.efni){ const rows = [...bg.querySelectorAll('#gr-mats .gr-mat-line')]; const ex = rows.find(r => ((r.querySelector('.m-label')||{}).value||'') === e.item_label); if(ex){ const q = ex.querySelector('.m-qty'); q.value = (Number(q.value)||0) + (Number(e.qty)||0); } else { addMat({label:e.item_label, price:Number(e.unit_price)||0, qty:Number(e.qty)||0, cost:0}); } n++; } draw(); fAdd.textContent = '✓ ' + n + ' línur í listanum'; fAdd.disabled = true; };
       // 💳 Efniskostnaður verkstjóra: lína með sama texta og sama verði er ekki sett aftur (engin tvítalning við endurtekinn smell)
       const fKostn = K('gr-field-kostn'); if(fKostn) fKostn.onclick = () => { const F = (window.__FIELD||{})[name+'|'+month]; if(!F) return; let n = 0; const rows = () => [...bg.querySelectorAll('#gr-mats .gr-mat-line')]; for(const e of (F.kostn||[])){ const label = e.item_label + (e.category ? ' · ' + e.category : ''), p = Number(e.unit_price)||0; if(rows().some(r => ((r.querySelector('.m-label')||{}).value||'') === label && Number((r.querySelector('.m-price')||{}).value) === p)) continue; addMat({label, price:p, qty:Number(e.qty)||1, cost:p}); n++; } draw(); fKostn.textContent = n ? '✓ ' + n + ' línur í listanum' : '✓ allt komið í listann'; fKostn.disabled = true; };
+      const kAdd = K('gr-kraga-add'); if(kAdd) kAdd.onclick = () => { if(!kragar) return; let n = 0; for(const [l,x] of Object.entries(kragar.stk||{})){ const rows = [...bg.querySelectorAll('#gr-mats .gr-mat-line')]; const ex = rows.filter(r => ((r.querySelector('.m-label')||{}).value||'') === l); const til = ex.reduce((a,r) => a + (Number((r.querySelector('.m-qty')||{}).value)||0), 0); if(til >= x.n) continue; if(ex.length){ const q = ex[0].querySelector('.m-qty'); q.value = (Number(q.value)||0) + (x.n - til); } else { addMat({label:l, price:x.price, qty:x.n, cost:0}); } n++; } draw(); kAdd.textContent = n ? '✓ ' + n + ' línur í efninu' : '✓ þegar í efninu'; kAdd.disabled = true; const bx = K('gr-kraga-box'); if(bx) bx.classList.remove('vantar'); };
       const fNotes = K('gr-field-notes'); if(fNotes) fNotes.onclick =() => { const F = (window.__FIELD||{})[name+'|'+month]; if(!F) return; const ta = K('gr-notes'); if(!ta) return; const dm = d => String(d||'').slice(8,10)+'.'+String(d||'').slice(5,7); const add = F.punktar.map(p => '• ' + (p.note||'') + ' (' + (p.author||'') + ' ' + dm(p.entry_date) + ')').join('\n'); ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + add; ta.dispatchEvent(new Event('input')); fNotes.textContent = '✓ í athugasemd'; fNotes.disabled = true; };
       ntLoad();
       tvLoad();
