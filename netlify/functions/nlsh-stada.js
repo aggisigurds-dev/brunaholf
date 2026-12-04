@@ -399,6 +399,13 @@ async function reikna(month) {
       manudir: skyrslaMan,
       reglur: 'Nýr efnislisti = staðan núna − staðan á síðasta efnislista. Staðan núna = kláraðar skráningar í Ajour í dag + föst leiðrétting (1.2: −35); 2.11 í metrum úr metraskrá stokka. Lokanir sem Ajour dagsetur eftir mánaðamót teljast á þeim mánuði, ekki á listanum. Heild = stakar/2 nema gólf/hæðarskil (1=1). Sendir mánuðir eru frosnir eins og þeir voru sendir.',
     },
+    // Kláraðar skráningar í Ajour núna, skiptar: Efnislistinn ber göt sín saman við „Done" í Ajour (raufar eru taldar
+    // þar sem skráningar en á listanum í metrum; „utan" = flokkar sem eru ekki samningsliðir).
+    ajour_yfirlit: {
+      done: nuRows.reduce((a, r) => a + (Number(r.done_alls) || 0), 0),
+      raufar: VERK.filter(v => v.metrar).reduce((a, v) => a + (ajourNu.get(v.verk_nr) || 0), 0),
+      utan: nuRows.reduce((a, r) => a + (verkAf(r.category_group) ? 0 : Number(r.done_alls) || 0), 0),
+    },
     regla: { heiti: 'stada-nuna', sidasti_sendi: sidastiFrosni,
       leidrettingar: Object.fromEntries(Object.entries(M.LEIDR).map(([k, x]) => [k, { fast: x.fast != null ? x.fast : null, sjalf: !!x.sjalf, heimild: x.heimild }])) },
     raufar: {

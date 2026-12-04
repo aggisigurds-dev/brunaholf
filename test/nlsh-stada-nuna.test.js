@@ -175,6 +175,7 @@ test('opinn mánuður: tillaga = staðan í lok mánaðar, upphæð = (hún − 
   assert.equal(g.tillaga, 938); assert.equal(g.regla, 'nu');
   assert.equal(g.delta, 104);                              // 938 − 834
   assert.equal(g.upphaed_man, 104 * 56224);
+  assert.deepEqual(P.ajour_yfirlit, { done: 2542, raufar: 0, utan: 20 });   // „Annað" er utan samnings
   const raf = lina(P, '2026-11', '3.1');
   assert.equal(raf.ajour_nu, 532); assert.equal(raf.leidr, 119); assert.equal(raf.tillaga, 651); assert.equal(raf.delta, 40);
   assert.equal(raf.upphaed_man, Math.round(40 * 0.5 * 9766));

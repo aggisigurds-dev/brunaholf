@@ -14964,6 +14964,7 @@ async function renderGerdReikninga(t){
         ['tfoot td', 'background:#111;color:#fff;font-weight:700;padding:8px 5px'],
         ['tfoot td.cur', 'background:#2b2b2b'],
         ['tfoot td.sept', 'background:#3a3a3a'],
+        ['tfoot tr.nd-af td', 'background:#f2f2f2;color:#1a1a1a;font-weight:600;padding:5px 5px;border-bottom:1px solid #dcdcdc'],
         ['.nd-tot', 'margin:18px 0 0 auto;width:340px;border:1px solid #cfcfcf;border-top:3px solid #111;padding:14px 18px 12px;background:#fff'],
         ['.nd-tot .r', 'display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:#555;padding:2px 0'],
         ['.nd-tot .r + .r', 'margin-top:6px'],
@@ -15000,6 +15001,8 @@ async function renderGerdReikninga(t){
         .nl-ef .nle-tbl input{width:84px;text-align:right;padding:4px 6px;font:inherit;font-variant-numeric:tabular-nums;background:var(--input-bg,#f6f3ec);border:1px solid var(--edge,#c9c2b3);border-radius:4px;box-shadow:var(--well-shadow,inset 0 2px 3px rgba(22,21,19,.12))}
         .nl-ef .nle-tbl tr.nle-ed input{border-color:#8f6a1c;font-weight:700}
         .nl-ef .nle-tbl tfoot td{font-weight:700;border-bottom:0;padding-top:7px}
+        .nl-ef .nle-tbl tfoot tr.nle-gat td{font-weight:600;color:var(--ink-2,#4a463f);padding-top:3px}
+        .nl-ef .nle-note[hidden]{display:none}
         .nl-ef .nle-link{border:0;background:transparent;color:#1d5fa8;cursor:pointer;font:inherit;font-size:12px;font-weight:600;padding:0 0 0 6px}
         .nl-ef .nle-doc{background:#fff;border:1px solid var(--line-2,#d9d3c6);box-shadow:0 1px 2px rgba(22,21,19,.15),0 18px 36px -18px rgba(22,21,19,.5);padding:26px 28px;overflow-x:auto;font-family:'Segoe UI',Calibri,Arial,Helvetica,sans-serif;color:#1a1a1a}
         ${NLE_DOC_CSS}
@@ -15023,7 +15026,7 @@ async function renderGerdReikninga(t){
           <button class="gr-x" id="nle-close" type="button" title="Loka">×</button>
         </header>
         <div class="gb-kpi">
-          <div class="k"><span class="kl">Heildar lokanir</span><span class="kv" id="nle-k-st">—</span></div>
+          <div class="k"><span class="kl">Göt (stk) · raufar (m)</span><span class="kv" id="nle-k-st">—</span></div>
           <div class="k"><span class="kl">Heilar</span><span class="kv" id="nle-k-h">—</span></div>
           <div class="k"><span class="kl" id="nle-k-dl">Lokanir í mán.</span><span class="kv" id="nle-k-d">—</span></div>
           <div class="k"><span class="kl">Án vsk</span><span class="kv" id="nle-k-net">—</span></div>
@@ -15152,7 +15155,9 @@ async function renderGerdReikninga(t){
           <td data-nle-d="${r.i}">${r.delta?(r.delta>0?'+':'')+nf(r.delta):'·'}</td>
           <td data-nle-dh="${r.i}">${r.dH?nf(r.dH,1):'·'}</td>
           <td data-nle-um="${r.i}">${r.um?fmt(r.um):'·'}</td></tr>`).join('')}</tbody>
-        <tfoot><tr><td class="l" colspan="3">Samtals</td><td class="mut">${nf(M.rows.reduce((a,r)=>a+r.p.stada,0))}</td><td></td><td></td><td class="st" id="nle-f-st"></td><td id="nle-f-d"></td><td id="nle-f-dh"></td><td id="nle-f-um"></td></tr></tfoot></table>
+        <tfoot><tr><td class="l" colspan="3">Samtals</td><td class="mut">${nf(M.rows.reduce((a,r)=>a+r.p.stada,0))}</td><td></td><td></td><td class="st" id="nle-f-st"></td><td id="nle-f-d"></td><td id="nle-f-dh"></td><td id="nle-f-um"></td></tr>
+        <tr class="nle-gat"><td class="l" colspan="3">þar af göt (stk), án raufametra</td><td class="mut" id="nle-f-gp"></td><td></td><td></td><td class="st" id="nle-f-gst"></td><td id="nle-f-gd"></td><td id="nle-f-gdh"></td><td id="nle-f-gum"></td></tr></tfoot></table>
+        <div id="nle-ajour" class="nle-note" style="margin:8px 0 0" hidden></div>
         <div style="font-size:11.5px;color:var(--muted);margin-top:6px">${escapeHtml((M.S.reglur||''))} Gula dálkinn festir Vista sem stöðu á efnislista mánaðarins; næsti efnislisti reiknast frá henni.</div>`;
       M.rows.forEach(r => { const inp = $('nle-in-'+r.i); if(inp) inp.addEventListener('input', () => { dirty = true; $('nle-hd-status-t').textContent='óvistað'; $('nle-hd-status').classList.add('unsaved'); refresh(); }); });
       $('nle-ws').querySelectorAll('[data-nle-metrar]').forEach(b => b.onclick = () => raufarGluggi());
@@ -15203,8 +15208,33 @@ async function renderGerdReikninga(t){
           <div class="nd-right"><b>Brunahólf ehf</b><br>Uppgjör ${escapeHtml(manIs)} ${yy}<br>${String(sidasti).padStart(2,'0')}/${String(mm).padStart(2,'0')}/${yy}</div></div>
         <div class="nd-rule"></div>
         <table><thead>${r1}${r2}</thead><tbody>${body}</tbody>
-        <tfoot><tr><td></td><td class="l">Samtals Verk + Metrar</td><td></td><td></td><td>${nf(M.T.st)}</td><td>${nf(M.T.h,1)}</td>${footMan}<td class="cur">${nf(M.T.d,1)}</td><td class="cur">${nf(M.T.dH,1)}</td><td>${fmt(M.T.heild)}</td><td class="sept">${fmt(M.T.um)}</td></tr></tfoot></table>
+        <tfoot><tr><td></td><td class="l">Samtals Verk + Metrar</td><td></td><td></td><td>${nf(M.T.st)}</td><td>${nf(M.T.h,1)}</td>${footMan}<td class="cur">${nf(M.T.d,1)}</td><td class="cur">${nf(M.T.dH,1)}</td><td>${fmt(M.T.heild)}</td><td class="sept">${fmt(M.T.um)}</td></tr>
+        ${nlshSkipting(M).map(g => `<tr class="nd-af"><td></td><td class="l">${g.label}</td><td></td><td></td><td>${nf(g.st)}</td><td>${nf(g.heilar,1)}</td>${g.man.map(x => (BH ? '' : `<td>${x.st ? nf(x.st) : '–'}</td>`) + `<td>${x.h ? nf(x.h,1) : '–'}</td>`).join('')}<td class="cur">${nf(g.d)}</td><td class="cur">${nf(g.dH,1)}</td><td>${fmt(g.heild)}</td><td class="sept">${fmt(g.um)}</td></tr>`).join('')}</tfoot></table>
         <div class="nd-tot"><div class="r"><span>Upphæð í ${escapeHtml(manIs)} með vsk</span><span class="big">${fmt(M.T.um)} <small>kr</small></span></div><div class="r"><span>án vsk</span><span class="an">${fmt(Math.round(M.T.um/1.24))} kr</span></div></div>`;
+    };
+
+    // Samanburður við Ajour (04.12.2026, Agnar: „svo maður sjái betur tölurnar á efnislistanum miðað við Ajour").
+    // Aðeins á skjá, aðeins á opnum mánuði eftir nýju reglunni; hver jafna er reiknuð úr svari þjónsins.
+    const samanburdur = (M, G, R) => {
+      const box = $('nle-ajour'); if(!box) return;
+      const rows = M.rows.filter(r => !r.v.metrar), Y = D && D.ajour_yfirlit;
+      if(!Y || M.valinn.fryst || !M.valinn.ny_regla || rows.some(r => r.l.ajour_nu==null)){ box.hidden = true; return; }
+      const s = f => Math.round(rows.reduce((a,r) => a + (Number(f(r))||0), 0)*1000)/1000;
+      const aj = s(r => r.l.ajour_nu), leidr = s(r => r.l.leidr), hand = Math.round((G.st - aj - leidr)*1000)/1000, seinna = s(r => r.l.eftir_manud);
+      const lidur = (n, t) => n ? ` ${n>0?'+':'−'} ${nf(Math.abs(n))} ${t}` : '';
+      const leidrLidir = rows.filter(r => r.l.leidr).map(r => lidur(r.l.leidr, 'leiðrétting ('+escapeHtml(r.v.verk_nr)+' '+escapeHtml(r.v.label)+')')).join('');
+      const L = [
+        `<b>Göt á listanum ${nf(G.st)}</b> = ${nf(aj)} kláruð í Ajour ${seinna ? 'til loka mánaðarins' : 'í dag'}${leidrLidir}${lidur(hand,'handbreytt')}. Auk þess ${nf(R.st)} m af raufum meðfram stokkum.`,
+        `<b>Ajour „Done“ alls ${nf(Y.done)}</b> = ${nf(aj)}${lidur(seinna,'dagsett eftir mánuðinn')} + ${nf(Y.raufar)} raufaskráningar (á listanum í metrum) + ${nf(Y.utan)} utan samnings.`,
+      ];
+      // Göt mánaðarins á móti sendum lista á undan: nýtt í Ajour − það sem sá listi hafði umfram Ajour til þess tíma.
+      if(M.fyrri && M.fyrri.fryst){
+        const nytt = s(r => r.l.ny_ajour_hratt), fyrriListi = s(r => r.p.stada);
+        const sjalf = s(r => ((M.S && D.regla && D.regla.leidrettingar[r.v.verk_nr])||{}).sjalf ? r.l.leidr : 0);
+        const umfram = Math.round((fyrriListi - (aj - nytt) - sjalf)*1000)/1000;
+        L.push(`<b>Göt í ${escapeHtml(manLang(month))}: ${G.d>0?'+':''}${nf(G.d)}</b> = ${nf(nytt)} dagsett í mánuðinum í Ajour${lidur(-umfram, umfram>0 ? 'sem sendi listinn á undan hafði umfram það sem Ajour sýnir nú til þess tíma' : 'sem vantaði á listann á undan')}${lidur(leidr - sjalf,'föst leiðrétting')}${lidur(hand,'handbreytt')}.`);
+      }
+      box.innerHTML = L.join('<br>'); box.hidden = false;
     };
 
     const refresh = () => {
@@ -15216,7 +15246,10 @@ async function renderGerdReikninga(t){
       });
       const s = (id, v) => { const e = $(id); if(e) e.textContent = v; };
       s('nle-f-st', nf(M.T.st)); s('nle-f-d', (M.T.d>0?'+':'')+nf(M.T.d)); s('nle-f-dh', nf(M.T.dH,1)); s('nle-f-um', fmt(M.T.um));
-      s('nle-k-st', nf(M.T.st)); s('nle-k-h', nf(M.T.h,1)); s('nle-k-dl', 'Lokanir í '+manNafn(month)); s('nle-k-d', (M.T.d>0?'+':'')+nf(M.T.d));
+      const [G, R] = nlshSkipting(M);
+      s('nle-k-st', nf(G.st)+' · '+nf(R.st)+' m'); s('nle-k-h', nf(M.T.h,1)); s('nle-k-dl', 'Göt · raufar í '+manNafn(month)); s('nle-k-d', (G.d>0?'+':'')+nf(G.d)+' · '+(R.d>0?'+':'')+nf(R.d)+' m');
+      s('nle-f-gp', nf(G.st - G.d)); s('nle-f-gst', nf(G.st)); s('nle-f-gd', (G.d>0?'+':'')+nf(G.d)); s('nle-f-gdh', nf(G.dH,1)); s('nle-f-gum', fmt(G.um));
+      samanburdur(M, G, R);
       s('nle-k-net', fmt(Math.round(M.T.um/1.24))); s('nle-k-tl', 'Upphæð í '+manNafn(month)+' m. vsk'); s('nle-k-t', fmt(M.T.um)+' kr');
       $('nle-doc').innerHTML = docHtml(M);
       return M;
@@ -27537,6 +27570,18 @@ async function buildAndSaveNlshEfnislistiPdf(name, month, M, o){
   const fileName = bhPdfName('Efnislisti', { ws:name, month });
   return bhSavePdfToSupabase(doc, { fileName, worksite_name:name, work_month:month, doc_type:'efnislisti_pdf' });   // aldrei yfirskrifa sent skjal
 }
+// Göt og raufametrar hvort í sínu lagi (04.12.2026, Agnar: „sýnt bara fjölda gata, það úr stokkar metrar, eða sýnt það
+// aukalega"). Sama skipting á skjánum, í forskoðun/prentun og í PDF. Skilar [göt, raufar]; summurnar leggjast í Samtals.
+function nlshSkipting(M){
+  const r3 = x => Math.round(x*1000)/1000, cur = M.man.length - 1;
+  const flokkur = (metrar, label) => {
+    const R = M.rows.filter(r => !!r.v.metrar === metrar);
+    const s = k => r3(R.reduce((a,r) => a + (Number(r[k])||0), 0));
+    return { label, st:s('st'), heilar:s('heilar'), d:s('delta'), dH:s('dH'), heild:s('heild'), um:s('um'),
+      man: M.man.slice(0, cur).map(m => ({ st: r3(R.reduce((a,r) => a + (Number(m.lines[r.i].delta)||0), 0)), h: r3(R.reduce((a,r) => a + (Number(m.lines[r.i].delta_heilar)||0), 0)) })) };
+  };
+  return [flokkur(false, 'þar af göt (stk)'), flokkur(true, 'þar af raufar (m)')];
+}
 function drawNlshEfnislistiPage(doc, month, M, o){
   const W = doc.internal.pageSize.getWidth();
   const manNafn = o.manNafn || (ym => ym);
@@ -27591,6 +27636,10 @@ function drawNlshEfnislistiPage(doc, month, M, o){
   const foot = [[ '', cell('Samtals Verk + Metrar', { halign:'left' }), '', '', q(M.T.st), q(M.T.h, 1),
     ...prev.flatMap(m => { const dH = m.lines.reduce((a, l) => a + (l.delta_heilar||0), 0); return BH ? [q(dH, 1)] : [q(m.totals.delta, 1), q(dH, 1)]; }),
     cell(q(M.T.d, 1), { fillColor:[43,43,43] }), cell(q(M.T.dH, 1), { fillColor:[43,43,43] }), k0(M.T.heild), cell(k0(M.T.um), { fillColor:[58,58,58] }) ]];
+  const AF = { fillColor:[242,242,242], textColor:26, fontStyle:'normal' };
+  for(const g of nlshSkipting(M)) foot.push([ cell('', AF), cell(g.label, { ...AF, halign:'left' }), cell('', AF), cell('', AF), cell(q(g.st), AF), cell(q(g.heilar, 1), AF),
+    ...g.man.flatMap(x => BH ? [cell(q(x.h, 1), AF)] : [cell(q(x.st), AF), cell(q(x.h, 1), AF)]),
+    cell(q(g.d), AF), cell(q(g.dH, 1), AF), cell(k0(g.heild), AF), cell(k0(g.um), AF) ]);
   const nMon = (BH ? prev.length : prev.length*2) + 2;
   const lab = BH ? 108 : 78, fs = BH ? 7 : 5.4, fixW = 26 + lab + 26 + 34 + 34 + 34 + 52 + 50;
   const mw = Math.max(12, (W - 48 - fixW) / nMon);
