@@ -344,6 +344,14 @@
 # var logud (Agnar og Anni sau nyja HTML med gamla theme.css). Nu endurstadfest eins
 # og HTML: einn 304 per skra per hledslu, aldrei gamalt utlit.
 
+# ── Security headers (all pages) ──────────────────────────────────────
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
 # Service worker must ALWAYS be revalidated — browsers compare bytes to detect
 # updates. If this were cached, an installed PWA would never see sw.js changes.
 [[headers]]
