@@ -15073,6 +15073,8 @@ async function renderGerdReikninga(t){
       const rf = D.raufar || {}; const ol = rf.olesin || 0;
       // Metraskrá stokka (Google Sheets) náðist ekki lifandi → sagt hvaða eintak gildir (aldrei þögult).
       if(rf.skra && !rf.skra.lifandi && !M.valinn.fryst) out.push(`<div class="nle-note nle-warn">Metraskrá stokka náðist ekki úr Google Sheets${rf.skra.villa?` (${escapeHtml(rf.skra.villa)})`:''} — ${rf.skra.linur ? '2.11 notar síðasta lesna eintak'+(rf.skra.saekt_at?' frá '+escapeHtml(dmy(String(rf.skra.saekt_at).slice(0,10))):'') : '2.11 reiknast eftir gömlu reglunni (nýjar lokanir í mánuðinum)'}.</div>`);
+      else if(rf.skra && rf.skra.villa && !M.valinn.fryst) out.push(`<div class="nle-note nle-warn">Metraskrá stokka: ${escapeHtml(rf.skra.villa)} — athugaðu blaðið.</div>`);
+      if(rf.skra && (rf.skra.villur||[]).length && !M.valinn.fryst) out.push(`<div class="nle-note nle-warn">Metraskrá stokka: ${(rf.skra.villur||[]).map(x => 'lína '+x.rod+(x.verk?' (#'+escapeHtml(x.verk)+')':'')).join(', ')} ber yfir 50 m — innsláttarvilla? Telst 0 m þar til blaðið er lagað.</div>`);
       if(ol) out.push(`<div class="nle-note">2.11: ${ol} kláruð skráning${ol===1?'':'ar'} án lesanlegs ummáls — opnaðu <b>📐 2.11 metrar</b> og settu metrana inn.</div>`);
       $('nle-notes').innerHTML = out.join('');
       $('nle-notes').querySelectorAll('[data-nle-goto]').forEach(b => b.onclick = () => skiptaMan(b.dataset.nleGoto));
@@ -15274,7 +15276,7 @@ async function renderGerdReikninga(t){
       if(!D || fryst()) return;
       const M = model(), $st = $('nle-st'); $st.textContent = 'Vistar stöðu…';
       try{
-        const r = await fetch('/api/nlsh-stada', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ month, lines: M.rows.map(x => ({ verk_nr: x.v.verk_nr, lokatala: x.st })) }) });
+        const r = await fetch('/api/nlsh-stada', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ month, lines: M.rows.map(x => ({ verk_nr: x.v.verk_nr, lokatala: x.st, ajour_nu: x.l.ajour_nu })) }) });   // ajour_nu: talningin sem talan var byggð á (3.1)
         const j = await r.json(); if(!r.ok || j.error) throw new Error(j.error || ('HTTP '+r.status));
         D = j; if(month === NOW) DN = j;
         { const t = new Date(); $('nle-hd-status-t').textContent = 'staða vistuð '+String(t.getDate()).padStart(2,'0')+'/'+String(t.getMonth()+1).padStart(2,'0')+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'); $('nle-hd-status').classList.remove('unsaved'); }

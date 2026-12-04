@@ -280,3 +280,54 @@ test('GET skrifar ekkert þegar blaðið er óbreytt; vistun geymir talningu Ajo
   const r2 = await S._innra({ httpMethod: 'POST', body: JSON.stringify({ month: FROSINN, lines: [{ verk_nr: '1.2', lokatala: 1 }] }) });
   assert.equal(r2.statusCode, 409); assert.equal(skrif(kall).length, 0);
 });
+
+// ── Gallar úr kóðarýni 04.12.2026 ──────────────────────────────────────────────────────────────────
+test('3.1: endurvistun með óbreyttri tölu heldur talningunni — skráningar týnast ekki', async () => {
+  const h = heimur({ kv: { nlsh_metraskra: { rows: M.lesaMetraskra(BLAD()), saekt_at: '2026-12-04T10:00:00Z' } } });
+  const raf = () => h.nu.find((r) => /^Raflagna/.test(r.category_group));
+  stub(h);
+  await S._innra({ httpMethod: 'POST', body: JSON.stringify({ month: '2026-11', lines: [{ verk_nr: '3.1', lokatala: 651 }] }) });
+  assert.equal(h.lok.find((r) => r.month === '2026-11' && r.verk_nr === '3.1').ajour_vid_vistun, 532);
+  raf().done_alls = 343; stub(h);                                // 12 nýjar í Ajour eftir vistun
+  assert.equal(lina(await S._reikna('2026-12'), '2026-12', '3.1').delta, 12);
+  await S._innra({ httpMethod: 'POST', body: JSON.stringify({ month: '2026-11', lines: [{ verk_nr: '3.1', lokatala: 651 }, { verk_nr: '1.2', lokatala: 956 }] }) });
+  assert.equal(h.lok.find((r) => r.month === '2026-11' && r.verk_nr === '3.1').ajour_vid_vistun, 532);   // óbreytt tala → óbreytt talning
+  stub(h);
+  assert.equal(lina(await S._reikna('2026-12'), '2026-12', '3.1').delta, 12);                            // ekki 0
+});
+test('3.1: talningin sem skjárinn sýndi gildir þegar ný tala er slegin inn', async () => {
+  const h = heimur({ kv: { nlsh_metraskra: { rows: M.lesaMetraskra(BLAD()), saekt_at: '2026-12-04T10:00:00Z' } } }); stub(h);
+  h.nu.find((r) => /^Raflagna/.test(r.category_group)).done_alls = 343;   // Ajour samstilltist meðan glugginn stóð opinn
+  await S._innra({ httpMethod: 'POST', body: JSON.stringify({ month: '2026-11', lines: [{ verk_nr: '3.1', lokatala: 660, ajour_nu: 532 }] }) });
+  assert.equal(h.lok.find((r) => r.month === '2026-11' && r.verk_nr === '3.1').ajour_vid_vistun, 532);
+});
+test('vistun: bregðist forreikningurinn er talningin ekki yfirskrifuð með null', async () => {
+  const h = heimur({ lok: [...lokOkt(), { month: '2026-11', verk_nr: '3.1', lokatala: 640, ajour_vid_vistun: 500, teknar_fram: 0, updated_at: '2026-12-01T10:00:00Z' }] });
+  const kall = stub(h);
+  const fyrra = global.fetch;
+  let n = 0;
+  global.fetch = async (url, o) => { if (String(url).includes('rpc/nlsh_stada_nuna') && n++ === 0) return { ok: false, status: 503, json: async () => ({}), text: async () => 'nið' }; return fyrra(url, o); };
+  await S._innra({ httpMethod: 'POST', body: JSON.stringify({ month: '2026-11', lines: [{ verk_nr: '3.1', lokatala: 645 }] }) });
+  const vist = kall.filter((k) => k.tafla === 'nlsh_manadarlok' && k.method === 'POST');
+  assert.equal(vist.length, 1); assert.equal('ajour_vid_vistun' in vist[0].body[0], false);
+  assert.equal(h.lok.find((r) => r.month === '2026-11' && r.verk_nr === '3.1').ajour_vid_vistun, 500);
+});
+test('metraskrá: millifyrirsögn hunsuð, samtölulína blaðsins er mælistikan', () => {
+  const blad = BLAD(); blad.splice(6, 0, ['', 'Samtals 5. hæð', '', '', 3.0]);
+  const r = M.lesaMetraskra(blad);
+  assert.equal(M.skraSumma(r), 9.48); assert.equal(r.kontroll, 9.48);
+  assert.equal(M.veljaMetraskra(r, null, null).villa, null);
+  const vant = M.lesaMetraskra(BLAD().map((x, i) => (i === 10 ? ['', 5221, 860, 430, ''] : x)));   // tómt ummál → reiknað 2,58: stemmir
+  assert.equal(M.veljaMetraskra(vant, null, null).villa, null);
+  const rangt = BLAD(); rangt[rangt.length - 2] = ['', '1x þettingar', '', '', 20];
+  const g = { rows: M.lesaMetraskra(BLAD()), saekt_at: 'x' };
+  const v = M.veljaMetraskra(M.lesaMetraskra(rangt), g, null);
+  assert.equal(v.lifandi, false); assert.match(v.villa, /samtölulína blaðsins 20/);
+});
+test('2.11: „1234/1235" — ein lína, tvær skráningar: hvorug telst aftur úr Ajour', () => {
+  const skra = M.lesaMetraskra([HAUS, ['', '1234/1235', 500, 400, 1.8], ['', '1x þettingar', '', '', 1.8]]);
+  assert.deepEqual(skra.map((s) => [s.verk, s.adrir, s.metrar]), [['1234', ['1235'], 1.8]]);
+  const rauf = (sn) => ({ serial_number: sn, done: true, tvitak: false, yfirskrift: null, lesid: { metrar: 1.8 } });
+  const R = M.raufarStada([rauf('1234'), rauf('1235')], skra);
+  assert.equal(R.stada, 1.8); assert.equal(R.utan_m, 0);
+});

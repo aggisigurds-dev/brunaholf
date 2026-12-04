@@ -102,6 +102,7 @@ exports.handler = async (event) => {
         tillaga: M0[i0].lines[k].tillaga,
         eftir: M0.slice(i0 + 1).reduce((a, m) => a + (Number(m.lines[k].ny_ajour_hratt) || 0), 0),
         ajour_nu: M0[i0].lines[k].ajour_nu,
+        lokatala: M0[i0].lines[k].lokatala, ajour_vid_vistun: M0[i0].lines[k].ajour_vid_vistun,
       }]));
     } catch (_) { fyrir = null; }   // tekst ekki að reikna → teknar_fram 0 (eins og áður)
     for (const l of lines) {
@@ -115,11 +116,20 @@ exports.handler = async (event) => {
       const f = fyrir && fyrir[verk_nr];
       const tf = f ? Math.max(0, Math.min(lok - (Number(f.tillaga) || 0), Number(f.eftir) || 0)) : 0;
       // ajour_vid_vistun: talning Ajour á línunni við vistun — næsti efnislisti ber sig saman við hana á
-      // liðum þar sem staðan er ekki fjöldi skráninga (3.1). Auð þegar talningin náðist ekki og á 2.11 (metrar).
+      // liðum þar sem staðan er ekki fjöldi skráninga (3.1). Röð: (1) óbreytt lokatala → vistaða talningin helst
+      // (endurvistun eða vistun annarrar línu má ekki færa bilið og týna skráningum), (2) talningin sem skjárinn
+      // sýndi þegar talan var slegin inn (l.ajour_nu), (3) talning þjónsins núna. 2.11 (metrar) ber enga.
+      const metrarLina = !!(RULE[verk_nr] || {}).metrar;
+      const klient = l.ajour_nu != null && l.ajour_nu !== '' && Number.isFinite(Number(l.ajour_nu)) ? Number(l.ajour_nu) : null;
+      const avv = metrarLina ? null
+        : (f && f.ajour_vid_vistun != null && f.lokatala != null && Number(f.lokatala) === lok) ? Number(f.ajour_vid_vistun)
+        : klient != null ? klient : (f && f.ajour_nu != null ? f.ajour_nu : null);
       upserts.push({ month, verk_nr, lokatala: lok, teknar_fram: Math.round(tf * 100) / 100,
-        ajour_vid_vistun: f && f.ajour_nu != null ? f.ajour_nu : null,
+        ajour_vid_vistun: avv,
         athugasemd: l.athugasemd ? String(l.athugasemd).slice(0, 200) : null, updated_at: now });
     }
+    // Forreikningurinn brást og skjárinn sendi enga talningu → dálkurinn er ekki sendur (vistuð talning helst).
+    if (!fyrir && upserts.every(u => u.ajour_vid_vistun == null)) for (const u of upserts) delete u.ajour_vid_vistun;
     try {
       if (eyda.length) {
         const r = await fetch(`${SUPABASE_URL}/rest/v1/nlsh_manadarlok?month=eq.${month}&verk_nr=in.(${eyda.map(v => `"${v}"`).join(',')})`, { method: 'DELETE', headers: H() });
@@ -375,7 +385,8 @@ async function reikna(month) {
       // Metraskráin: stada_nu = staða 2.11 núna; skra = eintakið sem gilti (lifandi úr Google Sheets, annars síðasta lesna).
       stada_nu: RS ? RS.stada : null,
       skra: skra && RS ? { lifandi: !!skra.lifandi, saekt_at: skra.saekt_at || null, villa: skra.villa || null, linur: skra.rows.length,
-        samtals: RS.skra_m, utan_m: RS.utan_m, an_numers: RS.an_numers, an_numers_m: RS.an_numers_m, ekki_i_ajour: RS.ekki_i_ajour } : { lifandi: false, villa: 'metraskráin náðist ekki og ekkert eintak er til', linur: 0 },
+        samtals: RS.skra_m, utan_m: RS.utan_m, an_numers: RS.an_numers, an_numers_m: RS.an_numers_m, ekki_i_ajour: RS.ekki_i_ajour,
+        kontroll: skra.rows.kontroll != null ? skra.rows.kontroll : null, villur: RS.villur } : { lifandi: false, villa: 'metraskráin náðist ekki og ekkert eintak er til', linur: 0 },
       per_man: Object.fromEntries([...raufMan.entries()].sort().map(([k, v]) => [k, Math.round(v * 100) / 100])),
       olesin: raufar.filter(r => r.done && r.metrar == null).length,
       tvitok: raufar.filter(r => r.tvitak).length,   // sleppt úr sjálfvirku tillögunni
@@ -395,7 +406,8 @@ async function saekjaMetraskra() {
     .then(r => (r.ok ? r.json() : [])).then(a => (a[0] && a[0].value) || null).catch(() => null);
   let lifandi = null, villa = null;
   try {
-    const token = await require('./_google.js').freshAccessToken();
+    const token = await Promise.race([require('./_google.js').freshAccessToken(),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('Google-tóki svaraði ekki á 6 s')), 6000))]);
     const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 6000);
     try {
       const r = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${METRASKRA.id}/values:batchGetByDataFilter`, {

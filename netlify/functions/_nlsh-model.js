@@ -46,7 +46,10 @@ function raufMetrar(desc) {
 
 // ── Metraskrá stokka (Google Sheets, Aðalskjal → flipinn „loftstokkar") ─────────────────────────────
 // Haus: Staðsettning | Verknúmer | Lengd | Breidd | Samtals m | … Ein lína per stokk; línur án verknúmers
-// eru stokkar sem voru mældir en eiga enga raufaskráningu í Ajour. Samtölulínur („1x þettingar") enda lesturinn.
+// eru stokkar sem voru mældir en eiga enga raufaskráningu í Ajour (mælt 04.12.2026: engin raufaskráning á
+// milli #1265 og #3720). „Samtals m" er staðan (blaðið leggur hann saman í „1x þettingar", sem var rukkað);
+// „Heild búið" og mánaðardálkarnir eru eldri saga blaðsins. Lesturinn endar á samtölulínunni „1x/2x þettingar"
+// og summan er borin saman við hana (kontroll); annar texti í verknúmersdálki (millifyrirsögn) er hunsaður.
 // Skilar null þegar hausinn finnst ekki (kallarinn notar þá síðasta lesna eintak — aldrei núll).
 const METRAR_THAK = 50;   // einn stokkur er aldrei 50 m í ummál — innsláttarvilla (t.d. 2100 í stað 2,1)
 function lesaMetraskra(values) {
@@ -69,20 +72,25 @@ function lesaMetraskra(values) {
   }
   if (h < 0 || col.metrar < 0) return null;
   const rows = [];
+  let kontroll = null;
   for (let i = h + 1; i < V.length; i++) {
     const r = V[i] || [];
     const hra = txt(r[col.verk]);
-    if (/ettingar|samtals/i.test(hra)) break;            // samtölulínur neðst á blaðinu
-    const verk = hra.replace(/\D/g, '');
-    if (hra && !verk) continue;                          // texti í verknúmersdálki sem er ekki númer
+    if (/^\d+\s*x\b/i.test(hra) || /ettingar/i.test(hra)) { kontroll = tala(r[col.metrar]); break; }   // samtölublokkin neðst
+    // Verknúmer: „1234", „#1234" eða „1234/1235" (einn stokkur, tvær skráningar → fyrra ber metrana, hitt telst dekkað)
+    const nums = /^#?\s*\d+(\s*[\/,&+og\s]\s*#?\d+)*\s*$/i.test(hra) ? hra.match(/\d+/g) : null;
+    if (hra && !nums) continue;                          // millifyrirsögn / texti í verknúmersdálki
+    const verk = nums ? nums[0] : '';
     const L = col.lengd >= 0 ? tala(r[col.lengd]) : null, B = col.breidd >= 0 ? tala(r[col.breidd]) : null;
     let m = tala(r[col.metrar]);
     if (!(m > 0) && L > 0 && B > 0) m = Math.round(2 * L + 2 * B) / 1000;   // ummál ófyllt en málin til
     if (!verk && !(m > 0)) continue;                     // auð lína
     const villa = m > METRAR_THAK;
     rows.push({ rod: i + 1, stads: col.stads >= 0 ? txt(r[col.stads]) : '', verk: verk || null,
+      ...(nums && nums.length > 1 ? { adrir: nums.slice(1) } : {}),
       lengd: L > 0 ? L : null, breidd: B > 0 ? B : null, metrar: m > 0 && !villa ? r3(m) : 0, ...(villa ? { villa: true } : {}) });
   }
+  if (kontroll != null) Object.defineProperty(rows, 'kontroll', { value: r2(kontroll), enumerable: false });
   return rows;
 }
 
@@ -95,6 +103,12 @@ function veljaMetraskra(lifandi, geymt, villa) {
   const g = geymt && Array.isArray(geymt.rows) && geymt.rows.length ? geymt : null;
   if (Array.isArray(lifandi) && lifandi.length) {
     const s = skraSumma(lifandi);
+    // Samtölulína blaðsins sjálfs er mælistikan: víki lesturinn frá henni er eitthvað ólesið (eða lesið tvisvar).
+    if (lifandi.kontroll != null && Math.abs(s - lifandi.kontroll) > 0.05) {
+      const v = `lesturinn gaf ${s} m en samtölulína blaðsins ${lifandi.kontroll} m`;
+      if (g) return { rows: g.rows, saekt_at: g.saekt_at || null, lifandi: false, villa: v + ' — síðasta eintak notað' };
+      return { rows: lifandi, saekt_at: new Date().toISOString(), lifandi: true, villa: v };
+    }
     if (g && s < skraSumma(g.rows) * 0.5) return { rows: g.rows, saekt_at: g.saekt_at || null, lifandi: false, villa: `lesturinn gaf ${s} m en síðasta eintak ${skraSumma(g.rows)} m — eintakið notað` };
     return { rows: lifandi, saekt_at: new Date().toISOString(), lifandi: true, villa: null };
   }
@@ -110,7 +124,12 @@ function veljaMetraskra(lifandi, geymt, villa) {
 function raufarStada(raufar, skra) {
   if (!Array.isArray(skra)) return null;
   const iSkra = new Map();   // verknúmer → metrar í skránni (lagt saman ef númerið er tvisvar)
-  for (const s of skra) if (s.verk) iSkra.set(String(s.verk), r3((iSkra.get(String(s.verk)) || 0) + (Number(s.metrar) || 0)));
+  const dekkad = new Set(); // númer sem lína með metrum nær yfir (líka seinna númer í „1234/1235") — teljast ekki aftur úr Ajour
+  for (const s of skra) {
+    if (s.verk) iSkra.set(String(s.verk), r3((iSkra.get(String(s.verk)) || 0) + (Number(s.metrar) || 0)));
+    if (Number(s.metrar) > 0) for (const n of [s.verk, ...(s.adrir || [])]) if (n) dekkad.add(String(n));
+    for (const n of s.adrir || []) if (!iSkra.has(String(n))) iSkra.set(String(n), 0);
+  }
   const ajourNr = new Set((raufar || []).map((r) => String(r.serial_number)));
   let utan = 0;
   const rows = (raufar || []).map((r) => {
@@ -119,8 +138,8 @@ function raufarStada(raufar, skra) {
     const eigin = r.yfirskrift != null ? Number(r.yfirskrift) : (r.lesid ? r.lesid.metrar : null);
     const urSkra = sm != null && sm > 0;
     const metrar = urSkra ? sm : eigin;
-    if (!urSkra && r.done && !r.tvitak && metrar != null) utan += metrar;
-    return { ...r, skra_metrar: sm, i_skra: sm != null, metrar };
+    if (!dekkad.has(sn) && r.done && !r.tvitak && metrar != null) utan += metrar;
+    return { ...r, skra_metrar: sm, i_skra: sm != null, dekkad: dekkad.has(sn), metrar };
   });
   const skraM = skraSumma(skra);
   return {
@@ -128,6 +147,7 @@ function raufarStada(raufar, skra) {
     an_numers: skra.filter((s) => !s.verk),
     an_numers_m: r2(skra.filter((s) => !s.verk).reduce((a, s) => a + (Number(s.metrar) || 0), 0)),
     ekki_i_ajour: skra.filter((s) => s.verk && !ajourNr.has(String(s.verk))),
+    villur: skra.filter((s) => s.villa),
   };
 }
 
