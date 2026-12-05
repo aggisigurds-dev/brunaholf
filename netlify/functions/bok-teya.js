@@ -1,0 +1,97 @@
+// bok-teya.js — posafærslur Teya í bókhaldi Slökkvitækja (05.12.2026).
+//
+//   GET  /api/bok-teya                                   → { faerslur, solur (paraðar), yfirlit }   (skrifar ekkert)
+//   POST { action:'flytja_inn', csv, nafn, profa? }       „Færsluskýrsla“ Teya (CSV); endurtekinn innlestur tvítelur aldrei
+//   POST { action:'para' }                                parar aftur (t.d. eftir að sölur hafa verið leiðréttar)
+//   POST { action:'merkja', id, stada:'stadfest'|'hunsad'|'nytt' }
+//
+// Skrifar AÐEINS í bok_posafaerslur. `solur` er lesin, aldrei breytt. Aðeins stjórnandi.
+'use strict';
+const B = require('./_bok');
+const T = require('./_bok-teya');
+
+const allt = async (path) => {
+  const ut = [];
+  for (let fra = 0; ; fra += 1000) {
+    const h = await B.sb(path + '&limit=1000&offset=' + fra);
+    ut.push(...(h || []));
+    if (!h || h.length < 1000) return ut;
+  }
+};
+const teyaRadir = () => allt('bok_posafaerslur?select=*&order=faersludagur.desc,timi.desc,id');
+const solurAllar = () => allt('solur?select=id,num,customer_nafn,samtals,status,greitt_med,paid_method,paid_at,created_at,is_credit&status=eq.final&order=id');
+const skrifa = async (radir, on, resolution) => {
+  let n = 0;
+  for (let i = 0; i < radir.length; i += 400) {
+    const r = await B.sb('bok_posafaerslur?on_conflict=' + on + '&select=id', { method: 'POST', headers: { Prefer: 'resolution=' + resolution + ',return=representation' }, body: JSON.stringify(radir.slice(i, i + 400)) });
+    n += (r || []).length;
+  }
+  return n;
+};
+
+async function paraAftur() {
+  const [teya, solur] = await Promise.all([teyaRadir(), solurAllar()]);
+  const br = T.breytingar(teya, solur);
+  if (br.length) await skrifa(br, 'id', 'merge-duplicates');
+  return br.length;
+}
+
+async function flytjaInn(b) {
+  const y = T.lesaCsv(b.csv, String(b.nafn || '').slice(0, 160));
+  if (y.villa) return B.json(400, { error: y.villa });
+  const til = await teyaRadir();
+  const lyklar = new Set(til.map((t) => t.dedupe_key));
+  const nyjar = y.faerslur.filter((f) => !lyklar.has(f.dedupe_key));
+  // Færsla sem var „Í BIÐ“ og hefur nú fengið niðurstöðu: sama röð uppfærð, ekki ný.
+  const bid = new Map(til.filter((t) => t.teya_stada === 'Í BIÐ').map((t) => [T.lykill(Object.assign({}, t, { timi: String(t.timi).slice(0, 8), teya_stada: '' })), t]));
+  const uppfaera = [], baeta = [];
+  for (const f of nyjar) {
+    const g = f.teya_stada !== 'Í BIÐ' && bid.get(T.lykill(Object.assign({}, f, { teya_stada: '' })));
+    if (g) uppfaera.push([g.id, f]); else baeta.push(f);
+  }
+  const dags = y.faerslur.map((f) => f.faersludagur).sort();
+  const svar = { fjoldi: y.faerslur.length, fra: dags[0], til: dags[dags.length - 1], samthykkt: y.faerslur.filter(T.samthykkt).length, netto: y.faerslur.filter(T.samthykkt).reduce((s, f) => s + T.merkt(f), 0) };
+  if (b.profa) return B.json(200, Object.assign({ ok: true, profa: true, nyjar: baeta.length, uppfaerdar: uppfaera.length }, svar));
+  for (const [id, f] of uppfaera) await B.sb('bok_posafaerslur?id=eq.' + id, { method: 'PATCH', body: JSON.stringify(Object.assign({ updated_at: new Date().toISOString() }, f)) });
+  const n = baeta.length ? await skrifa(baeta, 'dedupe_key', 'ignore-duplicates') : 0;
+  const parad = await paraAftur();
+  return B.json(200, Object.assign({ ok: true, nyjar: n, uppfaerdar: uppfaera.length, til_adur: y.faerslur.length - n - uppfaera.length, parad }, svar));
+}
+
+exports.handler = async (event) => {
+  const hl = await B.krefjastStjornanda(event);
+  if (hl.svar) return hl.svar;
+  try {
+    if (event.httpMethod === 'POST') {
+      let b = {}; try { b = JSON.parse(event.body || '{}'); } catch (_) { return B.json(400, { error: 'Ógilt JSON' }); }
+      if (b.action === 'flytja_inn') return await flytjaInn(b);
+      if (b.action === 'para') return B.json(200, { ok: true, breytt: await paraAftur() });
+      if (b.action === 'merkja') {
+        const id = String(b.id || '');
+        if (!/^[0-9a-f-]{36}$/.test(id) || !['stadfest', 'hunsad', 'nytt'].includes(b.stada)) return B.json(400, { error: 'id eða staða ógild' });
+        const [t] = (await B.sb('bok_posafaerslur?select=id,matched_sala_id&id=eq.' + id)) || [];
+        if (!t) return B.json(404, { error: 'Færsla fannst ekki' });
+        if (b.stada === 'stadfest' && !t.matched_sala_id) return B.json(400, { error: 'Engin sala er tengd færslunni' });
+        const br = { stada: b.stada, updated_at: new Date().toISOString() };
+        if (b.stada !== 'stadfest') Object.assign(br, { matched_sala_id: null, matched_ref: null, nota: b.stada === 'hunsad' ? 'Merkt: ekki tengja (' + hl.nafn + ')' : null });
+        await B.sb('bok_posafaerslur?id=eq.' + id, { method: 'PATCH', body: JSON.stringify(br) });
+        await paraAftur();
+        return B.json(200, { ok: true });
+      }
+      return B.json(400, { error: 'action óþekkt' });
+    }
+    if (event.httpMethod !== 'GET') return B.json(405, { error: 'Aðferð ekki leyfð' });
+    const [teya, solur] = await Promise.all([teyaRadir(), solurAllar()]);
+    const y = T.yfirlit(teya, solur);
+    const stutt = (s) => ({ id: s.id, num: s.num, nafn: s.customer_nafn, samtals: +s.samtals, mati: s.paid_method || s.greitt_med, timi: s.paid_at || s.created_at });
+    const tengdar = new Set(teya.map((t) => String(t.matched_sala_id || '')));
+    const solurT = {}; solur.filter((s) => tengdar.has(String(s.id))).forEach((s) => { solurT[s.id] = stutt(s); });
+    y.solur_an = y.solur_an.map(stutt);
+    return B.json(200, { faerslur: teya.map((t) => ({ id: t.id, tegund: t.tegund, dags: t.faersludagur, timi: String(t.timi).slice(0, 5), posi: t.nafn_posa || t.audkenni_taekis, teya: t.teya_stada, upphaed: +t.upphaed, stada: t.stada, sala: t.matched_sala_id, nota: t.nota })), solur: solurT, yfirlit: y });
+  } catch (e) {
+    return B.json(500, { error: String(e.message || e).slice(0, 300) });
+  }
+};
+
+// ── Vörður: skráning/tóki — sjá _vord.js. Aðgangsstýringin sjálf er í krefjastStjornanda hér að ofan. ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'bok-teya', stjornandi: true }); }
