@@ -1,6 +1,6 @@
 {
  "utgafa": 1,
- "nyjast": "2026-12-03",
+ "nyjast": "2026-12-04",
  "throskuldur": 6,
  "osnert_dagar": 30,
  "uppspretta": "slokkvitaeki/tools/audit-agentar.cjs --json",
@@ -75,9 +75,9 @@
    "sidast": "2026-12-03",
    "skrif": 80,
    "gaetir": 56,
-   "breytt": 0,
+   "breytt": 4,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Flettur, borð og navigation í Slökkvitæki-appinu — Þjónustuborð (368) og undirborð, Bakendi, Bílstjóri, Aksturslisti, URL-routing (218), bakk (3 lög) og app-síð"
   },
   {
@@ -135,9 +135,9 @@
    "sidast": "2026-12-03",
    "skrif": 19,
    "gaetir": 11,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Elon Musk — byggingarstjóri rafkerfisins. As-built yfir tengingar á staðnum: útreikningar (verð, VSK, afsláttur, KPI, TÆKI, FULLBÚIÐ), skjala-lyklar (fyrirtaeki"
   },
   {
@@ -150,9 +150,9 @@
    "sidast": "2026-12-03",
    "skrif": 14,
    "gaetir": 12,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "M (Judi Dench) 🕴️ — stjóri fyrirtækja í þjónustu. Opnar hvert mál um eitt fyrirtæki á charlize_yfirlit(kt) og kúnnaminni, vísar á sérfræðing (kunnaskra: kt/rek"
   },
   {
@@ -210,9 +210,9 @@
    "sidast": "2026-12-03",
    "skrif": 32,
    "gaetir": 27,
-   "breytt": 0,
+   "breytt": 3,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Hönnuðurinn — lagar útlit, farsímaskjái (mobile view) og hannar skjái/app-view í Slökkvitæki-appinu. Notaðu þegar síða eða flipi lítur illa út, brotnar eða er þ"
   },
   {
@@ -240,9 +240,9 @@
    "sidast": "2026-12-03",
    "skrif": 10,
    "gaetir": 25,
-   "breytt": 0,
+   "breytt": 3,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Kóðafræðingurinn (Lisbeth Salander) — gætir þess að RÉTTA aðferðin sé notuð í kóðavinnu í Slökkvitæki-appinu: patch-mynstrið (IIFE, wrap, ?v= cache-bump), engin"
   },
   {
@@ -315,9 +315,9 @@
    "sidast": "2026-12-03",
    "skrif": 19,
    "gaetir": 18,
-   "breytt": 0,
+   "breytt": 2,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Netvörður — gætir öryggisnetsins: kallaðu á hann ÁÐUR og EFTIR breytingu á vörðum leiðum (reikninga-OUT 10/233/254, kennitala 121/pos.js, payday-push, tilbúið 1"
   },
   {
@@ -345,9 +345,9 @@
    "sidast": "2026-12-03",
    "skrif": 11,
    "gaetir": 8,
-   "breytt": 0,
+   "breytt": 2,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Öpp-sérfræðingurinn (Ant-Man) — á app-skelina „firestarter\" (261 PAGES/APPS, 316, 354), app-síðurnar br-* (iframe á brunaholf), síðuskipti í öppunum, zoom og sk"
   },
   {
@@ -375,9 +375,9 @@
    "sidast": "2026-12-03",
    "skrif": 9,
    "gaetir": 13,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "QR-merkin og miðaprentunin — Brother PT-P750W, raðnúmerakerfið, QR-skanninn og allar prentleiðirnar. Notaðu þegar miði prentast vitlaust/lítill/óskannanlegur, Q"
   },
   {
@@ -435,9 +435,9 @@
    "sidast": "2026-12-03",
    "skrif": 27,
    "gaetir": 14,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Samþykktirnar — á öll svör Agnars á Þjónustuborðinu og vinnur úr þeim. Les biðröðina (svar:samthykkt / vinnsla / endurmeta), ENDURMÆLIR forsendur hvers máls áðu"
   },
   {
@@ -540,9 +540,9 @@
    "sidast": "2026-12-03",
    "skrif": 5,
    "gaetir": 7,
-   "breytt": 0,
+   "breytt": 2,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Útlitsgagnrýnandinn (Miranda Priestly) — fer YFIR útlit og hafnar því sem stenst ekki: síma-layout passar alltaf (S26 980 px + venjulegur sími), ekkert klúður í"
   },
   {
@@ -585,7 +585,7 @@
    "sidast": "2026-12-02",
    "skrif": 3,
    "gaetir": 9,
-   "breytt": 2,
+   "breytt": 3,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Verkferlið „Agenta-samstilling\" — uppfæra alla agenta og skills á móti þekkingargrunninum Charlize eftir föstu ferli, svo enginn sérfræðingur vinni eftir úreltr"
@@ -1312,12 +1312,12 @@
    "slod": ".claude/agents/rukkari.md",
    "hud": "Jóakim aðalönd",
    "emoji": "🦆",
-   "sidast": "2026-12-03",
-   "skrif": 31,
+   "sidast": "2026-12-04",
+   "skrif": 33,
    "gaetir": 13,
-   "breytt": 1,
+   "breytt": 0,
    "daudir": [],
-   "merki": "🟡",
+   "merki": "🟢",
    "lysing": "Rukkarinn — einn agent fyrir öll rukkunarmál beggja félaga (Brunahólf + Slökkvitæki): les REIKNINGALOTA-kynninguna, tengingar, Drög-stöð og Þjónustuborð sjálfur"
   },
   {
@@ -1441,6 +1441,21 @@
    "lysing": "Vinnur úr athugasemdum Agnars við agenta og skills (Jarvis → Sérfræðingar → „Bæta við upplýsingum“, taflan agent_notes) og vinnur þær inn í réttar agent-/skill-"
   },
   {
+   "nafn": "ajour",
+   "tegund": "skill",
+   "heim": "brunaholf",
+   "slod": ".claude/skills/ajour/SKILL.md",
+   "hud": null,
+   "emoji": null,
+   "sidast": "2026-12-04",
+   "skrif": 1,
+   "gaetir": 2,
+   "breytt": 0,
+   "daudir": [],
+   "merki": "🟢",
+   "lysing": "Kallar saman Ajour-teymið með einni skipun — gagnaleidslur stjórnar; skraning, gatakort, bokari, dr-house og rukkari koma að eftir því hvað verkið snertir. Nota"
+  },
+  {
    "nafn": "bh-pdf",
    "tegund": "skill",
    "heim": "brunaholf",
@@ -1507,8 +1522,8 @@
    "slod": ".claude/skills/gata-manadarlok/SKILL.md",
    "hud": null,
    "emoji": null,
-   "sidast": "2026-11-10",
-   "skrif": 5,
+   "sidast": "2026-12-04",
+   "skrif": 7,
    "gaetir": 0,
    "breytt": 0,
    "daudir": [],
@@ -1546,6 +1561,51 @@
    "lysing": "Company rules for the Google Drive connector at Slökkvitæki ehf / Brunahólf ehf — the canonical folder map, the úttektarskýrsla/reikningur/samningur filename co"
   },
   {
+   "nafn": "krofuyfirlit",
+   "tegund": "skill",
+   "heim": "brunaholf",
+   "slod": ".claude/skills/krofuyfirlit/SKILL.md",
+   "hud": null,
+   "emoji": null,
+   "sidast": "2026-12-04",
+   "skrif": 1,
+   "gaetir": 4,
+   "breytt": 0,
+   "daudir": [],
+   "merki": "🟢",
+   "lysing": "Kallar saman kröfuteymi Brunahólfs með einni skipun — rukkari stjórnar; bokari, framendi, gagnaleidslur, dr-house og kodafraedingur koma að eftir því hvað verki"
+  },
+  {
+   "nafn": "landspitalinn",
+   "tegund": "skill",
+   "heim": "brunaholf",
+   "slod": ".claude/skills/landspitalinn/SKILL.md",
+   "hud": null,
+   "emoji": null,
+   "sidast": "2026-12-04",
+   "skrif": 1,
+   "gaetir": 0,
+   "breytt": 0,
+   "daudir": [],
+   "merki": "🟢",
+   "lysing": "Sama skipun og /landsspitalinn (ritháttur með einu s) — kallar saman Landspítalateymið (NLSH), dr-house stjórnar. Kveikjuorð: Landspítalinn teymið."
+  },
+  {
+   "nafn": "landsspitalinn",
+   "tegund": "skill",
+   "heim": "brunaholf",
+   "slod": ".claude/skills/landsspitalinn/SKILL.md",
+   "hud": null,
+   "emoji": null,
+   "sidast": "2026-12-04",
+   "skrif": 1,
+   "gaetir": 1,
+   "breytt": 0,
+   "daudir": [],
+   "merki": "🟢",
+   "lysing": "Kallar saman Landspítalateymið (NLSH) með einni skipun — dr-house stjórnar; bokari, gagnaleidslur, skraning, gatakort, verkstadur, framendi og kodafraedingur ko"
+  },
+  {
    "nafn": "reikningalota",
    "tegund": "skill",
    "heim": "brunaholf",
@@ -1555,9 +1615,9 @@
    "sidast": "2026-11-16",
    "skrif": 4,
    "gaetir": 2,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Byrja reikningalotu með Agnari án þess að hann þurfi að útskýra neitt — les kynninguna docs/REIKNINGALOTA.md, athugar tengingar (póstur, Tímavera, Payday, Redde"
   },
   {
