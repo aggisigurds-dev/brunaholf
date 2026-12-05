@@ -61,7 +61,7 @@ exports.handler = async (event) => {
         if (!id) return json(400, { error: 'id vantar' });
         const path = 'myndir/' + id + '/' + Date.now() + '.' + ext;
         const s = await fetch(SUPABASE_URL + '/storage/v1/object/upload/sign/' + BUCKET + '/' + path, {
-          method: 'POST', headers: sbH({ 'content-type': 'application/json' }),
+          method: 'POST', headers: sbH({ 'content-type': 'application/json' }), body: '{}',
         });
         const sj = await s.json().catch(() => ({}));
         const signedURL = sj.signedURL || sj.url;

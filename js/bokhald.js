@@ -230,7 +230,7 @@
       + '<div role="group" aria-label="Félag" style="display:flex;gap:8px;flex-wrap:wrap">' + ROFI.map((x) => { const on = x[0] === ar.felag;
         return '<button type="button" data-bkfelag="' + x[0] + '" aria-pressed="' + on + '" style="min-height:48px;padding:7px 18px;border-radius:10px;cursor:pointer;font-family:inherit;text-align:left;border:2px solid ' + x[3] + ';background:' + (on ? x[3] : '#fff') + ';color:' + (on ? x[4] : x[3]) + '"><span style="display:block;font-size:16px;font-weight:700">' + (on ? '● ' : '○ ') + x[1] + '</span><span style="display:block;font-size:11.5px">' + x[2] + '</span></button>'; }).join('') + '</div>'
       + (rofaNota(virkur) ? '<span style="align-self:center;font-size:13px;font-weight:700;color:#7a4b00">' + rofaNota(virkur) + '</span>' : '')
-      + (window.bokInnholf ? window.bokInnholf.takki() : '') + '</div>'; };
+      + (window.bokInnholf ? window.bokInnholf.takki() : '') + (window.bokTekjur ? window.bokTekjur.html(ar.felag) : '') + '</div>'; };
   const teiknaRofa = () => { const e = view && view.querySelector('#bk-rofi'); if (e) e.outerHTML = rofi(ar.syn); };
   const veljaFelag = (f) => { if (!ROFI.some((x) => x[0] === f)) return; ar.felag = f; ar.bod = {}; fs.felag = null; fs.seljandi = ''; fs.valin = null; fs.skjal = null; };
   const endurhlada = () => { ar.gogn = null; ar.bod = {}; fs.gogn = null; if (window.bokBanki) window.bokBanki.hreinsa(); if (window.bokTeya) window.bokTeya.hreinsa(); if (view && view.querySelector('#bk-rofi')) window.renderBokhald({ id: 'bokhald' }, view); };

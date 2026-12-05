@@ -73,7 +73,7 @@ exports.handler = async (event) => {
       if (b.action === 'slod') {
         if (!(+b.staerd > 0) || +b.staerd > HAMARK) return B.json(400, { error: 'Skráin er tóm eða stærri en 25 MB' });
         const path = 'innholf/' + Date.now() + '-' + crypto.randomBytes(6).toString('hex') + '.' + I.ending(b.nafn);
-        const r = await geymsla('object/upload/sign/' + BUCKET + '/' + path, { method: 'POST', headers: { 'content-type': 'application/json' } });
+        const r = await geymsla('object/upload/sign/' + BUCKET + '/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });   // tómur búkur með JSON-haus fær höfnun frá Storage
         const j = await r.json().catch(() => ({}));
         if (!r.ok || !(j.signedURL || j.url)) return B.json(502, { error: 'Gat ekki útbúið upphleðslu' });
         return B.json(200, { uploadUrl: process.env.SUPABASE_URL + '/storage/v1' + (j.signedURL || j.url), path });

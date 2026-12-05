@@ -23,3 +23,11 @@ test('PDF og myndir bíða lesturs; óþekkt og brotin skrá fellur aldrei', () 
   assert.strictEqual(I.greina('ekkert', buf('x')).tegund, 'annad');
   assert.strictEqual(I.ending('A.b.XLSX'), 'xlsx');
 });
+
+test('tekjusamantektin: unnið Slökkvitækja er í samtals.kr, Brunahólfs er tala; ómælt verður aldrei 0', () => {
+  const { stytta } = require('../netlify/functions/bok-tekjur');
+  assert.strictEqual(stytta({ ar_til_dags: 10, unnid: { manudur_til_dags: { samtals: { kr: 7 } } } }).unnid_nuna, 7);
+  assert.strictEqual(stytta({ unnid: { manudur_til_dags: 5 } }).unnid_nuna, 5);
+  const t = stytta({ ar_til_dags: null, unnid: { omaelt: 'x' } });
+  assert.deepStrictEqual([t.ar, t.unnid_nuna, t.unnid_fyrri], [null, null, null]);
+});
