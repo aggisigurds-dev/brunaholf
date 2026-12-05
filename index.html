@@ -20376,9 +20376,12 @@ async function renderKrofuyfirlit(t){
       if(tier===2 && inv.source==='gerd-drög' && !inv.sent && !inv.done && /heklu\s*reit/i.test(String(inv.worksite||''))) sub += ' · <b title="Magnið er kláruð göt mánaðarins í Ajour og uppfærist sjálfkrafa á 2 tíma fresti þar til drögin eru send. Handvirk leiðrétting á magni og staðfestingarhakið haldast.">⟳ telur sjálft úr Ajour</b>';
     }
     // Líklega-greitt vísbending (banka-krossvísun): grænn blær + skýringarlína.
+    // 05.12.2026 (Agnar: „bætir við checkmark þegar atriði eru tengd"): ✓ + bankalínan úr Bókhaldi (bok_bankafaerslur), og
+    // hver lagði inn þegar það er ANNAR greiðandi (t.d. systurfélag leggur inn greiðslu sem kúnni greiddi á ranga kt.).
     const lp = tier===1 && inv.likely_paid && inv.bank;
+    const bankDags = d => d ? String(d).slice(0,10).split('-').reverse().join('/') : '';
     const bankLine = lp
-      ? `<div class="ky-bank">🏦 Líklega þegar greitt — ${fmtKr(inv.bank.amount)} í banka ${esc(inv.bank.date||'')}${inv.bank.extra>0?' (+'+fmtKr(inv.bank.extra)+' vextir)':''}</div>`
+      ? `<div class="ky-bank" title="${esc('Bankafærsla í Bókhaldi: '+(inv.bank.text||''))}">🏦 ✓ Fannst í banka — ${fmtKr(inv.bank.amount)} · ${esc(bankDags(inv.bank.date))}${inv.bank.annar_greidandi?' · <b>lagt inn af öðrum: '+esc(inv.bank.nafn||'?')+'</b>':''}${inv.bank.extra>0?' (+'+fmtKr(inv.bank.extra)+' vextir/gjöld)':''} — staðfestu með ✓ Greitt</div>`
       : '';
     // 01.11.2026: Payday-drög sem afrita þennan ógreidda reikning eru sameinuð hér (teljast ekki aftur sem ósend) — sýnt svo sjáist hvað hvarf.
     const sameinadLine = (tier===1 && inv.sameinad_drog && inv.sameinad_drog.length)
@@ -20431,7 +20434,7 @@ async function renderKrofuyfirlit(t){
       ['Tímabil', esc(monthPeriod(inv.gjalddagi || inv.work_month))],
     ].map(([l,v])=>`<div><div class="kd-l">${l}</div><div class="kd-v">${v}</div></div>`).join('');
     const bankDetail = (inv.bank)
-      ? `<div class="ky-bank" style="margin-top:9px;font-size:11px">🏦 Banki: ${fmtKr(inv.bank.amount)} · ${esc(inv.bank.date||'—')}${inv.bank.text?' · '+esc(inv.bank.text):''}${inv.bank.extra>0?' <span style="color:var(--warn)">(+'+fmtKr(inv.bank.extra)+' vextir)</span>':''}</div>`
+      ? `<div class="ky-bank" style="margin-top:9px;font-size:11px">🏦 ✓ Tengt bankafærslu í Bókhaldi: ${fmtKr(inv.bank.amount)} · ${esc(String(inv.bank.date||'—').slice(0,10).split('-').reverse().join('/'))}${inv.bank.text?' · '+esc(inv.bank.text):''}${inv.bank.annar_greidandi?' <b>(annar greiðandi en á reikningnum)</b>':''}${inv.bank.extra>0?' <span style="color:var(--warn)">(+'+fmtKr(inv.bank.extra)+' vextir/gjöld)</span>':''}</div>`
       : '';
     const gj = (tier===1&&inv.gjalddagi) ? `<span class="ky-num">${inv.gjalddagi.split('-').reverse().join('/')}</span> &nbsp;·&nbsp; ` : '';
     return `
@@ -21660,6 +21663,7 @@ async function renderKrofuyfirlit(t){
   function metaFromState(){
     kyfVillaBordi();
     const meta = $view.querySelector('#kyf-meta'); if(!meta || !state.data) return;
+    kyfBankiFresh();
     const ts = new Date(state.data.generated_at).toLocaleString('is-IS');
     // Eftir fyrstu málun ræður talning spjaldanna (renderCards → state.kyN), svo hausinn og CG-01–03 segi það sama.
     if(state.kyN){ const k = state.kyN; meta.textContent = k.n1+' ógreiddar · '+k.n2+' ósendar · '+k.n3+' áunnið · '+ts; return; }
@@ -21727,8 +21731,12 @@ async function renderKrofuyfirlit(t){
         const x = rows[i];
         if(!x) return '<div class="kg-r"><span class="kg-d">—</span><span class="kg-n">&nbsp;</span><span class="kg-a">—</span></div>';
         const nafn = x.customer_name || '';
-        const tit = (x.tilvisun ? 'R-'+x.tilvisun+' · ' : '') + nafn + ' · greitt ' + fmtDate(x.greidsla_date) + ' · ' + fmtNum(x.upphaed_total) + ' kr';
-        return '<div class="kg-r" title="'+esc(tit)+'"><span class="kg-d">'+esc(fmtDate(x.greidsla_date))+'</span><span class="kg-n">'+esc(nafn)+'</span><span class="kg-a"><b class="kg-up">▲</b>'+fmtNum(x.upphaed_total)+' kr</span></div>';
+        // 05.12.2026: ✓ = greiðslan fannst sem innborgun í bankafærslum Bókhalds (krofu-greidslur parar á kt + upphæð + dag).
+        const bk = x.banki;
+        const tit = (x.tilvisun ? 'R-'+x.tilvisun+' · ' : '') + nafn + ' · greitt ' + fmtDate(x.greidsla_date) + ' · ' + fmtNum(x.upphaed_total) + ' kr'
+          + (bk ? ' · ✓ í banka ' + fmtDate(bk.date) + ' · ' + fmtNum(bk.amount) + ' kr' + (bk.text ? ' · ' + bk.text : '') : ' · ekki fundið í bankafærslum Bókhalds');
+        const merki = bk ? '<b style="color:var(--green);margin-right:3px" aria-label="Tengt bankafærslu">✓</b>' : '';
+        return '<div class="kg-r" title="'+esc(tit)+'"><span class="kg-d">'+esc(fmtDate(x.greidsla_date))+'</span><span class="kg-n">'+esc(nafn)+'</span><span class="kg-a">'+merki+'<b class="kg-up">▲</b>'+fmtNum(x.upphaed_total)+' kr</span></div>';
       }).join('');
       const sig = html;
       if(box.dataset.sig === sig) return;           // ekkert breyttist → engin DOM-skrif
@@ -21908,8 +21916,17 @@ async function renderKrofuyfirlit(t){
       const by = {}; for(const s of (d.sources||[])) by[s.key] = s;
       const pick = k => { const s = by[k]; if(!s) return '—'; const v = s.newest_real || s.last_import; return v ? dayMon(v) : '—'; };
       el.textContent = 'Síðasta uppfærsla — Tímavera: '+pick('timavera')+' · Ajour: '+pick('ajour')+' · Redder: '+pick('redder')+' · Payday: '+pick('invoices');
+      kyfBankiFresh();
     }catch(_){ el.textContent = ''; }
   })();
+  // 05.12.2026: hve langt bankatengingin nær (nýjasta innborgun í Bókhaldi) — ✓ í banka sést ekki á greiðslum eftir þann dag.
+  function kyfBankiFresh(){
+    const el = $view.querySelector('#kyf-fresh'), bn = ((state.data||{}).banki||{}).nyjast;
+    if(!el || !bn) return;
+    let s = el.querySelector('.kyf-banki');
+    if(!s){ s = document.createElement('span'); s.className = 'kyf-banki'; el.appendChild(s); }
+    s.textContent = ' · Banki (Bókhald): '+dayMon(bn);
+  }
 
   renderList(); // loading state
   load();
