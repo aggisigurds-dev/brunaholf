@@ -217,12 +217,27 @@
   }
 
   // ── Árið: allir mánuðir hlið við hlið + VSK-tímabil (reiknað · skilað · mismunur) ────────────────────
-  const ar = { syn: 'stada', felag: 'slokkvitaeki', ar: new Date().getFullYear(), gogn: null, opid: {}, bod: {} };
+  const ar = { syn: 'stada', felag: 'brunaholf', ar: new Date().getFullYear(), gogn: null, opid: {}, bod: {} };
   const FELOG = [['slokkvitaeki', 'Brunahólf Slökkvitæki'], ['brunaholf', 'Brunahólf']];
   const FLOKKAHEITI = { verkstaedi: 'Verkstæði', verk: 'Verk', lager: 'Lager', efni: 'Efni', rekstur: 'Rekstur', bill: 'Bíll', hugbunadur: 'Hugbúnaður', annad: 'Annað' };
   // Eigin þúsundaskil: toLocaleString('is-IS') fellur á ensku (kommur) í vöfrum án íslenskra staðfærslugagna.
   const kr = (n) => { const x = Math.round(n || 0); return (x < 0 ? '−' : '') + String(Math.abs(x)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
-  const flipar = (virkur) => '<div class="rg-controls" style="margin-bottom:12px" role="tablist">'
+  // Félagsrofinn efst (05.12.2026, Agnar: „auglýsara hvaða gögn eru í brunahólf eða slökkvitæki“). ar.felag er eina valið.
+  const ROFI = [['brunaholf', 'Brunahólf', 'kt. 520417-2300', '#17140f', '#f6e7c1'], ['slokkvitaeki', 'Brunahólf Slökkvitæki', 'kt. 600508-0400', '#9b1c1c', '#ffffff']];
+  const rofaNota = (virkur) => (virkur === 'reglur' || virkur === 'lyklar' ? 'Þessi flipi gildir fyrir bæði félög' : virkur === 'faerslur' && fs.felag === 'ovist' ? 'Listinn sýnir núna færslur þar sem félag er óvíst' : '');
+  const rofi = (virkur) => { const v = ROFI.find((x) => x[0] === ar.felag) || ROFI[0];
+    return '<div id="bk-rofi" style="display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin-bottom:10px;padding-bottom:10px;border-bottom:5px solid ' + v[3] + '">'
+      + '<div role="group" aria-label="Félag" style="display:flex;gap:8px;flex-wrap:wrap">' + ROFI.map((x) => { const on = x[0] === ar.felag;
+        return '<button type="button" data-bkfelag="' + x[0] + '" aria-pressed="' + on + '" style="min-height:48px;padding:7px 18px;border-radius:10px;cursor:pointer;font-family:inherit;text-align:left;border:2px solid ' + x[3] + ';background:' + (on ? x[3] : '#fff') + ';color:' + (on ? x[4] : x[3]) + '"><span style="display:block;font-size:16px;font-weight:700">' + (on ? '● ' : '○ ') + x[1] + '</span><span style="display:block;font-size:11.5px">' + x[2] + '</span></button>'; }).join('') + '</div>'
+      + (rofaNota(virkur) ? '<span style="align-self:center;font-size:13px;font-weight:700;color:#7a4b00">' + rofaNota(virkur) + '</span>' : '')
+      + (window.bokInnholf ? window.bokInnholf.takki() : '') + '</div>'; };
+  const teiknaRofa = () => { const e = view && view.querySelector('#bk-rofi'); if (e) e.outerHTML = rofi(ar.syn); };
+  const veljaFelag = (f) => { if (!ROFI.some((x) => x[0] === f)) return; ar.felag = f; ar.bod = {}; fs.felag = null; fs.seljandi = ''; fs.valin = null; fs.skjal = null; };
+  const endurhlada = () => { ar.gogn = null; ar.bod = {}; fs.gogn = null; if (window.bokBanki) window.bokBanki.hreinsa(); if (window.bokTeya) window.bokTeya.hreinsa(); if (view && view.querySelector('#bk-rofi')) window.renderBokhald({ id: 'bokhald' }, view); };
+  window.bokFelag = { get: () => ar.felag, set: veljaFelag, endurhlada };
+  const skilabod = (virkur, texti, takki) => { view.innerHTML = '<div class="rg-wrap">' + flipar(virkur) + '<div class="bk-kort" style="padding:18px"><div style="margin-bottom:12px">' + texti + '</div>' + takki + '</div></div>'; };
+
+  const flipar = (virkur) => rofi(virkur) + '<div class="rg-controls" style="margin-bottom:12px" role="tablist">'
     + [['stada', 'Staða'], ['arid', 'Árið'], ['faerslur', 'Færslur'], ['banki', 'Banki'], ['posi', 'Posi (Teya)'], ['birgdir', 'Birgðir'], ['reglur', 'Reglur'], ['lyklar', 'Bókhaldslyklar']].map((f) => '<button class="rg-tool' + (f[0] === virkur ? ' bk-virkt' : '') + '" role="tab" aria-selected="' + (f[0] === virkur) + '" data-syn="' + f[0] + '">' + f[1] + '</button>').join('') + '</div>';
 
   function arsTafla() {
@@ -289,7 +304,7 @@
       + '<div style="font-size:10.5px;font-weight:600;letter-spacing:2.5px;color:var(--gold-deep);text-transform:uppercase;margin-bottom:6px">Bókhald · árið í mánuðum</div>'
       + '<h1 class="rg-h1">' + esc((FELOG.find((x) => x[0] === ar.felag) || [])[1]) + ' ' + ar.ar + ' <span class="rg-sub" id="bk-meta">Sækir…</span></h1>'
       + '<div class="rg-sub">Hvort félag fyrir sig: tvær kennitölur, tvær VSK-skrár. Smelltu á tölu í línunum Innskattur eða Innkaupaskjöl til að sjá skjölin á bak við hana.</div></div>'
-      + '<div class="rg-controls">' + FELOG.map((x) => '<button class="rg-tool' + (x[0] === ar.felag ? ' bk-virkt' : '') + '" data-felag="' + x[0] + '" aria-pressed="' + (x[0] === ar.felag) + '">' + x[1] + '</button>').join('')
+      + '<div class="rg-controls">'
       + '<select id="bk-ar-val" aria-label="Ár" style="padding:6px 8px;font-size:12px;border:1px solid var(--border);border-radius:6px">' + [0, 1].map((d) => { const a = new Date().getFullYear() - d; return '<option' + (a === ar.ar ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select></div></div>'
       + '<div id="bk-ar-host"><div class="bk-kort"><div class="bk-tomt">Sækir árið…</div></div></div></div>';
     try { if (!ar.gogn || ar.gogn.ar !== ar.ar) await saekjaAr(); teiknaAr(); }
@@ -644,6 +659,8 @@
     if (!view.__bkHlustar) {
       view.__bkHlustar = true;
       view.addEventListener('click', (e) => {
+        const r = e.target.closest('[data-bkfelag]');
+        if (r && view.contains(r)) { veljaFelag(r.dataset.bkfelag); return window.renderBokhald(t, view); }
         const s = e.target.closest('[data-syn]');
         if (s && view.contains(s)) { ar.syn = s.dataset.syn; return window.renderBokhald(t, view); }
         const fm = e.target.closest('[data-fman]');
@@ -668,7 +685,7 @@
       view.addEventListener('change', (e) => {
         if (e.target.id === 'bk-ovirkir') { st.syna_ovirka = e.target.checked; teiknaLista(); }
         if (e.target.id === 'bk-ar-val') { ar.ar = +e.target.value; ar.gogn = null; ar.bod = {}; synaAr(); }
-        if (e.target.id === 'bk-fs-felag') { fs.seljandi = ''; fs.felag = e.target.value; if (e.target.value !== 'ovist') ar.felag = e.target.value; teiknaFaerslur(); }
+        if (e.target.id === 'bk-fs-felag') { fs.seljandi = ''; fs.felag = e.target.value; if (e.target.value !== 'ovist') ar.felag = e.target.value; teiknaRofa(); teiknaFaerslur(); }
         if (e.target.id === 'bk-fs-man') { fs.man = e.target.value; teiknaFaerslur(); }
         if (e.target.id === 'bk-fs-syna') { fs.syna = e.target.value; teiknaFaerslur(); }
         if (e.target.id === 'bk-fs-seljandi') { fs.seljandi = e.target.value; teiknaFaerslur(); }
@@ -684,11 +701,13 @@
     }
     if (ar.syn === 'birgdir') {
       stilar();
+      if (ar.felag !== 'brunaholf') return skilabod('birgdir', 'Þetta er birgðaskrá <b>Brunahólfs</b>. Vörur og birgðir Slökkvitækja eru í Slökkvitæki-appinu.', '<button class="rg-tool" data-bkfelag="brunaholf">Skipta yfir á Brunahólf</button>');
       if (window.bhSkra) return window.bhSkra.syna(view, flipar('birgdir'));
       view.innerHTML = '<div class="rg-wrap">' + flipar('birgdir') + '<div class="bk-tomt">Birgðasýnin hlóðst ekki. Endurhlaðaðu síðuna.</div></div>'; return;
     }
     if (ar.syn === 'posi') {
       stilar();
+      if (ar.felag !== 'slokkvitaeki') return skilabod('posi', 'Posinn tilheyrir <b>Brunahólfi Slökkvitækjum</b>. Brunahólf hefur engin posagögn.', '<button class="rg-tool" data-bkfelag="slokkvitaeki">Skipta yfir á Slökkvitæki</button>');
       if (window.bokTeya) return window.bokTeya.syna(view, flipar('posi'));
       view.innerHTML = '<div class="rg-wrap">' + flipar('posi') + '<div class="bk-tomt">Posasýnin hlóðst ekki. Endurhlaðaðu síðuna.</div></div>'; return;
     }

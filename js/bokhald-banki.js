@@ -238,7 +238,6 @@
     view.innerHTML = '<div class="rg-wrap">' + hausar + '<div class="rg-header"><div><div style="font-size:10.5px;font-weight:600;letter-spacing:2.5px;color:var(--gold-deep);text-transform:uppercase;margin-bottom:6px">Bókhald · banki</div>'
       + '<h1 class="rg-h1">Bankayfirlit ' + s.ar + '</h1><div class="rg-sub" id="bk-meta">Sækir…</div></div><div class="rg-controls">'
       + '<select id="bk-bk-ar" aria-label="Ár" class="bk-val2">' + [0, 1].map((d) => { const a = new Date().getFullYear() - d; return '<option' + val(s.ar, a) + '>' + a + '</option>'; }).join('') + '</select>'
-      + '<select id="bk-bk-felag" aria-label="Félag" class="bk-val2">' + FELOG.map((x) => '<option value="' + x[0] + '"' + val(s.felag, x[0]) + '>' + x[1] + '</option>').join('') + '</select>'
       + '<select id="bk-bk-man" aria-label="Mánuður" class="bk-val2"><option value="">Allt árið</option>' + MAN.map((h, i) => { const v = String(i + 1).padStart(2, '0'); return '<option value="' + v + '"' + val(s.man, v) + '>' + h + '</option>'; }).join('') + '</select>'
       + '<select id="bk-bk-syna" aria-label="Hvað á að sýna" class="bk-val2">' + [['vantar', 'Vantar skjal'], ['skyring', 'Þarf skýringu'], ['tillaga', 'Tillögur'], ['parad', 'Skjal tengt'], ['ut', 'Allar útborganir'], ['inn', 'Innborganir'], ['allt', 'Allt']].map((x) => '<option value="' + x[0] + '"' + val(s.syna, x[0]) + '>' + x[1] + '</option>').join('') + '</select>'
       + '<input type="search" id="bk-bk-leit" placeholder="Leita: mótaðili, skýring, upphæð" aria-label="Leita í bankafærslum" class="bk-val2" style="min-width:200px" value="' + esc(s.leit) + '">'
@@ -269,16 +268,17 @@
         if (id === 'bk-bk-nyskjal') { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) setjaSkjal(f); return; }
         if (id === 'bk-bk-skra') { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) innlestur(f); return; }
         if (id === 'bk-bk-ar') { s.ar = +e.target.value; s.gogn = null; s.valin = null; s.reikningur = ''; s.innflbod = ''; return synaBanka(view, hausar); }
-        if (id === 'bk-bk-felag') { s.felag = e.target.value; s.reikningur = ''; s.valin = null; s.innflbod = ''; skel(); return allt(); }
         if (id === 'bk-bk-man') { s.man = e.target.value; allt(); }
         if (id === 'bk-bk-syna') { s.syna = e.target.value; teiknaYfirlit(); teiknaLista(); }
       });
     }
+    const valid = window.bokFelag && window.bokFelag.get();
+    if (valid && valid !== s.felag) { s.felag = valid; s.reikningur = ''; s.valin = null; s.skjal = null; s.innflbod = ''; }
     skel();
     try { if (!s.gogn) { await saekja(); if (!view.querySelector('#bk-bk-listi')) return; skel(); } allt(); }
     catch (err) { const h = view.querySelector('#bk-bk-listi'); if (h) h.innerHTML = '<div class="bk-tomt bk-villa">' + esc(err.message) + '</div>'; }
   }
   /* Opnað úr Stöðunni með síu (félag, mánuður, staða eða leit). */
-  const opna = (o) => { Object.assign(s, { reikningur: '', man: '', leit: '', syna: 'vantar', valin: null, skjal: null, innflbod: '' }, o); };
+  const opna = (o) => { if (o && o.felag && window.bokFelag) window.bokFelag.set(o.felag); Object.assign(s, { reikningur: '', man: '', leit: '', syna: 'vantar', valin: null, skjal: null, innflbod: '' }, o); };
   window.bokBanki = { syna: synaBanka, opna, hreinsa: () => { s.gogn = null; } };
 })();

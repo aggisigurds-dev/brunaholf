@@ -75,6 +75,8 @@ async function flytjaInn(b, nafn) {
   return B.json(200, Object.assign({ ok: true, nyjar, til_adur: y.faerslur.length - nyjar }, svar));
 }
 
+exports.flytjaInn = flytjaInn;   // notað af bok-innholf (aðgangsstýringin er þar)
+
 exports.handler = async (event) => {
   const hl = await B.krefjastStjornanda(event);
   if (hl.svar) return hl.svar;

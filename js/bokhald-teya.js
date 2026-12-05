@@ -120,5 +120,5 @@
     s.bod = ''; skel();
     try { await endurnyja(); } catch (e) { const h = view.querySelector('#bk-ty'); if (h) h.innerHTML = '<div class="bk-tomt bk-villa">' + esc(e.message) + '</div>'; }
   }
-  window.bokTeya = { syna };
+  window.bokTeya = { hreinsa: () => { s.gogn = null; }, syna };
 })();

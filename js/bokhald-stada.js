@@ -16,19 +16,24 @@
   const banka = (felag, o, innihald, still, titill) => '<button class="rg-tool" data-st-banki="' + esc(JSON.stringify(Object.assign({ felag }, o))) + '"' + (titill ? ' title="' + esc(titill) + '"' : '') + ' style="' + (still || '') + '">' + innihald + '</button>';
   const hluti = (titill, innihald) => '<h2 style="font-size:15px;margin:18px 0 8px">' + titill + '</h2>' + innihald;
 
+  const valid = () => (window.bokFelag ? window.bokFelag.get() : 'brunaholf');
+  const rammi = (f) => 'flex:1 1 360px;padding:14px;min-width:0' + (f.felag === valid() ? ';border:3px solid ' + (f.felag === 'brunaholf' ? '#17140f' : '#9b1c1c') : ';opacity:.85');
   function spjald(f) {
     const t = f.stada;
     if (!f.faerslur_n) {
-      return '<div class="bk-kort" style="flex:1 1 360px;padding:14px;min-width:0"><div style="font-weight:700">' + esc(f.heiti) + '</div><div style="font-size:34px;font-weight:700">—</div>'
+      return '<div class="bk-kort" style="' + rammi(f) + '"><div style="font-weight:700">' + esc(f.heiti) + '</div><div style="font-size:34px;font-weight:700">—</div>'
         + '<div>Ekkert bankayfirlit hefur verið lesið inn fyrir ' + s.ar + '. Hlutfallið verður ekki mælt fyrr en það kemur.</div></div>';
     }
-    return '<div class="bk-kort" style="flex:1 1 360px;padding:14px;min-width:0"><div style="font-weight:700">' + esc(f.heiti) + '</div>'
+    const kortin = f.reikningar.some((r) => /^Kort/.test(r.numer));
+    const ekki = kortin ? (f.kort.n ? '<b>Kort:</b> ' + f.kort.n + ' greiðslur inn á kort (' + kr(f.kort.kr) + ' kr.) stemma ekki við neitt innlesið kortayfirlit.' : '')
+      : '<b>Sést ekki enn:</b> engin kortayfirlit hafa verið lesin inn' + (f.kort.n ? ' (' + f.kort.n + ' greiðslur inn á kort, ' + kr(f.kort.kr) + ' kr., bíða sundurliðunar)' : '') + '.';
+    return '<div class="bk-kort" style="' + rammi(f) + '"><div style="font-weight:700">' + esc(f.heiti) + '</div>'
       + '<div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><span style="font-size:34px;font-weight:700;font-variant-numeric:tabular-nums">' + hl(t.pct_kr) + '</span><span>tilbúið, eftir upphæð</span></div>' + sula(t.pct_kr)
       + '<div class="rg-sub" style="margin:6px 0 10px">' + t.parad.n + ' af ' + t.alls.n + ' útborgunum (' + hl(t.pct_n) + ') · ' + kr(t.parad.kr) + ' af ' + kr(t.alls.kr) + ' kr. á innlesnum bankareikningum. '
       + 'Án skýringafærslnanna eru skjöl tengd ' + hl(t.tengd_pct_kr) + '. Handstaðfestar: ' + t.stadfest_n + '; hitt er parað sjálfvirkt og óyfirfarið. Kassarnir telja útborganir; í Banka-listanum sjást líka innborganir sem þarf að skýra.</div>'
       + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">'
       + KASSAR.map((k) => banka(f.felag, { syna: k[0] }, '<span style="color:' + k[3] + ';font-weight:700">' + k[1] + '</span> ' + k[2] + '<br><b>' + t[k[0]].n + '</b> · ' + kr(t[k[0]].kr) + ' kr.', 'display:block;text-align:left;padding:8px 10px;line-height:1.5;white-space:normal', 'Opna í Banka')).join('') + '</div>'
-      + '<div style="margin-top:10px;font-size:13px"><b>Sést ekki enn:</b> engin kortayfirlit hafa verið lesin inn' + (f.kort.n ? ' (' + f.kort.n + ' greiðslur inn á kort, ' + kr(f.kort.kr) + ' kr., bíða sundurliðunar)' : '') + '.</div></div>';
+      + (ekki ? '<div style="margin-top:10px;font-size:13px">' + ekki + '</div>' : '') + '</div>';
   }
 
   function bankagogn(f) {
@@ -79,7 +84,7 @@
 
   function teikna() {
     const host = view.querySelector('#bk-st-host'), g = s.gogn; if (!host || !g) return;
-    const med = g.felog.filter((f) => f.faerslur_n);
+    const med = g.felog.filter((f) => f.faerslur_n && f.felag === valid());   // sundurliðunin fylgir rofanum efst
     host.innerHTML = '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:stretch">' + g.felog.map(spjald).join('') + '</div>'
       + med.map((f) => hluti('Mánuðir · ' + esc(f.heiti), manudir(f)) + hluti('Bankaupplýsingar · ' + esc(f.heiti), bankagogn(f))).join('')
       + med.map(birgjar).join('') + lestur(g);
