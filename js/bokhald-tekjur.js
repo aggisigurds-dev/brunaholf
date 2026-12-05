@@ -10,9 +10,9 @@
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   let gogn = null, sott = 0, villa = '', bid = null, felag = 'brunaholf';
 
-  const reitur = (titill, tala, undir) => '<div style="flex:1 1 170px;min-width:0;padding:9px 14px;border-radius:10px;background:#fff;border:1px solid #ded5c2;color:#1b1712">'
+  const reitur = (titill, tala, undir) => '<div style="flex:1 1 104px;min-width:0;padding:9px 10px;border-radius:10px;background:#fff;border:1px solid #ded5c2;color:#1b1712">'
     + '<div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#51493c">' + titill + '</div>'
-    + '<div style="font-size:24px;font-weight:700;font-variant-numeric:tabular-nums" title="' + (tala == null ? 'ómælt' : kr(tala) + ' kr.') + '">' + m(tala) + '</div>'
+    + '<div style="font-size:clamp(19px,5.4vw,24px);font-weight:700;font-variant-numeric:tabular-nums" title="' + (tala == null ? 'ómælt' : kr(tala) + ' kr.') + '">' + m(tala) + '</div>'
     + '<div style="font-size:12px;color:#51493c">' + undir + '</div></div>';
 
   function innihald() {

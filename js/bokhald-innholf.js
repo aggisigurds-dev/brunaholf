@@ -44,7 +44,8 @@
       + '#bk-ih .ih-r{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px;border:1px solid #ded5c2;border-radius:10px;background:#fff;margin-top:8px}'
       + '#bk-ih .ih-r.tilbuid{background:#eef6ea;border-color:#9cc08f}#bk-ih .ih-m{font-size:20px;min-width:26px;text-align:center}'
       + '#bk-ih .ih-n{flex:1;min-width:180px;overflow-wrap:anywhere;font-size:13.5px}#bk-ih .ih-n small{display:block;color:#51493c;font-size:12px;margin-top:2px}'
-      + '#bk-ih .ih-t{display:flex;gap:6px;flex-wrap:wrap}#bk-ih .ih-bod{min-height:18px;font-size:13px;margin-top:4px}#bk-ih .ih-v{color:#9b1c1c;font-weight:700}';
+      + '#bk-ih .ih-t{display:flex;gap:6px;flex-wrap:wrap}#bk-ih .ih-bod{min-height:18px;font-size:13px;margin-top:4px}#bk-ih .ih-v{color:#9b1c1c;font-weight:700}'
+      + '@media(max-width:560px){.bk-ih-takki{width:100%}#bk-rofi + .rg-controls .rg-tool{min-height:44px}}';
     document.head.appendChild(st);
   }
 
