@@ -50,13 +50,81 @@ function lesaYfirlit(radir) {
   return { reikningur, faerslur, kedjubrot };
 }
 
+/* Kortayfirlit Landsbankans (.xlsx). Hvert kort verður „reikningur“ með heitinu „Kort ··1234“; kennitala korthafa er ekki lesin.
+ * Færsluauðkenni bankans er lykillinn, svo sama yfirlit má lesa inn aftur. */
+const erKortayfirlit = (radir) => (radir || []).some((x) => x && x.includes('Færsluauðkenni') && x.includes('Kortanúmer'));
+function kortDagur(v) {
+  // Excel-raðtala með klukku: dagurinn er heiltöluhlutinn. Miðnætti kemur sem 23:59:52 daginn á undan.
+  if (typeof v === 'number' && v > 20000) return new Date(Math.floor(v - 25569 + 0.00015) * 86400000).toISOString().slice(0, 10);
+  return dagur(v);
+}
+function lesaKortayfirlit(radir) {
+  const r = radir || [];
+  const hi = r.findIndex((x) => x && x.includes('Færsluauðkenni') && x.includes('Kortanúmer'));
+  if (hi < 0) return { villa: 'Fann ekki hauslínu kortayfirlitsins' };
+  const d = {}; r[hi].forEach((h, i) => { d[String(h || '').trim()] = i; });
+  for (const k of ['Dagsetning', 'Söluaðili eða skýring', 'Upphæð(ISK)', 'Kortanúmer', 'Færsluauðkenni']) if (d[k] == null) return { villa: 'Dálk vantar: ' + k };
+  const faerslur = [], kort = new Map();
+  for (const x of r.slice(hi + 1)) {
+    if (!x || x[d.Dagsetning] == null || x[d.Dagsetning] === '') continue;
+    const g = (k) => (d[k] == null ? null : x[d[k]]);
+    const dags = kortDagur(g('Dagsetning')), u = Math.round(+g('Upphæð(ISK)')), nr = String(g('Kortanúmer') || '').replace(/\s/g, '').slice(-4), aud = String(g('Færsluauðkenni') || '').trim();
+    if (!dags || !Number.isFinite(u) || !/^\d{4}$/.test(nr) || !aud) return { villa: 'Ólæsileg lína í kortayfirlitinu (dagsetning, upphæð, kortanúmer eða færsluauðkenni)' };
+    const reikningur = 'Kort ··' + nr, nafn = String(g('Nafn Korthafa') || '').trim().split(/\s+/)[0];
+    if (!kort.has(reikningur)) kort.set(reikningur, 'Kort ' + (nafn ? nafn + ' ' : '') + '··' + nr);
+    const mynt = String(g('Gjaldmiðill') || 'ISK').trim().toUpperCase() || 'ISK';
+    const erl = mynt !== 'ISK' && g('Erlend upphæð') != null && g('Erlend upphæð') !== '' ? Math.round(+g('Erlend upphæð') * 100) / 100 : null;
+    const kt = String(g('Kennitala söluaðila') || '').replace(/\D/g, '');
+    const soluadili = hrein(g('Söluaðili eða skýring'));
+    const ath = hrein(g('Skýring')), erlTexti = erl == null ? null : String(Math.abs(erl)).replace('.', ',') + ' ' + mynt;
+    faerslur.push({ reikningur, bokunardagur: dags, vaxtadagur: null, motadili: soluadili, motadili_kt: kt.length === 10 ? kt : null,
+      skyring: hrein(g('Söluaðilaflokkun')) || 'Kreditkort', skyring_greidslu: [erlTexti, ath].filter(Boolean).join(' · ') || null, tilvisun: null, tilvisunarnr: aud,
+      innlausnarbanki: null, upphaed: u, stada: null, erlend_upphaed: erl, mynt: erl == null ? null : mynt,
+      kvittun_i_banka: /^já$/i.test(String(g('Inniheldur viðhengi') || '').trim()), lykill: 'kort|' + aud });
+  }
+  if (!faerslur.length) return { villa: 'Engar færslur í kortayfirlitinu' };
+  faerslur.sort((a, b) => a.bokunardagur.localeCompare(b.bokunardagur));
+  return { faerslur, kort: [...kort].map(([numer, heiti]) => {
+    const f = faerslur.filter((x) => x.reikningur === numer);
+    return { numer, heiti, fjoldi: f.length, fra: f[0].bokunardagur, til: f[f.length - 1].bokunardagur,
+      kaup: f.filter((x) => x.upphaed < 0).reduce((s, x) => s + x.upphaed, 0), inn: f.filter((x) => x.upphaed > 0).reduce((s, x) => s + x.upphaed, 0) };
+  }) };
+}
+const erKort = (f) => /^Kort /.test(f.reikningur || '');
+
+/* Tvennt sem sést aðeins þegar færslurnar eru skoðaðar saman: bakfærsla á korti (sami söluaðili, sama upphæð, ≤ 7 dagar)
+ * og greiðsla af bankareikningi inn á kort (sama upphæð og innborgun á kortinu, ≤ 5 dagar). Hvorugt þarf reikning. */
+function merkjaKort(faerslur) {
+  faerslur.forEach((f) => { delete f.sertegund; delete f.sertexti; });
+  const naest = (a, listi, max) => listi.map((b) => ({ b, d: Math.abs(dagarMilli(a.bokunardagur, b.bokunardagur)) })).filter((x) => !x.b.sertegund && x.d <= max).sort((x, y) => x.d - y.d || x.b.id - y.b.id)[0];
+  const kort = faerslur.filter(erKort);
+  for (const f of kort.filter((x) => x.upphaed > 0 && x.motadili !== 'Innborgun')) {
+    const x = naest(f, kort.filter((y) => y.reikningur === f.reikningur && y.upphaed === -f.upphaed && y.motadili === f.motadili && y.bokunardagur <= f.bokunardagur), 7);   // endurgreiðslan kemur á eftir kaupunum
+    if (x) { f.sertegund = x.b.sertegund = 'kort_bakfaert'; }
+  }
+  const inn = kort.filter((x) => x.upphaed > 0 && x.motadili === 'Innborgun');
+  for (const f of faerslur.filter((x) => !erKort(x) && x.upphaed < 0 && tegundFaerslu(x) === 'kortagreidsla').sort((a, b) => a.bokunardagur.localeCompare(b.bokunardagur) || a.id - b.id)) {
+    const x = naest(f, inn.filter((y) => y.felag === f.felag && y.upphaed === -f.upphaed), 5);
+    if (!x) continue;
+    f.sertegund = 'kort_greitt'; x.b.sertegund = 'kort_innborgun';
+    f.sertexti = 'Greiðsla inn á kort: sama upphæð er innborgun á ' + x.b.reikningur + ' ' + x.b.bokunardagur.slice(8) + '.' + x.b.bokunardagur.slice(5, 7) + '. Kaupin eru á kortinu.';
+  }
+}
+
 /* Tegund færslu: á hún að hafa fylgiskjal ('skjal') eða skýrist hún öðruvísi? */
 const TEGUND_HEITI = { skjal: 'Á að hafa fylgiskjal', innborgun: 'Innborgun', millifaersla: 'Milli eigin reikninga og félaga', laun: 'Laun og launatengt',
   skattar: 'Skattar og opinber gjöld', banki: 'Bankakostnaður', kortagreidsla: 'Greiðsla á kreditkort: vantar kortayfirlit og kvittanir', einstaklingur: 'Til einstaklings: þarf skýringu',
-  tengt_felag: 'Milli félaganna tveggja: þarf skýringu', skattar_skyra: 'Opinber innheimta: þarf skýringu' };
+  tengt_felag: 'Milli félaganna tveggja: þarf skýringu', skattar_skyra: 'Opinber innheimta: þarf skýringu',
+  kort_greitt: 'Greiðsla inn á kort: kaupin eru á kortinu', kort_innborgun: 'Innborgun á kortið', kort_innborgun_oparud: 'Innborgun á kort án greiðslu af reikningi: þarf skýringu', kort_bakfaert: 'Bakfært á kortinu: ef reikningur var gefinn út þarf kreditreikning', kort_endurgreidsla: 'Endurgreiðsla á kort: þarf kreditreikning eða skýringu' };
 /* Þessar tegundir parast sjaldan við reikning en mega ALDREI hverfa sem „þarf ekki“ (rýni endurskoðanda 03.12.2026). */
-const TARF_SKYRINGU = new Set(['tengt_felag', 'einstaklingur', 'kortagreidsla', 'skattar_skyra']);
+const TARF_SKYRINGU = new Set(['tengt_felag', 'einstaklingur', 'kortagreidsla', 'skattar_skyra', 'kort_endurgreidsla', 'kort_bakfaert', 'kort_innborgun_oparud']);
 function tegundFaerslu(f) {
+  if (f.sertegund) return f.sertegund;
+  if (erKort(f)) {
+    if (f.upphaed > 0) return f.motadili === 'Innborgun' ? 'kort_innborgun_oparud' : 'kort_endurgreidsla';
+    // Aðeins gjöld kortaútgefandans (enginn söluaðilaflokkur): „vextir“ eða „árgjald“ í nafni verslunar eru kaup.
+    return f.skyring === 'Kreditkort' && /árgjald|vextir|vaxtagjald/i.test(f.motadili || '') ? 'banki' : 'skjal';
+  }
   const s = (f.skyring || '').toLowerCase(), n = (f.motadili || '').toLowerCase(), kt = f.motadili_kt || '';
   if (/innborgun á greiðslukort/.test(s) || s === 'visa') return 'kortagreidsla';
   const g = (f.skyring_greidslu || '').toLowerCase();
@@ -84,7 +152,8 @@ const hittFelagid = (f, k) => !!f.felag && (k.felag === 'brunaholf' || k.felag =
 const HITT = ' · skjalið er skráð á hitt félagið';
 const dagarMilli = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 86400000);   // jákvætt: a er á eftir b
 const SKJALATEG = new Set(['reikningur', 'kvittun', 'tollskjal', 'kreditreikningur']);
-const gildSkjal = (k) => SKJALATEG.has(k.tegund) && k.stada !== 'hunsad' && !k.tvitak_af && (k.gjaldmidill || 'ISK') === 'ISK' && k.upphaed;
+const lifandiSkjal = (k) => SKJALATEG.has(k.tegund) && k.stada !== 'hunsad' && !k.tvitak_af && k.upphaed;
+const gildSkjal = (k) => lifandiSkjal(k) && (k.gjaldmidill || 'ISK') === 'ISK';
 
 function reikningsnrIFaerslu(f, k) {
   const nr = String(k.reikningsnr || '').replace(/\D/g, '').replace(/^0+/, '');
@@ -104,6 +173,19 @@ function summuLausnir(kost, mark) {
   return lausnir;
 }
 
+/* Stemmir lesið skjal við færsluna sem það var hengt á? null = já, annars ástæðan. */
+function samraemi(f, k) {
+  if (!k || !SKJALATEG.has(k.tegund)) return !k || /Ólesið/.test(k.samantekt || '') ? 'skjalið er ólesið' : 'lesturinn flokkar það ekki sem fylgiskjal';
+  if (k.stada === 'hunsad') return 'skjalið er merkt hunsað';
+  if (hittFelagid(f, k)) return 'skjalið er skráð á hitt félagið';
+  const erl = !!(f.mynt && f.erlend_upphaed), mynt = k.gjaldmidill || 'ISK';
+  const mark = mynt === 'ISK' ? Math.abs(+f.upphaed) : erl && mynt === f.mynt ? Math.abs(+f.erlend_upphaed) : null;
+  if (mark === null) return 'skjalið er í annarri mynt (' + mynt + ')';
+  if (!k.upphaed || Math.abs(Math.abs(+k.upphaed) - mark) > (mynt === 'ISK' ? 1 : 0.015)) return 'upphæð skjalsins stemmir ekki við færsluna';
+  if ((+f.upphaed > 0) !== (k.tegund === 'kreditreikningur')) return +f.upphaed > 0 ? 'innborgun þarf kreditreikning' : 'kreditreikningur á útborgun';
+  return null;
+}
+
 /* Pörun. faerslur: bankafærslur með id; skjol: kostnadur-raðir; handvirkt: [{bank_tx_id, kostnadur_id, stada:'stadfest'|'hafnad'}].
  * Skilar Map(txId → { skjol:[id], hvernig:'stadfest'|'sjalfvirk'|'tillaga', rok }). Hvert skjal er notað einu sinni.
  * 'sjalfvirk' aðeins þegar upphæðin stemmir OG kennitala, reikningsnúmer eða nafn staðfestir; annars 'tillaga'. */
@@ -112,12 +194,19 @@ function para(faerslur, skjol, handvirkt) {
   const eftirId = new Map(skjol.map((k) => [k.id, k]));
   (handvirkt || []).forEach((p) => {
     if (p.stada === 'hafnad') { hafnad.add(p.bank_tx_id + ':' + p.kostnadur_id); return; }
-    if (p.stada !== 'stadfest' || !eftirId.has(p.kostnadur_id)) return;
+    if (p.stada !== 'stadfest' || !eftirId.has(p.kostnadur_id)) return;   // 'tillaga' (nýtt, óstaðfest skjal) hér að neðan
     const x = nidur.get(p.bank_tx_id) || { skjol: [], hvernig: 'stadfest', rok: 'Tengt handvirkt' };
     x.skjol.push(p.kostnadur_id); nidur.set(p.bank_tx_id, x); notud.add(p.kostnadur_id);
   });
+  const faerslaId = new Map(faerslur.map((f) => [f.id, f]));
+  (handvirkt || []).forEach((p) => {
+    const k = eftirId.get(p.kostnadur_id), f = faerslaId.get(p.bank_tx_id);
+    if (p.stada !== 'tillaga' || !k || !f || (nidur.get(f.id) || {}).hvernig === 'stadfest') return;
+    const x = nidur.get(f.id) || { skjol: [], hvernig: 'tillaga', rok: 'Nýtt skjal: ' + (samraemi(f, k) || 'bíður staðfestingar') };
+    x.skjol.push(k.id); nidur.set(f.id, x); notud.add(k.id);
+  });
   const gild = skjol.filter(gildSkjal);
-  const opnar = faerslur.filter((f) => !nidur.has(f.id) && f.upphaed < 0 && !f.handvirk_merking && ['skjal', 'einstaklingur', 'skattar', 'skattar_skyra', 'laun'].includes(tegundFaerslu(f)));
+  const opnar = faerslur.filter((f) => !nidur.has(f.id) && f.upphaed < 0 && !f.handvirk_merking && ['skjal', 'einstaklingur', 'skattar', 'skattar_skyra', 'laun', 'kort_bakfaert'].includes(tegundFaerslu(f)));
   const laus = (f, k) => !notud.has(k.id) && !hafnad.has(f.id + ':' + k.id);
   const innanTima = (f, k, fyrir, eftir) => { if (!k.dags) return false; const d = dagarMilli(f.bokunardagur, k.dags); return d <= fyrir && d >= -eftir; };
   // 0) Mánaðarviðskipti (Redder o.fl.): greiðslan er summa ALLRA reikninga seljandans í einum almanaksmánuði, stundum
@@ -125,7 +214,7 @@ function para(faerslur, skjol, handvirkt) {
   const manudir = new Map();
   gild.forEach((k) => { if (!k.seljandi_kt || !k.dags) return; const l = k.seljandi_kt + '|' + String(k.dags).slice(0, 7); if (!manudir.has(l)) manudir.set(l, []); manudir.get(l).push(k); });
   for (const f of opnar.slice().sort((a, b) => a.bokunardagur.localeCompare(b.bokunardagur))) {
-    if (!f.motadili_kt) continue;
+    if (!f.motadili_kt || erKort(f)) continue;
     const kostir = [];
     for (let aftur = 1; aftur <= 3; aftur++) {
       const d = new Date(Date.UTC(+f.bokunardagur.slice(0, 4), +f.bokunardagur.slice(5, 7) - 1 - aftur, 1)).toISOString().slice(0, 7);
@@ -147,14 +236,14 @@ function para(faerslur, skjol, handvirkt) {
     const mark = -f.upphaed;
     for (const u of [mark, mark - 1, mark + 1]) for (const k of eftirUpph.get(u) || []) {
       const kt = !!f.motadili_kt && k.seljandi_kt === f.motadili_kt, nr = reikningsnrIFaerslu(f, k), nafn = nafnPassar(f.motadili, k.seljandi);
-      const kort = /debetkort/i.test(f.skyring || ''), erlend = /erlend/i.test(f.skyring || '');
-      if (!innanTima(f, k, kt || nr ? 150 : kort ? 7 : erlend ? 60 : 60, kt || nr ? 45 : kort ? 5 : 30)) continue;
+      const kk = erKort(f), kort = kk || /debetkort/i.test(f.skyring || ''), erlend = /erlend/i.test(f.skyring || '');
+      if (!innanTima(f, k, kk ? (nr ? 60 : kt || nafn ? 14 : 7) : kt || nr ? 150 : kort ? 7 : erlend ? 60 : 60, kk ? 7 : kt || nr ? 45 : kort ? 5 : 30)) continue;
       if (f.motadili_kt && k.seljandi_kt && !kt && !nr) continue;        // báðar kennitölur þekktar og ólíkar → ekki sami aðili
       if (!kt && !nr && !nafn && !kort) continue;
       const d = Math.abs(dagarMilli(f.bokunardagur, k.dags));
       const stig = (nr ? 400 : 0) + (kt ? 300 : 0) + (nafn ? 150 : 0) + (k.felag === f.felag ? 20 : 0) - d - Math.abs(u - mark) * 5;
       // Mánaðarlegar jafnháar greiðslur: án reikningsnúmers má gamall reikningur ekki fá grænt hak (reikningur mánaðarins gæti vantað).
-      por.push({ f, k, stig, oruggt: nr || ((kt || nafn) && d <= 60), rok: [nr && 'reikningsnúmer', kt && 'kennitala', nafn && !kt && 'nafn', 'upphæð'].filter(Boolean).join(' + ') + ', ' + d + ' d. á milli' });
+      por.push({ f, k, stig, oruggt: nr || ((kt || nafn) && d <= (kk ? 10 : 60)), rok: [nr && 'reikningsnúmer', kt && 'kennitala', nafn && !kt && 'nafn', 'upphæð'].filter(Boolean).join(' + ') + ', ' + d + ' d. á milli' });
     }
   }
   por.sort((a, b) => b.stig - a.stig);
@@ -163,10 +252,30 @@ function para(faerslur, skjol, handvirkt) {
     const hitt = hittFelagid(p.f, p.k);
     nidur.set(p.f.id, { skjol: [p.k.id], hvernig: p.oruggt && !hitt ? 'sjalfvirk' : 'tillaga', rok: p.rok + (hitt ? HITT : '') }); notud.add(p.k.id);
   }
+  // 1b) Kortakaup í erlendri mynt ↔ skjal í sömu mynt. Upphæðir skjala geta verið námundaðar í heilt, því þarf þá nafnið líka.
+  const erlend = [];
+  for (const f of opnar) {
+    if (nidur.has(f.id) || !f.mynt || !f.erlend_upphaed) continue;
+    const mark = Math.abs(+f.erlend_upphaed);
+    for (const k of skjol) {
+      if (!lifandiSkjal(k) || k.gjaldmidill !== f.mynt || !innanTima(f, k, 10, 5)) continue;
+      const nakvaemt = Math.abs(+k.upphaed - mark) < 0.015, namundad = +k.upphaed === Math.round(mark), nafn = nafnPassar(f.motadili, k.seljandi);
+      if (!(nakvaemt || (namundad && nafn))) continue;
+      const d = Math.abs(dagarMilli(f.bokunardagur, k.dags));
+      if (!nafn && d > 2) continue;
+      erlend.push({ f, k, d, nafn, stig: (nafn ? 100 : 0) + (nakvaemt ? 50 : 0) - d });
+    }
+  }
+  erlend.sort((a, b) => b.stig - a.stig);
+  for (const p of erlend) {
+    if (nidur.has(p.f.id) || !laus(p.f, p.k)) continue;
+    const hitt = hittFelagid(p.f, p.k);
+    nidur.set(p.f.id, { skjol: [p.k.id], hvernig: p.nafn && p.d <= 3 && !hitt ? 'sjalfvirk' : 'tillaga', rok: (p.nafn ? 'nafn + ' : '') + 'upphæð í ' + p.f.mynt + ', ' + p.d + ' d. á milli' + (hitt ? HITT : '') }); notud.add(p.k.id);
+  }
   // 2) Ein greiðsla fyrir marga reikninga sama seljanda (innheimtukrafa / millifærsla á mánaðaryfirliti).
   const eftirKt = new Map(); gild.forEach((k) => { if (!k.seljandi_kt) return; if (!eftirKt.has(k.seljandi_kt)) eftirKt.set(k.seljandi_kt, []); eftirKt.get(k.seljandi_kt).push(k); });
   for (const f of opnar.slice().sort((a, b) => a.bokunardagur.localeCompare(b.bokunardagur))) {
-    if (nidur.has(f.id) || !f.motadili_kt) continue;
+    if (nidur.has(f.id) || !f.motadili_kt || erKort(f)) continue;
     const kost = (eftirKt.get(f.motadili_kt) || []).filter((k) => laus(f, k) && innanTima(f, k, 90, 5))
       .sort((a, b) => String(b.dags).localeCompare(String(a.dags))).slice(0, 18);
     if (kost.length < 2) continue;
@@ -178,10 +287,15 @@ function para(faerslur, skjol, handvirkt) {
   }
   // 3) Sami aðili, upphæðin munar litlu (seðilgjald, vextir) → tillaga.
   for (const f of opnar) {
-    if (nidur.has(f.id) || !f.motadili_kt) continue;
+    if (nidur.has(f.id) || !f.motadili_kt || erKort(f)) continue;
     const k = (eftirKt.get(f.motadili_kt) || []).filter((x) => laus(f, x) && innanTima(f, x, 90, 5))
       .map((x) => ({ x, m: -f.upphaed - Math.round(+x.upphaed) })).filter((y) => y.m >= -500 && y.m <= 1500).sort((a, b) => Math.abs(a.m) - Math.abs(b.m))[0];
     if (k) { nidur.set(f.id, { skjol: [k.x.id], hvernig: 'tillaga', rok: 'Sami aðili, munar ' + k.m + ' kr. (seðilgjald eða vextir?)' + (hittFelagid(f, k.x) ? HITT : '') }); notud.add(k.x.id); }
+  }
+  // Bakfærð kaup: reikningur sem passar á að sjást, en fær aldrei grænt hak (kreditreikninginn vantar þá líklega).
+  for (const f of opnar) {
+    const x = nidur.get(f.id);
+    if (x && tegundFaerslu(f) === 'kort_bakfaert') { x.hvernig = 'tillaga'; x.rok += ' · kaupin voru bakfærð: vantar kreditreikning?'; }
   }
   return nidur;
 }
@@ -208,22 +322,24 @@ async function allt(sb, path) {
 }
 async function safna(sb, ar) {
   const [reikningar, faerslur, skjol, handvirkt] = await Promise.all([
-    sb('bank_reikningar?select=id,felag,banki,numer,heiti&order=felag,numer'),
+    sb('bank_reikningar?select=id,felag,banki,numer,heiti,tegund&order=felag,numer'),
     allt(sb, 'bok_bankafaerslur?select=*&bokunardagur=gte.' + ar + '-01-01&bokunardagur=lt.' + (ar + 1) + '-01-01&order=bokunardagur,id'),
     // Skjöl frá hausti árið áður fylgja með: janúargreiðslur eru oft á desemberreikningum.
     allt(sb, 'kostnadur?select=' + STUTT + '&or=(dags.gte.' + (ar - 1) + '-09-01,dags.is.null)&order=id'),
     allt(sb, 'bok_paranir?select=bank_tx_id,kostnadur_id,stada&bank_tx_id=not.is.null&order=id'),
   ]);
+  merkjaKort(faerslur);
   const por = para(faerslur, skjol || [], handvirkt);
   const notad = {};
   faerslur.forEach((f) => {
     const p = por.get(f.id) || null;
-    f.tegund = tegundFaerslu(f); f.por = p; f.stada_skjals = stadaFaerslu(f, p); delete f.lykill;
+    f.tegund = tegundFaerslu(f); f.por = p; f.stada_skjals = stadaFaerslu(f, p); delete f.lykill; delete f.sertegund;
     if (p) p.skjol.forEach((id) => { notad[id] = f.id; });
   });
   const skj = {};
-  (skjol || []).forEach((k) => { if (k.tegund && ['reikningur', 'kvittun', 'tollskjal', 'kreditreikningur'].includes(k.tegund) && k.stada !== 'hunsad' && !k.tvitak_af) skj[k.id] = Object.assign({}, k, { tx: notad[k.id] || null, tvitak_af: undefined, stada: undefined }); });
+  // Skjal sem notandi tengdi sjálfur sést alltaf, hvernig sem lesturinn flokkaði það.
+  (skjol || []).forEach((k) => { if (notad[k.id] || (SKJALATEG.has(k.tegund) && k.stada !== 'hunsad' && !k.tvitak_af)) skj[k.id] = Object.assign({}, k, { tx: notad[k.id] || null, tvitak_af: undefined, stada: undefined }); });
   return { ar, reikningar: reikningar || [], faerslur, skjol: skj, tegundir: TEGUND_HEITI };
 }
 
-module.exports = { dagur, lesaYfirlit, tegundFaerslu, TEGUND_HEITI, nafnPassar, para, stadaFaerslu, summuLausnir, EIGIN_KT, safna };
+module.exports = { samraemi, erKortayfirlit, lesaKortayfirlit, merkjaKort, erKort, dagur, lesaYfirlit, tegundFaerslu, TEGUND_HEITI, nafnPassar, para, stadaFaerslu, summuLausnir, EIGIN_KT, safna };

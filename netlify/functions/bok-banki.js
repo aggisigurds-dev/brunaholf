@@ -2,7 +2,8 @@
 //
 //   GET  /api/bok-banki?ar=2026            → { reikningar, faerslur:[… tegund, stada_skjals, por], skjol:{id→stutt} }
 //   GET  /api/bok-banki?ar=2026&snid=xlsx  → færslur sem vantar skjal eða skýringu (og tillögur), eitt blað á félag
-//   POST { action:'flytja_inn', felag, skra_b64, profa? }          hreyfingayfirlit Landsbankans (.xlsx); tvítekning ómöguleg
+//   POST { action:'flytja_inn', felag, skra_b64, profa? }          hreyfinga- eða kortayfirlit Landsbankans (.xlsx); tvítekning ómöguleg
+//   POST { action:'skjal_slod', tx, ext } → undirrituð upphleðsluslóð; { action:'skjal_skra', tx, path, nafn }  nýtt skjal beint á færslu
 //   POST { action:'tengja'|'hafna', tx, kostnadur_id }              staðfesta eða hafna pörun
 //   POST { action:'merkja', tx, merking:'tharf_ekki'|'vantar'|null, nota? }
 //
@@ -11,6 +12,7 @@
 'use strict';
 const B = require('./_bok');
 const K = require('./_bok-banki');
+const S = require('./_bok-skjal');
 
 const FELOG = [['slokkvitaeki', 'Slökkvitæki'], ['brunaholf', 'Brunahólf']];
 function excel(g) {
@@ -28,6 +30,29 @@ function excel(g) {
   return XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
 }
 
+async function setjaInn(felag, nafn, faerslur) {
+  let nyjar = 0;
+  for (let i = 0; i < faerslur.length; i += 400) {
+    const h = faerslur.slice(i, i + 400).map((f) => Object.assign({ felag, flutt_af: nafn }, f));
+    const r = await B.sb('bok_bankafaerslur?on_conflict=lykill&select=id', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' }, body: JSON.stringify(h) });
+    nyjar += (r || []).length;
+  }
+  return nyjar;
+}
+
+async function flytjaInnKort(b, nafn, radir) {
+  const y = K.lesaKortayfirlit(radir);
+  if (y.villa) return B.json(400, { error: y.villa });
+  const til = (await B.sb('bank_reikningar?select=felag,numer&tegund=eq.kort')) || [];
+  const rangt = y.kort.find((k) => til.some((t) => t.numer === k.numer && t.felag !== b.felag));
+  if (rangt) return B.json(400, { error: rangt.numer + ' er þegar skráð á hitt félagið. Ekkert var lesið inn.' });
+  const svar = { felag: b.felag, kort: y.kort, fjoldi: y.faerslur.length };
+  if (b.profa) return B.json(200, Object.assign({ ok: true, profa: true }, svar));
+  for (const k of y.kort) if (!til.some((t) => t.numer === k.numer)) await B.sb('bank_reikningar', { method: 'POST', body: JSON.stringify({ felag: b.felag, banki: 'Landsbankinn', numer: k.numer, heiti: k.heiti, tegund: 'kort' }) });
+  const nyjar = await setjaInn(b.felag, nafn, y.faerslur);
+  return B.json(200, Object.assign({ ok: true, nyjar, til_adur: y.faerslur.length - nyjar }, svar));
+}
+
 async function flytjaInn(b, nafn) {
   if (!FELOG.some((x) => x[0] === b.felag)) return B.json(400, { error: 'Veldu félag' });
   const buf = Buffer.from(String(b.skra_b64 || ''), 'base64');
@@ -36,6 +61,7 @@ async function flytjaInn(b, nafn) {
   let radir;
   try { const wb = XLSX.read(buf, { type: 'buffer' }); radir = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: null }); }
   catch (e) { return B.json(400, { error: 'Gat ekki lesið skrána sem Excel-skjal' }); }
+  if (K.erKortayfirlit(radir)) return await flytjaInnKort(b, nafn, radir);
   const y = K.lesaYfirlit(radir);
   if (y.villa) return B.json(400, { error: y.villa });
   const [til] = (await B.sb('bank_reikningar?select=felag&numer=eq.' + y.reikningur)) || [];
@@ -45,12 +71,7 @@ async function flytjaInn(b, nafn) {
     inn, ut, lokastada: y.faerslur[y.faerslur.length - 1].stada, kedjubrot: y.kedjubrot };
   if (b.profa) return B.json(200, Object.assign({ ok: true, profa: true }, svar));
   if (!til) await B.sb('bank_reikningar', { method: 'POST', body: JSON.stringify({ felag: b.felag, banki: 'Landsbankinn', numer: y.reikningur }) });
-  let nyjar = 0;
-  for (let i = 0; i < y.faerslur.length; i += 400) {
-    const h = y.faerslur.slice(i, i + 400).map((f) => Object.assign({ felag: b.felag, flutt_af: nafn }, f));
-    const r = await B.sb('bok_bankafaerslur?on_conflict=lykill&select=id', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' }, body: JSON.stringify(h) });
-    nyjar += (r || []).length;
-  }
+  const nyjar = await setjaInn(b.felag, nafn, y.faerslur);
   return B.json(200, Object.assign({ ok: true, nyjar, til_adur: y.faerslur.length - nyjar }, svar));
 }
 
@@ -64,8 +85,10 @@ exports.handler = async (event) => {
       if (b.action === 'flytja_inn') return await flytjaInn(b, hl.nafn);
       const tx = parseInt(b.tx, 10);
       if (!tx) return B.json(400, { error: 'tx vantar' });
-      const [f] = (await B.sb('bok_bankafaerslur?select=id,felag,upphaed&id=eq.' + tx)) || [];
+      const [f] = (await B.sb('bok_bankafaerslur?select=id,felag,upphaed,bokunardagur,motadili,motadili_kt,mynt,erlend_upphaed&id=eq.' + tx)) || [];
       if (!f) return B.json(404, { error: 'Færsla fannst ekki' });
+      if (b.action === 'skjal_slod') return await S.slod(B, f, b);
+      if (b.action === 'skjal_skra') return await S.skra(B, f, b, hl.nafn, event);
       if (b.action === 'merkja') {
         const m = b.merking === 'tharf_ekki' || b.merking === 'vantar' ? b.merking : null;
         const br = { handvirk_merking: m, merkt_af: hl.nafn };
