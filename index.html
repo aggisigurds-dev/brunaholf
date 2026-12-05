@@ -19565,18 +19565,22 @@ async function renderKrofuyfirlit(t){
     bokun:   ['Sent í bókun',     'Skjölin farin á bókarann. Telur með ógreiddu þar til krafan í Payday parast við drögin'],
     send:    ['Krafa send',       'Krafan merkt send — kemur í Ógreitt þegar Payday skilar henni'],
     timi:    ['Áunnið',           'Vinna líðandi mánaðar, engin drög enn'],
+    drogaun: ['Áunnið',           'Drög líðandi mánaðar — færast í Ósent þegar mánuðurinn er liðinn'],
     eftir:   ['Ósent',            'Mánuðurinn er liðinn: unnið en engin drög til enn']
   };
   // Liðinn mánuður er ÓSENDUR, ekki áunninn (Agnar 04.12.2026: „nóv ætti núna að flokkast sem ósent").
   const kyLidinn = inv => !!(inv && inv.work_month && String(inv.work_month) < new Date().toISOString().slice(0,7));
   function kyStada(inv, tier){
     if(tier===1) return inv.bidur_porun ? 'bokun' : inv.likely_paid ? 'liklega' : (inv.days_overdue!=null && inv.days_overdue>0) ? 'ogreitt' : 'payday';
-    if(tier===2) return sentMarked(inv) ? 'send' : inv.sent ? 'bokun' : 'osent';
+    // Agnar 05.12.2026: „ósent er liðinn mánuður, áunnið er núverandi mánuður". Drög líðandi mánaðar teljast í Áunnið
+    // (splitMon í renderList) og merkið segir það sama — áður stóð „Ósent" á röðinni en upphæðin í Áunnið.
+    if(tier===2) return sentMarked(inv) ? 'send' : inv.sent ? 'bokun' : (inv.work_month && !kyLidinn(inv)) ? 'drogaun' : 'osent';
     return kyLidinn(inv) ? 'eftir' : 'timi';
   }
   function kyStadaPilla(key){
     const s = KY_STODUR[key]; if(!s) return '';
-    return '<span class="ky-st ky-st-'+(key==='eftir'?'osent':key)+'" title="'+esc(s[1])+'"><b></b>'+esc(s[0])+'</span>';
+    const cls = key==='eftir' ? 'osent' : key==='drogaun' ? 'timi' : key;
+    return '<span class="ky-st ky-st-'+cls+'" title="'+esc(s[1])+'"><b></b>'+esc(s[0])+'</span>';
   }
   // (Merkið var líka á fyrirtækjahausnum — Agnar 19.10.2026: „Dont put it in front of the
   //  company name" — svo það er aðeins á röðunum.)
@@ -20034,6 +20038,9 @@ async function renderKrofuyfirlit(t){
       </div>`;
     const n1=countN(l1), n2=countN(l2), n3=countN(l3);
     const tot1=sumKr(l1), tot2=sumKr(l2), tot3=sumKr(l3);
+    // Hausinn telur sömu raðir og spjöldin (05.12.2026: stóð „11 ósendar · 4 tími eftir" = þrep, en spjaldið „10 liðir").
+    state.kyN = { n1, n2, n3 };
+    { const _m = $view.querySelector('#kyf-meta'); if(_m && state.data) _m.textContent = n1+' ógreiddar · '+n2+' ósendar · '+n3+' áunnið · '+new Date(state.data.generated_at).toLocaleString('is-IS'); }
     const t3sub = state.newest ? ('til '+dayMon(state.newest)+' · '+n3+' liðir') : (n3+' liðir');
     $view.querySelector('.kyf-cards').innerHTML =
       kpi('Ógreitt', tot1, n1+' '+(n1===1?'krafa':'kröfur')+' · '+l1.length+' aðilar', 'var(--red)', 'CG-01', false, 'red') +
@@ -21653,8 +21660,11 @@ async function renderKrofuyfirlit(t){
   function metaFromState(){
     kyfVillaBordi();
     const meta = $view.querySelector('#kyf-meta'); if(!meta || !state.data) return;
+    const ts = new Date(state.data.generated_at).toLocaleString('is-IS');
+    // Eftir fyrstu málun ræður talning spjaldanna (renderCards → state.kyN), svo hausinn og CG-01–03 segi það sama.
+    if(state.kyN){ const k = state.kyN; meta.textContent = k.n1+' ógreiddar · '+k.n2+' ósendar · '+k.n3+' áunnið · '+ts; return; }
     const t1n=(state.data.tier1||{}).n||0, t2n=(state.data.tier2||{}).n||0, t3n=(state.tier3||{}).n||0;
-    meta.textContent = t1n+' ógreiddar · '+t2n+' ósendar · '+t3n+' tími eftir · '+new Date(state.data.generated_at).toLocaleString('is-IS');
+    meta.textContent = t1n+' ógreiddar · '+t2n+' ósendar · '+t3n+' tími eftir · '+ts;
   }
   async function fetchAll(){
     // krofu-yfirlit-bru + efnislisti-docs + invoice-drafts eru óháð → samhliða.
