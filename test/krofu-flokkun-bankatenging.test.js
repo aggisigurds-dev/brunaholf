@@ -78,3 +78,27 @@ test('hver innborgun aðeins einu sinni — nákvæmasta parið vinnur', () => {
   assert.equal(t.ogreidd.has('re'), true);
   assert.equal(t.ogreidd.has('rd'), false);
 });
+
+test('handmerkt greitt (án Payday-greiðsludags) heldur sinni innborgun — ógreiddur reikningur næsta mánaðar fær ekki ✓', () => {
+  const inn = K.bankaInnborganir([bok(1, '555', 500000, '2026-11-02')], []);
+  const t = K.bankaTenging({
+    greidd: [],
+    fratekid: [{ lykill: 'okt', kt: '555', amount: 500000, gjalddagi: '2026-11-01' }],
+    ogreidd: [{ lykill: 'nov', kt: '555', amount: 501200, gjalddagi: '2026-11-15' }],
+    innborganir: inn,
+  });
+  assert.ok(t.fratekid.has('okt'));
+  assert.equal(t.ogreidd.has('nov'), false);
+});
+
+test('frátekt nær ekki lengra en 180 d frá gjalddaga — gamall handmerktur reikningur étur ekki nýja innborgun', () => {
+  const inn = K.bankaInnborganir([bok(1, '555', 500000, '2026-11-20')], []);
+  const t = K.bankaTenging({
+    greidd: [],
+    fratekid: [{ lykill: 'gamall', kt: '555', amount: 500000, gjalddagi: '2026-01-01' }],
+    ogreidd: [{ lykill: 'nov', kt: '555', amount: 500000, gjalddagi: '2026-11-15' }],
+    innborganir: inn,
+  });
+  assert.equal(t.fratekid.has('gamall'), false);
+  assert.ok(t.ogreidd.has('nov'));
+});

@@ -146,6 +146,7 @@ exports.handler = async (event) => {
 
   // ---- classify invoices ----
   const t1 = [], t2 = [];
+  const frateknar = [];   // afgreidd án Payday-greiðsludags — halda bankainnborgun frá (sjá banka-mátun)
   const tvifarar = K.tvifarar(invoices);   // 03.11.2026: bankaspeglar Payday-reikninga („302.0" ↔ R-302) — Payday-röðin ræður (_krofu-flokkun.js)
   for (const r of invoices) {
     const amt = +r.upphaed_total || +r.hofudstoll || 0;
@@ -155,7 +156,11 @@ exports.handler = async (event) => {
     const mt = metaBy.get(key) || {};
     const flokkur = K.flokkaReikning(r, mt);
     if (flokkur === 'kredit') continue;                       // kreditfært/cancelled/negative leg
-    if (flokkur === 'greitt') continue;                       // Payday-greitt eða handvirkt merkt — ekki útistandandi
+    if (flokkur === 'greitt') {                               // Payday-greitt eða handvirkt merkt — ekki útistandandi
+      // 05.12.2026: afgreitt án Payday-greiðsludags (handmerkt ✓ Greitt) heldur samt sinni bankainnborgun frá (K.bankaTenging fratekid)
+      if (!(lc(r.source) === 'payday' && K.PAID.has(lc(r.status)) && r.greidsla_date)) frateknar.push({ lykill: key, kt: digits(r.kt_greidanda), amount: amt, gjalddagi: r.gjalddagi });
+      continue;
+    }
     const isDraft = flokkur === 'drog';
     if (isDraft && tvitekin.has(key)) continue;               // afrit af ógreiddum Payday-reikningi (sjá hér að ofan) — ein krafa, ekki tvær
     // Falið (handvirkt) er EKKI sleppt lengur — við sendum röðina með `hidden:true`
@@ -263,8 +268,11 @@ exports.handler = async (event) => {
   const greiddPd = (invoices || []).filter((r) => lc(r.source) === 'payday' && K.PAID.has(lc(r.status)) && r.greidsla_date && (+r.upphaed_total || 0) > 0)
     .map((r) => ({ lykill: 'g' + r.id, kt: digits(r.kt_greidanda), amount: +r.upphaed_total, greidsla_date: r.greidsla_date }));
   const ogreiddRadir = t1.filter((row) => !row.hidden && !row.bidur_porun);   // falin röð og drög sem bíða pörunar grípa ekki bankagreiðslu
+  // Falin röð grípur ekki ✓ en heldur sinni innborgun frá, eins og handmerkt greitt (frateknar).
+  for (const row of t1) if (row.hidden && !row.bidur_porun) frateknar.push({ lykill: row.inv_key, kt: row.kt, amount: row.amount, gjalddagi: row.gjalddagi });
   const tenging = K.bankaTenging({
     greidd: greiddPd,
+    fratekid: frateknar,
     ogreidd: ogreiddRadir.map((row) => ({ lykill: row.inv_key, kt: row.kt, amount: row.amount, gjalddagi: row.gjalddagi })),
     innborganir,
   });

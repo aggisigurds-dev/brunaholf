@@ -300,10 +300,14 @@ function uthluta(por, notad, out) {
     out.set(p.lykill, p.b); notad.add(p.b.ref);
   }
 }
-/* greidd: [{ lykill, kt, amount, greidsla_date }] · ogreidd: [{ lykill, kt, amount, gjalddagi }] · innborganir: bankaInnborganir().
- * Skilar { greidd: Map lykill → innborgun, ogreidd: Map lykill → innborgun (+ annar_greidandi) }. */
-function bankaTenging({ greidd, ogreidd, innborganir }) {
-  const notad = new Set(), outG = new Map(), outO = new Map();
+/* greidd: [{ lykill, kt, amount, greidsla_date }] · fratekid: [{ lykill, kt, amount, gjalddagi }] · ogreidd: sama snið ·
+ * innborganir: bankaInnborganir().
+ * fratekid = reikningar sem eru afgreiddir án Payday-greiðsludags (handmerkt ✓ Greitt, falin röð). Þeir taka sína innborgun
+ * (sama kt, gjalddagi − 15 d … + 180 d, næsti dagur vinnur) Á UNDAN sýnilegum ógreiddum, svo greiðsla fyrri mánaðar sem Agnar
+ * merkti greidda grípi ekki ógreiddan reikning næsta mánaðar. Ekkert birtist fyrir þá; þeir halda innborguninni frá.
+ * Skilar { greidd, fratekid, ogreidd: Map lykill → innborgun (ogreidd + annar_greidandi) }. */
+function bankaTenging({ greidd, fratekid, ogreidd, innborganir }) {
+  const notad = new Set(), outG = new Map(), outF = new Map(), outO = new Map();
   const inn = innborganir || [];
   const porG = [];
   for (const r of greidd || []) {
@@ -312,6 +316,16 @@ function bankaTenging({ greidd, ogreidd, innborganir }) {
       porG.push({ lykill: r.lykill, b, cost: Math.abs(b.amount - r.amount) + Math.abs(ms(b.date) - gd) / DAGUR });
   }
   uthluta(porG, notad, outG);
+  const porF = [];
+  for (const r of fratekid || []) {
+    const gj = ms(r.gjalddagi); if (!r.kt || isNaN(gj)) continue;
+    for (const b of inn) {
+      const bd = ms(b.date);
+      if (b.kt === r.kt && innanVikmarka(b.amount, r.amount) && bd >= gj - 15 * DAGUR && bd <= gj + 180 * DAGUR)
+        porF.push({ lykill: r.lykill, b, cost: Math.abs(bd - gj) / DAGUR + Math.abs(b.amount - r.amount) / 1000 });
+    }
+  }
+  uthluta(porF, notad, outF);
   const porO = [];
   for (const r of ogreidd || []) {
     const gj = ms(r.gjalddagi); if (!r.kt) continue;
@@ -329,7 +343,7 @@ function bankaTenging({ greidd, ogreidd, innborganir }) {
   // Sama innborgun gæti átt tvo reikninga á sömu upphæð frá öðrum greiðanda — þá er hún EKKI eignuð neinum (of óljóst).
   const fjoldi = new Map(); for (const p of porA) fjoldi.set(p.b.ref, (fjoldi.get(p.b.ref) || 0) + 1);
   uthluta(porA.filter((p) => fjoldi.get(p.b.ref) === 1), notad, outO);
-  return { greidd: outG, ogreidd: outO };
+  return { greidd: outG, fratekid: outF, ogreidd: outO };
 }
 
 module.exports = { digits, lc, PAID, CREDIT, DRAFT, EKKI_OSENT, ORUKKANLEGT, GATA, invKey, draftKey, greidendur, sjalfvirkTenging, tvitekinPaydayDrog, flokkaReikning, grunnOsent, erOsent, erSentIBokun, iSummu, tvifarar, kreditPor, bankaInnborganir, bankaTenging };
