@@ -51,12 +51,15 @@
       }).join('') + '</tbody></table></div></details>';
   }
 
+  // 05.12.2026 (Agnar: „merkt við báðum megin með litlu grænu checkmark sem staðfestir tengingu“): sama ✓ birtist á
+  // sölunni í Bókhaldsyfirliti Slökkvitækja (552 + 11 þar).
+  const haki = (t) => { const tit = (t.stada === 'stadfest' ? 'Staðfest' : 'Pöruð sjálfkrafa') + ' við söluna í Slökkvitækjum'; return '<span title="' + tit + '" aria-label="' + tit + '" style="color:#2f6b1f;font-weight:800;margin-right:5px">✓</span>'; };
   const takki = (a, id, h) => '<button class="rg-tool" data-ty="' + a + '" data-id="' + id + '" style="min-height:44px">' + h + '</button>';
   function lina(t) {
     const sala = t.sala && s.gogn.solur[t.sala], f = flokkur(t);
     return '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line,var(--border));font-size:13px">'
       + '<span style="min-width:122px;font-variant-numeric:tabular-nums">' + dagur(t.dags) + ' ' + t.timi + '</span><b style="min-width:92px;text-align:right;font-variant-numeric:tabular-nums">' + kr(merkt(t)) + ' kr.</b>'
-      + '<span style="flex:1;min-width:200px">' + (t.teya !== 'SAMÞYKKT' ? '<span class="bk-villa">' + esc(t.teya) + ' (ekki peningur)</span>' : sala ? esc((sala.num || 'sala ' + sala.id) + ' · ' + (sala.nafn || '—') + ' · ' + kr(sala.samtals) + ' kr. kl. ' + klukka(sala.timi)) : f === 'eldri' ? '<span style="color:var(--muted)">Eldri en sölukerfið</span>' : '<span style="color:var(--muted)">Engin sala tengd</span>')
+      + '<span style="flex:1;min-width:200px">' + (t.teya !== 'SAMÞYKKT' ? '<span class="bk-villa">' + esc(t.teya) + ' (ekki peningur)</span>' : sala ? (f === 'parad' ? haki(t) : '') + esc((sala.num || 'sala ' + sala.id) + ' · ' + (sala.nafn || '—') + ' · ' + kr(sala.samtals) + ' kr. kl. ' + klukka(sala.timi)) : f === 'eldri' ? '<span style="color:var(--muted)">Eldri en sölukerfið</span>' : '<span style="color:var(--muted)">Engin sala tengd</span>')
       + (t.nota ? '<span style="display:block;color:var(--muted);font-size:11.5px">' + esc(t.nota) + '</span>' : '') + '</span>'
       + (f === 'tillaga' ? takki('stadfest', t.id, 'Staðfesta') + takki('hunsad', t.id, 'Ekki rétt') : f === 'parad' ? takki('hunsad', t.id, 'Ekki rétt') : t.stada === 'hunsad' ? takki('nytt', t.id, 'Para aftur') : '') + '</div>';
   }
