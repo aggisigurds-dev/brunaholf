@@ -1,0 +1,80 @@
+// Bankatenging Kröfu yfirlits við bankafærslur Bókhalds (05.12.2026). Gervigögn (tilbúnar kt og upphæðir) eftir mynstri mældra tilvika.
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const K = require('../netlify/functions/_krofu-flokkun.js');
+
+const bok = (id, kt, upphaed, dagur, extra) => Object.assign({ id, motadili_kt: kt, upphaed, bokunardagur: dagur, motadili: 'Greiðandi ' + id }, extra || {});
+
+test('nákvæm upphæð frá öðrum greiðanda (greitt á ranga kt.) tengist og er merkt annar_greidandi', () => {
+  const inn = K.bankaInnborganir([bok(1157, '2222222229', 1013457, '2026-10-28', { motadili: 'Systurfélag ehf.', skyring_greidslu: 'Reikningur greiddur á ranga kt.' })], []);
+  const t = K.bankaTenging({ greidd: [], ogreidd: [{ lykill: 'payday|1', kt: '3333333339', amount: 1013457, gjalddagi: '2026-09-07' }], innborganir: inn });
+  const b = t.ogreidd.get('payday|1');
+  assert.ok(b, 'tengist');
+  assert.equal(b.annar_greidandi, true);
+  assert.equal(b.date, '2026-10-28');
+  assert.match(b.text, /ranga kt/);
+});
+
+test('sama kt: kröfugjöld ofan á upphæð tengjast', () => {
+  const inn = K.bankaInnborganir([bok(841, '3333333339', 2913995, '2026-12-01')], []);
+  const t = K.bankaTenging({ greidd: [], ogreidd: [{ lykill: 'ra', kt: '3333333339', amount: 2913000, gjalddagi: '2026-11-30' }], innborganir: inn });
+  assert.equal(t.ogreidd.get('ra').amount, 2913995);
+  assert.equal(t.ogreidd.get('ra').annar_greidandi, undefined);
+});
+
+test('greiddur reikningur tekur sína innborgun fyrst — ógreiddur reikningur næsta mánaðar grípur hana ekki', () => {
+  const inn = K.bankaInnborganir([bok(1, '4444444449', 412345, '2026-11-20')], []);
+  const t = K.bankaTenging({
+    greidd: [{ lykill: 'rb', kt: '4444444449', amount: 412345, greidsla_date: '2026-11-20' }],
+    ogreidd: [{ lykill: 'rc', kt: '4444444449', amount: 414362, gjalddagi: '2026-12-01' }],
+    innborganir: inn,
+  });
+  assert.ok(t.greidd.has('rb'));
+  assert.equal(t.ogreidd.has('rc'), false);
+});
+
+test('greiddur reikningur: bankadagur meira en 10 d frá greiðsludegi tengist ekki', () => {
+  const inn = K.bankaInnborganir([bok(1, '111', 500000, '2026-10-01')], []);
+  const t = K.bankaTenging({ greidd: [{ lykill: 'a', kt: '111', amount: 500000, greidsla_date: '2026-11-01' }], ogreidd: [], innborganir: inn });
+  assert.equal(t.greidd.has('a'), false);
+});
+
+test('annar greiðandi: slétt þúsund tengist aldrei (of algeng upphæð)', () => {
+  const inn = K.bankaInnborganir([bok(1, '999', 1000000, '2026-11-30')], []);
+  const t = K.bankaTenging({ greidd: [], ogreidd: [{ lykill: 'x', kt: '123', amount: 1000000, gjalddagi: '2026-11-25' }], innborganir: inn });
+  assert.equal(t.ogreidd.has('x'), false);
+});
+
+test('annar greiðandi: ein innborgun, tveir reikningar á sömu upphæð → hvorugur tengist', () => {
+  const inn = K.bankaInnborganir([bok(1, '999', 123457, '2026-11-30')], []);
+  const t = K.bankaTenging({ greidd: [], ogreidd: [
+    { lykill: 'x', kt: '123', amount: 123457, gjalddagi: '2026-11-25' },
+    { lykill: 'y', kt: '456', amount: 123457, gjalddagi: '2026-11-25' },
+  ], innborganir: inn });
+  assert.equal(t.ogreidd.size, 0);
+});
+
+test('sama kt: greiðsla meira en 15 d fyrir gjalddaga tengist ekki', () => {
+  const inn = K.bankaInnborganir([bok(1, '111', 414362, '2026-11-05')], []);
+  const t = K.bankaTenging({ greidd: [], ogreidd: [{ lykill: 'r', kt: '111', amount: 414362, gjalddagi: '2026-12-01' }], innborganir: inn });
+  assert.equal(t.ogreidd.has('r'), false);
+});
+
+test('gamla bank_transactions gildir aðeins fyrir dagsetningar á undan Bókhaldi; útgreiðslur sleppa', () => {
+  const inn = K.bankaInnborganir(
+    [bok(1, '111', 100, '2026-01-02'), bok(2, '111', -50, '2026-02-01')],
+    [{ kt_counterparty: '111', amount: 200, trans_date: '2025-12-30' }, { kt_counterparty: '111', amount: 300, trans_date: '2026-03-01' }],
+  );
+  assert.deepEqual(inn.map((b) => b.amount).sort((a, b) => a - b), [100, 200]);
+});
+
+test('hver innborgun aðeins einu sinni — nákvæmasta parið vinnur', () => {
+  const inn = K.bankaInnborganir([bok(1, '111', 2234567, '2026-06-10')], []);
+  const t = K.bankaTenging({ greidd: [], ogreidd: [
+    { lykill: 'rd', kt: '111', amount: 2133282, gjalddagi: '2026-06-01' },
+    { lykill: 're', kt: '111', amount: 2234567, gjalddagi: '2026-06-01' },
+  ], innborganir: inn });
+  assert.equal(t.ogreidd.has('re'), true);
+  assert.equal(t.ogreidd.has('rd'), false);
+});

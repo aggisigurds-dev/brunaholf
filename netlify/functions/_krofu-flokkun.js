@@ -264,4 +264,72 @@ function kreditPor(invoices) {
   return out;
 }
 
-module.exports = { digits, lc, PAID, CREDIT, DRAFT, EKKI_OSENT, ORUKKANLEGT, GATA, invKey, draftKey, greidendur, sjalfvirkTenging, tvitekinPaydayDrog, flokkaReikning, grunnOsent, erOsent, erSentIBokun, iSummu, tvifarar, kreditPor };
+/* BANKATENGING (Agnar 05.12.2026: „tengir aðeins við [bókhaldið], svona til viðmiðunar og nánari staðfestingar … og kanski
+ * bætir við checkmark, þegar atriði eru tengd").
+ *
+ * INNBORGANIR: `bok_bankafaerslur` (Bókhald, félag brunaholf, upphæð > 0) er aðalheimildin. Gamla `bank_transactions` endar
+ * 15.06.2026 og gerði „líklega greitt" blint eftir það; hún er aðeins notuð fyrir dagsetningar á undan elstu Bókhalds-færslunni.
+ *
+ * MÁTUN — hver innborgun í mesta lagi EINU sinni, nákvæmasta parið fyrst (cost = mismunur):
+ *  1. Greiddir Payday-reikningar (PAID) taka fyrst sína innborgun: sama kt, upphæð innan vikmarka, bankadagur innan ±10 d frá
+ *     greiðsludegi Payday. Annars gripi ógreiddur reikningur næsta mánaðar greiðslu fyrri mánaðar (sama kúnni, svipuð upphæð).
+ *  2. Ógreiddir: sama kt, −1 %/−5.000 kr til +8 %/+10.000 kr (dráttarvextir og kröfugjöld hækka greiðsluna), ekki fyrr en
+ *     15 d fyrir gjalddaga — sama regla og áður í krofu-yfirlit-bru.
+ *  3. Ógreiddur sem fann ekkert: NÁKVÆM upphæð (±1 kr) frá ÖÐRUM greiðanda, ekki fyrr en 60 d fyrir gjalddaga, aldrei slétt
+ *     þúsund. Mælt 05.12.2026: kúnni greiddi systurfélaginu fyrir mistök og systurfélagið lagði upphæðina inn með skýringu
+ *     um ranga kt. Merkt `annar_greidandi` svo það sjáist.
+ * Ekkert er skrifað: tengingin er vísbending til staðfestingar (✓ Greitt hjá Agnari), ekki greiðsluskráning. */
+const DAGUR = 864e5;
+function bankaInnborganir(bok, gamalt) {
+  const ny = (bok || []).filter((b) => (+b.upphaed || 0) > 0 && b.bokunardagur).map((b) => ({
+    ref: 'bok#' + b.id, kt: digits(b.motadili_kt), amount: +b.upphaed, date: String(b.bokunardagur).slice(0, 10),
+    nafn: b.motadili || '', text: [b.motadili, b.skyring_greidslu || b.skyring, b.tilvisunarnr].filter(Boolean).join(' · '),
+  }));
+  const fyrst = ny.reduce((m, b) => (!m || b.date < m ? b.date : m), null);
+  const eldra = (gamalt || []).filter((b) => (+b.amount || 0) > 0 && b.trans_date && (!fyrst || String(b.trans_date).slice(0, 10) < fyrst))
+    .map((b, i) => ({ ref: 'gamalt#' + i, kt: digits(b.kt_counterparty), amount: +b.amount, date: String(b.trans_date).slice(0, 10),
+      nafn: '', text: b.text || b.description || '' }));
+  return ny.concat(eldra);
+}
+const innanVikmarka = (bank, upph) => bank >= upph - Math.max(5000, upph * 0.01) && bank <= upph + Math.max(10000, upph * 0.08);
+const ms = (d) => (d ? Date.parse(String(d).slice(0, 10)) : NaN);
+function uthluta(por, notad, out) {
+  por.sort((a, b) => a.cost - b.cost);
+  for (const p of por) {
+    if (out.has(p.lykill) || notad.has(p.b.ref)) continue;
+    out.set(p.lykill, p.b); notad.add(p.b.ref);
+  }
+}
+/* greidd: [{ lykill, kt, amount, greidsla_date }] · ogreidd: [{ lykill, kt, amount, gjalddagi }] · innborganir: bankaInnborganir().
+ * Skilar { greidd: Map lykill → innborgun, ogreidd: Map lykill → innborgun (+ annar_greidandi) }. */
+function bankaTenging({ greidd, ogreidd, innborganir }) {
+  const notad = new Set(), outG = new Map(), outO = new Map();
+  const inn = innborganir || [];
+  const porG = [];
+  for (const r of greidd || []) {
+    const gd = ms(r.greidsla_date); if (!r.kt || isNaN(gd)) continue;
+    for (const b of inn) if (b.kt === r.kt && innanVikmarka(b.amount, r.amount) && Math.abs(ms(b.date) - gd) <= 10 * DAGUR)
+      porG.push({ lykill: r.lykill, b, cost: Math.abs(b.amount - r.amount) + Math.abs(ms(b.date) - gd) / DAGUR });
+  }
+  uthluta(porG, notad, outG);
+  const porO = [];
+  for (const r of ogreidd || []) {
+    const gj = ms(r.gjalddagi); if (!r.kt) continue;
+    for (const b of inn) if (b.kt === r.kt && innanVikmarka(b.amount, r.amount) && (isNaN(gj) || ms(b.date) >= gj - 15 * DAGUR))
+      porO.push({ lykill: r.lykill, b, cost: Math.abs(b.amount - r.amount) });
+  }
+  uthluta(porO, notad, outO);
+  const porA = [];
+  for (const r of ogreidd || []) {
+    if (outO.has(r.lykill) || !(r.amount > 0) || Math.round(r.amount) % 1000 === 0) continue;
+    const gj = ms(r.gjalddagi);
+    for (const b of inn) if (b.kt !== r.kt && Math.abs(b.amount - r.amount) <= 1 && (isNaN(gj) || ms(b.date) >= gj - 60 * DAGUR))
+      porA.push({ lykill: r.lykill, b: Object.assign({}, b, { annar_greidandi: true }), cost: 0 });
+  }
+  // Sama innborgun gæti átt tvo reikninga á sömu upphæð frá öðrum greiðanda — þá er hún EKKI eignuð neinum (of óljóst).
+  const fjoldi = new Map(); for (const p of porA) fjoldi.set(p.b.ref, (fjoldi.get(p.b.ref) || 0) + 1);
+  uthluta(porA.filter((p) => fjoldi.get(p.b.ref) === 1), notad, outO);
+  return { greidd: outG, ogreidd: outO };
+}
+
+module.exports = { digits, lc, PAID, CREDIT, DRAFT, EKKI_OSENT, ORUKKANLEGT, GATA, invKey, draftKey, greidendur, sjalfvirkTenging, tvitekinPaydayDrog, flokkaReikning, grunnOsent, erOsent, erSentIBokun, iSummu, tvifarar, kreditPor, bankaInnborganir, bankaTenging };

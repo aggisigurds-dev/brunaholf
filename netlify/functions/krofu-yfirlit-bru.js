@@ -32,13 +32,13 @@ exports.handler = async (event) => {
   if (!SUPABASE_URL || !SUPABASE_KEY) return json(500, { error: 'Supabase env missing' });
   if (event.httpMethod !== 'GET') return json(405, { error: 'GET only (skrifað gegnum /api/krofur-yfirlit)' });
 
-  let invoices, drafts, meta, bank, cwmap, pguide;
+  let invoices, drafts, meta, bank, bok, cwmap, pguide;
   // Non-fatal read failures are recorded here and returned so the frontend can
   // warn the user that a total may be wrong (instead of silently dropping data).
   const warnings = [];
   try {
     invoices = await fetchAll('invoices',
-      'select=id,tilvisun,kt_greidanda,customer_name,gjalddagi,eindagi,hofudstoll,upphaed_total,status,source');
+      'select=id,tilvisun,kt_greidanda,customer_name,gjalddagi,eindagi,hofudstoll,upphaed_total,status,source,greidsla_date');
     // invoice_drafts feed the „Ósendar kröfur" (tier2) totals — a failure hides real drafts.
     drafts = await fetchAll('invoice_drafts',
       'select=worksite_name,work_month,total_m_vsk,customer_name,kennitala,status,payday_invoice_id,tilvisun,merged_into')
@@ -51,6 +51,10 @@ exports.handler = async (event) => {
     bank = await fetchAll('bank_transactions',
       'select=kt_counterparty,amount,trans_date,text,description&amount=gt.0')
       .catch(() => { warnings.push('bank_transactions lestur mistókst — „líklega greitt" bankamátun vantar'); return []; });
+    // 05.12.2026: bankafærslur Bókhalds eru aðalheimild bankatengingarinnar (bank_transactions endar 15.06.2026).
+    bok = await fetchAll('bok_bankafaerslur',
+      'select=id,bokunardagur,motadili,motadili_kt,skyring,skyring_greidslu,tilvisunarnr,upphaed&felag=eq.brunaholf&upphaed=gt.0')
+      .catch(() => { warnings.push('bok_bankafaerslur lestur mistókst — bankatenging (✓ í banka) vantar fyrir 2026'); return []; });
     // Worksite→payer map only affects grouping (optional) — record but stay resilient.
     cwmap = await fetchAll('customer_worksite_map',
       'select=customer_name,worksite_name,kt_greidanda,confidence,tilvisun,retention_pct')
@@ -135,14 +139,9 @@ exports.handler = async (event) => {
   // ---- bank cross-reference (sama og Skuldunautar/debtors.js) ---------------
   // Vísbending: reikningur sem enn er „ógreiddur" í Payday en fannst greiddur
   // beint í banka → líklega þegar greitt (skrifstofan gleymdi að merkja í Payday).
-  const inflowByKt = new Map();
-  for (const b of bank) {
-    const kt = digits(b.kt_counterparty);
-    if (!kt) continue;
-    (inflowByKt.get(kt) || inflowByKt.set(kt, []).get(kt))
-      .push({ amount: +b.amount || 0, date: b.trans_date, text: b.text || b.description || '' });
-  }
-  // Banka-mátun er gerð SÍÐAR í einni heildar-yfirferð (matchBank) — EKKI per röð —
+  // 05.12.2026: innborganir úr Bókhaldi (bok_bankafaerslur) + eldri bank_transactions — K.bankaInnborganir.
+  const innborganir = K.bankaInnborganir(bok, bank);
+  // Banka-mátun er gerð SÍÐAR í einni heildar-yfirferð (K.bankaTenging) — EKKI per röð —
   // svo ein bankafærsla sé aldrei eignuð tveimur reikningum (nákvæm match fyrst).
 
   // ---- classify invoices ----
@@ -258,33 +257,31 @@ exports.handler = async (event) => {
   // mesta lagi EINU SINNI — annars myndi ein greiðsla ranglega merkja tvo
   // reikninga (t.d. R-296 2.166.740 greip greiðslu R-306 2.268.025). Nákvæma
   // parið vinnur (cost 0), svo R-296 stendur réttilega eftir ómerkt.
-  const pairs = [];
-  for (const row of t1) {
-    if (row.hidden || row.bidur_porun) continue;   // falin röð og drög sem bíða pörunar grípa ekki bankagreiðslu
-    const kt = row.kt;
-    if (!kt || !inflowByKt.has(kt)) continue;
-    const tolLow = Math.max(5000, row.amount * 0.01);
-    const tolHigh = Math.max(10000, row.amount * 0.08);
-    inflowByKt.get(kt).forEach((b, bi) => {
-      if (b.amount >= row.amount - tolLow && b.amount <= row.amount + tolHigh &&
-          (row.dueMs == null || Date.parse(b.date) >= row.dueMs - 15 * 864e5)) {
-        pairs.push({ row, ref: kt + '#' + bi, b, cost: Math.abs(b.amount - row.amount) });
-      }
-    });
-  }
-  pairs.sort((a, b) => a.cost - b.cost);
-  const usedInflow = new Set();
-  for (const p of pairs) {
-    if (p.row.likely_paid || usedInflow.has(p.ref)) continue;
-    p.row.likely_paid = true;
-    p.row.bank = { amount: p.b.amount, date: p.b.date, text: p.b.text, extra: Math.max(0, Math.round(p.b.amount - p.row.amount)) };
-    usedInflow.add(p.ref);
+  // 05.12.2026: reglan býr í K.bankaTenging (prófuð í test/krofu-flokkun-bankatenging.test.js). Greiddir Payday-reikningar
+  // taka sína innborgun fyrst svo hún grípi ekki ógreiddan reikning sama kúnna; nákvæm upphæð frá öðrum greiðanda tengist
+  // líka (t.d. systurfélag leggur inn greiðslu sem kúnni greiddi á ranga kt.) og er merkt annar_greidandi.
+  const greiddPd = (invoices || []).filter((r) => lc(r.source) === 'payday' && K.PAID.has(lc(r.status)) && r.greidsla_date && (+r.upphaed_total || 0) > 0)
+    .map((r) => ({ lykill: 'g' + r.id, kt: digits(r.kt_greidanda), amount: +r.upphaed_total, greidsla_date: r.greidsla_date }));
+  const ogreiddRadir = t1.filter((row) => !row.hidden && !row.bidur_porun);   // falin röð og drög sem bíða pörunar grípa ekki bankagreiðslu
+  const tenging = K.bankaTenging({
+    greidd: greiddPd,
+    ogreidd: ogreiddRadir.map((row) => ({ lykill: row.inv_key, kt: row.kt, amount: row.amount, gjalddagi: row.gjalddagi })),
+    innborganir,
+  });
+  for (const row of ogreiddRadir) {
+    const b = tenging.ogreidd.get(row.inv_key); if (!b) continue;
+    row.likely_paid = true;
+    row.bank = { amount: b.amount, date: b.date, text: b.text, nafn: b.nafn || null, annar_greidandi: !!b.annar_greidandi,
+      extra: Math.max(0, Math.round(b.amount - row.amount)) };
   }
   for (const row of t1) delete row.dueMs;   // innra hjálparfelt — ekki í svari
+  const bankNyjast = innborganir.reduce((m, b) => (!m || b.date > m ? b.date : m), null);
 
   const likely = t1.filter((r) => r.likely_paid && !r.hidden);
   return json(200, {
     generated_at: new Date().toISOString(),
+    // Bankatengingin (✓ í banka): hvaðan og hve ný — svo viðmótið segi hvenær bankinn var síðast lesinn.
+    banki: { heimild: (bok || []).length ? 'bok_bankafaerslur' : 'bank_transactions', nyjast: bankNyjast, innborganir: innborganir.length },
     newest_timavera: await newestTimavera().catch(() => { warnings.push('timavera_entries lestur mistókst — nýjasta Tímavera-dagsetning óþekkt'); return null; }),
     tier1: rollup(t1),
     tier2: rollup(t2),
