@@ -21,15 +21,21 @@
 //   Skrif: sjálfgefið nægir virkur starfsmaður (6 af 9 virkum notendum eru ekki Admin og vinna í þessum föllum);
 //   föll sem eiga aðeins að vera fyrir stjórnanda fá { stjornandi: true } → 403 fyrir aðra.
 //
-// HAMUR (app_kv 'hub_vord', lesinn með 60 s skyndiminni):
-//   { "hamur": "skraning" | "lokad", "lokud": [föll], "opin": [föll] }
-//   skraning = hleypir í gegn en SKRÁIR í agent_logs hvað hefði verið stöðvað (agent 'vord', action 'myndi_hafna').
-//   lokad    = 401 / 403 / 503 / 502. „opin“ yfirtekur (föll sem kallendur utan vafra ná ekki enn að auðkenna sig fyrir),
-//   „lokud“ lokar einstöku falli þótt hamurinn sé skraning. Röð VANTAR eða er ekki hlutur, eða lestur BREGST →
-//   síðasti þekkti hamur helst (vantar röðin: viðvörun í agent_logs, action 'hamur_vantar'); kaldræsing án gilds
-//   lesturs → HUB_VORD_SJALFGEFID ('lokad' eftir að lokað hefur verið fyrir fullt og allt, annars 'skraning').
+// STIG (lifandi hegðun, 01.12.2026) — sjá stig() neðar:
+//   skraning = sjálfgefið. Auðkenning er keyrð og það sem hefði verið hafnað er skráð
+//              (agent_logs, action 'myndi_hafna'), en beiðnin fer ALLTAF í gegn.
+//              app_kv 'hub_vord' er EKKI lesið: gömul 'lokad' röð endurtók útföllin 17.11
+//              þegar lestur brást (kaldræsing, tímaþak) og öll vafin föll svöruðu 401.
+//   slokkt   = neyðarafköllun, eitt flagg: HUB_VORD_STIG=slokkt. Engin skráning, allt í gegn.
+// 'lokad' er ekki tengt. Claude-lotur, local MCP, hub með slökkt viðmótshlið, Jarvis,
+// brýr og áætlanir kalla án köku; höfnun bíður þar til þeir kallendur eru staðfestir.
+// Supabase hægur eða niðri → action 'ekki_stadfest' og inn, aldrei 401/502 frá hliðinu.
 //
-// BILAR LOKAÐ: innskráningarstillingar ólesanlegar → 503; gagnagrunnur svarar ekki → 502.
+// HAMUR (app_kv 'hub_vord') er enn til í hamurFyrir fyrir seinni áfanga, en hliðið notar hann ekki:
+//   { "hamur": "skraning" | "lokad", "lokud": [föll], "opin": [föll] }
+//
+// hafnad(): innskráningarstillingar ólesanlegar → 503; gagnagrunnur svarar ekki → 502.
+// Það svar notar aðeins daily-health ?send=1 (póstur út), ekki almenna hliðið.
 'use strict';
 const crypto = require('crypto');
 
@@ -203,8 +209,9 @@ async function skra(fall, event, action, utkoma) {
     const h = (event && event.headers) || {};
     const origin = String(h.origin || h.Origin || '').slice(0, 80);
     let ref = String(h.referer || h.Referer || '');
-    try { const u = new URL(ref); ref = u.host + u.pathname; } catch (_) { ref = ref.slice(0, 80); }
-    const lykill = [fall, action, origin, ref].join('|');
+    try { const u = new URL(ref); ref = u.host + u.pathname; } catch (_) { ref = ref.replace(/_hubtoki=[^&\s]*/gi, '').slice(0, 80); }
+    const ua = String(h['user-agent'] || h['User-Agent'] || '').slice(0, 48);
+    const lykill = [fall, action, origin, ref, ua].join('|');
     const t = _skrad.get(lykill);
     if (t && Date.now() - t < 600000) return;
     _skrad.set(lykill, Date.now());
@@ -214,6 +221,15 @@ async function skra(fall, event, action, utkoma) {
         input: { method: event.httpMethod, origin, ref, ua: String(h['user-agent'] || '').slice(0, 60) }, output: utkoma || null }),
     });
   } catch (_) { /* skráning má aldrei fella beiðni */ }
+}
+// Skráning má ekki halda svarinu í hangandi grunni. Fyrsta línan á 10 mín bíður í mesta lagi 400 ms;
+// restin snýr við í skra áður en hún bíður.
+function skraMedThaki(fall, event, action, utkoma) {
+  let t;
+  return Promise.race([
+    skra(fall, event, action, utkoma),
+    new Promise((r) => { t = setTimeout(r, Math.min(FRESTUR_MS, 400)); }),
+  ]).finally(() => clearTimeout(t));
 }
 
 let _vidvT = {};
@@ -249,42 +265,48 @@ function forspurnApps(event) {
     'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': bed.slice(0, 300), 'Access-Control-Max-Age': '600' }, body: '' };
 }
-// ROFINN (18.11.2026). true = hliðið hleypir öllu í gegn; ástæðan stendur í hlid() hér að neðan. Prófin í
-// test/vord.test.js lesa rofann og sleppa hegðunarprófum varðarins á meðan hann er slökktur, í stað
-// þess að falla á hverri ýtingu: CI á main var rautt frá 17.11.2026 kl. 16:47 og eigandinn fékk „Run failed“ póst frá
-// GitHub við hverja ýtingu. Þegar vörðurinn er endurvakinn: settu false — þá vakna prófin sjálf og verða að standast.
-const SLOKKT = true;
+// Eitt flagg. Sjálfgefið skraning. Afturköllun í neyð: HUB_VORD_STIG=slokkt
+// (Netlify-umhverfi, engin kóðabreyting). 'lokad' er hunsað — sjá stig().
+function stig() {
+  return process.env.HUB_VORD_STIG === 'slokkt' ? 'slokkt' : 'skraning';
+}
 async function hlid(event, { fall, stjornandi = false, opidEf = null } = {}) {
   if (!event) return null;
   if (event.httpMethod === 'OPTIONS') return forspurnApps(event);
+  // 17.11.2026 slökkt að beiðni Agnars eftir fail-closed útfall. 01.12.2026: skráningarstig
+  // í stað harðrar framhjáhleypu. app_kv hub_vord er ekki lesið — sú röð læsti öllu þegar
+  // Supabase brást. Afturköllun: HUB_VORD_STIG=slokkt.
+  if (stig() === 'slokkt') return null;
 
-  // ─────────────────────────────────────────────────────────────────────────────────────────────
-  // 17.11.2026 — SLÖKKT AÐ BEIÐNI AGNARS („slökktu á þessu session innskráningar veseni · allt
-  // lamað í öllum sessions · að active sessions fái heimild til að vinna í síðunni").
-  // Ástæða: hliðið er FAIL-CLOSED. Bregðist lestur á app_kv['hub_vord'] (kaldræsing, tímaþak 2,5 s)
-  // verður hamurinn 'lokad' í 60 s og ÖLL vafin föll svara 401 — líka þau sem eru á opin-lista.
-  // Mælt í agent_logs 17.11: action='hafnad' á automations (15×), drive-list, veidin, fjarmal-yfirlit,
-  // kerfisheilsa, krofu-greidslur, nlsh-dashboard — öll á opin-lista eða í skráningarham.
-  // Hliðið hleypir því öllu í gegn (eins og fyrir 06:42 í dag) þar til það er endurhannað FAIL-OPEN.
-  // Forspurn appsins fyrir x-hub-toki (plástur 514) er svarað áfram, línan hér að ofan.
-  // AFTURKALLA: setja SLOKKT = false (efst við hlid) + birta — eftir að hliðið er orðið fail-OPEN.
-  if (SLOKKT) return null;
-  // ─────────────────────────────────────────────────────────────────────────────────────────────
-  if (typeof opidEf === 'function') { try { if (await opidEf(event)) return null; } catch (_) {} }
-  const hamur = await hamurFyrir(fall);
-  // Opinn/skráningarhamur: athugunin má aldrei tefja fallið meira en eitt þak, og skráningin bíður ekki (skra grípur
-  // sjálf allar villur). Lokaður hamur: hvert kall hefur sitt þak; tímafall → 502.
-  const mjukt = hamur !== 'lokad';
-  const h = mjukt ? await medThaki(hver(event), FRESTUR_MS) : await hver(event);
-  let villa = h.villa || 0;
-  if (!villa && stjornandi && !h.stjornandi) villa = 403;
+  if (typeof opidEf === 'function') {
+    try {
+      const opid = await medThaki(Promise.resolve().then(() => opidEf(event)), FRESTUR_MS);
+      if (opid === true) return null;
+    } catch (_) { /* opin slóð sem bregst má ekki loka */ }
+  }
+  let h;
+  try {
+    h = await medThaki(hver(event), FRESTUR_MS);
+  } catch (e) {
+    h = { villa: (e && e.villa) || 502, timi: true };
+  }
+  let villa = (h && h.villa) || 0;
+  if (!villa && stjornandi && !(h && h.stjornandi)) villa = 403;
   if (!villa) {
-    if (h.via === 'toki') skra(fall, event, 'inn', { via: 'toki' }); // sannar að brýrnar virki (bíður ekki)
+    if (h && h.via === 'toki') await skraMedThaki(fall, event, 'inn', { via: 'toki', stig: 'skraning' });
     return null;
   }
-  if (mjukt) { skra(fall, event, 'myndi_hafna', { villa, timi: !!h.timi, hamur }); return null; }
-  await skra(fall, event, 'hafnad', { villa });
-  return hafnad(villa, event);
+  // 502/503/tími: ekki hægt að staðfesta auðkenni. Það er ekki „myndi hafna“ — innskráður
+  // notandi eða gildur tóki má ekki skrást sem óæskilegur þegar grunnurinn er hægur.
+  const infra = !!(h && (h.timi || h.villa === 502 || h.villa === 503));
+  const t = tokiUrBeidni(event);
+  const k = kokur(event)[COOKIE];
+  await skraMedThaki(fall, event, infra ? 'ekki_stadfest' : 'myndi_hafna', {
+    villa, timi: !!(h && h.timi), stig: 'skraning',
+    hefur_toka: !!t,
+    hefur_koku: typeof k === 'string' && k.length > 0,
+  });
+  return null;
 }
 
 // Fjarlægir _hubtoki svo fallið sjálft sjái hann ekki (sum föll ítra yfir allar færibreytur)
@@ -347,6 +369,6 @@ if (typeof fetchUpphaflegt === 'function' && !globalThis.__vordFetch) {
   };
 }
 
-module.exports = { vafinn, hlid, hver, hafnad, SLOKKT, myntaToki, erGildurToki, erGildurSkjalToki, hamurFyrir, eiginFall, TOKI_HAUS, TOKI_QS, HAMUR_KV,
+module.exports = { vafinn, hlid, hver, hafnad, stig, get SLOKKT() { return stig() === 'slokkt'; }, myntaToki, erGildurToki, erGildurSkjalToki, hamurFyrir, eiginFall, TOKI_HAUS, TOKI_QS, HAMUR_KV,
   _endurstilla() { _st = null; _stT = 0; _ham = null; _hamT = 0; _skrad.clear(); _notendur.clear(); _vidvT = {}; },
   _rennaUt() { _hamT = 0; }, _gleymaStillingu() { _st = null; _stT = 0; }, FRESTUR_MS };

@@ -302,9 +302,9 @@ function resp(statusCode, body, headers) { return { statusCode, headers, body };
 {
   const _V = require('./_vord');
   exports._innra = exports.handler;
-  // 18.11.2026: ?send=1 sendir póst á eigandann. Vörðurinn er slökktur síðan 17.11 (_vord.js: SLOKKT) og hleypti þá óinnskráðu
-  // HTTP-kalli í gegn — hver sem er gat látið kerfið senda honum heilsupóst (repóið er opinbert, slóðin finnanleg).
-  // SENDING krefst því ALLTAF innskráningar eða tóka, óháð rofanum. Áætlaða vaktin (daily-health-background) kallar á
+  // 18.11.2026: ?send=1 sendir póst á eigandann. Skráningarstig varðarins (01.12.2026) hleypir óinnskráðum
+  // lestri í gegn — hver sem er gæti annars látið kerfið senda sér heilsupóst (repóið er opinbert).
+  // SENDING krefst því ALLTAF staðfestrar innskráningar eða tóka, óháð stiginu. Áætlaða vaktin (daily-health-background) kallar á
   // _innra og er ósnert; lestur án send er óbreyttur.
   // Athugunin situr UTAN við vafninginn: vafinn() fjarlægir ?_hubtoki= áður en fallið keyrir, svo inni í honum sæist gildur
   // tóki í slóð ekki. Forspurn (OPTIONS) er látin fara beint í vörðinn, sem svarar henni eins og áður.

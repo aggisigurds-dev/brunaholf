@@ -427,8 +427,11 @@ No build step: edit `index.html` and Netlify functions directly. Always-allow-sa
 
 graphify hooks in `.claude/settings.json` will not exist on most Cloud VMs. Ignore them; do not install graphify here.
 
-## Vörðurinn (`_vord.js`) er SLÖKKTUR síðan 17.11 kl. 16:47
-`hlid()` skilar `null` strax eftir CORS-forspurnina. Ástæða: hann var fail-closed — bregðist lestur á
-`app_kv['hub_vord']` (kaldræsing, tímaþak) varð hamurinn `lokad` í 60 s og ÖLL 155 vafin föll svöruðu
-401, líka þau á `opin`-lista. Það lamaði bæði loturnar og vinnu Agnars. Verði hann endurvakinn verður
-hann að vera **fail-OPEN**: náist hamurinn ekki, hleypa í gegn og skrá.
+## Vörðurinn (`_vord.js`) er á SKRÁNINGARSTIGI (01.12.2026)
+Frá 17.11 kl. 16:47 var `hlid()` harðslökkt (`SLOKKT`) eftir fail-closed útfall: lestur á
+`app_kv['hub_vord']` sem brást varð `lokad` og öll vafin föll svöruðu 401. Nú keyrir hliðið
+auðkenninguna (kaka `hub_user` eða tóki `x-hub-toki` / `_hubtoki`) og skráir `myndi_hafna` í
+`agent_logs`, en **hleypir alltaf í gegn**. Það les ekki `hub_vord`. Supabase hægur eða niðri
+lokar hvorki innskráðum né þeim sem bera tóka. Neyðarafköllun, eitt flagg:
+`HUB_VORD_STIG=slokkt` í umhverfi Netlify. Höfnun óauðkenndra er ekki tengd — Claude, local MCP,
+hub með slökkt viðmótshlið og brýr kalla án köku.
