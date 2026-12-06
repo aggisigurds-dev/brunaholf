@@ -1218,10 +1218,11 @@ body[data-tab="reikningatenglar"] #luna-fab{display:none !important}
 /* ======= Yfirlit · editorial dashboard layer (2026-05-20) ======= */
 /* Display serif for headlines + numerals; body stays Inter. */
 .yf-hero{
-  display:grid;grid-template-columns:1.4fr 1fr;gap:16px;
+  display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;
   margin:6px 0 22px;align-items:stretch;
 }
-@media(max-width:720px){.yf-hero{grid-template-columns:1fr}}
+.yf-hero > *{min-width:0}
+@media(max-width:720px){.yf-hero{grid-template-columns:minmax(0,1fr)}}
 .yf-hero .greet{
   background:var(--card);
   border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;
@@ -1293,10 +1294,10 @@ body[data-tab="reikningatenglar"] #luna-fab{display:none !important}
 .section-head a.go:hover{border-color:var(--red);background:var(--red-bg)}
 
 /* Two-column band for live-state and next-actions */
-.yf-band{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
-@media(max-width:720px){.yf-band{grid-template-columns:1fr}}
+.yf-band{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:22px}
+@media(max-width:720px){.yf-band{grid-template-columns:minmax(0,1fr)}}
 .yf-band .panel{
-  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;
+  min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;
   box-shadow:var(--shadow-sm);
 }
 .yf-band .panel h3{

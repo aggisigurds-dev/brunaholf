@@ -75,13 +75,31 @@
     }
   });
 
-  // Fljótandi rofi neðst til vinstri (fullur-skjár ham; sýnir valið tæki sem virkt).
+  // Rofi í topbar á tölvu svo hann hylji ekki hliðarstikuna (J.A.R.V.I.S./TurboPaint/nafn);
+  // neðst í miðju á síma (z-index:12 < skúffan z-index:15) og færist sjálfkrafa við breiddarbreytingu.
   function buildFloatingToggle(active) {
     var host = document.createElement('div');
     host.id = '_bh-viewmode';
-    host.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:2147483000';
-    host.appendChild(seg(active || 'desktop', pick));
-    document.body.appendChild(host);
+    var bar = seg(active || 'desktop', pick);
+    host.appendChild(bar);
+    function place() {
+      var topbar = window.innerWidth >= 780 && document.querySelector('header.topbar');
+      if (topbar) {
+        host.style.cssText = 'display:inline-flex;align-items:center;order:0;margin-left:8px;margin-right:0;flex:none';
+        bar.style.padding = '2px';
+        bar.querySelectorAll('button').forEach(function (b) { b.style.minWidth = '36px'; b.style.padding = '3px 6px'; });
+        var sync = document.getElementById('editToggle') || document.getElementById('sync-badge');
+        if (sync && sync.parentNode === topbar) topbar.insertBefore(host, sync);
+        else if (host.parentNode !== topbar) topbar.appendChild(host);
+        return;
+      }
+      host.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:8px;z-index:12';
+      bar.style.padding = '3px';
+      bar.querySelectorAll('button').forEach(function (b) { b.style.minWidth = '46px'; b.style.padding = '5px 8px'; });
+      if (host.parentNode !== document.body) document.body.appendChild(host);
+    }
+    place();
+    window.addEventListener('resize', place);
   }
 
   // Device-rammi: fela venjulega appið, sýna miðjaðan iframe í tæki-breidd.

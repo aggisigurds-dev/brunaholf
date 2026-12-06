@@ -252,12 +252,12 @@
 }
 @media (max-width:860px){
   /* valmyndin kemst ekki öll fyrir: hún skrunar til hliðar og dofnar út þar sem meira er */
-  .bh2 .w-topbar .bh2-topnav{-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent);padding-right:24px}
+  .bh2 .w-topbar .bh2-topnav{-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent);padding-right:24px}
 }
 @media (max-width:700px){
   .bh2 .w-topbar .w-contact-btn{display:none}
   .w-only-m{display:flex!important}
-  .bh2 .w-topbar .bh2-topnav{-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent);padding-right:24px}
+  .bh2 .w-topbar .bh2-topnav{-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent);padding-right:24px}
   .bh2 .w-hero::after{background:linear-gradient(90deg,var(--navy-950) 26%,rgba(2,25,60,.74) 60%,rgba(2,25,60,.3) 100%),linear-gradient(180deg,rgba(233,240,250,0) 62%,var(--page) 100%);background:linear-gradient(90deg,var(--navy-950) 26%,color-mix(in srgb,var(--navy-950) 74%,transparent) 60%,color-mix(in srgb,var(--navy-950) 30%,transparent) 100%),linear-gradient(180deg,color-mix(in srgb,var(--page) 0%,transparent) 62%,var(--page) 100%)}
   .bh2 .w-hero--video::after{background:linear-gradient(90deg,rgba(2,25,60,.86) 0%,rgba(2,25,60,.74) 70%,rgba(2,25,60,.5) 100%),linear-gradient(180deg,rgba(233,240,250,0) 74%,var(--page) 100%);background:linear-gradient(90deg,color-mix(in srgb,var(--navy-950) 86%,transparent) 0%,color-mix(in srgb,var(--navy-950) 74%,transparent) 70%,color-mix(in srgb,var(--navy-950) 50%,transparent) 100%),linear-gradient(180deg,color-mix(in srgb,var(--page) 0%,transparent) 74%,var(--page) 100%)}
   .w-hero--video :is(.w-hero__mynd,.w-hero__video){object-position:var(--hetja-pos,60% top)}
