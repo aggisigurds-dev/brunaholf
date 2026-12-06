@@ -81,6 +81,12 @@ exports.handler = async (event) => {
   if (!P.dbReady()) return P.json(500, { error: 'Supabase env missing' });
   let hver;
   try { hver = await notandi(event); } catch (e) { return hafnad(502); }
+  // 06.12.2026: Jarvis innfelldur í Slökkvitækis-appinu sendir ekki kökuna (SameSite=Lax milli vefja), heldur tíma-tóka
+  // sem appið myntar aðeins handa innskráðum starfsmanni (js/hub-bru.js ← slokkvitaeki 514 ← /api/bh-toki). Tókinn
+  // opnar LESTUR reglubókarinnar; skrif krefjast áfram Admin-köku. Agnar sá „Reglubókin er lokuð" í appinu sínu.
+  if (hver.villa === 401 && event.httpMethod === 'GET') {
+    try { const h = await require('./_vord').hver(event); if (h && h.via === 'toki') hver = h; } catch (e) { /* hver stendur */ }
+  }
   if (hver.villa) return hafnad(hver.villa);
   try {
     if (event.httpMethod === 'POST') {

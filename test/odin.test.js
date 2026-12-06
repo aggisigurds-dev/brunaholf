@@ -204,3 +204,21 @@ test('ógild beiðni: óþekkt aðgerð, id vantar, regla ekki til', async () =>
   assert.equal((await kall('POST', { action: 'stadfesta', id: 999 }, stjori())).statusCode, 404);
   assert.equal((await kall('POST', { action: 'domur', id: 10, domur: 'kannski' }, stjori())).statusCode, 400);
 });
+
+// 06.12.2026: Jarvis innfelldur í Slökkvitækis-appinu sendir tíma-tóka (x-hub-toki) í stað köku. Tókinn opnar LESTUR,
+// aldrei skrif; falsaður eða útrunninn tóki opnar ekkert.
+test('tíma-tóki appsins: les reglubókina, en skrifar ekki; falsaður tóki fær 401', async () => {
+  nyGogn();
+  const m = Math.floor(Date.now() / 60000);
+  const gildur = m + '.' + crypto.createHmac('sha256', LEYND).update('hub-api|' + m).digest('hex');
+  const r = await lesa(await kall('GET', null, { 'x-hub-toki': gildur }));
+  assert.equal(r.status, 200);
+  assert.equal(r.json.reglur.length, REGLUR.length);
+  const p = await kall('POST', { action: 'heimild', id: 1, heimild: 'sjalfur' }, { 'x-hub-toki': gildur });
+  assert.equal(p.statusCode, 401);
+  assert.equal(SKRIF.length, 0);
+  const falsadur = m + '.' + crypto.createHmac('sha256', 'rangt-leyndarmal').update('hub-api|' + m).digest('hex');
+  assert.equal((await kall('GET', null, { 'x-hub-toki': falsadur })).statusCode, 401);
+  const gamall = (m - 60) + '.' + crypto.createHmac('sha256', LEYND).update('hub-api|' + (m - 60)).digest('hex');
+  assert.equal((await kall('GET', null, { 'x-hub-toki': gamall })).statusCode, 401);
+});
