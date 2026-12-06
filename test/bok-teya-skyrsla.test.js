@@ -27,3 +27,10 @@ test('samanburður: sama skýrsla tvisvar telst einu sinni, mánaðaryfirlit ræ
   b = S.bera([dags, { manadarleg: true, dagar: [d('2026-03-04', 3, 1500), d('2026-02-01', 1, 5)] }], posi);
   assert.deepStrictEqual(b.fravik, [{ dags: '2026-03-04', skyrsla_n: 3, skyrsla: 1500, posi_n: 2, posi: 1000 }]);
 });
+
+test('samanburður: dagur eftir að posaskránni lýkur er „á eftir“, ekki frávik; ólesnar nýlegar skýrslur eru taldar', () => {
+  const posi = [{ faersludagur: '2026-03-04', upphaed: 1000, tegund: 'PAYMENT', teya_stada: 'SAMÞYKKT' }];
+  const b = S.bera([{ received_at: '2026-03-09T12:00:00Z', dagar: [{ dags: '2026-03-04', n: 1, sala: 1000 }, { dags: '2026-03-06', n: 2, sala: 800 }] },
+    { received_at: '2026-03-08T12:00:00Z', dagar: [], villa: 'x' }, { received_at: '2025-12-01T12:00:00Z', dagar: [], villa: 'x' }], posi);
+  assert.deepStrictEqual([b.stemma, b.fravik.length, b.eftir.map((d) => d.dags), b.olesnar], [1, 0, ['2026-03-06'], 1]);
+});

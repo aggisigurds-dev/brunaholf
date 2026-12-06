@@ -94,7 +94,7 @@ function bera(skyrslur, posi) {
     if (t.teya_stada !== 'SAMÞYKKT' || t.tegund === 'REFUND') continue;
     const x = pm.get(k) || { n: 0, sala: 0 }; x.n++; x.sala += Math.round(+t.upphaed); pm.set(k, x);
   }
-  const fravik = [];
+  const fravik = [], eftir = [];   // eftir = söludagar sem posaskráin nær ekki til enn: hún er á eftir, ekki röng
   const rod = [...sd.values()].sort((a, b) => a.dags.localeCompare(b.dags));
   const nyjasti = rod.length ? rod[rod.length - 1].dags : null;
   // Aðeins síðustu 90 dagar: eldri skýrslur (fyrir júlí 2026) dagsettu sölu degi síðar og segja ekkert um stöðuna núna.
@@ -105,9 +105,12 @@ function bera(skyrslur, posi) {
     if (d.dags < fra) continue;
     const p = pm.get(d.dags) || { n: 0, sala: 0 };
     if (p.n === d.n && Math.abs(p.sala - d.sala) <= 1) stemma++;
-    else fravik.push({ dags: d.dags, skyrsla_n: d.n, skyrsla: d.sala, posi_n: p.n, posi: p.sala });
+    else (d.dags > posiTil ? eftir : fravik).push({ dags: d.dags, skyrsla_n: d.n, skyrsla: d.sala, posi_n: p.n, posi: p.sala });
   }
-  return { nyjasti, posiTil, fra, stemma, fravik };
+  // Skýrslur síðustu 40 daga sem ekki tókst að lesa (t.d. ef Teya breytir sniðinu): sagt á skjánum, aldrei þaggað.
+  const sidast = skyrslur.reduce((m, s) => Math.max(m, Date.parse(s.received_at) || 0), 0);
+  const olesnar = skyrslur.filter((s) => s.villa && Date.parse(s.received_at) > sidast - 40 * 86400000).length;
+  return { nyjasti, posiTil, fra, stemma, fravik, eftir, olesnar };
 }
 
 module.exports = { lesaSkyrslu, textiUrPdf, soludagar, bera, sida };

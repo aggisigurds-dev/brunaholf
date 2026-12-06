@@ -44,14 +44,19 @@
     const k = s.gogn.skyrslur;
     if (!k) return '<div class="bk-kort bk-villa" style="padding:10px 12px;margin-bottom:10px">Náði ekki í uppgjörsskýrslur Teya.</div>';
     const rod = (h, litur) => '<div class="bk-kort" style="padding:10px 12px;margin-bottom:10px;border-left:4px solid ' + litur + ';font-size:13px">' + h + '</div>';
-    if (!k.nyjasti) return rod('Engar uppgjörsskýrslur lesnar enn. Smelltu á „Sækja nýtt frá Teya“.', '#8f6a1c');
-    const haus = '<b>Uppgjörsskýrslur Teya (úr bókhaldspóstinum) ná til söludags ' + dagur(k.nyjasti) + '.</b> Posaskráin nær til ' + dagur(k.posiTil) + '.';
-    if (!k.fravik.length) return rod(haus + '<div style="margin-top:4px">✓ Allir ' + k.stemma + ' söludagar frá ' + dagur(k.fra) + ' stemma við posaskrána.</div>', '#2f6b1f');
-    const l = k.fravik.slice().reverse();
-    return rod(haus + '<div style="margin:6px 0 2px">' + l.length + ' söludagar stemma ekki (' + k.stemma + ' stemma):</div>'
-      + l.slice(0, 12).map((f) => '<div style="font-variant-numeric:tabular-nums">' + dagur(f.dags) + ': skýrslan ' + f.skyrsla_n + ' sölur, ' + kr(f.skyrsla) + ' kr. · posaskráin ' + f.posi_n + ', ' + kr(f.posi) + ' kr.</div>').join('')
-      + (l.length > 12 ? '<div>… og ' + (l.length - 12) + ' dagar til viðbótar</div>' : '')
-      + '<div style="margin-top:6px">Stakar færslur koma aðeins úr Færsluskýrslunni (CSV): <a href="' + TEYA_SLOD + '" target="_blank" rel="noopener" style="display:inline-block;padding:12px 4px">opna Teya</a>, sæktu hana frá ' + dagur(k.fravik[0].dags) + ' og lestu hana inn hér.</div>', '#a32d2d');
+    const fjoldi = (n, ein, fleiri) => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? ein : fleiri);
+    const olesid = k.olesnar ? '<div class="bk-villa" style="margin-top:4px">' + fjoldi(k.olesnar, 'skýrsla', 'skýrslur') + ' síðustu 40 daga tókst ekki að lesa. Biddu Claude að skoða.</div>' : '';
+    if (!k.nyjasti) return rod('Engar uppgjörsskýrslur lesnar enn. Smelltu á „Sækja nýtt frá Teya“.' + olesid, '#8f6a1c');
+    const linur = (l) => l.slice(0, 12).map((f) => '<div style="font-variant-numeric:tabular-nums">' + dagur(f.dags) + ': skýrslan ' + fjoldi(f.skyrsla_n, 'sala', 'sölur') + ', ' + kr(f.skyrsla) + ' kr.' + (f.dags > k.posiTil ? '' : ' · posaskráin ' + f.posi_n + ', ' + kr(f.posi) + ' kr.') + '</div>').join('')
+      + (l.length > 12 ? '<div>… og ' + fjoldi(l.length - 12, 'dagur', 'dagar') + ' til viðbótar</div>' : '');
+    const eftir = k.eftir || [], rangir = k.fravik;
+    let h = '<b>Uppgjörsskýrslur Teya (úr bókhaldspóstinum) ná til söludags ' + dagur(k.nyjasti) + '.</b> Posaskráin nær til ' + dagur(k.posiTil) + '.';
+    if (!rangir.length) h += '<div style="margin-top:4px">✓ ' + (k.stemma === 1 ? '1 söludagur' : 'Allir ' + fjoldi(k.stemma, 'söludagur', 'söludagar')) + ' frá ' + dagur(k.fra) + ' í posaskránni ' + (k.stemma % 10 === 1 && k.stemma % 100 !== 11 ? 'stemmir' : 'stemma') + ' við skýrslurnar.</div>';
+    else h += '<div class="bk-villa" style="margin:6px 0 2px">' + fjoldi(rangir.length, 'söludagur stemmir', 'söludagar stemma') + ' ekki (' + k.stemma + ' í lagi):</div>' + linur(rangir.slice().reverse());
+    if (eftir.length) h += '<div style="margin:6px 0 2px;font-weight:600">Posaskráin er á eftir: ' + fjoldi(eftir.reduce((a, f) => a + f.skyrsla_n, 0), 'sala', 'sölur') + ', ' + kr(eftir.reduce((a, f) => a + f.skyrsla, 0)) + ' kr. vantar.</div>' + linur(eftir);
+    const vantar = rangir.concat(eftir).map((f) => f.dags).sort()[0];
+    if (vantar) h += '<div style="margin-top:6px">Stakar færslur koma aðeins úr Færsluskýrslunni (CSV): <a href="' + TEYA_SLOD + '" target="_blank" rel="noopener" style="display:inline-block;padding:12px 4px">opna Teya</a>, sæktu hana frá ' + dagur(vantar) + ' og lestu hana inn hér.</div>';
+    return rod(h + olesid, rangir.length || k.olesnar ? '#a32d2d' : eftir.length ? '#8f6a1c' : '#2f6b1f');
   }
 
   function manadaTafla() {
