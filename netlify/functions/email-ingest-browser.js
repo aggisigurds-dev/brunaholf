@@ -17,13 +17,13 @@
 //     Body:   {
 //       account: "eldklar@eldklar.is",
 //       folder:  "INBOX",
-//       insert_only?: true,    // ignore-duplicates instead of merge (n8n flow)
-//       source_path?: "",      // override the stored source_path pointer. Send ""
-//                              // (empty) for cloud mail with no local mbox copy
-//                              // (the n8n Graph flow) so the row stores null and
-//                              // postmoppur reports "fetched elsewhere" instead of
-//                              // enqueueing a doomed Thunderbird fetch. Omit →
-//                              // defaults to "browser-extension".
+//       insert_only?: true,    // ignore-duplicates instead of merge, AND (unless
+//                              // source_path is given) defaults source_path to null
+//                              // — cloud mail (n8n Graph) has no local mbox copy.
+//       source_path?: "",      // override the stored source_path pointer. Rarely
+//                              // needed: insert_only already nulls it. Explicit ""
+//                              // forces null; a string sets that literal pointer.
+//                              // Omit without insert_only → "browser-extension".
 //       emails:  [
 //         { message_id, sender_name, sender_email, subject, snippet,
 //           received_at, has_attachment? },
@@ -97,13 +97,14 @@ exports.handler = async (event) => {
   const resolution = insertOnly ? 'ignore-duplicates' : 'merge-duplicates';
   // source_path is the local-mbox pointer postmoppur.js uses to fetch attachments
   // (postmoppur:141 — a falsy value means "no local copy; fetched elsewhere"). The
-  // Chrome extension's rows are tagged 'browser-extension'; a caller with no local
-  // mbox copy (the n8n Microsoft-Graph flow) sends source_path:"" so the row stores
-  // null and postmoppur never enqueues a doomed Thunderbird fetch for it. Omitting
-  // the field keeps the extension's default so its own rows are unchanged.
+  // Chrome extension's rows are tagged 'browser-extension'. A cloud caller with no
+  // local mbox copy (the n8n Microsoft-Graph flow) has none, so insert_only mode
+  // defaults source_path to null: postmoppur then never enqueues a doomed
+  // Thunderbird fetch for it, and the n8n node needs no source_path field. An
+  // explicit source_path always wins ("" → null; a string → that literal pointer).
   const sourcePath = ('source_path' in body)
     ? (String(body.source_path || '').trim() || null)
-    : 'browser-extension';
+    : (insertOnly ? null : 'browser-extension');
 
   if (!account) return json(400, { error: 'account vantar' });
   if (!emails.length) return json(200, { ok: true, account, folder, received: 0, upserted: 0 });
