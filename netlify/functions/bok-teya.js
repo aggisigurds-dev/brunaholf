@@ -3,12 +3,17 @@
 //   GET  /api/bok-teya                                   → { faerslur, solur (paraðar), yfirlit }   (skrifar ekkert)
 //   POST { action:'flytja_inn', csv, nafn, profa? }       „Færsluskýrsla“ Teya (CSV); endurtekinn innlestur tvítelur aldrei
 //   POST { action:'para' }                                parar aftur (t.d. eftir að sölur hafa verið leiðréttar)
+//   POST { action:'uppfaera', framhald? }                 sækir nýjar uppgjörsskýrslur Teya í bókhaldspóstinn, les þær
+//                                                         og parar aftur; { eftir } > 0 → kalla aftur með framhald:true
 //   POST { action:'merkja', id, stada:'stadfest'|'hunsad'|'nytt' }
 //
-// Skrifar AÐEINS í bok_posafaerslur. `solur` er lesin, aldrei breytt. Aðeins stjórnandi.
+// Skrifar AÐEINS í bok_posafaerslur og bok_teya_skyrslur (uppfaera keyrir auk þess venjulegt Gmail-innsog á
+// reporting@teya.com). `solur` er lesin, aldrei breytt. Aðeins stjórnandi.
 'use strict';
 const B = require('./_bok');
 const T = require('./_bok-teya');
+const SK = require('./_bok-teya-skyrsla');
+const HOLF = 'bokhald@eldklar.is';
 
 const allt = async (path) => {
   const ut = [];
@@ -34,6 +39,45 @@ async function paraAftur() {
   const br = T.breytingar(teya, solur);
   if (br.length) await skrifa(br, 'id', 'merge-duplicates');
   return br.length;
+}
+
+const skyrslurLesnar = () => allt('bok_teya_skyrslur?select=*&order=vidhengi_id');
+
+/* Venjulega Gmail-innsogið, þrengt við skýrslupóst Teya, með viðhengjum. Bilun er sögð, aldrei þögguð. */
+async function saekjaPost() {
+  try {
+    const gi = require('./gmail-ingest');
+    const r = await (gi._innra || gi.handler)({ httpMethod: 'GET', queryStringParameters: { account: HOLF, days: '40', q: 'from:reporting@teya.com', vidhengi: '1' } }, {});
+    const j = JSON.parse(r.body || '{}');
+    if (r.statusCode >= 300 || j.ok === false) return { villa: String(j.error || 'Gmail svaraði ' + r.statusCode).slice(0, 200) };
+    const v = j.vidhengi || {};
+    return v.villur ? { villa: String((v.villulisti || [])[0] || 'viðhengi sóttust ekki').slice(0, 200) } : {};
+  } catch (e) {
+    return { villa: String(e.message || e).slice(0, 200) };
+  }
+}
+
+async function uppfaera(b) {
+  const byrjun = Date.now();
+  const postur = b.framhald ? {} : await saekjaPost();
+  const [vidh, til] = await Promise.all([
+    allt('postur_vidhengi?select=id,storage_path,received_at&account=eq.' + HOLF + '&filename=ilike.Teya_settlement_report*&order=received_at.desc,id.desc'),
+    skyrslurLesnar(),
+  ]);
+  const lesid = new Set(til.map((x) => +x.vidhengi_id));
+  const bida = vidh.filter((v) => v.storage_path && !lesid.has(+v.id));
+  let nyjar = 0, mistokst = 0, i = 0;
+  for (; i < bida.length && Date.now() - byrjun < 7000; i++) {
+    const v = bida[i];
+    const r = await fetch(process.env.SUPABASE_URL + '/storage/v1/object/postur-vidhengi/' + String(v.storage_path).split('/').map(encodeURIComponent).join('/'), { headers: B.sbH() });
+    if (!r.ok) { mistokst++; continue; }
+    let y; try { y = SK.lesaSkyrslu(await SK.textiUrPdf(Buffer.from(await r.arrayBuffer()))); } catch (e) { y = { villa: 'PDF-skráin las ekki' }; }
+    await B.sb('bok_teya_skyrslur?on_conflict=vidhengi_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ vidhengi_id: v.id, received_at: v.received_at, manadarleg: !!y.manadarleg, greitt_dags: y.greitt_dags || null, dagar: y.dagar || [], villa: y.villa || null }) });
+    if (!y.villa) nyjar++;
+  }
+  const eftir = bida.length - i;
+  const parad = eftir ? 0 : await paraAftur();
+  return B.json(200, { ok: true, nyjar, eftir, mistokst, parad, posturVilla: postur.villa || null });
 }
 
 async function flytjaInn(b) {
@@ -68,6 +112,7 @@ exports.handler = async (event) => {
       let b = {}; try { b = JSON.parse(event.body || '{}'); } catch (_) { return B.json(400, { error: 'Ógilt JSON' }); }
       if (b.action === 'flytja_inn') return await flytjaInn(b);
       if (b.action === 'para') return B.json(200, { ok: true, breytt: await paraAftur() });
+      if (b.action === 'uppfaera') return await uppfaera(b);
       if (b.action === 'merkja') {
         const id = String(b.id || '');
         if (!/^[0-9a-f-]{36}$/.test(id) || !['stadfest', 'hunsad', 'nytt'].includes(b.stada)) return B.json(400, { error: 'id eða staða ógild' });
@@ -83,13 +128,13 @@ exports.handler = async (event) => {
       return B.json(400, { error: 'action óþekkt' });
     }
     if (event.httpMethod !== 'GET') return B.json(405, { error: 'Aðferð ekki leyfð' });
-    const [teya, solur] = await Promise.all([teyaRadir(), solurAllar()]);
+    const [teya, solur, skyrslur] = await Promise.all([teyaRadir(), solurAllar(), skyrslurLesnar().catch(() => null)]);
     const y = T.yfirlit(teya, solur);
     const stutt = (s) => ({ id: s.id, num: s.num, nafn: s.customer_nafn, samtals: +s.samtals, mati: s.paid_method || s.greitt_med, timi: s.paid_at || s.created_at });
     const tengdar = new Set(teya.map((t) => String(t.matched_sala_id || '')));
     const solurT = {}; solur.filter((s) => tengdar.has(String(s.id))).forEach((s) => { solurT[s.id] = stutt(s); });
     y.solur_an = y.solur_an.map(stutt);
-    return B.json(200, { faerslur: teya.map((t) => ({ id: t.id, tegund: t.tegund, dags: t.faersludagur, timi: String(t.timi).slice(0, 5), posi: t.nafn_posa || t.audkenni_taekis, teya: t.teya_stada, upphaed: +t.upphaed, stada: t.stada, sala: t.matched_sala_id, nota: t.nota })), solur: solurT, yfirlit: y });
+    return B.json(200, { faerslur: teya.map((t) => ({ id: t.id, tegund: t.tegund, dags: t.faersludagur, timi: String(t.timi).slice(0, 5), posi: t.nafn_posa || t.audkenni_taekis, teya: t.teya_stada, upphaed: +t.upphaed, stada: t.stada, sala: t.matched_sala_id, nota: t.nota })), solur: solurT, yfirlit: y, skyrslur: skyrslur && SK.bera(skyrslur, teya) });
   } catch (e) {
     return B.json(500, { error: String(e.message || e).slice(0, 300) });
   }
