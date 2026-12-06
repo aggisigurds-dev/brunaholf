@@ -39,6 +39,26 @@
       + t('an', 'Posi tók við, engin sala fannst', '#a32d2d') + kassi('solur', 'Kortasala skráð, ekkert í posa', an.length, summa(an, (x) => x.samtals), '#6d3f8c') + '</div>';
   }
 
+  const TEYA_SLOD = 'https://business.teya.com';
+  function skyrslukassi() {
+    const k = s.gogn.skyrslur;
+    if (!k) return '<div class="bk-kort bk-villa" style="padding:10px 12px;margin-bottom:10px">Náði ekki í uppgjörsskýrslur Teya.</div>';
+    const rod = (h, litur) => '<div class="bk-kort" style="padding:10px 12px;margin-bottom:10px;border-left:4px solid ' + litur + ';font-size:13px">' + h + '</div>';
+    const fjoldi = (n, ein, fleiri) => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? ein : fleiri);
+    const olesid = k.olesnar ? '<div class="bk-villa" style="margin-top:4px">' + fjoldi(k.olesnar, 'skýrsla', 'skýrslur') + ' síðustu 40 daga tókst ekki að lesa. Biddu Claude að skoða.</div>' : '';
+    if (!k.nyjasti) return rod('Engar uppgjörsskýrslur lesnar enn. Smelltu á „Sækja nýtt frá Teya“.' + olesid, '#8f6a1c');
+    const linur = (l) => l.slice(0, 12).map((f) => '<div style="font-variant-numeric:tabular-nums">' + dagur(f.dags) + ': skýrslan ' + fjoldi(f.skyrsla_n, 'sala', 'sölur') + ', ' + kr(f.skyrsla) + ' kr.' + (f.dags > k.posiTil ? '' : ' · posaskráin ' + f.posi_n + ', ' + kr(f.posi) + ' kr.') + '</div>').join('')
+      + (l.length > 12 ? '<div>… og ' + fjoldi(l.length - 12, 'dagur', 'dagar') + ' til viðbótar</div>' : '');
+    const eftir = k.eftir || [], rangir = k.fravik;
+    let h = '<b>Uppgjörsskýrslur Teya (úr bókhaldspóstinum) ná til söludags ' + dagur(k.nyjasti) + '.</b> Posaskráin nær til ' + dagur(k.posiTil) + '.';
+    if (!rangir.length) h += '<div style="margin-top:4px">✓ ' + (k.stemma === 1 ? '1 söludagur' : 'Allir ' + fjoldi(k.stemma, 'söludagur', 'söludagar')) + ' frá ' + dagur(k.fra) + ' í posaskránni ' + (k.stemma % 10 === 1 && k.stemma % 100 !== 11 ? 'stemmir' : 'stemma') + ' við skýrslurnar.</div>';
+    else h += '<div class="bk-villa" style="margin:6px 0 2px">' + fjoldi(rangir.length, 'söludagur stemmir', 'söludagar stemma') + ' ekki (' + k.stemma + ' í lagi):</div>' + linur(rangir.slice().reverse());
+    if (eftir.length) h += '<div style="margin:6px 0 2px;font-weight:600">Posaskráin er á eftir: ' + fjoldi(eftir.reduce((a, f) => a + f.skyrsla_n, 0), 'sala', 'sölur') + ', ' + kr(eftir.reduce((a, f) => a + f.skyrsla, 0)) + ' kr. vantar.</div>' + linur(eftir);
+    const vantar = rangir.concat(eftir).map((f) => f.dags).sort()[0];
+    if (vantar) h += '<div style="margin-top:6px">Stakar færslur koma aðeins úr Færsluskýrslunni (CSV): <a href="' + TEYA_SLOD + '" target="_blank" rel="noopener" style="display:inline-block;padding:12px 4px">opna Teya</a>, sæktu hana frá ' + dagur(vantar) + ' og lestu hana inn hér.</div>';
+    return rod(h + olesid, rangir.length || k.olesnar ? '#a32d2d' : eftir.length ? '#8f6a1c' : '#2f6b1f');
+  }
+
   function manadaTafla() {
     const m = s.gogn.yfirlit.manudir;
     if (!m.length) return '';
@@ -70,9 +90,9 @@
     const g = s.gogn;
     const meta = view.querySelector('#bk-ty-meta');
     if (meta) meta.textContent = g.faerslur.length ? 'Posagögn ' + dagur(g.yfirlit.posiFra) + ' – ' + dagur(g.yfirlit.posiTil) + ' · ' + g.faerslur.length + ' færslur' + (g.yfirlit.kerfiFra ? ' · sölukerfið frá ' + dagur(g.yfirlit.kerfiFra) : '') : 'Engin posagögn lesin inn enn.';
-    if (!g.faerslur.length) { h.innerHTML = '<div class="bk-tomt">Sæktu „Færsluskýrslu“ sem CSV á business.teya.com (Sala → Færslur → Sækja) og smelltu á „Lesa inn posaskrá“.</div>'; return; }
+    if (!g.faerslur.length) { h.innerHTML = skyrslukassi() + '<div class="bk-tomt">Sæktu „Færsluskýrslu“ sem CSV á business.teya.com (Sala → Færslur → Sækja) og smelltu á „Lesa inn posaskrá“.</div>'; return; }
     const sol = s.syna === 'solur', l = sol ? solurAn() : radir(), n = 100 * s.sidur;
-    h.innerHTML = samantekt() + manadaTafla() + '<div class="bk-kort">' + (l.length ? l.slice(0, n).map(sol ? solulina : lina).join('') : '<div class="bk-tomt">Ekkert í þessum flokki.</div>')
+    h.innerHTML = skyrslukassi() + samantekt() + manadaTafla() + '<div class="bk-kort">' + (l.length ? l.slice(0, n).map(sol ? solulina : lina).join('') : '<div class="bk-tomt">Ekkert í þessum flokki.</div>')
       + (l.length > n ? '<div style="padding:10px;text-align:center">' + takki('meira', '', 'Sýna fleiri (' + (l.length - n) + ' eftir)') + '</div>' : '') + '</div>';
   }
   function skel() {
@@ -81,7 +101,7 @@
       + '<h1 class="rg-h1">Posi (Teya)</h1><div class="rg-sub" id="bk-ty-meta">Sækir…</div></div><div class="rg-controls">'
       + '<select id="bk-ty-man" aria-label="Mánuður" class="bk-val2"><option value="">Allt tímabilið</option>' + man.map((m) => '<option value="' + m + '"' + (m === s.man ? ' selected' : '') + '>' + MAN[+m.slice(5) - 1] + ' ' + m.slice(0, 4) + '</option>').join('') + '</select>'
       + '<select id="bk-ty-syna" aria-label="Hvað á að sýna" class="bk-val2">' + SIUR.map((x) => '<option value="' + x[0] + '"' + (x[0] === s.syna ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select>'
-      + '<input type="file" id="bk-ty-skra" accept=".csv,text/csv" style="display:none"><button class="rg-tool" data-ty="innfl">Lesa inn posaskrá</button><button class="rg-tool" data-ty="para" title="Keyra pörunina aftur eftir að sölur hafa verið leiðréttar">Para aftur</button></div></div>'
+      + '<button class="rg-tool" data-ty="uppfaera" style="min-height:44px;font-weight:700;border-width:2px" title="Sækir nýjustu uppgjörsskýrslur Teya í bókhaldspóstinn og parar aftur við sölurnar">🔄 Sækja nýtt frá Teya</button><input type="file" id="bk-ty-skra" accept=".csv,text/csv" style="display:none"><button class="rg-tool" data-ty="innfl" style="min-height:44px">Lesa inn posaskrá</button><button class="rg-tool" data-ty="para" style="min-height:44px" title="Keyra pörunina aftur eftir að sölur hafa verið leiðréttar">Para aftur</button></div></div>'
       + '<div class="bk-bod" id="bk-ty-bod">' + s.bod + '</div><div id="bk-ty"></div></div>';
   }
   const bod = (h) => { s.bod = h; const b = view.querySelector('#bk-ty-bod'); if (b) b.innerHTML = h; };
@@ -100,6 +120,21 @@
     await endurnyja();
   });
 
+  const saekja = () => gera(async () => {
+    bod('Sæki uppgjörsskýrslur Teya í bókhaldspóstinn …');
+    let j = await api({ action: 'uppfaera' }), nyjar = j.nyjar, mistokst = j.mistokst;
+    const posturVilla = j.posturVilla, postar = j.postar;
+    for (let i = 0; j.eftir && i < 40; i++) {
+      bod('Les skýrslur … ' + j.eftir + ' eftir');
+      j = await api({ action: 'uppfaera', framhald: true }); nyjar += j.nyjar; mistokst += j.mistokst;
+    }
+    const nu = new Date().toLocaleTimeString('is-IS', { hour: '2-digit', minute: '2-digit' });
+    s.bod = (posturVilla ? '<span class="bk-villa">Náði ekki í póstinn (' + esc(posturVilla) + '). Staðan hér byggir á skýrslum sem voru komnar.</span> ' : '')
+      + '<span class="bk-ok">Uppfært kl. ' + nu + ': ' + (postar != null ? postar + ' skýrslupóstar síðustu 40 daga, ' : '') + (nyjar ? nyjar + ' nýjar skýrslur lesnar' : 'engin ný skýrsla') + (j.parad ? ', ' + j.parad + ' breytingar á pörun' : '') + '.</span>'
+      + (mistokst || j.eftir ? ' <span class="bk-villa">' + (mistokst + j.eftir) + ' skrár náðust ekki; reyndu aftur.</span>' : '');
+    await endurnyja();
+  });
+
   async function syna($view, flipar) {
     view = $view; hausar = flipar;
     if (!view.__bkTeya) {
@@ -108,6 +143,7 @@
         const b = e.target.closest('[data-ty]'); if (!b || !view.querySelector('#bk-ty')) return;
         const a = b.dataset.ty;
         if (a === 'innfl') return view.querySelector('#bk-ty-skra').click();
+        if (a === 'uppfaera') return saekja();
         if (a === 'sia') { s.syna = b.dataset.v; s.sidur = 1; const sel = view.querySelector('#bk-ty-syna'); if (sel) sel.value = s.syna; return teikna(); }
         if (a === 'meira') { s.sidur++; return teikna(); }
         if (a === 'para') return gera(async () => { bod('Para …'); const j = await api({ action: 'para' }); s.bod = '<span class="bk-ok">Pörun uppfærð (' + j.breytt + ' breytingar).</span>'; await endurnyja(); });
