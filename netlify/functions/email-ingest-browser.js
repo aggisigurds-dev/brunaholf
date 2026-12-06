@@ -4,14 +4,20 @@
 // Browser-bridge alternative to luna-bridge/bridge.js: the extension scrapes
 // the visible inbox (Gmail webmail + Outlook OWA) on the user's machine, then
 // POSTs batches here. Same `on_conflict=message_id` upsert key as bridge.js
-// and gmail-ingest.js — the three paths are interchangeable; whoever sees an
-// email first wins, the others are no-op.
+// and gmail-ingest.js. Default is merge-duplicates (last writer per column
+// wins), so the extension's re-scans refresh rows. Callers that must NOT
+// overwrite a row an earlier path already wrote — notably the n8n
+// Microsoft-Graph flow, whose RFC822 ids collide with bridge.js's — send
+// `insert_only: true` to switch this request to ignore-duplicates (first
+// writer wins, no-op after), preserving the earlier row's source_path
+// (raw-mail/attachment pointer, see postmoppur.js), folder and body_preview.
 //
 //   POST /api/email-ingest-browser
 //     Header: X-Brunaholf-Token: <EXTENSION_INGEST_TOKEN>   (shared secret)
 //     Body:   {
 //       account: "eldklar@eldklar.is",
 //       folder:  "INBOX",
+//       insert_only?: true,   // ignore-duplicates instead of merge (n8n flow)
 //       emails:  [
 //         { message_id, sender_name, sender_email, subject, snippet,
 //           received_at, has_attachment? },
@@ -77,6 +83,12 @@ exports.handler = async (event) => {
   const account = String(body.account || '').trim();
   const folder = String(body.folder || 'INBOX').trim() || 'INBOX';
   const emails = Array.isArray(body.emails) ? body.emails : [];
+  // insert_only → ignore-duplicates: a re-seen message_id is a no-op instead of
+  // overwriting the existing row. Used by the n8n Microsoft-Graph flow so its
+  // RFC822 ids never clobber the source_path/folder/body_preview that the
+  // Thunderbird bridge wrote for the same INBOX mail. Default: merge-duplicates.
+  const insertOnly = body.insert_only === true || String(body.mode || '') === 'insert-only';
+  const resolution = insertOnly ? 'ignore-duplicates' : 'merge-duplicates';
 
   if (!account) return json(400, { error: 'account vantar' });
   if (!emails.length) return json(200, { ok: true, account, folder, received: 0, upserted: 0 });
@@ -144,7 +156,7 @@ exports.handler = async (event) => {
       headers: {
         apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`,
         'Content-Type': 'application/json',
-        Prefer: 'resolution=merge-duplicates,return=minimal',
+        Prefer: `resolution=${resolution},return=minimal`,
       },
       body: JSON.stringify(slice),
     });
@@ -157,7 +169,7 @@ exports.handler = async (event) => {
 
   return json(200, {
     ok: true,
-    account, folder, within_batch_dupes,
+    account, folder, resolution, within_batch_dupes,
     received: emails.length, inserted: upserted, upserted,
     skipped_empty: skippedEmpty,
     classified_questions: classifiedQuestions,
