@@ -78,6 +78,11 @@
   // Rofi í topbar á tölvu svo hann hylji ekki hliðarstikuna (J.A.R.V.I.S./TurboPaint/nafn);
   // neðst í miðju á síma (z-index:12 < skúffan z-index:15) og færist sjálfkrafa við breiddarbreytingu.
   function buildFloatingToggle(active) {
+    if (!document.getElementById('_bh-vm-css')) {
+      var st = document.createElement('style'); st.id = '_bh-vm-css';
+      st.textContent = '.layout.open ~ #_bh-viewmode{display:none!important}';
+      document.head.appendChild(st);
+    }
     var host = document.createElement('div');
     host.id = '_bh-viewmode';
     var bar = seg(active || 'desktop', pick);
