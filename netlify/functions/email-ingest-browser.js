@@ -17,7 +17,13 @@
 //     Body:   {
 //       account: "eldklar@eldklar.is",
 //       folder:  "INBOX",
-//       insert_only?: true,   // ignore-duplicates instead of merge (n8n flow)
+//       insert_only?: true,    // ignore-duplicates instead of merge (n8n flow)
+//       source_path?: "",      // override the stored source_path pointer. Send ""
+//                              // (empty) for cloud mail with no local mbox copy
+//                              // (the n8n Graph flow) so the row stores null and
+//                              // postmoppur reports "fetched elsewhere" instead of
+//                              // enqueueing a doomed Thunderbird fetch. Omit →
+//                              // defaults to "browser-extension".
 //       emails:  [
 //         { message_id, sender_name, sender_email, subject, snippet,
 //           received_at, has_attachment? },
@@ -89,6 +95,15 @@ exports.handler = async (event) => {
   // Thunderbird bridge wrote for the same INBOX mail. Default: merge-duplicates.
   const insertOnly = body.insert_only === true || String(body.mode || '') === 'insert-only';
   const resolution = insertOnly ? 'ignore-duplicates' : 'merge-duplicates';
+  // source_path is the local-mbox pointer postmoppur.js uses to fetch attachments
+  // (postmoppur:141 — a falsy value means "no local copy; fetched elsewhere"). The
+  // Chrome extension's rows are tagged 'browser-extension'; a caller with no local
+  // mbox copy (the n8n Microsoft-Graph flow) sends source_path:"" so the row stores
+  // null and postmoppur never enqueues a doomed Thunderbird fetch for it. Omitting
+  // the field keeps the extension's default so its own rows are unchanged.
+  const sourcePath = ('source_path' in body)
+    ? (String(body.source_path || '').trim() || null)
+    : 'browser-extension';
 
   if (!account) return json(400, { error: 'account vantar' });
   if (!emails.length) return json(200, { ok: true, account, folder, received: 0, upserted: 0 });
@@ -124,7 +139,7 @@ exports.handler = async (event) => {
       sender_name, sender_email, subject, snippet,
       received_at, has_attachment, is_question,
       fetched_at: now,
-      source_path: 'browser-extension',
+      source_path: sourcePath,
     };
   }).filter(Boolean);
 
