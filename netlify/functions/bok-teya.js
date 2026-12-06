@@ -7,8 +7,8 @@
 //                                                         og parar aftur; { eftir } > 0 → kalla aftur með framhald:true
 //   POST { action:'merkja', id, stada:'stadfest'|'hunsad'|'nytt' }
 //
-// Skrifar AÐEINS í bok_posafaerslur og bok_teya_skyrslur (uppfaera keyrir auk þess venjulegt Gmail-innsog á
-// reporting@teya.com). `solur` er lesin, aldrei breytt. Aðeins stjórnandi.
+// Skrifar AÐEINS í bok_posafaerslur og bok_teya_skyrslur (uppfaera vistar auk þess viðhengi skýrslupóstanna í
+// postur_vidhengi). `solur` er lesin, aldrei breytt. Aðeins stjórnandi.
 'use strict';
 const B = require('./_bok');
 const T = require('./_bok-teya');
@@ -43,15 +43,28 @@ async function paraAftur() {
 
 const skyrslurLesnar = () => allt('bok_teya_skyrslur?select=*&order=vidhengi_id');
 
-/* Venjulega Gmail-innsogið, þrengt við skýrslupóst Teya, með viðhengjum. Bilun er sögð, aldrei þögguð. */
+/* Skýrslupóstur Teya sóttur beint í Gmail bókhaldshólfsins. Leitað er í öllu pósthólfinu (líka ruslinu): póstarnir
+ * hverfa úr innhólfinu eftir lestur, svo venjulega innsogið (in:inbox) missir af sumum. Aðeins viðhengin eru vistuð;
+ * engu skeyti er breytt og email_digest er ósnert. Bilun er sögð, aldrei þögguð. */
 async function saekjaPost() {
   try {
-    const gi = require('./gmail-ingest');
-    const r = await (gi._innra || gi.handler)({ httpMethod: 'GET', queryStringParameters: { account: HOLF, days: '40', q: 'from:reporting@teya.com', vidhengi: '1' } }, {});
-    const j = JSON.parse(r.body || '{}');
-    if (r.statusCode >= 300 || j.ok === false) return { villa: String(j.error || 'Gmail svaraði ' + r.statusCode).slice(0, 200) };
-    const v = j.vidhengi || {};
-    return v.villur ? { villa: String((v.villulisti || [])[0] || 'viðhengi sóttust ekki').slice(0, 200) } : {};
+    const token = await require('./_google').freshAccessTokenFor(HOLF);
+    const gm = async (slod) => {
+      const r = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/' + slod, { headers: { Authorization: 'Bearer ' + token } });
+      if (!r.ok) throw new Error('Gmail svaraði ' + r.status);
+      return r.json();
+    };
+    const listi = (await gm('messages?' + new URLSearchParams({ q: 'from:reporting@teya.com newer_than:40d has:attachment', maxResults: '100', includeSpamTrash: 'true' }))).messages || [];
+    const skeyti = [];
+    for (let i = 0; i < listi.length; i += 8) {
+      skeyti.push(...await Promise.all(listi.slice(i, i + 8).map(async (m) => {
+        const d = await gm('messages/' + m.id + '?format=full');
+        const h = ((d.payload && d.payload.headers) || []).find((x) => String(x.name).toLowerCase() === 'message-id');
+        return { gmailMsgId: m.id, messageId: (h && String(h.value).trim()) || 'gmail:' + HOLF + '/' + m.id, folder: 'INBOX', receivedAt: new Date(+d.internalDate).toISOString(), payload: d.payload };
+      })));
+    }
+    const v = await require('./_postur-vidhengi').vistaVidhengi(token, HOLF, skeyti, { conc: 6 });
+    return { fannst: listi.length, sott: v.sott, villa: v.villur ? String(v.villulisti[0] || 'viðhengi sóttust ekki').slice(0, 200) : null };
   } catch (e) {
     return { villa: String(e.message || e).slice(0, 200) };
   }
@@ -77,7 +90,7 @@ async function uppfaera(b) {
   }
   const eftir = bida.length - i;
   const parad = eftir ? 0 : await paraAftur();
-  return B.json(200, { ok: true, nyjar, eftir, mistokst, parad, posturVilla: postur.villa || null });
+  return B.json(200, { ok: true, nyjar, eftir, mistokst, parad, posturVilla: postur.villa || null, postar: postur.fannst == null ? null : postur.fannst, sott: postur.sott || 0 });
 }
 
 async function flytjaInn(b) {

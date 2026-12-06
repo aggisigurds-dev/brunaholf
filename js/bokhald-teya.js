@@ -118,14 +118,14 @@
   const saekja = () => gera(async () => {
     bod('Sæki uppgjörsskýrslur Teya í bókhaldspóstinn …');
     let j = await api({ action: 'uppfaera' }), nyjar = j.nyjar, mistokst = j.mistokst;
-    const posturVilla = j.posturVilla;
+    const posturVilla = j.posturVilla, postar = j.postar;
     for (let i = 0; j.eftir && i < 40; i++) {
       bod('Les skýrslur … ' + j.eftir + ' eftir');
       j = await api({ action: 'uppfaera', framhald: true }); nyjar += j.nyjar; mistokst += j.mistokst;
     }
     const nu = new Date().toLocaleTimeString('is-IS', { hour: '2-digit', minute: '2-digit' });
     s.bod = (posturVilla ? '<span class="bk-villa">Náði ekki í póstinn (' + esc(posturVilla) + '). Staðan hér byggir á skýrslum sem voru komnar.</span> ' : '')
-      + '<span class="bk-ok">Uppfært kl. ' + nu + ': ' + (nyjar ? nyjar + ' nýjar skýrslur lesnar' : 'engin ný skýrsla') + (j.parad ? ', ' + j.parad + ' breytingar á pörun' : '') + '.</span>'
+      + '<span class="bk-ok">Uppfært kl. ' + nu + ': ' + (postar != null ? postar + ' skýrslupóstar síðustu 40 daga, ' : '') + (nyjar ? nyjar + ' nýjar skýrslur lesnar' : 'engin ný skýrsla') + (j.parad ? ', ' + j.parad + ' breytingar á pörun' : '') + '.</span>'
       + (mistokst || j.eftir ? ' <span class="bk-villa">' + (mistokst + j.eftir) + ' skrár náðust ekki; reyndu aftur.</span>' : '');
     await endurnyja();
   });
