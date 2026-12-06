@@ -86,3 +86,52 @@ test('hlaðið tvisvar: fetch vafið einu sinni', async () => {
   vm.runInNewContext(KODI, g.w);
   assert.equal(g.w.fetch, fyrst);
 });
+
+// 06.12.2026: innfellt í Slökkvitæki-appinu svarar /api/sb-toki 401 (kakan fylgir ekki) → táknið kemur frá appinu
+// með postMessage (slokkvitaeki js/patches/514-bh-bru.js). Svar frá öðrum uppruna eða öðrum glugga er hunsað.
+function innfelldur({ svar = TOK, uppruni = 'https://slokkvitaeki.netlify.app', innfellt = true } = {}) {
+  const kollud = [], skeyti = [];
+  let hlust = null;
+  const w = {
+    location: { href: 'https://brunaholf.netlify.app/jarvis.html?embed=1', search: '?embed=1' },
+    URL, Headers, Request, Promise, setTimeout, clearTimeout,
+    atob: (s) => Buffer.from(s, 'base64').toString('binary'),
+    addEventListener: (t, f) => { if (t === 'message') hlust = f; },
+    fetch: async (input, init) => {
+      const url = typeof input === 'string' || input instanceof URL ? String(input) : input.url;
+      if (url === '/api/sb-toki') return { ok: false, status: 401, json: async () => ({}) };
+      const h = new Headers((init && init.headers) || {});
+      kollud.push({ url, auth: h.get('authorization') });
+      return { ok: true, status: 200 };
+    },
+  };
+  const parent = {
+    postMessage: (d, o) => {
+      skeyti.push({ d, o });
+      setTimeout(() => hlust && hlust({ origin: uppruni, source: parent, data: { type: 'sb-toki-svar', id: d.id, sb_jwt: svar } }), 5);
+    },
+  };
+  w.window = w; w.self = w; w.top = innfellt ? parent : w; w.parent = innfellt ? parent : w;
+  vm.runInNewContext(KODI, w);
+  return { w, kollud, skeyti };
+}
+
+test('innfellt í appinu: táknið kemur frá appinu þegar /api/sb-toki svarar 401', async () => {
+  const g = innfelldur();
+  await g.w.fetch(U + '/rest/v1/app_settings', { headers: { apikey: K } });
+  assert.equal(g.kollud[0].auth, 'Bearer ' + TOK);
+  assert.equal(g.skeyti.length, 1);
+  assert.equal(g.skeyti[0].o, 'https://slokkvitaeki.netlify.app', 'beiðnin fer aðeins til appsins');
+  assert.equal(g.skeyti[0].d.type, 'sb-toki');
+});
+
+test('innfellt: svar frá öðrum uppruna eða ógilt tákn er hunsað; ekki innfellt → ekkert spurt', async () => {
+  const a = innfelldur({ uppruni: 'https://illt.example' });
+  const b = innfelldur({ svar: 'ekki.tákn' });
+  const c = innfelldur({ innfellt: false });
+  await Promise.all([a, b, c].map(g => g.w.fetch(U + '/rest/v1/x', { headers: { apikey: K } })));
+  assert.equal(a.kollud[0].auth, null);
+  assert.equal(b.kollud[0].auth, null);
+  assert.equal(c.kollud[0].auth, null);
+  assert.equal(c.skeyti.length, 0);
+});

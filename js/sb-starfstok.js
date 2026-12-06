@@ -14,7 +14,8 @@
  * (grein starfstok-anon-fetch, 91d9e3f5); hér er það bundið við hýsil verkefnisins.
  *
  * Hlaðið í <head> á eftir js/hub-bru.js og á undan supabase-js (sem grípur fetch þegar createClient er kallað).
- * Innfellt í Slökkvitæki-appinu (iframe) fylgir kakan ekki → /api/sb-toki svarar 401 → óbreytt hegðun.
+ * Innfellt í Slökkvitæki-appinu (iframe) fylgir kakan ekki → /api/sb-toki svarar 401 → táknið er sótt til appsins
+ * (postMessage, sjá fraAppi; 06.12.2026). Óinnskráður í appinu fær ekkert → óbreytt hegðun.
  */
 (function () {
   if (window.__sbStarfstok) return;
@@ -33,6 +34,33 @@
     } catch (e) { return false; }
   }
 
+  // 06.12.2026 (Agnar: „já opnaðu hann fyrir innskráða"): innfellt í Slökkvitæki-appinu fylgir kakan ekki og
+  // /api/sb-toki svarar 401. Þá er táknið sótt til appsins: { type:'sb-toki', id } → { type:'sb-toki-svar', id, sb_jwt }
+  // (slokkvitaeki js/patches/514-bh-bru.js). Það er tákn INNSKRÁÐA notandans sjálfs; óinnskráður fær tómt svar.
+  var APP = 'https://slokkvitaeki.netlify.app';
+  function iApp() {
+    var innfellt = true;
+    try { innfellt = window.self !== window.top; } catch (e) { innfellt = true; }
+    if (!innfellt) return false;
+    try { var a = location.ancestorOrigins; if (a && typeof a.length === 'number' && a.length > 0) return a[0] === APP; } catch (e) {}
+    return /[?&]embed=1(&|$)/.test(location.search || '') || String((typeof document !== 'undefined' && document.referrer) || '').indexOf(APP + '/') === 0;
+  }
+  var bidaApp = {}, nApp = 0;
+  if (typeof window.addEventListener === 'function') window.addEventListener('message', function (e) {
+    if (e.origin !== APP || e.source !== window.parent) return;
+    var d = e.data || {};
+    if (d.type === 'sb-toki-svar' && bidaApp[d.id]) { var f = bidaApp[d.id]; delete bidaApp[d.id]; f(d.sb_jwt); }
+  });
+  function fraAppi() {
+    if (!iApp()) return Promise.resolve(null);
+    return new Promise(function (res) {
+      var id = 's' + Date.now().toString(36) + '_' + (++nApp);
+      var t = setTimeout(function () { delete bidaApp[id]; res(null); }, 6000);
+      bidaApp[id] = function (jwt) { clearTimeout(t); res(typeof jwt === 'string' && gildur(jwt) ? jwt : null); };
+      try { window.parent.postMessage({ type: 'sb-toki', id: id }, APP); } catch (e) { clearTimeout(t); delete bidaApp[id]; res(null); }
+    });
+  }
+
   var tok = null, bidur = null, synjadKl = 0;
   function saekja() {
     if (tok && gildur(tok)) return Promise.resolve(tok);
@@ -41,11 +69,15 @@
     var kall = upphaflegt.call(window, '/api/sb-toki', { credentials: 'same-origin', cache: 'no-store' })
       .then(function (r) { return r && r.ok ? r.json() : null; })
       .then(function (j) {
-        if (j && typeof j.sb_jwt === 'string' && gildur(j.sb_jwt)) { tok = j.sb_jwt; synjadKl = 0; return tok; }
+        if (j && typeof j.sb_jwt === 'string' && gildur(j.sb_jwt)) return j.sb_jwt;
+        return fraAppi();
+      }, function () { return fraAppi(); })
+      .then(function (t) {
+        if (t) { tok = t; synjadKl = 0; return tok; }
         synjadKl = Date.now(); return null;
-      }, function () { synjadKl = Date.now(); return null; });
+      });
     var teljari;
-    var tima = new Promise(function (res) { teljari = setTimeout(function () { res(null); }, FRESTUR_MS); });
+    var tima = new Promise(function (res) { teljari = setTimeout(function () { res(null); }, FRESTUR_MS + (iApp() ? 6000 : 0)); });
     bidur = Promise.race([kall, tima]).then(function (t) { clearTimeout(teljari); bidur = null; return t; });
     return bidur;
   }
