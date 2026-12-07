@@ -50,7 +50,8 @@ const talaEda = (v) => (v == null || v === '' || isNaN(+v) ? null : +v);
 function skjalReitur(f, hefurSkra) {
   return {
     id: f.id, dags: f.dags || null, seljandi: hreinnTexti(f.seljandi, 80), kt: hreinnTexti(f.seljandi_kt, 12), nr: hreinnTexti(f.reikningsnr, 40),
-    tegund: TEGUND_HEITI[f.tegund] || hreinnTexti(f.tegund, 20), an_vsk: talaEda(f.upphaed_an_vsk), vsk: talaEda(f.vsk), med_vsk: talaEda(f.upphaed),
+    // Upphæð án VSK vantar á sum skjöl: þá er hún reiknuð (með − VSK), sama regla og „Árið“ notar.
+    tegund: TEGUND_HEITI[f.tegund] || hreinnTexti(f.tegund, 20), an_vsk: talaEda(f.upphaed_an_vsk) != null ? talaEda(f.upphaed_an_vsk) : (talaEda(f.upphaed) != null && talaEda(f.vsk) != null ? Math.round((+f.upphaed - +f.vsk) * 100) / 100 : null), vsk: talaEda(f.vsk), med_vsk: talaEda(f.upphaed),
     mynt: f.gjaldmidill || 'ISK', hvad: hreinnTexti(f.samantekt, 160), skra: !!hefurSkra,
   };
 }

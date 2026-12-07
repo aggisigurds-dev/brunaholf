@@ -55,6 +55,7 @@
   }
   function teikna() {
     const g = document.getElementById('bk-dl'); if (!g) return;
+    if (document.getElementById('bk-dl-felag')) les();   // það sem var slegið inn glatast ekki þótt glugginn teiknist upp á ný
     forgefa();
     const nyr = s.nyr ? '<div class="dl-nytt"><b>Tengillinn er tilbúinn.</b> Afritaðu hann og sendu bókaranum sjálfur (tölvupóstur, skilaboð).'
       + '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><input type="text" readonly id="bk-dl-slod" value="' + esc(s.nyr.slod) + '" style="flex:1 1 260px" aria-label="Tengill fyrir bókara"><button type="button" class="dl-a" data-dl="afrita-nyjan">Afrita</button></div></div>' : '';

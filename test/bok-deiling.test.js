@@ -56,3 +56,10 @@ test('CSV: texti sem byrjar á formúlustaf verður aldrei formúla í Excel; ne
   assert.match(c, /;'@SUM\(A1\)/);
   assert.match(c, /;-100;-24;-124;/);
 });
+
+test('upphæð án VSK er reiknuð (með − VSK) þegar hún vantar á skjalinu; ekki giskað þegar VSK vantar líka', () => {
+  const g = { id: 1, tegund: 'reikningur', upphaed: 40647, vsk: 7867, upphaed_an_vsk: null };
+  assert.strictEqual(D.skjalReitur(g, true).an_vsk, 32780);
+  assert.strictEqual(D.skjalReitur(Object.assign({}, g, { vsk: null }), true).an_vsk, null);
+  assert.strictEqual(D.skjalReitur(Object.assign({}, g, { upphaed_an_vsk: 30000 }), true).an_vsk, 30000);
+});
