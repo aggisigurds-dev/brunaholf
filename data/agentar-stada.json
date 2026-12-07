@@ -1,6 +1,6 @@
 {
  "utgafa": 1,
- "nyjast": "2026-12-04",
+ "nyjast": "2026-12-06",
  "throskuldur": 6,
  "osnert_dagar": 30,
  "uppspretta": "slokkvitaeki/tools/audit-agentar.cjs --json",
@@ -15,9 +15,9 @@
    "sidast": "2026-12-03",
    "skrif": 8,
    "gaetir": 5,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "AI-aðstoðarmaðurinn í Slökkvitæki-appinu — Customer brief (237), 🤖 banner-spjald (238), Aðstoðarmiðstöð (239) og forsíðu-aðstoðarmaðurinn (344). Notaðu þegar u"
   },
   {
@@ -75,9 +75,9 @@
    "sidast": "2026-12-03",
    "skrif": 80,
    "gaetir": 56,
-   "breytt": 4,
+   "breytt": 9,
    "daudir": [],
-   "merki": "🟡",
+   "merki": "🔴",
    "lysing": "Flettur, borð og navigation í Slökkvitæki-appinu — Þjónustuborð (368) og undirborð, Bakendi, Bílstjóri, Aksturslisti, URL-routing (218), bakk (3 lög) og app-síð"
   },
   {
@@ -150,7 +150,7 @@
    "sidast": "2026-12-03",
    "skrif": 14,
    "gaetir": 12,
-   "breytt": 1,
+   "breytt": 2,
    "daudir": [],
    "merki": "🟡",
    "lysing": "M (Judi Dench) 🕴️ — stjóri fyrirtækja í þjónustu. Opnar hvert mál um eitt fyrirtæki á charlize_yfirlit(kt) og kúnnaminni, vísar á sérfræðing (kunnaskra: kt/rek"
@@ -210,7 +210,7 @@
    "sidast": "2026-12-03",
    "skrif": 32,
    "gaetir": 27,
-   "breytt": 3,
+   "breytt": 4,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Hönnuðurinn — lagar útlit, farsímaskjái (mobile view) og hannar skjái/app-view í Slökkvitæki-appinu. Notaðu þegar síða eða flipi lítur illa út, brotnar eða er þ"
@@ -240,9 +240,9 @@
    "sidast": "2026-12-03",
    "skrif": 10,
    "gaetir": 25,
-   "breytt": 3,
+   "breytt": 6,
    "daudir": [],
-   "merki": "🟡",
+   "merki": "🔴",
    "lysing": "Kóðafræðingurinn (Lisbeth Salander) — gætir þess að RÉTTA aðferðin sé notuð í kóðavinnu í Slökkvitæki-appinu: patch-mynstrið (IIFE, wrap, ?v= cache-bump), engin"
   },
   {
@@ -360,9 +360,9 @@
    "sidast": "2026-12-03",
    "skrif": 14,
    "gaetir": 12,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Meg Ryan ✉️ („You've Got Mail“) — póstvörðurinn. Les, flokkar og tengir tölvupóst beggja félaga (eldklar@, bokhald@eldklar, Brunaholf@, bokhald@brunaholf + brun"
   },
   {
@@ -570,7 +570,7 @@
    "sidast": "2026-11-11",
    "skrif": 8,
    "gaetir": 10,
-   "breytt": 2,
+   "breytt": 3,
    "daudir": [],
    "merki": "🟡",
    "lysing": "How to add a feature to the Slökkvitæki app — the js/patches/NNN-name.js convention and the <script> tag in index.html, the self-contained IIFE pattern (getSB /"
@@ -1176,7 +1176,7 @@
    "sidast": "2026-12-03",
    "skrif": 10,
    "gaetir": 7,
-   "breytt": 1,
+   "breytt": 2,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Hönnuðurinn — lagar útlit, farsímaskjái (mobile view) og hannar skjái/app-view í Brunahólfs-hubbinum. Notaðu þegar flipi eða síða lítur illa út, brotnar eða er "
@@ -1206,7 +1206,7 @@
    "sidast": "2026-12-03",
    "skrif": 5,
    "gaetir": 10,
-   "breytt": 1,
+   "breytt": 2,
    "daudir": [
     "netlify/functions/_adgangur.js"
    ],
@@ -1282,9 +1282,9 @@
    "slod": ".claude/agents/oryggi.md",
    "hud": "Arnold (RLS-rödd)",
    "emoji": "💪",
-   "sidast": "2026-12-03",
-   "skrif": 20,
-   "gaetir": 11,
+   "sidast": "2026-12-06",
+   "skrif": 21,
+   "gaetir": 12,
    "breytt": 1,
    "daudir": [],
    "merki": "🟡",
@@ -1645,9 +1645,9 @@
    "sidast": "2026-11-27",
    "skrif": 1,
    "gaetir": 2,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Símahermirinn — sjá hvernig síða, flipi eða mockup í Brunahólfs-hubbnum lítur út í síma ÁÐUR en Agnar þarf að opna hana. „skot\" tekur mynd í 360/390/412 px með "
   },
   {
