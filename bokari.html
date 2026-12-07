@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Fylgiskjöl fyrir bókara</title>
+<style>
+  :root { --bg:#f6f2e9; --kort:#fff; --bleikt:#17140f; --gull:#8a6d2f; --lina:#ded5c2; --texti:#1b1712; --daufur:#51493c; --rautt:#9b1c1c; --graent:#2f6b1f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--texti); font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  header { background:var(--bleikt); color:#f6e7c1; padding:16px 14px; }
+  header h1 { margin:0 0 2px; font-size:clamp(19px,5vw,24px); }
+  header p { margin:0; font-size:14px; color:#e8dcc0; }
+  main { max-width:1100px; margin:0 auto; padding:12px 10px 40px; }
+  .tolur { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px; }
+  .tala { flex:1 1 130px; background:var(--kort); border:1px solid var(--lina); border-radius:10px; padding:9px 11px; }
+  .tala b { display:block; font-size:12px; text-transform:uppercase; letter-spacing:.5px; color:var(--daufur); }
+  .tala span { font-size:clamp(18px,5vw,22px); font-weight:700; font-variant-numeric:tabular-nums; }
+  .stjorn { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:0 0 10px; }
+  .stjorn input[type=search] { flex:1 1 220px; min-height:44px; padding:8px 12px; border:1px solid #b9ad94; border-radius:8px; font:inherit; background:#fff; color:var(--texti); }
+  .stjorn label { display:flex; align-items:center; gap:6px; min-height:44px; font-size:14px; }
+  .stjorn input[type=checkbox] { width:20px; height:20px; }
+  a.takki, button.takki { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 14px; border-radius:8px; border:1px solid #b9ad94; background:#fff; color:var(--texti); font:600 14px/1.2 inherit; font-family:inherit; text-decoration:none; cursor:pointer; }
+  a.takki.adal { background:var(--bleikt); color:#f6e7c1; border-color:var(--bleikt); }
+  table { width:100%; border-collapse:collapse; background:var(--kort); border:1px solid var(--lina); border-radius:10px; overflow:hidden; }
+  th { text-align:left; font-size:12px; text-transform:uppercase; letter-spacing:.4px; color:var(--daufur); background:#efe8d7; padding:8px 8px; position:sticky; top:0; }
+  td { padding:8px; border-top:1px solid var(--lina); vertical-align:top; }
+  td.t, th.t { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  td small { display:block; color:var(--daufur); font-size:12px; }
+  .neg { color:var(--rautt); }
+  .ekki { color:var(--daufur); font-size:13px; }
+  .adgerdir { display:flex; gap:6px; flex-wrap:wrap; }
+  .skilabod { background:#fff; border:1px solid var(--lina); border-radius:10px; padding:18px; }
+  .villa { color:var(--rautt); font-weight:700; }
+  footer { margin-top:16px; font-size:12.5px; color:var(--daufur); }
+  @media (max-width:720px) {
+    table, thead, tbody, tr, td { display:block; }
+    thead { display:none; }
+    tr { background:var(--kort); border:1px solid var(--lina); border-radius:10px; margin:0 0 8px; padding:6px 4px; }
+    td { border:0; padding:3px 8px; text-align:left !important; white-space:normal !important; }
+    td.t::before { content:attr(data-h) ": "; color:var(--daufur); font-size:12px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="fyrirsogn">Fylgiskjöl</h1>
+  <p id="undirfyrirsogn">Sæki skjölin…</p>
+</header>
+<main id="efni">
+  <div class="skilabod">Sæki skjölin…</div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var kr = function (n) { var x = Math.round(n || 0); return (x < 0 ? '−' : '') + String(Math.abs(x)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+  var dagur = function (d) { return d ? d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4) : 'án dagsetningar'; };
+  var toki = new URLSearchParams(location.search).get('t') || '';
+  var efni = document.getElementById('efni');
+  var gogn = null, sia = { leit: '', vantar: false };
+
+  function villa(texti) { efni.innerHTML = '<div class="skilabod villa">' + esc(texti) + '</div>'; document.getElementById('undirfyrirsogn').textContent = ''; }
+  if (!/^[A-Za-z0-9_-]{43}$/.test(toki)) { villa('Tengillinn er ekki réttur. Biddu Agnar um nýjan tengil.'); return; }
+  var api = '/api/bok-bokari?t=' + encodeURIComponent(toki);
+
+  function synilegt() {
+    var l = sia.leit.trim().toLowerCase();
+    return gogn.skjol.filter(function (s) {
+      if (sia.vantar && s.skra) return false;
+      if (!l) return true;
+      return [s.seljandi, s.kt, s.nr, s.tegund, s.hvad, s.dags, s.id].join(' ').toLowerCase().indexOf(l) >= 0;
+    });
+  }
+  function samtolur(rodir) {
+    var t = { an: 0, vsk: 0, med: 0, erl: 0 };
+    rodir.forEach(function (s) { if (s.mynt !== 'ISK') { t.erl++; return; } t.an += s.an_vsk != null ? s.an_vsk : (s.med_vsk || 0) - (s.vsk || 0); t.vsk += s.vsk || 0; t.med += s.med_vsk || 0; });
+    return t;
+  }
+  function upphaed(s, v) { if (v == null) return '<span class="ekki">—</span>'; return '<span class="' + (v < 0 ? 'neg' : '') + '">' + kr(v) + (s.mynt !== 'ISK' ? ' ' + esc(s.mynt) : '') + '</span>'; }
+  function teikna() {
+    var rodir = synilegt(), t = samtolur(rodir), vantar = gogn.skjol.filter(function (s) { return !s.skra; }).length;
+    var h = '<div class="tolur">'
+      + '<div class="tala"><b>Skjöl</b><span>' + rodir.length + '</span></div>'
+      + '<div class="tala"><b>Án VSK (summa lista)</b><span>' + kr(t.an) + '</span></div>'
+      + '<div class="tala"><b>VSK</b><span>' + kr(t.vsk) + '</span></div>'
+      + '<div class="tala"><b>Með VSK</b><span>' + kr(t.med) + '</span></div></div>';
+    var utanDags = gogn.skjol.filter(function (s) { return !s.dags; }).length;
+    if (utanDags) h += '<p class="ekki">' + utanDags + ' skjal' + (utanDags === 1 ? ' er' : 'a eru') + ' án dagsetningar á sjálfu skjalinu og fylgir móttökudegi í tölvupósti.</p>';
+    if (t.erl) h += '<p class="ekki">' + t.erl + ' skjal' + (t.erl === 1 ? '' : 'a') + ' í erlendri mynt er ekki talið með í samtölunum.</p>';
+    h += '<div class="stjorn"><input type="search" id="leit" placeholder="Leita: seljandi, númer, kennitala, dagsetning…" aria-label="Leita" value="' + esc(sia.leit) + '">'
+      + '<label><input type="checkbox" id="vantar"' + (sia.vantar ? ' checked' : '') + '> Aðeins skjöl sem vantar skrá á (' + vantar + ')</label>'
+      + '<a class="takki adal" href="' + api + '&csv=1">Sækja lista (Excel/CSV)</a></div>';
+    if (!rodir.length) h += '<div class="skilabod">Engin skjöl passa við leitina.</div>';
+    else {
+      h += '<table><thead><tr><th>Dags.</th><th>Seljandi</th><th>Nr.</th><th>Tegund</th><th class="t">Án VSK</th><th class="t">VSK</th><th class="t">Með VSK</th><th>Skjal</th></tr></thead><tbody>';
+      rodir.forEach(function (s) {
+        var hlekkur = api + '&skjal=' + s.id;
+        h += '<tr><td data-h="Dags.">' + esc(dagur(s.dags)) + '</td>'
+          + '<td data-h="Seljandi"><b>' + esc(s.seljandi || 'Óþekktur seljandi') + '</b>' + (s.kt ? '<small>kt. ' + esc(s.kt) + '</small>' : '') + (s.hvad ? '<small>' + esc(s.hvad) + '</small>' : '') + '</td>'
+          + '<td data-h="Nr.">' + esc(s.nr || '—') + '</td><td data-h="Tegund">' + esc(s.tegund) + '</td>'
+          + '<td class="t" data-h="Án VSK">' + upphaed(s, s.an_vsk) + '</td><td class="t" data-h="VSK">' + upphaed(s, s.vsk) + '</td><td class="t" data-h="Með VSK">' + upphaed(s, s.med_vsk) + '</td>'
+          + '<td>' + (s.skra ? '<div class="adgerdir"><a class="takki" target="_blank" rel="noopener noreferrer" href="' + hlekkur + '">Opna</a><a class="takki" href="' + hlekkur + '&nidur=1">Sækja</a></div>' : '<span class="ekki">Skráin er ekki í kerfinu</span>') + '</td></tr>';
+      });
+      h += '</tbody></table>';
+    }
+    h += '<footer>Tengillinn gildir til ' + esc(dagur(String(gogn.rennur_ut).slice(0, 10))) + '. Samtölurnar eru einfaldlega summa skjalanna á listanum (ekki VSK-skýrsla). Skjölin eru les-aðgangur: ekkert hér breytist þótt þú opnir eða sækir þau. Vantar þig eitthvað sem er ekki hér, hafðu samband við Agnar.</footer>';
+    efni.innerHTML = h;
+    var leit = document.getElementById('leit'), vant = document.getElementById('vantar');
+    leit.addEventListener('input', function () { sia.leit = leit.value; var p = leit.selectionStart; teikna(); var n = document.getElementById('leit'); n.focus(); n.setSelectionRange(p, p); });
+    vant.addEventListener('change', function () { sia.vantar = vant.checked; teikna(); });
+  }
+
+  fetch(api, { cache: 'no-store' }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || ('Villa ' + r.status)); return j; }); })
+    .then(function (j) {
+      gogn = j;
+      document.title = 'Fylgiskjöl · ' + j.felag;
+      document.getElementById('fyrirsogn').textContent = j.felag + ' — fylgiskjöl';
+      document.getElementById('undirfyrirsogn').textContent = 'kt. ' + j.kt + ' · ' + dagur(j.fra) + ' til ' + dagur(j.til) + (j.heiti ? ' · ' + j.heiti : '');
+      teikna();
+    })
+    .catch(function (e) { villa(e.message || 'Gat ekki sótt skjölin.'); });
+})();
+</script>
+</body>
+</html>
