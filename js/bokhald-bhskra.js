@@ -30,9 +30,10 @@
       + '<span class="bh-t">' + (v.birgdir == null ? 'Lager: ' : 'Talið + innkeypt: ') + talan(v.birgdir) + (v.birgdir == null ? '' : ' ' + esc(v.eining)) + '<br><span class="rg-sub">' + kr(v.kostnadarverd) + ' kr./' + esc(v.eining) + '</span></span></button>';
     if (opin) {
       h += '<div class="bh-o"><div class="rg-sub">Keypt skv. færðum reikningum: ' + talan(v.keypt_magn) + ' ' + esc(v.eining) + ' fyrir ' + kr(v.keypt_kr) + ' kr. án VSK' + (v.verdmaeti != null ? ' · viðmiðunarverð ' + kr(v.verdmaeti) + ' kr.' : '') + (v.talid_at ? ' · talið ' + dagur(v.talid_at) : '') + '</div>'
-        + '<div class="bh-f" data-bh-form="talning">' + reitur('Talið magn', 'magn', '', 'decimal') + reitur('Athugasemd', 'athugasemd', '') + '<button class="rg-tool" data-bh="talning">Skrá talningu</button></div>'
+        + '<div class="bh-f" data-bh-form="talning">' + reitur('Talið magn (algilt)', 'magn', '', 'decimal') + reitur('Athugasemd', 'athugasemd', '') + '<button class="rg-tool" data-bh="talning">Skrá talningu</button></div>'
+        + '<div class="bh-f" data-bh-form="handvirk">' + reitur('Bæta á lager handvirkt (+/−)', 'magn', '', 'decimal') + reitur('Tilefni', 'athugasemd', '') + '<button class="rg-tool" data-bh="innkaup">Skrá innkaup</button><button class="rg-tool" data-bh="leidretting">Leiðrétting</button></div>'
         + '<div class="bh-f" data-bh-form="vara">' + reitur('Heiti', 'nafn', v.nafn) + reitur('Eining', 'eining', v.eining) + reitur('Kostnaðarverð án VSK', 'kostnadarverd', v.kostnadarverd == null ? '' : String(v.kostnadarverd).replace('.', ','), 'decimal') + '<button class="rg-tool" data-bh="vista">Vista</button><button class="rg-tool" data-bh="fela">' + (v.virkt === false ? 'Sýna aftur' : 'Fela') + '</button></div>'
-        + ((v.hreyfingar || []).length ? '<table class="bk-ar" style="font-size:12px"><tbody>' + v.hreyfingar.map((m) => '<tr' + (m.afturkallad_at ? ' style="opacity:.5;text-decoration:line-through"' : '') + '><td class="bk-vinstri">' + dagur(m.dags) + '</td><td class="bk-vinstri">' + (m.tegund === 'talning' ? 'Talning' : 'Innkaup') + '</td><td>' + talan(m.magn) + '</td><td class="bk-vinstri" style="white-space:normal">' + esc(m.tilvisun || m.athugasemd || '') + '</td></tr>').join('') + '</tbody></table>' : '') + '</div>';
+        + ((v.hreyfingar || []).length ? '<table class="bk-ar" style="font-size:12px"><tbody>' + v.hreyfingar.map((m) => '<tr' + (m.afturkallad_at ? ' style="opacity:.5;text-decoration:line-through"' : '') + '><td class="bk-vinstri">' + dagur(m.dags) + '</td><td class="bk-vinstri">' + (m.tegund === 'talning' ? 'Talning' : m.tegund === 'uttekt' ? 'Úttekt í verk' : m.tegund === 'leidretting' ? 'Leiðrétting' : 'Innkaup') + '</td><td>' + talan(m.magn) + '</td><td class="bk-vinstri" style="white-space:normal">' + esc(m.tilvisun || m.athugasemd || '') + '</td></tr>').join('') + '</tbody></table>' : '') + '</div>';
     }
     return h + '</div>';
   }
@@ -75,15 +76,17 @@
     if (a === 'vista') return senda(Object.assign({ action: 'vara', id }, lesa()), 'Vistað');
     if (a === 'fela') { const v = s.g.vorur.find((x) => x.id === id); return senda({ action: 'vara', id, virkt: v.virkt === false }, 'Vistað'); }
     if (a === 'talning') return senda(Object.assign({ action: 'talning', id }, lesa()), 'Talning skráð');
+    if (a === 'innkaup') return senda(Object.assign({ action: 'handvirk', id, tegund: 'innkaup' }, lesa()), 'Innkaup skráð');
+    if (a === 'leidretting') return senda(Object.assign({ action: 'handvirk', id, tegund: 'leidretting' }, lesa()), 'Leiðrétting skráð');
   }
 
   async function syna(view, flipar) {
     stilar();
     view.innerHTML = '<div class="rg-wrap">' + flipar + '<div id="bk-bh-host"><div class="rg-header"><div>'
-      + '<div style="font-size:10.5px;font-weight:600;letter-spacing:2.5px;color:var(--gold-deep);text-transform:uppercase;margin-bottom:6px">Bókhald · birgðir</div>'
-      + '<h1 class="rg-h1">Birgðaskrá Brunahólfs</h1><div class="rg-sub" id="bh-yfir">Sækir…</div></div>'
-      + '<div class="rg-controls"><input type="search" id="bh-leit" placeholder="Leita: heiti, vörunúmer, birgi" aria-label="Leita í birgðaskrá" value="' + esc(s.leit) + '" style="min-width:220px;width:auto"><button class="rg-tool" data-bh="ny">+ Ný vara</button></div></div>'
-      + '<div class="rg-sub" style="margin-bottom:10px">Aðskilin frá vörulista Slökkvitækis. Lagerstaða verður ekki tala fyrr en vara er talin; úttekt í verk er ekki dregin sjálfkrafa frá. Talan hér er því ekki birgðamat í ársreikning: það byggir á talningu við árslok.</div>'
+      + '<div style="font-size:10.5px;font-weight:600;letter-spacing:2.5px;color:var(--gold-deep);text-transform:uppercase;margin-bottom:6px">Bókhald · efnisbirgðir</div>'
+      + '<h1 class="rg-h1">Efnisbirgðir Brunahólfs</h1><div class="rg-sub" id="bh-yfir">Sækir…</div></div>'
+      + '<div class="rg-controls"><input type="search" id="bh-leit" placeholder="Leita: heiti, vörunúmer, birgi" aria-label="Leita í efnisbirgðum" value="' + esc(s.leit) + '" style="min-width:220px;width:auto"><button class="rg-tool" data-bh="ny">+ Ný vara</button></div></div>'
+      + '<div class="rg-sub" style="margin-bottom:10px">Aðalefni Brunahólfs, aðskilið frá vörulista Slökkvitækis. <b>Inn</b>: færðir reikningar Brunahólfs (flipinn Færslur), eða handvirkt hér (innkaup/talning). <b>Út</b>: efni á Efnislista dregst sjálfkrafa af lager þegar krafan er frágengin (send). Lagerstaða verður ekki tala fyrr en vara er talin — talan hér er ekki birgðamat í ársreikning, það byggir á talningu við árslok.</div>'
       + '<div class="bk-bod" id="bh-bod" role="status"></div><div id="bh-ny"></div><div class="bk-kort" id="bh-listi"><div class="bk-tomt">Sækir birgðaskrá…</div></div></div></div>';
     host = view.querySelector('#bk-bh-host');
     host.addEventListener('click', smellur);

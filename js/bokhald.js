@@ -249,7 +249,7 @@
   const skilabod = (virkur, texti, takki) => { view.innerHTML = '<div class="rg-wrap">' + flipar(virkur) + '<div class="bk-kort" style="padding:18px"><div style="margin-bottom:12px">' + texti + '</div>' + takki + '</div></div>'; };
 
   const flipar = (virkur) => rofi(virkur) + '<div class="rg-controls" style="margin-bottom:12px" role="tablist">'
-    + [['stada', 'Staða'], ['arid', 'Árið'], ['faerslur', 'Færslur'], ['banki', 'Banki'], ['posi', 'Posi (Teya)'], ['birgdir', 'Birgðir'], ['reglur', 'Reglur'], ['lyklar', 'Bókhaldslyklar']].map((f) => '<button class="rg-tool' + (f[0] === virkur ? ' bk-virkt' : '') + '" role="tab" aria-selected="' + (f[0] === virkur) + '" data-syn="' + f[0] + '">' + f[1] + '</button>').join('') + '</div>';
+    + [['stada', 'Staða'], ['arid', 'Árið'], ['faerslur', 'Færslur'], ['banki', 'Banki'], ['posi', 'Posi (Teya)'], ['birgdir', 'Efnisbirgðir'], ['reglur', 'Reglur'], ['lyklar', 'Bókhaldslyklar']].map((f) => '<button class="rg-tool' + (f[0] === virkur ? ' bk-virkt' : '') + '" role="tab" aria-selected="' + (f[0] === virkur) + '" data-syn="' + f[0] + '">' + f[1] + '</button>').join('') + '</div>';
 
   function arsTafla() {
     const f = ar.gogn.felog[ar.felag], nu = new Date(), M = f.manudir;

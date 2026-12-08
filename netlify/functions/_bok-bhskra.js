@@ -34,6 +34,18 @@ function yfirfaraTalningu(b) {
 }
 
 /* Innkaup eru talin af hreyfingum sem ekki voru afturkallaðar. Verðmæti aðeins af TÖLDUM vörum með kostnaðarverð. */
+/* Handvirk hreyfing — innkaup (viðbót á lager, t.d. móttekið efni) eða leiðrétting (+/-). Aðskilin frá
+ * talningu, sem setur ALGILT magn. Innkaup á að vera jákvætt; leiðrétting má vera neikvæð. */
+function yfirfaraHandvirk(b) {
+  const id = Number(b.id), magn = tala(b.magn);
+  if (!(Number.isInteger(id) && id > 0)) return { villa: 'id vantar' };
+  const tegund = b.tegund === 'leidretting' ? 'leidretting' : 'innkaup';
+  if (magn === null || Number.isNaN(magn) || magn === 0) return { villa: 'Magn þarf að vera annað en núll' };
+  if (tegund === 'innkaup' && !(magn > 0)) return { villa: 'Innkaupamagn á að vera yfir núlli' };
+  const dags = /^\d{4}-\d{2}-\d{2}$/.test(String(b.dags || '')) ? b.dags : null;
+  return { id, tegund, magn, dags, athugasemd: texti(b.athugasemd, 200) || null };
+}
+
 function samantekt(vorur, hreyfingar) {
   const eftirVoru = new Map();
   hreyfingar.forEach((h) => { if (!eftirVoru.has(h.vara_id)) eftirVoru.set(h.vara_id, []); eftirVoru.get(h.vara_id).push(h); });
@@ -51,4 +63,4 @@ function samantekt(vorur, hreyfingar) {
   return { vorur: ut, alls: virkar.length, taldar: virkar.filter((v) => v.birgdir !== null && v.birgdir !== undefined).length, metnar: metnar.length, verdmaeti: metnar.length ? metnar.reduce((s, v) => s + v.verdmaeti, 0) : null };
 }
 
-module.exports = { yfirfaraVoru, yfirfaraTalningu, samantekt };
+module.exports = { yfirfaraVoru, yfirfaraTalningu, yfirfaraHandvirk, samantekt };

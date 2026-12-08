@@ -814,3 +814,8 @@ punktar. `ready` = allt grænt. Sameinuð/sleppt/rukkuð drög og `paid` í meta
 - Gikkurinn á `invoice_drafts` hunsar breytingar sem snerta aðeins `updated_at` / `updated_by`.
 - Næturafritunin (`netlify/functions/storage-backup-background.js`) telur nú skrár sem vantar í Storage sér og skrifar
   slóðirnar í `automation_runs.detail` í stað þess að falla hljóðlaust. [C#2507]
+- **08.12.2026 — Efnislisti → Efnisbirgðir (ÚT).** Þegar `invoice_drafts` fer í `status='invoiced'` dregst efni úr
+  `materials_jsonb` (pörun `label` ↔ `bh_vorur.verdskra_label`, magn = `qty`) sjálfkrafa af lager Brunahólfs (`bh_vorur`)
+  gegnum DB-trigger. **Gata-línur** (`gat:true`, Heklureitur/NLSH) eru EKKI efni og eru sleppt (sbr. „materials flow does
+  NOT apply to Gata verkefni"). Afturkræft: status úr 'invoiced' skilar lager til baka. Eigandi birgðanna er `endurskodandi`
+  (Bókhald); sjá `sql/2026-12-08_efnisbirgdir.sql`.

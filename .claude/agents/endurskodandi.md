@@ -146,4 +146,11 @@ lýsingu er notað R-númer eða `fyrirtaeki.id`.
 
 ## Lærdómur
 
+- **08.12.2026 — Efnisbirgðir (flipinn Bókhald → Efnisbirgðir, áður „Birgðir").** `bh_vorur.verdskra_label` tengir
+  lagervöru við `js/gr-materials.js` label; 37 Verðskrá-efni seeduð (birgdir=null þar til talið — 16. gr. 145/1994).
+  ÚT: DB-trigger `bh_uttekt_invoiced` á `invoice_drafts` kallar `bh_uttekt_drog()` þegar status→'invoiced' (dregur efni af
+  lager, sleppir gata-línum, idempotent, afturkræft, stöðvar ALDREI vistun — always-allow-save). Handvirkt í reitnum:
+  `bh_vorur_handvirk()` (innkaup/leiðrétting, aðskilið frá talningu sem er algild). tegund-check á hreyfingum:
+  innkaup|talning|uttekt|leidretting. SQL: `sql/2026-12-08_efnisbirgdir.sql`. Húsasmiðja/Ískraft (kt 5512110290) er
+  `felag=slokkvitaeki` + verkfæri/rafmagn (ekki eldvarnaefni) → EKKI fætt í bh_vorur (félagamörk); bíður ákvörðunar Agnars.
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 10 nýjar, 3 leiðréttar
