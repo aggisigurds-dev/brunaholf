@@ -218,7 +218,7 @@ function tegundFaerslu(f) {
     return f.skyring === 'Kreditkort' && /árgjald|vextir|vaxtagjald/i.test(f.motadili || '') ? 'banki' : 'skjal';
   }
   const s = (f.skyring || '').toLowerCase(), n = (f.motadili || '').toLowerCase(), kt = f.motadili_kt || '';
-  if (/innborgun á greiðslukort/.test(s) || /^(visa|mastercard)$/.test(s)) return 'kortagreidsla';   // Íslandsbanki: greiðsla af reikningi á kort ber textalykilinn „Mastercard“ / „Visa“
+  if (/innborgun á greiðslukort/.test(s) || /^(visa|mastercard)$/.test(s) || n === 'kreditkort') return 'kortagreidsla';   // Íslandsbanki: greiðsla/millifærsla af reikningi á kort ber mótaðilann „Kreditkort“ (eða textalykil „Mastercard“/„Visa“ fyrir sjálfvirka uppgjörið)
   const g = (f.skyring_greidslu || '').toLowerCase();
   // Færsla við HITT félagið (tvær kennitölur, tvær VSK-skrár) er ekki millifærsla á milli eigin reikninga.
   if (EIGIN_KT.has(kt) && !/úttekt/.test(s)) return KT_FELAGS[f.felag] && kt !== KT_FELAGS[f.felag] ? 'tengt_felag' : 'millifaersla';
