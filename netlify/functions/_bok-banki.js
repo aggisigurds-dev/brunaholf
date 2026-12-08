@@ -194,7 +194,7 @@ function merkjaKort(faerslur) {
     const x = naest(f, kort.filter((y) => y.reikningur === f.reikningur && y.upphaed === -f.upphaed && y.motadili === f.motadili && y.bokunardagur <= f.bokunardagur), 7);   // endurgreiðslan kemur á eftir kaupunum
     if (x) { f.sertegund = x.b.sertegund = 'kort_bakfaert'; }
   }
-  const inn = kort.filter((x) => x.upphaed > 0 && x.motadili === 'Innborgun');
+  const inn = kort.filter((x) => x.upphaed > 0 && /^(innborgun|inneign)$/i.test(x.motadili || ''));
   for (const f of faerslur.filter((x) => !erKort(x) && x.upphaed < 0 && tegundFaerslu(x) === 'kortagreidsla').sort((a, b) => a.bokunardagur.localeCompare(b.bokunardagur) || a.id - b.id)) {
     const x = naest(f, inn.filter((y) => y.felag === f.felag && y.upphaed === -f.upphaed), 5);
     if (!x) continue;
@@ -213,12 +213,12 @@ const TARF_SKYRINGU = new Set(['tengt_felag', 'einstaklingur', 'kortagreidsla', 
 function tegundFaerslu(f) {
   if (f.sertegund) return f.sertegund;
   if (erKort(f)) {
-    if (f.upphaed > 0) return f.motadili === 'Innborgun' ? 'kort_innborgun_oparud' : 'kort_endurgreidsla';
+    if (f.upphaed > 0) return /^(innborgun|inneign)$/i.test(f.motadili || '') ? 'kort_innborgun_oparud' : 'kort_endurgreidsla';   // Íslandsbanki: innborgun á kort heitir „Inneign“
     // Aðeins gjöld kortaútgefandans (enginn söluaðilaflokkur): „vextir“ eða „árgjald“ í nafni verslunar eru kaup.
     return f.skyring === 'Kreditkort' && /árgjald|vextir|vaxtagjald/i.test(f.motadili || '') ? 'banki' : 'skjal';
   }
   const s = (f.skyring || '').toLowerCase(), n = (f.motadili || '').toLowerCase(), kt = f.motadili_kt || '';
-  if (/innborgun á greiðslukort/.test(s) || s === 'visa') return 'kortagreidsla';
+  if (/innborgun á greiðslukort/.test(s) || /^(visa|mastercard)$/.test(s)) return 'kortagreidsla';   // Íslandsbanki: greiðsla af reikningi á kort ber textalykilinn „Mastercard“ / „Visa“
   const g = (f.skyring_greidslu || '').toLowerCase();
   // Færsla við HITT félagið (tvær kennitölur, tvær VSK-skrár) er ekki millifærsla á milli eigin reikninga.
   if (EIGIN_KT.has(kt) && !/úttekt/.test(s)) return KT_FELAGS[f.felag] && kt !== KT_FELAGS[f.felag] ? 'tengt_felag' : 'millifaersla';
