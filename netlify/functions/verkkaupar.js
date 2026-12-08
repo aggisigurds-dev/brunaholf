@@ -435,10 +435,63 @@ async function detail(name, medPost) {
     sidasti_taxti[d.worksite_name] = { dv: Number(d.rate_dagvinna), ev: Number(d.rate_eftirvinna) || null, work_month: d.work_month,
       yfirvinna: (Number(d.hours_eftirvinna) || 0) > 0, kennitala: d.kennitala || null, heimilisfang: d.heimilisfang || null };
   }
+  // 08.12.2026 (Agnar: „Tímavera-flipi + Tímar-reitur"): ÖLL Tímaveru-skráning greiðandans — hráar færslur úr
+  // timavera_entries paraðar við verkstaðina hans gegnum project_aliases (sama vél og drög/timabok nota: aliasMap[project]||project),
+  // með heildartímum og heildarvirði á taxta (dagvinna_rate per verkstað = „tímaverðið"). Aukaatriði: prófíllinn opnast þótt það bresti.
+  let timavera = { entries: [], byWorksite: [], byEmployee: [], byMonth: [], totals: { hours: 0, worth: 0, entries: 0 }, rates: {} };
+  if (wsNames.length) {
+    try {
+      const aliases = await sb('project_aliases?select=canonical_name,alias').catch(() => []);
+      const aliasMap = {}; for (const a of aliases) if (a && a.alias) aliasMap[a.alias] = a.canonical_name;
+      const wsSet = new Set(wsNames);
+      // hrá project-heiti sem tilheyra greiðandanum: verkstaðurinn sjálfur (project án alias) + hvert alias sem bendir á hann
+      const cand = new Set(wsNames);
+      for (const a of aliases) if (a && a.alias && wsSet.has(a.canonical_name)) cand.add(a.alias);
+      const candArr = [...cand].filter(Boolean);
+      let faerslur = [];
+      if (candArr.length) {
+        const inList = candArr.map((w) => '"' + String(w).replace(/"/g, '') + '"').join(',');
+        faerslur = await sbAll(`timavera_entries?select=date,hours,employee,project&project=in.(${encodeURIComponent(inList)})&order=date.desc`).catch(() => []);
+      }
+      // Tímaverðið per verkstaður: verðskrá (dagvinna_rate) → síðast rukkaði taxti → sjálfgefið 9951 (sama röð og wsCard/„＋ Skrá taxta")
+      const rateFor = (ws) => {
+        const p = pg.find((x) => x.worksite_name === ws);
+        if (p && Number(p.dagvinna_rate) > 0) return Number(p.dagvinna_rate);
+        if (sidasti_taxti[ws] && Number(sidasti_taxti[ws].dv) > 0) return Number(sidasti_taxti[ws].dv);
+        return 9951;
+      };
+      const wsAgg = new Map(), empAgg = new Map(), monAgg = new Map();
+      let hAll = 0, worthAll = 0;
+      const ent = [];
+      for (const r of faerslur) {
+        const h = Number(r.hours) || 0;
+        const ws = aliasMap[r.project] || r.project;
+        const rate = rateFor(ws);
+        const worth = Math.round(h * rate);
+        hAll += h; worthAll += worth;
+        ent.push({ date: r.date, employee: r.employee || '', worksite: ws, project: r.project, hours: h, rate, worth });
+        const wa = wsAgg.get(ws) || { worksite: ws, hours: 0, worth: 0, rate, entries: 0 }; wa.hours += h; wa.worth += worth; wa.entries++; wsAgg.set(ws, wa);
+        const ekey = r.employee || '—';
+        const ea = empAgg.get(ekey) || { employee: ekey, hours: 0, worth: 0, entries: 0 }; ea.hours += h; ea.worth += worth; ea.entries++; empAgg.set(ekey, ea);
+        const mk = String(r.date || '').slice(0, 7);
+        if (/^\d{4}-\d{2}$/.test(mk)) { const ma = monAgg.get(mk) || { month: mk, hours: 0, worth: 0, entries: 0 }; ma.hours += h; ma.worth += worth; ma.entries++; monAgg.set(mk, ma); }
+      }
+      const rates = {}; for (const [ws, a] of wsAgg) rates[ws] = a.rate;
+      const r1 = (n) => Math.round(n * 10) / 10;
+      timavera = {
+        entries: ent,
+        byWorksite: [...wsAgg.values()].map((a) => ({ ...a, hours: r1(a.hours) })).sort((a, b) => b.hours - a.hours),
+        byEmployee: [...empAgg.values()].map((a) => ({ ...a, hours: r1(a.hours) })).sort((a, b) => b.hours - a.hours),
+        byMonth: [...monAgg.values()].map((a) => ({ ...a, hours: r1(a.hours) })).sort((a, b) => b.month.localeCompare(a.month)),
+        totals: { hours: r1(hAll), worth: worthAll, entries: ent.length },
+        rates,
+      };
+    } catch (_) { /* aukaatriði */ }
+  }
   // an_greidanda: prófíllinn er verkstaður sem á ósend drög en engan skráðan greiðanda — viðmótið segir hvað vantar.
   const an_greidanda = !infoRows.length && !pg.length && !map.length && drafts.some((d) => anGreidanda(d) && !K.EKKI_OSENT.has(String(d.status || '')));
   return json(200, { info, kt, worksites: pg, map, krofur: krofurOut, drog, samskipti, samtals, stadir, verkstadir_heimili, payday, sidasti_taxti, an_greidanda,
-    efni, kostnadur, postur_lokad: !medPost, generated_at: new Date().toISOString() });
+    efni, kostnadur, timavera, postur_lokad: !medPost, generated_at: new Date().toISOString() });
 }
 
 async function save(event) {
