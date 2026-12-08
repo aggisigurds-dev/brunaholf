@@ -90,6 +90,98 @@ function lesaKortayfirlit(radir) {
       kaup: f.filter((x) => x.upphaed < 0).reduce((s, x) => s + x.upphaed, 0), inn: f.filter((x) => x.upphaed > 0).reduce((s, x) => s + x.upphaed, 0) };
   }) };
 }
+/* ── Íslandsbanki (06.12.2026) ─────────────────────────────────────────────────────────────────────
+ * Annað snið en Landsbankinn. Reikningsyfirlitið hefur ENGA stöðu per línu → staðan er endurreiknuð
+ * afturábak frá lokastöðunni („Staða“ efst = staðan eftir nýjustu færslu). Kortayfirlitið hefur ekkert
+ * færsluauðkenni → lykillinn er kort+dags+upphæð+mótaðili (+ röð innan samstæðra lína, svo tvær eins
+ * færslur sama dag lifi báðar og endurútflutningur sama tímabils gefi sömu lykla; tvítekning ómöguleg). */
+function toNum(v) {
+  if (typeof v === 'number') return v;
+  if (v == null) return NaN;
+  let s = String(v).replace(/kr\.?/ig, '').replace(/\s/g, '');
+  if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');       // íslenskt: þúsund '.', aukastafur ','
+  else s = s.replace(/\.(?=\d{3}(\D|$))/g, '');                              // þúsundapunktur án aukastafa
+  return parseFloat(s.replace(/[^0-9.\-]/g, ''));
+}
+function dagsTimi(v) {
+  if (typeof v === 'number' && v > 20000) { const d = new Date(Math.round((v - 25569) * 86400000)), iso = d.toISOString(); return { dagur: iso.slice(0, 10), ts: iso.slice(0, 19).replace('T', ' ') }; }
+  const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/.exec(String(v || '').trim());
+  if (!m) return null;
+  const dagur = m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+  return { dagur, ts: dagur + ' ' + (m[4] ? m[4].padStart(2, '0') + ':' + m[5] + ':' + (m[6] || '00') : '00:00:00') };
+}
+const isbReitur = (radir, heiti) => { const r = (radir || []).find((x) => x && String(x[0] || '').trim().toLowerCase() === heiti.toLowerCase()); return r ? (r[1] == null ? '' : String(r[1]).trim()) : ''; };
+const erIslandsbankiReikn = (radir) => /^reikningseigandi$/i.test(String(((radir || [])[0] || [])[0] || '').trim()) && (radir || []).some((x) => x && String(x[0] || '').trim().toLowerCase() === 'dagsetning og tími');
+const erIslandsbankiKort = (radir) => /^eigandi korts$/i.test(String(((radir || [])[0] || [])[0] || '').trim());
+function lyklaSetja(faerslur, grunnur) {
+  const teljari = new Map();
+  faerslur.forEach((f) => { const g = grunnur(f), n = teljari.get(g) || 0; teljari.set(g, n + 1); f.lykill = n ? g + '|' + n : g; });
+}
+
+/* Íslandsbanka-reikningsyfirlit (.xlsx). Haus: Dagsetning og tími · Mótaðili · Kennitala mótaðila · Tilvísun · Textalykill · Upphæð. */
+function lesaYfirlitISB(radir) {
+  const r = radir || [];
+  const reikningur = isbReitur(r, 'Reikningsnúmer');
+  if (!/^\d{4}-\d{2}-\d{6}$/.test(reikningur)) return { villa: 'Fann ekki reikningsnúmer efst í Íslandsbanka-yfirlitinu.' };
+  const lokastada = Math.round(toNum(isbReitur(r, 'Staða')));
+  const hi = r.findIndex((x) => x && String(x[0] || '').trim().toLowerCase() === 'dagsetning og tími');
+  if (hi < 0) return { villa: 'Fann ekki hauslínuna „Dagsetning og tími“ í Íslandsbanka-yfirlitinu.' };
+  const c = {}; r[hi].forEach((h, i) => { c[String(h || '').trim().toLowerCase()] = i; });
+  for (const k of ['dagsetning og tími', 'upphæð']) if (c[k] == null) return { villa: 'Dálk vantar í Íslandsbanka-yfirlitinu: ' + k };
+  const g = (x, k) => (c[k] == null ? null : x[c[k]]);
+  const faerslur = [];
+  for (let ri = hi + 1; ri < r.length; ri++) {
+    const x = r[ri]; if (!x) continue;
+    const ds = g(x, 'dagsetning og tími'); if (ds == null || ds === '') continue;
+    const dt = dagsTimi(ds), u = Math.round(toNum(g(x, 'upphæð')));
+    if (!dt || !dt.dagur || !Number.isFinite(u)) return { villa: 'Ólæsileg lína í Íslandsbanka-yfirlitinu: ' + JSON.stringify(x).slice(0, 120) };
+    const kt = String(g(x, 'kennitala mótaðila') || '').replace(/\D/g, '');
+    faerslur.push({ _ts: dt.ts, _idx: ri, reikningur, bokunardagur: dt.dagur, vaxtadagur: null,
+      motadili: hrein(g(x, 'mótaðili')), motadili_kt: kt.length === 10 ? kt : null,
+      skyring: hrein(g(x, 'textalykill')), skyring_greidslu: null,
+      tilvisun: hrein(g(x, 'tilvísun')), tilvisunarnr: null, innlausnarbanki: null, upphaed: u, stada: null });
+  }
+  if (!faerslur.length) return { villa: 'Engar færslur í Íslandsbanka-yfirlitinu' };
+  faerslur.sort((a, b) => (a._ts < b._ts ? -1 : a._ts > b._ts ? 1 : a._idx - b._idx));
+  // Staðan er endurreiknuð afturábak frá lokastöðunni (staðan eftir nýjustu færslu).
+  if (Number.isFinite(lokastada)) { let s = lokastada; for (let i = faerslur.length - 1; i >= 0; i--) { faerslur[i].stada = s; s -= faerslur[i].upphaed; } }
+  lyklaSetja(faerslur, (f) => ['isb', f.reikningur, f._ts, f.upphaed, f.motadili_kt || '', f.tilvisun || ''].join('|'));
+  faerslur.forEach((f) => { delete f._ts; delete f._idx; });
+  return { reikningur, banki: 'Íslandsbanki', faerslur, kedjubrot: 0 };
+}
+
+/* Íslandsbanka-kortayfirlit (.xlsx). Eitt kort/tímabil per skrá. Haus: Dagsetning · Mótaðili · Tegund · Upphæð í erlendum gjaldmiðli · Upphæð. */
+function lesaKortayfirlitISB(radir) {
+  const r = radir || [];
+  const last4 = isbReitur(r, 'Kortanúmer').replace(/\D/g, '').slice(-4);
+  if (!/^\d{4}$/.test(last4)) return { villa: 'Fann ekki kortanúmer í Íslandsbanka-kortayfirlitinu.' };
+  const nafn = (isbReitur(r, 'Korthafi') || '').split(/\s+/)[0];
+  const reikningur = 'Kort ··' + last4, heiti = 'Kort ' + (nafn ? nafn + ' ' : '') + '··' + last4;
+  const hi = r.findIndex((x) => x && String(x[0] || '').trim().toLowerCase() === 'dagsetning' && x.some((v) => /^upphæð$/i.test(String(v || '').trim())));
+  if (hi < 0) return { villa: 'Fann ekki hauslínu Íslandsbanka-kortayfirlitsins.' };
+  const c = {}; r[hi].forEach((h, i) => { c[String(h || '').trim().toLowerCase()] = i; });
+  const g = (x, k) => (c[k] == null ? null : x[c[k]]);
+  const faerslur = [];
+  for (let ri = hi + 1; ri < r.length; ri++) {
+    const x = r[ri]; if (!x) continue;
+    const ds = g(x, 'dagsetning'); if (ds == null || ds === '') continue;
+    const dt = dagsTimi(ds), u = Math.round(toNum(g(x, 'upphæð')));
+    if (!dt || !dt.dagur || !Number.isFinite(u)) return { villa: 'Ólæsileg lína í Íslandsbanka-kortayfirlitinu.' };
+    const erlRaw = g(x, 'upphæð í erlendum gjaldmiðli'), erlN = toNum(erlRaw);
+    const erl = (erlRaw == null || erlRaw === '' || !Number.isFinite(erlN) || erlN === 0) ? null : Math.round(Math.abs(erlN) * 100) / 100;
+    faerslur.push({ _idx: ri, reikningur, bokunardagur: dt.dagur, vaxtadagur: null, motadili: hrein(g(x, 'mótaðili')), motadili_kt: null,
+      skyring: hrein(g(x, 'tegund')) || 'Kreditkort', skyring_greidslu: erl != null ? 'Erlend upphæð ' + String(erl).replace('.', ',') : null,
+      tilvisun: null, tilvisunarnr: null, innlausnarbanki: null, upphaed: u, stada: null, erlend_upphaed: erl, mynt: null, kvittun_i_banka: false });
+  }
+  if (!faerslur.length) return { villa: 'Engar færslur í Íslandsbanka-kortayfirlitinu' };
+  faerslur.sort((a, b) => a.bokunardagur.localeCompare(b.bokunardagur) || a._idx - b._idx);
+  lyklaSetja(faerslur, (f) => ['isb-kort', f.reikningur, f.bokunardagur, f.upphaed, f.motadili || '', f.erlend_upphaed == null ? '' : f.erlend_upphaed].join('|'));
+  faerslur.forEach((f) => delete f._idx);
+  const kort = [{ numer: reikningur, heiti, fjoldi: faerslur.length, fra: faerslur[0].bokunardagur, til: faerslur[faerslur.length - 1].bokunardagur,
+    kaup: faerslur.filter((x) => x.upphaed < 0).reduce((s, x) => s + x.upphaed, 0), inn: faerslur.filter((x) => x.upphaed > 0).reduce((s, x) => s + x.upphaed, 0) }];
+  return { banki: 'Íslandsbanki', faerslur, kort };
+}
+
 const erKort = (f) => /^Kort /.test(f.reikningur || '');
 
 /* Tvennt sem sést aðeins þegar færslurnar eru skoðaðar saman: bakfærsla á korti (sami söluaðili, sama upphæð, ≤ 7 dagar)
@@ -342,4 +434,5 @@ async function safna(sb, ar) {
   return { ar, reikningar: reikningar || [], faerslur, skjol: skj, tegundir: TEGUND_HEITI };
 }
 
-module.exports = { samraemi, erKortayfirlit, lesaKortayfirlit, merkjaKort, erKort, dagur, lesaYfirlit, tegundFaerslu, TEGUND_HEITI, nafnPassar, para, stadaFaerslu, summuLausnir, EIGIN_KT, safna };
+module.exports = { samraemi, erKortayfirlit, lesaKortayfirlit, merkjaKort, erKort, dagur, lesaYfirlit, tegundFaerslu, TEGUND_HEITI, nafnPassar, para, stadaFaerslu, summuLausnir, EIGIN_KT, safna,
+  erIslandsbankiReikn, erIslandsbankiKort, lesaYfirlitISB, lesaKortayfirlitISB };
