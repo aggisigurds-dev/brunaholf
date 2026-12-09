@@ -71,9 +71,12 @@ exports.handler = async (event) => {
   // eiga öll heima í einu Promise.all: kostnaðurinn fer úr 19×RTT í 1×RTT.
   // ⚠️ Bættu nýrri gagnalind við LISTANN hér að neðan — ekki með nýju `await`
   //    fyrir ofan hann, þá er raðkeyrslan komin aftur.
+  // 09.12.2026 (Agnar): 'brunaholfehf@gmail.com' (ekkert sótt síðan 18.11) og 'aggi@brunaholf.is'
+  // (aldrei tengt) tekin af listanum Í BILI og 'slokkvitaeki@brunaholf.is' sett inn í staðinn.
+  // Bættu þeim aftur hér þegar þau tengjast. Stafsetning verður að passa email_digest.account (eq er há-/lágstafanæmt).
   const EXPECTED = [
     'eldklar@eldklar.is', 'Brunaholf@brunaholf.is', 'bokhald@brunaholf.is',
-    'brunaholfehf@gmail.com', 'bokhald@eldklar.is', 'aggi@brunaholf.is',
+    'slokkvitaeki@brunaholf.is', 'bokhald@eldklar.is',
   ];
   // folder=neq.SENT alls staðar: sendur póstur (SENT-innsog, 2026-07-10) má
   // hvorki skekkja ferskleika innhólfsins né birtast undir „nýjustu póstar".

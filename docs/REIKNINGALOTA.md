@@ -22,7 +22,7 @@
    punktar, vísbendingar, ákvarðanir sem bíða. Miðarnir út um allt eru þarna núna, ekki á borðinu.
 2. **Athugaðu tengingarnar** — `GET /api/data-sources-status` (sama og strimillinn efst í
    Drög-stöðinni). Segðu í EINNI línu hvað er ferskt, hvað er að eldast og hvað er ótengt:
-   sex póstreikningar (`email_accounts`), Tímavera, Payday, Redder, Landsbanki, Ajour.
+   fimm póstreikningar (`email_accounts`), Tímavera, Payday, Redder, Landsbanki, Ajour.
    Sé póstreikningur `not_connected` eða `aging` → segja það strax; ekki fullyrða að þú
    „sjáir nýjustu póstana" fyrr en `newest` á reikningnum er frá deginum.
 3. **Segðu stöðuna í fjórum línum:** (a) tilbúið að senda (`ready:true`), (b) bíður punkta
@@ -148,6 +148,9 @@ vistuð á drögunum svo endurprentun stemmi á öllum tækjum. Sértaxtar (t.d.
 - Reikningarnir sem eru sóttir (staða 04.09.2026): `eldklar@eldklar.is`, `Brunaholf@brunaholf.is`,
   `bokhald@brunaholf.is` (fersk) · `brunaholfehf@gmail.com`, `bokhald@eldklar.is` (að eldast) ·
   **`aggi@brunaholf.is` — ekki tengt.**
+  **09.12.2026:** `email_accounts` telur nú fimm hólf: `eldklar@eldklar.is`, `Brunaholf@brunaholf.is`,
+  `bokhald@brunaholf.is`, `slokkvitaeki@brunaholf.is`, `bokhald@eldklar.is`. Agnar tók `brunaholfehf@gmail.com`
+  (ekkert sótt síðan 18.11) og `aggi@brunaholf.is` af listanum í bili; pósturinn sem þegar er í `email_digest` er óhreyfður.
 - „Nýjustu póstar" = `newest` per reikningi í `GET /api/data-sources-status` → `email_accounts`.
   Sé `age_days` > 0 á reikningi sem skiptir máli, segðu það og lestu póstinn beint (Chrome/Outlook)
   í stað þess að treysta samantektinni. brunaholf-pósturinn býr í **Outlook**, ekki Gmail.
