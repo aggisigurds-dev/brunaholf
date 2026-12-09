@@ -68,6 +68,7 @@ exports.handler = async (event) => {
     if (event.httpMethod === 'POST') return await save(event);
     if (event.httpMethod !== 'GET') return json(405, { error: 'Method not allowed' });
     const q = event.queryStringParameters || {};
+    if (q.rukkad_timar) return await rukkadTimar();
     if (q.nytt) return await nytt();
     if (q.samningar) { const h = await notandi(event); if (!h.ok) return lokad(h.villa); return await samningar(); }
     if (q.name) {
@@ -101,6 +102,30 @@ const stada = (v, mt) => {
 function dedupe(list) {
   const seen = new Set();
   return list.filter((v) => { const k = (v.gjalddagi || '') + '|' + kr(v.upphaed_total) + '|' + (v.tilvisun || ''); if (seen.has(k)) return false; seen.add(k); return true; });
+}
+
+// 09.12.2026 (Agnar: „með Fjallaböðin höfum við rukkað svipað marga tíma og heildin í Tímaveru") — rukkaðir tímar per
+// verkstað 2026: tímar á REIKNINGSFÆRÐUM drögum (status 'invoiced'; merged-börn eru 'merged' og teljast ekki tvisvar).
+// Viðmótið ber þetta saman við Tímaveru-tímana (úr lifandi listanum) og flaggar verkstaði þar sem rukkað víkur frá unnu.
+// aliasMap fylgir svo viðmótið geti parað Tímaveru-verkheiti við worksite_name eins og billing gerir.
+async function rukkadTimar() {
+  const [drafts, aliases, pg, map] = await Promise.all([
+    sbAll('invoice_drafts?select=worksite_name,status,hours_dagvinna,hours_eftirvinna,fixed_total&work_month=gte.2026-01&work_month=lt.2027-01'),
+    sb('project_aliases?select=canonical_name,alias'),
+    sb('pricing_guide?select=worksite_name'),
+    sbAll('customer_worksite_map?select=worksite_name'),
+  ]);
+  const aliasMap = {}; for (const a of aliases) if (a && a.alias) aliasMap[a.alias] = a.canonical_name;
+  const billed = {};
+  for (const d of drafts) {
+    if (String(d.status || '') !== 'invoiced') continue;   // rukkað = orðið að reikningi; merged-börn ('merged') sleppt
+    const h = (Number(d.hours_dagvinna) || 0) + (Number(d.hours_eftirvinna) || 0);
+    if (!(h > 0) || !d.worksite_name) continue;             // föst verk (fixed_total, engir tímar) teljast ekki
+    billed[d.worksite_name] = (billed[d.worksite_name] || 0) + h;
+  }
+  // Þekktir rukkanlegir verkstaðir (verðskrá + kort) — svo innri verk (Brunahólf almennt, Slökkvitæki ehf) detti úr samanburði.
+  const knownWs = [...new Set([...pg.map((p) => p.worksite_name), ...map.map((m) => m.worksite_name)].filter(Boolean))];
+  return json(200, { aliasMap, billed, knownWs, generated_at: new Date().toISOString() });
 }
 
 async function list() {

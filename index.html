@@ -3399,6 +3399,9 @@ function renderVidskiptavinir(t) {
       .vk-tv-greining .g-h{font-weight:700;font-size:13px;margin-bottom:4px}
       .vk-tv-greining .g-line{font-size:13px;margin-bottom:6px}
       .vk-tv-tbl tr.vk-tv-flag td{background:#fdf1ea}
+      .vk-tv-tbl tr.vk-tv-cmp-vantar td{background:#fdf1ea}
+      .vk-tv-tbl tr.vk-tv-cmp-yfir td{background:#fff8e6}
+      .vk-tv-rukkad-box{margin:0 0 4px}
       .vk-sec{padding:14px 18px 16px;border-top:1px solid var(--line,#e6e1d6)}
       .vk-sec-h{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-family:var(--font-display,Georgia,serif);font-size:15px;font-weight:700;color:var(--ink)}
       .vk-sec-h small{font-family:var(--font-mono,ui-monospace,monospace);font-size:11px;font-weight:500;color:var(--muted);margin-left:auto}
@@ -4287,7 +4290,7 @@ function renderVidskiptavinir(t) {
           + '<select data-tf="emp"><option value="all">Allir starfsmenn</option>' + empList.map(e => '<option value="' + escapeAttr(e) + '">' + escapeHtml(e) + '</option>').join('') + '</select>'
           + '<select data-tf="month"><option value="all">Allir mánuðir</option>' + monthList.map(m => '<option value="' + m + '">' + manTxt(m) + '</option>').join('') + '</select>'
           + '<button type="button" class="vk-edit-btn" data-tf-clear>Hreinsa</button>'
-        + '</div><div data-tv-results></div></div>';
+        + '</div><div data-tv-rukkad class="vk-tv-rukkad-box"></div><div data-tv-results></div></div>';
       const resEl = pane.querySelector('[data-tv-results]');
       const endurteikna = () => {
         let fr = rows;
@@ -4321,7 +4324,31 @@ function renderVidskiptavinir(t) {
       pane.querySelector('[data-tf="month"]').addEventListener('change', e => { fMon = e.target.value; endurteikna(); });
       pane.querySelector('[data-tf-clear]').addEventListener('click', () => { fVerk = 'all'; fEmp = 'all'; fMon = 'all';
         pane.querySelector('[data-tf="verk"]').value = 'all'; pane.querySelector('[data-tf="emp"]').value = 'all'; pane.querySelector('[data-tf="month"]').value = 'all'; endurteikna(); });
+      // Rukkað vs Tímavera per verkstað 2026 (Agnar 09.12): fundum við allt sem við unnum? Tímavera-tímar (lifandi listinn) vs
+      // rukkaðir tímar (reikningsfærð drög). Aðeins þekktir rukkanlegir verkstaðir, föst verk undanskilin. Sótt einu sinni á síðu.
+      const synaRukkad = async () => {
+        const box = pane.querySelector('[data-tv-rukkad]'); if (!box) return;
+        if (window.__tvRukkad === undefined) {
+          box.innerHTML = '<div class="vk-muted" style="font-size:12px;padding:4px 0">⏳ Ber saman rukkaða tíma…</div>';
+          try { const r = await fetch('/api/verkkaupar?rukkad_timar=1', { cache: 'no-store' }); window.__tvRukkad = r.ok ? await r.json() : null; }
+          catch (e) { window.__tvRukkad = null; }
+        }
+        const j = window.__tvRukkad; if (!j) { box.innerHTML = ''; return; }
+        const alias = j.aliasMap || {}, billed = j.billed || {}, known = new Set(j.knownWs || []);
+        const tvBy = {};
+        for (const x of rows) { const ws = alias[x.verk] || x.verk; if (TV_FASTIR.test(x.verk || '') || TV_FASTIR.test(ws) || !known.has(ws)) continue; tvBy[ws] = (tvBy[ws] || 0) + x.hours; }
+        const allWs = new Set([...Object.keys(tvBy), ...Object.keys(billed).filter(w => known.has(w) && !TV_FASTIR.test(w))]);
+        const cmp = [...allWs].map(ws => { const tv = Math.round((tvBy[ws] || 0) * 10) / 10, bl = Math.round((billed[ws] || 0) * 10) / 10; return { ws, tv, bl, diff: Math.round((tv - bl) * 10) / 10 }; })
+          .filter(r => r.tv > 0 || r.bl > 0).sort((a, b) => b.diff - a.diff);
+        const flagga = r => (r.tv > 0 && r.diff > Math.max(15, r.tv * 0.15)) ? 'vantar' : (r.diff < -Math.max(15, Math.max(r.tv, r.bl) * 0.15)) ? 'yfir' : '';
+        const vantarN = cmp.filter(r => flagga(r) === 'vantar').length;
+        const trHtml = cmp.map(r => { const f = flagga(r); return '<tr' + (f ? ' class="vk-tv-cmp-' + f + '"' : '') + '><td>' + escapeHtml(r.ws) + '</td><td class="n">' + vkKlst(r.tv) + '</td><td class="n">' + vkKlst(r.bl) + '</td><td class="n">' + (r.diff > 0 ? '+' : '') + vkKlst(r.diff) + '</td><td>' + (f === 'vantar' ? '⚠ órukkað?' : (f === 'yfir' ? 'yfir?' : '✓')) + '</td></tr>'; }).join('');
+        box.innerHTML = '<div class="vk-tv-greining' + (vantarN ? '' : ' ok') + '"><div class="g-h">📊 Rukkað vs Tímavera 2026 <small>tímavinnuverkstaðir</small>' + (vantarN ? ' — ⚠ ' + vantarN + ' með mögulega órukkaða tíma' : ' — ✓ allt í takt') + '</div>'
+          + '<div class="vk-muted" style="font-size:12px;margin-bottom:6px">Tímavera = unnir tímar (lifandi). Rukkað = tímar á reikningsfærðum drögum 2026 (nettó, eftir hádegishlé). Lítill munur er eðlilegur; stórt „vantar" gæti verið órukkað.</div>'
+          + '<table class="vk-tv-tbl"><thead><tr><th>Verkstaður</th><th class="n">Tímavera</th><th class="n">Rukkað</th><th class="n">Mism.</th><th></th></tr></thead><tbody>' + trHtml + '</tbody></table></div>';
+      };
       endurteikna();
+      synaRukkad();
     };
     if (pt) {
       if (window.__tv2026 && ttn) ttn.textContent = vkKlst(window.__tv2026.hours) + ' klst';
