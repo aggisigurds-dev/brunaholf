@@ -321,6 +321,14 @@
 [functions."gmail-ingest-background"]
   schedule = "35 */2 * * *"
 
+# ms-ingest-background (2026-12-09): slokkvitaeki@brunaholf.is beint úr Microsoft
+# Graph (app-only Mail.Read). ⏸ ÁÆTLUN BÍÐUR — kveikt þegar Azure-appið + env
+# (MS_TENANT_ID/MS_CLIENT_ID/MS_CLIENT_SECRET) eru komin og /api/ms-ingest?dry=1
+# skilar póstum. Þangað til les luna-bridge hólfið áfram (status-stikan óbreytt).
+# Mínúta 45 (rekst ekki á gmail :35 / timavera :15 / payday :00).
+# [functions."ms-ingest-background"]
+#   schedule = "45 */2 * * *"
+
 # ── Heilsuvaktin (2026-09-19) ────────────────────────────────────────────────
 # daily-health var skrifað til að segja frá þegar gagnaleiðsla fúnar eða
 # samstilling klikkar — og hefur aldrei sagt neitt, því í haus þess stóð
