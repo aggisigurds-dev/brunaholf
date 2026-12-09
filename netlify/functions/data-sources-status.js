@@ -85,7 +85,7 @@ exports.handler = async (event) => {
     ajLatest, ajReal, ajCount,
     bankLatest, bankReal, bankCount,
     isbLatest, isbReal, isbCount,
-    teyaLatest, teyaReal, teyaCount,
+    teyaLatest, teyaReal, teyaCount, teyaSkyrsla,
     invLatest, invReal, invCount,
     rdLatest, rdReal, rdCount,
     edLatest, edCount,
@@ -114,6 +114,8 @@ exports.handler = async (event) => {
     get('bok_posafaerslur?select=created_at&order=created_at.desc.nullslast&limit=1'),
     get('bok_posafaerslur?select=faersludagur&order=faersludagur.desc.nullslast&limit=1'),
     head('bok_posafaerslur?select=id'),
+    // …og nýjasta uppgjörsskýrsla Teya sem var lesin úr póstinum (bok-teya-uppfaera-background, daglega)
+    get('bok_teya_skyrslur?select=received_at&order=received_at.desc.nullslast&limit=1'),
     // Reikningar (Payday + Landsbankinn krafnir)
     get('invoices?select=imported_at&order=imported_at.desc.nullslast&limit=1'),
     newest('invoices', 'greidsla_date'),
@@ -159,6 +161,8 @@ exports.handler = async (event) => {
   const isbNy = isbReal?.[0]?.bokunardagur ?? null;
   const teyaTs = teyaLatest?.[0]?.created_at;
   const teyaNy = teyaReal?.[0]?.faersludagur ?? null;
+  const teyaSkyrslaTs = teyaSkyrsla?.[0]?.received_at ?? null;
+  const dagsIs = (iso) => { const d = String(iso || '').slice(0, 10).split('-'); return d.length === 3 ? `${d[2]}.${d[1]}.${d[0]}` : null; };
   const invTs = invLatest?.[0]?.imported_at;
   // 19.10.2026: „sótt" = síðasta keyrsla Redder-lesarans (luna-bridge redder.js skráir redder-bridge í automation_runs),
   // ekki aðeins nýjasti innlesni reikningur — annars sýndi hubbinn „sótt 16/10" þótt lesarinn keyrði á 30 mín fresti.
@@ -235,6 +239,8 @@ exports.handler = async (event) => {
       last_import: teyaTs, newest_real: teyaNy,
       age_days: ageDays(teyaNy), status: statusFor(ageDays(teyaNy)),
       count: teyaCount, details: null,
+      // Aukalína á kassanum (aðeins Teya): færslurnar koma úr CSV úr Teya-gáttinni, en uppgjörsskýrslurnar sjálfkrafa úr pósti.
+      aukalina: teyaSkyrslaTs ? `Uppgjörsskýrslur úr pósti: nýjast ${dagsIs(teyaSkyrslaTs)} (lesið sjálfkrafa daglega)` : null,
     },
     {
       key: 'invoices', label: 'Payday + krafnir',

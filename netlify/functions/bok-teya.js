@@ -116,6 +116,7 @@ async function flytjaInn(b) {
 }
 
 exports.flytjaInn = flytjaInn;   // notað af bok-innholf (aðgangsstýringin er þar)
+exports.uppfaera = uppfaera;     // notað af bok-teya-uppfaera-background (áætluð keyrsla; enginn vafri, engin kaka)
 
 exports.handler = async (event) => {
   const hl = await B.krefjastStjornanda(event);

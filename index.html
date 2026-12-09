@@ -22476,7 +22476,8 @@ async function renderDagurinn(t){
     ]},
     {key:'teya', label:'Teya kortafærslur', rows:[
       {k:'takki', t:'Uppfæra (uppgjörspóstar Teya)', st:'Bókhald › Teya-uppgjör', ep:'/api/bok-teya (POST uppfaera)', sk:'bok_posafaerslur + bok_teya_skyrslur', s:'virkar', n:'Sækir nýjar uppgjörsskýrslur í bókhaldspóstinn (bokhald@eldklar.is), les þær og parar við sölur.'},
-      {k:'takki', t:'Flytja inn færsluskýrslu (CSV)', st:'Bókhald › Teya-uppgjör', ep:'/api/bok-teya (POST flytja_inn)', sk:'bok_posafaerslur (endurtekinn innlestur tvítelur aldrei)', s:'virkar', n:'Varaleið ef pósturinn nær ekki skýrslunni.'}
+      {k:'takki', t:'Flytja inn færsluskýrslu (CSV)', st:'Bókhald › Teya-uppgjör · Innhólf bókhaldsins', ep:'/api/bok-teya (POST flytja_inn)', sk:'bok_posafaerslur (endurtekinn innlestur tvítelur aldrei)', s:'virkar', n:'EINA leiðin fyrir einstakar kortafærslur: CSV sótt í Teya-gáttina. Uppgjörsskýrslurnar í póstinum bera aðeins dagssamtöl.'},
+      {k:'sjalfvirkt', t:'Sjálfvirkur lestur uppgjörsskýrslna daglega kl. 13:30', st:'netlify.toml', ep:'bok-teya-uppfaera-background', sk:'bok_teya_skyrslur (dagssamtöl) + pörun', s:'virkar', n:'Teya sendir skýrsluna á bokhald@eldklar.is ~12:45 hvern virkan dag. Keyrslan skráist í automation_runs (bok-teya-uppfaera).'}
     ]},
     {key:'ajour', label:'Ajour skráningar', rows:[
       {k:'takki', t:'Samstilla Ajour', st:'Gerð Reikninga · Kröfu yfirlit · Landsspítalinn', ep:'Beiðni (automation_triggers) til brúartölvu; varaleið /api/nlsh-update', sk:'ajour_registrations (brúartölvan skrifar)', s:'bru', n:'Ajour á ekkert API: engin kveikt brúartölva, engin ný gögn. Svari engin tölva innan 100 sek. er aðeins síðasta Drive-skrá lesin og það sagt.'},
@@ -22631,6 +22632,7 @@ async function renderDagurinn(t){
           </div>
           <div class="dg-srow-real">${realLine}</div>
           <div class="dg-srow-sync">${esc(syncLine)}</div>
+          ${s.aukalina ? `<div class="dg-srow-sync">${esc(s.aukalina)}</div>` : ''}
           <div class="dg-srow-verdict ${st}">${verdict}</div>
         </div>`;
       }).join('');

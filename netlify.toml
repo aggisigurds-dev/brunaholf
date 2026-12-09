@@ -304,6 +304,12 @@
 [functions."redder-read-background"]
   schedule = "50 9,13,17 * * *"
 
+# Teya-uppgjörsskýrslur (09.12.2026): Teya sendir PDF-skýrslu á bokhald@eldklar.is hvern virkan dag ~12:45.
+# Les þær sjálfkrafa (sama rökfræði og „Uppfæra" í Bókhald › Teya-uppgjör) — engin innskráning í Teya.
+# 13:30 svo pósturinn sé kominn; um helgar finnst ekkert nýtt og keyrslan er skaðlaus. job_name bok-teya-uppfaera.
+[functions."bok-teya-uppfaera-background"]
+  schedule = "30 13 * * *"
+
 # Nightly (03:00 UTC) append-only backup of the Supabase document PDFs
 # (úttektarskýrslur + reikningar + Efnislisti/Tímaskýrsla) into a Google Drive
 # backup folder — a durable second copy so the docs never live in one unbacked
