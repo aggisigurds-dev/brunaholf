@@ -22467,9 +22467,16 @@ async function renderDagurinn(t){
       {k:'takki', t:'Payday xlsx → invoices', st:'Bakendi › Gagna-uppfærslur úr Drive', ep:'/api/payday-ingest-drive', sk:'invoices (upsert)', s:'urelt', n:'Sami upsert-lykill og payday-pull. Les aðeins síðustu xlsx-skrá í Drive.'},
       {k:'sjalfvirkt', t:'Sjálfvirk sókn kl. 07:00 og 15:00', st:'netlify.toml', ep:'payday-pull-background', sk:'invoices', s:'virkar', n:'Sjálfvirkni-spjaldið „payday-pull“ segir „daglega · cowork (bridge-vél)“ — keyrslan er í raun á Netlify tvisvar á dag.'}
     ]},
-    {key:'bank', label:'Landsbankinn ledger', rows:[
-      {k:'takki', t:'Prufa (ekkert vistað)', st:'Bakendi › Gagna-uppfærslur úr Drive', ep:'/api/landsbanki-ingest-drive?dry=1', sk:'Les eingöngu — skrifar ekkert', s:'virkar', n:'Sýnir dálkamátun og fjölda færslna úr nýjustu skrá.'},
-      {k:'takki', t:'Landsbanki — sækja hreyfingar úr Drive', st:'Bakendi › Gagna-uppfærslur úr Drive', ep:'/api/landsbanki-ingest-drive', sk:'bank_transactions (upsert á dags + tnr + upphæð)', s:'ostadfest', n:'Eina leiðin og ekkert sjálfvirkt. Dálkamátunin er enn giskun (athugasemd „verify against a real Landsbanki export“ í kóðanum) — keyrðu Prufu fyrst.'}
+    {key:'bank', label:'Landsbankinn · Brunahólf', rows:[
+      {k:'takki', t:'Flytja inn hreyfinga- eða kortayfirlit (.xlsx)', st:'Bókhald › Banki', ep:'/api/bok-banki (POST flytja_inn, felag=brunaholf)', sk:'bok_bankafaerslur (lykill — tvítekning ómöguleg)', s:'virkar', n:'Aðalleiðin frá 03.12.2026. Prufar skrána fyrst, svo vistast hún. Ekkert sjálfvirkt — nýtt yfirlit þarf að setja inn.'},
+      {k:'takki', t:'Landsbanki — sækja hreyfingar úr Drive', st:'Bakendi › Gagna-uppfærslur úr Drive', ep:'/api/landsbanki-ingest-drive', sk:'bank_transactions (gamla taflan)', s:'urelt', n:'Gamla leiðin; síðast notuð 15.06.2026. Kassinn les ekki lengur þessa töflu.'}
+    ]},
+    {key:'islandsbanki', label:'Íslandsbanki · Slökkvitæki', rows:[
+      {k:'takki', t:'Flytja inn hreyfinga- eða kortayfirlit', st:'Bókhald › Banki (félag Slökkvitæki)', ep:'/api/bok-banki (POST flytja_inn, felag=slokkvitaeki)', sk:'bok_bankafaerslur (lykill — tvítekning ómöguleg)', s:'virkar', n:'Allar færslur 2026 lesnar inn 08.12.2026. Ekkert sjálfvirkt — nýtt yfirlit þarf að setja inn.'}
+    ]},
+    {key:'teya', label:'Teya kortafærslur', rows:[
+      {k:'takki', t:'Uppfæra (uppgjörspóstar Teya)', st:'Bókhald › Teya-uppgjör', ep:'/api/bok-teya (POST uppfaera)', sk:'bok_posafaerslur + bok_teya_skyrslur', s:'virkar', n:'Sækir nýjar uppgjörsskýrslur í bókhaldspóstinn (bokhald@eldklar.is), les þær og parar við sölur.'},
+      {k:'takki', t:'Flytja inn færsluskýrslu (CSV)', st:'Bókhald › Teya-uppgjör', ep:'/api/bok-teya (POST flytja_inn)', sk:'bok_posafaerslur (endurtekinn innlestur tvítelur aldrei)', s:'virkar', n:'Varaleið ef pósturinn nær ekki skýrslunni.'}
     ]},
     {key:'ajour', label:'Ajour skráningar', rows:[
       {k:'takki', t:'Samstilla Ajour', st:'Gerð Reikninga · Kröfu yfirlit · Landsspítalinn', ep:'Beiðni (automation_triggers) til brúartölvu; varaleið /api/nlsh-update', sk:'ajour_registrations (brúartölvan skrifar)', s:'bru', n:'Ajour á ekkert API: engin kveikt brúartölva, engin ný gögn. Svari engin tölva innan 100 sek. er aðeins síðasta Drive-skrá lesin og það sagt.'},
@@ -22688,7 +22695,8 @@ async function renderDagurinn(t){
         // 29/10/2026 (verkefnalisti fef57da1): Ajour og Redder bentu á Drive-leiðina; lifandi leiðin er brúartakkinn.
         else if(s.key === 'ajour') hint = '→ „↻ Samstilla Ajour" (Landsspítalinn, Gerð Reikninga eða Kröfu yfirlit) — þarf kveikta brúartölvu; „Uppfæra gögn úr Drive" les aðeins síðustu CSV-skrá';
         else if(s.key === 'email') hint = '→ Bakendi „☁️ Gmail úr skýi" — „⬇️ Sækja núna"';
-        else if(s.key === 'bank') hint = '→ Bakendi „🏦 Landsbanki" — keyra 👁 Prufa FYRST og staðfesta rétta skrá';
+        else if(s.key === 'bank' || s.key === 'islandsbanki') hint = '→ Bókhald › Banki — flytja inn nýtt hreyfinga- eða kortayfirlit (eða setja skrána í Innhólf bókhaldsins)';
+        else if(s.key === 'teya') hint = '→ Bókhald › Teya-uppgjör — „Uppfæra" sækir nýjar uppgjörsskýrslur, eða flytja inn færsluskýrslu (CSV)';
         else if(s.key === 'redder') hint = '→ „↻ Samstilla Redder" (Gerð Reikninga eða Kröfu yfirlit); varaleið: Efniskostnaður „🔍 Lesa Redder úr Drive"';
         recs.push(`Uppfæra <b>${esc(s.label||s.key)}</b> (nýjustu gögn ${esc(when)}) <span class="dg-li-sub">${esc(hint)}</span>`);
       });

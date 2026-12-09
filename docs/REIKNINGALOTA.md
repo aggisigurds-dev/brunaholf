@@ -22,7 +22,8 @@
    punktar, vísbendingar, ákvarðanir sem bíða. Miðarnir út um allt eru þarna núna, ekki á borðinu.
 2. **Athugaðu tengingarnar** — `GET /api/data-sources-status` (sama og strimillinn efst í
    Drög-stöðinni). Segðu í EINNI línu hvað er ferskt, hvað er að eldast og hvað er ótengt:
-   fimm póstreikningar (`email_accounts`), Tímavera, Payday, Redder, Landsbanki, Ajour.
+   fimm póstreikningar (`email_accounts`), Tímavera, Payday, Redder, Ajour, og (frá 09.12.2026, úr
+   `bok_bankafaerslur`/`bok_posafaerslur`) Landsbankinn · Brunahólf, Íslandsbanki · Slökkvitæki og Teya.
    Sé póstreikningur `not_connected` eða `aging` → segja það strax; ekki fullyrða að þú
    „sjáir nýjustu póstana" fyrr en `newest` á reikningnum er frá deginum.
 3. **Segðu stöðuna í fjórum línum:** (a) tilbúið að senda (`ready:true`), (b) bíður punkta

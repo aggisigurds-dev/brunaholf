@@ -84,6 +84,8 @@ exports.handler = async (event) => {
     tvMeta, tvReal, tvCount,
     ajLatest, ajReal, ajCount,
     bankLatest, bankReal, bankCount,
+    isbLatest, isbReal, isbCount,
+    teyaLatest, teyaReal, teyaCount,
     invLatest, invReal, invCount,
     rdLatest, rdReal, rdCount,
     edLatest, edCount,
@@ -98,10 +100,20 @@ exports.handler = async (event) => {
     get('ajour_registrations?select=registration_created_date&order=registration_created_date.desc.nullslast&limit=1'),
     newest('ajour_registrations', 'execution_date'),
     head('ajour_registrations'),
-    // Landsbankinn ledger
-    get('bank_transactions?select=imported_at&order=imported_at.desc.nullslast&limit=1'),
-    newest('bank_transactions', 'trans_date'),
-    head('bank_transactions'),
+    // Bankar (09.12.2026): lesið úr bok_bankafaerslur — innlestur Bókhalds › Banki (/api/bok-banki).
+    // Gamla bank_transactions (landsbanki-ingest-drive) var síðast fyllt 15.06.2026 og er ekki lengur leiðin.
+    // Landsbankinn · Brunahólf
+    get('bok_bankafaerslur?felag=eq.brunaholf&select=created_at&order=created_at.desc.nullslast&limit=1'),
+    get('bok_bankafaerslur?felag=eq.brunaholf&select=bokunardagur&order=bokunardagur.desc.nullslast&limit=1'),
+    head('bok_bankafaerslur?felag=eq.brunaholf&select=id'),
+    // Íslandsbanki · Slökkvitæki
+    get('bok_bankafaerslur?felag=eq.slokkvitaeki&select=created_at&order=created_at.desc.nullslast&limit=1'),
+    get('bok_bankafaerslur?felag=eq.slokkvitaeki&select=bokunardagur&order=bokunardagur.desc.nullslast&limit=1'),
+    head('bok_bankafaerslur?felag=eq.slokkvitaeki&select=id'),
+    // Teya posafærslur (Slökkvitæki) — Bókhald › Teya-uppgjör (/api/bok-teya)
+    get('bok_posafaerslur?select=created_at&order=created_at.desc.nullslast&limit=1'),
+    get('bok_posafaerslur?select=faersludagur&order=faersludagur.desc.nullslast&limit=1'),
+    head('bok_posafaerslur?select=id'),
     // Reikningar (Payday + Landsbankinn krafnir)
     get('invoices?select=imported_at&order=imported_at.desc.nullslast&limit=1'),
     newest('invoices', 'greidsla_date'),
@@ -141,7 +153,12 @@ exports.handler = async (event) => {
   const ajReason = ajRunFailed ? (ajLastRun.detail || 'Síðasta Ajour-keyrsla bilaði')
     : ajFetchH == null ? 'Ajour hefur aldrei verið sótt'
     : ajFetchH > 80 ? ('Engin Ajour-sókn í ' + Math.round(ajFetchH / 24) + ' daga — er kveikt á tölvunni sem sækir?') : null;
-  const bankTs = bankLatest?.[0]?.imported_at;
+  const bankTs = bankLatest?.[0]?.created_at;
+  const bankNy = bankReal?.[0]?.bokunardagur ?? null;
+  const isbTs = isbLatest?.[0]?.created_at;
+  const isbNy = isbReal?.[0]?.bokunardagur ?? null;
+  const teyaTs = teyaLatest?.[0]?.created_at;
+  const teyaNy = teyaReal?.[0]?.faersludagur ?? null;
   const invTs = invLatest?.[0]?.imported_at;
   // 19.10.2026: „sótt" = síðasta keyrsla Redder-lesarans (luna-bridge redder.js skráir redder-bridge í automation_runs),
   // ekki aðeins nýjasti innlesni reikningur — annars sýndi hubbinn „sótt 16/10" þótt lesarinn keyrði á 30 mín fresti.
@@ -195,12 +212,29 @@ exports.handler = async (event) => {
       last_run: ajLastRun ? { status: ajLastRun.status, source: ajLastRun.source, finished_at: ajLastRun.finished_at } : null,
     },
     {
-      key: 'bank', label: 'Landsbankinn ledger',
-      file_hint: 'LandsbankinnExcel(DD_MM_YYYY).xlsx',
+      // lykillinn 'bank' helst: Stjórnstöð Slökkvitækis (patch 420) les hann fyrir Landsbanka-línuna
+      key: 'bank', label: 'Landsbankinn · Brunahólf',
+      file_hint: 'Bókhald › Banki — hreyfinga- og kortayfirlit (.xlsx)',
       icon: '🏦',
-      last_import: bankTs, newest_real: bankReal,
-      age_days: ageDays(bankReal), status: statusFor(ageDays(bankReal)),
+      last_import: bankTs, newest_real: bankNy,
+      age_days: ageDays(bankNy), status: statusFor(ageDays(bankNy)),
       count: bankCount, details: null,
+    },
+    {
+      key: 'islandsbanki', label: 'Íslandsbanki · Slökkvitæki',
+      file_hint: 'Bókhald › Banki — hreyfinga- og kortayfirlit',
+      icon: '🏦',
+      last_import: isbTs, newest_real: isbNy,
+      age_days: ageDays(isbNy), status: statusFor(ageDays(isbNy)),
+      count: isbCount, details: null,
+    },
+    {
+      key: 'teya', label: 'Teya kortafærslur',
+      file_hint: 'Bókhald › Teya-uppgjör — færsluskýrsla (CSV) eða uppgjörspóstar',
+      icon: '🏧',
+      last_import: teyaTs, newest_real: teyaNy,
+      age_days: ageDays(teyaNy), status: statusFor(ageDays(teyaNy)),
+      count: teyaCount, details: null,
     },
     {
       key: 'invoices', label: 'Payday + krafnir',
