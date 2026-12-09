@@ -3391,6 +3391,14 @@ function renderVidskiptavinir(t) {
       .vk-tv-tbl tfoot td{font-weight:700;border-top:2px solid var(--line,#d8d2c4);border-bottom:0}
       .vk-tv-tbl tr.vk-tv-fleiri{display:none}
       .vk-tv-tbl.allar tr.vk-tv-fleiri{display:table-row}
+      .vk-tv-filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;align-items:center}
+      .vk-tv-filters select{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line,#d8d2c4);border-radius:6px;background:#fff;max-width:260px}
+      .vk-tv-sumline{font-size:13px;margin:0 0 8px}
+      .vk-tv-greining{border:1px solid var(--line,#e6e1d6);border-left:3px solid #b5522a;border-radius:6px;padding:8px 10px;margin:0 0 12px;background:#fdf7f3}
+      .vk-tv-greining.ok{border-left-color:#2f7a4a;background:#f3faf5}
+      .vk-tv-greining .g-h{font-weight:700;font-size:13px;margin-bottom:4px}
+      .vk-tv-greining .g-line{font-size:13px;margin-bottom:6px}
+      .vk-tv-tbl tr.vk-tv-flag td{background:#fdf1ea}
       .vk-sec{padding:14px 18px 16px;border-top:1px solid var(--line,#e6e1d6)}
       .vk-sec-h{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-family:var(--font-display,Georgia,serif);font-size:15px;font-weight:700;color:var(--ink)}
       .vk-sec-h small{font-family:var(--font-mono,ui-monospace,monospace);font-size:11px;font-weight:500;color:var(--muted);margin-left:auto}
@@ -4257,18 +4265,63 @@ function renderVidskiptavinir(t) {
       rows.sort((a, b) => String(b.date).localeCompare(String(a.date)));
       return { rows, hours: Math.round(h * 10) / 10, n: rows.length };
     };
+    // Fastir verkstaðir (ekki tímavinna) — undanskildir í „Tímavinnuverkstaðir" (Agnar 09.12): Landspítali, veikindi, Heklureitur, Dalvegur.
+    const TV_FASTIR = /landss?p[ií]tal|veikind|heklureit|dalvegur/i;
+    const DAGÞAK = 13;   // klst/mann/dag sem telst „stórvægilegt frávik" (líklega gleymt að stimpla út)
     const tvRenderRaw = (pane, data, state) => {
       if (state === 'loading') { pane.innerHTML = '<div class="vk-sec vk-muted">⏳ Sæki alla Tímaveru 2026…</div>'; return; }
       if (state === 'idle') { pane.innerHTML = '<div class="vk-sec vk-muted">Öll Tímavera 2026 — opnast við fyrsta smell.</div>'; return; }
       if (state === 'fail' || !data) { pane.innerHTML = '<div class="vk-sec vk-muted">Náði ekki í lifandi Tímaveru. Hún er læst við Admin-innskráningu — skráðu þig inn sem stjórnandi og reyndu aftur.</div>'; return; }
       if (ttn) ttn.textContent = vkKlst(data.hours) + ' klst';
-      const rowsHtml = data.rows.map((x, ix) => '<tr' + (ix >= 100 ? ' class="vk-tv-fleiri"' : '') + '><td>' + vkDate(x.date) + '</td><td>' + escapeHtml(x.employee) + '</td><td>' + escapeHtml(x.verk) + '</td><td class="n">' + vkKlst(x.hours) + '</td></tr>').join('');
-      pane.innerHTML = '<div class="vk-sec" style="border-top:0"><div class="vk-sec-h">Öll Tímavera 2026 <small>ótengt greiðanda · ' + data.n + ' færslur · ' + vkKlst(data.hours) + ' klst · nýjast efst</small></div>'
-        + '<div class="vk-muted" style="font-size:12px;margin:0 0 6px">✓ Beint úr Tímaveru. Greining per greiðanda kemur sér síðar.</div>'
-        + '<table class="vk-tv-tbl" data-vk-tv-tbl><thead><tr><th>Dags.</th><th>Starfsmaður</th><th>Verk</th><th class="n">Klst</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>'
-        + (data.rows.length > 100 ? '<button type="button" class="vk-edit-btn" data-vk-tv-allar style="margin-top:8px">Sýna allar ' + data.n + '</button>' : '') + '</div>';
-      const allBtn = pane.querySelector('[data-vk-tv-allar]');
-      if (allBtn) allBtn.addEventListener('click', () => { const t = pane.querySelector('[data-vk-tv-tbl]'); const on = t.classList.toggle('allar'); allBtn.textContent = on ? 'Sýna færri' : 'Sýna allar ' + data.n; });
+      const rows = data.rows;
+      const verkList = [...new Set(rows.map(r => r.verk).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'is'));
+      const empList = [...new Set(rows.map(r => r.employee).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'is'));
+      const monthList = [...new Set(rows.map(r => (r.date || '').slice(0, 7)).filter(m => /^\d{4}-\d{2}$/.test(m)))].sort().reverse();
+      const manTxt = m => m.slice(5) + '/' + m.slice(0, 4);
+      let fVerk = 'all', fEmp = 'all', fMon = 'all';
+      pane.innerHTML = '<div class="vk-sec" style="border-top:0">'
+        + '<div class="vk-sec-h">Öll Tímavera 2026 <small>ótengt greiðanda · beint úr Tímaveru</small></div>'
+        + '<div class="vk-tv-filters">'
+          + '<select data-tf="verk"><option value="all">Allar verkstaði (' + verkList.length + ')</option><option value="timavinna">Tímavinnuverkstaðir (ekki fastir)</option>'
+            + verkList.map(v => '<option value="v:' + escapeAttr(v) + '">' + escapeHtml(v) + '</option>').join('') + '</select>'
+          + '<select data-tf="emp"><option value="all">Allir starfsmenn</option>' + empList.map(e => '<option value="' + escapeAttr(e) + '">' + escapeHtml(e) + '</option>').join('') + '</select>'
+          + '<select data-tf="month"><option value="all">Allir mánuðir</option>' + monthList.map(m => '<option value="' + m + '">' + manTxt(m) + '</option>').join('') + '</select>'
+          + '<button type="button" class="vk-edit-btn" data-tf-clear>Hreinsa</button>'
+        + '</div><div data-tv-results></div></div>';
+      const resEl = pane.querySelector('[data-tv-results]');
+      const endurteikna = () => {
+        let fr = rows;
+        if (fVerk === 'timavinna') fr = fr.filter(r => !TV_FASTIR.test(r.verk || ''));
+        else if (fVerk.indexOf('v:') === 0) { const v = fVerk.slice(2); fr = fr.filter(r => r.verk === v); }
+        if (fEmp !== 'all') fr = fr.filter(r => r.employee === fEmp);
+        if (fMon !== 'all') fr = fr.filter(r => (r.date || '').slice(0, 7) === fMon);
+        let h = 0; for (const r of fr) h += r.hours;
+        // Létt frávikagreining: person-dagar yfir DAGÞAK klst (líklega gleymt að stimpla út / skráning í ólagi).
+        const pd = new Map();
+        for (const r of fr) { const k = r.employee + '|' + r.date; const o = pd.get(k) || { employee: r.employee, date: r.date, hours: 0, verk: new Set() }; o.hours += r.hours; o.verk.add(r.verk); pd.set(k, o); }
+        const langir = [...pd.values()].filter(o => o.hours > DAGÞAK).sort((a, b) => b.hours - a.hours);
+        const gHtml = langir.length
+          ? '<div class="vk-tv-greining"><div class="g-h">⚠ Frávik — ' + langir.length + ' dag' + (langir.length === 1 ? 'ur' : 'ar') + ' yfir ' + DAGÞAK + ' klst á mann</div>'
+            + '<div class="g-line vk-muted" style="font-size:12px">Oftast gleymt að stimpla út eða tvískráning — athugaðu í Tímaveru.</div>'
+            + '<table class="vk-tv-tbl"><thead><tr><th>Dags.</th><th>Starfsmaður</th><th>Verk</th><th class="n">Klst/dag</th></tr></thead><tbody>'
+            + langir.slice(0, 15).map(o => '<tr><td>' + vkDate(o.date) + '</td><td>' + escapeHtml(o.employee) + '</td><td>' + escapeHtml([...o.verk].join(', ')) + '</td><td class="n">' + vkKlst(o.hours) + '</td></tr>').join('')
+            + '</tbody></table>' + (langir.length > 15 ? '<div class="vk-muted" style="font-size:12px;margin-top:4px">…og ' + (langir.length - 15) + ' til viðbótar</div>' : '') + '</div>'
+          : '<div class="vk-tv-greining ok"><div class="g-h">✓ Engin stórvægileg frávik</div><div class="vk-muted" style="font-size:12px">Enginn dagur yfir ' + DAGÞAK + ' klst á mann í þessu úrvali.</div></div>';
+        const flokur = fVerk !== 'all' || fEmp !== 'all' || fMon !== 'all';
+        const rowsHtml = fr.map((x, ix) => '<tr' + (ix >= 100 ? ' class="vk-tv-fleiri"' : '') + (x.hours > DAGÞAK ? ' class="vk-tv-flag"' : '') + '><td>' + vkDate(x.date) + '</td><td>' + escapeHtml(x.employee) + '</td><td>' + escapeHtml(x.verk) + '</td><td class="n">' + vkKlst(x.hours) + '</td></tr>').join('');
+        resEl.innerHTML = '<div class="vk-tv-sumline"><b>' + fr.length + '</b> færslur · <b>' + vkKlst(h) + '</b> klst' + (flokur ? ' <span class="vk-muted">(síað)</span>' : '') + '</div>'
+          + gHtml
+          + '<table class="vk-tv-tbl" data-vk-tv-tbl><thead><tr><th>Dags.</th><th>Starfsmaður</th><th>Verk</th><th class="n">Klst</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>'
+          + (fr.length > 100 ? '<button type="button" class="vk-edit-btn" data-vk-tv-allar style="margin-top:8px">Sýna allar ' + fr.length + '</button>' : '');
+        const allBtn = resEl.querySelector('[data-vk-tv-allar]');
+        if (allBtn) allBtn.addEventListener('click', () => { const t = resEl.querySelector('[data-vk-tv-tbl]'); const on = t.classList.toggle('allar'); allBtn.textContent = on ? 'Sýna færri' : 'Sýna allar ' + fr.length; });
+      };
+      pane.querySelector('[data-tf="verk"]').addEventListener('change', e => { fVerk = e.target.value; endurteikna(); });
+      pane.querySelector('[data-tf="emp"]').addEventListener('change', e => { fEmp = e.target.value; endurteikna(); });
+      pane.querySelector('[data-tf="month"]').addEventListener('change', e => { fMon = e.target.value; endurteikna(); });
+      pane.querySelector('[data-tf-clear]').addEventListener('click', () => { fVerk = 'all'; fEmp = 'all'; fMon = 'all';
+        pane.querySelector('[data-tf="verk"]').value = 'all'; pane.querySelector('[data-tf="emp"]').value = 'all'; pane.querySelector('[data-tf="month"]').value = 'all'; endurteikna(); });
+      endurteikna();
     };
     if (pt) {
       if (window.__tv2026 && ttn) ttn.textContent = vkKlst(window.__tv2026.hours) + ' klst';
