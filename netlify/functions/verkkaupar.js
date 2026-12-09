@@ -408,7 +408,7 @@ async function detail(name, medPost) {
     try {
       const inList = encodeURIComponent(efnisVerk.map((w) => '"' + String(w).replace(/"/g, '') + '"').join(','));
       const [ri, handf] = await Promise.all([
-        sb(`redder_invoices?select=id,dagsetning&worksite_match=in.(${inList})&limit=300`),
+        sb(`redder_invoices?select=id,dagsetning,invoice_nr,an_vsk,m_vsk,recharge_amount,drive_file_id,worksite_match&worksite_match=in.(${inList})&order=dagsetning.desc&limit=300`),
         sb(`redder_line_items?select=invoice_id,item_name,upphaed,excluded,worksite_override&worksite_override=in.(${inList})&limit=1000`),
       ]);
       const ids = ri.map((r) => r.id);
