@@ -207,6 +207,45 @@
 }
 
 /* ------------------------------------------------------------
+   BRUNAHÓLF-ÞEMA — boss↔brunahólf rofi (Agnar 09.12.2026).
+   Kveikt með body[data-skin="brunaholf"]; boss er sjálfgefið (ekkert
+   data-skin). AÐEINS endurlitun gegnum breytur/uppskriftir — ekkert nýtt
+   þemaskjal (Brunastál frosið). Svart-gull króm (haus + hliðarstika + takkar)
+   → navy #02336b→#011d3c, og gull-áherslur → appelsínu #ff6702. Innihaldið
+   (pappírs-grunnur + dökkur texti) helst óbreytt svo kontrast skerðist ekki.
+   ------------------------------------------------------------ */
+body[data-skin="brunaholf"]{
+  /* króm-fletir → navy */
+  --header-bg-boss:linear-gradient(180deg,#0a3f7e 0%,#02336b 48%,#011d3c 52%,#02295a 100%);
+  --header-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.6),0 10px 28px -10px rgba(0,0,0,.7);
+  --sidebar-bg:linear-gradient(90deg,#011d3c 0%,#022c5c 60%,#01254a 100%);
+  --sidebar-shadow:inset -1px 0 0 rgba(255,255,255,.08),inset 1px 0 0 rgba(0,0,0,.6),8px 0 24px -10px rgba(0,0,0,.7);
+  --obsidian-bg:linear-gradient(180deg,#0a3f7e 0%,#02336b 50%,#011d3c 51%,#02295a 100%);
+  --obsidian-soft-bg:linear-gradient(180deg,#073a73,#02295a);
+  /* gull → appelsína (áherslulitur) */
+  --gold:#ff6702; --gold-deep:#ff8a1f; --gold-ink:#ff8a1f; --accent:#ff6702;
+  --gold-100:#ffe2c2; --gold-200:#ffc78a; --gold-300:#ffb066; --gold-400:#ff8a1f;
+  --gold-500:#ff7a1a; --gold-600:#ec5a00; --gold-700:#cf4e00; --gold-800:#b24400;
+  --gold-900:#7a2e00; --gold-950:#4d1d00;
+  /* gull-uppskriftir → appelsínu (orðmerki, virkt atriði, haus-rönd, málmtakkar) */
+  --gold-line:linear-gradient(90deg,#b24400 0%,#ff7a1a 18%,#ffb066 38%,#ffd9b0 47%,#ffb066 56%,#ff7a1a 78%,#b24400 100%);
+  --gold-face:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.5) 46%,rgba(255,255,255,0) 54%),linear-gradient(180deg,#ffb87a 0%,#ff8a1f 18%,#ec5a00 52%,#cf4e00 60%,#ff7a1a 82%,#ffb066 100%);
+  --gold-side:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.38) 48%,rgba(255,255,255,0) 56%),linear-gradient(180deg,#ffb066 0%,#ff7a1a 45%,#e55400 55%,#ff6702 100%);
+  --gold-coin:radial-gradient(circle at 32% 28%,#ffe2c2 0%,#ffb066 16%,#ff6702 46%,#b24400 76%,#4d1d00 100%);
+  --gold-band:linear-gradient(90deg,#7a2e00 0%,#ff7a1a 14%,#ffb066 26%,#ffd9b0 32%,#ff7a1a 46%,#ffb066 62%,#ffd9b0 70%,#ff7a1a 86%,#7a2e00 100%);
+  --gold-text:linear-gradient(180deg,#ffe2c2 0%,#ffb066 28%,#ff7a1a 54%,#ec5a00 68%,#ff8a1f 100%);
+  --gold-plate:linear-gradient(115deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.55) 48%,rgba(255,255,255,0) 56%),linear-gradient(180deg,#ffb87a,#ff7a1a 60%,#cf4e00);
+  --gold-bevel-border:1px solid #7a2e00;
+  --gold-bevel-top:#ffd9b0;
+  --gold-bevel-bottom:#4d1d00;
+  --gold-bevel-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 3px rgba(77,29,0,.45),0 3px 6px rgba(1,20,40,.45),0 0 12px rgba(255,103,2,.35);
+  --gold-bevel-shadow-lg:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 4px rgba(77,29,0,.5),0 4px 10px rgba(0,0,0,.6),0 0 18px rgba(255,103,2,.4);
+  --gold-glow:0 0 6px rgba(255,138,31,.9),0 0 18px rgba(255,103,2,.45),0 0 32px rgba(255,103,2,.25);
+}
+/* appelsínu-rönd efst á hausnum (brief: appelsínulína að ofan) */
+body[data-skin="brunaholf"] header.topbar{border-top:2px solid #ff6702}
+
+/* ------------------------------------------------------------
    GRUNNSTÍLL
    ------------------------------------------------------------ */
 html,body{

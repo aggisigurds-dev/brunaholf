@@ -1459,6 +1459,12 @@ body[data-tab="reikningatenglar"] #luna-fab{display:none !important}
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){try{if(window.caches&&caches.keys){caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));});}}catch(e){}navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(r){try{r.update();}catch(e){}r.addEventListener('updatefound',function(){var nw=r.installing;if(nw)nw.addEventListener('statechange',function(){if(nw.state==='activated'&&navigator.serviceWorker.controller)location.reload();});});}).catch(function(){});});}</script>
 </head>
 <body>
+<script>
+/* Boss↔Brunahólf þema-rofi (Agnar 09.12.2026): setjum data-skin á body STRAX,
+   á undan haus-teikningu, svo krómið blikki ekki. Val geymt í localStorage
+   'bh_skin_v1'. Boss er sjálfgefið (ekkert data-skin). */
+(function(){try{if(localStorage.getItem('bh_skin_v1')==='brunaholf')document.body.setAttribute('data-skin','brunaholf');}catch(_){}})();
+</script>
 
 <!-- Embed mode (?embed=1): when the hub is shown inside another app (e.g. the
      slökkvitæki „Fjármál" app iframes /?embed=1#gerdreikninga), hide our own
@@ -1535,6 +1541,7 @@ html.embedded .vb-scroll-wrap .vb-th-sum{font-size:17px !important}
     <span class="bh-merki-gull"><img src="/img/brunaholf-logo-gull.png?v=1" alt="Brunahólf" width="164" height="30"><span class="boss-wordmark-sub">Stjórnstöð · Slökkvitæki ehf.</span></span>
   </a>
   <div class="boss-lcd bh-lcd" title="Klukka · dagur · hver þú ert"><div class="boss-lcd-time" id="bh-lcd-time">--:--</div><div class="boss-lcd-sub" id="bh-lcd-sub"></div></div>
+  <button class="editToggle bhSkinToggle" id="bhSkinToggle" onclick="bhCycleSkin()" title="Skipta um þema: 🎩 Boss ↔ 🔷 Brunahólf">🎩 Boss</button>
   <button class="editToggle" id="editToggle" title="Breyta">✎ Breyta</button>
   <button class="themeToggle" id="themeToggle" onclick="this.textContent=({light:'☀ Ljóst',dark:'🌙 Dökkt',auto:'◐ Sjálfvirkt'})[cycleTheme()]" title="Útlit: ljóst / dökkt / sjálfvirkt">◐ Sjálfvirkt</button>
   <span class="sync-badge" id="sync-badge" title="Vistun á milli tækja">☁ …</span>
@@ -1551,6 +1558,18 @@ html.embedded .vb-scroll-wrap .vb-th-sum{font-size:17px !important}
     sub.textContent=WD[d.getDay()]+' '+d.getDate()+'. '+MN[d.getMonth()]+(me?' · '+me.toUpperCase():'');
   }
   tick(); setInterval(tick,15000); window.bhLcdTick=tick;
+})();
+/* Boss↔Brunahólf rofi — hnappur í hausnum. Beinist á body[data-skin]. */
+(function(){
+  function cur(){ return document.body.getAttribute('data-skin')==='brunaholf' ? 'brunaholf' : 'boss'; }
+  function paint(){ var b=document.getElementById('bhSkinToggle'); if(b) b.textContent = cur()==='brunaholf' ? '🔷 Brunahólf' : '🎩 Boss'; }
+  window.bhCycleSkin=function(){
+    var n = cur()==='brunaholf' ? 'boss' : 'brunaholf';
+    if(n==='brunaholf') document.body.setAttribute('data-skin','brunaholf'); else document.body.removeAttribute('data-skin');
+    try{ localStorage.setItem('bh_skin_v1', n); }catch(_){}
+    paint(); return n;
+  };
+  paint();
 })();
 </script>
 
