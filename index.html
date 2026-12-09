@@ -4334,18 +4334,19 @@ function renderVidskiptavinir(t) {
           catch (e) { window.__tvRukkad = null; }
         }
         const j = window.__tvRukkad; if (!j) { box.innerHTML = ''; return; }
-        const alias = j.aliasMap || {}, billed = j.billed || {}, known = new Set(j.knownWs || []);
+        const alias = j.aliasMap || {}, inv = j.invoiced || {}, drf = j.drafted || {}, known = new Set(j.knownWs || []);
         const tvBy = {};
         for (const x of rows) { const ws = alias[x.verk] || x.verk; if (TV_FASTIR.test(x.verk || '') || TV_FASTIR.test(ws) || !known.has(ws)) continue; tvBy[ws] = (tvBy[ws] || 0) + x.hours; }
-        const allWs = new Set([...Object.keys(tvBy), ...Object.keys(billed).filter(w => known.has(w) && !TV_FASTIR.test(w))]);
-        const cmp = [...allWs].map(ws => { const tv = Math.round((tvBy[ws] || 0) * 10) / 10, bl = Math.round((billed[ws] || 0) * 10) / 10; return { ws, tv, bl, diff: Math.round((tv - bl) * 10) / 10 }; })
-          .filter(r => r.tv > 0 || r.bl > 0).sort((a, b) => b.diff - a.diff);
-        const flagga = r => (r.tv > 0 && r.diff > Math.max(15, r.tv * 0.15)) ? 'vantar' : (r.diff < -Math.max(15, Math.max(r.tv, r.bl) * 0.15)) ? 'yfir' : '';
+        const allWs = new Set([...Object.keys(tvBy), ...[...Object.keys(inv), ...Object.keys(drf)].filter(w => known.has(w) && !TV_FASTIR.test(w))]);
+        const r1 = n => Math.round(n * 10) / 10;
+        const cmp = [...allWs].map(ws => { const tv = r1(tvBy[ws] || 0), rk = r1(inv[ws] || 0), dr = r1(drf[ws] || 0); return { ws, tv, rk, dr, vantar: r1(tv - rk - dr) }; })
+          .filter(r => r.tv > 0 || r.rk > 0 || r.dr > 0).sort((a, b) => b.vantar - a.vantar);
+        const flagga = r => (r.tv > 0 && r.vantar > Math.max(15, r.tv * 0.15)) ? 'vantar' : (r.vantar < -Math.max(15, r.tv * 0.15) && (r.rk + r.dr) > 0) ? 'yfir' : '';
         const vantarN = cmp.filter(r => flagga(r) === 'vantar').length;
-        const trHtml = cmp.map(r => { const f = flagga(r); return '<tr' + (f ? ' class="vk-tv-cmp-' + f + '"' : '') + '><td>' + escapeHtml(r.ws) + '</td><td class="n">' + vkKlst(r.tv) + '</td><td class="n">' + vkKlst(r.bl) + '</td><td class="n">' + (r.diff > 0 ? '+' : '') + vkKlst(r.diff) + '</td><td>' + (f === 'vantar' ? '⚠ órukkað?' : (f === 'yfir' ? 'yfir?' : '✓')) + '</td></tr>'; }).join('');
-        box.innerHTML = '<div class="vk-tv-greining' + (vantarN ? '' : ' ok') + '"><div class="g-h">📊 Rukkað vs Tímavera 2026 <small>tímavinnuverkstaðir</small>' + (vantarN ? ' — ⚠ ' + vantarN + ' með mögulega órukkaða tíma' : ' — ✓ allt í takt') + '</div>'
-          + '<div class="vk-muted" style="font-size:12px;margin-bottom:6px">Tímavera = unnir tímar (lifandi). Rukkað = tímar á reikningsfærðum drögum 2026 (nettó, eftir hádegishlé). Lítill munur er eðlilegur; stórt „vantar" gæti verið órukkað.</div>'
-          + '<table class="vk-tv-tbl"><thead><tr><th>Verkstaður</th><th class="n">Tímavera</th><th class="n">Rukkað</th><th class="n">Mism.</th><th></th></tr></thead><tbody>' + trHtml + '</tbody></table></div>';
+        const trHtml = cmp.map(r => { const f = flagga(r); return '<tr' + (f ? ' class="vk-tv-cmp-' + f + '"' : '') + '><td>' + escapeHtml(r.ws) + '</td><td class="n">' + vkKlst(r.tv) + '</td><td class="n">' + vkKlst(r.rk) + '</td><td class="n">' + vkKlst(r.dr) + '</td><td class="n">' + (r.vantar > 0 ? '+' : '') + vkKlst(r.vantar) + '</td><td>' + (f === 'vantar' ? '⚠ vantar?' : (f === 'yfir' ? 'yfir?' : '✓')) + '</td></tr>'; }).join('');
+        box.innerHTML = '<div class="vk-tv-greining' + (vantarN ? '' : ' ok') + '"><div class="g-h">📊 Rukkað vs Tímavera 2026 <small>tímavinnuverkstaðir</small>' + (vantarN ? ' — ⚠ ' + vantarN + ' með tíma sem vantar í reikningagerð' : ' — ✓ allt komið í reikningagerð') + '</div>'
+          + '<div class="vk-muted" style="font-size:12px;margin-bottom:6px">Tímavera = unnir tímar (lifandi). Rukkað = reikningsfært · Drög = ósent drög (pending). „Vantar" = Tímavera − hvort tveggja (gæti verið órukkað eða hádegishlé/beyging). Stórt „vantar" = athuga.</div>'
+          + '<table class="vk-tv-tbl"><thead><tr><th>Verkstaður</th><th class="n">Tímavera</th><th class="n">Rukkað</th><th class="n">Drög</th><th class="n">Vantar</th><th></th></tr></thead><tbody>' + trHtml + '</tbody></table></div>';
       };
       endurteikna();
       synaRukkad();

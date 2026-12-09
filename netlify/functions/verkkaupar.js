@@ -116,16 +116,19 @@ async function rukkadTimar() {
     sbAll('customer_worksite_map?select=worksite_name'),
   ]);
   const aliasMap = {}; for (const a of aliases) if (a && a.alias) aliasMap[a.alias] = a.canonical_name;
-  const billed = {};
+  // „Rukkað" í skilningi Agnars = tímar sem eru komnir í reikningagerð: invoiced (sent) + ósend drög (pending). Það sem
+  // vantar (Tímavera − hvort tveggja) er órukkað/ódrafta. merged-börn ('merged') og void/skipped teljast ekki.
+  const invoiced = {}, drafted = {};
   for (const d of drafts) {
-    if (String(d.status || '') !== 'invoiced') continue;   // rukkað = orðið að reikningi; merged-börn ('merged') sleppt
+    const st = String(d.status || '');
     const h = (Number(d.hours_dagvinna) || 0) + (Number(d.hours_eftirvinna) || 0);
     if (!(h > 0) || !d.worksite_name) continue;             // föst verk (fixed_total, engir tímar) teljast ekki
-    billed[d.worksite_name] = (billed[d.worksite_name] || 0) + h;
+    if (st === 'invoiced') invoiced[d.worksite_name] = (invoiced[d.worksite_name] || 0) + h;
+    else if (st === 'draft' || st === 'overdue' || st === 'sent') drafted[d.worksite_name] = (drafted[d.worksite_name] || 0) + h;
   }
   // Þekktir rukkanlegir verkstaðir (verðskrá + kort) — svo innri verk (Brunahólf almennt, Slökkvitæki ehf) detti úr samanburði.
   const knownWs = [...new Set([...pg.map((p) => p.worksite_name), ...map.map((m) => m.worksite_name)].filter(Boolean))];
-  return json(200, { aliasMap, billed, knownWs, generated_at: new Date().toISOString() });
+  return json(200, { aliasMap, invoiced, drafted, knownWs, generated_at: new Date().toISOString() });
 }
 
 async function list() {
