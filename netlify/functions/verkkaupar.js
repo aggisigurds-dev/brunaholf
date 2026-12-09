@@ -575,7 +575,10 @@ async function detail(name, medPost) {
   let uppgjor = null;
   try {
     const ktD = ktN ? ktN.replace('-', '') : '';
-    const bank = ktD ? await sb(`bok_bankafaerslur?select=id,bokunardagur,upphaed,motadili,skyring,tilvisun&felag=eq.brunaholf&upphaed=gt.0&motadili_kt=in.(${ktD},${ktN})&order=bokunardagur.asc&limit=1000`).catch(() => []) : [];
+    const [bank, bankSidast] = await Promise.all([
+      ktD ? sb(`bok_bankafaerslur?select=id,bokunardagur,upphaed,motadili,skyring,tilvisun&felag=eq.brunaholf&upphaed=gt.0&motadili_kt=in.(${ktD},${ktN})&order=bokunardagur.asc&limit=1000`).catch(() => []) : [],
+      sb('bok_bankafaerslur?select=bokunardagur&felag=eq.brunaholf&order=bokunardagur.desc&limit=1').catch(() => []),   // hve langt bankaskráin nær (allt félagið)
+    ]);
     const minus3 = (d) => { const t = new Date(d + 'T00:00:00Z'); if (isNaN(t)) return ''; t.setUTCDate(t.getUTCDate() - 3); return t.toISOString().slice(0, 10); };
     const bankUsed = new Set();
     // Drög greiðandans sem geta borið tíma/efni reiknings: tengd með payday_invoice_id = invoices.id, annars sama upphæð (±0,5 %).
@@ -628,7 +631,7 @@ async function detail(name, medPost) {
     uppgjor = {
       reikningar: reik.sort((a, b) => String(b.utgafudagur || '').localeCompare(String(a.utgafudagur || ''))),
       hreyfingar: hreyf,
-      banki_til: bank.length ? String(bank[bank.length - 1].bokunardagur).slice(0, 10) : null,
+      banki_til: bankSidast.length ? String(bankSidast[0].bokunardagur).slice(0, 10) : null,
       samtals: {
         reikningsfaert: s((r) => r.upphaed),                                   // m/vsk, kreditreikningar dregnir frá
         reikningsfaert_net: s((r) => (r.upphaed >= 0 ? r.net : -Math.abs(r.net))),
