@@ -86,7 +86,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://osfdzskyvisifcwyjkuk.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/theme.css?v=20261203a">
+<link rel="stylesheet" href="/css/theme.css?v=20261209a">
 <script src="/js/verkstadur.js?v=20261118a"></script>
 <style>
 *{box-sizing:border-box}
@@ -1571,8 +1571,10 @@ html.embedded .vb-scroll-wrap .vb-th-sum{font-size:17px !important}
     var n = cur()==='brunaholf' ? 'boss' : 'brunaholf';
     if(n==='brunaholf') document.body.setAttribute('data-skin','brunaholf'); else document.body.removeAttribute('data-skin');
     try{ localStorage.setItem('bh_skin_v1', n); }catch(_){}
+    try{ if(typeof vidmotSetja==='function') vidmotSetja('bh_skin', n); }catch(_){}
     paint(); return n;
   };
+  window.__bhSkinPaint = paint;
   paint();
 })();
 </script>
@@ -2729,8 +2731,10 @@ const stikaRodUr = listi => listi.map(x => x.sep ? { id:x.id, sep:(x.label || ''
 window.__stika = { listi: stikaListi, doc: stikaDoc, vista: stikaVista };   // fyrir próf og aðrar síður
 // Boss↔Brunahólf v3 — samanbrjótanlegir flokkar í hliðarstiku. Val geymt per
 // flokkur í localStorage (bh_grp_coll_v1); virki flokkurinn opnast alltaf.
-function bhGrpColl(){ try{ return JSON.parse(localStorage.getItem('bh_grp_coll_v1')||'{}')||{}; }catch(_){ return {}; } }
-function bhGrpSetColl(gid,on){ const m=bhGrpColl(); if(on) m[gid]=1; else delete m[gid]; try{ localStorage.setItem('bh_grp_coll_v1',JSON.stringify(m)); }catch(_){ } }
+// Sannleikur í vidmot (state.ui) svo samanbrot sé eins á öllum vélum (15.10.2026);
+// 1 = samanbrotinn, 0 = opinn (skýr), óskráður = sjálfgefið samanbrotinn.
+function bhGrpColl(){ try{ var m=vidmotLesa('sb_grp_coll',null); return (m && typeof m==='object') ? m : {}; }catch(_){ return {}; } }
+function bhGrpSetColl(gid,on){ try{ var m=Object.assign({}, bhGrpColl()); m[gid]= on?1:0; vidmotSetja('sb_grp_coll', m); }catch(_){ } }
 function bhTabVHtml(t){
   return `<button class="tab-v ${state.ui.activeTab===t.id?'active':''}" data-id="${escapeAttr(t.id)}" title="${escapeAttr(tabNafn(t))}">`
     + `<span class="ti">${t.icon||'•'}</span><span class="tn">${escapeHtml(tabNafn(t))}</span>`
@@ -2738,6 +2742,11 @@ function bhTabVHtml(t){
 }
 function renderTabs(){
   const lay = bhLayout();
+  // Þema-sviss (boss↔brunahólf): sannleikur í vidmot, eins á öllum vélum (15.10.2026).
+  // localStorage er aðeins skyndiminni fyrir <body>-skriftuna svo ekkert blikki.
+  try{ var _sk=vidmotLesa('bh_skin',null); if(_sk==='boss'||_sk==='brunaholf'){ var _w=(_sk==='brunaholf');
+    if((document.body.getAttribute('data-skin')==='brunaholf')!==_w){ if(_w)document.body.setAttribute('data-skin','brunaholf'); else document.body.removeAttribute('data-skin'); try{localStorage.setItem('bh_skin_v1',_sk);}catch(_){ } }
+    if(window.__bhSkinPaint) window.__bhSkinPaint(); } }catch(_){}
   $tabs.classList.toggle('layout-h', lay==='horizontal');
   const lay$ = document.getElementById('layout');
   lay$.classList.toggle('compact', lay==='compact');
@@ -2769,8 +2778,9 @@ function renderTabs(){
         <span>${t.icon||'•'}</span><span>${escapeHtml(tabNafn(t))}</span>
       </button>
     `).join('');
-  } else if(state.ui.editMode){
-    // Breyta-hamur: flöt teikning svo drag / ✎ / ✕ virki óbreytt.
+  } else if(state.ui.editMode || lay==='compact'){
+    // Breyta-hamur og þétt (compact) útlit: flöt teikning svo drag / ✎ / ✕ virki
+    // og flokkar krumpist ekki niður í aðeins ör (nafnið er falið í compact).
     $tabs.innerHTML = brand + visible.map(t=> t.sep
       ? `<div class="tab-sep" data-id="${t.id}" data-sep="1">${t.label?`<span class="sep-label">${escapeHtml(t.label)}</span>`:''}<span class="sep-line"></span></div>`
       : bhTabVHtml(t)
@@ -2789,7 +2799,10 @@ function renderTabs(){
       while(i<visible.length && !visible[i].sep){ items.push(visible[i++]); }
       const gid = sep.id;
       const canColl = !first;
-      const coll = canColl && !!COLL[gid] && gid!==activeGrp;
+      // "annað má vera collapsed" (Agnar): flokkar fyrir neðan Daglegt eru sjálfgefið
+      // samanbrotnir þar til val er skráð; virki flokkurinn opnast þó alltaf.
+      const _stored = COLL[gid];
+      const coll = canColl && gid!==activeGrp && (_stored===undefined ? true : !!_stored);
       const cnt = items.reduce((s,t)=> s + (parseInt((window.BH_TAB_COUNTS||{})[t.id],10)||0), 0);
       html += `<div class="sb-grp${canColl?' collapsible':''}${coll?' collapsed':''}${first?' sb-grp-daily':''}" data-grp="${escapeAttr(gid)}">`
         + `<div class="tab-sep${canColl?' sep-coll':''}" data-id="${escapeAttr(gid)}" data-sep="1">`

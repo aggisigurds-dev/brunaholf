@@ -215,22 +215,22 @@
    (pappírs-grunnur + dökkur texti) helst óbreytt svo kontrast skerðist ekki.
    ------------------------------------------------------------ */
 body[data-skin="brunaholf"]{
-  /* króm-fletir → navy */
-  --header-bg-boss:linear-gradient(180deg,#0a3f7e 0%,#02336b 48%,#011d3c 52%,#02295a 100%);
-  --header-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.6),0 10px 28px -10px rgba(0,0,0,.7);
-  --sidebar-bg:linear-gradient(90deg,#011d3c 0%,#022c5c 60%,#01254a 100%);
-  --sidebar-shadow:inset -1px 0 0 rgba(255,255,255,.08),inset 1px 0 0 rgba(0,0,0,.6),8px 0 24px -10px rgba(0,0,0,.7);
+  /* króm-fletir → navy (dýpri stigull + mjúkur toppsveipur) */
+  --header-bg-boss:linear-gradient(180deg,rgba(255,255,255,.08) 0,rgba(255,255,255,0) 15%),linear-gradient(180deg,#0b4789 0%,#063a78 46%,#021d3d 52%,#02315f 100%);
+  --header-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.6),0 10px 28px -10px rgba(0,0,0,.72);
+  --sidebar-bg:linear-gradient(180deg,rgba(255,255,255,.05) 0,rgba(0,0,0,0) 20%,rgba(0,0,0,.18) 100%),linear-gradient(100deg,#01213f 0%,#063a73 55%,#01223f 100%);
+  --sidebar-shadow:inset -1px 0 0 rgba(255,255,255,.08),inset 1px 0 0 rgba(0,0,0,.6),8px 0 24px -10px rgba(0,0,0,.72);
   --obsidian-bg:linear-gradient(180deg,#0a3f7e 0%,#02336b 50%,#011d3c 51%,#02295a 100%);
   --obsidian-soft-bg:linear-gradient(180deg,#073a73,#02295a);
   /* gull → appelsína (áherslulitur) */
-  --gold:#ff6702; --gold-deep:#ff8a1f; --gold-ink:#ff8a1f; --accent:#ff6702;
+  --gold:#ff6702; --gold-deep:#b24400; --gold-ink:#b24400; --accent:#ff6702;
   --gold-100:#ffe2c2; --gold-200:#ffc78a; --gold-300:#ffb066; --gold-400:#ff8a1f;
   --gold-500:#ff7a1a; --gold-600:#ec5a00; --gold-700:#cf4e00; --gold-800:#b24400;
   --gold-900:#7a2e00; --gold-950:#4d1d00;
   /* gull-uppskriftir → appelsínu (orðmerki, virkt atriði, haus-rönd, málmtakkar) */
   --gold-line:linear-gradient(90deg,#b24400 0%,#ff7a1a 18%,#ffb066 38%,#ffd9b0 47%,#ffb066 56%,#ff7a1a 78%,#b24400 100%);
-  --gold-face:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.5) 46%,rgba(255,255,255,0) 54%),linear-gradient(180deg,#ffb87a 0%,#ff8a1f 18%,#ec5a00 52%,#cf4e00 60%,#ff7a1a 82%,#ffb066 100%);
-  --gold-side:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.38) 48%,rgba(255,255,255,0) 56%),linear-gradient(180deg,#ffb066 0%,#ff7a1a 45%,#e55400 55%,#ff6702 100%);
+  --gold-face:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.55) 45%,rgba(255,255,255,0) 52%),repeating-linear-gradient(180deg,rgba(255,255,255,.07) 0 1px,rgba(0,0,0,0) 1px 3px),linear-gradient(180deg,#ffbf86 0%,#ff8a1f 18%,#ec5a00 52%,#cf4e00 60%,#ff7a1a 82%,#ffc088 100%);
+  --gold-side:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.42) 46%,rgba(255,255,255,0) 54%),repeating-linear-gradient(180deg,rgba(255,255,255,.06) 0 1px,rgba(0,0,0,0) 1px 3px),linear-gradient(180deg,#ffb870 0%,#ff7a1a 45%,#e55400 55%,#ff6702 100%);
   --gold-coin:radial-gradient(circle at 32% 28%,#ffe2c2 0%,#ffb066 16%,#ff6702 46%,#b24400 76%,#4d1d00 100%);
   --gold-band:linear-gradient(90deg,#7a2e00 0%,#ff7a1a 14%,#ffb066 26%,#ffd9b0 32%,#ff7a1a 46%,#ffb066 62%,#ffd9b0 70%,#ff7a1a 86%,#7a2e00 100%);
   --gold-text:linear-gradient(180deg,#ffe2c2 0%,#ffb066 28%,#ff7a1a 54%,#ec5a00 68%,#ff8a1f 100%);
@@ -241,9 +241,16 @@ body[data-skin="brunaholf"]{
   --gold-bevel-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 3px rgba(77,29,0,.45),0 3px 6px rgba(1,20,40,.45),0 0 12px rgba(255,103,2,.35);
   --gold-bevel-shadow-lg:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 4px rgba(77,29,0,.5),0 4px 10px rgba(0,0,0,.6),0 0 18px rgba(255,103,2,.4);
   --gold-glow:0 0 6px rgba(255,138,31,.9),0 0 18px rgba(255,103,2,.45),0 0 32px rgba(255,103,2,.25);
+  /* mjúkur stakur áherslu-ljómi (push-button / virkt atriði) + stök-litur fyrir drop-shadow */
+  --glow-soft:0 0 8px rgba(255,138,31,.5);
+  --glow-color:#ff8a1f;
 }
-/* appelsínu-rönd efst á hausnum (brief: appelsínulína að ofan) */
+/* appelsínu-rönd efst á hausnum (brief: appelsínulína að ofan) + ríkari appelsínu-ljómi undir gullbandinu */
 body[data-skin="brunaholf"] header.topbar{border-top:2px solid #ff6702}
+/* Dökkt þema + brunahólf: áherslu-TEXTI á dökkum grunni má vera bjartur aftur
+   (í ljósa boss/brunahólf er --gold-deep dökk-appelsína sem texti á rjóma). */
+[data-theme="dark"] body[data-skin="brunaholf"]{--gold-deep:#ff8a1f;--gold-ink:#ff8a1f}
+body[data-skin="brunaholf"] header.topbar::after{box-shadow:0 -1px 0 rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.12),0 2px 10px rgba(255,103,2,.5)}
 
 /* ------------------------------------------------------------
    GRUNNSTÍLL
@@ -485,6 +492,46 @@ aside.sidebar::-webkit-scrollbar-thumb{background:#2a2823;border-radius:3px}
 .sep-count{flex:none;margin-left:7px;min-width:18px;height:16px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--ink);background:var(--gold-side);border-radius:9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.5);text-shadow:0 1px 0 rgba(255,255,255,.3)}
 .sb-grp-items{overflow:hidden;max-height:1600px;opacity:1;transition:max-height .24s ease,opacity .18s ease}
 .sb-grp.collapsed .sb-grp-items{max-height:0;opacity:0}
+
+/* ---- Brunahólf-skinn: hágæða fínpússun á hliðarstiku (navy/appelsína) ----
+   ALLT bundið við body[data-skin="brunaholf"] svo boss haldist óbreytt.
+   Ljómi = var(--glow-soft)/var(--glow-color) (appelsína); hreyfing aðeins hér. */
+/* leysa út harðkóðaðan gull-tón sem sat eftir á navy */
+body[data-skin="brunaholf"] aside.sidebar{scrollbar-color:#0a3f7e transparent}
+body[data-skin="brunaholf"] aside.sidebar::-webkit-scrollbar-thumb{background:#0a3f7e}
+body[data-skin="brunaholf"] .sb-brand .txt small{text-shadow:0 0 8px rgba(255,122,26,.35)}
+body[data-skin="brunaholf"] .tab-sep .sep-label{text-shadow:0 0 8px rgba(255,122,26,.3)}
+body[data-skin="brunaholf"] .sb-foot{background:linear-gradient(180deg,#022c5c,#011d3c)}
+body[data-skin="brunaholf"] .sb-foot .ini{background:radial-gradient(circle at 35% 30%,#0a3f7e,#02295a 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 1px #b24400,0 2px 4px rgba(0,0,0,.7);color:#ffb066}
+/* serif-orðmerki: appelsínu-ljómi + hægur ljóssveipur yfir stöfunum */
+body[data-skin="brunaholf"] .sb-brand .sb-word{
+  background:linear-gradient(105deg,rgba(255,255,255,0) 42%,rgba(255,255,255,.6) 50%,rgba(255,255,255,0) 58%),var(--gold-text);
+  background-size:250% 100%,100% 100%;background-position:-150% 0,0 0;
+  -webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 1px 0 rgba(0,0,0,.6)) drop-shadow(0 0 11px rgba(255,138,31,.42));
+  animation:bhWordSheen 7s ease-in-out infinite;
+}
+/* þema-rofar: push-button appelsínu-ljómi (drop-shadow stækkar á box-shadow án þess að skipta honum út) */
+body[data-skin="brunaholf"] #bhSkinToggle,
+body[data-skin="brunaholf"] .sb-brand .sb-skin{filter:drop-shadow(0 0 3px rgba(255,138,31,.45))}
+body[data-skin="brunaholf"] #bhSkinToggle:hover,
+body[data-skin="brunaholf"] .sb-brand .sb-skin:hover{filter:brightness(1.12) drop-shadow(0 0 5px var(--glow-color)) drop-shadow(0 0 11px var(--glow-color))}
+/* virkt atriði: 3D dýpt + mjúkur ljómi (box-shadow kyrr) + hægur ljóssveipur (::after, transform) */
+body[data-skin="brunaholf"] .tab-v.active{position:relative;isolation:isolate;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.3),0 2px 6px rgba(0,0,0,.5),var(--glow-soft)}
+body[data-skin="brunaholf"] .tab-v.active::after{content:"";position:absolute;top:0;bottom:0;left:0;width:60%;background:linear-gradient(105deg,rgba(255,255,255,0),rgba(255,255,255,.4),rgba(255,255,255,0));transform:translateX(-180%);animation:bhTabSweep 6.5s ease-in-out infinite;pointer-events:none;mix-blend-mode:screen}
+/* samanbrjótanlegir flokkar: hover-affordance, caret-ljómi, fjölda-merki með halo */
+body[data-skin="brunaholf"] .sb-grp .tab-sep.sep-coll:hover{background:rgba(255,255,255,.04);border-radius:4px}
+body[data-skin="brunaholf"] .sep-caret{text-shadow:0 0 6px rgba(255,138,31,.5)}
+body[data-skin="brunaholf"] .sep-count{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.5),0 0 7px rgba(255,138,31,.55)}
+/* láta ytri ljóma fyrsta/síðasta atriðis í flokki ekki klippast (Chromium) */
+body[data-skin="brunaholf"] .sb-grp:not(.collapsed) .sb-grp-items{overflow:clip;overflow-clip-margin:8px}
+@keyframes bhWordSheen{0%,8%{background-position:-150% 0,0 0}28%,100%{background-position:250% 0,0 0}}
+@keyframes bhTabSweep{0%,6%{transform:translateX(-180%)}26%,100%{transform:translateX(320%)}}
+@media (prefers-reduced-motion:reduce){
+  body[data-skin="brunaholf"] .sb-brand .sb-word{animation:none;background-position:0 0,0 0}
+  body[data-skin="brunaholf"] .tab-v.active::after{display:none}
+}
+
 .sb-foot{position:sticky;bottom:0;margin-top:auto;padding:14px 18px;border-top:1px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.07);background:linear-gradient(180deg,#1a1917,#0d0d0c);display:flex;align-items:center;gap:9px;color:var(--on-dark-soft);font-size:12.5px;flex:none;cursor:pointer}
 .sb-foot::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--gold-line)}
 .sb-foot .ini{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a3732,#1a1917 70%);border:1px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1px #8a6a1c,0 2px 4px rgba(0,0,0,.7);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#e2c46f;flex:none;font-family:var(--font-mono)}
