@@ -14,3 +14,12 @@ insert into public.bok_undirflokkar (id, heiti, yfirflokkur, rod, nota) values
   ('smaverkfaeri',      'Smáverkfæri og handverkfæri (hamrar, tangir)', 'Verkfæri og áhöld', 55, 'Hamrar, tangir, skrúfjárn, hnífar, málbönd o.fl.'),
   ('einnota',          'Einnota rekstrarvörur (klútar, skrúfur, bréf)', 'Rekstrarvörur',      56, 'Blautklútar, tuskur, bréf, skrúfur, hanskar, einnota vörur — kostnaður, engin birgðatalning.')
 on conflict (id) do nothing;
+
+-- Viðbót: stærri verkfæri sem MÁ eignfæra (ósk Agnars). Skattaleg mörk (RSK, 41. gr. laga 90/2003):
+-- rekstrarfjármuni UNDIR 250.000 kr má gjaldfæra að fullu á kaupári; YFIR 250.000 kr er skylt að eignfæra+fyrna.
+-- Innri regla Agnars er strangari: stök vara ≥40.000 kr má setja í eignaryfirlit. 40.000–250.000 valkvætt, >250.000 skylda.
+-- Afturköllun: delete from bok_undirflokkar where id = 'staerri_verkfaeri';
+insert into public.bok_undirflokkar (id, heiti, yfirflokkur, rod, nota) values
+  ('staerri_verkfaeri', 'Stærri verkfæri og tæki (eignfærð ≥40.000 kr)', 'Fyrnanlegar eignir (efnahagur)', 52,
+   'Háþrýstidæla, þvottavél o.fl. Eignfært ≥40.000 (innri regla); skattaleg eignfærsluskylda fyrst >250.000 (41. gr. 90/2003).')
+on conflict (id) do nothing;

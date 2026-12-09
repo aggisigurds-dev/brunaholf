@@ -164,4 +164,10 @@ lýsingu er notað R-númer eða `fyrirtaeki.id`.
   sjálfvirkar texti-reglur myndu misflokka; verkfæri/einnota flokkast handvirkt eða með seljanda-reglum fyrir hrein-birgja.
   ⚠️ Bakvaktin-reikningar standa `undirverktakar`/brunaholf (regla 21), EKKI endursala — stangast á við ósk Agnars, bíður hans.
   SQL: `sql/2026-12-09_verkfaeri_einnota.sql`.
+- **09.12.2026 — Eignfærslumörk (staðfest hjá RSK) + flokkur `staerri_verkfaeri`.** 41. gr. laga nr. 90/2003: rekstrarfjármuni
+  **undir 250.000 kr** má gjaldfæra að fullu á kaupári; **yfir 250.000 kr er skylt að eignfæra og fyrna**. Innri regla Agnars er
+  strangari: stök vara **≥40.000 kr** má eignfæra og setja í eignaryfirlit (háþrýstidæla, þvottavél, stærri verkfæri). Því:
+  smáverkfæri = gjaldfært (kostnaður); `staerri_verkfaeri` (yfirfl. „Fyrnanlegar eignir (efnahagur)") fyrir eignfærð tæki.
+  Eignaryfirlit með fyrningu er EKKI smíðað enn — aðeins flokkurinn til. (althingi.is hafnaði beinni véllesningu, 403; talan
+  250.000 úr lagatexta gegnum heimild — tvístaðfesta á skatturinn.is ef þarf.)
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 10 nýjar, 3 leiðréttar
