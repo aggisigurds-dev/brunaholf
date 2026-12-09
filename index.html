@@ -4239,37 +4239,82 @@ function renderVidskiptavinir(t) {
     // í Brunahólfi; enginn staður í Slökkvitæki þarf til. Staðir í Slökkvitæki (tæki, þjónusta) birtast fyrir neðan ef þeir eru til.
     const wsAll = [...new Set([...(hopar()[name] || []).map(w => w.worksite_name), ...vh.map(x => x.worksite_name), ...(d.drog || []).map(x => x.worksite_name)].filter(Boolean))];
     const tn = col.querySelector('[data-vk-tab="stadir"] .n'); if (tn) tn.textContent = String(wsAll.length + stadir.length);
-    // ---------- Tímavera-flipi (08.12.2026) ----------
-    // Öll Tímaveru-skráning greiðandans (timavera_entries paraðar við verkstaði hans í bakenda), heildartímar + heildarvirði á taxta,
-    // og sundurliðun per verkstað / starfsmann. „Registry" = allar hráu færslurnar, nýjast efst.
+    // ---------- Tímavera-flipi (08.12.2026 · lifandi 09.12.2026) ----------
+    // Agnar 09.12: „flipinn mætti bara sýna hvað er sendur í raun í Tímaveru án þess að automaticly rugla í öllu."
+    // Spegillinn (timavera_entries) málar flipann STRAX (hraði); svo sækir hann LIFANDI Tímaveru (?saga=1), parar við
+    // verkstaði greiðandans og endurteiknar með raunstöðunni. Billing-spegillinn er ALDREI snertur héðan.
     const pt = col.querySelector('#vk-pane-timavera');
-    const TV = d.timavera || { entries: [], byWorksite: [], byEmployee: [], byMonth: [], totals: { hours: 0, worth: 0, entries: 0 } };
-    const ttn = col.querySelector('[data-vk-tab="timavera"] .n'); if (ttn) ttn.textContent = TV.totals.entries ? vkKlst(TV.totals.hours) + ' klst' : '0';
+    const TVm = d.timavera || { entries: [], byWorksite: [], byEmployee: [], totals: { hours: 0, worth: 0, entries: 0 } };
+    const ttn = col.querySelector('[data-vk-tab="timavera"] .n');
+    const tvHeroUppfaera = (totals) => { const b = col.querySelector('#vk-kpis .vk-tv-kpi'); if (!b) return;
+      const n = b.querySelector('.k-num'), s = b.querySelector('.k-sub');
+      if (n) n.textContent = vkKlst(totals.hours || 0) + ' klst';
+      if (s) s.textContent = totals.worth ? vkMoney(totals.worth) + ' kr á taxta' : (totals.hours ? 'taxti óskráður' : 'engin Tímavera'); };
+    const tvCapText = (T) => T.source === 'live' ? '✓ Beint úr Tímaveru — það sem er skráð í raun núna'
+      : T.source === 'mirror-only' ? 'Úr speglinum (náði ekki í lifandi Tímaveru — sýni geymd gögn)'
+      : 'Úr speglinum — sæki lifandi Tímaveru…';
+    const tvRender = (pane, T) => {
+      if (ttn) ttn.textContent = T.totals.entries ? vkKlst(T.totals.hours) + ' klst' : '0';
+      if (!T.totals.entries) {
+        pane.innerHTML = '<div class="vk-sec"><div class="vk-muted" data-tv-src style="font-size:12px;margin-bottom:6px">' + tvCapText(T) + '</div>'
+          + 'Engin Tímaveru-skráning fannst á verkstaði þessa greiðanda. <span style="font-size:12px">Tímavera parast gegnum heiti og <code>project_aliases</code> — liggi tímarnir undir öðru verkheiti vantar alias.</span></div>';
+        return;
+      }
+      const rateSet = [...new Set(T.byWorksite.map(w => w.rate))];
+      const taxtiTxt = rateSet.length === 1 ? fmtKr(rateSet[0]) + ' kr/klst' : rateSet.length ? 'mismunandi · ' + rateSet.map(r => fmtKr(r)).join(' · ') : '—';
+      const sumRad = [
+        ['', 'Heildartímar', vkKlst(T.totals.hours) + ' klst', T.totals.entries + ' færslur'],
+        ['vk-tv-kpi', 'Heildarvirði á taxta', vkMoney(T.totals.worth) + ' kr', 'án vsk'],
+        ['', 'Tímaverð', taxtiTxt, rateSet.length > 1 ? 'per verkstað' : 'dagvinna']
+      ].map(k => '<div class="boss-kpi ' + k[0] + '"><div class="k-label">' + k[1] + '</div><div class="k-num">' + k[2] + '</div><div class="k-sub">' + k[3] + '</div></div>').join('');
+      const wsRad = T.byWorksite.map(w => '<tr><td>' + escapeHtml(w.worksite) + '</td><td class="n">' + vkKlst(w.hours) + '</td><td class="n">' + fmtKr(w.rate) + '</td><td class="n">' + vkMoney(w.worth) + '</td></tr>').join('');
+      const empRad = T.byEmployee.map(e => '<tr><td>' + escapeHtml(e.employee) + '</td><td class="n">' + vkKlst(e.hours) + '</td><td class="n">' + vkMoney(e.worth) + '</td></tr>').join('');
+      const entRad = T.entries.map((x, ix) => '<tr' + (ix >= 20 ? ' class="vk-tv-fleiri"' : '') + '><td>' + vkDate(x.date) + '</td><td>' + escapeHtml(x.employee || '—') + '</td><td>' + escapeHtml(x.worksite) + '</td><td class="n">' + vkKlst(x.hours) + '</td><td class="n">' + vkMoney(x.worth) + '</td></tr>').join('');
+      pane.innerHTML = '<div class="vk-sec" style="border-top:0"><div class="vk-tv-sum">' + sumRad + '</div>'
+        + '<div class="vk-muted" data-tv-src style="font-size:12px;margin:2px 0 0">' + tvCapText(T) + ' · virði = tímar × dagvinnutaxti.</div></div>'
+        + '<div class="vk-sec"><div class="vk-sec-h">Per verkstaður</div><table class="vk-tv-tbl"><thead><tr><th>Verkstaður</th><th class="n">Klst</th><th class="n">Taxti</th><th class="n">Virði</th></tr></thead><tbody>' + wsRad + '</tbody>'
+        + '<tfoot><tr><td>Alls</td><td class="n">' + vkKlst(T.totals.hours) + '</td><td class="n"></td><td class="n">' + vkMoney(T.totals.worth) + '</td></tr></tfoot></table></div>'
+        + '<div class="vk-sec"><div class="vk-sec-h">Per starfsmaður</div><table class="vk-tv-tbl"><thead><tr><th>Starfsmaður</th><th class="n">Klst</th><th class="n">Virði</th></tr></thead><tbody>' + empRad + '</tbody></table></div>'
+        + '<div class="vk-sec"><div class="vk-sec-h">Allar færslur <small>' + T.totals.entries + ' skráningar · nýjast efst</small></div>'
+        + '<table class="vk-tv-tbl" data-vk-tv-tbl><thead><tr><th>Dags.</th><th>Starfsmaður</th><th>Verkstaður</th><th class="n">Klst</th><th class="n">Virði</th></tr></thead><tbody>' + entRad + '</tbody></table>'
+        + (T.entries.length > 20 ? '<button type="button" class="vk-edit-btn" data-vk-tv-allar style="margin-top:8px">Sýna allar ' + T.entries.length + '</button>' : '') + '</div>';
+      const allBtn = pane.querySelector('[data-vk-tv-allar]');
+      if (allBtn) allBtn.addEventListener('click', () => { const t = pane.querySelector('[data-vk-tv-tbl]'); const on = t.classList.toggle('allar'); allBtn.textContent = on ? 'Sýna færri' : 'Sýna allar ' + T.entries.length; });
+    };
+    // Lifandi Tímavera: ?saga=1 fyrir tímabil greiðandans, parað við verkstaðina hans (aliasMap), talið á sama taxta.
+    const tvLive = async (T) => {
+      if (!T.range || !T.range.from) return null;
+      let j; try { const r = await fetch('/api/timavera-pull?saga=1&from=' + encodeURIComponent(T.range.from) + '&to=' + encodeURIComponent(T.range.to), { cache: 'no-store' });
+        if (!r.ok) return null; j = await r.json(); if (!j || !Array.isArray(j.faerslur)) return null; } catch (e) { return null; }
+      const alias = T.aliasMap || {}, wsSet = new Set(T.worksites || (T.byWorksite || []).map(w => w.worksite));
+      const rateOf = (ws) => Number((T.rateByWs || {})[ws]) || Number((T.rates || {})[ws]) || 9951;
+      const wsAgg = new Map(), empAgg = new Map(); let hAll = 0, worthAll = 0; const ent = [];
+      for (const f of j.faerslur) {
+        const verk = f.verk || ''; const ws = alias[verk] || verk; if (!wsSet.has(ws)) continue;
+        const h = (Number(f.sek) || 0) / 3600; if (!(h > 0)) continue;
+        const date = String(f.inn || '').slice(0, 10), emp = f.starfsmadur || '—', rate = rateOf(ws), worth = Math.round(h * rate);
+        hAll += h; worthAll += worth;
+        ent.push({ date, employee: emp, worksite: ws, hours: h, rate, worth });
+        const wa = wsAgg.get(ws) || { worksite: ws, hours: 0, worth: 0, rate, entries: 0 }; wa.hours += h; wa.worth += worth; wa.entries++; wsAgg.set(ws, wa);
+        const ea = empAgg.get(emp) || { employee: emp, hours: 0, worth: 0 }; ea.hours += h; ea.worth += worth; empAgg.set(emp, ea);
+      }
+      ent.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      const r1 = n => Math.round(n * 10) / 10;
+      return { source: 'live', entries: ent,
+        byWorksite: [...wsAgg.values()].map(a => ({ ...a, hours: r1(a.hours) })).sort((a, b) => b.hours - a.hours),
+        byEmployee: [...empAgg.values()].map(a => ({ ...a, hours: r1(a.hours) })).sort((a, b) => b.hours - a.hours),
+        totals: { hours: r1(hAll), worth: worthAll, entries: ent.length } };
+    };
     if (pt) {
-      if (!TV.totals.entries) {
-        pt.innerHTML = '<div class="vk-sec vk-muted">Engin Tímaveru-skráning fannst á verkstaði þessa greiðanda.'
-          + ' <span style="font-size:12px">Tímavera parast við verkstaðina gegnum heiti og <code>project_aliases</code> — liggi tímarnir undir öðru verkheiti vantar alias.</span></div>';
-      } else {
-        const rateSet = [...new Set(TV.byWorksite.map(w => w.rate))];
-        const taxtiTxt = rateSet.length === 1 ? fmtKr(rateSet[0]) + ' kr/klst' : rateSet.length ? 'mismunandi · ' + rateSet.map(r => fmtKr(r)).join(' · ') : '—';
-        const sumRad = [
-          ['', 'Heildartímar', vkKlst(TV.totals.hours) + ' klst', TV.totals.entries + ' færslur'],
-          ['vk-tv-kpi', 'Heildarvirði á taxta', vkMoney(TV.totals.worth) + ' kr', 'án vsk'],
-          ['', 'Tímaverð', taxtiTxt, rateSet.length > 1 ? 'per verkstað' : 'dagvinna']
-        ].map(k => '<div class="boss-kpi ' + k[0] + '"><div class="k-label">' + k[1] + '</div><div class="k-num">' + k[2] + '</div><div class="k-sub">' + k[3] + '</div></div>').join('');
-        const wsRad = TV.byWorksite.map(w => '<tr><td>' + escapeHtml(w.worksite) + '</td><td class="n">' + vkKlst(w.hours) + '</td><td class="n">' + fmtKr(w.rate) + '</td><td class="n">' + vkMoney(w.worth) + '</td></tr>').join('');
-        const empRad = TV.byEmployee.map(e => '<tr><td>' + escapeHtml(e.employee) + '</td><td class="n">' + vkKlst(e.hours) + '</td><td class="n">' + vkMoney(e.worth) + '</td></tr>').join('');
-        const entRad = TV.entries.map((x, ix) => '<tr' + (ix >= 20 ? ' class="vk-tv-fleiri"' : '') + '><td>' + vkDate(x.date) + '</td><td>' + escapeHtml(x.employee || '—') + '</td><td>' + escapeHtml(x.worksite) + '</td><td class="n">' + vkKlst(x.hours) + '</td><td class="n">' + vkMoney(x.worth) + '</td></tr>').join('');
-        pt.innerHTML = '<div class="vk-sec" style="border-top:0"><div class="vk-tv-sum">' + sumRad + '</div>'
-          + '<div class="vk-muted" style="font-size:12px;margin:2px 0 0">Virði = tímar × tímaverð (dagvinnutaxti verkstaðarins). Tímar koma úr Tímaveru-speglinum (<code>timavera_entries</code>).</div></div>'
-          + '<div class="vk-sec"><div class="vk-sec-h">Per verkstaður</div><table class="vk-tv-tbl"><thead><tr><th>Verkstaður</th><th class="n">Klst</th><th class="n">Taxti</th><th class="n">Virði</th></tr></thead><tbody>' + wsRad + '</tbody>'
-          + '<tfoot><tr><td>Alls</td><td class="n">' + vkKlst(TV.totals.hours) + '</td><td class="n"></td><td class="n">' + vkMoney(TV.totals.worth) + '</td></tr></tfoot></table></div>'
-          + '<div class="vk-sec"><div class="vk-sec-h">Per starfsmaður</div><table class="vk-tv-tbl"><thead><tr><th>Starfsmaður</th><th class="n">Klst</th><th class="n">Virði</th></tr></thead><tbody>' + empRad + '</tbody></table></div>'
-          + '<div class="vk-sec"><div class="vk-sec-h">Allar færslur <small>' + TV.totals.entries + ' skráningar · nýjast efst</small></div>'
-          + '<table class="vk-tv-tbl" data-vk-tv-tbl><thead><tr><th>Dags.</th><th>Starfsmaður</th><th>Verkstaður</th><th class="n">Klst</th><th class="n">Virði</th></tr></thead><tbody>' + entRad + '</tbody></table>'
-          + (TV.entries.length > 20 ? '<button type="button" class="vk-edit-btn" data-vk-tv-allar style="margin-top:8px">Sýna allar ' + TV.entries.length + '</button>' : '') + '</div>';
-        const allBtn = pt.querySelector('[data-vk-tv-allar]');
-        if (allBtn) allBtn.addEventListener('click', () => { const t = pt.querySelector('[data-vk-tv-tbl]'); const on = t.classList.toggle('allar'); allBtn.textContent = on ? 'Sýna færri' : 'Sýna allar ' + TV.entries.length; });
+      tvRender(pt, TVm);                                 // spegillinn strax
+      if (TVm.range && TVm.range.from) {                 // svo lifandi við (fyrstu) opnun flipans
+        pt._opna = async () => {
+          const cap = pt.querySelector('[data-tv-src]'); if (cap) cap.textContent = '⏳ sæki beint úr Tímaveru…';
+          const live = await tvLive(TVm);
+          if (live) { tvRender(pt, live); tvHeroUppfaera(live.totals); }
+          else { const c = pt.querySelector('[data-tv-src]'); if (c) c.textContent = tvCapText({ source: 'mirror-only' }); }
+        };
+        if (opinnFlipi === 'timavera' && !pt._opnad) { pt._opnad = true; pt._opna(); }
       }
     }
     const ps = col.querySelector('#vk-pane-stadir'), pg = col.querySelector('#vk-pane-greining');

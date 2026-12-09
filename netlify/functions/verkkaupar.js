@@ -478,13 +478,25 @@ async function detail(name, medPost) {
       }
       const rates = {}; for (const [ws, a] of wsAgg) rates[ws] = a.rate;
       const r1 = (n) => Math.round(n * 10) / 10;
+      // 09.12.2026 (Agnar: „flipinn mætti bara sýna hvað er sendur í raun í Tímaveru án þess að automaticly rugla í öllu"):
+      // viðmótið sækir lifandi Tímaveru (?saga=1) þegar flipinn er opnaður og parar sjálft — spegillinn (billing) er ALDREI snertur.
+      // Þessi reitir gefa því það sem þarf: project→verkstaður vörpun greiðandans, taxta per verkstað, og tímabilið til að sækja.
+      const aliasMapOut = {}; for (const a of aliases) if (a && a.alias && wsSet.has(a.canonical_name)) aliasMapOut[a.alias] = a.canonical_name;
+      const rateByWs = {}; for (const ws of wsNames) rateByWs[ws] = rateFor(ws);
+      const dagar = faerslur.map((r) => r.date).filter((d) => /^\d{4}-\d{2}-\d{2}/.test(String(d))).sort();
+      const fra = dagar.length ? dagar[0] : new Date(Date.now() - 550 * 86400e3).toISOString().slice(0, 10);
       timavera = {
+        source: 'mirror',
         entries: ent,
         byWorksite: [...wsAgg.values()].map((a) => ({ ...a, hours: r1(a.hours) })).sort((a, b) => b.hours - a.hours),
         byEmployee: [...empAgg.values()].map((a) => ({ ...a, hours: r1(a.hours) })).sort((a, b) => b.hours - a.hours),
         byMonth: [...monAgg.values()].map((a) => ({ ...a, hours: r1(a.hours) })).sort((a, b) => b.month.localeCompare(a.month)),
         totals: { hours: r1(hAll), worth: worthAll, entries: ent.length },
         rates,
+        worksites: wsNames,
+        aliasMap: aliasMapOut,
+        rateByWs,
+        range: { from: fra + 'T00:00:00.000Z', to: new Date().toISOString() },
       };
     } catch (_) { /* aukaatriði */ }
   }
