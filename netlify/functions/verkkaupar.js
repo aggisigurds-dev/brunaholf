@@ -134,10 +134,11 @@ async function rukkadTimar() {
     else if (st === 'draft' || st === 'overdue' || st === 'sent') drafted[ws] = (drafted[ws] || 0) + h;
   }
   const draftMonthsOut = {}; for (const ws of Object.keys(draftMonths)) draftMonthsOut[ws] = [...draftMonths[ws]];
+  const skipMonthsOut = {}; for (const ws of Object.keys(skipMonths)) skipMonthsOut[ws] = [...skipMonths[ws]];
   // Þekktir rukkanlegir verkstaðir (verðskrá + kort) — svo innri verk (Brunahólf almennt, Slökkvitæki ehf) detti úr samanburði.
   const knownWs = [...new Set([...pg.map((p) => p.worksite_name), ...map.map((m) => m.worksite_name)].filter(Boolean))];
   const rateByWs = {}; for (const p of pg) if (p.worksite_name && Number(p.dagvinna_rate) > 0) rateByWs[p.worksite_name] = Number(p.dagvinna_rate);
-  return json(200, { aliasMap, invoiced, drafted, draftMonths: draftMonthsOut, knownWs, rateByWs, generated_at: new Date().toISOString() });
+  return json(200, { aliasMap, invoiced, drafted, draftMonths: draftMonthsOut, skipMonths: skipMonthsOut, knownWs, rateByWs, generated_at: new Date().toISOString() });
 }
 
 async function list() {

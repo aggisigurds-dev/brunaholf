@@ -4338,6 +4338,7 @@ function renderVidskiptavinir(t) {
         const j = window.__tvRukkad; if (!j) { box.innerHTML = ''; return; }
         const alias = j.aliasMap || {}, inv = j.invoiced || {}, drf = j.drafted || {}, known = new Set(j.knownWs || []), rate = j.rateByWs || {};
         const dM = {}; for (const w in (j.draftMonths || {})) dM[w] = new Set(j.draftMonths[w]);
+        const skipM = {}; for (const w in (j.skipMonths || {})) skipM[w] = new Set(j.skipMonths[w]);
         const r1 = n => Math.round(n * 10) / 10, rof = ws => Number(rate[ws]) || 9951;
         const manTxt = m => m.slice(5) + '/' + m.slice(0, 4);
         // Tímavera per (verkstaður, mánuður) og per verkstaður — aðeins þekktir rukkanlegir, ekki fastir
@@ -4345,7 +4346,8 @@ function renderVidskiptavinir(t) {
         for (const x of rows) { const ws = alias[x.verk] || x.verk; if (TV_FASTIR.test(x.verk || '') || TV_FASTIR.test(ws) || !known.has(ws)) continue; const m = (x.date || '').slice(0, 7); if (!/^\d{4}-\d{2}$/.test(m)) continue; tvWsM[ws + '|' + m] = (tvWsM[ws + '|' + m] || 0) + x.hours; tvWs[ws] = (tvWs[ws] || 0) + x.hours; }
         // GLEYMT AÐ RUKKA: (verkstaður, mánuður) með unna tíma en ENGIN drög yfirleitt (mánuður með drögum telst kominn í reikningagerð, þó tímareiturinn sé tómur).
         const gleymt = [];
-        for (const k in tvWsM) { const i = k.lastIndexOf('|'), ws = k.slice(0, i), m = k.slice(i + 1), h = tvWsM[k]; if (h < 2) continue; if (dM[ws] && dM[ws].has(m)) continue; gleymt.push({ ws, m, h: r1(h), kr: Math.round(h * rof(ws)) }); }
+        for (const k in tvWsM) { const i = k.lastIndexOf('|'), ws = k.slice(0, i), m = k.slice(i + 1), h = tvWsM[k]; if (h < 2) continue; if (dM[ws] && dM[ws].has(m)) continue;
+          gleymt.push({ ws, m, h: r1(h), kr: Math.round(h * rof(ws)), hvad: (skipM[ws] && skipM[ws].has(m)) ? 'drög sleppt/ógilt (skipped)' : 'engin drög gerð' }); }
         gleymt.sort((a, b) => b.kr - a.kr);
         const gKlst = r1(gleymt.reduce((a, x) => a + x.h, 0)), gKr = gleymt.reduce((a, x) => a + x.kr, 0);
         // Per-verkstaður samantekt — „Vantar" = Tímavera-tímar í mánuðum án draga
@@ -4354,8 +4356,8 @@ function renderVidskiptavinir(t) {
           .filter(r => r.tv > 0 || r.rk > 0 || r.dr > 0).sort((a, b) => b.vantar - a.vantar);
         const gHtml = '<div class="vk-tv-greining' + (gleymt.length ? '' : ' ok') + '"><div class="g-h">🧾 Gleymt að rukka? 2026' + (gleymt.length ? ' — ⚠ ' + gleymt.length + ' verkstaður·mánuður með unna tíma en engin drög · ' + vkKlst(gKlst) + ' klst · ≈ ' + vkMoney(gKr) + ' kr' : ' — ✓ allir unnir mánuðir eiga reikning eða drög') + '</div>'
           + '<div class="vk-muted" style="font-size:12px;margin-bottom:6px">Mánuðir þar sem unnið var (Tímavera) en ENGIN drög/reikningur eru til. Mánuður sem á drög (þó tímareiturinn sé tómur) telst kominn í reikningagerð. ≈ Virði = tímar × dagvinnutaxti (án vsk).</div>'
-          + (gleymt.length ? '<table class="vk-tv-tbl"><thead><tr><th>Verkstaður</th><th>Mánuður</th><th class="n">Klst</th><th class="n">≈ Virði</th></tr></thead><tbody>'
-            + gleymt.map(x => '<tr class="vk-tv-cmp-vantar"><td>' + escapeHtml(x.ws) + '</td><td>' + manTxt(x.m) + '</td><td class="n">' + vkKlst(x.h) + '</td><td class="n">' + vkMoney(x.kr) + ' kr</td></tr>').join('') + '</tbody></table>' : '') + '</div>';
+          + (gleymt.length ? '<table class="vk-tv-tbl"><thead><tr><th>Verkstaður</th><th>Mánuður</th><th class="n">Klst</th><th class="n">≈ Virði</th><th>Hvað gerðist</th></tr></thead><tbody>'
+            + gleymt.map(x => '<tr class="vk-tv-cmp-vantar"><td>' + escapeHtml(x.ws) + '</td><td>' + manTxt(x.m) + '</td><td class="n">' + vkKlst(x.h) + '</td><td class="n">' + vkMoney(x.kr) + ' kr</td><td>' + x.hvad + '</td></tr>').join('') + '</tbody></table>' : '') + '</div>';
         const cHtml = '<details class="vk-tv-cmp-det"><summary>📊 Rukkað vs Tímavera per verkstað (' + cmp.length + ' verkstaðir)</summary>'
           + '<div class="vk-muted" style="font-size:12px;margin:4px 0 6px">Tímavera = unnir tímar · Rukkað = reikningsfært · Drög = ósent drög · Vantar = tímar í mánuðum án draga.</div>'
           + '<table class="vk-tv-tbl"><thead><tr><th>Verkstaður</th><th class="n">Tímavera</th><th class="n">Rukkað</th><th class="n">Drög</th><th class="n">Vantar</th></tr></thead><tbody>'
