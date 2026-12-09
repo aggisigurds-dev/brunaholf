@@ -3402,6 +3402,8 @@ function renderVidskiptavinir(t) {
       .vk-tv-tbl tr.vk-tv-cmp-vantar td{background:#fdf1ea}
       .vk-tv-tbl tr.vk-tv-cmp-yfir td{background:#fff8e6}
       .vk-tv-rukkad-box{margin:0 0 4px}
+      .vk-tv-cmp-det{margin:0 0 12px}
+      .vk-tv-cmp-det summary{cursor:pointer;font-weight:700;font-size:13px;padding:4px 0;color:var(--ink)}
       .vk-sec{padding:14px 18px 16px;border-top:1px solid var(--line,#e6e1d6)}
       .vk-sec-h{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-family:var(--font-display,Georgia,serif);font-size:15px;font-weight:700;color:var(--ink)}
       .vk-sec-h small{font-family:var(--font-mono,ui-monospace,monospace);font-size:11px;font-weight:500;color:var(--muted);margin-left:auto}
@@ -4334,19 +4336,32 @@ function renderVidskiptavinir(t) {
           catch (e) { window.__tvRukkad = null; }
         }
         const j = window.__tvRukkad; if (!j) { box.innerHTML = ''; return; }
-        const alias = j.aliasMap || {}, inv = j.invoiced || {}, drf = j.drafted || {}, known = new Set(j.knownWs || []);
-        const tvBy = {};
-        for (const x of rows) { const ws = alias[x.verk] || x.verk; if (TV_FASTIR.test(x.verk || '') || TV_FASTIR.test(ws) || !known.has(ws)) continue; tvBy[ws] = (tvBy[ws] || 0) + x.hours; }
-        const allWs = new Set([...Object.keys(tvBy), ...[...Object.keys(inv), ...Object.keys(drf)].filter(w => known.has(w) && !TV_FASTIR.test(w))]);
-        const r1 = n => Math.round(n * 10) / 10;
-        const cmp = [...allWs].map(ws => { const tv = r1(tvBy[ws] || 0), rk = r1(inv[ws] || 0), dr = r1(drf[ws] || 0); return { ws, tv, rk, dr, vantar: r1(tv - rk - dr) }; })
+        const alias = j.aliasMap || {}, inv = j.invoiced || {}, drf = j.drafted || {}, known = new Set(j.knownWs || []), rate = j.rateByWs || {};
+        const dM = {}; for (const w in (j.draftMonths || {})) dM[w] = new Set(j.draftMonths[w]);
+        const r1 = n => Math.round(n * 10) / 10, rof = ws => Number(rate[ws]) || 9951;
+        const manTxt = m => m.slice(5) + '/' + m.slice(0, 4);
+        // Tímavera per (verkstaður, mánuður) og per verkstaður — aðeins þekktir rukkanlegir, ekki fastir
+        const tvWsM = {}, tvWs = {};
+        for (const x of rows) { const ws = alias[x.verk] || x.verk; if (TV_FASTIR.test(x.verk || '') || TV_FASTIR.test(ws) || !known.has(ws)) continue; const m = (x.date || '').slice(0, 7); if (!/^\d{4}-\d{2}$/.test(m)) continue; tvWsM[ws + '|' + m] = (tvWsM[ws + '|' + m] || 0) + x.hours; tvWs[ws] = (tvWs[ws] || 0) + x.hours; }
+        // GLEYMT AÐ RUKKA: (verkstaður, mánuður) með unna tíma en ENGIN drög yfirleitt (mánuður með drögum telst kominn í reikningagerð, þó tímareiturinn sé tómur).
+        const gleymt = [];
+        for (const k in tvWsM) { const i = k.lastIndexOf('|'), ws = k.slice(0, i), m = k.slice(i + 1), h = tvWsM[k]; if (h < 2) continue; if (dM[ws] && dM[ws].has(m)) continue; gleymt.push({ ws, m, h: r1(h), kr: Math.round(h * rof(ws)) }); }
+        gleymt.sort((a, b) => b.kr - a.kr);
+        const gKlst = r1(gleymt.reduce((a, x) => a + x.h, 0)), gKr = gleymt.reduce((a, x) => a + x.kr, 0);
+        // Per-verkstaður samantekt — „Vantar" = Tímavera-tímar í mánuðum án draga
+        const allWs = new Set([...Object.keys(tvWs), ...[...Object.keys(inv), ...Object.keys(drf)].filter(w => known.has(w) && !TV_FASTIR.test(w))]);
+        const cmp = [...allWs].map(ws => { let v = 0; for (const k in tvWsM) { const i = k.lastIndexOf('|'); if (k.slice(0, i) !== ws) continue; const m = k.slice(i + 1); if (!(dM[ws] && dM[ws].has(m))) v += tvWsM[k]; } return { ws, tv: r1(tvWs[ws] || 0), rk: r1(inv[ws] || 0), dr: r1(drf[ws] || 0), vantar: r1(v) }; })
           .filter(r => r.tv > 0 || r.rk > 0 || r.dr > 0).sort((a, b) => b.vantar - a.vantar);
-        const flagga = r => (r.tv > 0 && r.vantar > Math.max(15, r.tv * 0.15)) ? 'vantar' : (r.vantar < -Math.max(15, r.tv * 0.15) && (r.rk + r.dr) > 0) ? 'yfir' : '';
-        const vantarN = cmp.filter(r => flagga(r) === 'vantar').length;
-        const trHtml = cmp.map(r => { const f = flagga(r); return '<tr' + (f ? ' class="vk-tv-cmp-' + f + '"' : '') + '><td>' + escapeHtml(r.ws) + '</td><td class="n">' + vkKlst(r.tv) + '</td><td class="n">' + vkKlst(r.rk) + '</td><td class="n">' + vkKlst(r.dr) + '</td><td class="n">' + (r.vantar > 0 ? '+' : '') + vkKlst(r.vantar) + '</td><td>' + (f === 'vantar' ? '⚠ vantar?' : (f === 'yfir' ? 'yfir?' : '✓')) + '</td></tr>'; }).join('');
-        box.innerHTML = '<div class="vk-tv-greining' + (vantarN ? '' : ' ok') + '"><div class="g-h">📊 Rukkað vs Tímavera 2026 <small>tímavinnuverkstaðir</small>' + (vantarN ? ' — ⚠ ' + vantarN + ' með tíma sem vantar í reikningagerð' : ' — ✓ allt komið í reikningagerð') + '</div>'
-          + '<div class="vk-muted" style="font-size:12px;margin-bottom:6px">Tímavera = unnir tímar (lifandi). Rukkað = reikningsfært · Drög = ósent drög (pending). „Vantar" = Tímavera − hvort tveggja (gæti verið órukkað eða hádegishlé/beyging). Stórt „vantar" = athuga.</div>'
-          + '<table class="vk-tv-tbl"><thead><tr><th>Verkstaður</th><th class="n">Tímavera</th><th class="n">Rukkað</th><th class="n">Drög</th><th class="n">Vantar</th><th></th></tr></thead><tbody>' + trHtml + '</tbody></table></div>';
+        const gHtml = '<div class="vk-tv-greining' + (gleymt.length ? '' : ' ok') + '"><div class="g-h">🧾 Gleymt að rukka? 2026' + (gleymt.length ? ' — ⚠ ' + gleymt.length + ' verkstaður·mánuður með unna tíma en engin drög · ' + vkKlst(gKlst) + ' klst · ≈ ' + vkMoney(gKr) + ' kr' : ' — ✓ allir unnir mánuðir eiga reikning eða drög') + '</div>'
+          + '<div class="vk-muted" style="font-size:12px;margin-bottom:6px">Mánuðir þar sem unnið var (Tímavera) en ENGIN drög/reikningur eru til. Mánuður sem á drög (þó tímareiturinn sé tómur) telst kominn í reikningagerð. ≈ Virði = tímar × dagvinnutaxti (án vsk).</div>'
+          + (gleymt.length ? '<table class="vk-tv-tbl"><thead><tr><th>Verkstaður</th><th>Mánuður</th><th class="n">Klst</th><th class="n">≈ Virði</th></tr></thead><tbody>'
+            + gleymt.map(x => '<tr class="vk-tv-cmp-vantar"><td>' + escapeHtml(x.ws) + '</td><td>' + manTxt(x.m) + '</td><td class="n">' + vkKlst(x.h) + '</td><td class="n">' + vkMoney(x.kr) + ' kr</td></tr>').join('') + '</tbody></table>' : '') + '</div>';
+        const cHtml = '<details class="vk-tv-cmp-det"><summary>📊 Rukkað vs Tímavera per verkstað (' + cmp.length + ' verkstaðir)</summary>'
+          + '<div class="vk-muted" style="font-size:12px;margin:4px 0 6px">Tímavera = unnir tímar · Rukkað = reikningsfært · Drög = ósent drög · Vantar = tímar í mánuðum án draga.</div>'
+          + '<table class="vk-tv-tbl"><thead><tr><th>Verkstaður</th><th class="n">Tímavera</th><th class="n">Rukkað</th><th class="n">Drög</th><th class="n">Vantar</th></tr></thead><tbody>'
+          + cmp.map(r => '<tr' + (r.vantar > Math.max(8, r.tv * 0.05) ? ' class="vk-tv-cmp-vantar"' : '') + '><td>' + escapeHtml(r.ws) + '</td><td class="n">' + vkKlst(r.tv) + '</td><td class="n">' + vkKlst(r.rk) + '</td><td class="n">' + vkKlst(r.dr) + '</td><td class="n">' + (r.vantar > 0 ? vkKlst(r.vantar) : '—') + '</td></tr>').join('')
+          + '</tbody></table></details>';
+        box.innerHTML = gHtml + cHtml;
       };
       endurteikna();
       synaRukkad();

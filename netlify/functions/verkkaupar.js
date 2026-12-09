@@ -110,25 +110,33 @@ function dedupe(list) {
 // aliasMap fylgir svo viðmótið geti parað Tímaveru-verkheiti við worksite_name eins og billing gerir.
 async function rukkadTimar() {
   const [drafts, aliases, pg, map] = await Promise.all([
-    sbAll('invoice_drafts?select=worksite_name,status,hours_dagvinna,hours_eftirvinna,fixed_total&work_month=gte.2026-01&work_month=lt.2027-01'),
+    sbAll('invoice_drafts?select=worksite_name,work_month,status,hours_dagvinna,hours_eftirvinna,fixed_total&work_month=gte.2026-01&work_month=lt.2027-01'),
     sb('project_aliases?select=canonical_name,alias'),
-    sb('pricing_guide?select=worksite_name'),
+    sb('pricing_guide?select=worksite_name,dagvinna_rate'),
     sbAll('customer_worksite_map?select=worksite_name'),
   ]);
   const aliasMap = {}; for (const a of aliases) if (a && a.alias) aliasMap[a.alias] = a.canonical_name;
-  // „Rukkað" í skilningi Agnars = tímar sem eru komnir í reikningagerð: invoiced (sent) + ósend drög (pending). Það sem
-  // vantar (Tímavera − hvort tveggja) er órukkað/ódrafta. merged-börn ('merged') og void/skipped teljast ekki.
-  const invoiced = {}, drafted = {};
+  // „Rukkað" = invoiced (sent); „Drög" = ósend drög (pending) — til upplýsingar. ATH (09.12): tímareiturinn
+  // (hours_dagvinna) getur verið 0 þótt drögin eigi upphæð (júní-Fjallaböðin: 2,5 m.kr. en 0 tímar), og drög geta
+  // borið gamla uppblásna tölu. Því er „Vantar" EKKI reiknað úr tímum — heldur: mánuðir sem eiga ENGIN drög yfirleitt.
+  // draftMonths: hvaða (verkstaður, mánuður) eiga billing-drög (hvaða staða sem er nema void/skipped). merged = í reikningi.
+  const invoiced = {}, drafted = {}, draftMonths = {};
   for (const d of drafts) {
-    const st = String(d.status || '');
+    const st = String(d.status || ''), ws = d.worksite_name;
+    if (!ws) continue;
+    if (st !== 'void' && st !== 'skipped' && /^\d{4}-\d{2}$/.test(String(d.work_month || ''))) {
+      (draftMonths[ws] = draftMonths[ws] || new Set()).add(d.work_month);
+    }
     const h = (Number(d.hours_dagvinna) || 0) + (Number(d.hours_eftirvinna) || 0);
-    if (!(h > 0) || !d.worksite_name) continue;             // föst verk (fixed_total, engir tímar) teljast ekki
-    if (st === 'invoiced') invoiced[d.worksite_name] = (invoiced[d.worksite_name] || 0) + h;
-    else if (st === 'draft' || st === 'overdue' || st === 'sent') drafted[d.worksite_name] = (drafted[d.worksite_name] || 0) + h;
+    if (!(h > 0)) continue;
+    if (st === 'invoiced') invoiced[ws] = (invoiced[ws] || 0) + h;
+    else if (st === 'draft' || st === 'overdue' || st === 'sent') drafted[ws] = (drafted[ws] || 0) + h;
   }
+  const draftMonthsOut = {}; for (const ws of Object.keys(draftMonths)) draftMonthsOut[ws] = [...draftMonths[ws]];
   // Þekktir rukkanlegir verkstaðir (verðskrá + kort) — svo innri verk (Brunahólf almennt, Slökkvitæki ehf) detti úr samanburði.
   const knownWs = [...new Set([...pg.map((p) => p.worksite_name), ...map.map((m) => m.worksite_name)].filter(Boolean))];
-  return json(200, { aliasMap, invoiced, drafted, knownWs, generated_at: new Date().toISOString() });
+  const rateByWs = {}; for (const p of pg) if (p.worksite_name && Number(p.dagvinna_rate) > 0) rateByWs[p.worksite_name] = Number(p.dagvinna_rate);
+  return json(200, { aliasMap, invoiced, drafted, draftMonths: draftMonthsOut, knownWs, rateByWs, generated_at: new Date().toISOString() });
 }
 
 async function list() {
