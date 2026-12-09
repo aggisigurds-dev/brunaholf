@@ -4269,7 +4269,7 @@ function renderVidskiptavinir(t) {
       return { rows, hours: Math.round(h * 10) / 10, n: rows.length };
     };
     // Fastir verkstaðir (ekki tímavinna) — undanskildir í „Tímavinnuverkstaðir" (Agnar 09.12): Landspítali, veikindi, Heklureitur, Dalvegur.
-    const TV_FASTIR = /landss?p[ií]tal|veikind|heklureit|dalvegur/i;
+    const TV_FASTIR = /landss?p[ií]tal|veikind|heklu\s*reit|dalvegur/i;
     const DAGÞAK = 13;   // klst/mann/dag sem telst „stórvægilegt frávik" (líklega gleymt að stimpla út)
     const tvRenderRaw = (pane, data, state) => {
       if (state === 'loading') { pane.innerHTML = '<div class="vk-sec vk-muted">⏳ Sæki alla Tímaveru 2026…</div>'; return; }
