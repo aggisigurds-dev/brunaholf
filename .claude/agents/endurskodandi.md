@@ -151,6 +151,8 @@ lýsingu er notað R-númer eða `fyrirtaeki.id`.
   ÚT: DB-trigger `bh_uttekt_invoiced` á `invoice_drafts` kallar `bh_uttekt_drog()` þegar status→'invoiced' (dregur efni af
   lager, sleppir gata-línum, idempotent, afturkræft, stöðvar ALDREI vistun — always-allow-save). Handvirkt í reitnum:
   `bh_vorur_handvirk()` (innkaup/leiðrétting, aðskilið frá talningu sem er algild). tegund-check á hreyfingum:
-  innkaup|talning|uttekt|leidretting. SQL: `sql/2026-12-08_efnisbirgdir.sql`. Húsasmiðja/Ískraft (kt 5512110290) er
-  `felag=slokkvitaeki` + verkfæri/rafmagn (ekki eldvarnaefni) → EKKI fætt í bh_vorur (félagamörk); bíður ákvörðunar Agnars.
+  innkaup|talning|uttekt|leidretting. SQL: `sql/2026-12-08_efnisbirgdir.sql`. **09.12.2026 (Agnar samþykkti):**
+  57 óbókfærðir Húsasmiðju/Ískraft-reikningar (kt 5512110290, stada=nytt) endurmerktir `felag` slokkvitaeki→brunaholf
+  (bárust um Brunahólfs-pósthólf), svo þeir fæða bh_vorur gegnum venjulega INN-flæðið eins og Redder — notandi flokkar
+  línur (verkfæri=kostnaður, efni=lager). Afrit/afturköllun: `kostnadur_felag_afrit_20261209`. Engin kóðabreyting þurfti.
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 10 nýjar, 3 leiðréttar
