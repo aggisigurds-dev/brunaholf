@@ -170,4 +170,8 @@ lýsingu er notað R-númer eða `fyrirtaeki.id`.
   smáverkfæri = gjaldfært (kostnaður); `staerri_verkfaeri` (yfirfl. „Fyrnanlegar eignir (efnahagur)") fyrir eignfærð tæki.
   Eignaryfirlit með fyrningu er EKKI smíðað enn — aðeins flokkurinn til. (althingi.is hafnaði beinni véllesningu, 403; talan
   250.000 úr lagatexta gegnum heimild — tvístaðfesta á skatturinn.is ef þarf.)
+- **09.12.2026 — beiðni #9: TVÖ eignaþrep.** Agnar skipti eignfærðu tækjunum í tvennt: `smaeignir` (yfirfl.
+  „Smáeignir (innra eignayfirlit)") fyrir **40.000–249.999 kr** — innri skráning sem hann dregur út úr eignaflokki
+  við ársreikningagerð (má lögum skv. gjaldfæra að fullu); `staerri_verkfaeri` endurstillt á **≥250.000 kr** =
+  lögbundin eignfærsla + fyrning. Báðir flokkar hreinir dropdown-valkostir, engin eignaskrá/fyrning smíðuð. SQL sama skrá.
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 10 nýjar, 3 leiðréttar
