@@ -51,6 +51,11 @@ async function baetaVid(b) {
   if (!addr || addr.indexOf('@') < 1) return json(400, { error: 'Netfangið þarf @ — t.d. jon@felag.is' });
   if (!kt) return json(400, { error: 'Félagið vantar kennitölu (10 tölustafi) — netfangið tengist á kennitölu' });
   const fyrirtaeki = String(b.fyrirtaeki || '').trim() || null;
+  // Nafn/sími/hlutverk sem fylgja með af prófílnum (473) — skrifast líka á fyrirliggjandi röð.
+  const flytja = {};
+  if (b.heiti !== undefined) flytja.heiti = String(b.heiti || '').trim() || null;
+  if (b.simi !== undefined) flytja.simi = String(b.simi || '').trim() || null;
+  if (b.hlutverk !== undefined) flytja.hlutverk = String(b.hlutverk || '').trim() || null;
   const r0 = await fetch(`${SUPABASE_URL}/rest/v1/charlize_contacts?netfang=eq.${enc(addr)}&select=*`, { headers: H });
   if (!r0.ok) return json(r0.status, { error: 'lestur ' + r0.status + ' ' + (await r0.text()).slice(0, 160) });
   const til = await r0.json();
@@ -65,13 +70,16 @@ async function baetaVid(b) {
     return json(200, { ok: true, contact: (u && u[0]) || null, onnur });
   };
   const sama = til.find(r => r.kennitala === kt);
-  if (sama) return patchRod(sama.id, { status: 'approved', confidence: 'confirmed' });
+  if (sama) return patchRod(sama.id, { status: 'approved', confidence: 'confirmed', ...flytja });
   const otengd = til.find(r => !r.kennitala);
-  if (otengd) return patchRod(otengd.id, { kennitala: kt, fyrirtaeki: fyrirtaeki || otengd.fyrirtaeki, status: 'approved', confidence: 'confirmed' });
+  if (otengd) return patchRod(otengd.id, { kennitala: kt, fyrirtaeki: fyrirtaeki || otengd.fyrirtaeki, status: 'approved', confidence: 'confirmed', ...flytja });
   const fyrst = til[0] || {};
   const row = {
     netfang: addr, len: addr.split('@')[1] || null, tegund: 'netfang',
-    hlutverk: fyrst.hlutverk || null, heiti: fyrst.heiti || null, attin: fyrst.attin || null,
+    hlutverk: ('hlutverk' in flytja ? flytja.hlutverk : (fyrst.hlutverk || null)),
+    heiti: ('heiti' in flytja ? flytja.heiti : (fyrst.heiti || null)),
+    simi: ('simi' in flytja ? flytja.simi : (fyrst.simi || null)),
+    attin: fyrst.attin || null,
     faerslur: fyrst.faerslur || null, fyrst_sest: fyrst.fyrst_sest || null, sidast_sest: fyrst.sidast_sest || null,
     kennitala: kt, fyrirtaeki, status: 'approved', confidence: 'confirmed',
     source: 'Fyrirtækjaprófíll: viðbótarnetfang (' + idag() + ')',
@@ -115,7 +123,7 @@ exports.handler = async (event) => {
         const kt = ktStrik(q.kennitala);
         if (!kt) return json(400, { error: 'kennitala þarf 10 tölustafi' });
         const rows = await pageAll('charlize_contacts',
-          'id,netfang,len,fyrirtaeki,kennitala,hlutverk,heiti,faerslur,sidast_sest,status,confidence,source,created_at',
+          'id,netfang,len,fyrirtaeki,kennitala,hlutverk,heiti,simi,faerslur,sidast_sest,status,confidence,source,created_at',
           '&kennitala=eq.' + kt + '&status=neq.rejected&order=created_at.asc');
         // Sama netfang tengt ÖÐRU félagi → v_kunni_netfong getur ekki eignað póstinn öðru þeirra
         // (HAVING count(DISTINCT bid) = 1) og hann birtist hvorugu. Það á að sjást á prófílnum.
@@ -129,7 +137,7 @@ exports.handler = async (event) => {
         return json(200, { contacts: rows });
       }
       const rows = await pageAll('charlize_contacts',
-        'id,netfang,len,fyrirtaeki,kennitala,hlutverk,heiti,attin,faerslur,fyrst_sest,sidast_sest,status,confidence,source',
+        'id,netfang,len,fyrirtaeki,kennitala,hlutverk,heiti,simi,attin,faerslur,fyrst_sest,sidast_sest,status,confidence,source',
         '&status=neq.rejected&order=faerslur.desc.nullslast');
       const stats = {
         total: rows.length,
@@ -184,6 +192,13 @@ exports.handler = async (event) => {
         patch = { status: 'approved', confidence: 'confirmed' };
       } else if (b.action === 'reject') {
         patch = { status: 'rejected' };
+      } else if (b.action === 'uppfaera') {
+        // Ritun á nafni/síma/hlutverki tengiliðar af prófílnum (473).
+        patch = {};
+        if (b.heiti !== undefined) patch.heiti = String(b.heiti || '').trim() || null;
+        if (b.simi !== undefined) patch.simi = String(b.simi || '').trim() || null;
+        if (b.hlutverk !== undefined) patch.hlutverk = String(b.hlutverk || '').trim() || null;
+        if (!Object.keys(patch).length) return json(400, { error: 'ekkert að uppfæra' });
       } else {
         return json(400, { error: 'unknown action' });
       }
