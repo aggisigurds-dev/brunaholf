@@ -109,11 +109,13 @@ function dedupe(list) {
 // Viðmótið ber þetta saman við Tímaveru-tímana (úr lifandi listanum) og flaggar verkstaði þar sem rukkað víkur frá unnu.
 // aliasMap fylgir svo viðmótið geti parað Tímaveru-verkheiti við worksite_name eins og billing gerir.
 async function rukkadTimar() {
-  const [drafts, aliases, pg, map] = await Promise.all([
+  const [drafts, aliases, pg, map, invs, allDrafts] = await Promise.all([
     sbAll('invoice_drafts?select=worksite_name,work_month,status,hours_dagvinna,hours_eftirvinna,fixed_total&work_month=gte.2026-01&work_month=lt.2027-01'),
     sb('project_aliases?select=canonical_name,alias'),
-    sb('pricing_guide?select=worksite_name,dagvinna_rate'),
-    sbAll('customer_worksite_map?select=worksite_name'),
+    sb('pricing_guide?select=worksite_name,dagvinna_rate,customer_name,kennitala'),
+    sbAll('customer_worksite_map?select=worksite_name,customer_name,kt_greidanda'),
+    sbAll('invoices?select=id,tilvisun,customer_name,kt_greidanda,upphaed_total,status,utgafudagur,greidsla_date,worksite_match&source=eq.payday&status=in.(PAID,SENT)&utgafudagur=gte.2026-01-01'),
+    sbAll('invoice_drafts?select=worksite_name,payday_invoice_id,total_m_vsk,kennitala,customer_name&total_m_vsk=gt.1'),
   ]);
   const aliasMap = {}; for (const a of aliases) if (a && a.alias) aliasMap[a.alias] = a.canonical_name;
   // „Rukkað" = invoiced (sent); „Drög" = ósend drög (pending) — til upplýsingar. ATH (09.12): tímareiturinn
@@ -138,7 +140,29 @@ async function rukkadTimar() {
   // Þekktir rukkanlegir verkstaðir (verðskrá + kort) — svo innri verk (Brunahólf almennt, Slökkvitæki ehf) detti úr samanburði.
   const knownWs = [...new Set([...pg.map((p) => p.worksite_name), ...map.map((m) => m.worksite_name)].filter(Boolean))];
   const rateByWs = {}; for (const p of pg) if (p.worksite_name && Number(p.dagvinna_rate) > 0) rateByWs[p.worksite_name] = Number(p.dagvinna_rate);
-  return json(200, { aliasMap, invoiced, drafted, draftMonths: draftMonthsOut, skipMonths: skipMonthsOut, knownWs, rateByWs, generated_at: new Date().toISOString() });
+  // 09.12.2026 (Agnar: „Fjallaböðin var sendur reikningur í júní"): sendir Payday-reikningar paraðir við verkstað, svo mánuður sem
+  // drögin segja óunninn en var RUKKAÐUR á Payday-reikningi (337 júní-Fjallaböðin, 367 Stangarhyl) birtist sem „rukkað síðar á X".
+  // Röð: worksite_match → drög með payday_invoice_id = reikningur → drög með sömu upphæð (±0,5 %, sama kt ef þekkt) → kúnni með einn verkstað.
+  const dg = (s) => String(s || '').replace(/\D/g, '');
+  const custWs = new Map(), nameWs = new Map();
+  for (const r of [...pg.map((p) => [p.kennitala, p.customer_name, p.worksite_name]), ...map.map((m) => [m.kt_greidanda, m.customer_name, m.worksite_name])]) {
+    if (!r[2]) continue;
+    if (dg(r[0])) (custWs.get(dg(r[0])) || custWs.set(dg(r[0]), new Set()).get(dg(r[0]))).add(r[2]);
+    const nk = String(r[1] || '').trim().toLowerCase(); if (nk) (nameWs.get(nk) || nameWs.set(nk, new Set()).get(nk)).add(r[2]);
+  }
+  const usedD = new Set(), invoicesByWs = {};
+  for (const v of invs) {
+    const upph = Math.round(Number(v.upphaed_total) || 0); if (!(upph > 0)) continue;
+    const kt = dg(v.kt_greidanda);
+    let ws = String(v.worksite_match || '').trim() || null, via = ws ? 'verkstaður' : null;
+    if (!ws) { const d = allDrafts.find((x) => !usedD.has(x) && x.payday_invoice_id != null && Number(x.payday_invoice_id) === Number(v.id)); if (d) { usedD.add(d); ws = d.worksite_name; via = 'drög'; } }
+    if (!ws) { const d = allDrafts.find((x) => !usedD.has(x) && Math.abs(Math.round(Number(x.total_m_vsk) || 0) - upph) <= Math.max(2, upph * 0.005) && (!kt || !dg(x.kennitala) || dg(x.kennitala) === kt)); if (d) { usedD.add(d); ws = d.worksite_name; via = 'upphæð'; } }
+    if (!ws) { const s1 = (kt && custWs.get(kt)) || nameWs.get(String(v.customer_name || '').trim().toLowerCase()); if (s1 && s1.size === 1) { ws = [...s1][0]; via = 'kúnni'; } }
+    if (!ws) continue;
+    (invoicesByWs[ws] = invoicesByWs[ws] || []).push({ nr: String(v.tilvisun || '').replace(/\.0+$/, ''), dags: v.utgafudagur, upphaed: upph, greitt: v.status === 'PAID', via });
+  }
+  for (const w of Object.keys(invoicesByWs)) invoicesByWs[w].sort((a, b) => String(a.dags).localeCompare(String(b.dags)));
+  return json(200, { aliasMap, invoiced, drafted, draftMonths: draftMonthsOut, skipMonths: skipMonthsOut, invoicesByWs, knownWs, rateByWs, generated_at: new Date().toISOString() });
 }
 
 async function list() {
@@ -420,7 +444,13 @@ async function detail(name, medPost) {
         const vorur = new Map(); let alls = 0;
         for (const l of gild) { const u = Number(l.upphaed) || 0; alls += u; const k = String(l.item_name || '').trim(); if (k) vorur.set(k, (vorur.get(k) || 0) + u); }
         const dags = ri.map((r) => String(r.dagsetning || '').slice(0, 10)).filter(Boolean).sort();
+        // 09.12.2026: listi Redder-reikninganna fylgir (Uppgjör-flipinn) — númer, dags, upphæð, endurrukkað og Drive-afrit.
+        const linSum = new Map(); for (const l of gild) linSum.set(l.invoice_id, (linSum.get(l.invoice_id) || 0) + (Number(l.upphaed) || 0));
+        const listi = ri.filter((r) => linSum.has(r.id)).map((r) => ({ nr: r.invoice_nr || null, dags: String(r.dagsetning || '').slice(0, 10) || null,
+          an_vsk: kr(linSum.get(r.id)), m_vsk: kr(r.m_vsk), endurrukkad: kr(r.recharge_amount), verkstadur: r.worksite_match || null,
+          afrit: r.drive_file_id ? 'https://drive.google.com/file/d/' + encodeURIComponent(r.drive_file_id) + '/view' : null }));
         efni = { reikningar: new Set(gild.map((l) => l.invoice_id)).size, an_vsk: kr(alls), fyrst: dags[0] || null, sidast: dags[dags.length - 1] || null,
+          endurrukkad: listi.reduce((a, x) => a + (x.endurrukkad || 0), 0), listi,
           helstu: [...vorur.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([nafn, upp]) => ({ nafn, upp: kr(upp) })) };
       }
     } catch (_) { efni = null; }   // efnið er aukaatriði — prófíllinn opnast samt
@@ -538,10 +568,91 @@ async function detail(name, medPost) {
       };
     } catch (_) { /* aukaatriði */ }
   }
+  // 09.12.2026 — UPPGJÖR greiðandans (Agnar: „fara vel yfir allt í Brunahólf reikningunum og skrá inn í hvert fyrirtæki:
+  // hreyfingarlista, afrit af reikningum, heildar Tímaveru-tíma, heild rukkaða tíma, heild rukkaðan efniskostnað og heild
+  // tilvísaða kostnaðarreikninga frá Redder"). Reiknað LIFANDI úr heimildunum — invoices (Payday) · bok_bankafaerslur (bankinn sem
+  // Agnar hlóð upp í Bókhald) · invoice_drafts · timavera · redder — engin afrit í nýja töflu, ekkert skrifað.
+  let uppgjor = null;
+  try {
+    const ktD = ktN ? ktN.replace('-', '') : '';
+    const bank = ktD ? await sb(`bok_bankafaerslur?select=id,bokunardagur,upphaed,motadili,skyring,tilvisun&felag=eq.brunaholf&upphaed=gt.0&motadili_kt=in.(${ktD},${ktN})&order=bokunardagur.asc&limit=1000`).catch(() => []) : [];
+    const minus3 = (d) => { const t = new Date(d + 'T00:00:00Z'); if (isNaN(t)) return ''; t.setUTCDate(t.getUTCDate() - 3); return t.toISOString().slice(0, 10); };
+    const bankUsed = new Set();
+    // Drög greiðandans sem geta borið tíma/efni reiknings: tengd með payday_invoice_id = invoices.id, annars sama upphæð (±0,5 %).
+    const fDrog = drafts.filter((d) => (sami(d) || wsNames.includes(d.worksite_name)) && !['void', 'skipped'].includes(String(d.status || '')) && kr(d.total_m_vsk) > 0);
+    const drogUsed = new Set();
+    const reik = inv2.filter((v) => v.stada !== 'drog' && v.stada !== 'ogilt').map((v) => {
+      const upph = kr(v.upphaed_total), utg = String(v.utgafudagur || v.gjalddagi || '').slice(0, 10);
+      let bk = null;
+      if (upph > 0) {
+        bk = bank.find((b) => !bankUsed.has(b.id) && Math.abs(Number(b.upphaed) - upph) <= Math.max(2, upph * 0.002) && (!utg || String(b.bokunardagur) >= minus3(utg))) || null;
+        if (bk) bankUsed.add(bk.id);
+      }
+      let dr = null;
+      if (upph > 0) {
+        dr = fDrog.find((d) => !drogUsed.has(d) && d.payday_invoice_id != null && Number(d.payday_invoice_id) === Number(v.id))
+          || fDrog.find((d) => !drogUsed.has(d) && String(d.status) === 'invoiced' && Math.abs(kr(d.total_m_vsk) - upph) <= Math.max(2, upph * 0.005))
+          || fDrog.find((d) => !drogUsed.has(d) && Math.abs(kr(d.total_m_vsk) - upph) <= Math.max(2, upph * 0.005)) || null;
+        if (dr) drogUsed.add(dr);
+      }
+      const hTimar = dr ? ((Number(dr.hours_dagvinna) || 0) + (Number(dr.hours_eftirvinna) || 0)) : 0;
+      const tilv = String(v.tilvisun || '').replace(/\.0+$/, '');
+      return {
+        id: v.id, tilvisun: tilv || null, source: v.source || null, utgafudagur: utg || null, gjalddagi: v.gjalddagi || null,
+        upphaed: upph, net: kr(v.hofudstoll) || Math.round(upph / 1.24), stada: v.stada,
+        payday_greitt: v.greidsla_date || null,
+        banki: bk ? { dags: String(bk.bokunardagur).slice(0, 10), upphaed: kr(bk.upphaed) } : null,
+        greitt: v.stada === 'greitt' || !!bk,
+        payday_urelt: v.stada === 'ogreitt' && !!bk,      // Payday segir ógreitt en bankinn sýnir greiðslu
+        pdf: v.source === 'payday' && tilv ? '/api/payday-invoice-pdf?tilvisun=' + encodeURIComponent(tilv) : null,
+        verkstadur: v.worksite_match || (dr && dr.worksite_name) || (v.draft_match && v.draft_match.worksite_name) || null,
+        drog: dr ? { verkstadur: dr.worksite_name, manudur: dr.work_month, timar: Math.round((hTimar || Number(dr.timavera_klst_vid_vistun) || 0) * 10) / 10,
+          timar_aaetlad: !hTimar && Number(dr.timavera_klst_vid_vistun) > 0, efni: kr(dr.materials_total) } : null,
+      };
+    });
+    // Hreyfingarlisti: reikningar (+), kreditreikningar (−), greiðslur (−: bankinn, annars Payday-greiðsludagur), ópöruð innborgun (−)
+    const hreyf = [];
+    for (const r of reik) {
+      if (r.upphaed >= 0) hreyf.push({ dags: r.utgafudagur, texti: 'Reikningur ' + (r.tilvisun || ''), debet: r.upphaed, kredit: 0, pdf: r.pdf, tilvisun: r.tilvisun });
+      else hreyf.push({ dags: r.utgafudagur, texti: 'Kreditreikningur ' + (r.tilvisun || ''), debet: 0, kredit: -r.upphaed, pdf: r.pdf, tilvisun: r.tilvisun });
+      if (r.upphaed > 0 && r.greitt) {
+        if (r.banki) hreyf.push({ dags: r.banki.dags, texti: 'Greiðsla (banki) — reikn. ' + (r.tilvisun || ''), debet: 0, kredit: r.banki.upphaed, banki: true });
+        else hreyf.push({ dags: r.payday_greitt || r.gjalddagi || r.utgafudagur, texti: 'Greitt skv. Payday — reikn. ' + (r.tilvisun || '') + (r.payday_greitt ? '' : ' (dags óþekkt)'), debet: 0, kredit: r.upphaed });
+      }
+    }
+    for (const b of bank) if (!bankUsed.has(b.id)) hreyf.push({ dags: String(b.bokunardagur).slice(0, 10), texti: 'Innborgun, ópöruð' + (b.skyring ? ' — ' + String(b.skyring).slice(0, 60) : ''), debet: 0, kredit: kr(b.upphaed), banki: true, oparad: true });
+    hreyf.sort((a, b) => String(a.dags || '').localeCompare(String(b.dags || '')) || (b.debet - a.debet));
+    let stada = 0; for (const h of hreyf) { stada += (h.debet || 0) - (h.kredit || 0); h.stada = stada; }
+    const s = (f) => reik.reduce((a, r) => a + (f(r) || 0), 0);
+    const tvM = (timavera.byMonth || []);
+    uppgjor = {
+      reikningar: reik.sort((a, b) => String(b.utgafudagur || '').localeCompare(String(a.utgafudagur || ''))),
+      hreyfingar: hreyf,
+      banki_til: bank.length ? String(bank[bank.length - 1].bokunardagur).slice(0, 10) : null,
+      samtals: {
+        reikningsfaert: s((r) => r.upphaed),                                   // m/vsk, kreditreikningar dregnir frá
+        reikningsfaert_net: s((r) => (r.upphaed >= 0 ? r.net : -Math.abs(r.net))),
+        greitt: s((r) => (r.upphaed > 0 && r.greitt ? r.upphaed : 0)),
+        ogreitt: s((r) => (r.upphaed > 0 && !r.greitt ? r.upphaed : 0)),
+        payday_urelt: reik.filter((r) => r.payday_urelt).length,
+        reikningar_n: reik.filter((r) => r.upphaed > 0).length,
+        oparad_innborgun: bank.filter((b) => !bankUsed.has(b.id)).reduce((a, b) => a + kr(b.upphaed), 0),
+        timavera_klst: timavera.totals ? timavera.totals.hours : 0,
+        timavera_klst_2026: Math.round(tvM.filter((m) => String(m.month) >= '2026-01').reduce((a, m) => a + (Number(m.hours) || 0), 0) * 10) / 10,
+        rukkadir_klst: Math.round(s((r) => (r.drog ? r.drog.timar : 0)) * 10) / 10,
+        rukkad_efni: s((r) => (r.drog ? r.drog.efni : 0)),
+        reikningar_an_draga: reik.filter((r) => r.upphaed > 0 && !r.drog).length,
+        redder_an_vsk: efni ? efni.an_vsk : 0,
+        redder_endurrukkad: efni ? (efni.endurrukkad || 0) : 0,
+        redder_n: efni ? efni.reikningar : 0,
+        kostnadur: (kostnadur || []).reduce((a, k) => a + kr(k.upphaed), 0),
+      },
+    };
+  } catch (e) { uppgjor = { villa: String(e && e.message || e) }; }
   // an_greidanda: prófíllinn er verkstaður sem á ósend drög en engan skráðan greiðanda — viðmótið segir hvað vantar.
   const an_greidanda = !infoRows.length && !pg.length && !map.length && drafts.some((d) => anGreidanda(d) && !K.EKKI_OSENT.has(String(d.status || '')));
   return json(200, { info, kt, worksites: pg, map, krofur: krofurOut, drog, samskipti, samtals, stadir, verkstadir_heimili, payday, sidasti_taxti, an_greidanda,
-    efni, kostnadur, timavera, postur_lokad: !medPost, generated_at: new Date().toISOString() });
+    efni, kostnadur, timavera, uppgjor, postur_lokad: !medPost, generated_at: new Date().toISOString() });
 }
 
 async function save(event) {

@@ -3403,6 +3403,11 @@ function renderVidskiptavinir(t) {
       .vk-tv-tbl tr.vk-tv-cmp-yfir td{background:#fff8e6}
       .vk-tv-rukkad-box{margin:0 0 4px}
       .vk-tv-cmp-det{margin:0 0 12px}
+      .vk-tv-sum .greitt .k-num{color:#2f7a4a}.vk-tv-sum .ogreitt .k-num{color:#b5522a}
+      .vk-up-scroll{max-height:440px;overflow:auto}
+      .vk-up-det{margin:0 0 12px}.vk-up-det summary{cursor:pointer;font-weight:700;font-size:13px;padding:6px 0;color:var(--ink)}
+      a.vk-pdf{text-decoration:none;white-space:nowrap}
+      .vk-tv-tbl td.ok{color:#2f7a4a;white-space:nowrap}.vk-tv-tbl td.warn{color:#b5522a;white-space:nowrap}
       .vk-tv-cmp-det summary{cursor:pointer;font-weight:700;font-size:13px;padding:4px 0;color:var(--ink)}
       .vk-sec{padding:14px 18px 16px;border-top:1px solid var(--line,#e6e1d6)}
       .vk-sec-h{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-family:var(--font-display,Georgia,serif);font-size:15px;font-weight:700;color:var(--ink)}
@@ -4077,6 +4082,7 @@ function renderVidskiptavinir(t) {
       </div>
       <div class="vk-tabs" role="tablist">
         <button type="button" class="vk-tab on" role="tab" data-vk-tab="fjarmal">Fjármál</button>
+        <button type="button" class="vk-tab" role="tab" data-vk-tab="uppgjor">Uppgjör <span class="n">…</span></button>
         <button type="button" class="vk-tab" role="tab" data-vk-tab="stadir">Staðir &amp; teikningar <span class="n">…</span></button>
         <button type="button" class="vk-tab" role="tab" data-vk-tab="timavera">Tímavera <span class="n">…</span></button>
         <button type="button" class="vk-tab" role="tab" data-vk-tab="greining">Greining</button>
@@ -4085,6 +4091,7 @@ function renderVidskiptavinir(t) {
         <div class="vk-kpis" id="vk-kpis"></div>
         <div id="vk-box"><div class="vk-sec vk-muted">Sæki…</div></div>
       </div>
+      <div class="vk-pane" id="vk-pane-uppgjor" hidden><div class="vk-sec vk-muted">Sæki…</div></div>
       <div class="vk-pane" id="vk-pane-stadir" hidden><div class="vk-sec vk-muted">Sæki…</div></div>
       <div class="vk-pane" id="vk-pane-timavera" hidden><div class="vk-sec vk-muted">Sæki…</div></div>
       <div class="vk-pane" id="vk-pane-greining" hidden><div class="vk-sec vk-muted">Sæki…</div></div>
@@ -4252,6 +4259,57 @@ function renderVidskiptavinir(t) {
     // í Brunahólfi; enginn staður í Slökkvitæki þarf til. Staðir í Slökkvitæki (tæki, þjónusta) birtast fyrir neðan ef þeir eru til.
     const wsAll = [...new Set([...(hopar()[name] || []).map(w => w.worksite_name), ...vh.map(x => x.worksite_name), ...(d.drog || []).map(x => x.worksite_name)].filter(Boolean))];
     const tn = col.querySelector('[data-vk-tab="stadir"] .n'); if (tn) tn.textContent = String(wsAll.length + stadir.length);
+    // ---------- Uppgjör-flipi (09.12.2026) ----------
+    // Agnar 09.12: „fara vel yfir allt í Brunahólf reikningunum og skrá inn í hvert fyrirtæki: hreyfingarlista, afrit af
+    // reikningum, heildar Tímaveru-tíma, rukkaða tíma, rukkaðan efniskostnað og kostnaðarreikninga frá Redder." Gögnin koma
+    // úr d.uppgjor (verkkaupar.js, reiknað lifandi: Payday · bankinn úr Bókhaldi · drög · Tímavera · Redder). Aðeins lestur.
+    const pu = col.querySelector('#vk-pane-uppgjor');
+    if (pu) {
+      const U = d.uppgjor;
+      const utn = col.querySelector('[data-vk-tab="uppgjor"] .n');
+      if (!U || U.villa) { pu.innerHTML = '<div class="vk-sec vk-muted">Uppgjör náðist ekki' + (U && U.villa ? ': ' + escapeHtml(U.villa) : '') + '</div>'; if (utn) utn.textContent = ''; }
+      else {
+        const S = U.samtals || {};
+        if (utn) utn.textContent = S.ogreitt > 0 ? vkMoney(S.ogreitt) + ' ógr.' : String(S.reikningar_n || 0);
+        const kpi = (cls, l, v, sub) => '<div class="boss-kpi ' + cls + '"><div class="k-label">' + l + '</div><div class="k-num">' + v + '</div>' + (sub ? '<div class="k-sub">' + sub + '</div>' : '') + '</div>';
+        const dmy = s => s ? vkDate(s) : '—';
+        const kpis = [
+          kpi('', 'Reikningsfært', vkMoney(S.reikningsfaert) + ' kr', (S.reikningar_n || 0) + ' reikningar · ' + vkMoney(S.reikningsfaert_net) + ' án vsk'),
+          kpi('greitt', 'Greitt', vkMoney(S.greitt) + ' kr', S.payday_urelt ? '⚠ ' + S.payday_urelt + ' greitt í banka, ógreitt í Payday' : 'Payday + banki'),
+          kpi('ogreitt', 'Ógreitt', vkMoney(S.ogreitt) + ' kr', S.oparad_innborgun ? 'ópöruð innborgun ' + vkMoney(S.oparad_innborgun) + ' kr' : ''),
+          kpi('', 'Tímavera', vkKlst(S.timavera_klst) + ' klst', vkKlst(S.timavera_klst_2026) + ' klst árið 2026'),
+          kpi('', 'Rukkaðir tímar', vkKlst(S.rukkadir_klst) + ' klst', S.reikningar_an_draga ? S.reikningar_an_draga + ' reikn. án draga (tímar óþekktir)' : 'úr drögum reikninganna'),
+          kpi('', 'Rukkað efni', vkMoney(S.rukkad_efni) + ' kr', 'án vsk · úr drögum'),
+          kpi('', 'Redder kostnaður', vkMoney(S.redder_an_vsk) + ' kr', (S.redder_n || 0) + ' reikn. · endurrukkað ' + vkMoney(S.redder_endurrukkad) + ' kr'),
+        ].join('');
+        const R = U.reikningar || [];
+        const greiddCell = r => r.upphaed < 0 ? '<td class="vk-muted">kredit</td>'
+          : r.banki ? '<td class="ok">✓ banki ' + dmy(r.banki.dags) + (r.payday_urelt ? ' <small>(Payday: ógreitt)</small>' : '') + '</td>'
+          : r.greitt ? '<td class="ok">✓ Payday ' + dmy(r.payday_greitt) + '</td>'
+          : '<td class="warn">⚠ ógreitt' + (r.gjalddagi ? ' <small>gjd. ' + dmy(r.gjalddagi) + '</small>' : '') + '</td>';
+        const rRows = R.map(r => '<tr><td>' + dmy(r.utgafudagur) + '</td><td>' + escapeHtml(r.tilvisun || '—') + '</td><td>' + escapeHtml(r.verkstadur || '—') + '</td>'
+          + '<td class="n">' + vkMoney(r.upphaed) + '</td>' + greiddCell(r)
+          + '<td class="n">' + (r.drog ? vkKlst(r.drog.timar) + (r.drog.timar_aaetlad ? '*' : '') : '—') + '</td><td class="n">' + (r.drog && r.drog.efni ? vkMoney(r.drog.efni) : '—') + '</td>'
+          + '<td>' + (r.pdf ? '<a class="vk-pdf" href="' + escapeAttr(r.pdf) + '" target="_blank" rel="noopener">📄 Afrit</a>' : '') + '</td></tr>').join('');
+        const H = U.hreyfingar || [];
+        const hRows = H.map(h => '<tr><td>' + dmy(h.dags) + '</td><td>' + escapeHtml(h.texti) + (h.pdf ? ' <a class="vk-pdf" href="' + escapeAttr(h.pdf) + '" target="_blank" rel="noopener">📄</a>' : '') + '</td>'
+          + '<td class="n">' + (h.debet ? vkMoney(h.debet) : '') + '</td><td class="n">' + (h.kredit ? vkMoney(h.kredit) : '') + '</td><td class="n">' + vkMoney(h.stada) + '</td></tr>').join('');
+        const E = (d.efni && d.efni.listi) || [];
+        const eRows = E.map(x => '<tr><td>' + dmy(x.dags) + '</td><td>' + escapeHtml(x.nr || '—') + '</td><td>' + escapeHtml(x.verkstadur || '—') + '</td><td class="n">' + vkMoney(x.an_vsk) + '</td><td class="n">' + (x.endurrukkad ? vkMoney(x.endurrukkad) : '—') + '</td><td>' + (x.afrit ? '<a class="vk-pdf" href="' + escapeAttr(x.afrit) + '" target="_blank" rel="noopener">📄 Afrit</a>' : '') + '</td></tr>').join('');
+        const K = d.kostnadur || [];
+        const kRows = K.map(k => '<tr><td>' + dmy(k.dags) + '</td><td>' + escapeHtml(k.seljandi || '—') + '</td><td>' + escapeHtml(k.reikningsnr || '—') + '</td><td class="n">' + vkMoney(k.upphaed) + '</td></tr>').join('');
+        pu.innerHTML = '<div class="vk-sec" style="border-top:0"><div class="vk-tv-sum">' + kpis + '</div>'
+          + '<div class="vk-muted" style="font-size:12px;margin:4px 0 0">Reiknað lifandi úr Payday, bankanum (Bókhald' + (U.banki_til ? ', nær til ' + dmy(U.banki_til) : '') + '), drögum, Tímaveru og Redder. Greitt = Payday segir greitt EÐA greiðsla fannst í banka (kt + upphæð). * = tímar áætlaðir úr Tímaveru-stöðu við vistun draga.</div></div>'
+          + '<div class="vk-sec"><div class="vk-sec-h">Reikningar <small>' + R.length + ' · nýjast efst · 📄 opnar afrit úr Payday</small></div>'
+          + (R.length ? '<div class="vk-up-scroll"><table class="vk-tv-tbl"><thead><tr><th>Dags.</th><th>Nr.</th><th>Verkstaður</th><th class="n">Upphæð</th><th>Greitt</th><th class="n">Tímar</th><th class="n">Efni</th><th></th></tr></thead><tbody>' + rRows + '</tbody></table></div>' : '<div class="vk-muted">Engir reikningar á þessa kennitölu.</div>') + '</div>'
+          + '<div class="vk-sec"><details class="vk-up-det" open><summary>Hreyfingarlisti <small>' + H.length + ' færslur · staða ' + vkMoney(H.length ? H[H.length - 1].stada : 0) + ' kr</small></summary>'
+          + (H.length ? '<div class="vk-up-scroll"><table class="vk-tv-tbl"><thead><tr><th>Dags.</th><th>Skýring</th><th class="n">Debet</th><th class="n">Kredit</th><th class="n">Staða</th></tr></thead><tbody>' + hRows + '</tbody></table></div>' : '<div class="vk-muted">Engar hreyfingar.</div>')
+          + '<div class="vk-muted" style="font-size:12px;margin-top:4px">Fullt hreyfingaryfirlit bókhaldsins: „📒 Hreyfingar" efst í prófílnum.</div></details></div>'
+          + '<div class="vk-sec"><details class="vk-up-det"' + (E.length ? ' open' : '') + '><summary>Kostnaðarreikningar frá Redder <small>' + E.length + ' reikn. · ' + vkMoney(S.redder_an_vsk) + ' kr án vsk · endurrukkað ' + vkMoney(S.redder_endurrukkad) + ' kr</small></summary>'
+          + (E.length ? '<div class="vk-up-scroll"><table class="vk-tv-tbl"><thead><tr><th>Dags.</th><th>Nr.</th><th>Verkstaður</th><th class="n">Án vsk</th><th class="n">Endurrukkað</th><th></th></tr></thead><tbody>' + eRows + '</tbody></table></div>' : '<div class="vk-muted">Engir Redder-reikningar paraðir við verkstaði greiðandans.</div>') + '</details></div>'
+          + (K.length ? '<div class="vk-sec"><details class="vk-up-det"><summary>Aðrir kostnaðarreikningar <small>' + K.length + ' · ' + vkMoney(S.kostnadur) + ' kr</small></summary><table class="vk-tv-tbl"><thead><tr><th>Dags.</th><th>Seljandi</th><th>Nr.</th><th class="n">Upphæð</th></tr></thead><tbody>' + kRows + '</tbody></table></details></div>' : '');
+      }
+    }
     // ---------- Tímavera-flipi (09.12.2026 · ÓTENGDUR 2026-listi) ----------
     // Agnar 09.12: „Mætti bara vera alveg ótengdur listi til að byrja með. Síðan bara greina hann eftir á sérstaklega.
     // Sækja bara allt 2026." → flipinn sýnir ALLA Tímaveru 2026 (alla starfsmenn, öll verk, óháð greiðanda), hrátt og
@@ -4347,17 +4405,21 @@ function renderVidskiptavinir(t) {
         // GLEYMT AÐ RUKKA: (verkstaður, mánuður) með unna tíma en ENGIN drög yfirleitt (mánuður með drögum telst kominn í reikningagerð, þó tímareiturinn sé tómur).
         const gleymt = [];
         for (const k in tvWsM) { const i = k.lastIndexOf('|'), ws = k.slice(0, i), m = k.slice(i + 1), h = tvWsM[k]; if (h < 2) continue; if (dM[ws] && dM[ws].has(m)) continue;
-          gleymt.push({ ws, m, h: r1(h), kr: Math.round(h * rof(ws)), hvad: (skipM[ws] && skipM[ws].has(m)) ? 'drög sleppt/ógilt (skipped)' : 'engin drög gerð' }); }
-        gleymt.sort((a, b) => b.kr - a.kr);
-        const gKlst = r1(gleymt.reduce((a, x) => a + x.h, 0)), gKr = gleymt.reduce((a, x) => a + x.kr, 0);
+          // 09.12: var mánuðurinn rukkaður SÍÐAR á Payday-reikningi á þennan verkstað? (337/367-týpan: drög sleppt en rukkað sér)
+          const seinna = ((j.invoicesByWs || {})[ws] || []).find(v => String(v.dags || '') >= m + '-01') || null;
+          gleymt.push({ ws, m, h: r1(h), kr: Math.round(h * rof(ws)), seinna, hvad: (skipM[ws] && skipM[ws].has(m)) ? 'drög sleppt (skipped)' : 'engin drög gerð' }); }
+        gleymt.sort((a, b) => (!!a.seinna - !!b.seinna) || (b.kr - a.kr));
+        const opin = gleymt.filter(x => !x.seinna);
+        const gKlst = r1(opin.reduce((a, x) => a + x.h, 0)), gKr = opin.reduce((a, x) => a + x.kr, 0);
         // Per-verkstaður samantekt — „Vantar" = Tímavera-tímar í mánuðum án draga
         const allWs = new Set([...Object.keys(tvWs), ...[...Object.keys(inv), ...Object.keys(drf)].filter(w => known.has(w) && !TV_FASTIR.test(w))]);
         const cmp = [...allWs].map(ws => { let v = 0; for (const k in tvWsM) { const i = k.lastIndexOf('|'); if (k.slice(0, i) !== ws) continue; const m = k.slice(i + 1); if (!(dM[ws] && dM[ws].has(m))) v += tvWsM[k]; } return { ws, tv: r1(tvWs[ws] || 0), rk: r1(inv[ws] || 0), dr: r1(drf[ws] || 0), vantar: r1(v) }; })
           .filter(r => r.tv > 0 || r.rk > 0 || r.dr > 0).sort((a, b) => b.vantar - a.vantar);
-        const gHtml = '<div class="vk-tv-greining' + (gleymt.length ? '' : ' ok') + '"><div class="g-h">🧾 Gleymt að rukka? 2026' + (gleymt.length ? ' — ⚠ ' + gleymt.length + ' verkstaður·mánuður með unna tíma en engin drög · ' + vkKlst(gKlst) + ' klst · ≈ ' + vkMoney(gKr) + ' kr' : ' — ✓ allir unnir mánuðir eiga reikning eða drög') + '</div>'
+        const gHtml = '<div class="vk-tv-greining' + (opin.length ? '' : ' ok') + '"><div class="g-h">🧾 Gleymt að rukka? 2026' + (opin.length ? ' — ⚠ ' + opin.length + ' verkstaður·mánuður með unna tíma, hvorki drög né síðari reikning · ' + vkKlst(gKlst) + ' klst · ≈ ' + vkMoney(gKr) + ' kr' : ' — ✓ allir unnir mánuðir eiga drög eða síðari Payday-reikning') + (gleymt.length - opin.length ? ' <small>(' + (gleymt.length - opin.length) + ' án draga en rukkaðir síðar — sjá töflu)</small>' : '') + '</div>'
           + '<div class="vk-muted" style="font-size:12px;margin-bottom:6px">Mánuðir þar sem unnið var (Tímavera) en ENGIN drög/reikningur eru til. Mánuður sem á drög (þó tímareiturinn sé tómur) telst kominn í reikningagerð. ≈ Virði = tímar × dagvinnutaxti (án vsk).</div>'
           + (gleymt.length ? '<table class="vk-tv-tbl"><thead><tr><th>Verkstaður</th><th>Mánuður</th><th class="n">Klst</th><th class="n">≈ Virði</th><th>Hvað gerðist</th></tr></thead><tbody>'
-            + gleymt.map(x => '<tr class="vk-tv-cmp-vantar"><td>' + escapeHtml(x.ws) + '</td><td>' + manTxt(x.m) + '</td><td class="n">' + vkKlst(x.h) + '</td><td class="n">' + vkMoney(x.kr) + ' kr</td><td>' + x.hvad + '</td></tr>').join('') + '</tbody></table>' : '') + '</div>';
+            + gleymt.map(x => '<tr class="vk-tv-cmp-' + (x.seinna ? 'yfir' : 'vantar') + '"><td>' + escapeHtml(x.ws) + '</td><td>' + manTxt(x.m) + '</td><td class="n">' + vkKlst(x.h) + '</td><td class="n">' + vkMoney(x.kr) + ' kr</td><td>'
+              + (x.seinna ? '✓ rukkað síðar? reikn. ' + escapeHtml(x.seinna.nr) + ' (' + vkDate(x.seinna.dags) + ', ' + vkMoney(x.seinna.upphaed) + ' kr, ' + (x.seinna.greitt ? 'greitt' : 'ógreitt') + ') · ' + x.hvad : '⚠ ' + x.hvad) + '</td></tr>').join('') + '</tbody></table>' : '') + '</div>';
         const cHtml = '<details class="vk-tv-cmp-det"><summary>📊 Rukkað vs Tímavera per verkstað (' + cmp.length + ' verkstaðir)</summary>'
           + '<div class="vk-muted" style="font-size:12px;margin:4px 0 6px">Tímavera = unnir tímar · Rukkað = reikningsfært · Drög = ósent drög · Vantar = tímar í mánuðum án draga.</div>'
           + '<table class="vk-tv-tbl"><thead><tr><th>Verkstaður</th><th class="n">Tímavera</th><th class="n">Rukkað</th><th class="n">Drög</th><th class="n">Vantar</th></tr></thead><tbody>'
