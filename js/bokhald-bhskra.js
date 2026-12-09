@@ -5,7 +5,8 @@
   const kr = (v) => (v == null ? '—' : Number(v).toLocaleString('de-DE', { maximumFractionDigits: Math.abs(v) < 100 ? 2 : 0 }));
   const talan = (v) => (v == null ? 'ótalið' : Number(v).toLocaleString('de-DE', { maximumFractionDigits: 3 }));
   const dagur = (d) => (d ? String(d).slice(8, 10) + '.' + String(d).slice(5, 7) + '.' + String(d).slice(0, 4) : '—');
-  const s = { g: null, leit: '', opin: null, ny: false, bod: '', upptekid: false };
+  const s = { g: null, leit: '', opin: null, ny: false, bod: '', upptekid: false, faldu0: true };
+  const hefurHreyfingu = (v) => v.birgdir != null || (Number(v.keypt_magn) || 0) !== 0;
   let host = null;
 
   function stilar() {
@@ -40,9 +41,14 @@
   function listi() {
     const el = host && host.querySelector('#bh-listi'); if (!el || !s.g) return;
     const q = s.leit.trim().toLowerCase();
-    const r = s.g.vorur.filter((v) => !q || [v.nafn, v.vorunr, v.birgi].join(' ').toLowerCase().indexOf(q) >= 0);
+    let r = s.g.vorur.filter((v) => !q || [v.nafn, v.vorunr, v.birgi].join(' ').toLowerCase().indexOf(q) >= 0);
+    if (s.faldu0) r = r.filter(hefurHreyfingu);
+    const tomt = q ? 'Engin vara passar við leitina.'
+      : (s.faldu0 && s.g.vorur.length)
+        ? 'Engin vara með hreyfingu enn. Vörur birtast hér um leið og lagerlína af reikningi Brunahólfs er færð í birgðir (flipinn Færslur), talin, eða skráð handvirkt. <button class="rg-tool" data-bh="synaallt" style="margin-top:8px">Sýna allan efnislistann (' + s.g.vorur.length + ')</button>'
+        : 'Skráin er tóm og tilbúin. Vörur bætast við þegar lagerlína af reikningi Brunahólfs er færð í birgðir (flipinn Færslur), eða með „+ Ný vara“.';
     el.innerHTML = r.length ? r.slice(0, 300).map(vara).join('') + (r.length > 300 ? '<div class="bk-tomt">300 fyrstu sýndar. Þrengdu leitina.</div>' : '')
-      : '<div class="bk-tomt">' + (s.g.vorur.length ? 'Engin vara passar við leitina.' : 'Skráin er tóm og tilbúin. Vörur bætast við þegar lagerlína af reikningi Brunahólfs er færð í birgðir (flipinn Færslur), eða með „+ Ný vara“.') + '</div>';
+      : '<div class="bk-tomt">' + tomt + '</div>';
   }
   function teikna() {
     if (!host) return;
@@ -71,6 +77,7 @@
     const a = t.dataset.bh, r = t.closest('[data-id]'), id = r ? +r.dataset.id : null;
     const lesa = () => { const o = {}; t.closest('[data-bh-form]').querySelectorAll('[data-bh-r]').forEach((i) => { o[i.dataset.bhR] = i.value; }); return o; };
     if (a === 'ny') { s.ny = !s.ny; s.bod = ''; return teikna(); }
+    if (a === 'synaallt') { s.faldu0 = false; const cb = host.querySelector('#bh-faldu0'); if (cb) cb.checked = false; return listi(); }
     if (a === 'opna') { s.opin = s.opin === id ? null : id; s.bod = ''; return teikna(); }
     if (a === 'stofna') return senda(Object.assign({ action: 'vara' }, lesa()), 'Vara stofnuð');
     if (a === 'vista') return senda(Object.assign({ action: 'vara', id }, lesa()), 'Vistað');
@@ -85,12 +92,13 @@
     view.innerHTML = '<div class="rg-wrap">' + flipar + '<div id="bk-bh-host"><div class="rg-header"><div>'
       + '<div style="font-size:10.5px;font-weight:600;letter-spacing:2.5px;color:var(--gold-deep);text-transform:uppercase;margin-bottom:6px">Bókhald · efnisbirgðir</div>'
       + '<h1 class="rg-h1">Efnisbirgðir Brunahólfs</h1><div class="rg-sub" id="bh-yfir">Sækir…</div></div>'
-      + '<div class="rg-controls"><input type="search" id="bh-leit" placeholder="Leita: heiti, vörunúmer, birgi" aria-label="Leita í efnisbirgðum" value="' + esc(s.leit) + '" style="min-width:220px;width:auto"><button class="rg-tool" data-bh="ny">+ Ný vara</button></div></div>'
+      + '<div class="rg-controls"><input type="search" id="bh-leit" placeholder="Leita: heiti, vörunúmer, birgi" aria-label="Leita í efnisbirgðum" value="' + esc(s.leit) + '" style="min-width:220px;width:auto"><label class="rg-sub" style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><input type="checkbox" id="bh-faldu0"' + (s.faldu0 ? ' checked' : '') + '> Fela hreyfingarlausar</label><button class="rg-tool" data-bh="ny">+ Ný vara</button></div></div>'
       + '<div class="rg-sub" style="margin-bottom:10px">Aðalefni Brunahólfs, aðskilið frá vörulista Slökkvitækis. <b>Inn</b>: færðir reikningar Brunahólfs (flipinn Færslur), eða handvirkt hér (innkaup/talning). <b>Út</b>: efni á Efnislista dregst sjálfkrafa af lager þegar krafan er frágengin (send). Lagerstaða verður ekki tala fyrr en vara er talin — talan hér er ekki birgðamat í ársreikning, það byggir á talningu við árslok.</div>'
       + '<div class="bk-bod" id="bh-bod" role="status"></div><div id="bh-ny"></div><div class="bk-kort" id="bh-listi"><div class="bk-tomt">Sækir birgðaskrá…</div></div></div></div>';
     host = view.querySelector('#bk-bh-host');
     host.addEventListener('click', smellur);
     host.addEventListener('input', (e) => { if (e.target.id === 'bh-leit') { s.leit = e.target.value; listi(); } });
+    host.addEventListener('change', (e) => { if (e.target.id === 'bh-faldu0') { s.faldu0 = e.target.checked; listi(); } });
     s.bod = ''; teikna();
     try { s.g = await kalla(); teikna(); }
     catch (e) { const l = host.querySelector('#bh-listi'); if (l) l.innerHTML = '<div class="bk-tomt bk-villa">' + esc(e.message || e) + '</div>'; }
