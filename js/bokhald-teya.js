@@ -80,7 +80,9 @@
     return '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line,var(--border));font-size:13px">'
       + '<span style="min-width:122px;font-variant-numeric:tabular-nums">' + dagur(t.dags) + ' ' + t.timi + '</span><b style="min-width:92px;text-align:right;font-variant-numeric:tabular-nums">' + kr(merkt(t)) + ' kr.</b>'
       + '<span style="flex:1;min-width:200px">' + (t.teya !== 'SAMÞYKKT' ? '<span class="bk-villa">' + esc(t.teya) + ' (ekki peningur)</span>' : sala ? (f === 'parad' ? haki(t) : '') + esc((sala.num || 'sala ' + sala.id) + ' · ' + (sala.nafn || '—') + ' · ' + kr(sala.samtals) + ' kr. kl. ' + klukka(sala.timi)) : f === 'eldri' ? '<span style="color:var(--muted)">Eldri en sölukerfið</span>' : '<span style="color:var(--muted)">Engin sala tengd</span>')
-      + (t.nota ? '<span style="display:block;color:var(--muted);font-size:11.5px">' + esc(t.nota) + '</span>' : '') + '</span>'
+      + (t.nota ? '<span style="display:block;color:var(--muted);font-size:11.5px">' + esc(t.nota) + '</span>' : '')
+      // 09.12.2026: athugasemd starfsfólks úr Hreyfingarlista Slökkvitækja („hvað var þetta?") — skrifuð þar, lesin hér.
+      + (t.starfs_nota ? '<span style="display:block;font-size:12px;margin-top:2px">📝 „' + esc(t.starfs_nota) + '“ <i style="color:var(--muted)">— ' + esc(t.starfs_nota_af || '') + '</i></span>' : '') + '</span>'
       + (f === 'tillaga' ? takki('stadfest', t.id, 'Staðfesta') + takki('hunsad', t.id, 'Ekki rétt') : f === 'parad' ? takki('hunsad', t.id, 'Ekki rétt') : t.stada === 'hunsad' ? takki('nytt', t.id, 'Para aftur') : '') + '</div>';
   }
   const solulina = (x) => '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px;border-bottom:1px solid var(--line,var(--border));font-size:13px"><span style="min-width:122px">' + dagur(x.timi) + ' ' + klukka(x.timi) + '</span><b style="min-width:92px;text-align:right">' + kr(x.samtals) + ' kr.</b><span style="flex:1;min-width:200px">' + esc((x.num || 'sala ' + x.id) + ' · ' + (x.nafn || '—')) + '</span></div>';

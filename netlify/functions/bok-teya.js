@@ -148,7 +148,7 @@ exports.handler = async (event) => {
     const tengdar = new Set(teya.map((t) => String(t.matched_sala_id || '')));
     const solurT = {}; solur.filter((s) => tengdar.has(String(s.id))).forEach((s) => { solurT[s.id] = stutt(s); });
     y.solur_an = y.solur_an.map(stutt);
-    return B.json(200, { faerslur: teya.map((t) => ({ id: t.id, tegund: t.tegund, dags: t.faersludagur, timi: String(t.timi).slice(0, 5), posi: t.nafn_posa || t.audkenni_taekis, teya: t.teya_stada, upphaed: +t.upphaed, stada: t.stada, sala: t.matched_sala_id, nota: t.nota })), solur: solurT, yfirlit: y, skyrslur: skyrslur && SK.bera(skyrslur, teya) });
+    return B.json(200, { faerslur: teya.map((t) => ({ id: t.id, tegund: t.tegund, dags: t.faersludagur, timi: String(t.timi).slice(0, 5), posi: t.nafn_posa || t.audkenni_taekis, teya: t.teya_stada, upphaed: +t.upphaed, stada: t.stada, sala: t.matched_sala_id, nota: t.nota, starfs_nota: t.starfs_nota || null, starfs_nota_af: t.starfs_nota_af || null })), solur: solurT, yfirlit: y, skyrslur: skyrslur && SK.bera(skyrslur, teya) });
   } catch (e) {
     return B.json(500, { error: String(e.message || e).slice(0, 300) });
   }
