@@ -1562,7 +1562,11 @@ html.embedded .vb-scroll-wrap .vb-th-sum{font-size:17px !important}
 /* Boss↔Brunahólf rofi — hnappur í hausnum. Beinist á body[data-skin]. */
 (function(){
   function cur(){ return document.body.getAttribute('data-skin')==='brunaholf' ? 'brunaholf' : 'boss'; }
-  function paint(){ var b=document.getElementById('bhSkinToggle'); if(b) b.textContent = cur()==='brunaholf' ? '🔷 Brunahólf' : '🎩 Boss'; }
+  function paint(){
+    var lbl = cur()==='brunaholf';
+    var b=document.getElementById('bhSkinToggle'); if(b) b.textContent = lbl ? '🔷 Brunahólf' : '🎩 Boss';
+    var s=document.getElementById('sbSkinToggle'); if(s) s.textContent = lbl ? '🔷' : '🎩';
+  }
   window.bhCycleSkin=function(){
     var n = cur()==='brunaholf' ? 'boss' : 'brunaholf';
     if(n==='brunaholf') document.body.setAttribute('data-skin','brunaholf'); else document.body.removeAttribute('data-skin');
@@ -2660,6 +2664,14 @@ window.bhSetTabCount = function(id, n){
   try{ localStorage.setItem('bh_tab_counts', JSON.stringify(window.BH_TAB_COUNTS)); }catch(_){}
   const el = document.querySelector('.tab-v[data-id="'+id+'"] .tc');
   if(el) el.textContent = n ? String(n) : '';
+  // Fjölda-merki flokksins (v3 samanbrjótanlegir flokkar) — summa liðanna.
+  const grp = el && el.closest('.sb-grp');
+  if(grp){
+    const sum = [...grp.querySelectorAll('.tab-v')].reduce((s,b)=> s + (parseInt((window.BH_TAB_COUNTS||{})[b.dataset.id],10)||0), 0);
+    let badge = grp.querySelector('.sep-count');
+    if(badge){ badge.textContent = sum ? String(sum) : ''; }
+    else if(sum){ const head = grp.querySelector('.tab-sep.sep-coll'); if(head){ badge = document.createElement('span'); badge.className='sep-count'; badge.textContent=String(sum); head.appendChild(badge); } }
+  }
 };
 // 15.10.2026 (Agnar, 5 tölvur: „þetta á bara að vera eins alls staðar og haldast"): útlitsvalið er EITT fyrir allar vélar
 // (state.ui.layout í hub_state). Nýjasti smellur ræður með layout_ts — sjá _mergeIn — svo vél með gamla óstaðfesta
@@ -2715,6 +2727,15 @@ function stikaListi(){
 // Teiknanlegi listinn aftur í skjalsform — það sem vistast eftir drag/✎/✕/➕.
 const stikaRodUr = listi => listi.map(x => x.sep ? { id:x.id, sep:(x.label || '') } : { id:x.id });
 window.__stika = { listi: stikaListi, doc: stikaDoc, vista: stikaVista };   // fyrir próf og aðrar síður
+// Boss↔Brunahólf v3 — samanbrjótanlegir flokkar í hliðarstiku. Val geymt per
+// flokkur í localStorage (bh_grp_coll_v1); virki flokkurinn opnast alltaf.
+function bhGrpColl(){ try{ return JSON.parse(localStorage.getItem('bh_grp_coll_v1')||'{}')||{}; }catch(_){ return {}; } }
+function bhGrpSetColl(gid,on){ const m=bhGrpColl(); if(on) m[gid]=1; else delete m[gid]; try{ localStorage.setItem('bh_grp_coll_v1',JSON.stringify(m)); }catch(_){ } }
+function bhTabVHtml(t){
+  return `<button class="tab-v ${state.ui.activeTab===t.id?'active':''}" data-id="${escapeAttr(t.id)}" title="${escapeAttr(tabNafn(t))}">`
+    + `<span class="ti">${t.icon||'•'}</span><span class="tn">${escapeHtml(tabNafn(t))}</span>`
+    + `<span class="tc">${(window.BH_TAB_COUNTS||{})[t.id]||''}</span></button>`;
+}
 function renderTabs(){
   const lay = bhLayout();
   $tabs.classList.toggle('layout-h', lay==='horizontal');
@@ -2723,8 +2744,8 @@ function renderTabs(){
   lay$.classList.toggle('horizontal', lay==='horizontal');
   const brand = (lay!=='horizontal' && lay!=='compact') ? `
     <div class="sb-brand">
-      <div class="logo">🔥</div>
-      <div class="txt"><strong>Brunahólf</strong><small>Valmynd</small></div>
+      <div class="sb-word">Brunahólf</div>
+      <button class="sb-skin" id="sbSkinToggle" type="button" onclick="bhCycleSkin()" title="Skipta um þema: 🎩 Boss ↔ 🔷 Brunahólf">${document.body.getAttribute('data-skin')==='brunaholf'?'🔷':'🎩'}</button>
     </div>` : '';
   // Fótur hliðarstiku (Boss-þema): plata með upphafsstöfum + nafn notandans
   // (bh_me — sama gildi og „👤 Ég" á Kröfu yfirliti). Smellur → breyta nafni.
@@ -2748,13 +2769,40 @@ function renderTabs(){
         <span>${t.icon||'•'}</span><span>${escapeHtml(tabNafn(t))}</span>
       </button>
     `).join('');
-  } else {
+  } else if(state.ui.editMode){
+    // Breyta-hamur: flöt teikning svo drag / ✎ / ✕ virki óbreytt.
     $tabs.innerHTML = brand + visible.map(t=> t.sep
       ? `<div class="tab-sep" data-id="${t.id}" data-sep="1">${t.label?`<span class="sep-label">${escapeHtml(t.label)}</span>`:''}<span class="sep-line"></span></div>`
-      : `<button class="tab-v ${state.ui.activeTab===t.id?'active':''}" data-id="${t.id}" title="${escapeAttr(tabNafn(t))}">
-        <span class="ti">${t.icon||'•'}</span><span class="tn">${escapeHtml(tabNafn(t))}</span><span class="tc">${(window.BH_TAB_COUNTS||{})[t.id]||''}</span>
-      </button>
-    `).join('') + foot;
+      : bhTabVHtml(t)
+    ).join('') + foot;
+  } else {
+    // Venjulegur hamur: flokkar í samanbrjótanlegum kössum. Fyrsti flokkur
+    // (Daglegt) alltaf opinn; hinir ▸/▾ + fjöldi; virki flokkurinn opnast.
+    const COLL = bhGrpColl();
+    let activeGrp = null, _g = null;
+    for(const t of visible){ if(t.sep) _g=t.id; else if(t.id===state.ui.activeTab){ activeGrp=_g; break; } }
+    let html = brand, i = 0;
+    while(i<visible.length && !visible[i].sep){ html += bhTabVHtml(visible[i]); i++; }
+    let first = true;
+    while(i<visible.length){
+      const sep = visible[i++]; const items = [];
+      while(i<visible.length && !visible[i].sep){ items.push(visible[i++]); }
+      const gid = sep.id;
+      const canColl = !first;
+      const coll = canColl && !!COLL[gid] && gid!==activeGrp;
+      const cnt = items.reduce((s,t)=> s + (parseInt((window.BH_TAB_COUNTS||{})[t.id],10)||0), 0);
+      html += `<div class="sb-grp${canColl?' collapsible':''}${coll?' collapsed':''}${first?' sb-grp-daily':''}" data-grp="${escapeAttr(gid)}">`
+        + `<div class="tab-sep${canColl?' sep-coll':''}" data-id="${escapeAttr(gid)}" data-sep="1">`
+        + (canColl?`<span class="sep-caret" aria-hidden="true">▸</span>`:``)
+        + `<span class="sep-label">${sep.label?escapeHtml(sep.label):''}</span>`
+        + `<span class="sep-line"></span>`
+        + (canColl&&cnt?`<span class="sep-count">${cnt}</span>`:``)
+        + `</div>`
+        + `<div class="sb-grp-items">` + items.map(bhTabVHtml).join('') + `</div>`
+        + `</div>`;
+      first = false;
+    }
+    $tabs.innerHTML = html + foot;
   }
   { const sf = document.getElementById('sb-foot'); if(sf) sf.addEventListener('click', ()=>{
       const v = prompt('Hver ert þú? (nafnið skráist á vinnuflæði-skref)', (typeof bhMe==='function'?bhMe():'')||'');
@@ -2789,6 +2837,17 @@ function renderTabs(){
       el.addEventListener(ev, () => warmFor(el.dataset.id), { passive: true });
     });
   });
+  // Samanbrjótanlegir flokkar (venjulegur hamur): smellur á flokkshaus opnar/lokar.
+  if(!state.ui.editMode){
+    $tabs.querySelectorAll('.sb-grp.collapsible > .tab-sep.sep-coll').forEach(h=>{
+      h.addEventListener('click', ()=>{
+        const g = h.closest('.sb-grp'); if(!g) return;
+        const on = !g.classList.contains('collapsed');
+        g.classList.toggle('collapsed', on);
+        bhGrpSetColl(g.dataset.grp, on);
+      });
+    });
+  }
   // Raða í hliðastiku: í ✎ Breyta-ham má draga flipa til að endurraða (vistast).
   if(state.ui.editMode){
     $tabs.querySelectorAll('[data-id]').forEach(el=>{
