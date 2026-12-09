@@ -155,4 +155,13 @@ lýsingu er notað R-númer eða `fyrirtaeki.id`.
   57 óbókfærðir Húsasmiðju/Ískraft-reikningar (kt 5512110290, stada=nytt) endurmerktir `felag` slokkvitaeki→brunaholf
   (bárust um Brunahólfs-pósthólf), svo þeir fæða bh_vorur gegnum venjulega INN-flæðið eins og Redder — notandi flokkar
   línur (verkfæri=kostnaður, efni=lager). Afrit/afturköllun: `kostnadur_felag_afrit_20261209`. Engin kóðabreyting þurfti.
+- **09.12.2026 — Nýir kostnaðarflokkar á innkaup (ósk Agnars).** Þrír `bok_undirflokkar` bættir við (gögn, ekki skema;
+  dropdown í Færslum les töfluna beint → engin birting): yfirflokkur **„Verkfæri og áhöld"** → `rafmagnsverkfaeri`
+  (borvélar, sagir) og `smaverkfaeri` (hamrar, tangir); **Rekstrarvörur** → `einnota` (klútar, tuskur, bréf, skrúfur).
+  Agnar valdi að verkfæri og einnota séu **BARA kostnaðarflokkar** — engin eignaskrá, engin birgðatalning (ólíkt efnunum).
+  Slökkvitæki-endursala (skynjarar/sjúkratöskur frá Öryggismiðstöð/Securitas) fer áfram í `vorur_endursala` (reglur 11/13).
+  ⚠️ Redder/Húsasmiðju-reikningar eru BLANDAÐIR (efni + verkfæri + einnota í sama skjali) og flokkun er per-skjal →
+  sjálfvirkar texti-reglur myndu misflokka; verkfæri/einnota flokkast handvirkt eða með seljanda-reglum fyrir hrein-birgja.
+  ⚠️ Bakvaktin-reikningar standa `undirverktakar`/brunaholf (regla 21), EKKI endursala — stangast á við ósk Agnars, bíður hans.
+  SQL: `sql/2026-12-09_verkfaeri_einnota.sql`.
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 10 nýjar, 3 leiðréttar
