@@ -120,12 +120,13 @@ async function rukkadTimar() {
   // (hours_dagvinna) getur verið 0 þótt drögin eigi upphæð (júní-Fjallaböðin: 2,5 m.kr. en 0 tímar), og drög geta
   // borið gamla uppblásna tölu. Því er „Vantar" EKKI reiknað úr tímum — heldur: mánuðir sem eiga ENGIN drög yfirleitt.
   // draftMonths: hvaða (verkstaður, mánuður) eiga billing-drög (hvaða staða sem er nema void/skipped). merged = í reikningi.
-  const invoiced = {}, drafted = {}, draftMonths = {};
+  const invoiced = {}, drafted = {}, draftMonths = {}, skipMonths = {};
   for (const d of drafts) {
     const st = String(d.status || ''), ws = d.worksite_name;
     if (!ws) continue;
-    if (st !== 'void' && st !== 'skipped' && /^\d{4}-\d{2}$/.test(String(d.work_month || ''))) {
-      (draftMonths[ws] = draftMonths[ws] || new Set()).add(d.work_month);
+    if (/^\d{4}-\d{2}$/.test(String(d.work_month || ''))) {
+      if (st === 'void' || st === 'skipped') (skipMonths[ws] = skipMonths[ws] || new Set()).add(d.work_month);
+      else (draftMonths[ws] = draftMonths[ws] || new Set()).add(d.work_month);
     }
     const h = (Number(d.hours_dagvinna) || 0) + (Number(d.hours_eftirvinna) || 0);
     if (!(h > 0)) continue;
