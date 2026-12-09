@@ -83,7 +83,9 @@
       + (t.nota ? '<span style="display:block;color:var(--muted);font-size:11.5px">' + esc(t.nota) + '</span>' : '')
       // 09.12.2026: athugasemd starfsfólks úr Hreyfingarlista Slökkvitækja („hvað var þetta?") — skrifuð þar, lesin hér.
       + (t.starfs_nota ? '<span style="display:block;font-size:12px;margin-top:2px">📝 „' + esc(t.starfs_nota) + '“ <i style="color:var(--muted)">— ' + esc(t.starfs_nota_af || '') + '</i></span>' : '') + '</span>'
-      + (f === 'tillaga' ? takki('stadfest', t.id, 'Staðfesta') + takki('hunsad', t.id, 'Ekki rétt') : f === 'parad' ? takki('hunsad', t.id, 'Ekki rétt') : t.stada === 'hunsad' ? takki('nytt', t.id, 'Para aftur') : '') + '</div>';
+      + (f === 'tillaga' ? takki('stadfest', t.id, 'Staðfesta') + takki('hunsad', t.id, 'Ekki rétt') : f === 'parad' ? takki('hunsad', t.id, 'Ekki rétt') : t.stada === 'hunsad' ? takki('nytt', t.id, 'Para aftur') : '')
+      // 09.12.2026 (Agnar: „sama merkjast í bókhald teya"): sama „Hvað var þetta?" og í Hreyfingarlista Slökkvitækja.
+      + (f === 'an' || t.starfs_nota ? takki('nota', t.id, t.starfs_nota ? '📝 Breyta athugasemd' : '📝 Hvað var þetta?') : '') + '</div>';
   }
   const solulina = (x) => '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px;border-bottom:1px solid var(--line,var(--border));font-size:13px"><span style="min-width:122px">' + dagur(x.timi) + ' ' + klukka(x.timi) + '</span><b style="min-width:92px;text-align:right">' + kr(x.samtals) + ' kr.</b><span style="flex:1;min-width:200px">' + esc((x.num || 'sala ' + x.id) + ' · ' + (x.nafn || '—')) + '</span></div>';
 
@@ -149,6 +151,12 @@
         if (a === 'sia') { s.syna = b.dataset.v; s.sidur = 1; const sel = view.querySelector('#bk-ty-syna'); if (sel) sel.value = s.syna; return teikna(); }
         if (a === 'meira') { s.sidur++; return teikna(); }
         if (a === 'para') return gera(async () => { bod('Para …'); const j = await api({ action: 'para' }); s.bod = '<span class="bk-ok">Pörun uppfærð (' + j.breytt + ' breytingar).</span>'; await endurnyja(); });
+        if (a === 'nota') {
+          const t = s.gogn && s.gogn.faerslur.find((x) => x.id === b.dataset.id); if (!t) return;
+          const texti = window.prompt('Hvað var þessi kortagreiðsla?\n\nPosinn tók við ' + kr(merkt(t)) + ' kr. ' + dagur(t.dags) + ' kl. ' + t.timi + ' en engin sala fannst.\n(Tómt = eyða athugasemd. Sést líka í Hreyfingarlista Slökkvitækja.)', t.starfs_nota || '');
+          if (texti == null) return;
+          return gera(async () => { await api({ action: 'athugasemd', id: t.id, texti }); s.bod = '<span class="bk-ok">Athugasemd vistuð.</span>'; await endurnyja(); });
+        }
         gera(async () => { await api({ action: 'merkja', id: b.dataset.id, stada: a }); await endurnyja(); });
       });
       view.addEventListener('change', (e) => {

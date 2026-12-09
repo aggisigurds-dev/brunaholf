@@ -40,7 +40,8 @@ begin
       select coalesce(nullif(h.nafn, ''), h.notandanafn) into nafn from public.hub_adgangar h where h.id = substr(sub, 5)::bigint;
     end if;
     new.starfs_nota := nullif(btrim(new.starfs_nota), '');
-    new.starfs_nota_af := coalesce(nafn, nullif(sub, ''), 'kerfið');
+    -- Starfsmaður (JWT): nafnið úr hub_adgangar ræður. Þjónninn (Bókhald, service role, ekkert sub): nafnið sem fallið sendi heldur sér.
+    new.starfs_nota_af := coalesce(nafn, case when sub <> '' then sub end, nullif(btrim(new.starfs_nota_af), ''), 'kerfið');
     new.starfs_nota_tima := now();
   end if;
   return new;

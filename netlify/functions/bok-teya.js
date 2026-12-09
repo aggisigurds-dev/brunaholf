@@ -127,6 +127,15 @@ exports.handler = async (event) => {
       if (b.action === 'flytja_inn') return await flytjaInn(b);
       if (b.action === 'para') return B.json(200, { ok: true, breytt: await paraAftur() });
       if (b.action === 'uppfaera') return await uppfaera(b);
+      // 09.12.2026: „Hvað var þetta?" úr Bókhaldi — sama reitur og Hreyfingarlisti Slökkvitækja skrifar (starfs_nota).
+      if (b.action === 'athugasemd') {
+        const id = String(b.id || '');
+        if (!/^[0-9a-f-]{36}$/.test(id)) return B.json(400, { error: 'id ógilt' });
+        const texti = String(b.texti == null ? '' : b.texti).trim().slice(0, 500);
+        const r = await B.sb('bok_posafaerslur?id=eq.' + id + '&select=id,starfs_nota,starfs_nota_af,starfs_nota_tima', { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ starfs_nota: texti || null, starfs_nota_af: hl.nafn || null }) });
+        if (!r || !r.length) return B.json(404, { error: 'Færsla fannst ekki' });
+        return B.json(200, { ok: true, faersla: r[0] });
+      }
       if (b.action === 'merkja') {
         const id = String(b.id || '');
         if (!/^[0-9a-f-]{36}$/.test(id) || !['stadfest', 'hunsad', 'nytt'].includes(b.stada)) return B.json(400, { error: 'id eða staða ógild' });
@@ -155,4 +164,31 @@ exports.handler = async (event) => {
 };
 
 // ── Vörður: skráning/tóki — sjá _vord.js. Aðgangsstýringin sjálf er í krefjastStjornanda hér að ofan. ──
-{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'bok-teya', stjornandi: true }); }
+{
+  const _V = require('./_vord');
+  exports._innra = exports.handler;
+  const vafid = _V.vafinn(exports.handler, { fall: 'bok-teya', stjornandi: true });
+  // 09.12.2026 (Agnar: „refresh button í bókhald við teya match"): „Para aftur" úr Hreyfingarlista Slökkvitækja eftir að
+  // gleymd sala er skráð. Pörunin endurreiknar AÐEINS hvaða posafærsla á við hvaða sölu — engin upphæð, sala eða peningur
+  // breytist og staðfestingar/höfnun notanda standa — svo innskráður starfsmaður (kaka eða tóki appsins) má keyra hana,
+  // ekki aðeins stjórnandi. Tókinn er staðfestur HÉR, áður en vafinn fjarlægir _hubtoki úr slóðinni. Appið sendir
+  // text/plain (einföld beiðni, engin forspurn) og fær CORS-haus á svarið.
+  const APP = 'https://slokkvitaeki.netlify.app';
+  const medCors = (event, r) => {
+    const h = (event && event.headers) || {};
+    if ((h.origin || h.Origin) === APP) r.headers = Object.assign({}, r.headers, { 'Access-Control-Allow-Origin': APP, Vary: 'Origin' });
+    return r;
+  };
+  exports.handler = async (event, context, callback) => {
+    if (event && event.httpMethod === 'POST') {
+      let b0 = null; try { b0 = JSON.parse(event.body || '{}'); } catch (_) { b0 = null; }
+      if (b0 && b0.action === 'para') {
+        const h = await _V.hver(event);
+        if (h.villa) return medCors(event, B.json(h.villa === 502 || h.villa === 503 ? h.villa : 401, { error: 'Innskráning vantar' }));
+        try { return medCors(event, B.json(200, { ok: true, breytt: await paraAftur() })); }
+        catch (e) { return medCors(event, B.json(500, { error: String(e.message || e).slice(0, 300) })); }
+      }
+    }
+    return vafid(event, context, callback);
+  };
+}
