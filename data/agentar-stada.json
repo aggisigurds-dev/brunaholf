@@ -1,6 +1,6 @@
 {
  "utgafa": 1,
- "nyjast": "2026-12-07",
+ "nyjast": "2026-12-08",
  "throskuldur": 6,
  "osnert_dagar": 30,
  "uppspretta": "slokkvitaeki/tools/audit-agentar.cjs --json",
@@ -105,9 +105,9 @@
    "sidast": "2026-12-07",
    "skrif": 8,
    "gaetir": 2,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Center Hótel-agentinn 🏨 — ber alla söguna um Center Hotels (Miðbæjarhótel/Centerhotels ehf., kt 450905-1430, 11 hótel, Melissa) svo hún sé aldrei rannsökuð aft"
   },
   {
@@ -210,9 +210,9 @@
    "sidast": "2026-12-03",
    "skrif": 32,
    "gaetir": 27,
-   "breytt": 5,
+   "breytt": 6,
    "daudir": [],
-   "merki": "🟡",
+   "merki": "🔴",
    "lysing": "Hönnuðurinn — lagar útlit, farsímaskjái (mobile view) og hannar skjái/app-view í Slökkvitæki-appinu. Notaðu þegar síða eða flipi lítur illa út, brotnar eða er þ"
   },
   {
@@ -285,9 +285,9 @@
    "sidast": "2026-12-03",
    "skrif": 5,
    "gaetir": 4,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Elle Woods ⚖️ — lög og reglugerðir sem snerta Slökkvitæki og Brunahólf: brunavarnalög og -reglugerðir (75/2000, 112/2012, 723/2017, 1067/2011, 1068/2011), starf"
   },
   {
@@ -420,7 +420,7 @@
    "sidast": "2026-12-03",
    "skrif": 60,
    "gaetir": 40,
-   "breytt": 2,
+   "breytt": 3,
    "daudir": [],
    "merki": "🟡",
    "lysing": "EINI agentinn sem býr til, leiðréttir, kreditfærir og færir reikninga í Slökkvitæki-appinu — eftir verkferlinu efst í skránni (greiðandi fyrst, lokaathugun síða"
@@ -1019,12 +1019,12 @@
    "slod": ".claude/agents/bokari.md",
    "hud": "Samantha",
    "emoji": "💰",
-   "sidast": "2026-12-03",
-   "skrif": 27,
+   "sidast": "2026-12-08",
+   "skrif": 28,
    "gaetir": 10,
-   "breytt": 1,
+   "breytt": 0,
    "daudir": [],
-   "merki": "🟡",
+   "merki": "🟢",
    "lysing": "Reiknar út Brunahólfs-reikninga og upphæðir: taxtar, VSK, afslættir, Efnislisti, NLSH-samningur, gata-uppgjör (Ajour). Notaðu þegar á að verðleggja vinnu, útbúa"
   },
   {
@@ -1066,12 +1066,12 @@
    "slod": ".claude/agents/endurskodandi.md",
    "hud": "The Accountant",
    "emoji": "🧮",
-   "sidast": "2026-12-03",
-   "skrif": 6,
-   "gaetir": 8,
-   "breytt": 1,
+   "sidast": "2026-12-08",
+   "skrif": 7,
+   "gaetir": 9,
+   "breytt": 0,
    "daudir": [],
-   "merki": "🟡",
+   "merki": "🟢",
    "lysing": "The Accountant 🧮 — sannreynir að fjármálauppsetning kerfisins standist lög: bókhald 145/1994, VSK 50/1988 (reikningsefni, tímabil, innskattur), ársreikningar 3"
   },
   {
@@ -1081,12 +1081,12 @@
    "slod": ".claude/agents/framendi.md",
    "hud": "Lara Croft (ekkert HUD-sæti enn)",
    "emoji": "🗺️",
-   "sidast": "2026-12-03",
-   "skrif": 29,
+   "sidast": "2026-12-08",
+   "skrif": 30,
    "gaetir": 17,
-   "breytt": 1,
+   "breytt": 0,
    "daudir": [],
-   "merki": "🟡",
+   "merki": "🟢",
    "lysing": "Framendi og flipar Brunahólfs-hubbsins — hvaða síður eru til, hvað hver gerir, hvernig þær tengjast og hvar í index.html (2 MB, aldrei lesin í heilu) eitthvað b"
   },
   {
@@ -1223,7 +1223,7 @@
    "sidast": "2026-12-03",
    "skrif": 26,
    "gaetir": 11,
-   "breytt": 1,
+   "breytt": 2,
    "daudir": [
     "js/postmoppur.js"
    ],
