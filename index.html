@@ -4409,6 +4409,30 @@ function renderVidskiptavinir(t) {
     // einu sinni á síðu og geymdur í window.__tv2026.
     const pt = col.querySelector('#vk-pane-timavera');
     const ttn = col.querySelector('[data-vk-tab="timavera"] .n');
+    // 10.12.2026 (Agnar: „hvar er tímaveru samantektin"): samantekt ÞESSA greiðanda efst í flipanum — úr d.timavera (verkkaupar.js:
+    // timavera_entries paraðar við verkstaði hans gegnum project_aliases). Hrái ótengdi 2026-listinn og síurnar koma fyrir neðan.
+    const tvSam = (() => {
+      const T = d.timavera || {}, tot = T.totals || {};
+      if (!tot.entries) return '<div class="vk-sec" style="border-top:0"><div class="vk-sec-h">⏱ Tímavera-samantekt — ' + escapeHtml(name) + '</div><div class="vk-muted">Engin Tímaveru-skráning á verkstaði þessa greiðanda (parað gegnum verkheiti og project_aliases — liggi tímarnir undir öðru verkheiti vantar alias).</div></div>';
+      const by = T.byWorksite || [], be = T.byEmployee || [], bm = T.byMonth || [];
+      const k26 = Math.round(bm.filter(m => String(m.month) >= '2026-01').reduce((a, m) => a + (Number(m.hours) || 0), 0) * 10) / 10;
+      const rs = [...new Set(by.map(w => w.rate))];
+      const kp = [['', 'Heildartímar', vkKlst(tot.hours) + ' klst', tot.entries + ' færslur · ' + vkKlst(k26) + ' klst árið 2026'],
+        ['vk-tv-kpi', 'Virði á taxta', vkMoney(tot.worth) + ' kr', 'tímar × dagvinnutaxti, án vsk'],
+        ['', 'Tímaverð', rs.length === 1 ? fmtKr(rs[0]) + ' kr/klst' : rs.length ? 'mismunandi' : '—', rs.length > 1 ? rs.map(r => fmtKr(r)).join(' · ') : 'dagvinna']]
+        .map(k => '<div class="boss-kpi ' + k[0] + '"><div class="k-label">' + k[1] + '</div><div class="k-num">' + k[2] + '</div><div class="k-sub">' + k[3] + '</div></div>').join('');
+      const tbl = (h, rows) => '<table class="vk-tv-tbl"><thead><tr>' + h + '</tr></thead><tbody>' + rows + '</tbody></table>';
+      const ws = tbl('<th>Verkstaður</th><th class="n">Klst</th><th class="n">Taxti</th><th class="n">Virði</th>',
+        by.map(w => '<tr><td>' + escapeHtml(w.worksite) + '</td><td class="n">' + vkKlst(w.hours) + '</td><td class="n">' + fmtKr(w.rate) + '</td><td class="n">' + vkMoney(w.worth) + '</td></tr>').join('')
+        + '<tr style="font-weight:700"><td>Alls</td><td class="n">' + vkKlst(tot.hours) + '</td><td></td><td class="n">' + vkMoney(tot.worth) + '</td></tr>');
+      const em = tbl('<th>Starfsmaður</th><th class="n">Klst</th><th class="n">Virði</th>', be.map(e => '<tr><td>' + escapeHtml(e.employee) + '</td><td class="n">' + vkKlst(e.hours) + '</td><td class="n">' + vkMoney(e.worth) + '</td></tr>').join(''));
+      const mo = tbl('<th>Mánuður</th><th class="n">Klst</th><th class="n">Virði</th>', bm.map(m => '<tr><td>' + vkMonth(m.month) + '</td><td class="n">' + vkKlst(m.hours) + '</td><td class="n">' + vkMoney(m.worth) + '</td></tr>').join(''));
+      return '<div class="vk-sec" style="border-top:0"><div class="vk-sec-h">⏱ Tímavera-samantekt — ' + escapeHtml(name) + ' <small>allir tímar á verkstaði greiðandans</small></div>'
+        + '<div class="vk-tv-sum">' + kp + '</div>' + ws
+        + '<details class="vk-up-det" style="margin-top:10px"><summary>Per starfsmaður <small>(' + be.length + ')</small></summary>' + em + '</details>'
+        + '<details class="vk-up-det"><summary>Per mánuður <small>(' + bm.length + ')</small></summary>' + mo + '</details></div>';
+    })();
+    if (ttn) ttn.textContent = (d.timavera && d.timavera.totals && d.timavera.totals.entries) ? vkKlst(d.timavera.totals.hours) + ' klst' : '0';
     const tvRaw2026 = async () => {
       const from = '2026-01-01T00:00:00.000Z', to = new Date().toISOString();
       let j; try { const r = await fetch('/api/timavera-pull?saga=1&from=' + from + '&to=' + encodeURIComponent(to), { cache: 'no-store' });
@@ -4423,17 +4447,16 @@ function renderVidskiptavinir(t) {
     const TV_FASTIR = /landss?p[ií]tal|veikind|heklu\s*reit|dalvegur/i;
     const DAGÞAK = 13;   // klst/mann/dag sem telst „stórvægilegt frávik" (líklega gleymt að stimpla út)
     const tvRenderRaw = (pane, data, state) => {
-      if (state === 'loading') { pane.innerHTML = '<div class="vk-sec vk-muted">⏳ Sæki alla Tímaveru 2026…</div>'; return; }
-      if (state === 'idle') { pane.innerHTML = '<div class="vk-sec vk-muted">Öll Tímavera 2026 — opnast við fyrsta smell.</div>'; return; }
-      if (state === 'fail' || !data) { pane.innerHTML = '<div class="vk-sec vk-muted">Náði ekki í lifandi Tímaveru. Hún er læst við Admin-innskráningu — skráðu þig inn sem stjórnandi og reyndu aftur.</div>'; return; }
-      if (ttn) ttn.textContent = vkKlst(data.hours) + ' klst';
+      if (state === 'loading') { pane.innerHTML = tvSam + '<div class="vk-sec vk-muted">⏳ Sæki alla Tímaveru 2026…</div>'; return; }
+      if (state === 'idle') { pane.innerHTML = tvSam + '<div class="vk-sec vk-muted">Öll Tímavera 2026 (allir, ótengt greiðanda) — sækist þegar flipinn er opnaður.</div>'; return; }
+      if (state === 'fail' || !data) { pane.innerHTML = tvSam + '<div class="vk-sec vk-muted">Náði ekki í lifandi Tímaveru. Hún er læst við Admin-innskráningu — skráðu þig inn sem stjórnandi og reyndu aftur.</div>'; return; }
       const rows = data.rows;
       const verkList = [...new Set(rows.map(r => r.verk).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'is'));
       const empList = [...new Set(rows.map(r => r.employee).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'is'));
       const monthList = [...new Set(rows.map(r => (r.date || '').slice(0, 7)).filter(m => /^\d{4}-\d{2}$/.test(m)))].sort().reverse();
       const manTxt = m => m.slice(5) + '/' + m.slice(0, 4);
       let fVerk = 'all', fEmp = 'all', fMon = 'all';
-      pane.innerHTML = '<div class="vk-sec" style="border-top:0">'
+      pane.innerHTML = tvSam + '<div class="vk-sec">'
         + '<div class="vk-sec-h">Öll Tímavera 2026 <small>ótengt greiðanda · beint úr Tímaveru</small></div>'
         + '<div class="vk-tv-filters">'
           + '<select data-tf="verk"><option value="all">Allar verkstaði (' + verkList.length + ')</option><option value="timavinna">Tímavinnuverkstaðir (ekki fastir)</option>'
@@ -4522,7 +4545,6 @@ function renderVidskiptavinir(t) {
       synaRukkad();
     };
     if (pt) {
-      if (window.__tv2026 && ttn) ttn.textContent = vkKlst(window.__tv2026.hours) + ' klst';
       tvRenderRaw(pt, window.__tv2026 || null, window.__tv2026 ? 'done' : 'idle');
       pt._opna = async () => {
         if (window.__tv2026) { tvRenderRaw(pt, window.__tv2026, 'done'); return; }
