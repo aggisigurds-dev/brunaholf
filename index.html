@@ -7082,9 +7082,15 @@ function renderBakendi(t){
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
             <button id="bk-rn-scan" class="btn primary">🔍 Forskoða nöfn</button>
+            <button id="bk-rn-stop" class="btn" style="display:none">⏹ Stöðva</button>
             <button id="bk-rn-apply" class="btn" disabled>✏️ Endurnefna (í Drive)</button>
             <span id="bk-rn-status" style="font-size:12.5px;color:var(--muted)"></span>
           </div>
+          <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)">
+            <label style="display:flex;gap:7px;align-items:center;min-height:44px;cursor:pointer"><input type="checkbox" id="bk-rn-live" checked style="width:18px;height:18px"> ⚡ Endurnefna á 100 skjala fresti og halda áfram</label>
+            <label style="display:flex;gap:7px;align-items:center;min-height:44px;cursor:pointer"><input type="checkbox" id="bk-rn-sort" checked style="width:18px;height:18px"> 📂 Flokka í möppur: &lt;ár&gt;/Búðarsala · &lt;ár&gt;/Úttektir/Slökkvitæki · &lt;ár&gt;/Úttektir/Brunakerfi</label>
+          </div>
+          <div style="${hint}">Framvindan vistast á þjóninum: hrynji eitthvað heldur „Forskoða" áfram þar sem hætt var. Flokkun: úttekt ber vörulið „Akstur" eða „Skýrslugerð" (brunakerfi ef vörunr. 3xx / „brunakerfi"), annað er búðarsala. Undirmöppurnar verða til inni í völdu möppunni — ekki í master-möppunni. Gamla nafnið og gamla mappan geymast, engu er eytt.</div>
           <div id="bk-rn-results"></div>
           <div style="border-top:1px dashed var(--line);padding-top:14px">
             <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
@@ -9079,57 +9085,170 @@ function renderBakendi(t){
   const $rnApply = document.getElementById('bk-rn-apply');
   const $rnStatus = document.getElementById('bk-rn-status');
   const $rnResults = document.getElementById('bk-rn-results');
-  let rnRows = [];
+  // Stórar möppur (10.12.2026, 1.641 Stólpa-reikningar): mappan listuð EINU SINNI, skannað 4 í senn
+  // með endurtekningu, framvindan í reikningar_rename_log á þjóninum (hrun → haldið áfram), endurnefnt og
+  // flokkað á 100 skjala fresti, og taflan sýnir aðeins það sem þarf athygli + nýjustu línurnar.
+  const $rnStopBtn = document.getElementById('bk-rn-stop');
+  const $rnLive = document.getElementById('bk-rn-live');
+  const $rnSort = document.getElementById('bk-rn-sort');
+  let rnMap = {}, rnTotal = 0, rnStop = false, rnBusy = false, rnFolderLoaded = '';
   if ($rnScan) $rnScan.onclick = scanRename;
-  if ($rnApply) $rnApply.onclick = applyRename;
+  if ($rnApply) $rnApply.onclick = () => applyRename(true);
+  if ($rnStopBtn) $rnStopBtn.onclick = () => { rnStop = true; $rnStatus.textContent = 'Stöðva eftir þessa lotu…'; };
+  if ($rnFolder) $rnFolder.addEventListener('change', () => rnLoad(driveFolderId(($rnFolder.value || '').trim())).catch(() => {}));
+  const rnSleep = ms => new Promise(r => setTimeout(r, ms));
+  async function rnFetch(url, opts) {
+    let last;
+    for (const wait of [0, 2000, 5000, 10000, 20000]) {
+      if (wait) await rnSleep(wait);
+      try {
+        const r = await fetch(url, opts);
+        const d = await r.json().catch(() => ({ error: 'Ólæsilegt svar (HTTP ' + r.status + ')' }));
+        if (r.ok) return d;
+        last = new Error(d.error || ('HTTP ' + r.status));
+        if (r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429) { last.noRetry = true; throw last; }
+      } catch (e) { last = e; if (e.noRetry) throw e; }
+    }
+    throw last;
+  }
+  const rnRowsAll = () => Object.values(rnMap);
+  // Skjal sem á að endurnefna og/eða flytja í flokkamöppu
+  function rnNeedsAction(x, sort) {
+    if (x.status === 'ready' && x.newName && x.newName !== x.oldName) return true;
+    if (sort && (x.status === 'same' || x.status === 'ready') && x.flokkur && x.ar && !x.moved) return true;
+    return false;
+  }
+  function rnRender(full) {
+    const rows = rnRowsAll();
+    const c = { scanned: rows.length, ready: 0, renamed: 0, manual: 0, errors: 0, tvitak: 0 };
+    const fl = {};
+    rows.forEach(x => {
+      if (x.status === 'ready' || x.status === 'same') c.ready++; else if (x.status === 'renamed') c.renamed++;
+      else if (x.status === 'manual') c.manual++; else if (x.status === 'tvitak') c.tvitak++; else c.errors++;
+      if (x.flokkur && x.ar) { const k = x.ar + ' · ' + ({ verslun: 'Búðarsala', slokkvitaeki: 'Úttektir/Slökkvitæki', brunakerfi: 'Úttektir/Brunakerfi' }[x.flokkur] || x.flokkur); fl[k] = (fl[k] || 0) + 1; }
+    });
+    const chip = (l, v, bg) => `<span style="display:inline-block;padding:3px 10px;border-radius:99px;background:${bg || 'var(--bg-2)'};border:1px solid var(--line);font-size:12.5px;font-weight:600;margin:0 6px 6px 0">${l}: ${v}</span>`;
+    let html = '<div style="margin:8px 0 6px">' + chip('Skannað', c.scanned + (rnTotal ? ' / ' + rnTotal : ''))
+      + chip('Tilbúin', c.ready, 'var(--green-bg)') + chip('Endurnefnd', c.renamed, 'var(--green-bg)')
+      + (c.manual ? chip('Vantar uppl.', c.manual, 'var(--warn-bg)') : '') + (c.tvitak ? chip('TVÍTAK', c.tvitak, 'var(--red-bg)') : '')
+      + (c.errors ? chip('Villur', c.errors, 'var(--red-bg)') : '') + '</div>';
+    const flk = Object.keys(fl).sort();
+    if (flk.length) html += '<div style="margin:0 0 10px;font-size:12px;color:var(--ink-2)">📂 ' + flk.map(k => escapeHtml(k) + ': <b>' + fl[k] + '</b>').join(' · ') + '</div>';
+    if (!rows.length) { $rnResults.innerHTML = html + '<div class="empty">Ekkert skannað enn.</div>'; return; }
+    const probs = rows.filter(x => ['manual', 'error', 'tvitak'].includes(x.status));
+    const recent = rows.filter(x => !['manual', 'error', 'tvitak'].includes(x.status)).slice(-40).reverse();
+    const show = full ? probs.slice(0, 300).concat(recent) : probs.slice(0, 60).concat(recent.slice(0, 15));
+    const td = 'padding:5px 8px;border-bottom:1px solid var(--bg-2);vertical-align:top';
+    const FL = { verslun: 'Búðarsala', slokkvitaeki: 'Úttekt · slökkvitæki', brunakerfi: 'Úttekt · brunakerfi' };
+    html += '<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr>'
+      + ['Gamalt nafn', '', 'Nýtt nafn', 'Flokkur', 'Staða'].map(h => `<th style="text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);color:var(--muted)">${h}</th>`).join('') + '</tr></thead><tbody>';
+    show.forEach(r => {
+      let badge;
+      if (r.status === 'renamed') badge = '<span style="color:var(--green);font-weight:700">✓ endurnefnt' + (r.moved ? ' + flutt' : '') + '</span>';
+      else if (r.status === 'ready' || r.status === 'same') badge = '<span style="color:var(--green);font-weight:700">✓ tilbúið</span>';
+      else if (r.status === 'tvitak') badge = '<span style="color:var(--red-dark);font-weight:700">TVÍTAK?</span>';
+      else if (r.status === 'manual') badge = '<span style="color:var(--warn)">vantar: ' + escapeHtml(r.missing || 'uppl.') + '</span>';
+      else badge = '<span style="color:var(--red)" title="' + escapeHtml(r.error || '') + '">villa — reynt aftur næst</span>';
+      html += '<tr>' + `<td style="${td};color:var(--muted-2)">${escapeHtml(r.oldName || '')}</td><td style="${td};color:var(--edge)">→</td>`
+        + `<td style="${td};font-weight:600">${escapeHtml(r.newName || '—')}</td><td style="${td};white-space:nowrap">${escapeHtml(FL[r.flokkur] || '')}${r.ar ? ' ' + r.ar : ''}</td><td style="${td};white-space:nowrap">${badge}</td></tr>`;
+    });
+    html += '</tbody></table></div>';
+    const hidden = rows.length - show.length;
+    if (hidden > 0) html += `<div style="font-size:12px;color:var(--muted);margin-top:6px">Sýni ${show.length} af ${rows.length} (allt sem þarf athygli + nýjustu). Allt er geymt á þjóninum.</div>`;
+    $rnResults.innerHTML = html;
+  }
+  function rnSetApply() {
+    const sort = !!($rnSort && $rnSort.checked);
+    const n = rnRowsAll().filter(x => rnNeedsAction(x, sort)).length;
+    $rnApply.disabled = rnBusy || n === 0;
+    $rnApply.textContent = '✏️ Endurnefna (í Drive)' + (n ? ' · ' + n : '');
+  }
+  async function rnLoad(f) {
+    if (!f) return;
+    const d = await rnFetch('/api/reikningar-rename?progress=1&folder=' + encodeURIComponent(f));
+    rnMap = {}; (d.rows || []).forEach(x => { rnMap[x.fileId] = x; });
+    rnFolderLoaded = f; rnRender(); rnSetApply();
+  }
+  // Sýna vistaða framvindu strax þegar kortið opnast
+  (function () { const f = driveFolderId((($rnFolder && $rnFolder.value) || '').trim()); if (f && $rnResults) rnLoad(f).catch(() => {}); })();
 
   async function scanRename(){
     const f = driveFolderId(($rnFolder.value || '').trim());
     if (!f) { $rnResults.innerHTML = '<div class="empty">Vantar möppu-id.</div>'; return; }
-    $rnScan.disabled = $rnApply.disabled = true;
-    rnRows = [];
-    $rnResults.innerHTML = '<div class="empty">Djúpskanna reikninga í lotum (hægara — les innihald hvers PDF)…</div>';
-    const acc = { total: 0, scanned: 0, ready: 0, manual: 0, errors: 0 };
-    let offset = 0, guard = 0;
+    rnBusy = true; rnStop = false;
+    $rnScan.disabled = $rnApply.disabled = true; $rnStopBtn.style.display = '';
     try {
-      do {
-        $rnStatus.textContent = 'Skanna… ' + acc.scanned + (acc.total ? '/' + acc.total : '') + ' reikninga';
-        const r = await fetch('/api/reikningar-rename?folder=' + encodeURIComponent(f) + '&limit=4&offset=' + offset);
-        const d = await r.json();
-        if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
-        acc.total = d.total || acc.total; acc.scanned += d.scanned || 0; acc.ready += d.ready || 0; acc.manual += d.manual || 0; acc.errors += d.errors || 0;
-        rnRows = rnRows.concat(d.rows || []);
-        $rnResults.innerHTML = renameResultsHtml(acc, rnRows);
-        offset = d.nextOffset;
-      } while (offset != null && ++guard < 500);
-      $rnStatus.textContent = '✓ Forskoðun búin. ' + acc.ready + ' tilbúin, ' + acc.manual + ' vantar uppl.';
-      $rnApply.disabled = rnRows.filter(x => x.status === 'ready' && x.newName && x.newName !== x.oldName).length === 0;
+      $rnStatus.textContent = 'Les vistaða framvindu…';
+      if (rnFolderLoaded !== f) await rnLoad(f); else await rnLoad(f);
+      $rnStatus.textContent = 'Lista möppuna (einu sinni)…';
+      const lst = await rnFetch('/api/reikningar-rename?list=1&folder=' + encodeURIComponent(f));
+      const files = lst.files || []; rnTotal = files.length;
+      // Haldið áfram: aðeins það sem er óskannað eða endaði í villu
+      const todo = files.filter(x => { const r = rnMap[x.id]; return !r || r.status === 'error'; });
+      const t0 = Date.now(); let done = 0, sinceFlush = 0;
+      rnRender();
+      for (let i = 0; i < todo.length && !rnStop; i += 4) {
+        const batch = todo.slice(i, i + 4);
+        let rows;
+        try {
+          rows = (await rnFetch('/api/reikningar-rename', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'scan', folder: f, files: batch.map(x => ({ id: x.id, name: x.name })) }) })).rows || [];
+        } catch (e) {
+          // Lotan gafst upp eftir endurtekningar: merkt villa (reynt aftur næst) og HALDIÐ ÁFRAM
+          rows = batch.map(x => ({ fileId: x.id, oldName: x.name, status: 'error', error: String(e.message || e) }));
+        }
+        rows.forEach(x => { rnMap[x.fileId] = Object.assign({}, rnMap[x.fileId] || {}, x); });
+        done += batch.length; sinceFlush += batch.length;
+        const per = (Date.now() - t0) / done, left = Math.round(per * (todo.length - done) / 60000);
+        $rnStatus.textContent = 'Skanna… ' + (files.length - todo.length + done) + '/' + files.length + (left ? ' · ~' + left + ' mín eftir' : '');
+        if (done % 20 === 0 || i + 4 >= todo.length) rnRender();
+        if ($rnLive.checked && sinceFlush >= 100) { sinceFlush = 0; await applyRename(false, f); }
+      }
+      if ($rnLive.checked && !rnStop) await applyRename(false, f);
+      rnRender(true);
+      const st = rnRowsAll();
+      $rnStatus.textContent = (rnStop ? '⏸ Stöðvað — „Forskoða" heldur áfram þar sem hætt var. ' : '✓ Forskoðun búin. ')
+        + st.filter(x => x.status === 'renamed').length + ' endurnefnd, ' + st.filter(x => x.status === 'ready' || x.status === 'same').length + ' tilbúin, '
+        + st.filter(x => x.status === 'manual').length + ' vantar uppl., ' + st.filter(x => x.status === 'error').length + ' villur.';
     } catch (e) {
       $rnResults.insertAdjacentHTML('beforeend', bkErr(e));
-      $rnStatus.textContent = '';
-    } finally { $rnScan.disabled = false; }
+      $rnStatus.textContent = 'Stöðvaðist — framvindan er vistuð. Ýttu á „Forskoða" til að halda áfram.';
+    } finally { rnBusy = false; $rnScan.disabled = false; $rnStopBtn.style.display = 'none'; rnSetApply(); }
   }
 
-  async function applyRename(){
-    const ready = rnRows.filter(x => x.status === 'ready' && x.newName && x.newName !== x.oldName);
-    if (!ready.length) { $rnStatus.textContent = 'Ekkert tilbúið til að endurnefna.'; return; }
-    if (!confirm('Endurnefna ' + ready.length + ' reikninga í Drive?\n\nÞetta breytir skráarnöfnunum (tenglar haldast — file-id breytist ekki).')) return;
-    $rnApply.disabled = $rnScan.disabled = true;
-    let done = 0, errs = 0;
+  // Endurnefnir (og flytur í flokkamöppu) allt sem bíður. ask=true → staðfesting (handvirki takkinn).
+  async function applyRename(ask, folderArg){
+    const f = folderArg || driveFolderId(($rnFolder.value || '').trim());
+    const sort = !!($rnSort && $rnSort.checked);
+    const all = rnRowsAll();
+    const cnt = {}; all.forEach(x => { if (x.newName) cnt[x.newName] = (cnt[x.newName] || 0) + 1; });
+    const pending = all.filter(x => rnNeedsAction(x, sort));
+    // Sama nýja nafnið á fleiri en einu skjali → ekki endurnefnt, merkt TVÍTAK til skoðunar
+    const ready = [];
+    pending.forEach(x => { if (x.status === 'ready' && cnt[x.newName] > 1) x.status = 'tvitak'; else ready.push(x); });
+    if (!ready.length) { if (ask) $rnStatus.textContent = 'Ekkert tilbúið til að endurnefna.'; return; }
+    if (ask && !confirm('Endurnefna ' + ready.length + ' reikninga í Drive' + (sort ? ' og flokka í undirmöppur' : '') + '?\n\nFile-id breytist ekki, gamla nafnið og mappan geymast. Engu er eytt.')) return;
+    const wasBusy = rnBusy; rnBusy = true; if (ask) $rnScan.disabled = true; $rnApply.disabled = true;
+    let ok = 0, errs = 0, tv = 0;
     try {
-      for (let i = 0; i < ready.length; i += 25) {
-        $rnStatus.textContent = 'Endurnefni… ' + done + '/' + ready.length;
-        const chunk = ready.slice(i, i + 25).map(x => ({ fileId: x.fileId, newName: x.newName }));
-        const r = await fetch('/api/reikningar-rename', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: chunk }) });
-        const d = await r.json();
-        if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
-        done += d.renamed || 0; errs += d.errors || 0;
+      for (let i = 0; i < ready.length; i += 10) {
+        $rnStatus.textContent = 'Endurnefni' + (sort ? ' og flokka' : '') + '… ' + (i) + '/' + ready.length;
+        const chunk = ready.slice(i, i + 10);
+        let d;
+        try {
+          d = await rnFetch('/api/reikningar-rename', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ folder: f, sort, items: chunk.map(x => ({ fileId: x.fileId, newName: x.newName || x.oldName, flokkur: x.flokkur, ar: x.ar })) }) });
+        } catch (e) { errs += chunk.length; continue; }
+        (d.results || []).forEach(r => {
+          const x = rnMap[r.fileId]; if (!x) return;
+          if (r.ok) { ok++; x.status = 'renamed'; if (r.moved) x.moved = true; }
+          else if (r.tvitak) { tv++; x.status = 'tvitak'; }
+          else errs++;
+        });
       }
-      $rnStatus.textContent = '✓ Endurnefndi ' + done + ' reikninga' + (errs ? (' · ' + errs + ' villur') : '') + '. Keyrðu „Forskoða" aftur til að sjá uppfærð nöfn.';
-      rnRows = [];
-    } catch (e) {
-      $rnResults.insertAdjacentHTML('beforeend', bkErr(e));
-    } finally { $rnScan.disabled = false; }
+      rnRender(ask);
+      if (ask) $rnStatus.textContent = '✓ Endurnefndi ' + ok + ' reikninga' + (tv ? ' · ' + tv + ' tvítök (ekki snert)' : '') + (errs ? ' · ' + errs + ' villur' : '') + '.';
+    } finally { rnBusy = wasBusy; if (ask) $rnScan.disabled = false; rnSetApply(); }
   }
 
   // ── Finna / eyða tvítökum (sömu skrá) ─────────────────────────────────────

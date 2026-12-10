@@ -8,6 +8,20 @@
 //   GET  /api/reikningar-rename?folder=ID[&limit=4][&offset=N]   → propose names
 //   POST /api/reikningar-rename  { items:[{fileId,newName}] }     → rename in Drive
 //
+// Stórar möppur (10.12.2026 — 1.641 Stólpa-reikningar 2024 hrundu í miðri forskoðun og allt tapaðist,
+// því hver lota listaði alla möppuna upp á nýtt, ein mistök stöðvuðu allt og niðurstöðurnar lifðu
+// aðeins í minni vafrans):
+//   GET  ?list=1&folder=ID                 → { files:[{id,name}] }   möppan listuð EINU SINNI
+//   GET  ?progress=1&folder=ID             → { rows }  það sem þegar er skannað (reikningar_rename_log)
+//   POST { action:'scan', folder, files:[{id,name}] } → { rows }  ≤6 samhliða, vistað í logginn
+//   POST { folder, sort:true, items:[{fileId,newName,flokkur,ar}] } → endurnefnir OG flytur í
+//        <mappa>/<ár>/Búðarsala  eða  <ár>/Úttektir/<Slökkvitæki | Brunakerfi>
+// Flokkun (Agnar 10.12.2026): úttekt ber alltaf vörulið „Akstur" eða „Skýrslugerð"; brunakerfi ef
+// „brunakerfi" eða vörunr. 3xx (300 Akstur / 320 Skýrslugerð); annars verslunarsala. „Staðgreitt
+// 999999-9999" er vísbending en ræður ekki.
+// Endurnefning/flutningur skráir gamla nafnið og gamla foreldrið (afturkræft) og neitar ef annað
+// skjal ber nýja nafnið (TVÍTAK). Engu er eytt.
+//
 // GET never writes. POST only renames the exact files+names the UI sends.
 
 const pdf = require('pdf-parse');
@@ -42,21 +56,51 @@ exports.handler = async (event) => {
       }
       return json(200, { trashed, errors });
     }
+    if (body.action === 'scan') {
+      const folder = String(body.folder || DEFAULT_FOLDER).trim();
+      const files = (Array.isArray(body.files) ? body.files : []).filter(f => f && f.id).slice(0, 6);
+      const rows = await Promise.all(files.map(f => withTimeout(analyzeFile({ id: f.id, name: String(f.name || '') }, token), 8000)
+        .catch(e => ({ fileId: f.id, oldName: f.name, status: 'error', error: String(e.message || e) }))));
+      await logRows(folder, rows).catch(() => {});
+      return json(200, { rows });
+    }
     const items = Array.isArray(body.items) ? body.items : [];
-    let renamed = 0, errors = 0; const results = [];
+    const logFolder = String(body.folder || '').trim();
+    const sortInto = body.sort && logFolder ? logFolder : '';
+    const folderCache = {};
+    let renamed = 0, errors = 0, skipped = 0; const results = [];
     for (const it of items) {
       if (!it || !it.fileId || !it.newName) { continue; }
       try {
-        const r = await fetch('https://www.googleapis.com/drive/v3/files/' + it.fileId + '?supportsAllDrives=true&fields=id,name', {
+        // Annað skjal ber þegar nýja nafnið → ekki endurnefna (tvítak sem maður skoðar).
+        const clash = await nameTaken(it.newName, it.fileId, token).catch(() => false);
+        if (clash) {
+          skipped++; results.push({ fileId: it.fileId, ok: false, tvitak: true, error: 'Annað skjal ber þetta nafn' });
+          if (logFolder) await logPatch(it.fileId, { status: 'tvitak', error: 'Annað skjal ber þegar nafnið' }).catch(() => {});
+          continue;
+        }
+        let qs = 'supportsAllDrives=true&fields=id,name,parents', target = '', fromParents = '';
+        if (sortInto && FLOKKAR[it.flokkur] && it.ar) {
+          target = await ensurePath(sortInto, [String(it.ar), ...FLOKKAR[it.flokkur]], token, folderCache);
+          const cur = await fetch('https://www.googleapis.com/drive/v3/files/' + it.fileId + '?supportsAllDrives=true&fields=parents', { headers: { Authorization: `Bearer ${token}` } });
+          fromParents = ((await cur.json().catch(() => ({}))).parents || []).join(',');
+          if (target && !fromParents.split(',').includes(target)) qs += '&addParents=' + encodeURIComponent(target) + (fromParents ? '&removeParents=' + encodeURIComponent(fromParents) : '');
+          else target = '';
+        }
+        const r = await fetch('https://www.googleapis.com/drive/v3/files/' + it.fileId + '?' + qs, {
           method: 'PATCH',
           headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({ name: it.newName }),
         });
-        if (r.ok) { renamed++; results.push({ fileId: it.fileId, ok: true }); }
+        if (r.ok) {
+          renamed++; results.push({ fileId: it.fileId, ok: true, moved: !!target });
+          if (logFolder) await logPatch(it.fileId, { status: 'renamed', new_name: it.newName, renamed_at: new Date().toISOString(), error: null,
+            ...(target ? { flutt_i: target, upphafleg_mappa: fromParents } : {}) }).catch(() => {});
+        }
         else { errors++; results.push({ fileId: it.fileId, ok: false, error: (await r.text()).slice(0, 120) }); }
       } catch (e) { errors++; results.push({ fileId: it.fileId, ok: false, error: String(e.message || e) }); }
     }
-    return json(200, { renamed, errors, results });
+    return json(200, { renamed, errors, skipped, results });
   }
 
   // ── PROPOSE (dry): deep-scan + build the new names ──────────────────────────
@@ -64,6 +108,15 @@ exports.handler = async (event) => {
   const folder = (p.folder || DEFAULT_FOLDER).trim();
   const limit = Math.min(parseInt(p.limit || '4', 10) || 4, 8);
   const offset = Math.max(parseInt(p.offset || '0', 10) || 0, 0);
+
+  if (p.list === '1') {
+    try { const files = await listPdfs(folder, token); return json(200, { folder, total: files.length, files: files.map(f => ({ id: f.id, name: f.name })) }); }
+    catch (e) { return json(500, { error: e.message }); }
+  }
+  if (p.progress === '1') {
+    try { return json(200, { folder, rows: await readLog(folder) }); }
+    catch (e) { return json(500, { error: e.message }); }
+  }
 
   // Find duplicates: byte-identical (same md5) = safe to auto-trash all-but-one;
   // same filename but different content = flagged for manual review only.
@@ -103,49 +156,9 @@ exports.handler = async (event) => {
     for (const f of slice) {
       stats.scanned++;
       try {
-        let text = await readPdfText(f.id, token);
-        const kredit = /kredit|creditnote/i.test(f.name) || /kreditreikning|kredit\s*nóta/i.test(text);
-        let kt = customerKt(text);
-        let number = extractInvoiceNumberText(text) || numberFromName(f.name);
-        let iso = extractDate(text) || dateFromName(f.name);
-        let total = extractTotal(text);
-        let companyTxt = extractCompanyText(text);
-        // pdf-parse mangles some Stólpi/Nóta/InExchange layouts (the number comes out
-        // wrong even though there IS text). If the number is still missing, re-read
-        // with Google Drive's clean extractor and re-pull the fields from that.
-        if (!number) {
-          const clean = await driveExtractText(f.id, token).catch(() => '');
-          if (clean && clean.replace(/\s/g, '').length >= 25) {
-            number = extractInvoiceNumberText(clean) || numberFromName(f.name);
-            kt = kt || customerKt(clean);
-            iso = iso || extractDate(clean);
-            total = total || extractTotal(clean);
-            companyTxt = companyTxt || extractCompanyText(clean);
-          }
-        }
-        const base = kt ? await matchBase(kt) : null;
-        const company = (base && base.nafn) || companyTxt || '';
-        const ddmmyy = iso ? toDdmmyy(iso) : '';
-        const totalStr = total ? fmtKr(total) : '';
-
-        let newName = '', status = 'manual';
-        if (company && number && ddmmyy) {
-          // Fyrirtæki - kennitala - R NNNNNN - DD.MM.YY - upphæð kr
-          const parts = [sanitize(company)];
-          if (kt) parts.push(dash(kt));
-          parts.push((kredit ? 'Kreditreikningur ' : 'R ') + number);
-          parts.push(ddmmyy);
-          if (totalStr) parts.push(totalStr + ' kr');
-          newName = parts.join(' - ') + '.pdf';
-          status = 'ready';
-        }
-        if (status === 'ready') stats.ready++; else stats.manual++;
-        stats.rows.push({
-          fileId: f.id, oldName: f.name, newName, status,
-          company, number: number ? ('R-' + number) : '', date: ddmmyy,
-          kt: kt ? dash(kt) : '', total: totalStr ? (totalStr + ' kr') : '', kredit,
-          missing: [!company ? 'fyrirtæki' : null, !number ? 'reikningsnr' : null, !ddmmyy ? 'dags' : null].filter(Boolean).join(', '),
-        });
+        const row = await analyzeFile(f, token);
+        if (row.status === 'ready' || row.status === 'same') stats.ready++; else stats.manual++;
+        stats.rows.push(row);
       } catch (e) { stats.errors++; stats.rows.push({ fileId: f.id, oldName: f.name, status: 'error', error: String(e.message || e) }); }
     }
     stats.nextOffset = (offset + slice.length < files.length) ? offset + slice.length : null;
@@ -283,6 +296,143 @@ function numberFromName(name) {
   return '';
 }
 function sanitize(s) { return String(s || '').replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 90); }
+
+// ── Skönnun eins skjals (sameiginleg fyrir offset-haminn og scan-haminn) ─────────
+// Skjal sem ber þegar staðlaða nafnið er ekki lesið aftur nema til flokkunar (hraðar framhaldi).
+const STANDARD_RE = /^.+ - (?:R|Kreditreikningur) \d{4,7} - \d{2}\.\d{2}\.\d{2}(?: - [\d.]+ kr)?\.pdf$/i;
+const FLOKKAR = { verslun: ['Búðarsala'], slokkvitaeki: ['Úttektir', 'Slökkvitæki'], brunakerfi: ['Úttektir', 'Brunakerfi'] };
+// Úttekt ber alltaf vörulið „Akstur" eða „Skýrslugerð" (Agnar 10.12.2026). Brunakerfi: orðið eða
+// vörunúmerin 3xx (315 Ársskoðun brunakerfis · 320 Skýrslugerð · 300 Akstur).
+function classify(text) {
+  const t = String(text || '');
+  const uttekt = /Akstur|Skýrslugerð|Skyrslugerd/i.test(t);
+  if (!uttekt) return 'verslun';
+  if (/brunakerf|brunaviðvör|\b3[0-4]\d\s+(?:Akstur|Skýrslugerð|Ársskoðun)/i.test(t)) return 'brunakerfi';
+  return 'slokkvitaeki';
+}
+async function analyzeFile(f, token) {
+  let text = await readPdfText(f.id, token);
+  const kredit = /kredit|creditnote/i.test(f.name) || /kreditreikning|kredit\s*nóta|^\s*Kredit\s*$/im.test(text);
+  let kt = customerKt(text);
+  let number = extractInvoiceNumberText(text) || numberFromName(f.name);
+  let iso = extractDate(text) || dateFromName(f.name);
+  let total = extractTotal(text);
+  let companyTxt = extractCompanyText(text);
+  if (!number) {
+    const clean = await driveExtractText(f.id, token).catch(() => '');
+    if (clean && clean.replace(/\s/g, '').length >= 25) {
+      text = text + '\n' + clean;
+      number = extractInvoiceNumberText(clean) || numberFromName(f.name);
+      kt = kt || customerKt(clean); iso = iso || extractDate(clean);
+      total = total || extractTotal(clean); companyTxt = companyTxt || extractCompanyText(clean);
+    }
+  }
+  const flokkur = text.replace(/\s/g, '').length >= 25 ? classify(text) : '';
+  const ar = iso ? parseInt(iso.slice(0, 4), 10) : null;
+  if (STANDARD_RE.test(f.name || '')) return { fileId: f.id, oldName: f.name, newName: f.name, status: 'same', flokkur, ar };
+  const base = kt ? await matchBase(kt) : null;
+  const company = (base && base.nafn) || companyTxt || '';
+  const ddmmyy = iso ? toDdmmyy(iso) : '';
+  const totalStr = total ? fmtKr(total) : '';
+  let newName = '', status = 'manual';
+  if (company && number && ddmmyy) {
+    const parts = [sanitize(company)];
+    if (kt) parts.push(dash(kt));
+    parts.push((kredit ? 'Kreditreikningur ' : 'R ') + number);
+    parts.push(ddmmyy);
+    if (totalStr) parts.push(totalStr + ' kr');
+    newName = parts.join(' - ') + '.pdf';
+    status = newName === f.name ? 'same' : 'ready';
+  }
+  return {
+    fileId: f.id, oldName: f.name, newName, status, flokkur, ar,
+    company, number: number ? ('R-' + number) : '', date: ddmmyy,
+    kt: kt ? dash(kt) : '', total: totalStr ? (totalStr + ' kr') : '', kredit,
+    missing: [!company ? 'fyrirtæki' : null, !number ? 'reikningsnr' : null, !ddmmyy ? 'dags' : null].filter(Boolean).join(', '),
+  };
+}
+function withTimeout(p, ms) {
+  let t; return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(new Error('tímamörk — reynt aftur í næstu umferð')), ms); })]).finally(() => clearTimeout(t));
+}
+const dq = v => String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+// Er annað (ekki-ruslað) skjal í Drive þegar með þetta nafn?
+async function nameTaken(name, fileId, token) {
+  const params = new URLSearchParams({ q: "name = '" + dq(name) + "' and trashed = false", fields: 'files(id)', pageSize: '5', includeItemsFromAllDrives: 'true', supportsAllDrives: 'true', corpora: 'allDrives' });
+  const r = await fetch('https://www.googleapis.com/drive/v3/files?' + params, { headers: { Authorization: `Bearer ${token}` } });
+  if (!r.ok) return false;
+  const d = await r.json();
+  return (d.files || []).some(x => x.id !== fileId);
+}
+// Finnur eða stofnar <rót>/<a>/<b> (undirmöppur). Aldrei eytt, aldrei endurnefnt.
+async function ensurePath(root, names, token, cache) {
+  let parent = root;
+  for (const nm of names) {
+    const key = parent + '/' + nm;
+    if (cache[key]) { parent = cache[key]; continue; }
+    const params = new URLSearchParams({ q: "'" + dq(parent) + "' in parents and name = '" + dq(nm) + "' and mimeType = 'application/vnd.google-apps.folder' and trashed = false", fields: 'files(id)', pageSize: '2', includeItemsFromAllDrives: 'true', supportsAllDrives: 'true', corpora: 'allDrives' });
+    const r = await fetch('https://www.googleapis.com/drive/v3/files?' + params, { headers: { Authorization: `Bearer ${token}` } });
+    if (!r.ok) throw new Error('Drive mappa ' + r.status);
+    let id = ((await r.json()).files || [])[0]?.id;
+    if (!id) {
+      const c = await fetch('https://www.googleapis.com/drive/v3/files?supportsAllDrives=true&fields=id', {
+        method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: nm, mimeType: 'application/vnd.google-apps.folder', parents: [parent] }),
+      });
+      if (!c.ok) throw new Error('Stofna möppu ' + c.status + ' ' + (await c.text()).slice(0, 120));
+      id = (await c.json()).id;
+    }
+    cache[key] = id; parent = id;
+  }
+  return parent;
+}
+
+// ── reikningar_rename_log: framvinda + saga (gamla nafnið og foreldrið varðveitt) ─────
+const SBH = () => ({ apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' });
+async function logRows(folder, rows) {
+  rows = rows.filter(r => r && r.fileId);
+  if (!rows.length) return;
+  const ids = rows.map(r => '"' + String(r.fileId).replace(/"/g, '') + '"').join(',');
+  const ex = await fetch(`${SUPABASE_URL}/rest/v1/reikningar_rename_log?file_id=in.(${encodeURIComponent(ids)})&select=file_id,old_name,status`, { headers: SBH() });
+  const prevArr = await ex.json().catch(() => []);
+  const prev = {}; (Array.isArray(prevArr) ? prevArr : []).forEach(x => { prev[x.file_id] = x; });
+  const now = new Date().toISOString();
+  const body = rows.map(r => {
+    const p = prev[r.fileId] || {};
+    // Skrá sem þegar var endurnefnd og ber nú staðlaða nafnið heldur stöðunni „renamed".
+    const status = (p.status === 'renamed' && r.status === 'same') ? 'renamed' : r.status;
+    return {
+      file_id: r.fileId, folder, old_name: p.old_name || r.oldName || null, new_name: r.newName || null, status,
+      kt: r.kt || null, reikn_nr: r.number || null, dags: r.date || null, upphaed: r.total || null,
+      kredit: !!r.kredit, missing: r.missing || null, error: r.error || null,
+      flokkur: r.flokkur || null, ar: r.ar || null, updated_at: now,
+    };
+  });
+  const w = await fetch(`${SUPABASE_URL}/rest/v1/reikningar_rename_log?on_conflict=file_id`, {
+    method: 'POST', headers: { ...SBH(), Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(body),
+  });
+  if (!w.ok) throw new Error('log ' + w.status + ' ' + (await w.text()).slice(0, 150));
+}
+async function logPatch(fileId, patch) {
+  await fetch(`${SUPABASE_URL}/rest/v1/reikningar_rename_log?file_id=eq.${encodeURIComponent(fileId)}`, {
+    method: 'PATCH', headers: { ...SBH(), Prefer: 'return=minimal' }, body: JSON.stringify({ ...patch, updated_at: new Date().toISOString() }),
+  });
+}
+async function readLog(folder) {
+  const out = []; const step = 1000;
+  for (let from = 0; from < 20000; from += step) {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/reikningar_rename_log?folder=eq.${encodeURIComponent(folder)}&select=*&order=updated_at.asc`, {
+      headers: { ...SBH(), Range: `${from}-${from + step - 1}` },
+    });
+    if (!r.ok) throw new Error('log ' + r.status + ' ' + (await r.text()).slice(0, 150));
+    const a = await r.json(); out.push(...a); if (a.length < step) break;
+  }
+  return out.map(x => ({
+    fileId: x.file_id, oldName: x.old_name, newName: x.new_name, status: x.status, kt: x.kt || '',
+    number: x.reikn_nr || '', date: x.dags || '', total: x.upphaed || '', kredit: !!x.kredit,
+    missing: x.missing || '', error: x.error || '', renamedAt: x.renamed_at,
+    flokkur: x.flokkur || '', ar: x.ar || null, moved: !!x.flutt_i,
+  }));
+}
 
 // ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
 { const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'reikningar-rename' }); }
