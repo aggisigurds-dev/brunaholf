@@ -8,7 +8,8 @@
 //         got:[{ ord, lotur, sidast }],                     // göt: síða/kt nefnd en enginn eigandi
 //         tolur:{ lotur, med_kt, olokid, kunni_skrifad } }
 //
-// „Ólokið minni“ = lotan snerti kennitölu en skráði ekkert kúnnaminni (kunni_skrifad = 0).
+// „Ólokið minni“ = lotan snerti kennitölu en skráði ekkert kúnnaminni (kunni_skrifad = 0) og hefur ekki verið lokað
+// (minni_lokad_at + minni_lokad_nota: skráð, þegar til eða ekkert varanlegt).
 // 10.12.2026: tölurnar voru reiknaðar úr þeim röðum sem fylgja svarinu, svo „Lotur 7 d“ stóð í 60 (þakið) þegar þær voru
 // 75, og 42 þeirra voru tómar keyrslur tímasettu Arnold-vaktarinnar („Biðröð tóm“). Nú er allt tímabilið talið, tómu
 // vaktirnar eru taldar sér (tolur.tomar_vaktir) og `limit` ræður aðeins hve margar raðir fylgja.
@@ -26,6 +27,9 @@ exports.handler = async (event) => {
 
 // Tímasetta vaktin sem fann ekkert: eitt svar sem byrjar á „Biðröð tóm“. Vakt sem VINNUR verk telst áfram lota.
 function erTomVakt(s) { return (s.turns || 0) <= 1 && /^\s*\**Biðröð tóm/i.test(s.summary || ''); }
+
+// Yfirfarið og lokað (charlize_sessions.minni_lokad_at, 10.12.2026). Sé lotan notuð aftur eftir það telst hún aftur ólokin.
+function minniLokad(s) { return !!s.minni_lokad_at && Date.parse(s.last_at) <= Date.parse(s.minni_lokad_at); }
 
 async function innri(event) {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: CORS, body: '' };
@@ -55,7 +59,7 @@ async function innri(event) {
       tomar_vaktir: allar.length - raun.length, med_kt: 0, olokid: 0, kunni_skrifad: 0 };
     for (const s of raun) {
       const kt = Array.isArray(s.kennitolur) ? s.kennitolur.length : 0;
-      s.olokid = kt > 0 && !(s.kunni_skrifad > 0);
+      s.olokid = kt > 0 && !(s.kunni_skrifad > 0) && !minniLokad(s);
       if (kt) tolur.med_kt++;
       if (s.olokid) tolur.olokid++;
       tolur.kunni_skrifad += s.kunni_skrifad || 0;
