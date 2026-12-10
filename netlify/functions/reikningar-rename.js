@@ -58,6 +58,27 @@ exports.handler = async (event) => {
     }
     // Afturkalla: gamla nafnið aftur og skjalið aftur í upphaflegu möppuna (úr logginum). Aðeins skjöl
     // sem þessi mappa (folder) endurnefndi. Tilefni: master-mappan flokkuð fyrir mistök 10.12.2026.
+    // Flytja: færa skjöl (ekki möppur) í tiltekna möppu, nafnið óbreytt. Til að sækja skjöl sem lentu í
+    // flokkamöppum án þess að logginn næði þeim (10.12.2026). Aldrei eytt.
+    if (body.action === 'flytja') {
+      const til = String(body.til || '').trim();
+      const ids = (Array.isArray(body.fileIds) ? body.fileIds : []).slice(0, 25);
+      if (!til || !ids.length) return json(400, { error: 'til og fileIds vantar' });
+      const results = [];
+      for (const id of ids) {
+        try {
+          const cur = await fetch('https://www.googleapis.com/drive/v3/files/' + id + '?supportsAllDrives=true&fields=parents,mimeType', { headers: { Authorization: `Bearer ${token}` } });
+          const m = await cur.json().catch(() => ({}));
+          if (m.mimeType === 'application/vnd.google-apps.folder') { results.push({ fileId: id, ok: false, error: 'mappa' }); continue; }
+          const parents = m.parents || [];
+          if (parents.includes(til)) { results.push({ fileId: id, ok: true, kyrrt: true }); continue; }
+          const r = await fetch('https://www.googleapis.com/drive/v3/files/' + id + '?supportsAllDrives=true&fields=id&addParents=' + encodeURIComponent(til) + (parents.length ? '&removeParents=' + encodeURIComponent(parents.join(',')) : ''), {
+            method: 'PATCH', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: '{}' });
+          results.push(r.ok ? { fileId: id, ok: true } : { fileId: id, ok: false, error: (await r.text()).slice(0, 120) });
+        } catch (e) { results.push({ fileId: id, ok: false, error: String(e.message || e) }); }
+      }
+      return json(200, { flutt: results.filter(r => r.ok).length, villur: results.filter(r => !r.ok).length, results });
+    }
     if (body.action === 'afturkalla') {
       const folder = String(body.folder || '').trim();
       const ids = (Array.isArray(body.fileIds) ? body.fileIds : []).slice(0, 25);
