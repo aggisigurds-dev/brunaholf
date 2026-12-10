@@ -50,13 +50,15 @@ function likar(lysing, vorur, n) {
 
 const minnisLykill = (vorunr, lysing) => (vorunr ? 'nr:' + String(vorunr).trim().toLowerCase() : 't:' + String(lysing || '').trim().toLowerCase().replace(/\s+/g, ' '));
 
-/* Línur skjalsins + handbættar, með vistuðum úrskurðum. munad = fyrri tengingar sama seljanda (nýjast fyrst). */
-function linuListi(f, vistadar, munad, vorur) {
+/* Línur skjalsins + handbættar, með vistuðum úrskurðum. munad = fyrri tengingar sama seljanda (nýjast fyrst).
+ * kort = bok_birgja_vara fyrir seljandann (vörunúmer→flokkun/vara/undirflokkur/stuðull); forflokkar óvistaðar línur. */
+function linuListi(f, vistadar, munad, vorur, kort) {
   const g = vskGrunnur(f);
   const eftirNr = new Map((vistadar || []).map((v) => [v.lina_nr, v]));
   const minni = new Map();
   (munad || []).forEach((m) => { const k = minnisLykill(m.vorunr, m.lysing); if (m.vara_id && !minni.has(k)) minni.set(k, m.vara_id); });
   const til = new Set((vorur || []).map((v) => v.id));
+  const kortMap = new Map((kort || []).map((k) => ['nr:' + String(k.vorunr || '').trim().toLowerCase(), k]));
   const bh = f.felag === 'brunaholf';
   const kt = /^\d{10}$/.test(String(f.seljandi_kt || ''));
   const ein = (nr, grunnl, v, handbaett) => {
@@ -65,11 +67,15 @@ function linuListi(f, vistadar, munad, vorur) {
     const upp = faert || handbaett ? tala(v.upphaed_an_vsk) : (g.studull !== null && tala(grunnl.upphaed) !== null ? aura(tala(grunnl.upphaed) * g.studull) : null);
     const lysing = (handbaett ? v.lysing : grunnl.lysing) || '', vorunr = (handbaett ? v.vorunr : grunnl.vorunr) || null;
     const m = minni.get(minnisLykill(vorunr, lysing));
+    const kr = vorunr ? kortMap.get('nr:' + String(vorunr).trim().toLowerCase()) : null;
+    const flokkun = (v && v.flokkun) || (kr ? kr.flokkun : null); // vistuð flokkun ræður; annars kortið
     return {
       nr, id: v ? v.id : null, handbaett, lysing, vorunr, magn, upphaed_an_vsk: upp,
       a_skjali: handbaett ? null : tala(grunnl.upphaed),
       einingaverd: magn > 0 && upp !== null ? aura(upp / magn) : null,
-      flokkun: (v && v.flokkun) || null, vara_id: (v && (bh ? v.bh_vara_id : v.vara_id)) || null, ny_vara: !!(v && v.ny_vara),
+      flokkun, vara_id: (v && (bh ? v.bh_vara_id : v.vara_id)) || (kr && flokkun === 'lager' && bh ? kr.bh_vara_id : null) || null, ny_vara: !!(v && v.ny_vara),
+      undirflokkur_tillaga: !v && kr && kr.flokkun === 'kostnadur' ? (kr.undirflokkur || null) : null,
+      ur_korti: !!(kr && !v), kort_studull: kr ? tala(kr.studull) : null,
       sjalfvirk: bh && kt && !!vorunr, // varan finnst eða stofnast eftir vörunúmeri birgis við færslu
       uppfaera_kaupverd: !!(v && v.uppfaera_kaupverd), byrja_fra_null: !!(v && v.byrja_fra_null),
       faert_at: (v && v.faert_at) || null, faert_af: (v && v.faert_af) || null, faert_i: faert ? (v.bh_hreyfing_id ? 'brunaholf' : 'slokkvitaeki') : null,

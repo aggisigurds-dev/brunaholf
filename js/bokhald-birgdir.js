@@ -40,7 +40,7 @@
   const tilbuin = (l) => !l.faert_at && l.flokkun === 'lager' && !!(l.vara_id || l.ny_vara || l.sjalfvirk);
   function linaHtml(g, l) {
     const verd = talan(l.magn) + ' stk × ' + verdEin(l.einingaverd) + ' = ' + kr(l.upphaed_an_vsk) + ' kr. án VSK';
-    const haus = '<div class="bk-bl-h">' + esc(l.lysing || 'Lína') + (l.vorunr ? ' <span class="rg-sub">' + esc(l.vorunr) + '</span>' : '') + (l.handbaett ? ' <span class="bk-m">handbætt</span>' : '') + '</div><div class="rg-sub">' + verd + '</div>';
+    const haus = '<div class="bk-bl-h">' + esc(l.lysing || 'Lína') + (l.vorunr ? ' <span class="rg-sub">' + esc(l.vorunr) + '</span>' : '') + (l.handbaett ? ' <span class="bk-m">handbætt</span>' : '') + (l.ur_korti ? ' <span class="bk-m" title="Forflokkað eftir vörunúmeri úr efniskorti birgja">úr korti</span>' : '') + '</div><div class="rg-sub">' + verd + '</div>';
     const vara = l.vara_id && (!l.faert_at || l.faert_i === g.felag) ? g.vorur.find((v) => v.id === l.vara_id) : null;
     if (l.faert_at) return '<div class="bk-bl" data-nr="' + l.nr + '">' + haus + '<div class="bk-fært">✓ Fært í birgðir ' + dagur(l.faert_at) + (vara ? ' · ' + esc(vara.nafn) + ' · lager nú ' + (vara.birgdir == null ? 'ótalinn' : talan(vara.birgdir)) : '') + '</div><div><button class="rg-tool" data-bg="afturkalla" data-lina="' + l.id + '">Afturkalla</button></div></div>';
     const birgdahaft = !g.astaeda;
@@ -160,7 +160,7 @@
     // Óvistaðar breytingar lifa endurteiknun spjaldsins; annars er sótt ferskt.
     if (stada[id] && stada[id].g && (stada[id].oviss || stada[id].upptekid || Date.now() - stada[id].kl < 5000)) return teikna(el);
     stada[id] = { g: null, ny: [], bod: '' }; teikna(el);
-    try { stada[id].g = await kalla(id); stada[id].kl = Date.now(); } catch (e) { stada[id].bod = esc(e.message || e); }
+    try { stada[id].g = await kalla(id); stada[id].kl = Date.now(); if ((stada[id].g.linur || []).some((l) => l.ur_korti)) stada[id].oviss = true; } catch (e) { stada[id].bod = esc(e.message || e); }
     teiknaAlla(id);
   }
   window.bokBirgdir = { setja };

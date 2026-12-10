@@ -41,6 +41,23 @@ test('fyrri tenging sama vörunúmers er boðin, en ekkert valið sjálfkrafa; l
   assert.strictEqual(l.munad, 8); assert.strictEqual(l.vara_id, null); assert.strictEqual(l.flokkun, null);
   assert.deepStrictEqual(R.likar('Reykskynjari 10 ára', V), [8]);
 });
+test('kortið forflokkar óvistaðar línur; vistuð flokkun ræður; kostnaðarkort gefur undirflokk-tillögu', () => {
+  const bh = F({ felag: 'brunaholf' });
+  const kortLager = [{ vorunr: 'A1', flokkun: 'lager', bh_vara_id: null, undirflokkur: null, studull: 1 }];
+  const l = R.linuListi(bh, [], [], V, kortLager)[0];
+  assert.strictEqual(l.flokkun, 'lager');           // forflokkað úr korti
+  assert.strictEqual(l.ur_korti, true);
+  assert.strictEqual(l.sjalfvirk, true);            // bh+kt+vörunúmer → finnst/stofnast við færslu
+  assert.strictEqual(R.linaVantar(l, 'brunaholf'), null);
+  const l2 = R.linuListi(bh, [{ lina_nr: 0, flokkun: 'kostnadur' }], [], V, kortLager)[0];
+  assert.strictEqual(l2.flokkun, 'kostnadur');       // vistuð flokkun ræður yfir korti
+  assert.strictEqual(l2.ur_korti, false);
+  const kortKostn = [{ vorunr: 'A1', flokkun: 'kostnadur', bh_vara_id: null, undirflokkur: 'einnota', studull: 1 }];
+  const l3 = R.linuListi(bh, [], [], V, kortKostn)[0];
+  assert.strictEqual(l3.flokkun, 'kostnadur');
+  assert.strictEqual(l3.undirflokkur_tillaga, 'einnota');
+  assert.strictEqual(R.linuListi(bh, [], [], V)[0].flokkun, null); // ekkert kort → óbreytt
+});
 test('óheilt magn færist ekki', () => {
   assert.strictEqual(R.linaVantar({ flokkun: 'lager', vara_id: 7, magn: 1.5, upphaed_an_vsk: 10 }), 'magn þarf að vera heil tala');
 });
