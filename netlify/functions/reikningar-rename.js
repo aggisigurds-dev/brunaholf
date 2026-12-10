@@ -74,7 +74,8 @@ exports.handler = async (event) => {
       try {
         let qs = 'supportsAllDrives=true&fields=id,name,parents', target = '', fromParents = '';
         if (sortInto && FLOKKAR[it.flokkur] && it.ar) {
-          target = await ensurePath(sortInto, [String(it.ar), ...FLOKKAR[it.flokkur]], token, folderCache);
+          if (!folderCache.__rot) folderCache.__rot = await sortRoot(sortInto, token);
+          target = await ensurePath(folderCache.__rot, [String(it.ar), ...FLOKKAR[it.flokkur]], token, folderCache);
           const cur = await fetch('https://www.googleapis.com/drive/v3/files/' + it.fileId + '?supportsAllDrives=true&fields=parents', { headers: { Authorization: `Bearer ${token}` } });
           fromParents = ((await cur.json().catch(() => ({}))).parents || []).join(',');
           if (target && !fromParents.split(',').includes(target)) qs += '&addParents=' + encodeURIComponent(target) + (fromParents ? '&removeParents=' + encodeURIComponent(fromParents) : '');
@@ -366,6 +367,21 @@ async function nameTaken(name, fileId, token, parent) {
   if (!r.ok) return false;
   const d = await r.json();
   return (d.files || []).some(x => x.id !== fileId);
+}
+// Sé valin mappa sjálf hluti flokkunartrésins (<ár>, Búðarsala, Úttektir, Slökkvitæki, Brunakerfi)
+// er farið upp að safnmöppunni. Annars yrði til <ár>/<ár>/Búðarsala (gerðist 10.12.2026 þegar „2024“ var valin).
+const TRE_NOFN = new Set(['Búðarsala', 'Úttektir', 'Slökkvitæki', 'Brunakerfi']);
+async function sortRoot(folder, token) {
+  let id = folder;
+  for (let i = 0; i < 4; i++) {
+    const r = await fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?supportsAllDrives=true&fields=name,parents', { headers: { Authorization: `Bearer ${token}` } });
+    if (!r.ok) return id;
+    const m = await r.json();
+    const nm = String(m.name || '').trim();
+    if (!(/^(19|20)\d\d$/.test(nm) || TRE_NOFN.has(nm)) || !(m.parents || [])[0]) return id;
+    id = m.parents[0];
+  }
+  return id;
 }
 // Finnur eða stofnar <rót>/<a>/<b> (undirmöppur). Aldrei eytt, aldrei endurnefnt.
 async function ensurePath(root, names, token, cache) {
