@@ -7077,7 +7077,7 @@ function renderBakendi(t){
           </div>
           <div>
             <label style="${labelStyle}">Reikninga-mappa</label>
-            <input id="bk-rn-folder" value="1FHHX99LRB_9w_LqwHIY57T4l9mLMID7p" style="${inpMono};width:100%;box-sizing:border-box;height:42px">
+            <input id="bk-rn-folder" value="" placeholder="Veldu möppu, t.d. Stolpi 2023 (ekki master)" style="${inpMono};width:100%;box-sizing:border-box;height:42px">
             <div style="${hint}">Djúpskönnun les hvert PDF (hægara). Tvítök merkt „TVÍTAK?" svo þú getir eytt aukaeintökum.</div>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
@@ -9175,6 +9175,8 @@ function renderBakendi(t){
   async function scanRename(){
     const f = driveFolderId(($rnFolder.value || '').trim());
     if (!f) { $rnResults.innerHTML = '<div class="empty">Vantar möppu-id.</div>'; return; }
+    // Agnar 10.12.2026: Stólpa-söfnin (2023, 2024) haldast sér — master-mappan er ekki flokkuð óvart.
+    if (f === '1FHHX99LRB_9w_LqwHIY57T4l9mLMID7p' && !confirm('Þetta er MASTER-mappan (Reikningar - Invoices). Á virkilega að endurnefna og flokka skjölin í henni?')) return;
     rnBusy = true; rnStop = false;
     $rnScan.disabled = $rnApply.disabled = true; $rnStopBtn.style.display = '';
     try {
