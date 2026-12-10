@@ -10173,7 +10173,8 @@ function tvMaster(ar){
     if (!syn.some(v => v.verk === W.val)) W.val = syn.length ? syn[0].verk : null;
     const merki = v => {
       if (v.ogreitt > 0) return '<span class="tvm-b tvm-warn">⚠ ógreitt ' + fm(v.ogreitt) + '</span>';
-      if (v.tegund === 'timavinna' && v.klst > 0 && !v.reikningsfaert && !v.osent_drog) return '<span class="tvm-b tvm-warn">⚠ ekkert sent</span>';
+      if (v.tegund === 'timavinna' && v.klst > 0 && !v.reikningsfaert && !v.osent_drog) return (v.drog || []).some(d => d.stada === 'invoiced')
+        ? '<span class="tvm-b tvm-info">reikningsfært skv. drögum</span>' : '<span class="tvm-b tvm-warn">⚠ ekkert sent</span>';
       if (v.osent_drog > 0) return '<span class="tvm-b tvm-info">drög ' + fm(v.osent_drog) + '</span>';
       if (v.reikningsfaert > 0) return '<span class="tvm-b tvm-ok">✓ greitt</span>';
       return '<span class="tvm-b tvm-mut">' + (v.tegund === 'innra' ? 'innra' : v.tegund === 'fastur' ? 'fast verk' : '—') + '</span>';
@@ -10189,7 +10190,8 @@ function tvMaster(ar){
       const man = [...new Set([...(v.manudir || []).map(m => m.manudur), ...Object.keys(dm)])].sort();
       const klstM = {}; for (const m of (v.manudir || [])) klstM[m.manudur] = m.klst;
       const mRows = man.map(m => '<tr><td>' + fmo(m) + '</td><td class="n">' + (klstM[m] ? fk(klstM[m]) : '—') + '</td><td>'
-        + ((dm[m] || []).map(d => esc(STADA[d.stada] || d.stada) + (d.upphaed > 1 ? ' · ' + fm(d.upphaed) + ' kr' : '') + (d.klst ? ' · ' + fk(d.klst) + ' klst' : '')).join('<br>') || '<span style="color:#b5522a">engin drög</span>') + '</td></tr>').join('');
+        + ((dm[m] || []).map(d => esc(STADA[d.stada] || d.stada) + (d.upphaed > 1 ? ' · ' + fm(d.upphaed) + ' kr' : '') + (d.klst ? ' · ' + fk(d.klst) + ' klst' : '')
+            + (d.osent ? ' <b style="color:#465b80">· ósent</b>' : d.a_reikningi ? ' <small>· á reikningi</small>' : (d.stada === 'draft' || d.stada === 'overdue') ? ' <small>· eldri en síðasti reikningur</small>' : '')).join('<br>') || '<span style="color:#b5522a">engin drög</span>') + '</td></tr>').join('');
       const greittCell = r => r.banki ? '<td class="ok">✓ banki ' + fd(r.banki) + '</td>' : r.greitt ? '<td class="ok">✓ Payday' + (r.payday_greitt ? ' ' + fd(r.payday_greitt) : '') + '</td>' : '<td class="warn">⚠ ógreitt' + (r.gjalddagi ? ' (gjd. ' + fd(r.gjalddagi) + ')' : '') + '</td>';
       const rRows = (v.reikningar || []).map(r => '<tr><td>' + esc(r.nr) + '</td><td>' + fd(r.dags) + '</td><td class="n">' + fm(r.upphaed) + '</td>' + greittCell(r)
         + '<td><a href="/api/payday-invoice-pdf?tilvisun=' + encodeURIComponent(r.nr) + '" target="_blank" rel="noopener" style="text-decoration:none">📄</a></td></tr>').join('');

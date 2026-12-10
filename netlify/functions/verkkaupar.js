@@ -125,7 +125,7 @@ async function rukkadTimar() {
   // draftMonths: hvaða (verkstaður, mánuður) eiga billing-drög (hvaða staða sem er nema void/skipped). merged = í reikningi.
   const invoiced = {}, drafted = {}, draftMonths = {}, skipMonths = {};
   for (const d of drafts) {
-    const st = String(d.status || ''), ws = d.worksite_name;
+    const st = String(d.status || ''), ws = d.worksite_name ? (aliasMap[d.worksite_name] || d.worksite_name) : null;
     if (!ws) continue;
     if (/^\d{4}-\d{2}$/.test(String(d.work_month || ''))) {
       if (st === 'void' || st === 'skipped') (skipMonths[ws] = skipMonths[ws] || new Set()).add(d.work_month);
@@ -139,40 +139,46 @@ async function rukkadTimar() {
   const draftMonthsOut = {}; for (const ws of Object.keys(draftMonths)) draftMonthsOut[ws] = [...draftMonths[ws]];
   const skipMonthsOut = {}; for (const ws of Object.keys(skipMonths)) skipMonthsOut[ws] = [...skipMonths[ws]];
   // Þekktir rukkanlegir verkstaðir (verðskrá + kort) — svo innri verk (Brunahólf almennt, Slökkvitæki ehf) detti úr samanburði.
-  const knownWs = [...new Set([...pg.map((p) => p.worksite_name), ...map.map((m) => m.worksite_name)].filter(Boolean))];
-  const rateByWs = {}; for (const p of pg) if (p.worksite_name && Number(p.dagvinna_rate) > 0) rateByWs[p.worksite_name] = Number(p.dagvinna_rate);
+  const knownWs = [...new Set([...pg.map((p) => p.worksite_name), ...map.map((m) => m.worksite_name)].filter(Boolean).flatMap((w) => [w, aliasMap[w] || w]))];
+  const rateByWs = {}; for (const p of pg) if (p.worksite_name && Number(p.dagvinna_rate) > 0) { rateByWs[p.worksite_name] = Number(p.dagvinna_rate); const c = aliasMap[p.worksite_name]; if (c && !rateByWs[c]) rateByWs[c] = Number(p.dagvinna_rate); }
   // 09.12.2026 (Agnar: „Fjallaböðin var sendur reikningur í júní"): sendir Payday-reikningar paraðir við verkstað, svo mánuður sem
   // drögin segja óunninn en var RUKKAÐUR á Payday-reikningi (337 júní-Fjallaböðin, 367 Stangarhyl) birtist sem „rukkað síðar á X".
   // Röð: worksite_match → drög með payday_invoice_id = reikningur → drög með sömu upphæð (±0,5 %, sama kt ef þekkt) → kúnni með einn verkstað.
-  const invoicesByWs = kortleggjaReikninga(invs, allDrafts, pg, map).byWs;
+  const invoicesByWs = kortleggjaReikninga(invs, allDrafts, pg, map, aliasMap).byWs;
   return json(200, { aliasMap, invoiced, drafted, draftMonths: draftMonthsOut, skipMonths: skipMonthsOut, invoicesByWs, knownWs, rateByWs, generated_at: new Date().toISOString() });
 }
 
 // Payday-reikningur → verkstaður (09–10.12.2026). Röð: worksite_match → drög með payday_invoice_id = reikningur → drög með sömu
 // upphæð (±0,5 %, sama kt ef þekkt) → kúnni sem á aðeins einn verkstað. Skilar { byWs: {verkstaður: [reikn.]}, opadir: [reikn.] }.
-function kortleggjaReikninga(invs, allDrafts, pg, map) {
+function kortleggjaReikninga(invs, allDrafts, pg, map, aliasMap = {}) {
   const dg = (s) => String(s || '').replace(/\D/g, '');
+  const canon = (n) => { const t = String(n || '').trim(); return t ? (aliasMap[t] || t) : null; };
+  const known = new Set([...pg.map((p) => canon(p.worksite_name)), ...map.map((m) => canon(m.worksite_name))].filter(Boolean));
   const custWs = new Map(), nameWs = new Map();
   for (const r of [...pg.map((p) => [p.kennitala, p.customer_name, p.worksite_name]), ...map.map((m) => [m.kt_greidanda, m.customer_name, m.worksite_name])]) {
     if (!r[2]) continue;
-    if (dg(r[0])) (custWs.get(dg(r[0])) || custWs.set(dg(r[0]), new Set()).get(dg(r[0]))).add(r[2]);
-    const nk = String(r[1] || '').trim().toLowerCase(); if (nk) (nameWs.get(nk) || nameWs.set(nk, new Set()).get(nk)).add(r[2]);
+    const cw = canon(r[2]);
+    if (dg(r[0])) (custWs.get(dg(r[0])) || custWs.set(dg(r[0]), new Set()).get(dg(r[0]))).add(cw);
+    const nk = String(r[1] || '').trim().toLowerCase(); if (nk) (nameWs.get(nk) || nameWs.set(nk, new Set()).get(nk)).add(cw);
   }
   const usedD = new Set(), byWs = {}, opadir = [];
   for (const v of invs) {
     const upph = Math.round(Number(v.upphaed_total) || 0); if (!(upph > 0)) continue;
     const kt = dg(v.kt_greidanda);
-    let ws = String(v.worksite_match || '').trim() || null, via = ws ? 'verkstaður' : null;
-    if (!ws) { const d = allDrafts.find((x) => !usedD.has(x) && x.payday_invoice_id != null && Number(x.payday_invoice_id) === Number(v.id)); if (d) { usedD.add(d); ws = d.worksite_name; via = 'drög'; } }
-    if (!ws) { const d = allDrafts.find((x) => !usedD.has(x) && Math.abs(Math.round(Number(x.total_m_vsk) || 0) - upph) <= Math.max(2, upph * 0.005) && (!kt || !dg(x.kennitala) || dg(x.kennitala) === kt)); if (d) { usedD.add(d); ws = d.worksite_name; via = 'upphæð'; } }
+    // worksite_match ræður aðeins ef það er skráður verkstaður (eftir alias); annars frjáls texti → reyna drög fyrst (10.12, Lífland 288).
+    const wm = canon(v.worksite_match);
+    let ws = wm && known.has(wm) ? wm : null, via = ws ? 'verkstaður' : null;
+    if (!ws) { const d = allDrafts.find((x) => !usedD.has(x) && x.payday_invoice_id != null && Number(x.payday_invoice_id) === Number(v.id)); if (d) { usedD.add(d); ws = canon(d.worksite_name); via = 'drög'; } }
+    if (!ws) { const d = allDrafts.find((x) => !usedD.has(x) && Math.abs(Math.round(Number(x.total_m_vsk) || 0) - upph) <= Math.max(2, upph * 0.005) && (!kt || !dg(x.kennitala) || dg(x.kennitala) === kt)); if (d) { usedD.add(d); ws = canon(d.worksite_name); via = 'upphæð'; } }
     if (!ws) { const s1 = (kt && custWs.get(kt)) || nameWs.get(String(v.customer_name || '').trim().toLowerCase()); if (s1 && s1.size === 1) { ws = [...s1][0]; via = 'kúnni'; } }
+    if (!ws && wm) { ws = wm; via = 'verkstaður?'; }
     const row = { id: v.id, nr: String(v.tilvisun || '').replace(/\.0+$/, ''), dags: v.utgafudagur, gjalddagi: v.gjalddagi || null, upphaed: upph, kt,
       kunni: v.customer_name || null, greitt: v.status === 'PAID', payday_greitt: v.greidsla_date || null, via };
     if (!ws) { opadir.push(row); continue; }
     (byWs[ws] = byWs[ws] || []).push(row);
   }
   for (const w of Object.keys(byWs)) byWs[w].sort((a, b) => String(a.dags).localeCompare(String(b.dags)));
-  return { byWs, opadir };
+  return { byWs, opadir, notadirDrog: usedD };
 }
 
 // 10.12.2026 (Agnar: „heildar Tímavera master yfirlit, að ég geti flett á milli verka, séð heild, hvað er sent fyrir").
@@ -192,14 +198,15 @@ async function timaveraMaster(ar) {
   ]);
   const aliasMap = {}; for (const a of aliases) if (a && a.alias) aliasMap[a.alias] = a.canonical_name;
   const FASTIR = /landss?p[ií]tal|veikind|heklu\s*reit|dalvegur/i;
-  const known = new Set([...pg.map((p) => p.worksite_name), ...map.map((m) => m.worksite_name)].filter(Boolean));
+  const canon = (n) => { const t = String(n || '').trim(); return t ? (aliasMap[t] || t) : null; };
+  const known = new Set([...pg.map((p) => canon(p.worksite_name)), ...map.map((m) => canon(m.worksite_name))].filter(Boolean));
   const rate = {}, kunni = {};
-  for (const p of pg) { if (p.worksite_name && Number(p.dagvinna_rate) > 0) rate[p.worksite_name] = Number(p.dagvinna_rate); if (p.worksite_name && p.customer_name) kunni[p.worksite_name] = p.customer_name; }
-  for (const m of map) if (m.worksite_name && m.customer_name && !kunni[m.worksite_name]) kunni[m.worksite_name] = m.customer_name;
+  for (const p of pg) { const c = canon(p.worksite_name); if (!c) continue; if (Number(p.dagvinna_rate) > 0 && !rate[c]) rate[c] = Number(p.dagvinna_rate); if (p.customer_name && !kunni[c]) kunni[c] = p.customer_name; }
+  for (const m of map) { const c = canon(m.worksite_name); if (c && m.customer_name && !kunni[c]) kunni[c] = m.customer_name; }
   const r1 = (n) => Math.round(n * 10) / 10;
   // Bankinn: greiðsla per reikningur (kt + upphæð ±0,2 %, eftir útgáfudag − 3 d.)
   const bankUsed = new Set();
-  const { byWs, opadir } = kortleggjaReikninga(invs, drafts, pg, map);
+  const { byWs, opadir, notadirDrog } = kortleggjaReikninga(invs, drafts, pg, map, aliasMap);
   const merkjaBanka = (r) => {
     if (!r.kt) return;
     const b = bank.find((x) => !bankUsed.has(x.id) && String(x.motadili_kt || '').replace(/\D/g, '') === r.kt && Math.abs(Number(x.upphaed) - r.upphaed) <= Math.max(2, r.upphaed * 0.002) && String(x.bokunardagur) >= String(r.dags || ''));
@@ -220,13 +227,17 @@ async function timaveraMaster(ar) {
   const drogBy = {};
   for (const d of drafts) {
     if (!d.worksite_name || !String(d.work_month || '').startsWith(String(ar))) continue;
-    (drogBy[d.worksite_name] = drogBy[d.worksite_name] || []).push({ manudur: d.work_month, stada: d.status, upphaed: Math.round(Number(d.total_m_vsk) || 0),
-      klst: r1((Number(d.hours_dagvinna) || 0) + (Number(d.hours_eftirvinna) || 0)), sameinad: !!d.merged_into });
+    const c = canon(d.worksite_name);
+    (drogBy[c] = drogBy[c] || []).push({ manudur: d.work_month, stada: d.status, upphaed: Math.round(Number(d.total_m_vsk) || 0),
+      klst: r1((Number(d.hours_dagvinna) || 0) + (Number(d.hours_eftirvinna) || 0)), sameinad: !!d.merged_into, a_reikningi: notadirDrog.has(d) });
   }
   for (const ws of [...Object.keys(byWs), ...Object.keys(drogBy)]) verk(ws);
   const listi = Object.values(V).map((o) => {
     const ws = o.verk, rt = rate[ws] || 9951, inv = byWs[ws] || [], dr = (drogBy[ws] || []).sort((a, b) => String(a.manudur).localeCompare(String(b.manudur)));
-    const ose = dr.filter((x) => !['invoiced', 'void', 'skipped', 'merged'].includes(String(x.stada)) && !x.sameinad && x.upphaed > 1);
+    // Ósend drög = drög sem eru hvorki pöruð við reikning né frá mánuði sem síðari reikningur á verkið nær yfir (Stangarhyl júl+ágú = 367).
+    const sidastaReikn = inv.reduce((m, x) => (String(x.dags || '').slice(0, 7) > m ? String(x.dags).slice(0, 7) : m), '');
+    const ose = dr.filter((x) => !['invoiced', 'void', 'skipped', 'merged'].includes(String(x.stada)) && !x.sameinad && !x.a_reikningi && x.upphaed > 1 && (!sidastaReikn || String(x.manudur) > sidastaReikn));
+    for (const x of dr) x.osent = ose.includes(x);
     const tegund = FASTIR.test(ws) ? 'fastur' : (known.has(ws) ? 'timavinna' : 'innra');
     return {
       verk: ws, tegund, kunni: kunni[ws] || null, taxti: rt,
