@@ -9114,7 +9114,7 @@ function renderBakendi(t){
   const rnRowsAll = () => Object.values(rnMap);
   // Skjal sem á að endurnefna og/eða flytja í flokkamöppu
   function rnNeedsAction(x, sort) {
-    if (x.status === 'ready' && x.newName && x.newName !== x.oldName) return true;
+    if ((x.status === 'ready' || x.status === 'tvitak') && x.newName && x.newName !== x.oldName) return true;
     if (sort && (x.status === 'same' || x.status === 'ready') && x.flokkur && x.ar && !x.moved) return true;
     return false;
   }

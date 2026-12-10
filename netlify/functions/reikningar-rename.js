@@ -72,13 +72,6 @@ exports.handler = async (event) => {
     for (const it of items) {
       if (!it || !it.fileId || !it.newName) { continue; }
       try {
-        // Annað skjal ber þegar nýja nafnið → ekki endurnefna (tvítak sem maður skoðar).
-        const clash = await nameTaken(it.newName, it.fileId, token).catch(() => false);
-        if (clash) {
-          skipped++; results.push({ fileId: it.fileId, ok: false, tvitak: true, error: 'Annað skjal ber þetta nafn' });
-          if (logFolder) await logPatch(it.fileId, { status: 'tvitak', error: 'Annað skjal ber þegar nafnið' }).catch(() => {});
-          continue;
-        }
         let qs = 'supportsAllDrives=true&fields=id,name,parents', target = '', fromParents = '';
         if (sortInto && FLOKKAR[it.flokkur] && it.ar) {
           target = await ensurePath(sortInto, [String(it.ar), ...FLOKKAR[it.flokkur]], token, folderCache);
@@ -86,6 +79,15 @@ exports.handler = async (event) => {
           fromParents = ((await cur.json().catch(() => ({}))).parents || []).join(',');
           if (target && !fromParents.split(',').includes(target)) qs += '&addParents=' + encodeURIComponent(target) + (fromParents ? '&removeParents=' + encodeURIComponent(fromParents) : '');
           else target = '';
+        }
+        // Annað skjal í SÖMU safnmöppu (eða markmöppunni) ber þegar nýja nafnið → ekki endurnefna (TVÍTAK).
+        // Eintök í öðrum möppum (t.d. master) skipta ekki máli: Agnar vill 2024-safnið sér (10.12.2026).
+        const clash = await nameTaken(it.newName, it.fileId, token, target || '').catch(() => false)
+          || (logFolder ? await logClash(logFolder, it.newName, it.fileId).catch(() => false) : false);
+        if (clash) {
+          skipped++; results.push({ fileId: it.fileId, ok: false, tvitak: true, error: 'Annað skjal í safninu ber þetta nafn' });
+          if (logFolder) await logPatch(it.fileId, { status: 'tvitak', error: 'Annað skjal í safninu ber þegar nafnið' }).catch(() => {});
+          continue;
         }
         const r = await fetch('https://www.googleapis.com/drive/v3/files/' + it.fileId + '?' + qs, {
           method: 'PATCH',
@@ -357,8 +359,9 @@ function withTimeout(p, ms) {
 }
 const dq = v => String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 // Er annað (ekki-ruslað) skjal í Drive þegar með þetta nafn?
-async function nameTaken(name, fileId, token) {
-  const params = new URLSearchParams({ q: "name = '" + dq(name) + "' and trashed = false", fields: 'files(id)', pageSize: '5', includeItemsFromAllDrives: 'true', supportsAllDrives: 'true', corpora: 'allDrives' });
+async function nameTaken(name, fileId, token, parent) {
+  if (!parent) return false;
+  const params = new URLSearchParams({ q: "'" + dq(parent) + "' in parents and name = '" + dq(name) + "' and trashed = false", fields: 'files(id)', pageSize: '5', includeItemsFromAllDrives: 'true', supportsAllDrives: 'true', corpora: 'allDrives' });
   const r = await fetch('https://www.googleapis.com/drive/v3/files?' + params, { headers: { Authorization: `Bearer ${token}` } });
   if (!r.ok) return false;
   const d = await r.json();
@@ -412,6 +415,11 @@ async function logRows(folder, rows) {
     method: 'POST', headers: { ...SBH(), Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(body),
   });
   if (!w.ok) throw new Error('log ' + w.status + ' ' + (await w.text()).slice(0, 150));
+}
+async function logClash(folder, name, fileId) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/reikningar_rename_log?folder=eq.${encodeURIComponent(folder)}&new_name=eq.${encodeURIComponent(name)}&status=eq.renamed&file_id=neq.${encodeURIComponent(fileId)}&select=file_id&limit=1`, { headers: SBH() });
+  const a = await r.json().catch(() => []);
+  return Array.isArray(a) && a.length > 0;
 }
 async function logPatch(fileId, patch) {
   await fetch(`${SUPABASE_URL}/rest/v1/reikningar_rename_log?file_id=eq.${encodeURIComponent(fileId)}`, {
