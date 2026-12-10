@@ -69,6 +69,7 @@ exports.handler = async (event) => {
     if (event.httpMethod !== 'GET') return json(405, { error: 'Method not allowed' });
     const q = event.queryStringParameters || {};
     if (q.rukkad_timar) return await rukkadTimar();
+    if (q.timavera_master) return await timaveraMaster(Number(q.ar) || new Date().getFullYear());
     if (q.nytt) return await nytt();
     if (q.samningar) { const h = await notandi(event); if (!h.ok) return lokad(h.villa); return await samningar(); }
     if (q.name) {
@@ -143,6 +144,13 @@ async function rukkadTimar() {
   // 09.12.2026 (Agnar: „Fjallaböðin var sendur reikningur í júní"): sendir Payday-reikningar paraðir við verkstað, svo mánuður sem
   // drögin segja óunninn en var RUKKAÐUR á Payday-reikningi (337 júní-Fjallaböðin, 367 Stangarhyl) birtist sem „rukkað síðar á X".
   // Röð: worksite_match → drög með payday_invoice_id = reikningur → drög með sömu upphæð (±0,5 %, sama kt ef þekkt) → kúnni með einn verkstað.
+  const invoicesByWs = kortleggjaReikninga(invs, allDrafts, pg, map).byWs;
+  return json(200, { aliasMap, invoiced, drafted, draftMonths: draftMonthsOut, skipMonths: skipMonthsOut, invoicesByWs, knownWs, rateByWs, generated_at: new Date().toISOString() });
+}
+
+// Payday-reikningur → verkstaður (09–10.12.2026). Röð: worksite_match → drög með payday_invoice_id = reikningur → drög með sömu
+// upphæð (±0,5 %, sama kt ef þekkt) → kúnni sem á aðeins einn verkstað. Skilar { byWs: {verkstaður: [reikn.]}, opadir: [reikn.] }.
+function kortleggjaReikninga(invs, allDrafts, pg, map) {
   const dg = (s) => String(s || '').replace(/\D/g, '');
   const custWs = new Map(), nameWs = new Map();
   for (const r of [...pg.map((p) => [p.kennitala, p.customer_name, p.worksite_name]), ...map.map((m) => [m.kt_greidanda, m.customer_name, m.worksite_name])]) {
@@ -150,7 +158,7 @@ async function rukkadTimar() {
     if (dg(r[0])) (custWs.get(dg(r[0])) || custWs.set(dg(r[0]), new Set()).get(dg(r[0]))).add(r[2]);
     const nk = String(r[1] || '').trim().toLowerCase(); if (nk) (nameWs.get(nk) || nameWs.set(nk, new Set()).get(nk)).add(r[2]);
   }
-  const usedD = new Set(), invoicesByWs = {};
+  const usedD = new Set(), byWs = {}, opadir = [];
   for (const v of invs) {
     const upph = Math.round(Number(v.upphaed_total) || 0); if (!(upph > 0)) continue;
     const kt = dg(v.kt_greidanda);
@@ -158,11 +166,93 @@ async function rukkadTimar() {
     if (!ws) { const d = allDrafts.find((x) => !usedD.has(x) && x.payday_invoice_id != null && Number(x.payday_invoice_id) === Number(v.id)); if (d) { usedD.add(d); ws = d.worksite_name; via = 'drög'; } }
     if (!ws) { const d = allDrafts.find((x) => !usedD.has(x) && Math.abs(Math.round(Number(x.total_m_vsk) || 0) - upph) <= Math.max(2, upph * 0.005) && (!kt || !dg(x.kennitala) || dg(x.kennitala) === kt)); if (d) { usedD.add(d); ws = d.worksite_name; via = 'upphæð'; } }
     if (!ws) { const s1 = (kt && custWs.get(kt)) || nameWs.get(String(v.customer_name || '').trim().toLowerCase()); if (s1 && s1.size === 1) { ws = [...s1][0]; via = 'kúnni'; } }
-    if (!ws) continue;
-    (invoicesByWs[ws] = invoicesByWs[ws] || []).push({ nr: String(v.tilvisun || '').replace(/\.0+$/, ''), dags: v.utgafudagur, upphaed: upph, greitt: v.status === 'PAID', via });
+    const row = { id: v.id, nr: String(v.tilvisun || '').replace(/\.0+$/, ''), dags: v.utgafudagur, gjalddagi: v.gjalddagi || null, upphaed: upph, kt,
+      kunni: v.customer_name || null, greitt: v.status === 'PAID', payday_greitt: v.greidsla_date || null, via };
+    if (!ws) { opadir.push(row); continue; }
+    (byWs[ws] = byWs[ws] || []).push(row);
   }
-  for (const w of Object.keys(invoicesByWs)) invoicesByWs[w].sort((a, b) => String(a.dags).localeCompare(String(b.dags)));
-  return json(200, { aliasMap, invoiced, drafted, draftMonths: draftMonthsOut, skipMonths: skipMonthsOut, invoicesByWs, knownWs, rateByWs, generated_at: new Date().toISOString() });
+  for (const w of Object.keys(byWs)) byWs[w].sort((a, b) => String(a.dags).localeCompare(String(b.dags)));
+  return { byWs, opadir };
+}
+
+// 10.12.2026 (Agnar: „heildar Tímavera master yfirlit, að ég geti flett á milli verka, séð heild, hvað er sent fyrir").
+// Öll verk ársins: Tímaveru-tímar (timavera_entries, project_aliases) per mánuð og starfsmann, taxti og virði, greiðandi,
+// drög per mánuð, og sendir Payday-reikningar (kortleggjaReikninga) með greiðslustöðu úr Payday OG bankanum (bok_bankafaerslur).
+// Aðeins lestur. Föst verk (Landspítali, veikindi, Heklureitur, Dalvegur) merkt 'fastur', verk utan verðskrár/korts 'innra'.
+async function timaveraMaster(ar) {
+  const fra = ar + '-01-01', til = (ar + 1) + '-01-01';
+  const [tv, aliases, pg, map, drafts, invs, bank] = await Promise.all([
+    sbAll(`timavera_entries?select=date,hours,employee,project&date=gte.${fra}&date=lt.${til}`),
+    sb('project_aliases?select=canonical_name,alias'),
+    sb('pricing_guide?select=worksite_name,dagvinna_rate,customer_name,kennitala'),
+    sbAll('customer_worksite_map?select=worksite_name,customer_name,kt_greidanda'),
+    sbAll('invoice_drafts?select=worksite_name,work_month,status,total_m_vsk,hours_dagvinna,hours_eftirvinna,payday_invoice_id,kennitala,customer_name,merged_into'),
+    sbAll(`invoices?select=id,tilvisun,customer_name,kt_greidanda,upphaed_total,status,utgafudagur,gjalddagi,greidsla_date,worksite_match&source=eq.payday&status=in.(PAID,SENT)&utgafudagur=gte.${fra}&utgafudagur=lt.${til}`),
+    sbAll(`bok_bankafaerslur?select=id,bokunardagur,upphaed,motadili_kt&felag=eq.brunaholf&upphaed=gt.0&bokunardagur=gte.${fra}`).catch(() => []),
+  ]);
+  const aliasMap = {}; for (const a of aliases) if (a && a.alias) aliasMap[a.alias] = a.canonical_name;
+  const FASTIR = /landss?p[ií]tal|veikind|heklu\s*reit|dalvegur/i;
+  const known = new Set([...pg.map((p) => p.worksite_name), ...map.map((m) => m.worksite_name)].filter(Boolean));
+  const rate = {}, kunni = {};
+  for (const p of pg) { if (p.worksite_name && Number(p.dagvinna_rate) > 0) rate[p.worksite_name] = Number(p.dagvinna_rate); if (p.worksite_name && p.customer_name) kunni[p.worksite_name] = p.customer_name; }
+  for (const m of map) if (m.worksite_name && m.customer_name && !kunni[m.worksite_name]) kunni[m.worksite_name] = m.customer_name;
+  const r1 = (n) => Math.round(n * 10) / 10;
+  // Bankinn: greiðsla per reikningur (kt + upphæð ±0,2 %, eftir útgáfudag − 3 d.)
+  const bankUsed = new Set();
+  const { byWs, opadir } = kortleggjaReikninga(invs, drafts, pg, map);
+  const merkjaBanka = (r) => {
+    if (!r.kt) return;
+    const b = bank.find((x) => !bankUsed.has(x.id) && String(x.motadili_kt || '').replace(/\D/g, '') === r.kt && Math.abs(Number(x.upphaed) - r.upphaed) <= Math.max(2, r.upphaed * 0.002) && String(x.bokunardagur) >= String(r.dags || ''));
+    if (b) { bankUsed.add(b.id); r.banki = String(b.bokunardagur).slice(0, 10); r.greitt = true; }
+  };
+  for (const w of Object.keys(byWs)) byWs[w].forEach(merkjaBanka);
+  opadir.forEach(merkjaBanka);
+  // Tímavera per verkstaður
+  const V = {};
+  const verk = (ws) => (V[ws] = V[ws] || { verk: ws, klst: 0, faerslur: 0, manudir: {}, starfsmenn: {} });
+  for (const e of tv) {
+    const h = Number(e.hours) || 0; if (!(h > 0)) continue;
+    const ws = aliasMap[e.project] || e.project || '(ekkert verk)';
+    const o = verk(ws), m = String(e.date || '').slice(0, 7), emp = e.employee || '—';
+    o.klst += h; o.faerslur++; o.manudir[m] = (o.manudir[m] || 0) + h; o.starfsmenn[emp] = (o.starfsmenn[emp] || 0) + h;
+  }
+  // Drög ársins per verkstaður/mánuð
+  const drogBy = {};
+  for (const d of drafts) {
+    if (!d.worksite_name || !String(d.work_month || '').startsWith(String(ar))) continue;
+    (drogBy[d.worksite_name] = drogBy[d.worksite_name] || []).push({ manudur: d.work_month, stada: d.status, upphaed: Math.round(Number(d.total_m_vsk) || 0),
+      klst: r1((Number(d.hours_dagvinna) || 0) + (Number(d.hours_eftirvinna) || 0)), sameinad: !!d.merged_into });
+  }
+  for (const ws of [...Object.keys(byWs), ...Object.keys(drogBy)]) verk(ws);
+  const listi = Object.values(V).map((o) => {
+    const ws = o.verk, rt = rate[ws] || 9951, inv = byWs[ws] || [], dr = (drogBy[ws] || []).sort((a, b) => String(a.manudur).localeCompare(String(b.manudur)));
+    const ose = dr.filter((x) => !['invoiced', 'void', 'skipped', 'merged'].includes(String(x.stada)) && !x.sameinad && x.upphaed > 1);
+    const tegund = FASTIR.test(ws) ? 'fastur' : (known.has(ws) ? 'timavinna' : 'innra');
+    return {
+      verk: ws, tegund, kunni: kunni[ws] || null, taxti: rt,
+      klst: r1(o.klst), faerslur: o.faerslur, virdi: Math.round(o.klst * rt),
+      manudir: Object.entries(o.manudir).sort().map(([m, h]) => ({ manudur: m, klst: r1(h) })),
+      starfsmenn: Object.entries(o.starfsmenn).map(([n, h]) => ({ nafn: n, klst: r1(h) })).sort((a, b) => b.klst - a.klst),
+      drog: dr, osent_drog: ose.reduce((a, x) => a + x.upphaed, 0),
+      reikningar: inv, reikningsfaert: inv.reduce((a, x) => a + x.upphaed, 0),
+      greitt: inv.filter((x) => x.greitt).reduce((a, x) => a + x.upphaed, 0),
+      ogreitt: inv.filter((x) => !x.greitt).reduce((a, x) => a + x.upphaed, 0),
+    };
+  }).sort((a, b) => b.klst - a.klst || b.reikningsfaert - a.reikningsfaert);
+  const sum = (f, flt) => listi.filter(flt || (() => true)).reduce((a, x) => a + (f(x) || 0), 0);
+  return json(200, {
+    ar, verk: listi, opadir,
+    heild: {
+      klst: r1(sum((x) => x.klst)), klst_timavinna: r1(sum((x) => x.klst, (x) => x.tegund === 'timavinna')),
+      virdi_timavinna: sum((x) => x.virdi, (x) => x.tegund === 'timavinna'),
+      reikningsfaert: sum((x) => x.reikningsfaert) + opadir.reduce((a, x) => a + x.upphaed, 0),
+      greitt: sum((x) => x.greitt) + opadir.filter((x) => x.greitt).reduce((a, x) => a + x.upphaed, 0),
+      ogreitt: sum((x) => x.ogreitt) + opadir.filter((x) => !x.greitt).reduce((a, x) => a + x.upphaed, 0),
+      osent_drog: sum((x) => x.osent_drog), verk_n: listi.length, opadir_n: opadir.length,
+      banki_til: bank.length ? String(bank.reduce((m, b) => (String(b.bokunardagur) > m ? String(b.bokunardagur) : m), '')).slice(0, 10) : null,
+    },
+    generated_at: new Date().toISOString(),
+  });
 }
 
 async function list() {
