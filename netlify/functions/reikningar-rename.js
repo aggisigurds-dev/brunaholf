@@ -56,6 +56,35 @@ exports.handler = async (event) => {
       }
       return json(200, { trashed, errors });
     }
+    // Afturkalla: gamla nafnið aftur og skjalið aftur í upphaflegu möppuna (úr logginum). Aðeins skjöl
+    // sem þessi mappa (folder) endurnefndi. Tilefni: master-mappan flokkuð fyrir mistök 10.12.2026.
+    if (body.action === 'afturkalla') {
+      const folder = String(body.folder || '').trim();
+      const ids = (Array.isArray(body.fileIds) ? body.fileIds : []).slice(0, 25);
+      if (!folder || !ids.length) return json(400, { error: 'folder og fileIds vantar' });
+      const lr = await fetch(`${SUPABASE_URL}/rest/v1/reikningar_rename_log?folder=eq.${encodeURIComponent(folder)}&status=eq.renamed&file_id=in.(${ids.map(encodeURIComponent).join(',')})&select=file_id,old_name,new_name,upphafleg_mappa,flutt_i`, { headers: SBH() });
+      const rows = lr.ok ? await lr.json() : [];
+      const results = [];
+      for (const x of rows) {
+        try {
+          let qs = 'supportsAllDrives=true&fields=id,name,parents';
+          const back = String(x.upphafleg_mappa || '').split(',')[0];
+          if (x.flutt_i && back) {
+            const cur = await fetch('https://www.googleapis.com/drive/v3/files/' + x.file_id + '?supportsAllDrives=true&fields=parents', { headers: { Authorization: `Bearer ${token}` } });
+            const parents = ((await cur.json().catch(() => ({}))).parents || []);
+            if (!parents.includes(back)) qs += '&addParents=' + encodeURIComponent(back) + (parents.length ? '&removeParents=' + encodeURIComponent(parents.join(',')) : '');
+          }
+          const r = await fetch('https://www.googleapis.com/drive/v3/files/' + x.file_id + '?' + qs, {
+            method: 'PATCH', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: x.old_name }),
+          });
+          if (!r.ok) { results.push({ fileId: x.file_id, ok: false, error: (await r.text()).slice(0, 120) }); continue; }
+          await logPatch(x.file_id, { status: 'same', new_name: x.old_name, flutt_i: null, error: 'Afturkallað ' + new Date().toISOString().slice(0, 10) + ' (var: ' + String(x.new_name || '').slice(0, 200) + ')' }).catch(() => {});
+          results.push({ fileId: x.file_id, ok: true });
+        } catch (e) { results.push({ fileId: x.file_id, ok: false, error: String(e.message || e) }); }
+      }
+      return json(200, { afturkallad: results.filter(r => r.ok).length, villur: results.filter(r => !r.ok).length, results });
+    }
     if (body.action === 'scan') {
       const folder = String(body.folder || DEFAULT_FOLDER).trim();
       const files = (Array.isArray(body.files) ? body.files : []).filter(f => f && f.id).slice(0, 6);
