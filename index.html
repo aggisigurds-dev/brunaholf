@@ -9221,11 +9221,16 @@ function renderBakendi(t){
     const f = folderArg || driveFolderId(($rnFolder.value || '').trim());
     const sort = !!($rnSort && $rnSort.checked);
     const all = rnRowsAll();
-    const cnt = {}; all.forEach(x => { if (x.newName) cnt[x.newName] = (cnt[x.newName] || 0) + 1; });
     const pending = all.filter(x => rnNeedsAction(x, sort));
-    // Sama nýja nafnið á fleiri en einu skjali → ekki endurnefnt, merkt TVÍTAK til skoðunar
+    // Sama nýja nafnið á fleiri en einu skjali (t.d. sama síða í tveimur útflutningum):
+    // eitt eintak fer áfram, hin eru merkt TVÍTAK og liggja kyrr. Sé eintak þegar endurnefnt fer ekkert annað.
+    const taken = {}; all.forEach(x => { if (x.newName && x.status === 'renamed') taken[x.newName] = true; });
     const ready = [];
-    pending.forEach(x => { if (x.status === 'ready' && cnt[x.newName] > 1) x.status = 'tvitak'; else ready.push(x); });
+    pending.slice().sort((a, b) => String(a.oldName).localeCompare(String(b.oldName))).forEach(x => {
+      if (!x.newName || x.newName === x.oldName) { ready.push(x); return; }
+      if (taken[x.newName]) { x.status = 'tvitak'; return; }
+      taken[x.newName] = true; ready.push(x);
+    });
     if (!ready.length) { if (ask) $rnStatus.textContent = 'Ekkert tilbúið til að endurnefna.'; return; }
     if (ask && !confirm('Endurnefna ' + ready.length + ' reikninga í Drive' + (sort ? ' og flokka í undirmöppur' : '') + '?\n\nFile-id breytist ekki, gamla nafnið og mappan geymast. Engu er eytt.')) return;
     const wasBusy = rnBusy; rnBusy = true; if (ask) $rnScan.disabled = true; $rnApply.disabled = true;
