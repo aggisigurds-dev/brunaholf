@@ -63,15 +63,15 @@
      ef ekkert er að frétta stendur það, í stað þess að láta línurnar rúlla.
      ══════════════════════════════════════════════════════════════════ */
   :root{
-    --bg:#020814; --bg2:#04101f;
-    --cy:#4fd8ff; --cy2:#1d7fa8; --cy-dim:#1b4a63;
-    --ink:#cfeeff; --ink2:#79b4d0; --ink3:#3f7391;
-    --ok:#43f5a0; --var:#ffc746; --hae:#ff5a6e;
+    --bg:#01040b; --bg2:#03101f;
+    --cy:#4fe0ff; --cy-hi:#c4f6ff; --cy2:#2a9ec9; --cy-dim:#215f84;
+    --ink:#dff6ff; --ink2:#8fc3e0; --ink3:#6fa3c2;
+    --ok:#39ffa6; --ok-hi:#9dffd6; --var:#ffcf52; --hae:#ff3d78;
     --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
   }
   *{box-sizing:border-box}
   body{margin:0;background:
-      radial-gradient(1200px 700px at 50% 42%,#0a2340 0%,transparent 60%),
+      radial-gradient(1200px 700px at 50% 42%,#0d335c 0%,transparent 60%),
       linear-gradient(180deg,var(--bg2),var(--bg) 70%);
     background-attachment:fixed;color:var(--ink);
     font:13px/1.5 var(--mono);letter-spacing:.04em;min-height:100vh;overflow-x:hidden}
@@ -88,22 +88,22 @@
 
   /* ── Haus ───────────────────────────────────────────────── */
   .haus{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;
-    border:1px solid var(--cy-dim);padding:10px 14px;position:relative;
-    background:linear-gradient(180deg,rgba(79,216,255,.07),transparent)}
-  .haus::before,.haus::after{content:"";position:absolute;width:14px;height:14px;border:1px solid var(--cy)}
+    border:1px solid var(--cy); padding:10px 14px;position:relative;
+    background:linear-gradient(180deg,rgba(79,216,255,.1),rgba(1,4,10,.4))}
+  .haus::before,.haus::after{content:"";position:absolute;width:14px;height:14px;border:1px solid var(--cy-hi);filter:drop-shadow(0 0 6px var(--cy))}
   .haus::before{left:-1px;top:-1px;border-right:0;border-bottom:0}
   .haus::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
-  .merki{font-size:15px;letter-spacing:.42em;color:var(--cy);text-shadow:0 0 14px rgba(79,216,255,.6);font-weight:700}
-  .undirmerki{color:var(--ink3);font-size:10.5px;letter-spacing:.2em;margin-top:3px;text-transform:uppercase}
+  .merki{font-size:15px;letter-spacing:.42em;color:var(--cy-hi);text-shadow:0 0 18px var(--cy),0 0 4px #fff;font-weight:700}
+  .undirmerki{color:var(--ink2);font-size:10.5px;letter-spacing:.2em;margin-top:3px;text-transform:uppercase}
   .pillur{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
   .p{border:1px solid var(--cy-dim);padding:2px 9px;font-size:10px;letter-spacing:.14em;
     color:var(--ink2);text-transform:uppercase}
-  .p.on{border-color:var(--ok);color:var(--ok);box-shadow:0 0 12px rgba(67,245,160,.22) inset}
-  .p.vara{border-color:var(--var);color:var(--var)}
-  .p.hae{border-color:var(--hae);color:var(--hae);animation:blikk 1.1s infinite}
+  .p.on{border-color:var(--ok);color:var(--ok-hi);background:rgba(57,255,166,.08);box-shadow:0 0 14px rgba(57,255,166,.35) inset,0 0 10px rgba(57,255,166,.25);text-shadow:0 0 8px rgba(57,255,166,.5)}
+  .p.vara{border-color:var(--var);color:var(--var);background:rgba(255,207,82,.07);box-shadow:0 0 10px rgba(255,207,82,.2) inset}
+  .p.hae{border-color:var(--hae);color:#fff;background:rgba(255,61,120,.14);box-shadow:0 0 14px rgba(255,61,120,.4) inset;animation:blikk 1.1s infinite}
   @keyframes blikk{50%{opacity:.35}}
   .klukka{margin-left:auto;text-align:right}
-  .klukka .t{font-size:27px;color:var(--cy);letter-spacing:.08em;text-shadow:0 0 18px rgba(79,216,255,.5);
+  .klukka .t{font-size:27px;color:var(--cy-hi);letter-spacing:.08em;text-shadow:0 0 20px var(--cy);
     font-variant-numeric:tabular-nums}
   .klukka .d{color:var(--ink3);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase}
 
@@ -114,37 +114,37 @@
   .dalkur{display:flex;flex-direction:column;gap:12px;min-width:0}
 
   .spjald{border:1px solid var(--cy-dim);padding:10px 12px;position:relative;
-    background:linear-gradient(180deg,rgba(10,35,64,.55),rgba(2,12,25,.5))}
-  .spjald>h2{margin:0 0 8px;font-size:10px;letter-spacing:.26em;color:var(--cy2);
-    text-transform:uppercase;display:flex;align-items:center;gap:7px}
-  .spjald>h2::before{content:"";width:5px;height:5px;background:var(--cy);
-    box-shadow:0 0 8px var(--cy);transform:rotate(45deg)}
-  .spjald>h2 span{margin-left:auto;color:var(--ink3);letter-spacing:.1em}
+    background:linear-gradient(180deg,rgba(14,42,70,.6),rgba(1,5,11,.75));box-shadow:0 0 0 1px rgba(79,224,255,.05) inset}
+  .spjald>h2{margin:0 0 8px;font-size:10px;letter-spacing:.26em;color:var(--cy-hi);
+    text-shadow:0 0 8px rgba(79,224,255,.4);text-transform:uppercase;display:flex;align-items:center;gap:7px}
+  .spjald>h2::before{content:"";width:5px;height:5px;background:var(--cy-hi);
+    box-shadow:0 0 10px var(--cy);transform:rotate(45deg)}
+  .spjald>h2 span{margin-left:auto;color:var(--ink2);letter-spacing:.1em}
 
   /* mælastikur */
   .maelir{margin-bottom:7px}
   .maelir .lina{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink2);
     letter-spacing:.1em;text-transform:uppercase}
-  .maelir .lina b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:0}
-  .rein{height:5px;background:rgba(79,216,255,.1);margin-top:3px;position:relative;overflow:hidden}
-  .rein i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--cy2),var(--cy));
-    box-shadow:0 0 10px rgba(79,216,255,.6);transition:width .8s ease}
-  .rein.ok i{background:linear-gradient(90deg,#1c8f5e,var(--ok));box-shadow:0 0 10px rgba(67,245,160,.5)}
-  .rein.var i{background:linear-gradient(90deg,#8a6407,var(--var));box-shadow:0 0 10px rgba(255,199,70,.5)}
-  .rein.hae i{background:linear-gradient(90deg,#8f1f2c,var(--hae));box-shadow:0 0 10px rgba(255,90,110,.5)}
+  .maelir .lina b{color:var(--cy-hi);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:0;text-shadow:0 0 6px rgba(79,224,255,.35)}
+  .rein{height:6px;background:rgba(79,216,255,.08);margin-top:3px;position:relative;overflow:hidden;border-radius:1px}
+  .rein i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--cy2),var(--cy-hi));
+    box-shadow:0 0 14px rgba(79,224,255,.8);transition:width .8s ease}
+  .rein.ok i{background:linear-gradient(90deg,#17a06b,var(--ok-hi));box-shadow:0 0 14px rgba(57,255,166,.7)}
+  .rein.var i{background:linear-gradient(90deg,#a3790c,var(--var));box-shadow:0 0 14px rgba(255,207,82,.6)}
+  .rein.hae i{background:linear-gradient(90deg,#a3113f,var(--hae));box-shadow:0 0 14px rgba(255,61,120,.7)}
 
   /* straumur */
   .straumur{max-height:186px;overflow:auto;display:flex;flex-direction:column;gap:2px}
   .straumur div{font-size:10.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .straumur .kl{color:var(--cy2)}
-  .straumur .ok{color:var(--ok)} .straumur .vara{color:var(--var)} .straumur .hae{color:var(--hae)}
+  .straumur .ok{color:var(--ok-hi)} .straumur .vara{color:var(--var)} .straumur .hae{color:var(--hae)}
 
   /* miðjan */
   /* Hnötturinn á efri hlutann, stjórntækin neðst (flex-end) — ekkert liggur
      ofan á miðjunni. Striginn teiknar miðju hnattarins í 42% hæð. */
-  .kjarni{border:1px solid var(--cy-dim);position:relative;min-height:520px;
+  .kjarni{border:1px solid var(--cy);position:relative;min-height:520px;
     display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
-    background:radial-gradient(circle at 50% 40%,rgba(29,127,168,.16),transparent 62%)}
+    background:radial-gradient(circle at 50% 40%,rgba(42,158,201,.22),rgba(1,4,10,.4) 62%)}
   #kjarna-canvas{position:absolute;inset:0;width:100%;height:100%}
   #rg-hringur{display:none;position:absolute;left:50%;top:37%;transform:translate(-50%,-50%);pointer-events:none;z-index:0}
   html[data-thema="ragnarok"] #rg-hringur{display:block}
@@ -152,13 +152,13 @@
   .mid{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;
     gap:10px;padding:12px 16px 16px;width:100%}
   #hnappur{width:96px;height:96px;border-radius:50%;cursor:pointer;
-    background:radial-gradient(circle at 50% 40%,rgba(79,216,255,.24),rgba(2,12,25,.85));
-    border:1px solid var(--cy);color:var(--cy);font:inherit;font-size:10.5px;letter-spacing:.2em;
+    background:radial-gradient(circle at 50% 40%,rgba(79,224,255,.3),rgba(1,4,10,.9));
+    border:1px solid var(--cy-hi);color:var(--cy-hi);font:inherit;font-size:10.5px;letter-spacing:.2em;
     text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-    box-shadow:0 0 34px rgba(79,216,255,.3),inset 0 0 28px rgba(79,216,255,.16)}
+    box-shadow:0 0 40px rgba(79,224,255,.45),inset 0 0 28px rgba(79,224,255,.22)}
   #hnappur .ic{font-size:25px}
-  #hnappur.on{border-color:var(--hae);color:var(--hae);
-    box-shadow:0 0 46px rgba(255,90,110,.45),inset 0 0 30px rgba(255,90,110,.2)}
+  #hnappur.on{border-color:var(--hae);color:#fff;
+    box-shadow:0 0 54px rgba(255,61,120,.6),inset 0 0 30px rgba(255,61,120,.3)}
   .heyri{font-size:10.5px;letter-spacing:.2em;color:var(--ink3);text-transform:uppercase;min-height:14px}
   .talid{max-width:560px;text-align:center;color:var(--ink);font-size:14px;letter-spacing:.02em;
     min-height:20px;line-height:1.5}
@@ -180,8 +180,8 @@
     background:linear-gradient(180deg,rgba(79,216,255,.07),transparent)}
   .mtitill{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.24em;
     color:var(--cy2);text-transform:uppercase}
-  .mtala{font-size:31px;color:var(--cy);letter-spacing:.04em;margin:5px 0 2px;
-    text-shadow:0 0 20px rgba(79,216,255,.45);font-variant-numeric:tabular-nums}
+  .mtala{font-size:31px;color:var(--cy-hi);letter-spacing:.04em;margin:5px 0 2px;
+    text-shadow:0 0 22px var(--cy);font-variant-numeric:tabular-nums}
   .mtexti{color:var(--ink2);font-size:11px}
   .mrein{height:9px;background:rgba(79,216,255,.1);margin-top:9px;position:relative;overflow:hidden}
   .mrein i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--cy2),var(--cy));
@@ -324,7 +324,7 @@
 .vkort{border:1px solid var(--cy-dim);padding:8px 10px;background:rgba(79,216,255,.05)}
 .vkort.jakt{border-color:rgba(255,179,64,.38);background:rgba(255,179,64,.05)}
 .vkort h3{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin:0 0 4px;font-weight:600}
-.vkort .big{font-size:22px;color:var(--cy);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.vkort .big{font-size:22px;color:var(--cy-hi);font-variant-numeric:tabular-nums;letter-spacing:.02em;text-shadow:0 0 10px rgba(79,224,255,.4)}
 .vkort .dlt{font-size:11px;margin-left:6px;font-weight:700}
 .vkort .dlt.good{color:var(--ok)} .vkort .dlt.bad{color:var(--hae)} .vkort .dlt.zero{color:var(--ink3)}
 .vkort .base{font-size:9px;color:var(--ink3);margin-top:3px;line-height:1.35}
@@ -457,9 +457,9 @@
 
 html[data-thema="ragnarok"]{
   --bg:#020202; --bg2:#080808;
-  --cy:#f6dc95; --cy2:#e6b04a; --cy-dim:rgba(201,160,74,.35);
+  --cy:#f6dc95; --cy-hi:#fff3cf; --cy2:#e6b04a; --cy-dim:rgba(201,160,74,.35);
   --ink:#f3e4bf; --ink2:#bf9a5d; --ink3:#9c7a45;
-  --ok:#f6dc95; --var:#ffb27a; --hae:#ff5a36;
+  --ok:#f6dc95; --ok-hi:#fff3cf; --var:#ffb27a; --hae:#ff5a36;
   --mono:'Chakra Petch',ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   /* litir sem JS setur í inline-stíl sem var(--litur-…, klassískur litur) */
   --litur-graent:#f6dc95; --litur-gult:#ffb27a; --litur-rautt:#ff6a3d; --litur-thagg:#e6b04a; --litur-dauft:#9c7a45;
