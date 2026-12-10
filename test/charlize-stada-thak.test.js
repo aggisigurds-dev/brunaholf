@@ -32,8 +32,8 @@ for (let i = 1; i <= 2500; i++) {
   IB.push({ id: i, status: 'pending', scope: 'kerfi', agent: 'postur', topic: 'x', fact: 'f' + i, created_at: '2026-11-0' + (1 + (i % 9)) + 'T00:00:00Z' });
 }
 const GOGN = { charlize_knowledge: KN, charlize_inbox: IB, customers_base: Array.from({ length: 1222 }, (_, i) => ({ id: i + 1,
-  // 900 lögaðilar (kt frá 4000000050, með bandstriki í öðru hverju), 200 einstaklingar og 122 án kennitölu
-  kennitala: i < 900 ? (i % 2 ? String(4000000050 + i).replace(/^(\d{6})/, '$1-') : String(4000000050 + i)) : i < 1100 ? String(1000000000 + i) : null })) };
+  // 200 einstaklingar, svo 900 lögaðilar (kt frá 4000000050; síðustu 100 þeirra eru aftan við 1000. röðina) og 122 án kennitölu
+  kennitala: i < 200 ? String(1000000000 + i) : i < 1100 ? String(4000000050 + i - 200) : null, nafn: 'Félag ' + i })) };
 
 const koll = [];
 global.fetch = async (url, opts = {}) => {
@@ -50,8 +50,8 @@ global.fetch = async (url, opts = {}) => {
     else if (v === 'not.is.null') rows = rows.filter((r) => r[k] != null);
     else assert.fail('sía sem gerviþjónninn kann ekki: ' + k + '=' + v);
   }
-  const off = parseInt(p.get('offset') || '0', 10);
-  const lim = Math.min(parseInt(p.get('limit') || String(THAK), 10), THAK);   // ÞAKIÐ — eins og alvöru PostgREST
+  const off = parseInt(p.getAll('offset').pop() || '0', 10);                  // tvítekinn stiki: sá SÍÐASTI ræður, eins og PostgREST
+  const lim = Math.min(parseInt(p.getAll('limit').pop() || String(THAK), 10), THAK);   // ÞAKIÐ — eins og alvöru PostgREST
   const sida = rows.slice(off, off + lim);
   koll.push({ tafla, order: p.get('order'), limit: p.get('limit'), offset: off, skilad: sida.length });
   return {
@@ -112,4 +112,10 @@ test('kúnnaminni X / Y: sama mengi í teljara og nefnara — lögaðilar í vi�
   assert.equal(j.kunni.af, 900, 'einstaklingar og raðir án kt telja ekki');
   assert.equal(j.kunni.felog, iSkra.size, 'kennitala utan skrár telur ekki');
   assert.ok(j.kunni.felog > 0 && j.kunni.felog <= j.kunni.af);
+});
+
+test('listinn „án minnis“ nær yfir alla skrána, ekki bara fyrstu 1000 raðirnar', async () => {
+  const [s, l] = [await get(), await get({ op: 'kunni', limit: '2000' })];
+  assert.equal(l.vidskiptavinir, 900);
+  assert.equal(l.an.length, s.kunni.af - s.kunni.felog, 'listinn og spjaldið telja það sama');
 });

@@ -47,11 +47,10 @@ async function kunniListi(q) {
   const logadili = kt => /^[4-7]/.test(String(kt || ''));
   const nafn = new Map();
   try {
-    for (let fra = 0; fra < 5000; fra += 1000) {
-      const cb = await all(`customers_base?select=kennitala,nafn&kennitala=not.is.null&order=id.asc&limit=1000&offset=${fra}`);
-      for (const r of cb) if (r.kennitala && logadili(r.kennitala) && !nafn.has(r.kennitala)) nafn.set(r.kennitala, r.nafn);
-      if (cb.length < 1000) break;
-    }
+    // all() flettir sjálf. Áður var eigið offset líka í slóðinni og all() bætti sínu við, svo sömu fyrstu 1000 raðirnar komu
+    // fimm sinnum og „án minnis“ stóð í 817 í stað 975 (mælt 10.12.2026).
+    const cb = await all('customers_base?select=kennitala,nafn&kennitala=not.is.null');
+    for (const r of cb) if (r.kennitala && logadili(r.kennitala) && !nafn.has(r.kennitala)) nafn.set(r.kennitala, r.nafn);
   } catch (_) {}
   const felog = [...m.values()].filter(e => logadili(e.kt)).map(e => Object.assign(e, { nafn: nafn.get(e.kt) || null }))
     .sort((a, b) => (b.sidast || '').localeCompare(a.sidast || '')).slice(0, Math.min(2000, parseInt(q.limit, 10) || 500));
