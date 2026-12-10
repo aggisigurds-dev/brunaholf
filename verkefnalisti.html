@@ -108,6 +108,15 @@
   .task .ops button { font-size:11.5px; padding:5px 10px; border-radius:6px; border:1px solid var(--line); background:#fff; color:var(--fg); cursor:pointer; font-weight:500; }
   .task .ops button:hover { background:var(--panel-2); border-color:var(--blue-bg); }
   .task .ops button.danger:hover { background:var(--red-bg); color:var(--red); border-color:var(--red); }
+  .task .ops button:disabled { opacity:.65; cursor:default; }
+  /* 🤖 Verkefnavaktin: vefval undir verki og innskráning (10.12.2026) */
+  .vl-velja { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:6px; }
+  .vl-velja span { font-size:13px; font-weight:700; }
+  .vl-velja button { min-height:44px; padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--fg); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+  #vl-inn form { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  #vl-inn input { flex:1 1 180px; min-height:44px; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:16px; background:#fff; color:var(--fg); }
+  #vl-inn button { min-height:44px; }
+  #vl-inn p { margin:0; font-size:13px; }
 
   /* Status pills */
   .pill { display:inline-block; padding:3px 9px; border-radius:99px; font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
@@ -198,6 +207,18 @@
   <div class="sub"><span class="live-dot"></span>Lifandi borð. Líma skjámynd með Ctrl/Cmd-V eða smella til að velja skrá. Claude svarar með skjámynd af niðurstöðu.</div>
 </header>
 <main>
+
+<div class="add-card" id="vl-inn" hidden>
+  <h2>🔒 Skráðu þig inn til að ræsa vaktina</h2>
+  <p>Þarf einu sinni á þessu tæki. Aðeins stjórnandi getur sent verk á vaktina.</p>
+  <form id="vl-inn-form">
+    <input id="vl-nn" autocomplete="username" autocapitalize="none" placeholder="Notandanafn" aria-label="Notandanafn" required>
+    <input id="vl-pw" type="password" autocomplete="current-password" placeholder="Lykilorð" aria-label="Lykilorð" required>
+    <button type="submit" class="btn primary">Skrá inn</button>
+    <button type="button" class="btn ghost" id="vl-inn-loka">Hætta við</button>
+    <span id="vl-inn-toast" class="toast"></span>
+  </form>
+</div>
 
 <div class="add-card">
   <h2>➕ Ný beidni</h2>
@@ -426,10 +447,21 @@ async function delTask(id) {
 
 function renderTask(t) {
   const ops = [];
-  if (t.status === 'beidni') ops.push('<button onclick="setStatus(\'' + t.id + '\',\'i_vinnu\')">▶️ Hefja</button>');
+  const hjaVakt = !!(t.vakt && t.assigned_agent === 'vakt');
+  if (t.status === 'beidni') ops.push(hjaVakt
+    ? '<button onclick="vaktHaetta(\'' + t.id + '\')">⏹ Hætta við</button>'
+    : '<button onclick="vaktHefja(\'' + t.id + '\')">▶️ Hefja</button>');
   if (t.status === 'i_vinnu') ops.push('<button onclick="setStatus(\'' + t.id + '\',\'i_yfirferd\')">⏸ Í yfirferð</button>');
   if (t.status === 'i_yfirferd') {
-    ops.push('<button onclick="setStatus(\'' + t.id + '\',\'klarad\')" style="border-color:var(--ok);color:var(--ok)">✓ Samþykkja</button>');
+    if (t.vakt && t.vakt.grein) {
+      // Breyting frá vaktinni liggur á grein: samþykkið sameinar hana og birtir.
+      const sam = t.vakt.sameina;
+      ops.push(sam && Date.now() - new Date(sam.at).getTime() < 30 * 60000
+        ? '<button disabled>⏳ Birtist…</button>'
+        : '<button onclick="vaktBirta(\'' + t.id + '\')" style="border-color:var(--ok);color:var(--ok)">✓ Samþykkja og birta</button>');
+    } else {
+      ops.push('<button onclick="setStatus(\'' + t.id + '\',\'klarad\')" style="border-color:var(--ok);color:var(--ok)">✓ Samþykkja</button>');
+    }
     ops.push('<button onclick="openFeedback(\'' + t.id + '\')">↶ Aftur í vinnu</button>');
   }
   if (t.status === 'klarad' || t.status === 'sleppt') ops.push('<button onclick="setStatus(\'' + t.id + '\',\'beidni\')">↶ Opna aftur</button>');
@@ -440,7 +472,8 @@ function renderTask(t) {
   const catKey = t.category || 'allt';
   const catLabel = (CAT_LABELS[catKey] || { label: catKey }).label;
   const catBadge = '<span class="cat-badge cat-' + esc(catKey) + '">' + esc(catLabel) + '</span>';
-  const agentBadge = t.assigned_agent ? '<span class="cat-badge" style="background:var(--warn-bg);color:var(--red-dark)">🤖 ' + esc(t.assigned_agent) + '</span>' : '';
+  const vaktMerki = hjaVakt && t.status === 'beidni' ? '⏳ Bíður vaktarinnar' : (hjaVakt && t.status === 'i_vinnu' ? '🤖 Vaktin vinnur' : '');
+  const agentBadge = t.assigned_agent ? '<span class="cat-badge" style="background:var(--warn-bg);color:var(--red-dark)">' + (vaktMerki || '🤖 ' + esc(t.assigned_agent)) + '</span>' : '';
   // Vefur: merki aðeins fyrir Brunahólf / Slökkvitæki; ekkert á meðan dálkurinn er ekki til.
   const vef = HAS_VEFUR ? vefurOf(t) : '';
   const vefBadge = (vef && vef !== 'sameiginlegt') ? '<span class="cat-badge vef-' + esc(vef) + '">' + esc(VEFUR_HEITI[vef] || vef) + '</span>' : '';
@@ -657,13 +690,15 @@ async function load() {
     if (!r.ok || !data.tasks) throw new Error(data.error || 'kunni ekki að hlaða');
 
     // Ritill eða athugasemdabox opið? Ekki teikna yfir það — næsta 15s-tif nær breytingunum.
-    if (document.querySelector('.edit-form') || document.querySelector('.fb-box')) { TASKS = Object.fromEntries(data.tasks.map(t => [t.id, t])); return; }
+    if (document.querySelector('.edit-form') || document.querySelector('.fb-box') || document.querySelector('.vl-velja')) { TASKS = Object.fromEntries(data.tasks.map(t => [t.id, t])); return; }
 
     TASKS = Object.fromEntries(data.tasks.map(t => [t.id, t]));
     // Dálkurinn `vefur` er til þegar raðirnar bera lykilinn (select=* skilar honum öllum eða engum).
     HAS_VEFUR = data.tasks.some(t => Object.prototype.hasOwnProperty.call(t, 'vefur'));
     const groups = { beidni:[], i_vinnu:[], i_yfirferd:[], klarad:[], sleppt:[] };
-    for (const t of data.tasks) (groups[t.status] || groups.beidni).push(t);
+    // „Hefja" setur verkið í biðröð vaktarinnar (staðan er áfram beidni þar til hún tekur það) — það sést undir „Í vinnu".
+    const hopur = (t) => (t.status === 'beidni' && t.vakt && t.assigned_agent === 'vakt') ? 'i_vinnu' : t.status;
+    for (const t of data.tasks) (groups[hopur(t)] || groups.beidni).push(t);
     if (activeSort === 'nyjast') {
       for (const k of Object.keys(groups)) groups[k].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
     }
@@ -779,12 +814,15 @@ function openFeedback(id) {
     const btn = box.querySelector('.fb-send'); btn.disabled = true;
     const tt = box.querySelector('.fb-toast'); tt.textContent = 'Sendi…'; tt.className = 'toast';
     try {
+      const aftur = !!(TASKS[id] && TASKS[id].vakt);
       const r = await fetch('/api/verkefnalisti', {
         method:'POST', headers:{ 'Content-Type':'application/json' },
-        body: JSON.stringify({ action:'update', id, status:'i_vinnu', feedback: txt || undefined }),
+        body: JSON.stringify({ action:'update', id, status: aftur ? 'beidni' : 'i_vinnu', feedback: txt || undefined }),
       });
       const data = await r.json();
       if (!r.ok || data.error) throw new Error(data.error || ('HTTP ' + r.status));
+      box.remove();
+      if (aftur) await vaktKall({ action:'hefja', id });
       await load();
     } catch (e) {
       tt.textContent = 'Villa: ' + e.message; tt.className = 'toast err';
@@ -872,7 +910,8 @@ function openEdit(id) {
   };
   document.addEventListener('paste', pasteHandler);
 
-  document.getElementById('ed-cancel').onclick = () => { document.removeEventListener('paste', pasteHandler); load(); };
+  const lokaRitli = () => { document.removeEventListener('paste', pasteHandler); const ed = document.querySelector('.edit-form'); if (ed) ed.remove(); };
+  document.getElementById('ed-cancel').onclick = () => { lokaRitli(); load(); };
   document.getElementById('ed-save').onclick = async () => {
     const btn = document.getElementById('ed-save'); btn.disabled = true;
     const tt = document.getElementById('ed-toast'); tt.textContent = 'Vista…'; tt.className = 'toast';
@@ -891,7 +930,8 @@ function openEdit(id) {
       });
       const data = await r.json();
       if (!r.ok || data.error) throw new Error(data.error || ('HTTP ' + r.status));
-      document.removeEventListener('paste', pasteHandler);
+      lokaRitli();
+      if (t.vakt && t.assigned_agent === 'vakt' && t.status === 'beidni') await vaktKall({ action:'hefja', id });
       await load();
     } catch (e) {
       tt.textContent = 'Villa: ' + e.message; tt.className = 'toast err';
@@ -899,6 +939,58 @@ function openEdit(id) {
     }
   };
 }
+
+// ─── 🤖 Verkefnavaktin (10.12.2026, Agnar: „Já, tengdu hana") ─────────────
+// „▶️ Hefja" sendir verkið á vaktina á skrifstofutölvunni. Þjónninn tekur aðeins við því frá innskráðum stjórnanda.
+let VL_BIDUR = null;   // aðgerðin sem bíður innskráningar
+async function vaktKall(body) {
+  try {
+    const r = await fetch('/api/verkefnalisti', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401 && j.innskraning) { vlSynaInnskraningu(body); return false; }
+    if (j.veljaVef) { vlVeljaVef(body.id); return false; }
+    if (!r.ok || j.error) throw new Error(j.error || ('HTTP ' + r.status));
+    await load();
+    return true;
+  } catch (e) { alert('Villa: ' + e.message); return false; }
+}
+function vaktHefja(id) { return vaktKall({ action:'hefja', id }); }
+function vaktHaetta(id) { return vaktKall({ action:'haetta', id }); }
+function vaktBirta(id) { return vaktKall({ action:'samthykkja_vakt', id }); }
+function vlVeljaVef(id) {
+  const row = document.querySelector('.task[data-id="' + id + '"]');
+  if (!row || row.querySelector('.vl-velja')) return;
+  const box = document.createElement('div');
+  box.className = 'vl-velja';
+  box.innerHTML = '<span>Hvor vefurinn?</span><button type="button" data-v="slokkvitaeki">Slökkvitæki</button>' +
+    '<button type="button" data-v="brunaholf">Brunahólf</button><button type="button" data-v="">Hætta við</button>';
+  box.onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const v = b.dataset.v; box.remove();
+    if (v) vaktKall({ action:'hefja', id, vefur: v });
+  };
+  row.appendChild(box);
+}
+function vlSynaInnskraningu(body) {
+  // Innfelld síða (iframe) fær ekki innskráningarkökuna — þar þarf að opna listann beint.
+  if (window.top !== window) { alert('Opnaðu brunaholf.netlify.app/verkefnalisti.html til að ræsa vaktina.'); return; }
+  VL_BIDUR = body;
+  const k = $('vl-inn'); k.hidden = false; k.scrollIntoView({ block:'start' }); $('vl-nn').focus();
+}
+$('vl-inn-loka').addEventListener('click', () => { VL_BIDUR = null; $('vl-inn').hidden = true; });
+$('vl-inn-form').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  toast('vl-inn-toast', 'Skrái inn…');
+  try {
+    const r = await fetch('/api/hub-adgangar', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({ action:'login', nn: $('vl-nn').value.trim(), password: $('vl-pw').value }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.ok === false) throw new Error(j.error || 'Innskráning tókst ekki');
+    $('vl-pw').value = ''; toast('vl-inn-toast', ''); $('vl-inn').hidden = true;
+    const b = VL_BIDUR; VL_BIDUR = null;
+    if (b) await vaktKall(b);
+  } catch (e) { toast('vl-inn-toast', e.message, 'err'); }
+});
 
 // 2026-08-29 (Agnar): tölukortin efst eru flýtileið niður í sinn kafla — með 157
 // beiðnir og 134 kláruð verk er skrunið orðið langt og leitin endalaus.
