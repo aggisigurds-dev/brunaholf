@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04",
+ "generated": "2026-12-10",
  "_athugasemd": "GENERATED af tools/build-agents-registry.cjs úr <repo>/.claude/sidukort.json — breyttu síðukortunum, ekki hér.",
  "vefir": [
   {
@@ -19,10 +19,10 @@
    "utgafa": 1,
    "vefagent": "bord-flettur",
    "alls": 124,
-   "med_eiganda": 121,
+   "med_eiganda": 124,
    "vidvorun": 0,
-   "an_eiganda": 3,
-   "hlutfall": 98
+   "an_eiganda": 0,
+   "hlutfall": 100
   },
   {
    "vefur": "kjarni",
@@ -5711,15 +5711,13 @@
     "spotify"
    ],
    "yfir": null,
-   "eigandi": null,
+   "eigandi": "kjarni-vefur",
    "undiragentar": [],
    "kveikjuord": [],
    "merki": "ekki rekstur",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
-   ],
-   "eigandi_nafn": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "kjarni-vefur",
    "eigandi_utan": false
   },
   {
@@ -5733,37 +5731,37 @@
     "img/safn"
    ],
    "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
+   "eigandi": "kjarni-vefur",
+   "undiragentar": [
+    "arnold"
+   ],
    "kveikjuord": [],
    "merki": "ekki rekstur",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
-   ],
-   "eigandi_nafn": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "kjarni-vefur",
    "eigandi_utan": false
   },
   {
    "vefur": "slokkvitaeki",
    "repo": "slokkvitaeki",
-   "id": "docs",
-   "titill": "Kennslubækur (docs/)",
+   "id": "kennslubaekur",
+   "titill": "Kennslubækur",
    "tegund": "sida",
    "leid": "/docs/index.html",
    "skilgreind": [
     "docs/index.html"
    ],
    "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
+   "eigandi": "kjarni-vefur",
+   "undiragentar": [
+    "skjol"
+   ],
    "kveikjuord": [],
    "merki": "ekki rekstur",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
-   ],
-   "eigandi_nafn": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "kjarni-vefur",
    "eigandi_utan": false
   },
   {

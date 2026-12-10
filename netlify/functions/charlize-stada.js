@@ -78,11 +78,6 @@ async function all(qs) {
   }
   return ut;
 }
-async function count(table, filter) {
-  const r = await fetch(`${P.SUPABASE_URL}/rest/v1/${table}?select=id${filter ? '&' + filter : ''}&limit=1`, {
-    headers: { apikey: P.SUPABASE_KEY, Authorization: 'Bearer ' + P.SUPABASE_KEY, Prefer: 'count=exact' } });
-  const cr = r.headers.get('content-range') || ''; const m = /\/(\d+)$/.exec(cr); return m ? parseInt(m[1], 10) : null;
-}
 function tally(rows, key) { const o = {}; for (const r of rows) { const k = r[key] || '—'; o[k] = (o[k] || 0) + 1; } return Object.fromEntries(Object.entries(o).sort((a, b) => b[1] - a[1])); }
 
 /* ── Flokkun biðstofunnar (07.11.2026) ────────────────────────────────────────────────────────
@@ -106,19 +101,24 @@ function flokka(r) {
 function aldur(r) { return (Date.now() - new Date(r.created_at).getTime()) < 7 * 864e5 ? 'nytt' : 'eldra'; }
 
 async function stada() {
-  const [kn, ib, felog] = await Promise.all([
+  const [kn, ib, skra] = await Promise.all([
     all('charlize_knowledge?select=scope,status,agent,kennitala&limit=10000'),
     all('charlize_inbox?select=scope,agent&status=eq.pending&limit=10000'),
-    count('customers_base'),
+    all('customers_base?select=kennitala&kennitala=not.is.null'),
   ]);
   const active = kn.filter(r => r.status === 'active');
   const kunni = active.filter(r => r.scope === 'kunni');
+  // „Kúnnaminni X / Y“: bæði talin yfir SAMA mengið, lögaðila (kt 4–7) í viðskiptavinaskránni. Áður (10.12.2026: „195 / 1285“)
+  // taldi teljarinn líka kennitölur utan skrár og nefnarinn alla skrána með einstaklingum, sem fá aldrei kúnnaminni.
+  const tolustafir = kt => String(kt || '').replace(/\D/g, '');
+  const logadilar = new Set(skra.map(r => tolustafir(r.kennitala)).filter(kt => /^[4-7]\d{9}$/.test(kt)));
+  const medMinni = new Set(kunni.map(r => tolustafir(r.kennitala)).filter(kt => logadilar.has(kt)));
   return P.json(200, {
     generated: new Date().toISOString(),
     knowledge: { active: active.length, superseded: kn.filter(r => r.status === 'superseded').length, wrong: kn.filter(r => r.status === 'wrong').length,
       per_scope: tally(active, 'scope'), per_agent: tally(active, 'agent') },
     inbox: { pending: ib.length, per_scope: tally(ib, 'scope'), per_agent: tally(ib, 'agent') },
-    kunni: { faerslur: kunni.length, felog: new Set(kunni.map(r => r.kennitala).filter(Boolean)).size, af: felog },
+    kunni: { faerslur: kunni.length, felog: medMinni.size, af: logadilar.size },
   });
 }
 

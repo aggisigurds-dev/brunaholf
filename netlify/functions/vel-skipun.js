@@ -48,13 +48,13 @@ const UPPSKRIFTIR = [
     skel: 'node', cmd: 'ajour-hnit.js', args: ['--project', 'Fjallab'], mappa: 'repo' },
   // ── Claude-API-vinnslur (Agentakerfið 2.0 fasi 6, 04.11.2026) — keyra í luna-bridge með ANTHROPIC_API_KEY úr .env. Skrifa AÐEINS
   //    í postur_ai_*, charlize_inbox (pending), thjonustubeidni (tag samthykki). Agnar samþykkir allt í biðstofu/Þjónustuborði. ──
-  { id: 'postur-greining', heiti: '🤖 Póstgreining (Claude)', lysing: 'Sækir batch gærdagsins í postur_ai_yfirlit og sendir nýjan póst í greiningu (Haiku, Batches API).',
+  { id: 'postur-greining', heiti: '🤖 Póstgreining (Claude)', lysing: 'ÖLL morgunkeyrslan: greinir nýjan póst og keyrir svo kúnnaminnið, tillögurnar á Þjónustuborðið og Veiðina. Keyrir sjálf kl. 06:20.',
     skel: 'bat', cmd: 'run-postur-greining.bat', mappa: 'repo', api: true },
-  { id: 'kunnaminni-postur', heiti: '🧠 Kúnnaminni úr pósti (Claude)', lysing: 'Kandídatar í biðstofu Charlize úr greindum pósti (scope kunni, pending).',
+  { id: 'kunnaminni-postur', heiti: '🧠 Kúnnaminni úr pósti (Claude)', lysing: 'Kandídatar í biðstofu Charlize úr greindum pósti (scope kunni, pending). Keyrir sjálft kl. 06:20.',
     skel: 'node', cmd: 'api/kunnaminni-postur.js', args: ['--takmark', '60'], mappa: 'repo', api: true },
-  { id: 'uppfaerslutillogur', heiti: '📋 Uppfærslutillögur á Þjónustuborð (Claude)', lysing: 'Leggur til lokanir, tengiliði og eindaga sem mál með tag samthykki — ekkert framkvæmt.',
+  { id: 'uppfaerslutillogur', heiti: '📋 Uppfærslutillögur á Þjónustuborð (Claude)', lysing: 'Leggur til lokanir, tengiliði og eindaga sem mál á Þjónustuborðið (tag samthykki) — ekkert framkvæmt. Keyrir sjálft kl. 06:20.',
     skel: 'node', cmd: 'api/uppfaerslutillogur.js', args: ['--dagar', '3', '--takmark', '15', '--skrifa'], mappa: 'repo', api: true },
-  { id: 'veidin-skyringar', heiti: '🎣 Veiðin með skýringum (Claude)', lysing: 'Ein lína per gleymt/amber félag: af hverju — í biðstofu Charlize.',
+  { id: 'veidin-skyringar', heiti: '🎣 Veiðin með skýringum (Claude)', lysing: 'Ein lína per gleymt/amber félag: af hverju — í biðstofu Charlize. Keyrir sjálf kl. 06:20.',
     skel: 'node', cmd: 'api/veidin-skyringar.js', args: ['--takmark', '40', '--skrifa'], mappa: 'repo', api: true },
 ];
 

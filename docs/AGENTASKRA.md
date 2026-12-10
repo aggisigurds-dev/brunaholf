@@ -223,7 +223,7 @@ Bæði slökkvitæki og brunahólf lesa sama Supabase `osfdzskyvisifcwyjkuk`.
 <!-- SIDUKORT:BEGIN -->
 ## Síðukort — hver á hverja síðu (búið til af `node tools/build-agents-registry.cjs`)
 
-Byggt 2026-12-04 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/sidukort.json`, `kjarni/.claude/sidukort.json`. Staða: ✅ eigandi til · ⚠️ eigandi ekki í registry eða skilgreind-skrá finnst ekki · ❌ enginn eigandi. Breyttu síðukortinu, ekki hér.
+Byggt 2026-12-10 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/sidukort.json`, `kjarni/.claude/sidukort.json`. Staða: ✅ eigandi til · ⚠️ eigandi ekki í registry eða skilgreind-skrá finnst ekki · ❌ enginn eigandi. Breyttu síðukortinu, ekki hér.
 
 | Vefur | Síða | Leið | Skilgreind | Eigandi | Undiragentar | Staða |
 |---|---|---|---|---|---|---|
@@ -453,9 +453,9 @@ Byggt 2026-12-04 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/si
 | slokkvitaeki | Rýmingaráætlun | `/rymingaraetlun/?fyrirtaeki=<id>` | `rymingaraetlun/index.html` · `js/patches/464-brunaaaetlun-takki.js` | `thjonustugatt` | `arnold` | ✅ |
 | slokkvitaeki | Vefverslun (prufa) | `/vefverslun/` | `vefverslun/index.html` · `netlify/functions/vefverslun.cjs` | `thjonustugatt` | `sala-reikningar` | ✅ |
 | slokkvitaeki | Gamla kúnnagáttin (v1) | `index.html#portal=<base64 id>` | `js/patches/51-customer-portal.js` | `thjonustugatt` | `bh:oryggi` · `kodafraedingur` | ✅ |
-| slokkvitaeki | Spotify | `/spotify/` | `spotify` | — | — | ❌ |
-| slokkvitaeki | Myndasafn (img/safn) | `/img/safn/` | `img/safn` | — | — | ❌ |
-| slokkvitaeki | Kennslubækur (docs/) | `/docs/index.html` | `docs/index.html` | — | — | ❌ |
+| slokkvitaeki | Spotify | `/spotify/` | `spotify` | `kjarni-vefur` | — | ✅ |
+| slokkvitaeki | Myndasafn (img/safn) | `/img/safn/` | `img/safn` | `kjarni-vefur` | `arnold` | ✅ |
+| slokkvitaeki | Kennslubækur | `/docs/index.html` | `docs/index.html` | `kjarni-vefur` | `skjol` | ✅ |
 | kjarni | Síðuritils-síða | `/[slug]` | `apps/slokkvitaeki/app/[slug]/page.tsx` | `kjarni-vefur` | — | ✅ |
 | kjarni | InstantID | `/api/andlit` | `apps/slokkvitaeki/app/api/andlit/route.ts` | `artcraft` | — | ✅ |
 | kjarni | Nýr bakgrunnur | `/api/breyta/background` | `apps/slokkvitaeki/app/api/breyta/background/route.ts` | `artcraft` | — | ✅ |
@@ -564,11 +564,9 @@ Byggt 2026-12-04 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/si
 | kjarni | Ljósastýring Langamýri 22 (Hue Remote API) | `/ljos` | `apps/slokkvitaeki/app/ljos/page.tsx` · `apps/slokkvitaeki/app/api/ljos/route.ts` | `kjarni-vefur` | `oryggi` | ✅ |
 | kjarni | Bíó — Plex-yfirlit: þættir sem fylgst er með, nýir þættir og nýjar myndir | `/bio` | `apps/slokkvitaeki/app/bio/page.tsx` · `apps/slokkvitaeki/app/bio/BioClient.tsx` · `apps/database/supabase/schemas/bio.sql` · `tools/bio-sync/sync.mjs` | `kjarni-vefur` | `oryggi` | ✅ |
 
-**Samantekt:** brunaholf 105/105 með eiganda (100%), 0 ⚠️, 0 ❌ · slokkvitaeki 121/124 með eiganda (98%), 0 ⚠️, 3 ❌ · kjarni 107/107 með eiganda (100%), 0 ⚠️, 0 ❌
+**Samantekt:** brunaholf 105/105 með eiganda (100%), 0 ⚠️, 0 ❌ · slokkvitaeki 124/124 með eiganda (100%), 0 ⚠️, 0 ❌ · kjarni 107/107 með eiganda (100%), 0 ⚠️, 0 ❌
 
 ### Síður án eiganda
 
-- slokkvitaeki · Spotify (`/spotify/`)
-- slokkvitaeki · Myndasafn (img/safn) (`/img/safn/`)
-- slokkvitaeki · Kennslubækur (docs/) (`/docs/index.html`)
+_Engar — allar síður eiga eiganda._
 <!-- SIDUKORT:END -->

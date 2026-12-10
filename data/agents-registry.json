@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-04",
+ "generated": "2026-12-10",
  "agents": 56,
  "skills": 68,
- "a_odrum_velum": 11,
+ "a_odrum_velum": 9,
  "list": [
   {
    "id": "agent:3dwork",
@@ -233,12 +233,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/arnold.md",
-     "uppfaert": "2026-12-03",
-     "linur": 94
+     "uppfaert": "2026-12-10",
+     "linur": 121
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-10",
    "sidur": [
     {
      "id": "turbopaint",
@@ -286,6 +286,12 @@
      "id": "rymingaraetlun",
      "vefur": "slokkvitaeki",
      "titill": "Rýmingaráætlun",
+     "hlutverk": "undiragent"
+    },
+    {
+     "id": "img-safn",
+     "vefur": "slokkvitaeki",
+     "titill": "Myndasafn (img/safn)",
      "hlutverk": "undiragent"
     },
     {
@@ -967,12 +973,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/bokari.md",
-     "uppfaert": "2026-12-03",
-     "linur": 817
+     "uppfaert": "2026-12-08",
+     "linur": 822
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-08",
    "sidur": [
     {
      "id": "yfirlit",
@@ -1317,12 +1323,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/bord-flettur.md",
-     "uppfaert": "2026-12-03",
-     "linur": 911
+     "uppfaert": "2026-12-07",
+     "linur": 913
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-07",
    "sidur": [
     {
      "id": "field",
@@ -1655,12 +1661,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/center-hotel.md",
-     "uppfaert": "2026-12-03",
-     "linur": 181
+     "uppfaert": "2026-12-10",
+     "linur": 227
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-10",
    "sidur": [
     {
      "id": "rekstrarfelog",
@@ -2016,12 +2022,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/endurskodandi.md",
-     "uppfaert": "2026-12-03",
-     "linur": 150
+     "uppfaert": "2026-12-09",
+     "linur": 178
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-09",
    "sidur": [
     {
      "id": "bokhald",
@@ -2095,12 +2101,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/framendi.md",
-     "uppfaert": "2026-12-03",
-     "linur": 537
+     "uppfaert": "2026-12-09",
+     "linur": 540
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-09",
    "sidur": [
     {
      "id": "verkkaupar",
@@ -2832,12 +2838,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/heimaleiga.md",
-     "uppfaert": "2026-12-03",
-     "linur": 292
+     "uppfaert": "2026-12-10",
+     "linur": 314
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-10",
    "sidur": [
     {
      "id": "rekstrarfelog",
@@ -3570,6 +3576,24 @@
    "afbrigdi": [],
    "uppfaert": "2026-11-04",
    "sidur": [
+    {
+     "id": "spotify",
+     "vefur": "slokkvitaeki",
+     "titill": "Spotify",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "img-safn",
+     "vefur": "slokkvitaeki",
+     "titill": "Myndasafn (img/safn)",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "kennslubaekur",
+     "vefur": "slokkvitaeki",
+     "titill": "Kennslubækur",
+     "hlutverk": "eigandi"
+    },
     {
      "id": "slokkvitaeki:/[slug]",
      "vefur": "kjarni",
@@ -4943,12 +4967,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/oryggi.md",
-     "uppfaert": "2026-12-03",
-     "linur": 281
+     "uppfaert": "2026-12-06",
+     "linur": 289
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-06",
    "sidur": [
     {
      "id": "stillingar",
@@ -5433,8 +5457,8 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/rukkari.md",
-     "uppfaert": "2026-12-03",
-     "linur": 395
+     "uppfaert": "2026-12-04",
+     "linur": 401
     },
     {
      "repo": "slokkvitaeki",
@@ -5462,7 +5486,7 @@
      ]
     }
    ],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-04",
    "sidur": [
     {
      "id": "yfirlit",
@@ -6573,6 +6597,12 @@
      "id": "app:skyrslustod",
      "vefur": "slokkvitaeki",
      "titill": "Skýrslu-stöð (app)",
+     "hlutverk": "undiragent"
+    },
+    {
+     "id": "kennslubaekur",
+     "vefur": "slokkvitaeki",
+     "titill": "Kennslubækur",
      "hlutverk": "undiragent"
     },
     {
@@ -7746,7 +7776,8 @@
    "aldrei": [],
    "tools": [],
    "heimili": [
-    "brunaholf"
+    "brunaholf",
+    "notandi"
    ],
    "skrar": [
     {
@@ -7754,6 +7785,12 @@
      "path": ".claude/skills/ajour/SKILL.md",
      "uppfaert": "2026-12-04",
      "linur": 53
+    },
+    {
+     "repo": "notandi",
+     "path": "~/.claude/skills/ajour/SKILL.md",
+     "uppfaert": "2026-12-04",
+     "linur": 15
     }
    ],
    "afbrigdi": [],
@@ -8734,8 +8771,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-29",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:grill-me",
@@ -8868,7 +8904,8 @@
    "aldrei": [],
    "tools": [],
    "heimili": [
-    "brunaholf"
+    "brunaholf",
+    "notandi"
    ],
    "skrar": [
     {
@@ -8876,6 +8913,12 @@
      "path": ".claude/skills/krofuyfirlit/SKILL.md",
      "uppfaert": "2026-12-04",
      "linur": 59
+    },
+    {
+     "repo": "notandi",
+     "path": "~/.claude/skills/krofuyfirlit/SKILL.md",
+     "uppfaert": "2026-12-04",
+     "linur": 15
     }
    ],
    "afbrigdi": [],
@@ -8898,7 +8941,8 @@
    "aldrei": [],
    "tools": [],
    "heimili": [
-    "brunaholf"
+    "brunaholf",
+    "notandi"
    ],
    "skrar": [
     {
@@ -8906,6 +8950,12 @@
      "path": ".claude/skills/landspitalinn/SKILL.md",
      "uppfaert": "2026-12-04",
      "linur": 11
+    },
+    {
+     "repo": "notandi",
+     "path": "~/.claude/skills/landspitalinn/SKILL.md",
+     "uppfaert": "2026-12-04",
+     "linur": 15
     }
    ],
    "afbrigdi": [],
@@ -8932,7 +8982,8 @@
    "aldrei": [],
    "tools": [],
    "heimili": [
-    "brunaholf"
+    "brunaholf",
+    "notandi"
    ],
    "skrar": [
     {
@@ -8940,6 +8991,12 @@
      "path": ".claude/skills/landsspitalinn/SKILL.md",
      "uppfaert": "2026-12-04",
      "linur": 56
+    },
+    {
+     "repo": "notandi",
+     "path": "~/.claude/skills/landsspitalinn/SKILL.md",
+     "uppfaert": "2026-12-04",
+     "linur": 15
     }
    ],
    "afbrigdi": [],
@@ -9281,8 +9338,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-11-11",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:reikningalota",
@@ -9386,8 +9442,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-11-11",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:sannreyna-fyrirtaeki",
@@ -9718,7 +9773,8 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-11-08",
-   "sidur": []
+   "sidur": [],
+   "onnur_vel": true
   },
   {
    "id": "skill:tekjuskraning",
@@ -15841,15 +15897,13 @@
     "spotify"
    ],
    "yfir": null,
-   "eigandi": null,
+   "eigandi": "kjarni-vefur",
    "undiragentar": [],
    "kveikjuord": [],
    "merki": "ekki rekstur",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
-   ],
-   "eigandi_nafn": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "kjarni-vefur",
    "eigandi_utan": false
   },
   {
@@ -15863,37 +15917,37 @@
     "img/safn"
    ],
    "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
+   "eigandi": "kjarni-vefur",
+   "undiragentar": [
+    "arnold"
+   ],
    "kveikjuord": [],
    "merki": "ekki rekstur",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
-   ],
-   "eigandi_nafn": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "kjarni-vefur",
    "eigandi_utan": false
   },
   {
    "vefur": "slokkvitaeki",
    "repo": "slokkvitaeki",
-   "id": "docs",
-   "titill": "Kennslubækur (docs/)",
+   "id": "kennslubaekur",
+   "titill": "Kennslubækur",
    "tegund": "sida",
    "leid": "/docs/index.html",
    "skilgreind": [
     "docs/index.html"
    ],
    "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
+   "eigandi": "kjarni-vefur",
+   "undiragentar": [
+    "skjol"
+   ],
    "kveikjuord": [],
    "merki": "ekki rekstur",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
-   ],
-   "eigandi_nafn": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "kjarni-vefur",
    "eigandi_utan": false
   },
   {
@@ -18334,10 +18388,10 @@
    "utgafa": 1,
    "vefagent": "bord-flettur",
    "alls": 124,
-   "med_eiganda": 121,
+   "med_eiganda": 124,
    "vidvorun": 0,
-   "an_eiganda": 3,
-   "hlutfall": 98
+   "an_eiganda": 0,
+   "hlutfall": 100
   },
   {
    "vefur": "kjarni",

@@ -159,7 +159,8 @@
     var box = el || document.getElementById('an-lotur'); if (!box) return;
     saekjaLotur(afram).then(function (j) {
       var t = j.tolur || {}, rows = j.rows || [];
-      var h = '<div class="an-chips"><span class="an-chip"><b>' + rows.length + '</b> lotur</span><span class="an-chip"><b>' + (t.med_kt || 0) + '</b> með kt</span>' +
+      var h = '<div class="an-chips"><span class="an-chip"><b>' + (t.lotur != null ? t.lotur : rows.length) + '</b> lotur</span>' +
+        (t.tomar_vaktir ? '<span class="an-chip" title="Tímasetta Arnold-vaktin þegar biðröðin er tóm"><b>' + t.tomar_vaktir + '</b> tómar vaktir ekki taldar</span>' : '') + '<span class="an-chip"><b>' + (t.med_kt || 0) + '</b> með kt</span>' +
         '<span class="an-chip' + (t.olokid ? ' hae' : '') + '"><b>' + (t.olokid || 0) + '</b> ólokið minni</span><span class="an-chip"><b>' + (t.kunni_skrifad || 0) + '</b> kúnnaminni skráð</span></div>';
       if (j.villa) h += '<div class="an-villa">' + villuTexti(j.villa) + '</div>';
       if (!rows.length && !j.villa) h += '<div class="an-tom">Engar lotur skráðar síðustu 7 daga. Stop-hookurinn (tools/lotu-lok.cjs) skrifar hér þegar lota lýkur.</div>';
@@ -456,7 +457,7 @@
       kc('Ólokið minni', strik(t.olokid), t.olokid > 0 ? 'hae' : '') +
       kc('Síður án eiganda', an, an > 0 ? 'hae' : '') +
       kc('Göt', lot.got ? lot.got.length : '—', lot.got && lot.got.length ? 'hae' : '') +
-      kc('Lotur í dag', hitt, '') +
+      kc('Lotur í dag', t.i_dag != null ? t.i_dag : hitt, '') +
       '<span class="kc kc-sp" data-sp="skipanir" role="button" tabindex="0" title="Skipanahólfið — keyra vinnslur á vélunum, líka Claude-API-vinnslurnar">Skipanir <b>▶</b></span>' +
       '<span class="kc an-skyr" title="Punkturinn á hverjum agent: hvenær hann var síðast kallaður í lotu"><i class="st st-g"></i>24 klst <i class="st st-y"></i>vika <i class="st st-r"></i>ekki kallaður</span>';
     if (lot.villa || st.villa) m.innerHTML += '<span class="kc hae" title="' + esc(lot.villa || st.villa) + '">' + (/401|Innskráning/.test(lot.villa || st.villa) ? 'Innskráning starfsmanns vantar' : 'Lifandi gögn náðust ekki') + '</span>';
@@ -518,7 +519,7 @@
     Promise.all([getJSON('/api/vel-skipun?uppskriftir=1'), getJSON('/api/vel-skipun?limit=20'), getJSON('/api/vel-heartbeat')]).then(function (r) {
       var upp = (r[0] && r[0].uppskriftir) || [], sk = (r[1] && r[1].skipanir) || [], velar = ((r[2] && r[2].velar) || []).filter(function (v) { return v.heimild !== 'charlize_sessions'; });
       var teikna = function () {
-        var h = '<p class="dim">Vélin sækir skipunina með næsta lífsmarki (≤ 30 mín, eða strax ef lífsmarkið keyrir). Aðeins fastar uppskriftir — enginn frjáls texti. Claude-vinnslurnar skrifa aðeins tillögur sem þú samþykkir.</p>';
+        var h = '<p class="dim">Vélin sækir skipunina með næsta lífsmarki (≤ 30 mín, eða strax ef lífsmarkið keyrir). Aðeins fastar uppskriftir — enginn frjáls texti. Claude-vinnslurnar skrifa aðeins tillögur sem þú samþykkir og keyra sjálfar á hverjum morgni, svo Keyra þarf aðeins fyrir aukakeyrslu.</p>';
         velar.forEach(function (v) {
           h += '<div class="an-h">' + esc(v.vel) + ' <span>' + (v.status === 'graent' ? 'í sambandi' : v.aldur_min + ' mín síðan') + '</span></div>';
           upp.forEach(function (u) {

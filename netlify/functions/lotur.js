@@ -9,6 +9,9 @@
 //         tolur:{ lotur, med_kt, olokid, kunni_skrifad } }
 //
 // „Ólokið minni“ = lotan snerti kennitölu en skráði ekkert kúnnaminni (kunni_skrifad = 0).
+// 10.12.2026: tölurnar voru reiknaðar úr þeim röðum sem fylgja svarinu, svo „Lotur 7 d“ stóð í 60 (þakið) þegar þær voru
+// 75, og 42 þeirra voru tómar keyrslur tímasettu Arnold-vaktarinnar („Biðröð tóm“). Nú er allt tímabilið talið, tómu
+// vaktirnar eru taldar sér (tolur.tomar_vaktir) og `limit` ræður aðeins hve margar raðir fylgja.
 // Lesaðeins. Starfsmanna-session (P.requireStaff) eins og agent-logs.
 
 const P = require('./_portal');
@@ -20,6 +23,9 @@ exports.handler = async (event) => {
   if (r && typeof r === 'object') r.headers = Object.assign({}, r.headers || {}, CORS);
   return r;
 };
+
+// Tímasetta vaktin sem fann ekkert: eitt svar sem byrjar á „Biðröð tóm“. Vakt sem VINNUR verk telst áfram lota.
+function erTomVakt(s) { return (s.turns || 0) <= 1 && /^\s*\**Biðröð tóm/i.test(s.summary || ''); }
 
 async function innri(event) {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: CORS, body: '' };
@@ -33,13 +39,21 @@ async function innri(event) {
     const since = new Date(Date.now() - days * 864e5).toISOString();
     const parts = [`last_at=gte.${since}`];
     if (q.repo && /^[\w.-]{1,40}$/.test(q.repo)) parts.push(`repo=eq.${encodeURIComponent(q.repo)}`);
-    const r = await P.sbGet(`charlize_sessions?select=*&${parts.join('&')}&order=last_at.desc&limit=${lim}`);
-    if (!r.ok) throw new Error('Supabase ' + r.status + ': ' + (await r.text()).slice(0, 200));
-    const rows = await r.json();
+    const allar = [];
+    for (let fra = 0; fra < 20000; fra += 1000) {   // PostgREST skilar mest 1000 röðum í kalli
+      const r = await P.sbGet(`charlize_sessions?select=*&${parts.join('&')}&order=last_at.desc,session_id.asc&limit=1000&offset=${fra}`);
+      if (!r.ok) throw new Error('Supabase ' + r.status + ': ' + (await r.text()).slice(0, 200));
+      const sida = await r.json();
+      allar.push(...sida);
+      if (sida.length < 1000) break;
+    }
+    const raun = allar.filter(s => !erTomVakt(s));
 
     const agentar = {}, gotBy = {};
-    const tolur = { lotur: rows.length, med_kt: 0, olokid: 0, kunni_skrifad: 0 };
-    for (const s of rows) {
+    const idag = new Date().toISOString().slice(0, 10);   // Ísland er á UTC allt árið
+    const tolur = { lotur: raun.length, i_dag: raun.filter(s => String(s.last_at).slice(0, 10) === idag).length,
+      tomar_vaktir: allar.length - raun.length, med_kt: 0, olokid: 0, kunni_skrifad: 0 };
+    for (const s of raun) {
       const kt = Array.isArray(s.kennitolur) ? s.kennitolur.length : 0;
       s.olokid = kt > 0 && !(s.kunni_skrifad > 0);
       if (kt) tolur.med_kt++;
@@ -58,7 +72,7 @@ async function innri(event) {
     }
     const got = Object.values(gotBy).map(e => ({ ord: e.ord, lotur: e.session_ids.size, sidast: e.sidast }))
       .sort((a, b) => b.lotur - a.lotur || (b.sidast > a.sidast ? 1 : -1));
-    return P.json(200, { since, rows, agentar, got, tolur });
+    return P.json(200, { since, rows: raun.slice(0, lim), agentar, got, tolur });
   } catch (e) {
     return P.json(500, { error: e.message || String(e) });
   }

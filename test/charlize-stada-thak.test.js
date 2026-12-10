@@ -31,7 +31,9 @@ const IB = [];
 for (let i = 1; i <= 2500; i++) {
   IB.push({ id: i, status: 'pending', scope: 'kerfi', agent: 'postur', topic: 'x', fact: 'f' + i, created_at: '2026-11-0' + (1 + (i % 9)) + 'T00:00:00Z' });
 }
-const GOGN = { charlize_knowledge: KN, charlize_inbox: IB, customers_base: Array.from({ length: 1222 }, (_, i) => ({ id: i + 1 })) };
+const GOGN = { charlize_knowledge: KN, charlize_inbox: IB, customers_base: Array.from({ length: 1222 }, (_, i) => ({ id: i + 1,
+  // 900 lögaðilar (kt frá 4000000050, með bandstriki í öðru hverju), 200 einstaklingar og 122 án kennitölu
+  kennitala: i < 900 ? (i % 2 ? String(4000000050 + i).replace(/^(\d{6})/, '$1-') : String(4000000050 + i)) : i < 1100 ? String(1000000000 + i) : null })) };
 
 const koll = [];
 global.fetch = async (url, opts = {}) => {
@@ -102,4 +104,12 @@ test('lítil tafla kostar eitt kall, ekki tvö', async () => {
   assert.ok(j);
   const kn = koll.filter((k) => k.tafla === 'charlize_knowledge');
   assert.equal(kn.length, 1, 'kunni-virkt er undir 1000 í gervigögnunum → ein síða');
+});
+
+test('kúnnaminni X / Y: sama mengi í teljara og nefnara — lögaðilar í viðskiptavinaskránni', async () => {
+  const j = await get();
+  const iSkra = new Set(KN.filter((r) => r.status === 'active' && r.scope === 'kunni' && Number(r.kennitala) >= 4000000050).map((r) => r.kennitala));
+  assert.equal(j.kunni.af, 900, 'einstaklingar og raðir án kt telja ekki');
+  assert.equal(j.kunni.felog, iSkra.size, 'kennitala utan skrár telur ekki');
+  assert.ok(j.kunni.felog > 0 && j.kunni.felog <= j.kunni.af);
 });
