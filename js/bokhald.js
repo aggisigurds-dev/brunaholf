@@ -431,7 +431,7 @@
     view.innerHTML = '<div class="rg-wrap">' + flipar('reglur') + '<div class="rg-header"><div>'
       + '<div style="font-size:10.5px;font-weight:600;letter-spacing:2.5px;color:var(--gold-deep);text-transform:uppercase;margin-bottom:6px">Bókhald · innlestrarreglur</div>'
       + '<h1 class="rg-h1">Reglur</h1><div class="rg-sub" id="bk-meta">Sækir…</div>'
-      + '<div class="rg-sub">Regla setur undirflokk á skjöl eftir seljanda og/eða vöruheiti. Sértækasta reglan vinnur: seljandi + vara, svo vara hjá öllum seljendum, svo seljandi einn. Nýja reglu býrðu til í Færslum með því að sía á seljanda eða vöru. Handvirkt val á skjali er aldrei yfirskrifað.</div></div></div>'
+      + '<div class="rg-sub">Regla setur undirflokk á skjöl eftir seljanda og/eða vöruheiti. Sértækasta reglan vinnur: seljandi + vara, svo vara hjá öllum seljendum, svo seljandi einn. Nýja reglu býrðu til í Færslum með því að sía á seljanda eða vöru. Hér breytirðu undirflokki reglu beint (fellilistinn) eða eyðir henni — skjöl endurflokkast strax. Handvirkt val á skjali er aldrei yfirskrifað.</div></div></div>'
       + '<div class="bk-kort bk-skrun" id="bk-rg-listi"><div class="bk-tomt">Sækir reglur…</div></div></div>';
     try {
       if (!st.reglur) { const r = await fetch('/api/bok-faerslur?reglur=1'); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || ('Villa ' + r.status)); st.reglur = j.reglur; }
@@ -445,22 +445,37 @@
     const fjoldi = {}; (fs.gogn.faerslur || []).forEach((f) => { const m = /^regla:(\d+)$/.exec(f.undirflokkur_ur || ''); if (m) fjoldi[m[1]] = (fjoldi[m[1]] || 0) + 1; });
     const R = st.reglur || [];
     const gerd = (r) => ((r.seljandi_kt || r.seljandi_nafn) && r.texti ? 'Seljandi + vara' : r.texti ? 'Vara, allir seljendur' : 'Seljandi');
+    const ufVal = (r) => '<select class="bk-val2" data-regla-uf="' + r.id + '" aria-label="Undirflokkur sem reglan setur" style="max-width:280px">'
+      + (fs.gogn.undirflokkar || []).map((u) => '<option value="' + esc(u.id) + '"' + (u.id === r.undirflokkur ? ' selected' : '') + '>' + esc(u.yfirflokkur + ' · ' + u.heiti) + '</option>').join('')
+      + ((uf[r.undirflokkur] || r.undirflokkur === undefined) ? '' : '<option value="' + esc(r.undirflokkur) + '" selected>' + esc(r.undirflokkur) + ' (óþekktur)</option>') + '</select>';
     host.innerHTML = !R.length ? '<div class="bk-tomt">Engar reglur enn.</div>'
-      : '<table class="bk-ar bk-fs bk-xl"><thead><tr><th scope="col">#</th><th scope="col">Regla</th><th scope="col">Gerð</th><th scope="col">Vörutexti</th><th scope="col">Undirflokkur</th><th scope="col">Skjöl ' + ar.ar + '</th><th scope="col">Staða</th><th scope="col"></th></tr></thead><tbody>'
+      : '<table class="bk-ar bk-fs bk-xl"><thead><tr><th scope="col">#</th><th scope="col">Regla</th><th scope="col">Gerð</th><th scope="col">Vörutexti</th><th scope="col">Undirflokkur</th><th scope="col">Skjöl ' + ar.ar + '</th><th scope="col">Staða</th><th scope="col">Aðgerðir</th></tr></thead><tbody>'
       + R.map((r, i) => '<tr class="' + (r.virk ? '' : 'bk-und') + '"><th scope="row">' + (i + 1) + '</th><td class="bk-vinstri">' + esc(r.heiti || '') + '</td><td class="bk-vinstri">' + gerd(r) + '</td><td class="bk-vinstri">' + esc(r.texti || '') + '</td>'
-        + '<td class="bk-vinstri">' + esc(uf[r.undirflokkur] || r.undirflokkur) + '</td><td>' + (fjoldi[r.id] || 0) + '</td><td class="bk-vinstri">' + (r.virk ? 'Virk' : 'Óvirk') + '</td>'
-        + '<td class="bk-vinstri"><button class="rg-tool" data-regla-virk="' + r.id + '" data-nu="' + (r.virk ? 1 : 0) + '">' + (r.virk ? 'Gera óvirka' : 'Virkja') + '</button></td></tr>').join('') + '</tbody></table>';
+        + '<td class="bk-vinstri">' + ufVal(r) + '</td><td>' + (fjoldi[r.id] || 0) + '</td><td class="bk-vinstri">' + (r.virk ? 'Virk' : 'Óvirk') + '</td>'
+        + '<td class="bk-vinstri"><button class="rg-tool" data-regla-virk="' + r.id + '" data-nu="' + (r.virk ? 1 : 0) + '">' + (r.virk ? 'Gera óvirka' : 'Virkja') + '</button> '
+        + '<button class="rg-tool bk-neg" data-regla-eyda="' + r.id + '" data-heiti="' + esc(r.heiti || '') + '">Eyða</button></td></tr>').join('') + '</tbody></table>';
     view.querySelector('#bk-meta').textContent = R.length + ' reglur · ' + R.filter((r) => r.virk).length + ' virkar';
   }
-  async function smelltReglur(e) {
-    const t = e.target.closest('[data-regla-virk]'); if (!t) return;
-    t.disabled = true;
+  async function reglaAdgerd(body, elt, stadf) {
+    if (stadf && !window.confirm(stadf)) return;
+    if (elt) elt.disabled = true;
     try {
-      const res = await fetch('/api/bok-faerslur', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'regla_virk', id: +t.dataset.reglaVirk, virk: t.dataset.nu !== '1' }) });
+      const res = await fetch('/api/bok-faerslur', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || ('Villa ' + res.status));
       st.reglur = null; fs.gogn = null; ar.gogn = null; await synaReglur();
-    } catch (err) { view.querySelector('#bk-meta').innerHTML = '<span class="bk-villa">' + esc(err.message || err) + '</span>'; t.disabled = false; }
+      const m = view.querySelector('#bk-meta');
+      if (m && typeof j.breytt === 'number') m.innerHTML += ' <span class="bk-ok">· ' + j.breytt + ' skjöl endurflokkuð</span>';
+    } catch (err) { const m = view.querySelector('#bk-meta'); if (m) m.innerHTML = '<span class="bk-villa">' + esc(err.message || err) + '</span>'; if (elt) elt.disabled = false; }
+  }
+  function smelltReglur(e) {
+    const v = e.target.closest('[data-regla-virk]');
+    if (v) return reglaAdgerd({ action: 'regla_virk', id: +v.dataset.reglaVirk, virk: v.dataset.nu !== '1' }, v);
+    const d = e.target.closest('[data-regla-eyda]');
+    if (d) return reglaAdgerd({ action: 'regla_eyda', id: +d.dataset.reglaEyda }, d, 'Eyða reglunni „' + (d.dataset.heiti || '') + '“? Skjöl sem hún flokkaði fá næstu reglu sem á við, eða verða óflokkuð.');
+  }
+  function breytaReglu(sel) {
+    return reglaAdgerd({ action: 'regla_breyta', id: +sel.dataset.reglaUf, undirflokkur: sel.value }, sel);
   }
   function teiknaFaerslur() {
     const host = view.querySelector('#bk-fs-listi'); if (!host) return;
@@ -694,6 +709,7 @@
         if (e.target.id === 'bk-fs-vara') { fs.vara = e.target.value; teiknaFaerslur(); }
       });
       view.addEventListener('change', (e) => {
+        if (e.target.dataset && e.target.dataset.reglaUf) return breytaReglu(e.target);
         if (e.target.id === 'bk-ovirkir') { st.syna_ovirka = e.target.checked; teiknaLista(); }
         if (e.target.id === 'bk-ar-val') { ar.ar = +e.target.value; ar.gogn = null; ar.bod = {}; synaAr(); }
         if (e.target.id === 'bk-fs-felag') { fs.seljandi = ''; fs.felag = e.target.value; if (e.target.value !== 'ovist') ar.felag = e.target.value; teiknaRofa(); teiknaFaerslur(); }

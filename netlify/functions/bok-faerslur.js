@@ -4,6 +4,10 @@
 //   GET  /api/bok-faerslur?ar=2026          → { ar, faerslur:[…], lyklar:[{numer,heiti}] }   öll skjöl ársins, bæði félög
 //   GET  /api/bok-faerslur?id=<kostnadur.id> → { faersla:{… linur}, url, frumrod }             eitt skjal + undirrituð slóð (1 klst)
 //   POST /api/bok-faerslur { action:'breyta', id, felag?, stada?, flokkur?, lykill?, innskattur_fradrattarbaer?, nota? }
+//   POST /api/bok-faerslur { action:'regla', seljandi_kt?, seljandi?, texti?, undirflokkur }     → ný innlestrarregla
+//   POST /api/bok-faerslur { action:'regla_breyta', id, undirflokkur?, rod?, heiti? }             → breyta reglu, beitt strax
+//   POST /api/bok-faerslur { action:'regla_virk', id, virk }                                      → virkja/afvirkja reglu
+//   POST /api/bok-faerslur { action:'regla_eyda', id }                                            → eyða reglu, beitt strax
 //
 // Listinn sýnir ALLT sem var lesið — líka tvítök, yfirlit og skjöl sem teljast ekki með — með merki um hvers vegna,
 // svo ekkert hverfi þegjandi. Breyta snertir aðeins flokkun og úrskurð; það sem stendur á skjalinu (seljandi, númer,
@@ -69,6 +73,40 @@ exports.handler = async (event) => {
         const ut = await B.sb('bok_reglur?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ virk: !!b.virk, updated_at: new Date().toISOString() }) });
         if (!ut || !ut.length) return B.json(404, { error: 'Regla fannst ekki' });
         return B.json(200, { ok: true, regla: ut[0], breytt: await beita() });
+      }
+      if (b.action === 'regla_breyta') {
+        // Breyta reglu sem er til: undirflokkinn sem hún setur, röðun (forgang) og/eða heiti. Seljandi/vörutexti standa óbreytt
+        // (ný skilyrði = ný regla). Beitt strax svo handvirkt flokkuð skjöl haldast en regluflokkuð færast í nýja undirflokkinn.
+        const id = parseInt(b.id, 10);
+        if (!id) return B.json(400, { error: 'id vantar' });
+        const bt = {};
+        if (Object.prototype.hasOwnProperty.call(b, 'undirflokkur')) {
+          const uf = String(b.undirflokkur || '');
+          if (!/^[a-z0-9_]{2,40}$/.test(uf) || !undirfl.has(uf)) return B.json(400, { error: 'Veldu gildan undirflokk' });
+          bt.undirflokkur = uf;
+        }
+        if (Object.prototype.hasOwnProperty.call(b, 'rod')) {
+          const rod = parseInt(b.rod, 10);
+          if (!Number.isFinite(rod) || rod < 0 || rod > 999) return B.json(400, { error: 'Röð á að vera 0–999' });
+          bt.rod = rod;
+        }
+        if (Object.prototype.hasOwnProperty.call(b, 'heiti')) {
+          const h = String(b.heiti || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+          if (h) bt.heiti = h;
+        }
+        if (!Object.keys(bt).length) return B.json(400, { error: 'Ekkert til að breyta' });
+        bt.updated_at = new Date().toISOString();
+        const ut = await B.sb('bok_reglur?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(bt) });
+        if (!ut || !ut.length) return B.json(404, { error: 'Regla fannst ekki' });
+        return B.json(200, { ok: true, regla: ut[0], breytt: await beita() });
+      }
+      if (b.action === 'regla_eyda') {
+        const id = parseInt(b.id, 10);
+        if (!id) return B.json(400, { error: 'id vantar' });
+        const ut = await B.sb('bok_reglur?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=representation' } });
+        if (!ut || !ut.length) return B.json(404, { error: 'Regla fannst ekki' });
+        // Beitt aftur svo skjöl sem þessi regla flokkaði losni eða fái næstu reglu sem á við.
+        return B.json(200, { ok: true, eytt: id, breytt: await beita() });
       }
       if (b.action !== 'breyta') return B.json(400, { error: 'action óþekkt' });
       const lyklar = new Set(((await B.sb('bok_lyklar?select=numer&limit=5000')) || []).map((x) => x.numer));
