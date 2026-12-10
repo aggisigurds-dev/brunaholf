@@ -62,7 +62,7 @@ exports.handler = async (event) => {
       const rows = await Promise.all(files.map(f => withTimeout(analyzeFile({ id: f.id, name: String(f.name || '') }, token), 8000)
         .catch(e => ({ fileId: f.id, oldName: f.name, status: 'error', error: String(e.message || e) }))));
       await logRows(folder, rows).catch(() => {});
-      return json(200, { rows });
+      return json(200, { rows: rows.map(({ texti, ...r }) => r) });
     }
     const items = Array.isArray(body.items) ? body.items : [];
     const logFolder = String(body.folder || '').trim();
@@ -329,7 +329,8 @@ async function analyzeFile(f, token) {
   }
   const flokkur = text.replace(/\s/g, '').length >= 25 ? classify(text) : '';
   const ar = iso ? parseInt(iso.slice(0, 4), 10) : null;
-  if (STANDARD_RE.test(f.name || '')) return { fileId: f.id, oldName: f.name, newName: f.name, status: 'same', flokkur, ar };
+  const texti = String(text || '').replace(/[ \t]+/g, ' ').trim().slice(0, 6000);   // fyrir innlestur línanna síðar (hleðsluspá)
+  if (STANDARD_RE.test(f.name || '')) return { fileId: f.id, oldName: f.name, newName: f.name, status: 'same', flokkur, ar, texti };
   const base = kt ? await matchBase(kt) : null;
   const company = (base && base.nafn) || companyTxt || '';
   const ddmmyy = iso ? toDdmmyy(iso) : '';
@@ -345,7 +346,7 @@ async function analyzeFile(f, token) {
     status = newName === f.name ? 'same' : 'ready';
   }
   return {
-    fileId: f.id, oldName: f.name, newName, status, flokkur, ar,
+    fileId: f.id, oldName: f.name, newName, status, flokkur, ar, texti,
     company, number: number ? ('R-' + number) : '', date: ddmmyy,
     kt: kt ? dash(kt) : '', total: totalStr ? (totalStr + ' kr') : '', kredit,
     missing: [!company ? 'fyrirtæki' : null, !number ? 'reikningsnr' : null, !ddmmyy ? 'dags' : null].filter(Boolean).join(', '),
@@ -404,7 +405,7 @@ async function logRows(folder, rows) {
       file_id: r.fileId, folder, old_name: p.old_name || r.oldName || null, new_name: r.newName || null, status,
       kt: r.kt || null, reikn_nr: r.number || null, dags: r.date || null, upphaed: r.total || null,
       kredit: !!r.kredit, missing: r.missing || null, error: r.error || null,
-      flokkur: r.flokkur || null, ar: r.ar || null, updated_at: now,
+      flokkur: r.flokkur || null, ar: r.ar || null, ...(r.texti ? { texti: r.texti } : {}), updated_at: now,
     };
   });
   const w = await fetch(`${SUPABASE_URL}/rest/v1/reikningar_rename_log?on_conflict=file_id`, {
@@ -420,7 +421,7 @@ async function logPatch(fileId, patch) {
 async function readLog(folder) {
   const out = []; const step = 1000;
   for (let from = 0; from < 20000; from += step) {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/reikningar_rename_log?folder=eq.${encodeURIComponent(folder)}&select=*&order=updated_at.asc`, {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/reikningar_rename_log?folder=eq.${encodeURIComponent(folder)}&select=file_id,old_name,new_name,status,kt,reikn_nr,dags,upphaed,kredit,missing,error,renamed_at,flokkur,ar,flutt_i&order=updated_at.asc`, {
       headers: { ...SBH(), Range: `${from}-${from + step - 1}` },
     });
     if (!r.ok) throw new Error('log ' + r.status + ' ' + (await r.text()).slice(0, 150));

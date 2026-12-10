@@ -35,3 +35,7 @@ alter table public.reikningar_rename_log
   add column if not exists ar int,
   add column if not exists flutt_i text,          -- Drive-id undirmöppunnar sem skráin fór í
   add column if not exists upphafleg_mappa text;  -- Drive-id foreldris áður en flutt var
+
+-- Texti hvers reiknings (≤6000 stafir) svo línurnar (yfirfarin / hlaðin / ný) lesist inn í hleðsluspá
+-- án þess að sækja PDF-ið aftur. Aldrei skilað í vafrann.
+alter table public.reikningar_rename_log add column if not exists texti text;
