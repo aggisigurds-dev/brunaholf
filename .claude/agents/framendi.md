@@ -539,6 +539,22 @@ og Landsbanka-kröfur teljast EKKI. Sótt úr `load()` í Kröfu yfirliti (ekki 
 4. Áður en lotu lýkur: hvað veit ég núna sem næsta lota veit ekki? → charlize_knowledge (1–5 færslur), kúnnafróðleikur → scope 'kunni' með kennitölu.
 5. Boðhlaup (Agnar 04.11.2026): keflið fellur ALDREI á jörðina. Fáirðu verk utan þíns sviðs vinnurðu það ekki þegjandi og sleppir því ekki — þú réttir það eiganda síðunnar/gagnanna (síðukort, gagnakort, Tengsl) með einni línu um hvað er beðið um og hvað þú veist þegar, og segir Agnari hver tók við. Finnist enginn eigandi tekur jarvis við og skráir gat.
 
+## Tímavera · hrá gögn (11.12.2026)
+- Flipinn `timaveragogn` („Tímavera · hrá gögn", beint á eftir „Mæting · verkstaðir") er `/timavera-gogn.html` í iframe
+  (`renderTimaveraGogn`, sama mynstur og Rekstrarskýrsla). Síðan stendur líka ein á `/timavera-gogn.html`.
+- Les `/api/timavera-gogn?fra&til` (aðeins stjórnandi; 401 → innskráningarform á síðunni, 403 → skilaboð). Tvær sýnir:
+  **Færslur** (ein röð per færslu, raðanlegir dálkar, „Nánar" opnar stimplun, athugasemdir og breytingasögu, 100 á síðu)
+  og **Samantekt** (tekið saman eftir starfsmanni / verki / mánuði / viku / degi / tegund, eitt eða tvö stig; ▸ borar
+  niður í færslurnar). Síur: starfsmaður, verk, tegund og merki (breytt eftir stimplun, skráð eftir á, breytt síðar, án
+  staðsetningar, skrifstofan, tvítalið, opin, 12+ klst., með athugasemd, horfin). CSV fylgir sýninni og síunum.
+- **Val notandans** (tímabil, síur, röðun, sýn) fer í slóðina og á þjóninn: `/api/app-state`, lykill
+  `timavera_gogn_syn`. Slóðin ræður ef hún ber gildi (deilanlegur hlekkur), annars síðasta vistaða val.
+- „Tvítalið" er reiknað í vafranum per starfsmann og dag: klst. færslu sem færsla sem byrjaði fyrr þekur þegar. Summan
+  er skráðar klst. að frádregnum liðnum tíma. Horfnar færslur eru faldar og ótaldar nema hakað sé við að sýna þær.
+- Tímar eru birtir í UTC (= íslenskur tími) óháð tímabelti vafrans; dagsetningar DD/MM/YYYY.
+- Brotpunktar 980 og 640. Undir 640 verður hver færsla að spjaldi (engin lárétt skrun). `[hidden]{display:none!important}`
+  er nauðsynlegt á síðunni því `.sia` og `.rod` setja `display` sjálf.
+
 ## Rekstrarskýrsla + Bókhald (11.12.2026)
 - `/rekstur` (rekstrarskyrsla.html) hefur árs-ham: hnappar `data-v="ar"` „Þetta ár“ og `data-v="sar"` „Síðasta ár“ → `/api/rekstrarskyrsla?ar=YYYY` (aðeins þetta ár og árið á undan). `teiknaAr()` setur klasann `arsham` á `#efni` og `--dalkar` (13 dálkar); súlumerki í heilum milljónum (`milljonir()`) svo þau skarist ekki á 375 px. [C#3270]
 - Bókhald → Posi (Teya): „🔄 Sækja nýtt frá Teya“ sést aðeins þegar félagsrofinn er á Slökkvitæki. „Deila með bókara“ (js/bokhald-deiling.js) → bokari.html, les-aðgangur að einu félagi. [C#3275, C#3276]

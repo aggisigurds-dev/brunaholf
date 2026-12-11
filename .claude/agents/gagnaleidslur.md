@@ -168,6 +168,23 @@ for several Supabase tables this app reads:
   (aðeins í Tímaveru sjálfri). **Gildra:** `timavera_entries` geymir úreltar raðir frá júní 2026 (færslur sem var breytt
   eða eytt í Tímaveru áður en speglunin kom); mánaðarsummur þaðan eru hærri en í Tímaveru (Lukasz júní 203,3 á móti
   186,5 klst.). Nota `?saga=1` þegar tala þarf að standast. Próf: `test/timavera-pull-saga.test.js`.
+- **Hrá gögn úr Tímaveru — taflan `timavera_hratt` (11.12.2026, Agnar: „heildar hrá gögn inn sem síðan er hægt að
+  filtera, sorta, sjá samantektir … hægt að láta mætinguna og tímakröfur lesa úr því frekar").** Ein röð per færslu,
+  lykillinn er auðkenni Tímaveru (`id`), ekki samsetti `entry_key`. Þess vegna uppfærir breytt færsla SÖMU röð:
+  breytingin fer í `saga` (`[{sed, br:{reitur:[gamalt, nýtt]}}]`, mest 30), breyttur tími eða verk á lokaðri færslu
+  stimplar `breytt_sed`, og færsla sem Tímavera skilar ekki lengur fær `horfin` í stað þess að týnast. `dagur` og `klst`
+  eru reiknaðir dálkar. **Skrif:** `netlify/functions/_timavera-hratt.js` (`samstilla`), kallað úr `timavera-pull.js` í
+  HVERRI keyrslu (2 klst. og 60 daga næturspeglun) á eftir tímunum og í eigin try — bilun þar fellir aldrei
+  `timavera_entries`; niðurstaðan stendur í svarinu (`hratt`) og í `automation_runs`. **Bakfylling eldri mánaða:**
+  `POST /api/timavera-pull {action:'hratt', from, to}` (aðeins stjórnandi, mest 100 dagar í kalli) skrifar AÐEINS í
+  `timavera_hratt` og snertir ekki `timavera_entries`. **Lestur:** `/api/timavera-gogn?fra&til` (`timavera-gogn.js`,
+  aðeins innskráður stjórnandi) → síðan `/timavera-gogn.html` (flipinn „Tímavera · hrá gögn"). Taflan er lokuð (RLS á,
+  engar reglur, engin réttindi hjá anon). **Næsta skref þegar Agnar ákveður:** viewið `v_timavera_faerslur` hefur sömu
+  dálka og `timavera_entries` (án horfinna og opinna færslna) svo lesarar (Mæting, tímabók, drög, Kröfu yfirlit) geti
+  færst yfir; enginn les það enn. Öryggisþak: tómt eða hálfsótt svar merkir aldrei heilan glugga horfinn (>30 % og >20
+  færslur → sleppt, `stodvad` í svarinu). Skema og afturköllun: `sql/2026-12-11_timavera_hratt.sql`. Próf:
+  `test/timavera-hratt.test.js`. Gamla hrátaflan `timavera_worklogs` (júlí 2026, hrá JSON með símanúmerum) er ekki
+  notuð; opna lesreglan á henni var tekin af sama dag.
   Columns matched fuzzily by header substring (`dagsetning`/`date`,
   `inn`, `út`/`ut`/`out`, `tímar`/`hours`, `starfsma…`/`employee`,
   `verkefn…`/`project`).
