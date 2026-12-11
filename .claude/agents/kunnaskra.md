@@ -402,6 +402,16 @@ Ekki stofna nýja kúnnaröð fyrir Landspítalann, COWI eða Nýjan Landspítal
 ## Breyting á kt, nafni og heimilisfangi fyrirtækis — sjálfvirk keðja og viðvörun (23.11.2026)
 Þú átt greiðandann (`customers_base`) og kt. Starfsfólk breytir aðeins reitnum á fyrirtækjaspjaldinu; kveikjur á `fyrirtaeki` (`sql/2026-11-23_kt_breyting_faerist.sql`, `sql/2026-11-23_audkenni_vidvorun.sql` í slokkvitaeki) færa `customer_base_id` og allt sem hangir á honum, nafn á skjöl/mál/CRM/tæki/eigin greiðanda og heimilisfang á eigin greiðanda. `customer_id` (fyrirtaeki.id) breytist ALDREI. Greiðandi er færður AÐEINS ef kt hans = kt staðarins og enginn annar staður deilir honum — rekstrarfélög, deildir greiðendur og „annar greiðandi“ (verkstaður → móðurfélag) eru þitt og Agnars: sjáðu `select * from v_audkenni_vidvaranir;` og `select audkenni_afleidingar(<id>, …)`. Aldrei sameina félög án Agnars. Rofi: `app_kv.kt_breyting_sjalfvirk.virkt`. Leiðarvísir og Óðinn regla 51: `docs/BREYTA-AUDKENNUM-FYRIRTAEKIS.md`.
 
+## Uppgjör og Tímavera á viðskiptavinaprófíl Brunahólfs (11.12.2026)
+
+- Prófíllinn (`#vidskiptavinir`, `netlify/functions/verkkaupar.js` detail()) hefur flipana **Uppgjör** (reikningar,
+  greitt í Payday/banka, hreyfingarlisti, rukkaðir tímar/efni, Redder) og **Tímavera**. Master yfir öll verk: `#timavera`.
+- Kúnni án verkstaðar í `pricing_guide`/`customer_worksite_map` fær reikninga sína sem „óparaða" — stakir Payday-reikningar.
+  Kúnni með marga verkstaði parast aðeins ef `invoices.worksite_match` er sett.
+- Verkheiti Payday og Tímaveru víkja hvort frá öðru: `project_aliases` (t.d. Lifland = Brúarvogur 1-3, id 68). Vanti alias
+  sýnist verk órukkað. „Hnjúkamói 9Þorlákshöfn" ↔ „Hnjúkamói 9" vantar enn.
+- Hvað er eftir að ganga frá per kúnna: `rukkari.md`, kaflinn „Uppgjör Brunahólfs-kúnna", og Charlize `scope='kunni'`.
+
 ## Nýtt úr Charlize (03.12.2026)
 
 - Greiðandi án raðar í `customers_base` tengir engan póst (`v_kunni_postur` lyklast þar). 18 Brunahólfs-greiðendur fengu röð 18.11.2026 (base 1270–1287) eftir `/api/kt-lookup`; stangist kt í `customer_info` á við fyrirtækjaskrá er röðin EKKI stofnuð fyrr en kt er leiðrétt. [C#2734]

@@ -542,6 +542,16 @@ uppfærist úr Ajour með `luna-bridge/ajour-export-allt.js --project NLSH --no-
 - **Gæsalappir á Windows-slóðir:** heartbeat.js kallar `spawn(cmd, args, {shell: true})` á Windows → slóð með bili (`C:\Program Files\nodejs\node.exe`) verður að hafa gæsalappir (q()-fallið í heartbeat.js, PR #15, 9299aa6). Bygging skipunarlínu annars staðar þarf sama.
 - **Hugsa fyrir ANNARRI vélinni:** DESKTOP-M5FO3I6 keyrir LunaBridge- (Watcher 1 mín, Email 15 mín, Heartbeat 30 mín, Redder daglega 07:45). DESKTOP-509MN7M keyrir LunaBridge2- (sama + Ajour 06:45, AjourYfirlit 07:15, AjourVakandi 10 mín). Heimavélin sendir heartbeat (VEL_HEARTBEAT_TOKEN), skrifstofan EKKI (token vantar í .env hennar).
 
+## Banki og Tímaveru-saga (09.–11.12.2026)
+
+- **Bankinn:** upphal Agnars í Bókhald → `bok_bankafaerslur` (felag, bokunardagur, upphaed, motadili_kt 10 tölustafir).
+  `bank_transactions` er stöðnuð síðan 15.06.2026 — lestu hana ekki sem stöðu (Charlize #1142, #3254).
+- **Lifandi Tímavera:** `/api/timavera-pull?saga=1&from&to` (Admin, skilar faerslur: verk/sek/starfsmadur/inn).
+  Endursamstilling spegils: `reconcile=1&scope=all` (næturkeyrslan er án scope=all).
+- **Regla Agnars 09.12.2026:** spegilinn (`timavera_entries`) má ekki snerta sjálfvirkt þar sem drög eru send, í bókun
+  eða staðfest; handvirkt override í Efnislista ræður. 27 draugaraðir hreinsaðar, 16 rukkaðar frystar
+  (afrit `backup_timavera_saga_20261209`). Charlize #3259.
+
 ## Nýtt úr Charlize (03.12.2026)
 - **Töf móttöku→innlesturs (mælt 17.11.2026, 7 d.):** eldklar@ um Gmail-API p50 8 mín., p90 85 mín.; af skrifstofuvél p50 34 mín. Svar innan klukkustundar stenst ekki með gmail-ingest á 2 klst. fresti nema Thunderbird sé opið og samstillt. [C#2662]
 - **Göt í póstinnsogi (Message-ID-úrtak 17.11.2026):** bokhald@brunaholf INBOX vantar um 37 % júní–okt. 2026 (orsök óþekkt; offset ber ekki saman milli véla) og eldklar@-möppurnar Brýnt/Lokið/Bókhald ósent 33–40 % af 2026-pósti. [C#2688]

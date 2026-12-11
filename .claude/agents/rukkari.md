@@ -379,6 +379,31 @@ client_id:'mail:'+message_id}`.
 - **Vikuyfirlit fyrir Agnar** fer á Aðalmál (Slökkvitæki patch 492): nýtt mál í hverri viku með merkinu `adalmal`, ekki `samthykki`
   (Charlize #2286). Síðast #1587 (10.11.2026).
 
+## Uppgjör Brunahólfs-kúnna — hvar staðan er og hvað er eftir (11.12.2026)
+
+Agnar bað 09.–11.12.2026 um að fara yfir ALLA Brunahólfs-reikninga 2026 og skrá per fyrirtæki: hreyfingarlista,
+afrit reikninga, Tímaveru-tíma, rukkaða tíma, rukkað efni og Redder-kostnað. Það er komið — reiknað lifandi, ekkert skrifað:
+
+- **Master-yfirlit:** efst á `#timavera` (`GET /api/verkkaupar?timavera_master=1&ar=`): öll verk ársins, tímar, drög per
+  mánuð (á reikningi / ósent), reikningar með bankastöðu, ógreitt, „óparaðir" reikningar.
+- **Per fyrirtæki:** Viðskiptavinir → prófíll → flipar **Uppgjör** (`d.uppgjor`) og **Tímavera** (`d.timavera`).
+- **Bankinn er `bok_bankafaerslur`** (Agnar hleður upp í Bókhald), ekki `bank_transactions` (stoppar 15.06.2026).
+  Pörun: kt greiðanda + upphæð ±0,2 %. **Payday-staðan SENT getur verið úrelt — bankinn ræður** (`payday_urelt`).
+- **Drög eru sjaldan tengd reikningnum** (`payday_invoice_id` tómt). `kortleggjaReikninga()` í `verkkaupar.js` parar:
+  worksite_match → payday_invoice_id → upphæð ±0,5 % → kúnni með einn verkstað. Annars sýnist rukkaður mánuður ósendur.
+- **„Óparaðir" reikningar** eru stakir Payday-reikningar á kúnna án verkstaðar og draga — ekki villa.
+
+**Hvað er eftir (opinn listi með upphæðum):** `C:\Users\Slokkvitaeki\_vinnuskjol\BRUNAHOLF-UPPGJOR-OPID-20261211.md`
+(utan repós — kúnnagögn) og Charlize #3254–#3266 (`scope='kunni', topic='greidslur'` per kt). Flokkarnir:
+1. Gjaldfallnir Payday-reikningar án greiðslu í banka (elsti frá júní) — innheimta er ákvörðun Agnars.
+2. Reikningar sem standa SENT í Payday en eru greiddir í banka — merkja greidda í Payday (Agnar).
+3. Ósend drög ≈ 9,5 m — stærsta verkið nóv/des: yfirfara tíma við lifandi Tímaveru áður en sent.
+4. Gömul drög (jan–mar) og drög án kúnna — rukkuð á annan hátt, eða gleymd? Mæla áður en sent/afskrifað.
+5. Alias „Hnjúkamói 9Þorlákshöfn" ↔ „Hnjúkamói 9" vantar; reikningur á kúnna með marga verkstaði þarf worksite_match.
+
+**Í byrjun lotu um Brunahólfs-rukkun:** sæktu master-yfirlitið, berðu saman við vinnuskjalið, uppfærðu það og
+Charlize-færslurnar (supersede, aldrei delete). Ekkert fer út (krafa, áminning, Payday-breyting) án Agnars.
+
 ## Nýtt úr Charlize (03.12.2026)
 
 - **Payday-speglarnir eru TVEIR og númerin skarast:** `payday_invoices_slokk` (aðeins Slökkvitæki) og `invoices` með `source='payday'` (Brunahólf). Ákveddu félagið ÁÐUR en númer er borið saman við Payday. Aldur spegils er `max(imported_at)`, ekki `max(utgafudagur)`. [C#2864]
