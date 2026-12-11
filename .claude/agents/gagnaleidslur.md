@@ -181,7 +181,10 @@ for several Supabase tables this app reads:
   aðeins innskráður stjórnandi) → síðan `/timavera-gogn.html` (flipinn „Tímavera · hrá gögn"). Taflan er lokuð (RLS á,
   engar reglur, engin réttindi hjá anon). **Næsta skref þegar Agnar ákveður:** viewið `v_timavera_faerslur` hefur sömu
   dálka og `timavera_entries` (án horfinna og opinna færslna) svo lesarar (Mæting, tímabók, drög, Kröfu yfirlit) geti
-  færst yfir; enginn les það enn. Öryggisþak: tómt eða hálfsótt svar merkir aldrei heilan glugga horfinn (>30 % og >20
+  færst yfir; enginn les það enn. Viewið ber EINA röð per `entry_key` eins og gamla taflan. **Mælt 11.12.2026** (5.595
+  færslur, nóv. 2023 til des. 2026): viewið og `timavera_entries` eru eins í 34 af 38 mánuðum; í fjórum geymir gamla
+  taflan 16 úreltar raðir, 104 klst. (feb. 2026 89,2 · apr. 9,0 · maí 5,5 · jún. 0,4; mest Fjarðagata 24.–27.2., þar
+  sem upphaflega stimplunin og leiðrétta færslan standa báðar). Að færa lesara yfir breytir tímum á kröfum: ákvörðun Agnars. Öryggisþak: tómt eða hálfsótt svar merkir aldrei heilan glugga horfinn (>30 % og >20
   færslur → sleppt, `stodvad` í svarinu). Skema og afturköllun: `sql/2026-12-11_timavera_hratt.sql`. Próf:
   `test/timavera-hratt.test.js`. Gamla hrátaflan `timavera_worklogs` (júlí 2026, hrá JSON með símanúmerum) er ekki
   notuð; opna lesreglan á henni var tekin af sama dag.
