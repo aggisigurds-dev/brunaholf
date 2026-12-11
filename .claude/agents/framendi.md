@@ -540,7 +540,7 @@ og Landsbanka-kröfur teljast EKKI. Sótt úr `load()` í Kröfu yfirliti (ekki 
 5. Boðhlaup (Agnar 04.11.2026): keflið fellur ALDREI á jörðina. Fáirðu verk utan þíns sviðs vinnurðu það ekki þegjandi og sleppir því ekki — þú réttir það eiganda síðunnar/gagnanna (síðukort, gagnakort, Tengsl) með einni línu um hvað er beðið um og hvað þú veist þegar, og segir Agnari hver tók við. Finnist enginn eigandi tekur jarvis við og skráir gat.
 
 ## Tímavera · hrá gögn (11.12.2026)
-- Flipinn `timaveragogn` („Tímavera · hrá gögn", beint á eftir „Mæting · verkstaðir") er `/timavera-gogn.html` í iframe
+- Flipinn `timaveragogn` („Tímavera gögn" í hliðarstikunni; nýr flipi lendir neðst í vistaðri uppröðun notandans) er `/timavera-gogn.html` í iframe
   (`renderTimaveraGogn`, sama mynstur og Rekstrarskýrsla). Síðan stendur líka ein á `/timavera-gogn.html`.
 - Les `/api/timavera-gogn?fra&til` (aðeins stjórnandi; 401 → innskráningarform á síðunni, 403 → skilaboð). Tvær sýnir:
   **Færslur** (ein röð per færslu, raðanlegir dálkar, „Nánar" opnar stimplun, athugasemdir og breytingasögu, 100 á síðu)

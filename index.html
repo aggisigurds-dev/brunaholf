@@ -1641,7 +1641,7 @@ const DEFAULT_STATE = {
     {id:'spurningar', label:'Spurningar', icon:'⚠'},
     {id:'timavera',   label:'Tímavera',   icon:'⏱'},
     {id:'tvmaeting',  label:'Mæting · verkstaðir', icon:'🕒'},
-    {id:'timaveragogn', label:'Tímavera · hrá gögn', icon:'🗃'},
+    {id:'timaveragogn', label:'Tímavera gögn', icon:'🗃'},
     {id:'verkstadapostur', label:'Frá verkstað', icon:'🧰'},
     {id:'verdsamanburdur', label:'Verðsamanburður', icon:'⚖️'},
     {id:'verkstadir',  label:'Verkstaðir',  icon:'🏗'},
@@ -2251,6 +2251,8 @@ function ensureNewTabs(s){
     s.ui.tab_hidden = Object.assign({}, s.ui.tab_hidden || {});
     for(const id of ['okkarVerkefni','spurningar']){ const t = s.tabs.find(x=>x.id===id); if(t){ t.hidden = true; s.ui.tab_hidden[id] = true; } }
     const kr = s.tabs.find(t=>t.id==='krofur'); if(kr && kr.label==='Krófur & Tekjur') kr.label = 'Kröfur & Tekjur';
+    // 11.12.2026: fyrra heitið „Tímavera · hrá gögn" komst ekki fyrir í hliðarstikunni (klipptist í „hrá g…").
+    const tvg = s.tabs.find(t=>t.id==='timaveragogn'); if(tvg && tvg.label==='Tímavera · hrá gögn') tvg.label = 'Tímavera gögn';
     if(s.ui.activeTab==='okkarVerkefni' || s.ui.activeTab==='spurningar') s.ui.activeTab = 'yfirlit';
     s.ui._tiltektV1 = true;
     window.__flokkalinurNytt = true;   // sama vistun strax eftir ræsingu
