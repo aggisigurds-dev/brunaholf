@@ -276,4 +276,16 @@
         container.innerHTML = '<div class="gg-wrap"><div class="gg-empty">Náði ekki í gögn \u2014 ' + esc(String(e && e.message || e)) + '</div></div>';
       });
   };
+
+  // Sjálf-lækning: á beinni djúptengingu (#gagnagrunnur cold load) keyrir dispatcher-inn
+  // render() áður en þessi defer-skrifta hleðst, svo „hleðst…" fallback-inn situr eftir.
+  // Þegar skriftan loks hleðst: ef flipinn er valinn og fallback-inn sést, teikna strax.
+  try {
+    var _h = (location.hash || '').replace('#', '');
+    var _vw = document.getElementById('view');
+    var _virkur = _h === 'gagnagrunnur' || (typeof state !== 'undefined' && state && state.activeTab === 'gagnagrunnur');
+    if (_vw && _virkur && !document.getElementById('gg-stilar') && /hleðst/.test(_vw.textContent || '')) {
+      window.renderGagnagrunnur({ id: 'gagnagrunnur' });
+    }
+  } catch (e) { /* hljótt */ }
 })();
