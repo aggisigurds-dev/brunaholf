@@ -208,6 +208,15 @@ dagsetning, orð Agnars. Dagbókin fer í commit í brunaholf, kóðinn í commi
 - Á Fossvogsmyndunum mega `-veggir`, `-nemar` og `-skr-festa` EKKI keyrast óbreytt: rauð, gul og blá MERKI (181 alls) eru brennd inn í rastann og rauða er ekki EI-veggur. Glærur 9–10 vantar (ómælt hvað þær sýna). [C#2862]
 - Keðjan Ajour → skýrsla: Done − faldar án teikningar − milliloft ofan frá − utan áætlunar = `kl` (tölurnar frá 20.11.2026 eru í NLSH-dagbókinni). Uppgjörið telur útboðsliði í heilum og krónum og á EKKI að stemma upp á staka tölu við skýrsluna. [C#2797]
 
+## Heklureitur, verk 11 (11.12.2026)
+
+- **Verk 11 „Heklureitur · gatakort“** (`ajour_nafn` NULL): 6 Ajour-blöð sem grunnur (engin vörpun; hnit = `registrationCoordinates` í pixlum quality-JPG 3763×2658, PDF-kvarði 1,5785). Tólin: `skraning-gatakort-innflutningur-heklureitur.cjs` og `skraning-gatakort-log-heklureitur.cjs` (kjarni, `apps/slokkvitaeki/tools/`). Flokkunarlög eftir veggjagerð (léttur geymsluveggur, dyraop, vafi, EI, þungur, ekki á vegg) + kredittillögulag. [C#3280]
+- **Línutólið virkar á blöðum án veggjaskrár** (kjarni PR #363): `vegglinur`/`hurdalinur` vistast í `skr_verk.stillingar` undir id blaðs, í pixlum blaðsins (kvarði 1, hliðrun 0). Endurmæling: `endurmaela-vegglinur.cjs` í vinnuskjalamöppu lotunnar (`_vinnuskjol/heklureitur-kredit-2026-12-11/`).
+- **Nýtt gatakortsverk VERÐUR að heita „<nafn> · gatakort“.** Rekstrarskýrslan sleppir öllu sem endar þannig (`erGatakortAfrit`, brunaholf PR #501); annars teljast afritin sem göt. [C#3281]
+- **Kreditval með smelli á kortinu er ekki til.** Kortsíðan les `skr_verk.stillingar` með opinbera lyklinum, svo verð eða krónur mega ALDREI fara þangað. Þarf innskráða API-leið fyrst (oryggi).
+- Teikningar í opnu fötunni `skraning/verk/<id>/` sýna nafnreit með kt hönnunarstjóra; spyrðu oryggi áður en fleiri blöð fara þangað.
+- Strikabreiddir (vektor-PDF) greina veggi þegar rauðir pixlar duga ekki; sjá Charlize [C#3282].
+
 ## Lærdómur
 
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 3 nýjar, 0 leiðréttar

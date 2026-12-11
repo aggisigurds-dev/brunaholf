@@ -716,6 +716,8 @@ punktar. `ready` = allt grænt. Sameinuð/sleppt/rukkuð drög og `paid` í meta
 
 ## Lærdómur
 
+- **11.12.2026 — Heklureitur kredit vegna gata í léttum geymsluveggjum:** verkkaupi krafðist kreditnótu (veggir milli geymslna ekki brunaveggir). Aðferð: flokka Ajour-punkta eftir vegg (gatakort verk 11), para gat við reikning eftir `created` (verkmánuði) í Ajour, verðleggja á RUKKUÐU verði (R-295 var á marsverði fyrir Ø760-809 og Ø1010-1059), og aðeins reikninga sem voru rukkaðir á gat (frá R-281; R-206/R-235/R-260 voru „vinna og efni“ í einni línu). Sundurliðun R-281 = Drive `Heklureitur_01.03.2026_STEMMIR.xlsx` (efnislisti_documents 2026-01). Tölurnar og ákvörðun Agnars eru í Charlize [C#3278, C#3279], ekki hér. Kredit stofnar sala-reikningar aðeins á orðum Agnars.
+
 - **04.11.2026 — síður sem þú átt (`.claude/sidukort.json`):** Verðskrá, Verðlisti (Redder innkaup ↔ söluverð,
   renderVerdlisti index.html:23677), NLSH (flipi + nlsh.html), Gerð reikninga + Efnislisti, Reikningagerð, Tilbúnir reikningar,
   Vinnubók, Vinnustofa (með jarvis/rukkara), Efniskostnaður, Verðsamanburður, Verkstaðir, Vörubirgðir, Fjármála-yfirlit og yfirferd.html.
