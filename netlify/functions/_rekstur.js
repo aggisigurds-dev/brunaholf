@@ -446,4 +446,47 @@ function skyrsla(d, g) {
   };
 }
 
-module.exports = { skyrsla, timabil, manudir, innheimta, verkstadir, verkLykill, verkKey, fyrstiDagur, slokkvitaeki, brunaholf, solulinaVara, solulinaMagn, vorurKort, heklaTaxtar, taxtar, nlshVirdi, manudagur, plusDagar, ajourDags, ajourNyjast, NLSH_AFRIT };
+// ---- Árið (11.12.2026, Agnar: „bæta við rekstrarskýrsluna tekjurnar í ár og síðasta ár“) ----
+// TEKJUR eins árs, mánuð fyrir mánuð, með SÖMU föllum og tímabilin sjö (slokkvitaeki()/brunaholf(), engin ný regla).
+// Árið = summa mánaðanna (NLSH-stakar eru taldar per mánuð í nlshVirdi, svo árið verður það sama og mánuðirnir sem Agnar sér).
+// Slökkvitæki fyrir appið (yfirtaka 04.05.2026) er í eldra sölukerfinu Stólpa (stolpi_reikningar): aðeins heildarupphæð m. vsk,
+// „án vsk“ áætlað sem upphæð ÷ 1,24 — sama og Árið-flipinn í Bókhaldi. Haldið í SÉR röð (sl.stolpi), aldrei blandað í sl.tekjur.
+// g.stolpi = [{ dags, upphaed }]. `til` = síðasti dagur sem telst (í dag á líðandi ári).
+function arid(ar, til, g) {
+  const fra = `${ar}-01-01`;
+  const man = [];
+  for (let m = 0; m < 12; m++) {
+    const f = `${ar}-${String(m + 1).padStart(2, '0')}-01`;
+    if (f > til) break;
+    const sid = plusDagar(manFyrsti(plusDagar(f, 40)), -1);     // síðasti dagur mánaðarins
+    const t = sid < til ? sid : til;
+    man.push({ k: 'a' + (m + 1), fra: f, til: t, heiti: { n: MAN[m].slice(0, 3).toUpperCase(), s: t === sid ? 'heill' : 'til ' + ddmm(t) } });
+  }
+  const SL = ['tekjur'], BH = ['klst', 'tima', 'got', 'lshG', 'lshV', 'hekG', 'hekV', 'virdi'];
+  const sl = { tekjur: [], stolpi: [] }, bh = {};
+  BH.forEach((k) => { bh[k] = []; });
+  const tom = { k: 'x', fra: '9999-12-31', til: '9999-12-31' };
+  for (let i = 0; i < man.length; i += 7) {                      // föllin bera 7 hólf (tomt) — sama bragð og dagsrod()
+    const hluti = man.slice(i, i + 7);
+    const fyllt = hluti.concat(Array(7 - hluti.length).fill(tom));
+    const s = slokkvitaeki(fyllt, g), b = brunaholf(fyllt, g);
+    hluti.forEach((_, j) => { SL.forEach((k) => sl[k].push(s[k][j])); BH.forEach((k) => bh[k].push(b[k][j])); });
+  }
+  man.forEach(() => sl.stolpi.push(0));
+  for (const r of g.stolpi || []) iTimabilum(man, dagur(r.dags), (i) => { sl.stolpi[i] += tala(r.upphaed) / VSK; });
+  const summa = (a) => a.reduce((x, y) => x + y, 0);
+  const kr = (a) => a.map((x) => Math.round(x));
+  const medAri = (a) => a.concat([summa(a)]);
+  const timabilAr = man.concat([{ k: 'ar', fra, til, heiti: { n: String(ar), s: til === `${ar}-12-31` ? 'allt árið' : 'til ' + ddmm(til) } }]);
+  const slT = medAri(sl.tekjur), slS = medAri(sl.stolpi), bhV = medAri(bh.virdi);
+  const ut = {
+    ar, fra, til, timabil: timabilAr,
+    sl: { tekjur: kr(slT), stolpi: kr(slS), samtals: kr(slT.map((v, i) => v + slS[i])) },
+    bh: {},
+    badir: { tekjur: kr(slT.map((v, i) => v + slS[i] + bhV[i])) },
+  };
+  BH.forEach((k) => { const a = medAri(bh[k]); ut.bh[k] = k === 'klst' ? a.map((x) => Math.round(x * 10) / 10) : kr(a); });
+  return ut;
+}
+
+module.exports = { skyrsla, timabil, manudir, arid, innheimta, verkstadir, verkLykill, verkKey, fyrstiDagur, slokkvitaeki, brunaholf, solulinaVara, solulinaMagn, vorurKort, heklaTaxtar, taxtar, nlshVirdi, manudagur, plusDagar, ajourDags, ajourNyjast, NLSH_AFRIT };

@@ -468,3 +468,51 @@ test('rekstur-yfirlit (Fjármála-yfirlit): gegnumstreymi á slokkvitaeki — a�
   assert.match(fj, /id="fy-rekstur"/); assert.match(fj, /fetch\('\/api\/rekstur-yfirlit'/); assert.match(fj, /render\(d, nlsh, Date\.now\(\)\);\s*fyReksturHlada\(\);/);
   assert.match(fj, /ómælt — '\+esc/, 'ómælt með ástæðu'); assert.match(fj, /félögin aldrei lögð saman/);
 });
+
+// ---- Árið (11.12.2026, Agnar: „tekjurnar í ár og síðasta ár") ----
+test('arid: mánuðir til dags + árið = summa mánaðanna; Stólpi í sér röð (÷ 1,24), aldrei í sl.tekjur', () => {
+  const g = {
+    solur: [
+      { id: 1, status: 'final', greitt_med: 'kort', upphaed_an_vsk: 1000, created_at: '2026-05-10T10:00:00Z' },
+      { id: 2, status: 'final', greitt_med: 'reikningur', upphaed_an_vsk: 500, created_at: '2026-12-01T10:00:00Z' },
+      { id: 3, status: 'final', is_credit: true, credit_of: 1, upphaed_an_vsk: -200, created_at: '2027-01-03T10:00:00Z' },   // fylgir frumsölu (maí)
+    ],
+    voidIds: [], stolpi: [{ dags: '2026-02-03', upphaed: 1240 }, { dags: '2026-05-05', upphaed: -124 }],
+    timavera: [{ date: '2026-03-04', hours: 2, project: 'Smáraturn' }], pricing: [{ worksite_name: 'Smáraturn', dagvinna_rate: 10000, effective_from: null }],
+    ajour: [], holeRates: [],
+  };
+  const a = R.arid(2026, '2026-12-11', g);
+  assert.equal(a.timabil.length, 13);
+  assert.equal(a.timabil[11].til, '2026-12-11');
+  assert.equal(a.timabil[11].heiti.n, 'DES');
+  assert.equal(a.timabil[12].k, 'ar');
+  assert.equal(a.sl.tekjur[4], 800, 'kredit á næsta ári dregst frá í mánuði frumsölu');
+  assert.equal(a.sl.tekjur[12], 1300);
+  assert.equal(a.sl.stolpi[1], 1000);
+  assert.equal(a.sl.stolpi[4], -100);
+  assert.equal(a.sl.stolpi[12], 900);
+  assert.equal(a.sl.samtals[12], 2200);
+  assert.equal(a.bh.klst[2], 2);
+  assert.equal(a.bh.tima[12], 20000);
+  assert.equal(a.badir.tekjur[12], 22200);
+  for (const k of ['tekjur', 'stolpi']) assert.equal(a.sl[k][12], a.sl[k].slice(0, 12).reduce((x, y) => x + y, 0));
+  // liðið ár: tólf heilir mánuðir, febrúar hlaupárs
+  const f = R.arid(2028, '2028-12-31', { solur: [], voidIds: [], timavera: [], pricing: [], ajour: [], holeRates: [] });
+  assert.equal(f.timabil.length, 13);
+  assert.equal(f.timabil[1].til, '2028-02-29');
+  assert.equal(f.timabil[12].heiti.s, 'allt árið');
+});
+
+test('fallið ?ar=: aðeins þetta ár og síðasta ár; stjórnandi fær árið með fyrirvörum', async () => {
+  const nu = Number(new Date().toISOString().slice(0, 4));
+  assert.equal((await kalla(ev(toki(2), { ar: String(nu) }))).status, 403);
+  assert.equal((await kalla(ev(toki(1), { ar: String(nu - 2) }))).status, 400);
+  assert.equal((await kalla(ev(toki(1), { ar: String(nu + 1) }))).status, 400);
+  assert.equal((await kalla(ev(toki(1), { ar: 'abcd' }))).status, 400);
+  const r = await kalla(ev(toki(1), { ar: String(nu - 1) }));
+  assert.equal(r.status, 200);
+  assert.equal(r.body.arsham, true);
+  assert.equal(r.body.til, (nu - 1) + '-12-31');
+  assert.equal(r.body.timabil.length, 13);
+  assert.ok(r.body.fyrirvarar.some((t) => /1,24/.test(t)));
+});
