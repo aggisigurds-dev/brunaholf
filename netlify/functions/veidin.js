@@ -194,6 +194,23 @@ exports.handler = async (event) => {
     } catch (_) { /* hunt er viðbót — eldri lyklar standa */ }
     // 💰 Peningasýnirnar (07.11.2026) — sérkall svo þær brotni ekki með hunt-blokkinni að ofan.
     const peningar = await peningaTolur();
+    // 💰 Peningalistar (11.12.2026) — raðirnar á bak við peningatölurnar, fyrir popup á veidin.html
+    // (Agnar: „hver samtala geti sýnt með popup hvað er innaní þeirri tölu"). Einangrað: bregðist sýn
+    // standa hinar. Les-only; tolur-hamur (Jarvis) snertir þetta ekki, aðeins síðan sem notandinn opnar.
+    let peningaListar = {};
+    try {
+      const [kredit, krafaAdg, krafaBreid, verkAnR, skodunGl, taekjaMis, skeytaV] = await Promise.all([
+        sbGet('v_kredit_an_endurgerdar?select=*&order=samtals.desc.nullslast'),
+        sbGet('v_krafa_ekki_send_adgerd?select=*&order=samtals.desc.nullslast'),
+        sbGet('v_krafa_ekki_send?select=*&order=samtals.desc.nullslast'),
+        sbGet('v_verk_an_reiknings?select=*&order=nafn.asc.nullslast'),
+        sbGet('v_skodun_gleymd?select=*&order=taeki.desc.nullslast'),
+        sbGet('v_taekjatolur_misraemi?select=*&order=mismunur.desc.nullslast'),
+        sbGet('v_skeytamidlun_vantar?select=*&order=ogreiddir.desc.nullslast'),
+      ]);
+      peningaListar = { kredit_an_endurgerdar: kredit, krafa_adgerd: krafaAdg, krafa_breid: krafaBreid,
+        verk_an_reiknings: verkAnR, skodun_gleymd: skodunGl, taekjatolur_misraemi: taekjaMis, skeytamidlun_vantar: skeytaV };
+    } catch (_) { /* viðbót — peningatölurnar standa þótt listarnir vanti */ }
     // 📦 Bundle-pör þessa árs — sjá v_bundle_coverage. „gloppur" = ókláruð pör
     // (vantar reikning fyrst, svo vantar skýrslu, svo billed-via-Payday).
     const gOrder = { vantar_reikning: 0, vantar_skyrslu: 1, reikn_payday: 2 };
@@ -237,6 +254,7 @@ exports.handler = async (event) => {
         amber, engin_skyrsla: enginSk, rukkud_an_skyrslu: rukkud, bundle_gloppur: bundleGloppur,
         systkini_kt: systkini, blob_graen: blobGraen, hud_buid_gloppa: hudGloppa,
         drive_tvitok: driveTv, skjol_an_ars: skjolAnArs,
+        ...peningaListar,
       } });
   } catch (e) {
     return json(500, { error: String(e.message || e) });

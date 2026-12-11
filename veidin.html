@@ -16,202 +16,377 @@
 <title>🎯 Veiðin — endurheimtar-mælaborð</title>
 <style>
   :root{ --bg:#0b0c0e; --card:#15171b; --card2:#1c1f25; --ink:#e8eaed; --mut:#9aa0a6;
-         --line:#2a2e35; --green:#34c759; --red:#ff5d5d; --amber:#ffb340; --blue:#6aa7ff; }
+         --line:#2a2e35; --green:#34c759; --red:#ff5d5d; --amber:#ffb340; --blue:#6aa7ff;
+         --pur:#b58cff; --cyan:#4fd6d0; }
   *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
-    background:linear-gradient(180deg,#060607 0,#0b0c0e 320px,#101216 100%);color:var(--ink);min-height:100vh}
-  .wrap{max-width:1080px;margin:0 auto;padding:20px 14px 60px}
-  h1{font-size:clamp(1.5rem,5vw,2.2rem);margin:.4em 0 .1em} .sub{color:var(--mut);margin:0 0 18px;line-height:1.5}
+    background:radial-gradient(1200px 500px at 50% -120px,#13223b 0,#0b0c0e 55%,#0a0b0d 100%);color:var(--ink);min-height:100vh}
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 14px 70px}
+  h1{font-size:clamp(1.5rem,5vw,2.1rem);margin:.3em 0 .1em} .sub{color:var(--mut);margin:0 0 14px;line-height:1.5;font-size:.9rem}
   .sub b{color:var(--ink)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:16px 0}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-  .card h3{margin:0 0 6px;font-size:.82rem;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
-  .big{font-size:2rem;font-weight:800;line-height:1.1}
-  .row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-  .delta{font-size:.95rem;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--card2)}
+  .pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:.75rem;background:var(--card2);color:var(--mut)}
+  .err{background:#3a1518;border:1px solid #5c2226;border-radius:12px;padding:14px 16px;margin:14px 0}
+
+  /* kaflahaus + hunter-takki */
+  .sec{display:flex;align-items:center;gap:12px;margin:24px 0 10px}
+  .sec h2{font-size:.82rem;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:0;font-weight:700;white-space:nowrap}
+  .sec .ln{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+  .sec .amt{color:var(--amber);font-weight:700;font-size:.82rem}
+  .lnk{color:var(--blue);text-decoration:none;font-size:.8rem;font-weight:600;border:1px solid var(--line);
+    border-radius:99px;padding:4px 12px;white-space:nowrap;background:var(--card)}
+  .lnk:hover{border-color:var(--blue)}
+
+  /* mælaborð — gauge strip */
+  .gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}
+  .gcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 10px 10px;
+    text-align:center;cursor:pointer;transition:border-color .15s,transform .15s}
+  .gcard:hover,.gcard:focus-visible{border-color:var(--blue);transform:translateY(-2px);outline:none}
+  .gauge{position:relative;width:118px;height:118px;margin:0 auto}
+  .gauge svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .gauge .g-bg{fill:none;stroke:var(--card2);stroke-width:9}
+  .gauge .g-fg{fill:none;stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+  .gauge .g-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .gauge .g-c b{font-size:1.5rem;font-weight:800;line-height:1} .gauge .g-c i{font-size:.66rem;color:var(--mut);font-style:normal;margin-top:2px}
+  .gcard .gt{margin-top:7px;font-size:.76rem;font-weight:600;color:var(--ink)}
+  .gcard .gd{font-size:.72rem;color:var(--mut);margin-top:1px}
+
+  /* mæli-kort (tölur) */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(186px,1fr));gap:10px;margin:8px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 13px;
+    cursor:pointer;position:relative;transition:border-color .15s,transform .15s}
+  .card:hover,.card:focus-visible{border-color:var(--blue);transform:translateY(-2px);outline:none}
+  .card.k{border-left:3px solid var(--amber)}
+  .card h3{margin:0 0 5px;font-size:.76rem;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.03em;line-height:1.25}
+  .big{font-size:1.75rem;font-weight:800;line-height:1.05}
+  .row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .delta{font-size:.85rem;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--card2)}
   .delta.good{color:var(--green)} .delta.bad{color:var(--red)} .delta.zero{color:var(--mut)}
-  .base{color:var(--mut);font-size:.8rem;margin-top:5px}
-  .goal{color:var(--mut);font-size:.8rem}
-  .bar{height:7px;border-radius:99px;background:var(--card2);margin-top:10px;overflow:hidden}
+  .kr{color:var(--amber);font-weight:700;font-size:.9rem}
+  .base{color:var(--mut);font-size:.74rem;margin-top:4px}
+  .bar{height:6px;border-radius:99px;background:var(--card2);margin-top:8px;overflow:hidden}
   .bar i{display:block;height:100%;border-radius:99px;background:var(--blue)}
-  .tools{margin:6px 0 2px;color:var(--mut);font-size:.82rem} .tools a{color:var(--blue);text-decoration:none}
-  details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:12px 0;overflow:hidden}
-  summary{cursor:pointer;padding:14px 16px;font-weight:700;display:flex;align-items:center;gap:10px}
-  summary .n{margin-left:auto;background:var(--card2);border-radius:99px;padding:2px 12px;font-size:.9rem}
-  table{width:100%;border-collapse:collapse;font-size:.86rem}
-  th,td{text-align:left;padding:8px 16px;border-top:1px solid var(--line)} th{color:var(--mut);font-weight:600}
-  .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.75rem;background:var(--card2);color:var(--mut)}
-  .amber{color:var(--amber)} .err{background:#3a1518;border:1px solid #5c2226;border-radius:12px;padding:14px 16px;margin:14px 0}
-  .foot{color:var(--mut);font-size:.78rem;margin-top:26px;line-height:1.6} .foot a{color:var(--blue)}
-  .scroll{overflow-x:auto}
-  @media (max-width:640px){ th,td{padding:7px 10px} }
+  .goal{color:var(--mut);font-size:.72rem;margin-top:3px}
+  .more{position:absolute;top:10px;right:11px;color:var(--mut);font-size:.72rem;opacity:.6}
+  .card:hover .more{opacity:1;color:var(--blue)}
+
+  /* modal */
+  .mback{position:fixed;inset:0;background:rgba(4,6,10,.72);backdrop-filter:blur(3px);display:none;
+    align-items:flex-start;justify-content:center;z-index:50;padding:5vh 12px 12px;overflow:auto}
+  .mback.on{display:flex}
+  .modal{background:#131620;border:1px solid var(--line);border-radius:16px;max-width:860px;width:100%;
+    box-shadow:0 24px 70px rgba(0,0,0,.6);animation:pop .16s ease}
+  @keyframes pop{from{transform:translateY(8px) scale(.99);opacity:.6}to{transform:none;opacity:1}}
+  .mhead{display:flex;align-items:flex-start;gap:14px;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+  .mhead .mt{flex:1} .mhead h3{margin:0 0 3px;font-size:1.02rem}
+  .mhead .msk{color:var(--mut);font-size:.84rem;line-height:1.45}
+  .mhead .mnum{text-align:right;white-space:nowrap} .mhead .mnum .big{font-size:1.7rem}
+  .mx{background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:10px;
+    width:32px;height:32px;font-size:1.1rem;cursor:pointer;flex:none}
+  .mx:hover{border-color:var(--blue)}
+  .mmeta{display:flex;gap:8px;flex-wrap:wrap;padding:10px 18px 2px}
+  .chip{background:var(--card2);border-radius:99px;padding:2px 10px;font-size:.76rem;color:var(--mut)}
+  .chip b{color:var(--ink)}
+  .mbody{padding:10px 4px 14px;max-height:62vh;overflow:auto}
+  table{width:100%;border-collapse:collapse;font-size:.84rem}
+  th,td{text-align:left;padding:7px 14px;border-top:1px solid var(--line)} th{color:var(--mut);font-weight:600;position:sticky;top:0;background:#131620}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .mnote{padding:14px 18px;color:var(--mut);font-size:.86rem;line-height:1.5}
+  .mnote a{color:var(--blue)}
+  .mfoot{padding:11px 18px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+
+  .foot{color:var(--mut);font-size:.76rem;margin-top:28px;line-height:1.6} .foot a{color:var(--blue)}
+  @media (max-width:640px){ th,td{padding:7px 10px} .mhead{flex-wrap:wrap} .wrap{padding:14px 10px 60px} }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>🎯 Veiðin</h1>
-  <p class="sub">Endurheimtar-aðgerðin í rauntíma: finna alla þjónustukúnna, skýrslur þeirra,
-    samninga og tengiliði. Efri kortin bera <b>grunnlínuna 30.7.2026</b> —
-    <b>staða um mánuði síðan</b>, ekki dagsins tala. Hunt-kortin fyrir neðan eru ný
-    skotmörk úr lifandi SQL (engin ný grunnlína). <span id="stada" class="pill">sæki…</span></p>
+  <p class="sub">Endurheimtar-aðgerðin í rauntíma: hvað á eftir að fylla inn, hvað liggur úti og hvar
+    eru auðveldustu vinningarnir. Efri mælarnir og kortin bera <b>grunnlínuna 30.7.2026</b>
+    (staða um mánuði síðan); peninga- og hunt-kortin eru dagsins tölur.
+    <b>Smelltu á hvaða tölu sem er</b> til að sjá hvað er innan í henni.
+    <span id="stada" class="pill">sæki…</span></p>
 
   <div id="villa" class="err" style="display:none"></div>
+
+  <!-- 📊 mælaborð -->
+  <div class="sec"><h2>📊 Þekja</h2><div class="ln"></div>
+    <a class="lnk" href="https://slokkvitaeki.netlify.app/#hunter" target="_blank" rel="noopener">🎯 Hunter · sölulistar ↗</a></div>
+  <div class="gauges" id="gaugar"></div>
+
+  <!-- 🎯 meginmarkmið -->
+  <div class="sec"><h2>🎯 Meginmarkmið — skýrsluþekja 2026</h2><div class="ln"></div></div>
   <div class="grid" id="kort"></div>
 
-  <details id="d-amber"><summary>🟠 Skoðuð 2026 en <b>ENGIN skýrsla</b> — auðveldustu vinningarnir <span class="n" id="n-amber">…</span></summary>
-    <div class="scroll"><table id="t-amber"><thead><tr><th>Félag</th><th>Kt</th><th>Tæki skoðuð</th><th>Síðasta skoðun</th></tr></thead><tbody></tbody></table></div>
-  </details>
+  <!-- 💰 peningar -->
+  <div class="sec"><h2>💰 Peningar — það sem liggur úti</h2><div class="ln"></div><span class="amt" id="pen-amt"></span></div>
+  <div class="grid" id="penkort"></div>
 
-  <details id="d-rukkud"><summary>🧾 Rukkuð 2026 en <b>engin 2026-skýrsla</b> — skýrslan er líklega til einhvers staðar <span class="n" id="n-rukkud">…</span></summary>
-    <div class="scroll"><table id="t-rukkud"><thead><tr><th>Staður</th><th>Heimilisfang</th><th>Félag</th></tr></thead><tbody></tbody></table></div>
-  </details>
-
-  <details id="d-engin"><summary>🕳️ Hvorki 2025- né 2026-skýrsla — djúpa endurheimtin <span class="n" id="n-engin">…</span></summary>
-    <div class="scroll"><table id="t-engin"><thead><tr><th>Staður</th><th>Heimilisfang</th><th>Félag</th><th>Rekstrarfélag</th></tr></thead><tbody></tbody></table></div>
-  </details>
-
-  <details id="d-bundle"><summary>📦 Ókláruð pör 2026 — <b>skýrsla vantar reikning</b> (eða öfugt) <span class="n" id="n-bundle">…</span></summary>
-    <div class="scroll"><table id="t-bundle"><thead><tr><th>Félag</th><th>Kt</th><th>Tegund</th><th>Ár</th><th>Staða</th></tr></thead><tbody></tbody></table></div>
-  </details>
-
-  <h2 style="font-size:.95rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:28px 0 8px">Hunt — ný skotmörk (lifandi SQL)</h2>
-  <p class="sub" style="margin-top:0">Ekki í grunnlínu 30.7. Tölurnar eru dagsins. Blob/HUD er <i>ekki</i> sönnun — `customer_documents` er.</p>
+  <!-- 🧭 hunt -->
+  <div class="sec"><h2>🧭 Hunt — ný skotmörk (lifandi SQL)</h2><div class="ln"></div>
+    <a class="lnk" href="https://slokkvitaeki.netlify.app/#hunter" target="_blank" rel="noopener">🎯 Hunter ↗</a></div>
+  <p class="sub" style="margin-top:0">Ekki í grunnlínu 30.7. Tölurnar eru dagsins. Blob/HUD er <i>ekki</i> sönnun — <code>customer_documents</code> er.</p>
   <div class="grid" id="huntkort"></div>
 
-  <details id="d-systkini"><summary>👥 Systkini-kt — deila kt, <b>engin eigin 2026-skýrsla</b> á fid <span class="n" id="n-systkini">…</span></summary>
-    <div class="scroll"><table id="t-systkini"><thead><tr><th>Staður</th><th>Kt</th><th>Heimilisfang</th></tr></thead><tbody></tbody></table></div>
-  </details>
-
-  <details id="d-blob"><summary>🟢 Blob-græn án skýrslu — systkini merkt Búið 2026 í Ársskoðun-blob <span class="n" id="n-blob">…</span></summary>
-    <div class="scroll"><table id="t-blob"><thead><tr><th>Staður</th><th>Kt</th><th>Heimilisfang</th></tr></thead><tbody></tbody></table></div>
-  </details>
-
-  <details id="d-hud"><summary>📊 HUD Búið vs skýrsla — blob <code>last_year_inspected=2026</code> minus raunveruleg skýrsla <span class="n" id="n-hud">…</span></summary>
-    <div class="scroll"><table id="t-hud"><thead><tr><th>Staður</th><th>Kt</th><th>Heimilisfang</th></tr></thead><tbody></tbody></table></div>
-  </details>
-
-  <details id="d-drive"><summary>📁 Drive-tvítök — 2026-skýrslur merktar <code>is_duplicate</code> <span class="n" id="n-drive">…</span></summary>
-    <div class="scroll"><table id="t-drive"><thead><tr><th>Doc</th><th>Félag</th><th>Skrá</th></tr></thead><tbody></tbody></table></div>
-  </details>
-
-  <details id="d-anars"><summary>📄 Skjöl án árs — það sem eftir er <span class="n" id="n-anars">…</span></summary>
-    <div class="scroll"><table id="t-anars"><thead><tr><th>Doc</th><th>Tegund</th><th>Nafn</th></tr></thead><tbody></tbody></table></div>
-  </details>
-
   <p class="foot">
-    Verkfærin: <a href="/#bakendi">🔗 Skýrslu-stöð</a> (tengja skjal á stað) ·
-    <a href="/multitool.html">🧰 Skjala-multitool</a> (endurnefna + færa + tengja) ·
-    <a href="/thjonusta-gloppur.html">🕵️ Þjónustu-gloppur</a> (56 gleymd félög) ·
-    <a href="/kerfiskort.html">🗺️ Kerfis-kort</a>.
-    Grunnlínan 30.7.2026 er <b>staða um mánuði síðan</b> (upphaf veiðarinnar), ekki „núna". Aldrei færa.
-    Hunt-sýnir: <code>v_veidin_systkini_kt</code> · <code>v_veidin_blob_graen</code> ·
-    <code>v_veidin_hud_buid_gloppa</code>. Sjá <code>docs/STADREYNDIR.md</code> §2.
-    Sýnin: <code>v_veidin_*</code> + <code>v_bundle_coverage</code> · endapunktur <code>/api/veidin</code>.
-    📦 Pörin er hægt að senda beint í appinu (Sala → Fyrri viðskipti · brunakerfis-síðan).
+    Verkfærin: <a href="/#bakendi">🔗 Skýrslu-stöð</a> ·
+    <a href="/multitool.html">🧰 Skjala-multitool</a> ·
+    <a href="/thjonusta-gloppur.html">🕵️ Þjónustu-gloppur</a> ·
+    <a href="/kerfiskort.html">🗺️ Kerfis-kort</a> ·
+    <a href="https://slokkvitaeki.netlify.app/#hunter" target="_blank" rel="noopener">🎯 Hunter · sölulistar</a>.
+    Grunnlínan 30.7.2026 er staða um mánuði síðan (upphaf veiðarinnar), ekki „núna". Aldrei færa.
+    Sýnin: <code>v_veidin_*</code> · <code>v_bundle_coverage</code> · peningasýnir
+    (<code>v_krafa_ekki_send*</code>, <code>v_kredit_an_endurgerdar</code>, <code>v_verk_an_reiknings</code>,
+    <code>v_skodun_gleymd</code>, <code>v_taekjatolur_misraemi</code>, <code>v_skeytamidlun_vantar</code>) ·
+    endapunktur <code>/api/veidin</code>. Sjá <code>docs/STADREYNDIR.md</code> §2.
   </p>
+</div>
+
+<!-- popup -->
+<div class="mback" id="mback" role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <div class="modal">
+    <div class="mhead">
+      <div class="mt"><h3 id="m-title">…</h3><div class="msk" id="m-sk"></div></div>
+      <div class="mnum" id="m-num"></div>
+      <button class="mx" id="m-close" aria-label="Loka">✕</button>
+    </div>
+    <div class="mmeta" id="m-meta"></div>
+    <div class="mbody" id="m-body"></div>
+    <div class="mfoot" id="m-foot"></div>
+  </div>
 </div>
 
 <script>
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isk = n => (n == null || isNaN(n)) ? '—' : Math.round(n).toLocaleString('is-IS') + ' kr';
+let G = null;   // svarið frá /api/veidin
 
-// lower = better fyrir þessi skotmörk; higher = better fyrir hin
-const KORT = [
-  { k:'engin_skyrsla_25_26',   t:'Hvorki 2025 né 2026 skýrsla', laegra:true,  mark:0 },
-  { k:'amber_felog',           t:'Skoðuð en engin skýrsla',      laegra:true,  mark:0 },
-  { k:'rukkud_an_skyrslu',     t:'Rukkuð 2026 án skýrslu',       laegra:true,  mark:0 },
-  { k:'gleymd_felog',          t:'Gleymd félög (skjöl, ekki í þjónustu)', laegra:true, mark:0 },
-  { k:'stadir_med_2026_skyrslu',t:'Staðir með 2026-skýrslu',     laegra:false, markAf:'stadir_i_thjonustu' },
-  { k:'stadir_med_samning',    t:'Staðir með þjónustusamning',   laegra:false, markAf:'stadir_i_thjonustu' },
-  { k:'felog_med_netfang',     t:'Félög með netfang',            laegra:false, markAf:'felog_i_thjonustu' },
-  { k:'skyrslur_2026_reviewed',t:'2026-skýrslur fact-checkaðar', laegra:false, markAf:'skyrslur_2026' },
-  { k:'skjol_an_ars',          t:'Skjöl án árs',                 laegra:true,  mark:0 },
-  { k:'bundle_por',            t:'📦 Pör klárað (skýrsla+reikn.)', laegra:false, markAf:'skyrslur_2026' },
-  { k:'bundle_reikn_vantar',   t:'📦 Skýrsla 2026 án reiknings', laegra:true,  mark:0 },
-  { k:'bundle_skyrsla_vantar', t:'📦 Reikningur 2026 án skýrslu', laegra:true,  mark:0 },
+/* ── skilgreiningar ──────────────────────────────────────────────────────── */
+// ratio-mælar (hærra=betra) efst
+const GAUGE = [
+  { k:'stadir_med_2026_skyrslu', af:'stadir_i_thjonustu', t:'Skýrsluþekja', list:'engin_skyrsla',
+    sk:'Þjónustustaðir sem eiga 2026-skýrslu, af öllum í þjónustu. Smellur sýnir þá sem vantar (hvorki 25 né 26).' },
+  { k:'stadir_med_samning', af:'stadir_i_thjonustu', t:'Samningar',
+    sk:'Þjónustustaðir með virkan þjónustusamning.' },
+  { k:'felog_med_netfang', af:'felog_i_thjonustu', t:'Netföng',
+    sk:'Greiðendur í þjónustu með skráð netfang.' },
+  { k:'bundle_por', af:'skyrslur_2026', t:'Pör klárað', list:'bundle_gloppur',
+    sk:'2026-skýrslur sem eiga paraðan reikning. Smellur sýnir ókláruðu pörin.' },
+  { k:'skyrslur_2026_reviewed', af:'skyrslur_2026', t:'Fact-check',
+    sk:'2026-skýrslur sem hafa verið yfirfarnar (fact-checkaðar).' },
+];
+// meginmarkmið (grunnlína 30.7)
+const MARK = [
+  { k:'engin_skyrsla_25_26', t:'Hvorki 2025 né 2026 skýrsla', laegra:true, mark:0, list:'engin_skyrsla',
+    sk:'Þjónustustaðir án skýrslu bæði 2025 og 2026 — djúpa endurheimtin.' },
+  { k:'amber_felog', t:'Skoðuð en engin skýrsla', laegra:true, mark:0, list:'amber',
+    sk:'Tæki skoðuð 2026 en skýrsla ekki skráð — auðveldustu vinningarnir.' },
+  { k:'rukkud_an_skyrslu', t:'Rukkuð 2026 án skýrslu', laegra:true, mark:0, list:'rukkud_an_skyrslu',
+    sk:'2026-reikningur til en engin 2026-skýrsla — skýrslan er líklega til einhvers staðar.' },
+  { k:'gleymd_felog', t:'Gleymd félög', laegra:true, mark:0,
+    sk:'Félög með skjöl en ekki skráð í þjónustu — 🕵️ Þjónustu-gloppur vinnur þau.' },
+  { k:'bundle_reikn_vantar', t:'Skýrsla 2026 án reiknings', laegra:true, mark:0, list:'bundle_gloppur', filt:'vantar_reikning',
+    sk:'2026-skýrslur með engan reikning (hvorki app né Payday) — órukkuð vinna.' },
+  { k:'bundle_skyrsla_vantar', t:'Reikningur 2026 án skýrslu', laegra:true, mark:0, list:'bundle_gloppur', filt:'vantar_skyrslu',
+    sk:'2026-reikningar með enga skýrslu á skrá.' },
+  { k:'skjol_an_ars', t:'Skjöl án árs', laegra:true, mark:0, list:'skjol_an_ars',
+    sk:'Skjöl án skráðs árs — það sem eftir er að flokka.' },
+  { k:'stadir_med_2026_skyrslu', t:'Staðir með 2026-skýrslu', laegra:false, markAf:'stadir_i_thjonustu',
+    sk:'Þjónustustaðir sem eiga skýrslu 2026.' },
+];
+// peningar (dagsins; engin grunnlína)
+const PEN = [
+  { k:'kredit_an_endurgerdar', t:'Kredit án endurgerðar', list:'kredit_an_endurgerdar', kr:true,
+    sk:'Kreditfært og aldrei endurgert — tekjur sem duttu niður.' },
+  { k:'krafa_ekki_send_adgerd', t:'Krafa tilbúin að senda', list:'krafa_adgerd', kr:true,
+    sk:'Ósendar kröfur sem MÁ raunverulega senda (síað úr breiðu tölunni).' },
+  { k:'krafa_ekki_send', t:'Krafa ekki send (breið)', list:'krafa_breid', kr:true,
+    sk:'Allar ósendar kröfur — sama sía og Vinnusamantektin. Breið, ekki öll sendanleg.' },
+  { k:'skodun_gleymd', t:'Gleymd skoðun', list:'skodun_gleymd',
+    sk:'Lifandi tæki þar sem skoðun hefur gleymst — endurheimtanleg þjónusta.' },
+  { k:'taekjatolur_misraemi', t:'Tækjatölur misræmi', list:'taekjatolur_misraemi',
+    sk:'Skýrsla og tækjaskrá stangast á — fjöldi tækja passar ekki.' },
+  { k:'verk_an_reiknings', t:'Verk án reiknings', list:'verk_an_reiknings',
+    sk:'Skýrsla til en enginn reikningur — órukkuð verk.' },
+  { k:'skeytamidlun_vantar', t:'Skeytamiðlun vantar', list:'skeytamidlun_vantar',
+    sk:'Ógreitt og tóm skeytamiðlun í Payday — kröfur sem komast ekki til skila.' },
+];
+// hunt (dagsins)
+const HUNT = [
+  { k:'systkini_kt', t:'Systkini-kt án skýrslu', list:'systkini_kt',
+    sk:'Deila kt við annan stað, en engin eigin 2026-skýrsla á fid.' },
+  { k:'blob_graen_an_skyrslu', t:'Blob-græn án skýrslu', list:'blob_graen',
+    sk:'Systkini + last_year_inspected=2026 í Ársskoðun-blob, en raunskýrsla vantar.' },
+  { k:'hud_buid_vs_skyrsla', t:'HUD Búið vs skýrsla', list:'hud_buid_gloppa',
+    sk:'Blob merkt Búið 2026 mínus raunveruleg skýrsla (customer_documents).' },
+  { k:'drive_tvitok', t:'Drive-tvítök 2026', list:'drive_tvitok',
+    sk:'2026-skýrslur merktar is_duplicate í Drive — þarf að hreinsa.' },
+  { k:'skjol_an_ars', t:'Skjöl án árs', list:'skjol_an_ars',
+    sk:'Skjöl án skráðs árs — það sem eftir er.' },
 ];
 
+// dálkar per lista (fyrir popup-töfluna). ['Haus','reitur'] eða ['Haus','reitur','kr'|'num']
+const COLS = {
+  amber:[['Félag','nafn'],['Kt','kennitala'],['Tæki','taeki_skodud','num'],['Síðasta skoðun','sidasta_skodun']],
+  rukkud_an_skyrslu:[['Staður','nafn'],['Heimilisfang','heimilisfang'],['Félag','felag']],
+  engin_skyrsla:[['Staður','nafn'],['Heimilisfang','heimilisfang'],['Félag','felag'],['Rekstrarfélag','rekstrarfelag']],
+  bundle_gloppur:[['Félag','felag'],['Kt','kt'],['Tegund','kind'],['Ár','yr'],['Staða','stada']],
+  systkini_kt:[['Staður','nafn'],['Kt','kennitala'],['Heimilisfang','heimilisfang']],
+  blob_graen:[['Staður','nafn'],['Kt','kennitala'],['Heimilisfang','heimilisfang']],
+  hud_buid_gloppa:[['Staður','nafn'],['Kt','kennitala'],['Heimilisfang','heimilisfang']],
+  drive_tvitok:[['Doc','doc_id'],['Félag','felag'],['Skrá','file_name']],
+  skjol_an_ars:[['Doc','doc_id'],['Tegund','doc_type'],['Nafn','file_name']],
+  kredit_an_endurgerdar:[['Félag','customer_nafn'],['Kt','customer_kt'],['Upphæð','samtals','kr'],['Kredit nr','kredit_num'],['Kreditdags','kredit_dags']],
+  krafa_adgerd:[['Reikn.','num'],['Félag','customer_nafn'],['Kt','customer_kt'],['Upphæð','samtals','kr'],['Dagar','dagar','num'],['Payday','payday_stada']],
+  krafa_breid:[['Reikn.','num'],['Félag','customer_nafn'],['Kt','customer_kt'],['Upphæð','samtals','kr'],['Dagar','dagar','num'],['Payday','payday_stada']],
+  verk_an_reiknings:[['Staður','nafn'],['Kt','kennitala'],['Ár','ar'],['Mánuður','manudur'],['Tæki','taeki','num']],
+  skodun_gleymd:[['Staður','nafn'],['Kt','kennitala'],['Tæki','taeki','num'],['Síðasta skoðun','sidasta_skodun'],['Síðasti reikn.','sidasti_reikningur']],
+  taekjatolur_misraemi:[['Staður','nafn'],['Kt','kennitala'],['Ár','ar'],['Skýrsla','skyrsla_taeki','num'],['Tækjaskrá','taekjaskra_lifandi','num'],['Mism.','mismunur','num']],
+  skeytamidlun_vantar:[['Staður','nafn'],['Kt','kennitala'],['Ógreiddir','ogreiddir','num'],['Payday delivery','payday_delivery']],
+};
+const KIND_LBL = { uttekt:'🧯 Úttekt', brunakerfi:'🔥 Brunakerfi' };
+const STADA_LBL = { vantar_reikning:'vantar reikning', vantar_skyrslu:'vantar skýrslu', reikn_payday:'reikn. í Payday' };
+const FALLBACK = { felag:['customer_name'], file_name:['drive_file_id','customer_name'] };
+
+function val(x, f){ let v = x[f]; if ((v==null||v==='') && FALLBACK[f]) for (const a of FALLBACK[f]) if (x[a]!=null){ v=x[a]; break; } return v; }
+function cell(x, spec){
+  const v = val(x, spec[1]); const fmt = spec[2];
+  if (fmt==='kr') return `<td class="num kr">${v==null?'—':isk(v)}</td>`;
+  if (fmt==='num') return `<td class="num">${v==null?'—':esc(v)}</td>`;
+  if (spec[1]==='kind') return `<td>${KIND_LBL[v]||esc(v)}</td>`;
+  if (spec[1]==='stada') return `<td>${STADA_LBL[v]||esc(v)}</td>`;
+  return `<td>${esc(v)}</td>`;
+}
+function listaFyrir(def){
+  if (!def.list) return null;
+  let rows = (G.listar && G.listar[def.list]) || [];
+  if (def.filt) rows = rows.filter(r => r.stada === def.filt);
+  return rows;
+}
+function krSum(def){
+  const rows = listaFyrir(def); if (!rows) return null;
+  const f = COLS[def.list] && COLS[def.list].find(c => c[2]==='kr');
+  if (!f) return null;
+  return rows.reduce((s,r)=>s+(Number(r[f[1]])||0),0);
+}
+
+/* ── kort ────────────────────────────────────────────────────────────────── */
 function deltaChip(d, laegra){
   if (d === 0 || d == null) return '<span class="delta zero">±0</span>';
   const good = laegra ? d < 0 : d > 0;
   return `<span class="delta ${good ? 'good' : 'bad'}">${d > 0 ? '+' : ''}${d}</span>`;
 }
+function gaugeSvg(p, big, label, color){
+  const r=48, c=2*Math.PI*r, off=c*(1-Math.max(0,Math.min(1,p||0)));
+  return `<div class="gauge"><svg viewBox="0 0 120 120" aria-hidden="true">
+      <circle class="g-bg" cx="60" cy="60" r="${r}"/>
+      <circle class="g-fg" cx="60" cy="60" r="${r}" style="stroke:${color};stroke-dasharray:${c.toFixed(1)};stroke-dashoffset:${off.toFixed(1)}"/>
+    </svg><div class="g-c"><b>${big}</b><i>${esc(label)}</i></div></div>`;
+}
+const gColor = p => p>=.7 ? 'var(--green)' : p>=.45 ? 'var(--blue)' : p>=.25 ? 'var(--amber)' : 'var(--red)';
 
+function renderGauges(){
+  document.getElementById('gaugar').innerHTML = GAUGE.map((c,i) => {
+    const nu = G.nuna[c.k], af = G.nuna[c.af];
+    const p = (af>0 && nu!=null) ? nu/af : null, pc = p==null ? '—' : Math.round(p*100)+'%';
+    const d = G.delta[c.k];
+    return `<div class="gcard" tabindex="0" role="button" data-g="${i}">
+      ${gaugeSvg(p, pc, 'þekja', gColor(p||0))}
+      <div class="gt">${esc(c.t)}</div>
+      <div class="gd">${nu ?? '—'} af ${af ?? '—'}${d!=null?' · '+(d>0?'+':'')+d:''}</div></div>`;
+  }).join('');
+}
+function cardHtml(c, grp, i){
+  const nu = G.nuna[c.k], grunn = G.baseline[c.k], d = G.delta[c.k];
+  let extra = '';
+  if (grp==='pen' && c.kr){ const s = krSum(c); if (s!=null) extra = `<span class="kr">${isk(s)}</span>`; }
+  let foot = '';
+  if (grp==='mark'){
+    const markmid = c.laegra ? (c.mark ?? 0) : (G.nuna[c.markAf] ?? null);
+    if (!c.laegra && markmid){ foot = `<div class="bar"><i style="width:${Math.min(100,Math.round(100*nu/markmid))}%"></i></div><div class="goal">${nu} af ${markmid}</div>`; }
+    else if (c.laegra && grunn>0){ foot = `<div class="bar"><i style="width:${Math.min(100,Math.round(100*(grunn-nu)/grunn))}%;background:var(--green)"></i></div><div class="goal">markmið: 0${grunn!=null?' · grunnl. '+grunn:''}</div>`; }
+    else if (grunn!=null){ foot = `<div class="base">grunnlína ${G.baseline.dags}: ${grunn}</div>`; }
+  }
+  const dc = (grp==='mark' && d!=null) ? deltaChip(d, c.laegra) : (grp==='pen' ? '' : '');
+  return `<div class="card${grp==='pen'?' k':''}" tabindex="0" role="button" data-c="${grp}:${i}">
+    <span class="more">↳ sjá</span>
+    <h3>${esc(c.t)}</h3>
+    <div class="row"><span class="big">${nu ?? '—'}</span>${dc}${extra}</div>
+    ${foot || (grp!=='mark' ? `<div class="base">${grp==='pen'?'dagsins · smelltu til að sjá':'nýtt skotmark'}</div>` : '')}</div>`;
+}
+function renderCards(){
+  document.getElementById('kort').innerHTML = MARK.map((c,i)=>cardHtml(c,'mark',i)).join('');
+  document.getElementById('penkort').innerHTML = PEN.map((c,i)=>cardHtml(c,'pen',i)).join('');
+  document.getElementById('huntkort').innerHTML = HUNT.map((c,i)=>cardHtml(c,'hunt',i)).join('');
+  // samtala peninga í kr (kredit + kröfur tilbúnar að senda)
+  const total = (krSum(PEN[0])||0) + (krSum(PEN[1])||0);
+  document.getElementById('pen-amt').textContent = total ? isk(total) + ' úti (kredit + tilbúnar kröfur)' : '';
+}
+
+/* ── popup ───────────────────────────────────────────────────────────────── */
+const GRP = { mark:MARK, pen:PEN, hunt:HUNT, gauge:GAUGE };
+function openModal(def, grp){
+  const nu = G.nuna[def.k], grunn = G.baseline[def.k], d = G.delta[def.k];
+  document.getElementById('m-title').textContent = def.t;
+  document.getElementById('m-sk').textContent = def.sk || '';
+  let numHtml = `<span class="big">${nu ?? '—'}</span>`;
+  if (grp==='gauge'){ const af=G.nuna[def.af]; const p=(af>0&&nu!=null)?Math.round(100*nu/af):null; numHtml = `<span class="big">${p==null?'—':p+'%'}</span><div class="base">${nu??'—'} af ${af??'—'}</div>`; }
+  document.getElementById('m-num').innerHTML = numHtml;
+  // chips
+  const meta = [];
+  if (grunn!=null) meta.push(`<span class="chip">grunnlína ${esc(G.baseline.dags)}: <b>${grunn}</b></span>`);
+  if (d!=null) meta.push(`<span class="chip">breyting: <b>${d>0?'+':''}${d}</b></span>`);
+  const ks = (def.kr) ? krSum(def) : null;
+  if (ks!=null) meta.push(`<span class="chip">upphæð: <b>${isk(ks)}</b></span>`);
+  document.getElementById('m-meta').innerHTML = meta.join('');
+  // body
+  const rows = listaFyrir(def);
+  const body = document.getElementById('m-body');
+  if (rows && rows.length){
+    const cols = COLS[def.list] || [];
+    body.innerHTML = `<table><thead><tr>${cols.map(c=>`<th class="${c[2]==='kr'||c[2]==='num'?'num':''}">${esc(c[0])}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(x=>`<tr>${cols.map(s=>cell(x,s)).join('')}</tr>`).join('')}</tbody></table>`;
+  } else if (def.list){
+    body.innerHTML = `<div class="mnote">🎉 Ekkert eftir — skotmarkið er hreinsað!</div>`;
+  } else {
+    body.innerHTML = `<div class="mnote">Þessi tala er samtala; listinn á bak við hana er ekki sóttur hér.
+      ${def.markAf?`Af <b>${G.nuna[def.markAf]??'—'}</b> alls.`:''}
+      Sjá <a href="https://slokkvitaeki.netlify.app/#hunter" target="_blank" rel="noopener">Hunter · sölulistar ↗</a>.</div>`;
+  }
+  // foot links
+  const foot = document.getElementById('m-foot');
+  const links = [['https://slokkvitaeki.netlify.app/#hunter','🎯 Hunter · sölulistar']];
+  if (def.list==='bundle_gloppur') links.push(['/#reikningar','📦 Reikningagerð']);
+  if (grp==='pen') links.push(['/#krofur','🧾 Kröfu yfirlit']);
+  foot.innerHTML = `<span class="chip" style="color:var(--mut)">${rows?rows.length+' raðir':'samtala'}</span>` +
+    links.map(l=>`<a class="lnk" href="${l[0]}" target="_blank" rel="noopener">${l[1]} ↗</a>`).join('');
+  document.getElementById('mback').classList.add('on');
+}
+function closeModal(){ document.getElementById('mback').classList.remove('on'); }
+document.getElementById('m-close').onclick = closeModal;
+document.getElementById('mback').addEventListener('click', e => { if (e.target.id==='mback') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-g]'); if (g && G){ openModal(GAUGE[+g.dataset.g], 'gauge'); return; }
+  const c = e.target.closest('[data-c]'); if (c && G){ const [grp,i]=c.dataset.c.split(':'); openModal(GRP[grp][+i], grp); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key!=='Enter' && e.key!==' ') return;
+  const el = document.activeElement; if (!el) return;
+  if (el.dataset.g!=null && G){ e.preventDefault(); openModal(GAUGE[+el.dataset.g],'gauge'); }
+  else if (el.dataset.c && G){ e.preventDefault(); const [grp,i]=el.dataset.c.split(':'); openModal(GRP[grp][+i], grp); }
+});
+
+/* ── sækja ───────────────────────────────────────────────────────────────── */
 async function saekja(){
   const stada = document.getElementById('stada');
   try {
     const r = await fetch('/api/veidin');
     const g = await r.json();
     if (!r.ok) throw new Error(g.error || r.status);
+    G = g;
     stada.textContent = 'lifandi · ' + g.nuna.dags;
-
-    document.getElementById('kort').innerHTML = KORT.map(c => {
-      const nu = g.nuna[c.k], grunn = g.baseline[c.k], d = g.delta[c.k];
-      const markmid = c.laegra ? (c.mark ?? 0) : (g.nuna[c.markAf] ?? null);
-      let bar = '';
-      if (!c.laegra && markmid) {
-        bar = `<div class="bar"><i style="width:${Math.min(100, Math.round(100 * nu / markmid))}%"></i></div>
-               <div class="goal">${nu} af ${markmid}</div>`;
-      } else if (c.laegra && grunn > 0) {
-        bar = `<div class="bar"><i style="width:${Math.min(100, Math.round(100 * (grunn - nu) / grunn))}%;background:var(--green)"></i></div>
-               <div class="goal">markmið: 0</div>`;
-      }
-      return `<div class="card"><h3>${esc(c.t)}</h3>
-        <div class="row"><span class="big">${nu ?? '—'}</span>${deltaChip(d, c.laegra)}</div>
-        <div class="base">grunnlína ${g.baseline.dags}: ${grunn}</div>${bar}</div>`;
-    }).join('');
-
-    const fylla = (id, rows, cols) => {
-      document.getElementById('n-' + id).textContent = rows.length;
-      document.querySelector('#t-' + id + ' tbody').innerHTML =
-        rows.map(x => '<tr>' + cols.map(c => `<td>${esc(x[c])}</td>`).join('') + '</tr>').join('') ||
-        '<tr><td colspan="9">🎉 Ekkert eftir — skotmarkið er hreinsað!</td></tr>';
-    };
-    fylla('amber',  g.listar.amber,             ['nafn','kennitala','taeki_skodud','sidasta_skodun']);
-    fylla('rukkud', g.listar.rukkud_an_skyrslu, ['nafn','heimilisfang','felag']);
-    fylla('engin',  g.listar.engin_skyrsla,     ['nafn','heimilisfang','felag','rekstrarfelag']);
-
-    const hn = g.nuna || {};
-    const HUNT = [
-      { k:'systkini_kt', t:'Systkini-kt án eigin 2026-skýrslu', skyr:'deila kt, skýrslan situr á öðrum stað' },
-      { k:'blob_graen_an_skyrslu', t:'Blob-græn án skýrslu', skyr:'systkini + last_year_inspected=2026 í blob' },
-      { k:'hud_buid_vs_skyrsla', t:'HUD Búið vs skýrsla', skyr:'blob Búið '+esc(hn.hud_buid_2026)+' minus skýrslur '+esc(hn.stadir_med_2026_skyrslu)+' (customer_documents)' },
-      { k:'drive_tvitok', t:'Drive-tvítök 2026', skyr:esc(hn.drive_2026_radir)+' raðir · '+esc(hn.drive_2026_distinct)+' með Drive · '+esc(hn.drive_tvitok)+' merkt is_duplicate' },
-      { k:'skjol_an_ars', t:'Skjöl án árs', skyr:'það sem eftir er (doc 9233 ef einn)' },
-    ];
-    const hk = document.getElementById('huntkort');
-    if (hk) {
-      hk.innerHTML = HUNT.map(c => {
-        const nu = hn[c.k];
-        return `<div class="card"><h3>${esc(c.t)}</h3>
-          <div class="row"><span class="big">${nu ?? '—'}</span></div>
-          <div class="base">nýtt skotmark · ${c.skyr}</div></div>`;
-      }).join('');
-    }
-    fylla('systkini', g.listar.systkini_kt || [], ['nafn','kennitala','heimilisfang']);
-    fylla('blob',     g.listar.blob_graen || [],  ['nafn','kennitala','heimilisfang']);
-    fylla('hud',      g.listar.hud_buid_gloppa || [], ['nafn','kennitala','heimilisfang']);
-    const drv = g.listar.drive_tvitok || [];
-    document.getElementById('n-drive').textContent = drv.length;
-    document.querySelector('#t-drive tbody').innerHTML =
-      drv.map(x => `<tr><td>${esc(x.doc_id)}</td><td>${esc(x.felag || x.customer_name)}</td><td>${esc(x.file_name || x.drive_file_id)}</td></tr>`).join('') ||
-      '<tr><td colspan="3">🎉 Ekkert eftir — skotmarkið er hreinsað!</td></tr>';
-    const sa = g.listar.skjol_an_ars || [];
-    document.getElementById('n-anars').textContent = sa.length;
-    document.querySelector('#t-anars tbody').innerHTML =
-      sa.map(x => `<tr><td>${esc(x.doc_id)}</td><td>${esc(x.doc_type)}</td><td>${esc(x.file_name || x.customer_name)}</td></tr>`).join('') ||
-      '<tr><td colspan="3">🎉 Ekkert eftir — skotmarkið er hreinsað!</td></tr>';
-
-    // 📦 Bundle-gloppur — kind/staða þýtt í læsileg merki (STADA_LBL ber HTML, ekki esc-að).
-    const KIND_LBL = { uttekt:'🧯 Úttekt', brunakerfi:'🔥 Brunakerfi' };
-    const STADA_LBL = {
-      vantar_reikning:'<span class="amber">vantar reikning</span>',
-      vantar_skyrslu:'vantar skýrslu',
-      reikn_payday:'reikn. í Payday (ekki paraður)',
-    };
-    const bg = g.listar.bundle_gloppur || [];
-    document.getElementById('n-bundle').textContent = bg.length;
-    document.querySelector('#t-bundle tbody').innerHTML =
-      bg.map(x => `<tr><td>${esc(x.felag)}</td><td>${esc(x.kt)}</td><td>${KIND_LBL[x.kind] || esc(x.kind)}</td><td>${esc(x.yr)}</td><td>${STADA_LBL[x.stada] || esc(x.stada)}</td></tr>`).join('') ||
-      '<tr><td colspan="5">🎉 Öll pör klárað!</td></tr>';
+    renderGauges();
+    renderCards();
   } catch (e) {
     stada.textContent = 'villa';
     const v = document.getElementById('villa');
