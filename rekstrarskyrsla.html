@@ -847,6 +847,7 @@
     $('efni').classList.toggle('arsham', !!g.arsham);
     $('toflur').style.removeProperty('--dalkar');
     if (g.arsham) { teiknaAr(g); return; }
+    skLysing(null);
     var hi = dalkur();
     var erIdag = g.dagur === g.idag;
     var t = g.timabil;
@@ -1070,6 +1071,10 @@
   // Aðeins TEKJUR: lykiltölur, tekjuskipting mánaðanna og ein tafla. Greiðslur, verkstæði og úttektir eru ekki til aftur í
   // tímann (Payday Slökkvitækis frá 07.2026, appið frá 05.2026) og eru því ekki sýndar hér — aldrei 0 sem þýðir „ómælt".
   // Síðasti dálkurinn er árið = summa mánaðanna (reiknuð í fallinu).
+  // 12–13 súlur á 375 px síma eru ~21 px: heildin í heilum milljónum (eða einum aukastaf undir 10 m) svo merkin skarist ekki
+  function milljonir(n) { var m = n / 1e6; return (m >= 10 ? String(Math.round(m)) : m.toFixed(1).replace('.', ',')); }
+  var SK_LYSING = null;
+  function skLysing(texti) { var e = document.querySelector('#sk-h + .lysing'); if (!e) return; if (SK_LYSING == null) SK_LYSING = e.textContent; e.textContent = texti || SK_LYSING; }
   function teiknaAr(g) {
     var t = g.timabil, hi = t.length - 1, man = t.slice(0, hi);
     var arTexti = (g.til === g.ar + '-12-31' ? 'Síðasta ár' : 'Þetta ár') + ' · ' + ddmm(g.fra) + '–' + ddmm(g.til) + '.' + g.ar;
@@ -1104,11 +1109,12 @@
       var stafli = el('div', { class: 'stafli' + (tot > 0 ? '' : ' tom') });
       STOFNAR.slice().reverse().forEach(function (s) { stafli.appendChild(el('div', { style: 'height:' + (tot > 0 ? (Math.max(s[1][i], 0) / tot * 100).toFixed(2) : 0) + '%;background:' + s[2] })); });
       sulur.appendChild(el('div', { class: 'sula', title: p.heiti.n + ' · ' + STOFNAR.map(function (s) { return s[0] + ' ' + kr(s[1][i]) + ' kr.'; }).join(' · ') },
-        [el('span', { class: 'tot num', text: tot > 0 ? mkr(tot) : '0' }), stafli]));
+        [el('span', { class: 'tot num', text: tot > 0 ? milljonir(tot) : '0' }), stafli]));
       merki.appendChild(el('div', null, [el('span', { class: 'n', text: p.heiti.n.charAt(0) + p.heiti.n.slice(1).toLowerCase() }), el('span', { class: 's' + (ofullt[i] ? ' warn' : ''), text: ofullt[i] ? 'ófullt' : '' })]));
       lysing.push(p.heiti.n + ' ' + kr(g.badir.tekjur[i]) + ' kr.');
     });
     sulur.setAttribute('aria-label', 'Tekjur eftir mánuðum ' + g.ar + ': ' + lysing.join(', '));
+    skLysing('Hlutur hvers tekjustofns í hverjum mánuði · heildin efst á súlu í milljónum kr.');
     var pilla = $('ajour-pilla');
     pilla.hidden = !ofullt.some(Boolean);
     pilla.innerHTML = svg('vidv', 13, 'var(--warn)', 2.5);
