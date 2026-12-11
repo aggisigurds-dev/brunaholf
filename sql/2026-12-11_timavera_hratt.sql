@@ -52,18 +52,26 @@ comment on table public.timavera_hratt is
 
 -- Sama lögun og timavera_entries, leidd af hráu gögnunum (án horfinna og opinna færslna). Ekkert les þetta view enn:
 -- það er til svo hægt sé að bera gömlu töfluna saman við hráu gögnin og færa lesara yfir þegar Agnar ákveður.
+-- EIN röð per entry_key (distinct on), eins og gamla taflan hegðar sér: sé sama færslan tvisvar í Tímaveru (sami
+-- starfsmaður, verk og innstimplun upp á mínútu) telst hún einu sinni. Mælt 11.12.2026 á 38 mánuðum: viewið og gamla
+-- taflan eru eins í 34 mánuðum; í fjórum (feb., apr., maí, jún. 2026) geymir gamla taflan 16 úreltar raðir, 104 klst.
+-- (mest Fjarðagata 24.–27.2.2026, 12 raðir: upphaflega stimplunin OG leiðrétta færslan standa báðar).
 create or replace view public.v_timavera_faerslur with (security_invoker = true) as
-select to_char(h.dagur, 'YYYY-MM-DD') || '|' || lower(h.starfsmadur) || '|' || lower(h.verk) || '|' || to_char(h.inn at time zone 'UTC', 'HH24:MI') as entry_key,
-       h.dagur                                        as date,
-       to_char(h.inn at time zone 'UTC', 'HH24:MI')   as time_in,
-       to_char(h.ut  at time zone 'UTC', 'HH24:MI')   as time_out,
-       h.klst                                         as hours,
-       h.starfsmadur                                  as employee,
-       h.verk                                         as project,
-       'timavera-hratt'::text                         as source_file,
-       h.id                                           as timavera_id
-from public.timavera_hratt h
-where h.horfin is null and h.ut is not null and h.sek > 0;
+select distinct on (entry_key) entry_key, date, time_in, time_out, hours, employee, project, source_file, timavera_id
+from (
+  select to_char(h.dagur, 'YYYY-MM-DD') || '|' || lower(h.starfsmadur) || '|' || lower(h.verk) || '|' || to_char(h.inn at time zone 'UTC', 'HH24:MI') as entry_key,
+         h.dagur                                        as date,
+         to_char(h.inn at time zone 'UTC', 'HH24:MI')   as time_in,
+         to_char(h.ut  at time zone 'UTC', 'HH24:MI')   as time_out,
+         h.klst                                         as hours,
+         h.starfsmadur                                  as employee,
+         h.verk                                         as project,
+         'timavera-hratt'::text                         as source_file,
+         h.id                                           as timavera_id
+  from public.timavera_hratt h
+  where h.horfin is null and h.ut is not null and h.sek > 0
+) x
+order by entry_key, timavera_id desc;
 
 revoke all on public.v_timavera_faerslur from anon, authenticated;
 
