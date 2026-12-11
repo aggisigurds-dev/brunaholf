@@ -29,6 +29,10 @@ const { VERK, studull, NLSH_NAMES } = require('./nlsh-uppgjor.js');
 const SJALFGEFINN_TAXTI = 9951;
 const VSK = 1.24;
 const NLSH_AFRIT = 'NLSH 5-6. hæð · gatakort';
+// Öll greiningarverk í Apex Ajour heita „<nafn> · gatakort“ (NLSH 5-6, Heklureitur 11.12.2026 …) og eru AFRIT
+// gata sem þegar eru talin undir raunverkinu → aldrei talin í rekstri.
+const GATAKORT_ENDIR = ' · gatakort';
+const erGatakortAfrit = (n) => typeof n === 'string' && n.endsWith(GATAKORT_ENDIR);
 const HEKLU_NOFN = ['Heklureitur', 'Heklu reitur'];
 const nlshNofn = new Set(NLSH_NAMES);
 const MAN = ['janúar', 'febrúar', 'mars', 'apríl', 'maí', 'júní', 'júlí', 'ágúst', 'september', 'október', 'nóvember', 'desember'];
@@ -207,7 +211,7 @@ function heklaTaxtar(rates) {
 // verður að nota þetta — hrátt max(execution_date) lendir á afritinu, þar sem framkvaemt_fra er fyllt
 // en talan sjálf les checked_date á raunverkinu.
 function ajourDags(r) {
-  if (!r || r.registration_status !== 'Done' || r.project_name === NLSH_AFRIT) return null;
+  if (!r || r.registration_status !== 'Done' || erGatakortAfrit(r.project_name)) return null;
   return dagur(nlshNofn.has(r.project_name) ? (r.checked_date || r.execution_date) : (r.execution_date || r.checked_date));
 }
 function ajourNyjast(radir) {
@@ -342,7 +346,7 @@ function verkstadir(per, g) {
   const nlshNofn = new Set(NLSH_NAMES);
   const done = [];
   for (const r of g.ajour || []) {
-    if (r.registration_status !== 'Done' || r.project_name === NLSH_AFRIT) continue;
+    if (r.registration_status !== 'Done' || erGatakortAfrit(r.project_name)) continue;
     const dd = dagur(nlshNofn.has(r.project_name) ? (r.checked_date || r.execution_date) : (r.execution_date || r.checked_date));
     if (!dd) continue;
     done.push({ ...r, dd });
@@ -489,4 +493,4 @@ function arid(ar, til, g) {
   return ut;
 }
 
-module.exports = { skyrsla, timabil, manudir, arid, innheimta, verkstadir, verkLykill, verkKey, fyrstiDagur, slokkvitaeki, brunaholf, solulinaVara, solulinaMagn, vorurKort, heklaTaxtar, taxtar, nlshVirdi, manudagur, plusDagar, ajourDags, ajourNyjast, NLSH_AFRIT };
+module.exports = { skyrsla, timabil, manudir, arid, innheimta, verkstadir, verkLykill, verkKey, fyrstiDagur, slokkvitaeki, brunaholf, solulinaVara, solulinaMagn, vorurKort, heklaTaxtar, taxtar, nlshVirdi, manudagur, plusDagar, ajourDags, ajourNyjast, NLSH_AFRIT, GATAKORT_ENDIR, erGatakortAfrit };

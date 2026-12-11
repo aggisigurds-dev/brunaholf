@@ -93,7 +93,7 @@ async function saekja(d, opts = {}) {
   const bhAdeins = !!opts.bhAdeins;
   const sl = (f) => (bhAdeins ? Promise.resolve([]) : f());          // LAT: aðeins kallað þegar SL-taflan er sótt (annars ræst sókn sem enginn hlustar á)
   const fraTs = `${fra}T00:00:00Z`;
-  const ajourSia = `registration_status=eq.Done&project_name=neq.${encodeURIComponent(R.NLSH_AFRIT)}`
+  const ajourSia = `registration_status=eq.Done&project_name=not.like.*${encodeURIComponent(R.GATAKORT_ENDIR)}`
     + `&or=(execution_date.gte.${fra},checked_date.gte.${fra})`;
   const [solur, voidRadir, vorur, verkbeidnir, verklidur, uttektir, paydaySl, timavera, pricing, ajour, holeRates, sentMeta, drog, paydayBh,
     tvNyjast, tvInnlestur, ajInnlestur, pdSlNyjast] = await Promise.all([
@@ -115,7 +115,7 @@ async function saekja(d, opts = {}) {
     allt('invoices', `select=status,greidsla_date,hofudstoll&source=eq.payday&status=eq.PAID&greidsla_date=gte.${fra}&order=id.asc`),
     eitt('timavera_entries', 'select=date&order=date.desc'),
     eitt('timavera_entries', 'select=imported_at&imported_at=not.is.null&order=imported_at.desc'),
-    eitt('skr_hub_skraningar', 'select=imported_at&imported_at=not.is.null&order=imported_at.desc'),
+    eitt('skr_hub_skraningar', `select=imported_at&imported_at=not.is.null&project_name=not.like.*${encodeURIComponent(R.GATAKORT_ENDIR)}&order=imported_at.desc`),
     bhAdeins ? Promise.resolve(null) : eitt('payday_invoices_slokk', 'select=updated_at&order=updated_at.desc.nullslast'),
   ]);
   // Kreditnóta miðast við dagsetningu FRUMSÖLUNNAR (Agnar 22.11.2026). Nótan getur verið í glugganum en frumsalan fyrir hann, svo frumsölur
@@ -196,7 +196,7 @@ const APP_FRA = '2026-05-04';     // fyrsta lokaða sala í appinu (yfirtaka Sl�
 // Aðeins tekjutöflurnar, afmarkaðar við árið (Ajour líka að ofan, annars kæmi allt síðara ár með).
 async function saekjaAr(ar, til) {
   const fra = `${ar}-01-01`, fraTs = `${fra}T00:00:00Z`;
-  const ajourSia = `registration_status=eq.Done&project_name=neq.${encodeURIComponent(R.NLSH_AFRIT)}`
+  const ajourSia = `registration_status=eq.Done&project_name=not.like.*${encodeURIComponent(R.GATAKORT_ENDIR)}`
     + `&or=(and(execution_date.gte.${fra},execution_date.lte.${til}),and(checked_date.gte.${fra},checked_date.lte.${til}))`;
   const [solur, voidRadir, timavera, pricing, ajour, holeRates, stolpi] = await Promise.all([
     // engin efri mörk: kreditnóta á næsta ári telst í mánuði frumsölunnar (regla 22.11) og iTimabilum sér um rest
