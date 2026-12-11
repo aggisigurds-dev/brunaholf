@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<script src="/js/hub-bru.js"></script>
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Tímavera · hrá gögn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/theme.css?v=4">
+<!-- Tímavera · hrá gögn (11.12.2026, Agnar: „heildar hrá gögn inn sem síðan er hægt að filtera, sorta, sjá samantektir").
+     Les /api/timavera-gogn (taflan timavera_hratt, ein röð per færslu í Tímaveru). AÐEINS LESTUR og aðeins stjórnandi.
+     Val notandans (tímabil, síur, röðun, sýn) fer í slóðina og á þjóninn (/api/app-state, lykill timavera_gogn_syn),
+     svo síðan er eins á öllum vélum (regla 15.10.2026). Brotpunktar: 980 og 640, eins og annars staðar í hubbnum. -->
+<style>
+  html{color-scheme:light}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:13px;line-height:1.45}
+  .tg{max-width:1320px;margin:0 auto;padding:20px 16px 60px}
+  .tg-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .tg-kick{font-size:10.5px;font-weight:600;letter-spacing:2.5px;color:var(--gold-deep);text-transform:uppercase;margin-bottom:4px}
+  h1{margin:0;font-family:var(--font-display);font-size:30px;font-weight:700;color:var(--ink)}
+  .tg-meta{font-size:12px;color:var(--muted);margin-top:4px}
+  button,input,select{font:inherit;color:inherit}
+  .tk{min-height:36px;padding:0 13px;border-radius:var(--radius-sm);cursor:pointer;font-size:12.5px;font-weight:600;border:1px solid var(--line-2);background:var(--card);color:var(--ink-2)}
+  .tk:hover{background:var(--hover)}
+  .tk.on{border-color:var(--navy-dark);background:var(--navy-dark);color:#fff}
+  .tk.adal{border-color:var(--navy-dark);background:var(--navy-dark);color:#fff}
+  .tk.adal:hover{background:var(--navy-2)}
+  .tk.hlekkur{border:0;background:none;padding:0 4px;min-height:0;color:var(--gold-deep);text-decoration:underline}
+  .tk:disabled{opacity:.55;cursor:default}
+  :focus-visible{outline:2px solid var(--gold-deep);outline-offset:2px}
+  .rod{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+  .rod label{font-size:12px;color:var(--muted);font-weight:600}
+  input[type=date],input[type=search],select{min-height:36px;padding:0 9px;border:1px solid var(--line-2);border-radius:var(--radius-sm);background:var(--input-bg)}
+  input[type=search]{flex:1 1 220px;min-width:160px}
+  .ytra{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .sia{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:14px 16px;margin-bottom:10px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 22px}
+  .sia h2{margin:0 0 6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .sia .listi{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:var(--radius-sm);padding:4px 8px;background:var(--input-bg)}
+  .sia .listi label,.sia .hak{display:flex;align-items:center;gap:7px;padding:4px 0;cursor:pointer;min-height:26px}
+  .sia .listi label span.n,.sia .hak span.n{margin-left:auto;color:var(--muted);font-family:var(--font-mono);font-size:11px}
+  .sia .nafn{text-transform:capitalize}
+  .merki-rod{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+  .flaga{display:inline-flex;align-items:center;gap:6px;background:var(--selected);border:1px solid var(--warn-line);border-radius:var(--radius-pill);padding:3px 4px 3px 11px;font-size:12px;font-weight:600}
+  .flaga button{border:0;background:none;cursor:pointer;width:24px;height:24px;border-radius:50%;font-size:15px;line-height:1;color:var(--ink-2)}
+  .flaga button:hover{background:var(--hover)}
+  .talning{font-size:12.5px;color:var(--ink-2);margin:2px 0 8px;display:flex;gap:6px 16px;flex-wrap:wrap;align-items:baseline}
+  .talning b{font-family:var(--font-mono);font-weight:600}
+  .kassi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden}
+  table{width:100%;border-collapse:collapse}
+  thead th{position:sticky;top:0;z-index:2;background:var(--tbl-header);border-bottom:1px solid var(--line-2);text-align:left;padding:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+  thead th button{all:unset;display:flex;align-items:center;gap:4px;padding:9px 10px;cursor:pointer;width:100%;box-sizing:border-box;font-weight:700}
+  thead th.n button{justify-content:flex-end}
+  thead th button:hover{color:var(--ink)}
+  thead th button:focus-visible{outline:2px solid var(--gold-deep);outline-offset:-2px}
+  thead th span.fast{display:block;padding:9px 10px;font-weight:700}
+  thead th[aria-sort] button{color:var(--ink)}
+  td{padding:7px 10px;border-top:1px solid var(--line);vertical-align:top}
+  td.n,th.n{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+  td.kl{font-family:var(--font-mono);white-space:nowrap}
+  tbody tr:hover>td{background:var(--row-hover)}
+  tr.horfin>td{color:var(--muted);text-decoration:line-through}
+  tr.horfin>td.mk,tr.horfin>td.op{text-decoration:none}
+  td.nafn{text-transform:capitalize;font-weight:600;white-space:nowrap}
+  td.dg{white-space:nowrap}
+  td.dg i{font-style:normal;color:var(--muted);display:inline-block;width:2.6em}
+  .dauft{color:var(--muted)}
+  .op button{all:unset;cursor:pointer;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);color:var(--muted);font-size:12px}
+  .op button:hover{background:var(--hover);color:var(--ink)}
+  .op button:focus-visible{outline:2px solid var(--gold-deep)}
+  .b{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:10px;margin:1px 3px 1px 0;white-space:nowrap;background:var(--bg-2);color:var(--ink-2)}
+  .b.r{background:var(--red-bg);color:var(--red-dark)} .b.g{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-line)} .b.bl{background:var(--blue-bg);color:var(--blue-deep)}
+  .plus{color:var(--red-dark);font-weight:600} .minus{color:var(--green)}
+  tr.nanar>td{background:var(--bg-2);padding:10px 14px 12px 48px;font-size:12.5px}
+  tr.nanar dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}
+  tr.nanar dt{color:var(--muted);font-weight:600} tr.nanar dd{margin:0}
+  tr.nanar ul{margin:0;padding-left:16px}
+  tfoot td{background:var(--tbl-header);border-top:2px solid var(--line-2);font-weight:700}
+  .tom{padding:34px 20px;text-align:center;color:var(--ink-2)}
+  .tom p{margin:0 0 10px}
+  .beinagrind td{padding:11px 10px} .beinagrind span{display:block;height:11px;border-radius:6px;background:linear-gradient(90deg,var(--bg-2),var(--line),var(--bg-2));background-size:200% 100%;animation:bg 1.2s linear infinite}
+  @keyframes bg{to{background-position:-200% 0}}
+  @media (prefers-reduced-motion:reduce){.beinagrind span{animation:none}}
+  .sidur{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:12.5px;color:var(--ink-2)}
+  .inn{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;max-width:420px;box-shadow:var(--shadow-sm)}
+  .inn h2{margin:0 0 4px;font-family:var(--font-display);font-size:20px}
+  .inn form{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .inn input{min-height:40px;padding:0 10px;border:1px solid var(--line-2);border-radius:var(--radius-sm);background:var(--input-bg)}
+  .villa{color:var(--red-dark);font-weight:600}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (max-width:980px){
+    .c2{display:none}
+    .sia{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:640px){
+    .tg{padding:14px 10px 50px} h1{font-size:25px}
+    .sia{grid-template-columns:minmax(0,1fr)}
+    .ytra{margin-left:0;width:100%} .ytra .tk{flex:1}
+    table.f thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    table.f,table.f tbody{display:block}
+    table.f tbody tr{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:0 6px;padding:8px 8px 8px 4px;border-top:1px solid var(--line)}
+    table.f tbody tr:first-child{border-top:0}
+    table.f td{display:block;border:0;padding:0}
+    table.f td.op{grid-row:1 / span 3;grid-column:1}
+    table.f td.dg{grid-column:2;grid-row:1;font-size:11.5px;color:var(--muted)}
+    table.f td.nafn{grid-column:2;grid-row:2;white-space:normal}
+    table.f td.vk{grid-column:2;grid-row:3;color:var(--ink-2)}
+    table.f td.kl.inn-ut{grid-column:3;grid-row:1;text-align:right;font-size:11.5px;color:var(--muted)}
+    table.f td.n.kls{grid-column:3;grid-row:2;font-weight:700;font-size:14px}
+    table.f td.mk{grid-column:2 / span 2;grid-row:4}
+    table.f td.ut-stak{display:none}
+    table.f tr.nanar{display:block;padding:0} table.f tr.nanar>td{padding:10px 12px}
+    table.f tfoot{display:block} table.f tfoot tr{display:flex;justify-content:space-between;padding:9px 10px} table.f tfoot td{background:none;border:0}
+    table.s td,table.s th span.fast,table.s thead th button{padding-left:6px;padding-right:6px}
+    table.s .c3{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="tg">
+  <header class="tg-head">
+    <div>
+      <div class="tg-kick">Tímavera</div>
+      <h1>Hrá gögn</h1>
+      <div class="tg-meta" id="meta">Sæki gögn…</div>
+    </div>
+    <div class="rod" style="margin:0">
+      <button class="tk" id="samstilla" type="button">Samstilla núna</button>
+      <button class="tk adal" id="csv" type="button">Sækja CSV</button>
+    </div>
+  </header>
+
+  <section class="inn" id="innskraning" hidden aria-labelledby="inn-h">
+    <h2 id="inn-h">Innskráning</h2>
+    <span class="dauft">Hrá gögn úr Tímaveru sýna stimplanir og athugasemdir hvers starfsmanns og eru aðeins opin stjórnanda.</span>
+    <form id="inn-form">
+      <input id="inn-nn" autocomplete="username" placeholder="Notandanafn" aria-label="Notandanafn" required>
+      <input id="inn-pw" type="password" autocomplete="current-password" placeholder="Lykilorð" aria-label="Lykilorð" required>
+      <button class="tk adal" type="submit">Skrá inn</button>
+      <span id="inn-villa" class="villa" role="alert"></span>
+    </form>
+  </section>
+
+  <div id="efni">
+    <div class="rod" role="group" aria-label="Tímabil" id="timabil">
+      <button class="tk" type="button" data-t="thessi">Þessi mánuður</button>
+      <button class="tk" type="button" data-t="sidasti">Síðasti mánuður</button>
+      <button class="tk" type="button" data-t="3man">Síðustu 3 mánuðir</button>
+      <button class="tk" type="button" data-t="arid">Árið</button>
+      <button class="tk" type="button" data-t="allt">Allt</button>
+      <label for="fra" class="sr">Frá</label><input type="date" id="fra">
+      <span class="dauft" aria-hidden="true">til</span>
+      <label for="til" class="sr">Til</label><input type="date" id="til">
+    </div>
+    <div class="rod">
+      <label for="leit" class="sr">Leita</label>
+      <input type="search" id="leit" placeholder="Leita í nafni, verki eða athugasemd">
+      <button class="tk" type="button" id="sia-takki" aria-expanded="false" aria-controls="sia">Síur</button>
+      <div class="ytra" role="group" aria-label="Sýn">
+        <button class="tk" type="button" id="syn-f" aria-pressed="true">Færslur</button>
+        <button class="tk" type="button" id="syn-s" aria-pressed="false">Samantekt</button>
+      </div>
+    </div>
+
+    <section class="sia" id="sia" hidden aria-label="Síur">
+      <div><h2>Starfsmaður</h2><div class="listi" id="s-st"></div></div>
+      <div><h2>Verk</h2><div class="listi" id="s-vk"></div></div>
+      <div>
+        <h2>Tegund</h2>
+        <label class="hak"><input type="radio" name="tg" value="allt"> Allt</label>
+        <label class="hak"><input type="radio" name="tg" value="vinna"> Aðeins vinna</label>
+        <label class="hak"><input type="radio" name="tg" value="veik"> Aðeins veikindi</label>
+        <h2 style="margin-top:12px">Röðun færslna</h2>
+        <select id="rod-val" aria-label="Raða færslum eftir"></select>
+      </div>
+      <div>
+        <h2>Sýna aðeins færslur sem eru</h2>
+        <div id="s-mk"></div>
+        <div class="dauft" style="font-size:11.5px;margin-top:4px">Færslan þarf að uppfylla allt sem er hakað.</div>
+        <label class="hak" style="margin-top:8px;border-top:1px solid var(--line);padding-top:8px"><input type="checkbox" id="s-hf"> Sýna líka færslur sem eru horfnar úr Tímaveru</label>
+      </div>
+    </section>
+
+    <div class="rod" id="hopval" hidden>
+      <label for="h1">Taka saman eftir</label>
+      <select id="h1"></select>
+      <label for="h2">og svo eftir</label>
+      <select id="h2"></select>
+    </div>
+
+    <div class="merki-rod" id="merkjarod"></div>
+    <div class="talning" id="talning" role="status" aria-live="polite"></div>
+    <div class="kassi" id="tafla"></div>
+    <div class="sidur" id="sidur"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var VD = ['sun.', 'mán.', 'þri.', 'mið.', 'fim.', 'fös.', 'lau.'];
+  var MAN = ['janúar', 'febrúar', 'mars', 'apríl', 'maí', 'júní', 'júlí', 'ágúst', 'september', 'október', 'nóvember', 'desember'];
+  var A_SIDU = 100;
+
+  // ---- snið -----------------------------------------------------------------------------------------------
+  var p2 = function (n) { return String(n).padStart(2, '0'); };
+  var iso = function (d) { return d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1) + '-' + p2(d.getUTCDate()); };
+  var idag = function () { return iso(new Date()); };
+  var dd = function (s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : ''; };           // DD/MM/YYYY (regla 17.09.2026)
+  var vd = function (s) { return VD[new Date(s + 'T00:00:00Z').getUTCDay()]; };
+  var kl = function (t) { if (t == null) return ''; var d = new Date(t); return p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()); };   // Ísland = UTC
+  var dagskl = function (s) { if (!s) return ''; var d = new Date(s); return dd(iso(d)) + ' kl. ' + kl(d.getTime()); };
+  var tala = function (x, n) {
+    if (x == null || isNaN(x)) return '';
+    var s = Number(x).toFixed(n == null ? 2 : n).split('.');
+    s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return s.join(',');
+  };
+  var heil = function (x) { return tala(x, 0); };
+  var minTexti = function (m) { var a = Math.abs(Math.round(m)), k = Math.floor(a / 60), r = a % 60; return (k ? k + ' klst. ' : '') + r + ' mín.'; };
+  function vika(s) {             // ISO-vika → „2026 v. 35"
+    var d = new Date(s + 'T00:00:00Z'), dn = (d.getUTCDay() + 6) % 7;
+    d.setUTCDate(d.getUTCDate() - dn + 3);
+    var ar = d.getUTCFullYear(), j4 = new Date(Date.UTC(ar, 0, 4));
+    var v = 1 + Math.round(((d - j4) / 86400000 - 3 + ((j4.getUTCDay() + 6) % 7)) / 7);
+    return ar + ' v. ' + p2(v);
+  }
+  var manHeiti = function (ym) { return MAN[Number(ym.slice(5, 7)) - 1] + ' ' + ym.slice(0, 4); };
+
+  // ---- staða (val notandans) -------------------------------------------------------------------------------
+  var SJALF = { t: 'sidasti', fra: '', til: '', st: [], vk: [], tg: 'allt', mk: [], hf: false, syn: 'f', h1: 'starfsmadur', h2: '', rd: 'dagur', rn: true, sd: 'klst', sn: true };
+  var S = JSON.parse(JSON.stringify(SJALF));
+  var LEIT = '';
+  var GOGN = [], UMFANG = null, SAMST = null, SOTT = null, VILLA = null, HLEDUR = true, SIDA = 0, OPNAR = {};
+  var MERKI = [
+    ['breytt', 'Tíma breytt eftir stimplun', 'Breytt'],
+    ['eftira', 'Skráð eftir á (ekki stimplað)', 'Skráð eftir á'],
+    ['sed', 'Breytt eftir að færslan barst hingað', 'Breytt síðar'],
+    ['anstad', 'Án staðsetningar', 'Án staðsetn.'],
+    ['skrifst', 'Skrifstofan bjó til', 'Skrifstofan'],
+    ['tvi', 'Tvítalið (skarast við aðra færslu)', 'Tvítalið'],
+    ['opin', 'Opin (ekki stimplað út)', 'Opin'],
+    ['long', '12 klst. eða lengri', '12+ klst.'],
+    ['ath', 'Með athugasemd', 'Athugasemd'],
+    ['horfin', 'Horfin úr Tímaveru', 'Horfin']
+  ];
+  var MERKI_HEITI = {}; MERKI.forEach(function (m) { MERKI_HEITI[m[0]] = m; });
+  var RADIR = [['dagur', 'Dagur'], ['starfsmadur', 'Starfsmaður'], ['verk', 'Verk'], ['inn', 'Inn'], ['ut', 'Út'], ['klst', 'Klst.'], ['lengt', 'Breytt um (mín.)']];
+  var HOPAR = [['starfsmadur', 'starfsmanni'], ['verk', 'verki'], ['man', 'mánuði'], ['vika', 'viku'], ['dagur', 'degi'], ['tegund', 'tegund']];
+  var HOP_HAUS = { starfsmadur: 'Starfsmaður', verk: 'Verk', man: 'Mánuður', vika: 'Vika', dagur: 'Dagur', tegund: 'Tegund' };
+
+  function lesaSlod() {
+    var q = new URLSearchParams(location.search), fann = false, ut = {};
+    var listi = function (k) { if (q.has(k)) { fann = true; ut[k] = q.get(k) ? q.get(k).split('|') : []; } };
+    var strengur = function (k, leyfd) { if (q.has(k) && (!leyfd || leyfd.indexOf(q.get(k)) >= 0)) { fann = true; ut[k] = q.get(k); } };
+    strengur('t', ['thessi', 'sidasti', '3man', 'arid', 'allt', 'val']); strengur('fra'); strengur('til');
+    listi('st'); listi('vk'); listi('mk');
+    strengur('tg', ['allt', 'vinna', 'veik']); strengur('syn', ['f', 's']);
+    strengur('h1', HOPAR.map(function (h) { return h[0]; })); strengur('h2', [''].concat(HOPAR.map(function (h) { return h[0]; })));
+    strengur('rd', RADIR.map(function (r) { return r[0]; })); strengur('sd');
+    ['hf', 'rn', 'sn'].forEach(function (k) { if (q.has(k)) { fann = true; ut[k] = q.get(k) === '1'; } });
+    return fann ? ut : null;
+  }
+  function hreinsaVal(v) {
+    var ut = JSON.parse(JSON.stringify(SJALF));
+    if (!v || typeof v !== 'object') return ut;
+    Object.keys(SJALF).forEach(function (k) {
+      if (v[k] == null) return;
+      if (Array.isArray(SJALF[k])) { if (Array.isArray(v[k])) ut[k] = v[k].map(String).slice(0, 200); }
+      else if (typeof SJALF[k] === 'boolean') ut[k] = v[k] === true;
+      else ut[k] = String(v[k]);
+    });
+    ut.mk = ut.mk.filter(function (m) { return MERKI_HEITI[m]; });
+    var iLista = function (L, v) { return L.some(function (x) { return x[0] === v; }); };
+    if (['thessi', 'sidasti', '3man', 'arid', 'allt', 'val'].indexOf(ut.t) < 0) ut.t = SJALF.t;
+    if (['allt', 'vinna', 'veik'].indexOf(ut.tg) < 0) ut.tg = 'allt';
+    if (ut.syn !== 's') ut.syn = 'f';
+    if (!iLista(HOPAR, ut.h1)) ut.h1 = SJALF.h1;
+    if (ut.h2 && (!iLista(HOPAR, ut.h2) || ut.h2 === ut.h1)) ut.h2 = '';
+    if (!iLista(RADIR, ut.rd)) ut.rd = SJALF.rd;
+    if (['a', 'b', 'n', 'dagar', 'klst', 'medal', 'veik', 'breytt', 'anstad', 'tvi'].indexOf(ut.sd) < 0) ut.sd = SJALF.sd;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ut.fra) || !/^\d{4}-\d{2}-\d{2}$/.test(ut.til)) { if (ut.t === 'val') ut.t = 'sidasti'; ut.fra = ''; ut.til = ''; }
+    return ut;
+  }
+  var vistaTimi = null;
+  function vistaVal() {                       // kallað AÐEINS við raunverulegan smell eða innslátt
+    var q = new URLSearchParams(location.search);
+    Object.keys(SJALF).forEach(function (k) {
+      var eins = JSON.stringify(S[k]) === JSON.stringify(SJALF[k]);
+      if (eins || ((k === 'fra' || k === 'til') && S.t !== 'val')) { q.delete(k); return; }
+      q.set(k, Array.isArray(S[k]) ? S[k].join('|') : (typeof S[k] === 'boolean' ? (S[k] ? '1' : '0') : S[k]));
+    });
+    var s = q.toString();
+    try { history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash); } catch (e) {}
+    clearTimeout(vistaTimi);
+    vistaTimi = setTimeout(function () {
+      fetch('/api/app-state', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: 'timavera_gogn_syn', value: S }) }).catch(function () {});
+    }, 900);
+  }
+
+  function timabil() {
+    var nu = new Date(), y = nu.getUTCFullYear(), m = nu.getUTCMonth();
+    var fyrsti = function (yy, mm) { return iso(new Date(Date.UTC(yy, mm, 1))); };
+    var sidasti = function (yy, mm) { return iso(new Date(Date.UTC(yy, mm + 1, 0))); };
+    if (S.t === 'thessi') return { fra: fyrsti(y, m), til: idag() };
+    if (S.t === '3man') return { fra: fyrsti(y, m - 2), til: idag() };
+    if (S.t === 'arid') return { fra: y + '-01-01', til: idag() };
+    if (S.t === 'allt') return { fra: (UMFANG && UMFANG.fyrst) || '2023-01-01', til: idag() };
+    if (S.t === 'val' && S.fra && S.til) return S.fra <= S.til ? { fra: S.fra, til: S.til } : { fra: S.til, til: S.fra };
+    return { fra: fyrsti(y, m - 1), til: sidasti(y, m - 1) };
+  }
+
+  // ---- gögn -------------------------------------------------------------------------------------------------
+  var ms = function (s) { return s ? Date.parse(s) : null; };
+  function audga(R) {
+    R.forEach(function (r) {
+      r._inn = ms(r.inn); r._ut = ms(r.ut);
+      r.klst = r.klst == null ? null : Number(r.klst);
+      r._veik = /veik/i.test(r.verk || '');
+      r._teg = r._veik ? (/barn/i.test(r.verk) ? 'Veikindi barns' : 'Veikindi') : 'Vinna';
+      var is = ms(r.inn_slegid), us = ms(r.ut_slegid);
+      var eftira = is != null && r._ut != null && ((r._ut - is) < 15 * 60000 || (us != null && Math.abs(us - is) < 3 * 60000));
+      r._gi = is != null ? (is - r._inn) / 60000 : 0;
+      r._gu = (us != null && r._ut != null) ? (r._ut - us) / 60000 : 0;
+      r._lengt = eftira ? 0 : Math.round(r._gi + r._gu);
+      r._tvi = 0;
+      r._m = { breytt: (is != null || us != null) && !eftira, eftira: eftira, sed: !!r.breytt_sed, anstad: r.stadsetning === false,
+        skrifst: !!r.buid_til_af && r.buid_til_af !== 'Employee', tvi: false, opin: r._ut == null, long: r.klst != null && r.klst >= 12,
+        ath: (r.athugasemdir || []).length > 0, horfin: !!r.horfin };
+      r._man = r.dagur.slice(0, 7); r._vika = vika(r.dagur);
+      r._leit = (r.starfsmadur + ' ' + r.verk + ' ' + (r.athugasemdir || []).map(function (a) { return a.texti; }).join(' ')).toLowerCase();
+    });
+    // Tvítalning: klukkustundir færslu sem þegar eru þaktar af færslu sama starfsmanns sama dag sem byrjaði fyrr.
+    // Summa _tvi yfir daginn = skráðar klst. að frádregnum liðnum tíma. Horfnar og opnar færslur teljast ekki.
+    var hopar = {};
+    R.forEach(function (r) { if (r._m.horfin || r._ut == null) return; (hopar[r.starfsmadur + '|' + r.dagur] = hopar[r.starfsmadur + '|' + r.dagur] || []).push(r); });
+    Object.keys(hopar).forEach(function (k) {
+      var X = hopar[k]; if (X.length < 2) return;
+      X.sort(function (a, b) { return a._inn - b._inn || a.id - b.id; });
+      var thak = [];
+      X.forEach(function (r) {
+        var skorun = 0;
+        thak.forEach(function (b) { var o = Math.min(b[1], r._ut) - Math.max(b[0], r._inn); if (o > 0) skorun += o; });
+        r._tvi = skorun / 3600000;
+        var a = r._inn, e = r._ut, nytt = [];
+        thak.forEach(function (b) { if (b[1] < a || b[0] > e) nytt.push(b); else { a = Math.min(a, b[0]); e = Math.max(e, b[1]); } });
+        nytt.push([a, e]); thak = nytt;
+      });
+      for (var i = 0; i < X.length; i++) for (var j = i + 1; j < X.length; j++) {
+        if (Math.min(X[i]._ut, X[j]._ut) - Math.max(X[i]._inn, X[j]._inn) > 60000) { X[i]._m.tvi = true; X[j]._m.tvi = true; }
+      }
+    });
+    return R;
+  }
+
+  function saekja() {
+    HLEDUR = true; VILLA = null; teikna();
+    var t = timabil(), bitar = [], a = t.fra;
+    while (a <= t.til) {                         // fallið tekur mest 800 daga í kalli
+      var e = iso(new Date(Date.parse(a + 'T00:00:00Z') + 699 * 86400000)); if (e > t.til) e = t.til;
+      bitar.push([a, e]); a = iso(new Date(Date.parse(e + 'T00:00:00Z') + 86400000));
+    }
+    var merki = SOTT = {};
+    return Promise.all(bitar.map(function (b) {
+      return fetch('/api/timavera-gogn?fra=' + b[0] + '&til=' + b[1], { credentials: 'same-origin', cache: 'no-store' }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (r.status === 401) throw { kodi: 401 };
+          if (r.status === 403) throw { kodi: 403 };
+          if (!r.ok || !j.ok) throw { kodi: r.status, texti: (j && j.error) || ('Villa ' + r.status) };
+          return j;
+        });
+      });
+    })).then(function (svor) {
+      if (merki !== SOTT) return;
+      var sed = {}, R = [];
+      svor.forEach(function (j) { j.radir.forEach(function (r) { if (!sed[r.id]) { sed[r.id] = 1; R.push(r); } }); });
+      var fyrraUmfang = UMFANG;
+      UMFANG = svor[svor.length - 1].umfang; SAMST = svor[svor.length - 1].samstillt;
+      GOGN = audga(R); HLEDUR = false; SIDA = 0;
+      $('innskraning').hidden = true; $('efni').hidden = false;
+      // „Allt" veit ekki hvar gögnin byrja fyrr en fyrsta svar berst: sækja aftur ef þau ná lengra aftur.
+      if (S.t === 'allt' && UMFANG && UMFANG.fyrst && (!fyrraUmfang || fyrraUmfang.fyrst !== UMFANG.fyrst) && UMFANG.fyrst < t.fra) return saekja();
+      teikna();
+    }).catch(function (e) {
+      if (merki !== SOTT) return;
+      HLEDUR = false;
+      if (e && e.kodi === 401) { $('efni').hidden = true; $('innskraning').hidden = false; $('meta').textContent = 'Innskráning þarf'; return; }
+      VILLA = e && e.kodi === 403 ? 'Aðeins stjórnandi sér hrá gögn úr Tímaveru.' : ('Gögnin náðust ekki. ' + ((e && e.texti) || (e && e.message) || ''));
+      VILLA_ADGANGUR = !!(e && e.kodi === 403);
+      teikna();
+    });
+  }
+  var VILLA_ADGANGUR = false;
+
+  // ---- síun, röðun ------------------------------------------------------------------------------------------
+  function passar(r) {
+    if (r._m.horfin && !S.hf && S.mk.indexOf('horfin') < 0) return false;
+    if (S.st.length && S.st.indexOf(r.starfsmadur) < 0) return false;
+    if (S.vk.length && S.vk.indexOf(r.verk) < 0) return false;
+    if (S.tg === 'vinna' && r._veik) return false;
+    if (S.tg === 'veik' && !r._veik) return false;
+    for (var i = 0; i < S.mk.length; i++) if (!r._m[S.mk[i]]) return false;
+    if (LEIT && r._leit.indexOf(LEIT) < 0) return false;
+    return true;
+  }
+  var strengjarod = function (a, b) { return String(a).localeCompare(String(b), 'is'); };
+  function radaFaerslur(R) {
+    var d = S.rd, nidur = S.rn ? -1 : 1;
+    var gildi = { dagur: function (r) { return r._inn; }, inn: function (r) { return r._inn % 86400000; }, ut: function (r) { return r._ut == null ? -1 : r._ut % 86400000; },
+      klst: function (r) { return r.klst == null ? -1 : r.klst; }, lengt: function (r) { return r._lengt; } }[d];
+    return R.slice().sort(function (a, b) {
+      var x = gildi ? gildi(a) - gildi(b) : strengjarod(a[d] || '', b[d] || '');
+      return (x * nidur) || (b._inn - a._inn) || (a.id - b.id);
+    });
+  }
+
+  // ---- teikning ---------------------------------------------------------------------------------------------
+  function merkiHtml(r) {
+    var h = r._veik ? '<span class="b r">' + esc(r._teg) + '</span>' : '';
+    MERKI.forEach(function (m) {
+      if (!r._m[m[0]]) return;
+      var kl = (m[0] === 'tvi' || m[0] === 'horfin') ? 'b r' : (m[0] === 'breytt' || m[0] === 'eftira' || m[0] === 'sed' || m[0] === 'anstad' || m[0] === 'long') ? 'b g' : (m[0] === 'skrifst' ? 'b bl' : 'b');
+      h += '<span class="' + kl + '" title="' + esc(m[1]) + '">' + esc(m[2]) + '</span>';
+    });
+    return h;
+  }
+  function lengtHtml(r) {
+    if (r._m.eftira) return '<span class="dauft">skráð eftir á</span>';
+    if (!r._lengt) return '';
+    return r._lengt > 0 ? '<span class="plus">+' + r._lengt + '</span>' : '<span class="minus">−' + Math.abs(r._lengt) + '</span>';
+  }
+  var SAGA_HEITI = { inn: 'inn', ut: 'út', sek: 'lengd', verk: 'verk', verk_id: 'verk (nr.)', starfsmadur: 'starfsmaður', inn_slegid: 'upphafleg innstimplun', ut_slegid: 'upphafleg útstimplun',
+    upphaflegt_verk_id: 'upphaflegt verk (nr.)', buid_til_af: 'búin til af', stadsetning: 'staðsetning', samthykkt: 'samþykkt', athugasemdir: 'fjöldi athugasemda' };
+  function sagaGildi(k, v) {
+    if (v == null) return 'ekkert';
+    if (k === 'inn' || k === 'ut' || k === 'inn_slegid' || k === 'ut_slegid') return dagskl(v);
+    if (k === 'sek') return tala(v / 3600) + ' klst.';
+    if (v === true) return 'já'; if (v === false) return 'nei';
+    return String(v);
+  }
+  function nanarHtml(r, dalkar) {
+    var h = '<tr class="nanar" id="n' + r.id + '"><td colspan="' + dalkar + '"><dl>';
+    h += '<dt>Núna</dt><dd>' + dd(r.dagur) + ', ' + kl(r._inn) + ' til ' + (r._ut == null ? 'opin' : kl(r._ut)) + (r.klst != null ? ' · ' + tala(r.klst) + ' klst.' : '') + '</dd>';
+    if (r.inn_slegid || r.ut_slegid) {
+      h += '<dt>Stimplað</dt><dd>' + (r.inn_slegid ? 'inn ' + dagskl(r.inn_slegid) : 'inn óbreytt') + ' · ' + (r.ut_slegid ? 'út ' + dagskl(r.ut_slegid) : 'út óbreytt');
+      if (r._m.eftira) h += ' · færslan var skráð í heilu lagi eftir á';
+      else if (r._lengt) h += ' · ' + (r._lengt > 0 ? 'lengd um ' : 'stytt um ') + minTexti(r._lengt);
+      h += '</dd>';
+    }
+    if (r._tvi > 0.02) h += '<dt>Tvítalið</dt><dd>' + tala(r._tvi) + ' klst. af þessari færslu skarast við aðra færslu sama dag</dd>';
+    h += '<dt>Búin til af</dt><dd>' + (r.buid_til_af === 'Employee' ? 'starfsmanni' : r.buid_til_af === 'Company' ? 'skrifstofunni' : esc(r.buid_til_af || 'óþekkt')) +
+      ' · staðsetning ' + (r.stadsetning === true ? 'fylgdi' : r.stadsetning === false ? 'fylgdi ekki' : 'óþekkt') + ' · Tímavera nr. ' + r.id + '</dd>';
+    if ((r.athugasemdir || []).length) {
+      h += '<dt>Athugasemdir</dt><dd><ul>' + r.athugasemdir.map(function (a) {
+        return '<li>' + esc(a.texti || (a.mynd ? '(mynd)' : '')) + ' <span class="dauft">(' + (a.af === 'Employee' ? 'starfsmaður' : a.af === 'Company' ? 'skrifstofan' : esc(a.af || '')) + ', ' + dagskl(a.skrad) + ')</span></li>';
+      }).join('') + '</ul></dd>';
+    }
+    if ((r.saga || []).length) {
+      h += '<dt>Breytingar sem sáust</dt><dd><ul>' + r.saga.map(function (s) {
+        return '<li>' + dagskl(s.sed) + ': ' + Object.keys(s.br || {}).map(function (k) { return esc(SAGA_HEITI[k] || k) + ' ' + esc(sagaGildi(k, s.br[k][0])) + ' → ' + esc(sagaGildi(k, s.br[k][1])); }).join('; ') + '</li>';
+      }).join('') + '</ul></dd>';
+    }
+    h += '<dt>Í grunninum</dt><dd>barst fyrst ' + dagskl(r.fyrst_sed) + ' · síðast staðfest í Tímaveru ' + dagskl(r.sidast_sed) + (r.horfin ? ' · <b>horfin úr Tímaveru ' + dagskl(r.horfin) + '</b>' : '') + '</dd>';
+    return h + '</dl></td></tr>';
+  }
+  function hausFruma(lykill, heiti, kl, rd, rn, hvada) {
+    var virk = rd === lykill;
+    return '<th scope="col" class="' + (kl || '') + '"' + (virk ? ' aria-sort="' + (rn ? 'descending' : 'ascending') + '"' : '') + '><button type="button" data-' + hvada + '="' + lykill + '">' + esc(heiti) +
+      '<span aria-hidden="true">' + (virk ? (rn ? ' ▼' : ' ▲') : '') + '</span></button></th>';
+  }
+  function beinagrind() {
+    var h = '<table class="beinagrind" aria-hidden="true"><tbody>';
+    for (var i = 0; i < 9; i++) h += '<tr><td style="width:14%"><span></span></td><td style="width:16%"><span></span></td><td><span></span></td><td style="width:12%"><span></span></td><td style="width:9%"><span></span></td></tr>';
+    return h + '</tbody></table>';
+  }
+  var sumKlst = function (R) { var s = 0; R.forEach(function (r) { if (!r._m.horfin && r.klst != null) s += r.klst; }); return s; };
+
+  function teiknaFaerslur(F) {
+    var R = radaFaerslur(F), sidur = Math.max(1, Math.ceil(R.length / A_SIDU));
+    if (SIDA >= sidur) SIDA = sidur - 1;
+    var bitar = R.slice(SIDA * A_SIDU, (SIDA + 1) * A_SIDU);
+    var h = '<table class="f"><thead><tr><th scope="col"><span class="sr">Nánar</span></th>' +
+      hausFruma('dagur', 'Dagur', '', S.rd, S.rn, 'rd') + hausFruma('starfsmadur', 'Starfsmaður', '', S.rd, S.rn, 'rd') + hausFruma('verk', 'Verk', '', S.rd, S.rn, 'rd') +
+      hausFruma('inn', 'Inn', '', S.rd, S.rn, 'rd') + hausFruma('ut', 'Út', '', S.rd, S.rn, 'rd') + hausFruma('klst', 'Klst.', 'n', S.rd, S.rn, 'rd') +
+      '<th scope="col" class="c2"><span class="fast">Stimplað</span></th>' + hausFruma('lengt', 'Breytt um', 'n c2', S.rd, S.rn, 'rd') +
+      '<th scope="col"><span class="fast">Merki</span></th></tr></thead><tbody>';
+    bitar.forEach(function (r) {
+      var opin = !!OPNAR[r.id];
+      var annarDagur = r.ut_slegid && iso(new Date(ms(r.ut_slegid))) !== r.dagur ? ' (' + dd(iso(new Date(ms(r.ut_slegid)))).slice(0, 5) + ')' : '';
+      var stimplad = (r.inn_slegid || r.ut_slegid) && !r._m.eftira ? (r.inn_slegid ? kl(ms(r.inn_slegid)) : kl(r._inn)) + '–' + (r.ut_slegid ? kl(ms(r.ut_slegid)) : kl(r._ut)) + annarDagur : '';
+      h += '<tr class="' + (r._m.horfin ? 'horfin' : '') + '">' +
+        '<td class="op"><button type="button" data-opna="' + r.id + '" aria-expanded="' + opin + '" aria-controls="n' + r.id + '" aria-label="Nánar um færslu ' + esc(r.starfsmadur) + ' ' + dd(r.dagur) + '">' + (opin ? '▾' : '▸') + '</button></td>' +
+        '<td class="dg"><i>' + vd(r.dagur) + '</i>' + dd(r.dagur) + '</td>' +
+        '<td class="nafn">' + esc(r.starfsmadur) + '</td>' +
+        '<td class="vk">' + esc(r.verk) + '</td>' +
+        '<td class="kl inn-ut">' + kl(r._inn) + '</td>' +
+        '<td class="kl ut-stak">' + (r._ut == null ? '<span class="dauft">opin</span>' : kl(r._ut)) + '</td>' +
+        '<td class="n kls">' + (r.klst == null ? '' : tala(r.klst)) + '</td>' +
+        '<td class="kl c2 dauft">' + stimplad + '</td>' +
+        '<td class="n c2">' + lengtHtml(r) + '</td>' +
+        '<td class="mk">' + merkiHtml(r) + '</td></tr>';
+      if (opin) h += nanarHtml(r, 10);
+    });
+    h += '</tbody><tfoot><tr><td></td><td colspan="5">Samtals, ' + heil(F.length) + (F.length === 1 ? ' færsla' : ' færslur') + '</td><td class="n">' + tala(sumKlst(F)) + '</td><td class="c2"></td><td class="c2"></td><td></td></tr></tfoot></table>';
+    $('tafla').innerHTML = h;
+    // Á síma stendur „inn–út" saman í einni frumu (Út-dálkurinn er falinn þar).
+    if (window.matchMedia('(max-width:640px)').matches) {
+      Array.prototype.forEach.call($('tafla').querySelectorAll('tbody tr:not(.nanar)'), function (tr) {
+        var a = tr.querySelector('.inn-ut'), b = tr.querySelector('.ut-stak'); if (a && b) a.textContent = a.textContent + '–' + b.textContent;
+      });
+    }
+    $('sidur').innerHTML = R.length > A_SIDU
+      ? '<span>' + heil(SIDA * A_SIDU + 1) + '–' + heil(Math.min(R.length, (SIDA + 1) * A_SIDU)) + ' af ' + heil(R.length) + '</span>' +
+        '<button class="tk" type="button" data-sida="-1"' + (SIDA === 0 ? ' disabled' : '') + '>Fyrri</button><button class="tk" type="button" data-sida="1"' + (SIDA >= sidur - 1 ? ' disabled' : '') + '>Næsta</button>'
+      : '';
+  }
+
+  var HOPFALL = {
+    starfsmadur: function (r) { return r.starfsmadur; }, verk: function (r) { return r.verk || '(ekkert verk)'; }, man: function (r) { return r._man; },
+    vika: function (r) { return r._vika; }, dagur: function (r) { return r.dagur; }, tegund: function (r) { return r._teg; }
+  };
+  var hopSyna = function (hopur, gildi) { return hopur === 'man' ? manHeiti(gildi) : hopur === 'dagur' ? vd(gildi) + ' ' + dd(gildi) : gildi; };
+  function takaSaman(F) {
+    var M = {}, rod = [];
+    F.forEach(function (r) {
+      if (r._m.horfin) return;
+      var a = HOPFALL[S.h1](r), b = S.h2 ? HOPFALL[S.h2](r) : '', k = a + '\u0001' + b, g = M[k];
+      if (!g) { g = M[k] = { a: a, b: b, n: 0, dagar: {}, klst: 0, veik: 0, breytt: 0, anstad: 0, tvi: 0 }; rod.push(g); }
+      g.n++; g.dagar[r.starfsmadur + '|' + r.dagur] = 1;
+      if (r.klst != null) { g.klst += r.klst; if (r._veik) g.veik += r.klst; }
+      if (r._m.breytt || r._m.eftira) g.breytt++;
+      if (r._m.anstad) g.anstad++;
+      g.tvi += r._tvi;
+    });
+    rod.forEach(function (g) { g.dagar = Object.keys(g.dagar).length; g.medal = g.dagar ? g.klst / g.dagar : 0; });
+    return rod;
+  }
+  var SDALKAR = [['n', 'Færslur', 'c3'], ['dagar', 'Dagar', ''], ['klst', 'Klst.', ''], ['medal', 'Meðalt. á dag', 'c3'], ['veik', 'Veikindi', 'c2'], ['breytt', 'Breyttar', 'c2'], ['anstad', 'Án staðs.', 'c2'], ['tvi', 'Tvítalið', '']];
+  function teiknaSamantekt(F) {
+    var G = takaSaman(F), d = S.sd, nidur = S.sn ? -1 : 1;
+    G.sort(function (x, y) {
+      var v = (d === 'a' || d === 'b') ? strengjarod(x[d], y[d]) : (x[d] - y[d]);
+      return (v * nidur) || strengjarod(x.a, y.a) || strengjarod(x.b, y.b);
+    });
+    var h = '<table class="s"><thead><tr>' + hausFruma('a', HOP_HAUS[S.h1], '', S.sd, S.sn, 'sd') + (S.h2 ? hausFruma('b', HOP_HAUS[S.h2], '', S.sd, S.sn, 'sd') : '');
+    SDALKAR.forEach(function (c) { h += hausFruma(c[0], c[1], 'n ' + c[2], S.sd, S.sn, 'sd'); });
+    h += '<th scope="col"><span class="sr">Sýna færslur</span></th></tr></thead><tbody>';
+    var T = { n: 0, dagar: 0, klst: 0, veik: 0, breytt: 0, anstad: 0, tvi: 0 };
+    G.forEach(function (g, i) {
+      ['n', 'klst', 'veik', 'breytt', 'anstad', 'tvi'].forEach(function (k) { T[k] += g[k]; });
+      h += '<tr><td class="' + (S.h1 === 'starfsmadur' ? 'nafn' : '') + '">' + esc(hopSyna(S.h1, g.a)) + '</td>' + (S.h2 ? '<td class="' + (S.h2 === 'starfsmadur' ? 'nafn' : '') + '">' + esc(hopSyna(S.h2, g.b)) + '</td>' : '') +
+        '<td class="n c3">' + heil(g.n) + '</td><td class="n">' + heil(g.dagar) + '</td><td class="n"><b>' + tala(g.klst) + '</b></td><td class="n c3">' + tala(g.medal) + '</td>' +
+        '<td class="n c2">' + (g.veik ? tala(g.veik) : '') + '</td><td class="n c2">' + (g.breytt ? heil(g.breytt) : '') + '</td><td class="n c2">' + (g.anstad ? heil(g.anstad) : '') + '</td>' +
+        '<td class="n">' + (g.tvi > 0.02 ? '<span class="plus">' + tala(g.tvi) + '</span>' : '') + '</td>' +
+        '<td class="op"><button type="button" data-bora="' + i + '" aria-label="Sýna færslur: ' + esc(hopSyna(S.h1, g.a)) + (S.h2 ? ', ' + esc(hopSyna(S.h2, g.b)) : '') + '">▸</button></td></tr>';
+    });
+    var dagarAlls = {}; F.forEach(function (r) { if (!r._m.horfin) dagarAlls[r.starfsmadur + '|' + r.dagur] = 1; }); T.dagar = Object.keys(dagarAlls).length;
+    h += '</tbody><tfoot><tr><td' + (S.h2 ? ' colspan="2"' : '') + '>Samtals, ' + heil(G.length) + (G.length === 1 ? ' lína' : ' línur') + '</td><td class="n c3">' + heil(T.n) + '</td><td class="n">' + heil(T.dagar) + '</td><td class="n">' + tala(T.klst) +
+      '</td><td class="n c3">' + (T.dagar ? tala(T.klst / T.dagar) : '') + '</td><td class="n c2">' + (T.veik ? tala(T.veik) : '') + '</td><td class="n c2">' + (T.breytt ? heil(T.breytt) : '') + '</td><td class="n c2">' + (T.anstad ? heil(T.anstad) : '') +
+      '</td><td class="n">' + (T.tvi > 0.02 ? tala(T.tvi) : '') + '</td><td></td></tr></tfoot></table>';
+    $('tafla').innerHTML = h; $('sidur').innerHTML = '';
+    teiknaSamantekt.hopar = G;
+  }
+
+  function flogur() {
+    var h = '', baeta = function (texti, hvad, gildi) { h += '<span class="flaga">' + texti + '<button type="button" data-taka="' + hvad + '" data-gildi="' + esc(gildi) + '" aria-label="Taka síu af: ' + texti.replace(/<[^>]+>/g, '') + '">×</button></span>'; };
+    S.st.forEach(function (s) { baeta('Starfsmaður: <span style="text-transform:capitalize">' + esc(s) + '</span>', 'st', s); });
+    S.vk.forEach(function (v) { baeta('Verk: ' + esc(v), 'vk', v); });
+    if (S.tg !== 'allt') baeta(S.tg === 'vinna' ? 'Aðeins vinna' : 'Aðeins veikindi', 'tg', '');
+    S.mk.forEach(function (m) { baeta(esc(MERKI_HEITI[m][1]), 'mk', m); });
+    if (S.hf) baeta('Horfnar færslur sýndar', 'hf', '');
+    if (LEIT) baeta('Leit: „' + esc(LEIT) + '“', 'leit', '');
+    if (h) h += '<button class="tk hlekkur" type="button" id="hreinsa">Hreinsa síur</button>';
+    $('merkjarod').innerHTML = h;
+    var n = S.st.length + S.vk.length + S.mk.length + (S.tg !== 'allt' ? 1 : 0) + (S.hf ? 1 : 0);
+    $('sia-takki').textContent = 'Síur' + (n ? ' (' + n + ')' : '');
+  }
+  function fyllaSiur() {
+    var st = {}, vk = {}, mk = {};
+    GOGN.forEach(function (r) {
+      if (r._m.horfin && !S.hf) { mk.horfin = (mk.horfin || 0) + 1; return; }
+      st[r.starfsmadur] = (st[r.starfsmadur] || 0) + 1; vk[r.verk] = (vk[r.verk] || 0) + 1;
+      MERKI.forEach(function (m) { if (r._m[m[0]]) mk[m[0]] = (mk[m[0]] || 0) + 1; });
+    });
+    S.st.forEach(function (s) { if (!(s in st)) st[s] = 0; }); S.vk.forEach(function (v) { if (!(v in vk)) vk[v] = 0; });
+    var listi = function (obj, valid, nafn, kl) {
+      return Object.keys(obj).sort(strengjarod).map(function (k) {
+        return '<label><input type="checkbox" data-sia="' + nafn + '" value="' + esc(k) + '"' + (valid.indexOf(k) >= 0 ? ' checked' : '') + '> <span class="' + kl + '">' + esc(k || '(ekkert verk)') + '</span><span class="n">' + heil(obj[k]) + '</span></label>';
+      }).join('') || '<span class="dauft">Ekkert á þessu tímabili</span>';
+    };
+    $('s-st').innerHTML = listi(st, S.st, 'st', 'nafn'); $('s-vk').innerHTML = listi(vk, S.vk, 'vk', '');
+    $('s-mk').innerHTML = MERKI.map(function (m) {
+      return '<label class="hak"><input type="checkbox" data-sia="mk" value="' + m[0] + '"' + (S.mk.indexOf(m[0]) >= 0 ? ' checked' : '') + '> ' + esc(m[1]) + '<span class="n">' + heil(mk[m[0]] || 0) + '</span></label>';
+    }).join('');
+    $('s-hf').checked = S.hf;
+    Array.prototype.forEach.call(document.querySelectorAll('input[name=tg]'), function (el) { el.checked = el.value === S.tg; });
+  }
+
+  function teikna() {
+    var t = timabil();
+    Array.prototype.forEach.call($('timabil').querySelectorAll('[data-t]'), function (b) { var on = b.getAttribute('data-t') === S.t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    $('fra').value = t.fra; $('til').value = t.til;
+    $('syn-f').classList.toggle('on', S.syn === 'f'); $('syn-f').setAttribute('aria-pressed', S.syn === 'f');
+    $('syn-s').classList.toggle('on', S.syn === 's'); $('syn-s').setAttribute('aria-pressed', S.syn === 's');
+    $('hopval').hidden = S.syn !== 's';
+    $('h1').value = S.h1; $('h2').value = S.h2;
+    $('rod-val').value = S.rd + (S.rn ? ':n' : ':u');
+    if (UMFANG) {
+      $('meta').textContent = UMFANG.fjoldi
+        ? heil(UMFANG.fjoldi) + ' færslur í grunninum, ' + dd(UMFANG.fyrst) + ' til ' + dd(UMFANG.sidast) + (SAMST ? ' · síðast samstillt ' + dagskl(SAMST) : '')
+        : 'Engar færslur hafa verið sóttar úr Tímaveru enn.';
+    }
+    flogur();
+    if (HLEDUR) { $('tafla').innerHTML = beinagrind(); $('talning').textContent = 'Sæki gögn…'; $('sidur').innerHTML = ''; return; }
+    if (VILLA) {
+      $('talning').textContent = '';
+      $('tafla').innerHTML = '<div class="tom"><p class="villa">' + esc(VILLA) + '</p>' + (VILLA_ADGANGUR ? '' : '<button class="tk adal" type="button" id="aftur">Reyna aftur</button>') + '</div>';
+      $('sidur').innerHTML = ''; return;
+    }
+    fyllaSiur();
+    var F = GOGN.filter(passar);
+    var iBili = GOGN.filter(function (r) { return S.hf || !r._m.horfin; }).length;
+    var rodHeiti = (RADIR.filter(function (r) { return r[0] === S.rd; })[0] || RADIR[0])[1];
+    $('talning').innerHTML = '<span><b>' + heil(F.length) + '</b> af <b>' + heil(iBili) + '</b> færslum, ' + dd(t.fra) + ' til ' + dd(t.til) + '</span><span><b>' + tala(sumKlst(F)) + '</b> klst.</span>' +
+      (S.syn === 'f' ? '<span class="dauft">Raðað eftir: ' + esc(rodHeiti.toLowerCase()) + (S.rd === 'dagur' ? (S.rn ? ', nýjast efst' : ', elst efst') : (S.rn ? ', hæst efst' : ', lægst efst')) + '</span>' : '');
+    if (!GOGN.length) {
+      $('tafla').innerHTML = '<div class="tom"><p>' + (UMFANG && UMFANG.fjoldi ? 'Engar færslur eru í Tímaveru á þessu tímabili.' : 'Gögnin hafa ekki verið sótt úr Tímaveru enn. Hér birtast allar vinnufærslur þegar samstillingin hefur keyrt.') + '</p></div>';
+      $('sidur').innerHTML = ''; return;
+    }
+    if (!F.length) {
+      $('tafla').innerHTML = '<div class="tom"><p>Engin færsla á tímabilinu passar við síurnar' + (LEIT ? ' og leitina „' + esc(LEIT) + '“' : '') + '.</p><button class="tk adal" type="button" id="hreinsa2">Hreinsa síur</button></div>';
+      $('sidur').innerHTML = ''; return;
+    }
+    if (S.syn === 's') teiknaSamantekt(F); else teiknaFaerslur(F);
+  }
+
+  // ---- CSV (UTF-8 BOM, semíkomma, aukastafakomma: íslenskt Excel) -------------------------------------------
+  function csv() {
+    var F = GOGN.filter(passar), L = [], f = function (v) { v = v == null ? '' : String(v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var t = function (x) { return x == null ? '' : String(Math.round(x * 100) / 100).replace('.', ','); };
+    if (S.syn === 's') {
+      var G = teiknaSamantekt.hopar || takaSaman(F);
+      L.push([HOP_HAUS[S.h1]].concat(S.h2 ? [HOP_HAUS[S.h2]] : [], ['Færslur', 'Dagar', 'Klst.', 'Meðaltal á dag', 'Veikindi klst.', 'Breyttar', 'Án staðsetningar', 'Tvítalið klst.']));
+      G.forEach(function (g) { L.push([hopSyna(S.h1, g.a)].concat(S.h2 ? [hopSyna(S.h2, g.b)] : [], [g.n, g.dagar, t(g.klst), t(g.medal), t(g.veik), g.breytt, g.anstad, t(g.tvi)])); });
+    } else {
+      L.push(['Tímavera nr.', 'Dagur', 'Vikudagur', 'Starfsmaður', 'Verk', 'Tegund', 'Inn', 'Út', 'Klst.', 'Stimplað inn', 'Stimplað út', 'Breytt um (mín.)', 'Skráð eftir á', 'Tvítalið klst.',
+        'Staðsetning', 'Búin til af', 'Breytt síðar', 'Horfin', 'Athugasemdir']);
+      radaFaerslur(F).forEach(function (r) {
+        L.push([r.id, dd(r.dagur), vd(r.dagur), r.starfsmadur, r.verk, r._teg, kl(r._inn), r._ut == null ? '' : kl(r._ut), t(r.klst), r.inn_slegid ? dagskl(r.inn_slegid) : '', r.ut_slegid ? dagskl(r.ut_slegid) : '',
+          r._m.eftira ? '' : r._lengt, r._m.eftira ? 'já' : '', r._tvi > 0.02 ? t(r._tvi) : '', r.stadsetning === true ? 'já' : r.stadsetning === false ? 'nei' : '', r.buid_til_af === 'Employee' ? 'starfsmaður' : r.buid_til_af === 'Company' ? 'skrifstofan' : (r.buid_til_af || ''),
+          r.breytt_sed ? dagskl(r.breytt_sed) : '', r.horfin ? dagskl(r.horfin) : '', (r.athugasemdir || []).map(function (a) { return a.texti; }).join(' | ')]);
+      });
+    }
+    var tb = timabil(), blob = new Blob(['﻿' + L.map(function (l) { return l.map(f).join(';'); }).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'timavera-' + (S.syn === 's' ? 'samantekt' : 'faerslur') + '-' + tb.fra + '-til-' + tb.til + '.csv';
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  // ---- atburðir ---------------------------------------------------------------------------------------------
+  function hreinsaSiur() { S.st = []; S.vk = []; S.mk = []; S.tg = 'allt'; S.hf = false; LEIT = ''; $('leit').value = ''; SIDA = 0; vistaVal(); teikna(); }
+  $('timabil').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-t]'); if (!b) return;
+    S.t = b.getAttribute('data-t'); S.fra = ''; S.til = ''; vistaVal(); saekja();
+  });
+  ['fra', 'til'].forEach(function (id) {
+    $(id).addEventListener('change', function () {
+      if (!$('fra').value || !$('til').value) return;
+      S.t = 'val'; S.fra = $('fra').value; S.til = $('til').value; vistaVal(); saekja();
+    });
+  });
+  var leitTimi = null;
+  $('leit').addEventListener('input', function () { clearTimeout(leitTimi); leitTimi = setTimeout(function () { LEIT = $('leit').value.trim().toLowerCase(); SIDA = 0; teikna(); }, 180); });
+  $('sia-takki').addEventListener('click', function () { var opna = $('sia').hidden; $('sia').hidden = !opna; $('sia-takki').setAttribute('aria-expanded', opna); });
+  $('sia').addEventListener('change', function (e) {
+    var el = e.target;
+    if (el.name === 'tg') S.tg = el.value;
+    else if (el.id === 's-hf') S.hf = el.checked;
+    else if (el.id === 'rod-val') { S.rd = el.value.split(':')[0]; S.rn = el.value.split(':')[1] === 'n'; }
+    else if (el.getAttribute('data-sia')) {
+      var k = el.getAttribute('data-sia'), i = S[k].indexOf(el.value);
+      if (el.checked && i < 0) S[k].push(el.value); if (!el.checked && i >= 0) S[k].splice(i, 1);
+    } else return;
+    SIDA = 0; vistaVal(); teikna();
+  });
+  $('merkjarod').addEventListener('click', function (e) {
+    if (e.target.id === 'hreinsa') return hreinsaSiur();
+    var b = e.target.closest('[data-taka]'); if (!b) return;
+    var k = b.getAttribute('data-taka'), g = b.getAttribute('data-gildi');
+    if (k === 'tg') S.tg = 'allt'; else if (k === 'hf') S.hf = false; else if (k === 'leit') { LEIT = ''; $('leit').value = ''; }
+    else S[k] = S[k].filter(function (x) { return x !== g; });
+    SIDA = 0; vistaVal(); teikna(); $('sia-takki').focus();
+  });
+  $('syn-f').addEventListener('click', function () { S.syn = 'f'; vistaVal(); teikna(); });
+  $('syn-s').addEventListener('click', function () { S.syn = 's'; vistaVal(); teikna(); });
+  $('h1').addEventListener('change', function () { S.h1 = $('h1').value; if (S.h2 === S.h1) S.h2 = ''; vistaVal(); teikna(); });
+  $('h2').addEventListener('change', function () { S.h2 = $('h2').value === S.h1 ? '' : $('h2').value; vistaVal(); teikna(); });
+  $('tafla').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'aftur') return saekja();
+    if (b.id === 'hreinsa2') return hreinsaSiur();
+    if (b.hasAttribute('data-rd')) { var k = b.getAttribute('data-rd'); if (S.rd === k) S.rn = !S.rn; else { S.rd = k; S.rn = k === 'dagur' || k === 'klst' || k === 'lengt'; } SIDA = 0; vistaVal(); teikna(); return fokus('[data-rd="' + k + '"]'); }
+    if (b.hasAttribute('data-sd')) { var s = b.getAttribute('data-sd'); if (S.sd === s) S.sn = !S.sn; else { S.sd = s; S.sn = !(s === 'a' || s === 'b'); } vistaVal(); teikna(); return fokus('[data-sd="' + s + '"]'); }
+    if (b.hasAttribute('data-opna')) { var id = b.getAttribute('data-opna'); if (OPNAR[id]) delete OPNAR[id]; else OPNAR[id] = 1; teikna(); return fokus('[data-opna="' + id + '"]'); }
+    if (b.hasAttribute('data-bora')) {
+      var g = (teiknaSamantekt.hopar || [])[Number(b.getAttribute('data-bora'))]; if (!g) return;
+      var saekjaAftur = false;
+      [[S.h1, g.a], [S.h2, g.b]].forEach(function (p) {
+        if (!p[0]) return;
+        if (p[0] === 'starfsmadur') S.st = [p[1]];
+        else if (p[0] === 'verk') S.vk = [p[1] === '(ekkert verk)' ? '' : p[1]];
+        else if (p[0] === 'tegund') S.tg = p[1] === 'Vinna' ? 'vinna' : 'veik';
+        else {
+          var dagar = GOGN.filter(function (r) { return HOPFALL[p[0]](r) === p[1]; }).map(function (r) { return r.dagur; }).sort();
+          if (dagar.length) { S.t = 'val'; S.fra = dagar[0]; S.til = dagar[dagar.length - 1]; saekjaAftur = true; }
+        }
+      });
+      S.syn = 'f'; SIDA = 0; vistaVal();
+      return saekjaAftur ? saekja() : teikna();
+    }
+  });
+  function fokus(sel) { var el = $('tafla').querySelector(sel); if (el) el.focus(); }
+  $('sidur').addEventListener('click', function (e) { var b = e.target.closest('[data-sida]'); if (!b || b.disabled) return; SIDA += Number(b.getAttribute('data-sida')); teikna(); window.scrollTo({ top: $('tafla').getBoundingClientRect().top + window.scrollY - 60 }); });
+  $('csv').addEventListener('click', function () { if (!HLEDUR && !VILLA && GOGN.length) csv(); });
+  $('samstilla').addEventListener('click', function () {
+    var b = $('samstilla'); b.disabled = true; b.textContent = 'Samstilli…';
+    fetch('/api/timavera-pull?days=3', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || ('Villa ' + r.status)); return j; }); })
+      .then(function (j) { b.textContent = j.hratt && j.hratt.villa ? 'Samstilling bilaði' : 'Samstillt'; return saekja(); })
+      .catch(function (e) { b.textContent = 'Samstilling bilaði'; b.title = e.message || ''; })
+      .then(function () { setTimeout(function () { b.disabled = false; b.textContent = 'Samstilla núna'; }, 2500); });
+  });
+  $('inn-form').addEventListener('submit', function (ev) {
+    ev.preventDefault(); $('inn-villa').textContent = '';
+    fetch('/api/hub-adgangar', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'login', nn: $('inn-nn').value.trim(), password: $('inn-pw').value }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || j.ok === false) throw new Error((j && (j.villa || j.error)) || 'Innskráning tókst ekki'); }); })
+      .then(function () { $('inn-pw').value = ''; $('innskraning').hidden = true; $('efni').hidden = false; saekja(); })
+      .catch(function (e) { $('inn-villa').textContent = e.message; });
+  });
+
+  // ---- ræsing -----------------------------------------------------------------------------------------------
+  $('h1').innerHTML = HOPAR.map(function (h) { return '<option value="' + h[0] + '">' + h[1] + '</option>'; }).join('');
+  $('h2').innerHTML = '<option value="">engu öðru</option>' + HOPAR.map(function (h) { return '<option value="' + h[0] + '">' + h[1] + '</option>'; }).join('');
+  $('rod-val').innerHTML = RADIR.map(function (r) {
+    var upp = r[0] === 'dagur' ? 'elst efst' : (r[0] === 'starfsmadur' || r[0] === 'verk') ? 'A til Ö' : 'lægst efst', nid = r[0] === 'dagur' ? 'nýjast efst' : (r[0] === 'starfsmadur' || r[0] === 'verk') ? 'Ö til A' : 'hæst efst';
+    return '<option value="' + r[0] + ':n">' + r[1] + ', ' + nid + '</option><option value="' + r[0] + ':u">' + r[1] + ', ' + upp + '</option>';
+  }).join('');
+  var urSlod = lesaSlod();
+  if (urSlod) { S = hreinsaVal(Object.assign({}, SJALF, urSlod)); saekja(); }
+  else {
+    fetch('/api/app-state?key=timavera_gogn_syn', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && j.value) S = hreinsaVal(j.value); }).catch(function () {}).then(saekja);
+  }
+})();
+</script>
+</body>
+</html>

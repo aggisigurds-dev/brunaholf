@@ -149,6 +149,8 @@ body[data-tab="turbopaint"] main{max-width:none;padding:0;background:var(--blue-
    Agnars 8.8.) — iframe með eigin útliti og dökkum grunni svo hvítt blikki
    ekki í gegn meðan það hleðst. */
 body[data-tab="fjarmalyfirlit"] main{max-width:none;padding:0;background:var(--bg)}
+/* Tímavera · hrá gögn (11.12.2026) — sama: iframe í fullri breidd. */
+body[data-tab="timaveragogn"] main{max-width:none;padding:0;background:var(--bg)}
 /* Rekstrarskýrsla (18.11.2026) — sama: iframe í fullri breidd, ljósblár V2-grunnur. */
 body[data-tab="rekstrarskyrsla"] main{max-width:none;padding:0;background:#e9f0fa}
 /* J.A.R.V.I.S. er dökkt HUD — full breidd og dökkur bakgrunnur svo hvítt blikki ekki
@@ -1639,6 +1641,7 @@ const DEFAULT_STATE = {
     {id:'spurningar', label:'Spurningar', icon:'⚠'},
     {id:'timavera',   label:'Tímavera',   icon:'⏱'},
     {id:'tvmaeting',  label:'Mæting · verkstaðir', icon:'🕒'},
+    {id:'timaveragogn', label:'Tímavera · hrá gögn', icon:'🗃'},
     {id:'verkstadapostur', label:'Frá verkstað', icon:'🧰'},
     {id:'verdsamanburdur', label:'Verðsamanburður', icon:'⚖️'},
     {id:'verkstadir',  label:'Verkstaðir',  icon:'🏗'},
@@ -1947,7 +1950,7 @@ function clearDataCache(){
 function ensureNewTabs(s){
   if(!s || !Array.isArray(s.tabs)) return;
   if(!Array.isArray(s.bakendiLinks)) s.bakendiLinks = BAKENDI_LINK_SEED.map(x=>({...x}));
-  ['verkkaupar','dagurinn','jarvis','stjornbord','leidsogn','gagnagrunnur','reikningatenglar','gerdreikninga','tilbunirReikningar','vinnubok','vinnustofa','verdskra','efniskostnadur','verdlisti','vorubirgdir','kvittanir','minverkefni','verkefnaskra','gogn','samthaetting','slokkvitaeki','okkarVerkefni','inbox','timavera','tvmaeting','verkstadapostur','verdsamanburdur','verkstadir','skuldunautar','skyrslur','skyrslustod','afkost','krofuyfirlit','drogstod','rekstrarskyrsla','fjarmalyfirlit','vidskiptavinir','krofur','hreyfingaryfirlit','bokhald','nlsh','ajour','turbopaint','pdftools','spurningar','sjalfvirkni','vefryni','skodanir','brunayfirlit','verkfaeri','eydublod','multitool','skraalisti','driveleit','postleit','bakendi'].forEach(id=>{
+  ['verkkaupar','dagurinn','jarvis','stjornbord','leidsogn','gagnagrunnur','reikningatenglar','gerdreikninga','tilbunirReikningar','vinnubok','vinnustofa','verdskra','efniskostnadur','verdlisti','vorubirgdir','kvittanir','minverkefni','verkefnaskra','gogn','samthaetting','slokkvitaeki','okkarVerkefni','inbox','timavera','tvmaeting','verkstadapostur','verdsamanburdur','verkstadir','skuldunautar','skyrslur','skyrslustod','afkost','krofuyfirlit','drogstod','rekstrarskyrsla','fjarmalyfirlit','vidskiptavinir','krofur','hreyfingaryfirlit','bokhald','nlsh','ajour','turbopaint','pdftools','spurningar','sjalfvirkni','vefryni','skodanir','brunayfirlit','verkfaeri','eydublod','multitool','skraalisti','driveleit','postleit','bakendi','timaveragogn'].forEach(id=>{
     if(!s.tabs.find(t=>t.id===id)){
       const d = DEFAULT_STATE.tabs.find(t=>t.id===id);
       if(d){
@@ -2111,6 +2114,11 @@ function ensureNewTabs(s){
           const idx = s.tabs.findIndex(t=>t.id==='skuldunautar');
           const idx2 = s.tabs.findIndex(t=>t.id==='verkstadir');
           target = idx >= 0 ? idx + 1 : (idx2 >= 0 ? idx2 + 1 : -1);
+        } else if(id === 'timaveragogn'){
+          // Tímavera · hrá gögn (11.12.2026, /timavera-gogn.html sem hub-flipi) — beint á eftir Mæting · verkstaðir.
+          const idx = s.tabs.findIndex(t=>t.id==='tvmaeting');
+          const idx1 = s.tabs.findIndex(t=>t.id==='timavera');
+          target = idx >= 0 ? idx + 1 : (idx1 >= 0 ? idx1 + 1 : -1);
         } else if(id === 'rekstrarskyrsla'){
           // Rekstrarskýrsla (18.11.2026, /rekstrarskyrsla.html sem hub-flipi) — beint á undan
           // Fjármála-yfirliti (else á eftir Kröfu yfirliti).
@@ -3029,6 +3037,7 @@ function render(){
   if(t.id==='spurningar') return renderSpurningar(t);
   if(t.id==='timavera') return renderTimavera(t);
   if(t.id==='tvmaeting') return renderTvMaeting(t);
+  if(t.id==='timaveragogn') return renderTimaveraGogn(t);
   if(t.id==='ajour') return renderAjour(t);
   if(t.id==='driveleit') return renderDriveLeit(t);
   if(t.id==='postleit') return renderPostleit(t);
@@ -3371,6 +3380,15 @@ function renderBrunakerfiYfirlit(t){
   const fit = () => { const f = document.getElementById('bky-embed'); if(!f) return; const top = f.getBoundingClientRect().top; f.style.height = Math.max(460, window.innerHeight - top - 12) + 'px'; };
   fit();
   if(!window.__bkyFitBound){ window.__bkyFitBound = true; window.addEventListener('resize', () => { if(document.getElementById('bky-embed')) fit(); }); }
+}
+// 🗃 Tímavera · hrá gögn — /timavera-gogn.html sem hub-flipi (Agnar 11.12.2026: „heildar hrá gögn inn sem síðan er
+// hægt að filtera, sorta, sjá samantektir"). Sama iframe-mynstur og Rekstrarskýrsla; síðan ber eigin innskráningu
+// (aðeins stjórnandi) og geymir val notandans sjálf (slóð + /api/app-state). ?v= alltaf ferskt.
+function renderTimaveraGogn(t){
+  $view.innerHTML = '<iframe id="tvg-embed" src="/timavera-gogn.html?v=' + Date.now() + '" title="Tímavera · hrá gögn" style="width:100%;border:0;display:block;background:var(--bg)"></iframe>';
+  const fit = () => { const f = document.getElementById('tvg-embed'); if(!f) return; const top = f.getBoundingClientRect().top; f.style.height = Math.max(460, window.innerHeight - top) + 'px'; };
+  fit();
+  if(!window.__tvgFitBound){ window.__tvgFitBound = true; window.addEventListener('resize', () => { if(document.getElementById('tvg-embed')) fit(); }); }
 }
 // 📑 Rekstrarskýrsla — /rekstrarskyrsla.html sem hub-flipi (Agnar 18.11.2026: „Rekstrarskýrslu fyrir daginn,
 // fyrir bæði félögin"). Sama iframe-mynstur og Fjármála-yfirlit; síðan sjálf ber V2-útlitið og eigin innskráningu
