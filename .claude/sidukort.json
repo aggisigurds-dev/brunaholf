@@ -1907,6 +1907,27 @@
     "undirmöppur pósts",
     "viðhengi úr pósti"
    ]
+  },
+  {
+   "id": "utlitsvinnustofa",
+   "titill": "Útlitsvinnustofa — frysta síðu, draga til, breytingalisti",
+   "tegund": "sida",
+   "leid": "/utlitsvinnustofa.html",
+   "skilgreind": [
+    "utlitsvinnustofa.html"
+   ],
+   "yfir": null,
+   "eigandi": "sl:joker",
+   "undiragentar": [
+    "framendi"
+   ],
+   "kveikjuord": [
+    "Útlitsvinnustofa",
+    "útlitsvél",
+    "frysta síðu",
+    "draga til",
+    "breytingalisti"
+   ]
   }
  ]
 }
