@@ -1451,6 +1451,8 @@ body[data-tab="reikningatenglar"] #luna-fab{display:none !important}
 <script src="/js/bokhald-bhskra.js?v=20261203b" defer></script>
 <script src="/js/bokhald-teya.js?v=20261209nota" defer></script>
 <script src="/js/bokhald.js?v=20261210b" defer></script>
+<!-- 11.12.2026: Gagnagrunnur — Excel ↔ kerfi stemming per ár; window.renderGagnagrunnur(t) -->
+<script src="/js/gagnagrunnur.js?v=20261211a" defer></script>
 <script src="/js/kerfisheilsa-widget.js?v=20260805a" defer></script>
   <script src="/js/dags-snid.js?v=20260918b"></script>
 <!-- PWA service worker: clears all caches on install, ensures fresh content.
@@ -1632,6 +1634,7 @@ const DEFAULT_STATE = {
     {id:'yfirlit',    label:'Yfirlit',    icon:'🏠'},
     {id:'stjornbord', label:'Stjórnborð', icon:'🎛'},
     {id:'leidsogn',   label:'Leiðsögn',   icon:'🧭'},
+    {id:'gagnagrunnur', label:'Gagnagrunnur', icon:'🗄️'},
     {id:'inbox',      label:'Inbox',      icon:'📧'},
     {id:'spurningar', label:'Spurningar', icon:'⚠'},
     {id:'timavera',   label:'Tímavera',   icon:'⏱'},
@@ -1944,7 +1947,7 @@ function clearDataCache(){
 function ensureNewTabs(s){
   if(!s || !Array.isArray(s.tabs)) return;
   if(!Array.isArray(s.bakendiLinks)) s.bakendiLinks = BAKENDI_LINK_SEED.map(x=>({...x}));
-  ['verkkaupar','dagurinn','jarvis','stjornbord','leidsogn','reikningatenglar','gerdreikninga','tilbunirReikningar','vinnubok','vinnustofa','verdskra','efniskostnadur','verdlisti','vorubirgdir','kvittanir','minverkefni','verkefnaskra','gogn','samthaetting','slokkvitaeki','okkarVerkefni','inbox','timavera','tvmaeting','verkstadapostur','verdsamanburdur','verkstadir','skuldunautar','skyrslur','skyrslustod','afkost','krofuyfirlit','drogstod','rekstrarskyrsla','fjarmalyfirlit','vidskiptavinir','krofur','hreyfingaryfirlit','bokhald','nlsh','ajour','turbopaint','pdftools','spurningar','sjalfvirkni','vefryni','skodanir','brunayfirlit','verkfaeri','eydublod','multitool','skraalisti','driveleit','postleit','bakendi'].forEach(id=>{
+  ['verkkaupar','dagurinn','jarvis','stjornbord','leidsogn','gagnagrunnur','reikningatenglar','gerdreikninga','tilbunirReikningar','vinnubok','vinnustofa','verdskra','efniskostnadur','verdlisti','vorubirgdir','kvittanir','minverkefni','verkefnaskra','gogn','samthaetting','slokkvitaeki','okkarVerkefni','inbox','timavera','tvmaeting','verkstadapostur','verdsamanburdur','verkstadir','skuldunautar','skyrslur','skyrslustod','afkost','krofuyfirlit','drogstod','rekstrarskyrsla','fjarmalyfirlit','vidskiptavinir','krofur','hreyfingaryfirlit','bokhald','nlsh','ajour','turbopaint','pdftools','spurningar','sjalfvirkni','vefryni','skodanir','brunayfirlit','verkfaeri','eydublod','multitool','skraalisti','driveleit','postleit','bakendi'].forEach(id=>{
     if(!s.tabs.find(t=>t.id===id)){
       const d = DEFAULT_STATE.tabs.find(t=>t.id===id);
       if(d){
@@ -1968,6 +1971,12 @@ function ensureNewTabs(s){
           // Stjórnborð sits right under Yfirlit (top of the sidebar).
           const idx = s.tabs.findIndex(t=>t.id==='yfirlit');
           target = idx >= 0 ? idx + 1 : 0;
+        } else if(id === 'gagnagrunnur'){
+          // Gagnagrunnur (Excel ↔ kerfi stemming) situr beint á eftir Leiðsögn.
+          const idx = s.tabs.findIndex(t=>t.id==='leidsogn');
+          const idx2 = s.tabs.findIndex(t=>t.id==='stjornbord');
+          const idx3 = s.tabs.findIndex(t=>t.id==='yfirlit');
+          target = idx >= 0 ? idx + 1 : (idx2 >= 0 ? idx2 + 1 : (idx3 >= 0 ? idx3 + 1 : -1));
         } else if(id === 'sjalfvirkni'){
           // Sjálfvirkni sits in the control-panel area, just above Bakendi
           // (else above Stillingar).
@@ -3010,6 +3019,7 @@ function render(){
   if(t.id==='yfirlit') return renderYfirlit(t);
   if(t.id==='stjornbord') return renderStjornbord(t);
   if(t.id==='leidsogn') return renderLeidsogn(t);
+  if(t.id==='gagnagrunnur') return (window.renderGagnagrunnur ? window.renderGagnagrunnur(t) : ($view.innerHTML = '<div style="padding:40px;text-align:center;color:var(--muted)">Gagnagrunnur hleðst…</div>'));
   if(t.id==='stillingar') return renderStillingar();
   if(t.id==='maeting') return renderMaeting(t);
   if(t.id==='kvittanir') return renderKvittanir(t);
