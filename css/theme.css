@@ -408,7 +408,7 @@ header.topbar .bh-brand .bh-merki-gull img{display:block;height:30px;width:auto;
    boss heldur gull-lógóinu. */
 header.topbar .bh-brand .bh-merki-gull .bh-logo-bru{display:none}
 body[data-skin="brunaholf"] header.topbar .bh-brand .bh-merki-gull .bh-logo-boss{display:none}
-body[data-skin="brunaholf"] header.topbar .bh-brand .bh-merki-gull .bh-logo-bru{display:block;filter:drop-shadow(0 1px 0 rgba(0,0,0,.6)) drop-shadow(0 0 12px rgba(241,90,36,.32))}
+body[data-skin="brunaholf"] header.topbar .bh-brand .bh-merki-gull .bh-logo-bru{display:block;height:46px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.6)) drop-shadow(0 0 12px rgba(241,90,36,.32))}
 header.topbar .menu-btn{position:static;order:-2;width:38px;height:38px;border-radius:var(--radius);border:1px solid #000;background:var(--obsidian-bg);color:var(--on-dark);box-shadow:var(--obsidian-shadow);font-size:18px}
 header.topbar .editToggle, header.topbar .themeToggle{position:static;order:1;height:36px;padding:0 15px;border:1px solid #000;border-radius:var(--radius);background:var(--obsidian-bg);color:var(--on-dark);font-size:12.5px;font-weight:700;text-shadow:0 -1px 0 rgba(0,0,0,.9);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(0,0,0,.6),0 3px 6px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.06);backdrop-filter:none;cursor:pointer;white-space:nowrap}
 header.topbar .editToggle.on{background:var(--gold-face);color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.35);border:var(--gold-bevel-border);border-top-color:var(--gold-bevel-top);border-bottom-color:var(--gold-bevel-bottom);box-shadow:var(--gold-bevel-shadow)}
