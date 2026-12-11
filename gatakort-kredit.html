@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ekki brunaveggur · kredit · Heklureitur</title>
+<link rel="stylesheet" href="/vefur/ds/tokens.css">
+<!-- „Ekki brunaveggur“-kreditið (11.12.2026). Göt eru valin götin á Apex-gatakortinu (kjarni.vercel.app/kjarni/skraning/kort?verk=11,
+     hnappurinn „Ekki brunaveggur“); þessi síða sýnir krónurnar. Gögn: /api/gatakort-kredit (aðeins stjórnandi). Reglurnar búa í
+     netlify/functions/_gatakort-kredit.js; síðan reiknar ekkert sjálf. Ekkert kredit er stofnað héðan. -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--page, #f4f5f7); color: var(--ink, #111827); font-family: var(--font-sans, system-ui, sans-serif); font-size: 15px; line-height: 1.5; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px 48px; }
+  header { background: #0f1b2d; color: #fff; padding: 20px 0 24px; margin-bottom: 20px; }
+  header .wrap { padding-bottom: 0; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between; }
+  h1 { margin: 0; font-size: 26px; line-height: 1.2; }
+  header p { margin: 4px 0 0; color: #c7d0dc; }
+  header a, header button { color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.3); border-radius: 8px; min-height: 44px; padding: 0 14px; font: inherit; font-weight: 600; display: inline-flex; align-items: center; text-decoration: none; cursor: pointer; }
+  .hnappar { display: flex; gap: 8px; flex-wrap: wrap; }
+  .flisar { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .flis { background: #fff; border: 1px solid #d5dae1; border-radius: 10px; padding: 14px 16px; }
+  .flis small { display: block; color: #4b5563; font-weight: 600; }
+  .flis b { display: block; font-size: 26px; line-height: 1.25; }
+  .flis span { color: #374151; }
+  .flis.adal { border: 2px solid #b91c1c; }
+  .num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  section { background: #fff; border: 1px solid #d5dae1; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; overflow-x: auto; }
+  h2 { margin: 0 0 6px; font-size: 18px; }
+  section > p { margin: 0 0 10px; color: #374151; }
+  table { border-collapse: collapse; width: 100%; min-width: 520px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+  th { font-size: 13px; color: #374151; background: #f9fafb; }
+  tr.milli td { font-weight: 700; background: #fef2f2; }
+  tr.alls td { font-weight: 700; border-top: 2px solid #111827; }
+  .nr { font-size: 12px; color: #4b5563; max-width: 360px; word-break: break-word; }
+  details summary { cursor: pointer; color: #1d4ed8; font-weight: 600; min-height: 32px; }
+  .villa { background: #fef2f2; border: 1px solid #fca5a5; color: #7f1d1d; border-radius: 10px; padding: 14px 16px; }
+  .ath { font-size: 13px; color: #4b5563; }
+  @media (max-width: 600px) { h1 { font-size: 21px; } .flis b { font-size: 22px; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1>Ekki brunaveggur · kredit</h1><p id="undir">Heklureitur · reiknað af valinu á Apex-gatakortinu</p></div>
+  <div class="hnappar"><a href="https://kjarni.vercel.app/kjarni/skraning/kort?verk=11" target="_blank" rel="noopener">Opna kortið</a><button type="button" id="saekja">Reikna aftur</button></div>
+</div></header>
+<main class="wrap" id="efni"><p>Sæki…</p></main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var kr = function (n) { return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var nrListi = function (a) { return a && a.length ? '<details><summary>' + a.length + ' raðnúmer</summary><div class="nr">' + a.map(function (n) { return '#' + n; }).join(' ') + '</div></details>' : ''; };
+
+  function teikna(d) {
+    var k = d.kredit, s = d.samtals, ve = d.vinna_og_efni, h = [];
+    $('undir').textContent = (d.verk && d.verk.heiti ? d.verk.heiti + ' · ' : '') + 'reiknað ' + new Date(d.reiknad).toLocaleString('is-IS');
+    h.push('<div class="flisar">');
+    h.push('<div class="flis"><small>Í „Ekki brunaveggur“</small><b class="num" style="text-align:left">' + kr(s.val) + ' göt</b><span>flokkun ' + kr(s.grunnur) + (s.tekin_ur ? ' − ' + kr(s.tekin_ur) + ' tekin úr' : '') + (s.baett_vid ? ' + ' + kr(s.baett_vid) + ' bætt við' : '') + '</span></div>');
+    h.push('<div class="flis adal"><small>Kredit á rukkuðu gatverði</small><b style="text-align:left">' + kr(k.an_vsk) + ' kr</b><span>án vsk · ' + kr(k.fjoldi) + ' göt · ' + kr(k.m_vsk) + ' kr m. vsk</span></div>');
+    h.push('<div class="flis"><small>Rukkað sem vinna og efni (fyrir 10.02.2026)</small><b style="text-align:left">' + kr(ve.fjoldi) + ' göt</b><span>listaverð til viðmiðunar ' + kr(ve.listaverd_an_vsk) + ' kr án vsk</span></div>');
+    h.push('</div>');
+
+    h.push('<section><h2>Eftir flokki</h2><p>„Léttur veggur í geymslu“ er lágmarkið. Dyraop og vafi bætast við ef þau eiga líka að fara í kredit.</p><table><thead><tr><th>Flokkur</th><th class="num">Í valinu</th><th class="num">Göt á gatverði</th><th class="num">Kr. án vsk</th><th class="num">Vinna og efni</th><th class="num">Opin / annað</th></tr></thead><tbody>');
+    Object.keys(d.hopar).forEach(function (key) { var x = d.hopar[key]; if (!x.val) return; h.push('<tr><td>' + esc(x.heiti) + '</td><td class="num">' + kr(x.val) + '</td><td class="num">' + kr(x.verdlagt) + '</td><td class="num">' + kr(x.an_vsk) + '</td><td class="num">' + kr(x.vinna_efni) + '</td><td class="num">' + kr(x.annad) + '</td></tr>'); });
+    h.push('</tbody></table></section>');
+
+    h.push('<section><h2>Kredit eftir reikningi og stærð</h2><p>Hvert gat á verðinu sem það var rukkað á og reikningnum sem það fór á (eftir framkvæmdadegi í Ajour).</p><table><thead><tr><th>Reikningur</th><th>Gat Ø</th><th class="num">Fjöldi</th><th class="num">Verð</th><th class="num">Kr. án vsk</th><th>Göt</th></tr></thead><tbody>');
+    var fyrri = null;
+    var lokaMilli = function (rk) { var y = k.eftir_reikningi[rk]; h.push('<tr class="milli"><td colspan="2">' + esc(rk) + ' alls</td><td class="num">' + kr(y.fjoldi) + '</td><td></td><td class="num">' + kr(y.an_vsk) + '</td><td></td></tr>'); };
+    k.linur.forEach(function (x) {
+      if (fyrri && fyrri !== x.reikningur) lokaMilli(fyrri);
+      fyrri = x.reikningur;
+      h.push('<tr><td>' + esc(x.reikningur) + '</td><td>' + esc(x.staerd) + '</td><td class="num">' + kr(x.fjoldi) + '</td><td class="num">' + kr(x.verd) + '</td><td class="num">' + kr(x.an_vsk) + '</td><td>' + nrListi(x.nr) + '</td></tr>');
+    });
+    if (fyrri) lokaMilli(fyrri);
+    h.push('<tr class="alls"><td colspan="2">Alls án vsk</td><td class="num">' + kr(k.fjoldi) + '</td><td></td><td class="num">' + kr(k.an_vsk) + '</td><td></td></tr>');
+    h.push('<tr class="alls"><td colspan="4">VSK 24 %</td><td class="num">' + kr(k.vsk) + '</td><td></td></tr>');
+    h.push('<tr class="alls"><td colspan="4">Alls með vsk</td><td class="num">' + kr(k.m_vsk) + '</td><td></td></tr>');
+    h.push('</tbody></table>');
+    if (k.a_sendum_reikningum_an_vsk !== k.an_vsk) h.push('<p class="ath">Þar af á sendum reikningum: ' + kr(k.a_sendum_reikningum_an_vsk) + ' kr án vsk. Afgangurinn er á reikningi sem er ekki sendur: þar dugar að taka götin út.</p>');
+    h.push('</section>');
+
+    if (ve.fjoldi) {
+      h.push('<section><h2>Rukkað sem vinna og efni (fyrir 10.02.2026)</h2><p>' + esc(ve.skyring) + '</p><table><thead><tr><th>Gat Ø</th><th class="num">Fjöldi</th><th class="num">Listaverð</th><th class="num">Viðmið án vsk</th><th>Göt</th></tr></thead><tbody>');
+      ve.eftir_staerd.forEach(function (x) { h.push('<tr><td>' + esc(x.staerd) + '</td><td class="num">' + kr(x.fjoldi) + '</td><td class="num">' + kr(x.listaverd) + '</td><td class="num">' + kr((x.listaverd || 0) * x.fjoldi) + '</td><td>' + nrListi(x.nr) + '</td></tr>'); });
+      h.push('<tr class="alls"><td>Alls</td><td class="num">' + kr(ve.fjoldi) + '</td><td></td><td class="num">' + kr(ve.listaverd_an_vsk) + '</td><td></td></tr></tbody></table></section>');
+    }
+
+    var e = d.ekki_verdlagt, aukalist = [];
+    if (e.opin.length) aukalist.push('<li>Opin í Ajour (ekki kláruð, ekki rukkuð á gatverði): ' + nrListi(e.opin.map(function (x) { return x.nr; })) + '</li>');
+    if (e.verd_vantar.length) aukalist.push('<li>Verð ekki séð á reikningi: ' + nrListi(e.verd_vantar.map(function (x) { return x.nr; })) + '</li>');
+    if (e.ekki_gat.length) aukalist.push('<li>Ekki gat (línuþétting eða annað): ' + nrListi(e.ekki_gat.map(function (x) { return x.nr; })) + '</li>');
+    if (e.dags_vantar.length) aukalist.push('<li>Dagsetningu vantar: ' + nrListi(e.dags_vantar) + '</li>');
+    if (e.finnst_ekki.length) aukalist.push('<li>Finnst ekki í Ajour-gögnunum: ' + nrListi(e.finnst_ekki) + '</li>');
+    if (aukalist.length) h.push('<section><h2>Í valinu en ekki verðlagt</h2><ul>' + aukalist.join('') + '</ul></section>');
+
+    h.push('<section><h2>Breytingar þínar á kortinu</h2><p>Tekin úr (eru brunaveggur): ' + (d.tekin_ur.length ? nrListi(d.tekin_ur) : 'engin') + '</p><p>Bætt við: ' + (d.baett_vid.length ? nrListi(d.baett_vid) : 'engin') + '</p><p class="ath">Ekkert kredit er stofnað af þessari síðu.</p></section>');
+    $('efni').innerHTML = h.join('');
+  }
+
+  function saekja() {
+    $('efni').innerHTML = '<p>Sæki…</p>';
+    fetch('/api/gatakort-kredit?verk=11', { credentials: 'same-origin', cache: 'no-store', headers: { accept: 'application/json' } })
+      .then(function (r) {
+        if (r.status === 401) { $('efni').innerHTML = '<div class="villa">Innskráning þarf. <a href="/">Skráðu þig inn á Brunahólf</a> og opnaðu þessa síðu aftur.</div>'; return null; }
+        if (r.status === 403) { $('efni').innerHTML = '<div class="villa">Aðeins stjórnandi sér kreditið.</div>'; return null; }
+        return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j; });
+      })
+      .then(function (d) { if (d) teikna(d); })
+      .catch(function (e) { $('efni').innerHTML = '<div class="villa">Tókst ekki að sækja: ' + esc(e.message) + '</div>'; });
+  }
+  $('saekja').addEventListener('click', saekja);
+  saekja();
+})();
+</script>
+</body>
+</html>
