@@ -175,3 +175,7 @@ lýsingu er notað R-númer eða `fyrirtaeki.id`.
   við ársreikningagerð (má lögum skv. gjaldfæra að fullu); `staerri_verkfaeri` endurstillt á **≥250.000 kr** =
   lögbundin eignfærsla + fyrning. Báðir flokkar hreinir dropdown-valkostir, engin eignaskrá/fyrning smíðuð. SQL sama skrá.
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 10 nýjar, 3 leiðréttar
+- **11.12.2026 — Bókhald vs Rekstrarskýrsla.** Tekjur-glugginn (bok-tekjur) stemmir upp á krónu við Rekstrarskýrsluna
+  (söludagur SL, unnið BH). Árið-flipinn er VSK-grunnur (SL eftir `invoiced_at`, BH reikningsfært) og á EKKI að laga til
+  samræmis: nóv. 2026 munaði 239.807 kr á SL = 165.639 dagsetning + 74.168 kreditnótur sem Rekstrarskýrslan færir á mánuð
+  frumsölu. Árs-hamur Rekstrarskýrslu sýnir Stólpa (fyrir 04.05.2026) sem upphæð ÷ 1,24 — áætlun, ekki bókhaldstala. [C#3273, C#3271]
