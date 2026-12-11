@@ -556,6 +556,35 @@
   {
    "vefur": "brunaholf",
    "repo": "brunaholf",
+   "id": "gatakort-kredit",
+   "titill": "Ekki brunaveggur · kredit",
+   "tegund": "sida",
+   "leid": "/gatakort-kredit.html",
+   "skilgreind": [
+    "gatakort-kredit.html",
+    "netlify/functions/gatakort-kredit.js",
+    "netlify/functions/_gatakort-kredit.js"
+   ],
+   "yfir": null,
+   "eigandi": "bokari",
+   "undiragentar": [
+    "gatakort",
+    "rukkari"
+   ],
+   "kveikjuord": [
+    "Ekki brunaveggur",
+    "gatakort kredit",
+    "kredit á göt"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "bokari",
+   "eigandi_utan": false
+  },
+  {
+   "vefur": "brunaholf",
+   "repo": "brunaholf",
    "id": "rekstrarskyrsla",
    "titill": "Rekstrarskýrsla",
    "tegund": "flipi",
