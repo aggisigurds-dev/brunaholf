@@ -404,6 +404,9 @@ Ekki stofna nýja kúnnaröð fyrir Landspítalann, COWI eða Nýjan Landspítal
 
 ## Uppgjör og Tímavera á viðskiptavinaprófíl Brunahólfs (11.12.2026)
 
+**Skjöl á prófílnum (11.12):** afrit hvers Payday-reiknings og fylgiskjöl hans (Efnislisti, Tímaveruskýrsla) eru tengd greiðandanum
+á kt í `payday_skjol` og birtast sem 📄/📎 í Uppgjör-flipanum. Pípan: `gagnaleidslur.md`, kaflinn Payday-afrit.
+
 - Prófíllinn (`#vidskiptavinir`, `netlify/functions/verkkaupar.js` detail()) hefur flipana **Uppgjör** (reikningar,
   greitt í Payday/banka, hreyfingarlisti, rukkaðir tímar/efni, Redder) og **Tímavera**. Master yfir öll verk: `#timavera`.
 - Kúnni án verkstaðar í `pricing_guide`/`customer_worksite_map` fær reikninga sína sem „óparaða" — stakir Payday-reikningar.

@@ -542,6 +542,17 @@ uppfærist úr Ajour með `luna-bridge/ajour-export-allt.js --project NLSH --no-
 - **Gæsalappir á Windows-slóðir:** heartbeat.js kallar `spawn(cmd, args, {shell: true})` á Windows → slóð með bili (`C:\Program Files\nodejs\node.exe`) verður að hafa gæsalappir (q()-fallið í heartbeat.js, PR #15, 9299aa6). Bygging skipunarlínu annars staðar þarf sama.
 - **Hugsa fyrir ANNARRI vélinni:** DESKTOP-M5FO3I6 keyrir LunaBridge- (Watcher 1 mín, Email 15 mín, Heartbeat 30 mín, Redder daglega 07:45). DESKTOP-509MN7M keyrir LunaBridge2- (sama + Ajour 06:45, AjourYfirlit 07:15, AjourVakandi 10 mín). Heimavélin sendir heartbeat (VEL_HEARTBEAT_TOKEN), skrifstofan EKKI (token vantar í .env hennar).
 
+## Payday-afrit: reikningar + fylgiskjöl (11.12.2026)
+
+- `payday-skjol-background` (POST `/.netlify/functions/payday-skjol-background?ar=ÁR[&force=1][&max=N]`, stjórnandi) sækir PDF hvers
+  Payday-reiknings (`GET /invoices/:id/pdf`) og fylgiskjöl hans (`GET /invoices/:id/attachment` → **zip**, lesið með innbyggðum
+  zlib-lesara) í lokaðan bucket `payday-skjol` og töfluna `payday_skjol` (invoice_id, kt, tegund reikningur|fylgiskjal|kannad).
+  LES AÐEINS úr Payday. Endurkeyrsla sækir aðeins það sem vantar; `kannad` = fylgiskjöl reiknings sótt (staerd = fjöldi).
+- Lestur: `/api/payday-skjol?kt=|invoice=|skra=<id>` (302 á 5 mín undirritaða slóð) `|stada=1`. Prófíllinn (Uppgjör-flipinn)
+  sýnir 📄 afrit og 📎 fylgiskjöl per reikning gegnum `verkkaupar` `uppgjor.reikningar[].skjol`.
+- Nýir reikningar koma ekki sjálfkrafa: keyra fallið aftur (t.d. eftir mánaðarlok). Fylgiskjöl sem bætast við eldri reikning
+  í Payday nást aðeins með `force=1`.
+
 ## Banki og Tímaveru-saga (09.–11.12.2026)
 
 - **Bankinn:** upphal Agnars í Bókhald → `bok_bankafaerslur` (felag, bokunardagur, upphaed, motadili_kt 10 tölustafir).
