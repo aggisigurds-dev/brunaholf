@@ -4391,7 +4391,12 @@ function renderVidskiptavinir(t) {
         const rRows = R.map(r => '<tr><td>' + dmy(r.utgafudagur) + '</td><td>' + escapeHtml(r.tilvisun || '—') + '</td><td>' + escapeHtml(r.verkstadur || '—') + '</td>'
           + '<td class="n">' + vkMoney(r.upphaed) + '</td>' + greiddCell(r)
           + '<td class="n">' + (r.drog ? vkKlst(r.drog.timar) + (r.drog.timar_aaetlad ? '*' : '') : '—') + '</td><td class="n">' + (r.drog && r.drog.efni ? vkMoney(r.drog.efni) : '—') + '</td>'
-          + '<td>' + (r.pdf ? '<a class="vk-pdf" href="' + escapeAttr(r.pdf) + '" target="_blank" rel="noopener">📄 Afrit</a>' : '') + '</td></tr>').join('');
+          + '<td>' + (() => {   // 11.12.2026: afrit úr okkar geymslu (payday_skjol) fyrst, annars beint úr Payday; 📎 = fylgiskjöl (Efnislisti o.fl.)
+            const sk = r.skjol || [], rk = sk.find(x => x.tegund === 'reikningur'), fy = sk.filter(x => x.tegund === 'fylgiskjal');
+            const af = rk ? rk.url : r.pdf;
+            return (af ? '<a class="vk-pdf" href="' + escapeAttr(af) + '" target="_blank" rel="noopener">📄 Afrit</a>' : '')
+              + fy.map(x => ' <a class="vk-pdf" href="' + escapeAttr(x.url) + '" target="_blank" rel="noopener" title="' + escapeAttr(x.nafn || 'Fylgiskjal') + '">📎 ' + escapeHtml(String(x.nafn || 'Fylgiskjal').replace(/\.[a-z0-9]+$/i, '').slice(0, 28)) + '</a>').join('');
+          })() + '</td></tr>').join('');
         const H = U.hreyfingar || [];
         const hRows = H.map(h => '<tr><td>' + dmy(h.dags) + '</td><td>' + escapeHtml(h.texti) + (h.pdf ? ' <a class="vk-pdf" href="' + escapeAttr(h.pdf) + '" target="_blank" rel="noopener">📄</a>' : '') + '</td>'
           + '<td class="n">' + (h.debet ? vkMoney(h.debet) : '') + '</td><td class="n">' + (h.kredit ? vkMoney(h.kredit) : '') + '</td><td class="n">' + vkMoney(h.stada) + '</td></tr>').join('');
@@ -4401,7 +4406,7 @@ function renderVidskiptavinir(t) {
         const kRows = K.map(k => '<tr><td>' + dmy(k.dags) + '</td><td>' + escapeHtml(k.seljandi || '—') + '</td><td>' + escapeHtml(k.reikningsnr || '—') + '</td><td class="n">' + vkMoney(k.upphaed) + '</td></tr>').join('');
         pu.innerHTML = '<div class="vk-sec" style="border-top:0"><div class="vk-tv-sum">' + kpis + '</div>'
           + '<div class="vk-muted" style="font-size:12px;margin:4px 0 0">Reiknað lifandi úr Payday, bankanum (Bókhald' + (U.banki_til ? ', nær til ' + dmy(U.banki_til) : '') + '), drögum, Tímaveru og Redder. Greitt = Payday segir greitt EÐA greiðsla fannst í banka (kt + upphæð). * = tímar áætlaðir úr Tímaveru-stöðu við vistun draga.</div></div>'
-          + '<div class="vk-sec"><div class="vk-sec-h">Reikningar <small>' + R.length + ' · nýjast efst · 📄 opnar afrit úr Payday</small></div>'
+          + '<div class="vk-sec"><div class="vk-sec-h">Reikningar <small>' + R.length + ' · nýjast efst · 📄 afrit reiknings · 📎 fylgiskjöl úr Payday (Efnislisti o.fl.)</small></div>'
           + (R.length ? '<div class="vk-up-scroll"><table class="vk-tv-tbl"><thead><tr><th>Dags.</th><th>Nr.</th><th>Verkstaður</th><th class="n">Upphæð</th><th>Greitt</th><th class="n">Tímar</th><th class="n">Efni</th><th></th></tr></thead><tbody>' + rRows + '</tbody></table></div>' : '<div class="vk-muted">Engir reikningar á þessa kennitölu.</div>') + '</div>'
           + '<div class="vk-sec"><details class="vk-up-det" open><summary>Hreyfingarlisti <small>' + H.length + ' færslur · staða ' + vkMoney(H.length ? H[H.length - 1].stada : 0) + ' kr</small></summary>'
           + (H.length ? '<div class="vk-up-scroll"><table class="vk-tv-tbl"><thead><tr><th>Dags.</th><th>Skýring</th><th class="n">Debet</th><th class="n">Kredit</th><th class="n">Staða</th></tr></thead><tbody>' + hRows + '</tbody></table></div>' : '<div class="vk-muted">Engar hreyfingar.</div>')

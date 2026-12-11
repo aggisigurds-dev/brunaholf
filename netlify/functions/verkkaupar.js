@@ -727,6 +727,11 @@ async function detail(name, medPost) {
     for (const b of bank) if (!bankUsed.has(b.id)) hreyf.push({ dags: String(b.bokunardagur).slice(0, 10), texti: 'Innborgun, ópöruð' + (b.skyring ? ' — ' + String(b.skyring).slice(0, 60) : ''), debet: 0, kredit: kr(b.upphaed), banki: true, oparad: true });
     hreyf.sort((a, b) => String(a.dags || '').localeCompare(String(b.dags || '')) || (b.debet - a.debet));
     let stada = 0; for (const h of hreyf) { stada += (h.debet || 0) - (h.kredit || 0); h.stada = stada; }
+    // 11.12.2026 — afrit úr Payday (payday-skjol-background): reikningurinn + fylgiskjöl (Efnislistar) festast á hvern reikning.
+    const reikIds = reik.filter((r) => r.source === 'payday' && Number(r.id) > 0).map((r) => Number(r.id));
+    const skjolRows = reikIds.length ? await sb(`payday_skjol?select=id,invoice_id,tegund,skraarnafn,staerd&tegund=neq.kannad&invoice_id=in.(${reikIds.join(',')})&order=tegund.desc,id.asc&limit=2000`).catch(() => []) : [];
+    for (const r of reik) r.skjol = skjolRows.filter((x) => Number(x.invoice_id) === Number(r.id))
+      .map((x) => ({ id: x.id, tegund: x.tegund, nafn: x.skraarnafn, staerd: x.staerd, url: '/api/payday-skjol?skra=' + x.id }));
     const s = (f) => reik.reduce((a, r) => a + (f(r) || 0), 0);
     const tvM = (timavera.byMonth || []);
     uppgjor = {
