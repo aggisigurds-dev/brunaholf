@@ -356,8 +356,14 @@ const STANDARD_RE = /^.+ - (?:R|Kreditreikningur) \d{4,7} - \d{2}\.\d{2}\.\d{2}(
 const FLOKKAR = { verslun: ['Búðarsala'], slokkvitaeki: ['Úttektir', 'Slökkvitæki'], brunakerfi: ['Úttektir', 'Brunakerfi'] };
 // Úttekt ber alltaf vörulið „Akstur" eða „Skýrslugerð" (Agnar 10.12.2026). Brunakerfi: orðið eða
 // vörunúmerin 3xx (315 Ársskoðun brunakerfis · 320 Skýrslugerð · 300 Akstur).
+// 12.12.2026: nafn kaupanda (1. lína Stólpa-reiknings, prentað tvisvar) er tekið úr textanum áður en leitað er að
+// vöruliðnum — „Akstursþjónustan ehf." og „Krúser, félag áhugamanna um akstur" flokkuðust annars sem úttekt þótt
+// reikningurinn bæri aðeins Hleðslu/Yfirferð (búðarsala). 32 raðir leiðréttar í reikningar_rename_log sama dag.
 function classify(text) {
-  const t = String(text || '');
+  const t0 = String(text || '');
+  const nafn = (t0.split('\n')[0] || '').trim();
+  const erVorulina = /^(akstur|sk[ýy]rsluger\S*(\s+og\s+vottun)?)\s*$/i.test(nafn);   // 1. lína er vöruliðurinn sjálfur (annað snið) → ekkert tekið út
+  const t = nafn.length >= 4 && !erVorulina ? t0.split(nafn).join(' ') : t0;
   const uttekt = /Akstur|Skýrslugerð|Skyrslugerd/i.test(t);
   if (!uttekt) return 'verslun';
   if (/brunakerf|brunaviðvör|\b3[0-4]\d\s+(?:Akstur|Skýrslugerð|Ársskoðun)/i.test(t)) return 'brunakerfi';
