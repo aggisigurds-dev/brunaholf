@@ -310,6 +310,13 @@
 [functions."bok-teya-uppfaera-background"]
   schedule = "30 13 * * *"
 
+# Payday-afrit (12.12.2026, Agnar: „Mátt setja á 2v fresti"): reikningur-PDF + fylgiskjöl (Efnislisti o.fl.) allra
+# Payday-reikninga ársins í payday_skjol / bucket payday-skjol, tengd viðskiptavinum á kt. Cron hefur ekki 2 vikur:
+# 1. og 15. hvers mánaðar kl. 06:10. Án force: aðeins nýir reikningar. Í janúar líka fyrra ár. job_name payday-skjol.
+# HTTP-fallið payday-skjol-background (handvirk keyrsla, ?force=1) er ÁN áætlunar.
+[functions."payday-skjol-aaetlun-background"]
+  schedule = "10 6 1,15 * *"
+
 # Nightly (03:00 UTC) append-only backup of the Supabase document PDFs
 # (úttektarskýrslur + reikningar + Efnislisti/Tímaskýrsla) into a Google Drive
 # backup folder — a durable second copy so the docs never live in one unbacked
