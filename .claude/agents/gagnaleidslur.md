@@ -570,7 +570,9 @@ uppfærist úr Ajour með `luna-bridge/ajour-export-allt.js --project NLSH --no-
   LES AÐEINS úr Payday. Endurkeyrsla sækir aðeins það sem vantar; `kannad` = fylgiskjöl reiknings sótt (staerd = fjöldi).
 - Lestur: `/api/payday-skjol?kt=|invoice=|skra=<id>` (302 á 5 mín undirritaða slóð) `|stada=1`. Prófíllinn (Uppgjör-flipinn)
   sýnir 📄 afrit og 📎 fylgiskjöl per reikning gegnum `verkkaupar` `uppgjor.reikningar[].skjol`.
-- Nýir reikningar koma ekki sjálfkrafa: keyra fallið aftur (t.d. eftir mánaðarlok). Fylgiskjöl sem bætast við eldri reikning
+- **Sjálfkrafa síðan 12.12.2026** (Agnar: „Mátt setja á 2v fresti“): `payday-skjol-aaetlun-background` keyrir 1. og 15. hvers
+  mánaðar kl. 06:10 UTC (netlify.toml), án force, í janúar líka fyrra ár; skráir í `automation_runs` (job_name `payday-skjol`)
+  og stendur í `automation_jobs`. HTTP-fallið `payday-skjol-background` er án áætlunar (handvirk keyrsla). Fylgiskjöl sem bætast við eldri reikning
   í Payday nást aðeins með `force=1`.
 
 ## Banki og Tímaveru-saga (09.–11.12.2026)
