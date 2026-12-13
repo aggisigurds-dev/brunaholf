@@ -119,10 +119,10 @@
   .arsham .reitur.val .t { font-size: 13px; font-weight: 700; }
   .arsham .reitur .sulubak { left: 5px; right: 7px; }
   .arsham .rod.lina { min-height: 46px; }
-  .arsham .rod.undir { min-height: 40px; background: rgba(141,44,58,.035); }
-  .arsham .rod.undir .heiti { padding-left: 30px; position: relative; }
-  .arsham .rod.undir .heiti::before { content: ""; position: absolute; left: 16px; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; background: #8d2c3a; opacity: .55; }
-  .arsham .rod.undir .heiti b { font-weight: 500; }
+  .arsham .rod.thar-af { min-height: 40px; background: rgba(141,44,58,.035); }
+  .arsham .rod.thar-af .heiti { padding-left: 30px; position: relative; }
+  .arsham .rod.thar-af .heiti::before { content: ""; position: absolute; left: 16px; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; background: #8d2c3a; opacity: .55; }
+  .arsham .rod.thar-af .heiti b { font-weight: 500; }
   .arsham .sulur, .arsham .merki { gap: 4px; }
   .arsham .sula .tot { font-size: 10.5px; }
   .arsham .merki .n { font-size: 11px; }
@@ -1443,7 +1443,7 @@ html.innfellt .hetja { padding-top: 22px; }
       o = o || {};
       var f = o.snid || kr;
       var max = Math.max.apply(null, gildi.slice(0, hi).concat([0]));
-      var r = el('div', { class: 'rod ' + (o.alls ? 'alls' : 'lina') + (o.undir ? ' undir' : ''), role: 'row' });
+      var r = el('div', { class: 'rod ' + (o.alls ? 'alls' : 'lina') + (o.undir ? ' thar-af' : ''), role: 'row' });   // ekki klasinn „undir“: hann er ljós undirtitill í hausnum
       r.appendChild(el('div', { class: 'heiti', role: 'rowheader' }, [el('b', { text: heiti }), el('span', { text: undir })]));
       gildi.forEach(function (v, i) {
         var c = el('div', { class: 'reitur' + (i === hi ? ' val' : ''), role: 'cell' });
@@ -1465,7 +1465,7 @@ html.innfellt .hetja { padding-top: 22px; }
       TG ? rod('Úttektir', 'ársþjónusta: reikningur með akstri eða skýrslugerð', TG.uttekt, { undir: true }) : null,
       tgTil('kerfi') ? rod('Brunakerfi', 'brunakerfi og slökkvikerfi', TG.kerfi, { undir: true }) : null,
       TG ? rod('Búðarsala', 'afgreiðsla og vörusala', TG.bud, { undir: true }) : null,
-      tgTil('oflokkad') ? rod('Óflokkað', g.sl.stolpi_oflokkad_n ? g.sl.stolpi_oflokkad_n + ' reikningar úr Stólpa ólesnir' : 'sölutegund vantar', TG.oflokkad, { undir: true }) : null,
+      tgTil('oflokkad') ? rod('Óflokkað', [g.sl.stolpi_oflokkad_n ? g.sl.stolpi_oflokkad_n + ' ólesnir reikningar úr Stólpa' : '', g.sl.tekjur[hi] ? 'sölur án sölutegundar í appinu' : ''].filter(Boolean).join(' · ') || 'sölutegund vantar', TG.oflokkad, { undir: true }) : null,
       rod('Slökkvitæki · sala í appinu', 'lokaðar sölur · mánuður = söludagur', g.sl.tekjur),
       rod('Slökkvitæki · eldra kerfi', 'Stólpi · upphæð með vsk', g.sl.stolpi),
       rod('Rukkanlegir tímar', 'klst. úr Tímaveru', g.bh.klst, { snid: dec }),
