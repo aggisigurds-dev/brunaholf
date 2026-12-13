@@ -341,7 +341,12 @@ function dateFromName(name) { const m = String(name || '').match(/(20\d{2})[-_]?
 // Invoice number straight from the filename when the content can't give it:
 // "X_reikn_106883", "Stolpi_Invoice_107128", "Stolpi_CreditNote_107073", "#108285", "R 108250".
 function numberFromName(name) {
-  const s = String(name || '');
+  // A "<nr>-<nr>" pair in the name (e.g. "Stolpi_2026_108009-108108 - bls 087.pdf", a split page of a
+  // multi-invoice bundle named after its RANGE) is never one invoice's number — strip it out first, or
+  // the trailing \b(1\d{5})\b fallback below silently grabs the range's end number for every page whose
+  // real invoice number isn't in the filename (13.12.2026: 85/100 pages of one bundle wrongly tagged with
+  // the range's end number this way, masking which invoices were actually unread).
+  const s = String(name || '').replace(/(?<!\d)(\d{5,7})-(\d{5,7})(?!\d)/g, ' ');
   let m = s.match(/(?:reikn|invoice|creditnote|kreditnota)[_\s-]*(\d{4,7})/i); if (m) return m[1];
   m = s.match(/\bR[\s_-]?(\d{5,7})\b/i); if (m) return m[1];
   m = s.match(/#\s*(\d{5,7})\b/); if (m) return m[1];
