@@ -219,13 +219,15 @@ body[data-skin="brunaholf"]{
   /* króm-fletir → BLÁI LITUR REKSTRARSKÝRSLUNNAR (Agnar 13.12.2026: „bláu litirnir alveg heiftarlega ljótir …
      notast við sömu liti og eru í rekstrarskýrslunni"). Gildin eru mæld með getComputedStyle á lifandi /rekstur:
        höfuðslá (.sla)   #0a2142 → #050f22 + blár ljómi rgba(20,110,190,.35) efst í miðju   → hausinn hér
-       kort              #123a6e → #0a2752 → #071c3e, endar í síðugrunninum #051430          → hliðarstikan og dökkir takkar hér
+       kort              #123a6e → #0a2752 → #071c3e, endar í síðugrunninum #051430          → dökkir takkar hér
+       hliðarstikan      #0a2752 → #0a2142 → #071c3e → #050f22 (Agnar 13.12.2026 síðar sama dag: „mátt dekkja bannerinn
+                         aðeins, gera stafina hvíta"). Byrjar þar sem kortið var í miðju og endar í lit haussins.
        (síðugrunnurinn einn, #071c3c → #030b1c, var prófaður á stikuna 13.12 og las sem svartur við hlið ljósa efnisins)
      Áður: grár slate-navy brunahólf.is (#2a3f63 #1b2a4d #0d1526 #16213d #1f3052) — ekki endurvekja hann.
      Sömu gildi eru í hönnunarkerfinu Brunahólf V3 (navy-800, navy-850, navy-900, navy-950). */
   --header-bg-boss:linear-gradient(180deg,rgba(255,255,255,.07) 0,rgba(255,255,255,0) 15%),radial-gradient(40% 220% at 50% 0%,rgba(20,110,190,.35),rgba(0,0,0,0) 70%),linear-gradient(180deg,#0a2142 0%,#050f22 100%);
   --header-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 0 -1px 0 rgba(0,0,0,.6),0 10px 28px -10px rgba(0,0,0,.72);
-  --sidebar-bg:linear-gradient(180deg,rgba(255,255,255,.045) 0,rgba(0,0,0,0) 20%),linear-gradient(180deg,#123a6e 0%,#0a2752 34%,#071c3e 68%,#051430 100%);
+  --sidebar-bg:linear-gradient(180deg,rgba(255,255,255,.04) 0,rgba(0,0,0,0) 20%),linear-gradient(180deg,#0a2752 0%,#0a2142 34%,#071c3e 68%,#050f22 100%);
   --sidebar-shadow:inset -1px 0 0 rgba(255,255,255,.07),inset 1px 0 0 rgba(0,0,0,.6),8px 0 24px -10px rgba(0,0,0,.72);
   --obsidian-bg:linear-gradient(180deg,#123a6e 0%,#0a2752 50%,#071c3e 51%,#0a2142 100%);
   --obsidian-soft-bg:linear-gradient(180deg,#0a2752,#071c3e);
@@ -519,15 +521,18 @@ body[data-skin="brunaholf"] .tab-sep .sep-label::before,body[data-skin="brunahol
 /* fjöldatala á óvirkum flipa: --on-dark-mute (#8f8776) mældist 3,68:1 á efsta hluta bláu stikunnar 13.12.2026.
    Ljós blágrár gefur ≥ 5,8:1 alla leið niður. :not(.active) svo virki flipinn (dökkt letur á appelsínugulu) haldist. */
 body[data-skin="brunaholf"] .tab-v:not(.active) .tc{color:#a9b8d0}
+/* flipaheiti hvít á bláu (Agnar 13.12.2026: „gera stafina hvíta"). Virki flipinn heldur sínu letri á appelsínugulu.
+   Flokkaheitin (DAGLEGT, VINNA …) eru áfram appelsínugul, eins og yfirskriftir Rekstrarskýrslunnar. */
+body[data-skin="brunaholf"] .tab-v:not(.active){color:#fff}
 body[data-skin="brunaholf"] .sb-foot{background:linear-gradient(180deg,#0a2142,#050f22)}
 body[data-skin="brunaholf"] .sb-foot .ini{background:radial-gradient(circle at 35% 30%,#123a6e,#071c3e 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 1px #b8400f,0 2px 4px rgba(0,0,0,.7);color:#ff9f6f}
-/* serif-orðmerki: appelsínu-ljómi + hægur ljóssveipur yfir stöfunum */
+/* serif-orðmerki: HVÍTT (Agnar 13.12.2026). Áður appelsínugulur halli með ljóssveip; sveipurinn sést ekki á hvítu
+   og er því tekinn af hér (keyframes bhWordSheen standa ónotuð). Daufur halli niður gefur stöfunum dýpt. */
 body[data-skin="brunaholf"] .sb-brand .sb-word{
-  background:linear-gradient(105deg,rgba(255,255,255,0) 42%,rgba(255,255,255,.6) 50%,rgba(255,255,255,0) 58%),var(--gold-text);
-  background-size:250% 100%,100% 100%;background-position:-150% 0,0 0;
-  -webkit-background-clip:text;background-clip:text;
-  filter:drop-shadow(0 1px 0 rgba(0,0,0,.6)) drop-shadow(0 0 11px rgba(255,122,69,.42));
-  animation:bhWordSheen 7s ease-in-out infinite;
+  background:linear-gradient(180deg,#ffffff 0%,#f3f6fb 55%,#d3dcec 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 0 rgba(0,0,0,.65)) drop-shadow(0 0 9px rgba(120,170,235,.25));
+  animation:none;
 }
 /* þema-rofar: push-button appelsínu-ljómi (drop-shadow stækkar á box-shadow án þess að skipta honum út) */
 body[data-skin="brunaholf"] #bhSkinToggle,
