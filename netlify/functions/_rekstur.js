@@ -111,9 +111,28 @@ function solulinaMagn(l) {
   return /^\s*-?\d+(\.\d+)?\s*$/.test(q) ? Number(q) : 0;
 }
 
+// Sölutegundir Slökkvitækis á Rekstrarskýrslunni (Agnar 13.12.2026: „skiptinguna milli úttekta og búðarsölu"). Appið: solur.vidskiptategund;
+// Stólpi: sýnin v_stolpi_tegund (sql/2026-12-13_v_stolpi_tegund.sql) skilar sömu fjórum gildum. Óþekkt gildi = 'oflokkad', aldrei giskað.
+const SOLUTEGUNDIR = ['uttekt', 'kerfi', 'bud', 'oflokkad'];
+function solutegund(vt) {
+  const v = String(vt || '');
+  if (v === 'uttekt' || v === 'bud' || v === 'kerfi') return v;
+  if (v === 'brunakerfi' || v === 'vatnsudakerfi' || v === 'slokkvikerfi') return 'kerfi';
+  return 'oflokkad';
+}
+// Rúnnar hluta svo þeir leggist upp í heildina: afgangurinn (rúnun, fáeinar krónur) fer á stærsta hlutann.
+function jafna(hlutar, heild) {
+  const r = hlutar.map((x) => Math.round(x));
+  const munur = Math.round(heild) - r.reduce((a, b) => a + b, 0);
+  if (munur) { let st = 0; r.forEach((v, i) => { if (Math.abs(v) > Math.abs(r[st])) st = i; }); r[st] += munur; }
+  return r;
+}
+
 function slokkvitaeki(per, g) {
   const ut = { tekjur: tomt(), verslun: tomt(), krafa: tomt(), reikn: tomt(), ny: tomt(), uttekt: tomt(),
     inn: tomt(), ut: tomt(), sent: tomt(), sentN: tomt(), greitt: tomt(), greittN: tomt(), verkstaedi: { nu: 0, bida: 0 } };
+  // tekjur eftir sölutegund (13.12.2026): sömu sölur og ut.tekjur, svo Σ tegund = tekjur í hverju tímabili. Aðeins notað í árinu (arid).
+  ut.tegund = {}; SOLUTEGUNDIR.forEach((k) => { ut.tegund[k] = tomt(); });
   const voidIds = new Set((g.voidIds || []).map(Number));
   const kort = vorurKort(g.vorur);
   // frumsölur kreditnóta: úr sama lestri eða g.frumsolur (sótt sér, því nótan getur verið í öðru tímabili en frumsalan)
@@ -141,6 +160,9 @@ function slokkvitaeki(per, g) {
     // tekjuregla (_tekjur.cjs slokkvitaekiGildar): röð sem vísar á ógilda sölu (credit_of) er úti, hvort sem is_credit er sett eða ekki
     if (s.credit_of != null && voidIds.has(Number(s.credit_of))) continue;
     iTimabilum(per, dagSolu, (i) => { ut.tekjur[i] += upph; });
+    // kreditnóta fylgir sölutegund frumsölunnar, eins og dagsetningunni
+    const tg = solutegund(fs && fs.vidskiptategund != null ? fs.vidskiptategund : s.vidskiptategund);
+    iTimabilum(per, dagSolu, (i) => { ut.tegund[tg][i] += upph; });
     // greiðslumáti frumsölunnar ræður (rýni 22.11: nóta með annan greitt_med en kortasalan féll úr versluninni og salan taldist ein)
     const greittMed = fs && fs.greitt_med != null ? fs.greitt_med : s.greitt_med;
     if (greittMed === 'kort' || greittMed === 'reidufe') iTimabilum(per, dagGreitt, (i) => { ut.verslun[i] += upph; });
@@ -439,7 +461,7 @@ function skyrsla(d, g) {
   return {
     dagur: d,
     timabil: per,
-    sl: { ...sl, tekjur: kr(sl.tekjur), verslun: kr(sl.verslun), krafa: kr(sl.krafa), sent: kr(sl.sent), greitt: kr(sl.greitt) },
+    sl: { ...sl, tegund: undefined, tekjur: kr(sl.tekjur), verslun: kr(sl.verslun), krafa: kr(sl.krafa), sent: kr(sl.sent), greitt: kr(sl.greitt) },   // tegund: aðeins í árinu (dagsskýrslan sækir ekki sölutegund)
     bh: { ...bh, klst: klst(bh.klst), tima: kr(bh.tima), lshV: kr(bh.lshV), hekV: kr(bh.hekV), bokun: kr(bh.bokun), greitt: kr(bh.greitt), virdi: kr(bh.virdi) },
     badir: {
       tekjur: per.map((_, i) => Math.round(sl.tekjur[i] + bh.virdi[i])),
@@ -468,16 +490,21 @@ function arid(ar, til, g) {
   }
   const SL = ['tekjur'], BH = ['klst', 'tima', 'got', 'lshG', 'lshV', 'hekG', 'hekV', 'virdi'];
   const sl = { tekjur: [], stolpi: [] }, bh = {};
+  const tg = {}; SOLUTEGUNDIR.forEach((k) => { tg[k] = []; });      // app + Stólpi, án vsk, óþjappað
   BH.forEach((k) => { bh[k] = []; });
   const tom = { k: 'x', fra: '9999-12-31', til: '9999-12-31' };
   for (let i = 0; i < man.length; i += 7) {                      // föllin bera 7 hólf (tomt) — sama bragð og dagsrod()
     const hluti = man.slice(i, i + 7);
     const fyllt = hluti.concat(Array(7 - hluti.length).fill(tom));
     const s = slokkvitaeki(fyllt, g), b = brunaholf(fyllt, g);
-    hluti.forEach((_, j) => { SL.forEach((k) => sl[k].push(s[k][j])); BH.forEach((k) => bh[k].push(b[k][j])); });
+    hluti.forEach((_, j) => { SL.forEach((k) => sl[k].push(s[k][j])); BH.forEach((k) => bh[k].push(b[k][j])); SOLUTEGUNDIR.forEach((k) => tg[k].push(s.tegund[k][j])); });
   }
   man.forEach(() => sl.stolpi.push(0));
-  for (const r of g.stolpi || []) iTimabilum(man, dagur(r.dags), (i) => { sl.stolpi[i] += tala(r.upphaed) / VSK; });
+  let stolpiOflokkadN = 0;
+  for (const r of g.stolpi || []) {
+    const k = solutegund(r.tegund_solu);
+    iTimabilum(man, dagur(r.dags), (i) => { sl.stolpi[i] += tala(r.upphaed) / VSK; tg[k][i] += tala(r.upphaed) / VSK; if (k === 'oflokkad') stolpiOflokkadN++; });
+  }
   const summa = (a) => a.reduce((x, y) => x + y, 0);
   const kr = (a) => a.map((x) => Math.round(x));
   const medAri = (a) => a.concat([summa(a)]);
@@ -485,12 +512,16 @@ function arid(ar, til, g) {
   const slT = medAri(sl.tekjur), slS = medAri(sl.stolpi), bhV = medAri(bh.virdi);
   const ut = {
     ar, fra, til, timabil: timabilAr,
-    sl: { tekjur: kr(slT), stolpi: kr(slS), samtals: kr(slT.map((v, i) => v + slS[i])) },
+    sl: { tekjur: kr(slT), stolpi: kr(slS), samtals: kr(slT.map((v, i) => v + slS[i])), tegundir: {}, stolpi_oflokkad_n: stolpiOflokkadN },
     bh: {},
     badir: { tekjur: kr(slT.map((v, i) => v + slS[i] + bhV[i])) },
   };
   BH.forEach((k) => { const a = medAri(bh[k]); ut.bh[k] = k === 'klst' ? a.map((x) => Math.round(x * 10) / 10) : kr(a); });
+  // sölutegundir: hver dálkur (mánuður og árið) leggst upp í sl.samtals upp á krónu
+  const tgA = SOLUTEGUNDIR.map((k) => medAri(tg[k]));
+  SOLUTEGUNDIR.forEach((k) => { ut.sl.tegundir[k] = []; });
+  ut.sl.samtals.forEach((heild, i) => { const r = jafna(tgA.map((a) => a[i]), heild); SOLUTEGUNDIR.forEach((k, j) => { ut.sl.tegundir[k].push(r[j]); }); });
   return ut;
 }
 
-module.exports = { skyrsla, timabil, manudir, arid, innheimta, verkstadir, verkLykill, verkKey, fyrstiDagur, slokkvitaeki, brunaholf, solulinaVara, solulinaMagn, vorurKort, heklaTaxtar, taxtar, nlshVirdi, manudagur, plusDagar, ajourDags, ajourNyjast, NLSH_AFRIT, GATAKORT_ENDIR, erGatakortAfrit };
+module.exports = { SOLUTEGUNDIR, solutegund, jafna, skyrsla, timabil, manudir, arid, innheimta, verkstadir, verkLykill, verkKey, fyrstiDagur, slokkvitaeki, brunaholf, solulinaVara, solulinaMagn, vorurKort, heklaTaxtar, taxtar, nlshVirdi, manudagur, plusDagar, ajourDags, ajourNyjast, NLSH_AFRIT, GATAKORT_ENDIR, erGatakortAfrit };

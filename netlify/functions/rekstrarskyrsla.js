@@ -200,19 +200,22 @@ async function saekjaAr(ar, til) {
     + `&or=(and(execution_date.gte.${fra},execution_date.lte.${til}),and(checked_date.gte.${fra},checked_date.lte.${til}))`;
   const [solur, voidRadir, timavera, pricing, ajour, holeRates, stolpi] = await Promise.all([
     // engin efri mörk: kreditnóta á næsta ári telst í mánuði frumsölunnar (regla 22.11) og iTimabilum sér um rest
-    allt('solur', `select=id,status,is_credit,credit_of,greitt_med,upphaed_an_vsk,created_at,paid_at,krafa_sent_at&created_at=gte.${fraTs}&order=id.asc`),
+    allt('solur', `select=id,status,is_credit,credit_of,greitt_med,upphaed_an_vsk,vidskiptategund,created_at,paid_at,krafa_sent_at&created_at=gte.${fraTs}&order=id.asc`),
     allt('solur', 'select=id&status=eq.void&order=id.asc'),
     allt('timavera_entries', `select=date,hours,project&date=gte.${fra}&date=lte.${til}&order=id.asc`),
     allt('pricing_guide', 'select=worksite_name,dagvinna_rate,effective_from&order=worksite_name.asc,effective_from.asc.nullsfirst,dagvinna_rate.asc'),
     alltSamhlida('skr_hub_skraningar', `select=project_name,serial_number,category_group,execution_date,checked_date,registration_status&${ajourSia}`
       + '&order=project_name.asc,serial_number.asc,category_group.asc.nullsfirst,execution_date.asc.nullsfirst,checked_date.asc.nullsfirst'),
     allt('hole_size_rates', 'select=scope,size_min_mm,size_max_mm,rate_an_vsk&category=eq.hole&scope=in.(generic,heklureitur)&order=id.asc'),
-    allt('stolpi_reikningar', `select=dags,upphaed&dags=gte.${fra}&dags=lte.${til}&order=dags.asc,reikn_nr.asc,upphaed.asc`),
+    // sölutegund hvers Stólpareiknings úr sýninni v_stolpi_tegund (sömu raðir og stolpi_reikningar). Bregðist sýnin er taflan lesin
+    // beint og allt talið óflokkað — heildin er þá rétt en skiptingin tóm, aldrei röng.
+    allt('v_stolpi_tegund', `select=dags,upphaed,tegund_solu&dags=gte.${fra}&dags=lte.${til}&order=dags.asc,reikn_nr.asc,upphaed.asc`)
+      .catch(() => allt('stolpi_reikningar', `select=dags,upphaed&dags=gte.${fra}&dags=lte.${til}&order=dags.asc,reikn_nr.asc,upphaed.asc`)),
   ]);
   let frumsolur = [];
   const hef = new Set(solur.map((r) => Number(r.id)));
   const vantar = [...new Set(solur.filter((r) => r.credit_of != null).map((r) => Number(r.credit_of)).filter((id) => Number.isInteger(id) && id > 0 && !hef.has(id)))];
-  for (let i = 0; i < vantar.length; i += 150) frumsolur.push(...await allt('solur', `select=id,created_at,paid_at,greitt_med&id=in.(${vantar.slice(i, i + 150).join(',')})&order=id.asc`));
+  for (let i = 0; i < vantar.length; i += 150) frumsolur.push(...await allt('solur', `select=id,created_at,paid_at,greitt_med,vidskiptategund&id=in.(${vantar.slice(i, i + 150).join(',')})&order=id.asc`));
   return { solur, voidIds: voidRadir.map((r) => r.id), frumsolur, vorur: [], verkbeidnir: [], verklidur: [], uttektir: [], paydaySl: [],
     timavera, pricing, ajour, holeRates, sentMeta: [], drog: [], paydayBh: [], stolpi };
 }
@@ -222,6 +225,7 @@ function fyrirvararAr(ar, til, ajourNyjast) {
   if (`${ar}-12-31` >= APP_FRA) f.push('Slökkvitæki: sala úr appinu frá 04.05.2026 (tekjuregla). Fyrir það er salan úr eldra kerfinu Stólpa, sýnd í sér röð.');
   else f.push('Slökkvitæki: allt árið er úr eldra sölukerfinu Stólpa (appið tók við 04.05.2026).');
   f.push('Stólpi geymir aðeins heildarupphæð með vsk. Upphæð án vsk er áætluð sem upphæð ÷ 1,24.');
+  f.push('Úttektir, brunakerfi og búðarsala: appið ber sölutegund hverrar sölu. Stólpareikningur er flokkaður eftir línum reikningsins (Akstur eða Skýrslugerð = úttekt); staðgreiðslukennitala án lesins reiknings telst búðarsala. Reikningar sem hafa ekki verið lesnir eru „óflokkað“.');
   if (`${ar}-01-01` < AJOUR_FRA) f.push('Göt úr Ajour (Landspítalinn, Heklureitur) ná aftur til 12.03.2025. Göt fyrr eru ómæld.');
   if (ajourNyjast && ajourNyjast < til) f.push('Göt úr Ajour ná til ' + ajourNyjast.slice(8, 10) + '.' + ajourNyjast.slice(5, 7) + '. Nýrri göt vantar.');
   f.push('Tímar Brunahólfs eru metnir á núgildandi dagvinnutaxta verkstaðar í Verðskrá. Eldri taxtar eru ekki geymdir eftir dögum.');

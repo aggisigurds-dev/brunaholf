@@ -104,8 +104,25 @@
   .tafla { min-width: 1090px; }
   .rod { display: grid; grid-template-columns: minmax(230px, 1.7fr) repeat(var(--dalkar, 7), minmax(112px, 1fr)); }
   /* Árið (11.12.2026): allt að 13 dálkar (mánuðir + árið) — þéttari súlur og breiðari tafla með skrunun */
-  .arsham .rod { grid-template-columns: minmax(200px, 1.5fr) repeat(var(--dalkar, 13), minmax(96px, 1fr)); }
-  .arsham .tafla { min-width: calc(200px + var(--dalkar, 13) * 96px); }
+  /* Árið (13.12.2026, Agnar: „tekjur eftir mánuðum passar heldur ekki alveg“): tölur með vsk eru breiðari, svo árdálkurinn rann út af
+     spjaldinu. Mánuðirnir eru þjappaðir (minni spássía og letur) og árið fær sinn eigin, breiðari dálk. */
+  .arsham .rod { grid-template-columns: minmax(172px, 1.5fr) repeat(var(--manudir, 12), minmax(76px, 1fr)) minmax(104px, 1.35fr); }
+  .arsham .tafla { min-width: calc(172px + var(--manudir, 12) * 76px + 104px); }
+  .arsham .rod .heiti { padding: 8px 8px 8px 14px; }
+  .arsham .rod .heiti b { font-size: 13px; }
+  .arsham .rod.alls .heiti b { font-size: 13.5px; }
+  .arsham .rod .heiti span { font-size: 11px; }
+  .arsham .reitur, .arsham .rod.haus > div { padding-left: 5px; padding-right: 7px; }
+  .arsham .rod.haus > div:first-child { padding-left: 14px; }
+  .arsham .reitur .t { font-size: 12.5px; letter-spacing: -.01em; }
+  .arsham .rod.alls .reitur .t { font-size: 12.5px; }
+  .arsham .reitur.val .t { font-size: 13px; font-weight: 700; }
+  .arsham .reitur .sulubak { left: 5px; right: 7px; }
+  .arsham .rod.lina { min-height: 46px; }
+  .arsham .rod.undir { min-height: 40px; background: rgba(141,44,58,.035); }
+  .arsham .rod.undir .heiti { padding-left: 30px; position: relative; }
+  .arsham .rod.undir .heiti::before { content: ""; position: absolute; left: 16px; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; background: #8d2c3a; opacity: .55; }
+  .arsham .rod.undir .heiti b { font-weight: 500; }
   .arsham .sulur, .arsham .merki { gap: 4px; }
   .arsham .sula .tot { font-size: 10.5px; }
   .arsham .merki .n { font-size: 11px; }
@@ -702,6 +719,17 @@ html.innfellt .hetja { padding-top: 22px; }
       reitir(g.sl, ['tekjur', 'stolpi', 'samtals']);
       reitir(g.bh, ['tima', 'lshV', 'hekV', 'virdi']);
       reitir(g.badir, ['tekjur']);
+      // sölutegundir (úttektir · kerfi · búðarsala · óflokkað): hver dálkur leggst upp í sl.samtals upp á krónu, líka með vsk
+      var tg = g.sl && g.sl.tegundir, lyklar = tg ? Object.keys(tg) : [];
+      if (lyklar.length) {
+        reitir(g.sl, ['tegundir']);
+        reitir(tg, lyklar);
+        (g.sl.samtals || []).forEach(function (heild, i) {
+          var summa = 0, st = lyklar[0];
+          lyklar.forEach(function (k) { summa += tg[k][i] || 0; if (Math.abs(tg[k][i] || 0) > Math.abs(tg[st][i] || 0)) st = k; });
+          if (summa !== heild) tg[st][i] = (tg[st][i] || 0) + (heild - summa);
+        });
+      }
       // fyrirvarinn um „÷ 1,24“ lýsir tölu án vsk, sem er ekki sýnd hér
       g.fyrirvarar = (g.fyrirvarar || []).map(function (f) { return /÷\s*1,24/.test(String(f)) ? 'Stólpi geymir heildarupphæð hvers reiknings með vsk. Hún er sýnd óbreytt.' : f; });
       g.fyrirvarar.unshift('Allar fjárhæðir eru með 24 % vsk. Bókhald og Fjármála-yfirlit sýna sömu tölur án vsk (÷ 1,24).');
@@ -1371,14 +1399,23 @@ html.innfellt .hetja { padding-top: 22px; }
       return a;
     };
     k.appendChild(spjald('tot', 'Heildartekjur beggja · ' + g.ar, g.badir.tekjur[hi], g.badir.tekjur.slice(0, hi), 'Mánuð fyrir mánuð · Slökkvitæki + Brunahólf'));
+    // sölutegundir Slökkvitækis (13.12.2026): úttektir · brunakerfi · búðarsala · óflokkað, app og Stólpi saman
+    var TG = g.sl.tegundir || null;
+    var tgTil = function (k) { return !!TG && (TG[k] || []).some(function (v) { return v !== 0; }); };
     k.appendChild(spjald('sl', 'Slökkvitæki · tekjur ' + g.ar, slAlls[hi], slAlls.slice(0, hi),
-      'App ' + kr(g.sl.tekjur[hi]) + ' kr. · eldra kerfi (Stólpi) ' + kr(g.sl.stolpi[hi]) + ' kr.'));
+      TG ? 'Úttektir ' + kr(TG.uttekt[hi]) + ' kr. · búðarsala ' + kr(TG.bud[hi]) + ' kr.'
+         : 'App ' + kr(g.sl.tekjur[hi]) + ' kr. · eldra kerfi (Stólpi) ' + kr(g.sl.stolpi[hi]) + ' kr.'));
     k.appendChild(spjald('bh', 'Brunahólf · áunnið virði ' + g.ar, g.bh.virdi[hi], g.bh.virdi.slice(0, hi),
       dec(g.bh.klst[hi]) + ' rukkanlegar klst.' + (ofullt.some(Boolean) ? ' · göt ófull í sumum mánuðum' : '')));
 
     // tekjuskipting eftir mánuðum (árið í skýringunni)
-    var STOFNAR = [['Slökkvitæki · app', g.sl.tekjur, LITIR.sl], ['Slökkvitæki · Stólpi', g.sl.stolpi, JOFN('#c9727e', '#a2505c')],
-      ['Brunahólf · tímar', g.bh.tima, LITIR.tim], ['Landspítalinn · göt', g.bh.lshV, LITIR.lsh], ['Heklureitur · göt', g.bh.hekV, LITIR.hek]];
+    var SL_STOFNAR = TG
+      ? [['Slökkvitæki · úttektir', TG.uttekt, LITIR.sl], ['Slökkvitæki · brunakerfi', TG.kerfi, JOFN('#b0485a', '#8a3243')],
+         ['Slökkvitæki · búðarsala', TG.bud, JOFN('#d98d97', '#b46a75')], ['Slökkvitæki · óflokkað', TG.oflokkad, JOFN('#7d6d73', '#5c4f54')]]
+          .filter(function (st, i) { return i === 0 || i === 2 || st[1].some(function (v) { return v !== 0; }); })
+      : [['Slökkvitæki · app', g.sl.tekjur, LITIR.sl], ['Slökkvitæki · Stólpi', g.sl.stolpi, JOFN('#c9727e', '#a2505c')]];
+    var STOFNAR = SL_STOFNAR.concat([
+      ['Brunahólf · tímar', g.bh.tima, LITIR.tim], ['Landspítalinn · göt', g.bh.lshV, LITIR.lsh], ['Heklureitur · göt', g.bh.hekV, LITIR.hek]]);
     var sulur = $('sulur'), merki = $('merki'); svid(sulur); merki.textContent = '';
     var lysing = [];
     man.forEach(function (p, i) {
@@ -1401,11 +1438,12 @@ html.innfellt .hetja { padding-top: 22px; }
     // tafla: mánuðirnir + árið
     var w = $('toflur'); w.textContent = '';
     w.style.setProperty('--dalkar', String(t.length));
+    w.style.setProperty('--manudir', String(hi));
     var rod = function (heiti, undir, gildi, o) {
       o = o || {};
       var f = o.snid || kr;
       var max = Math.max.apply(null, gildi.slice(0, hi).concat([0]));
-      var r = el('div', { class: 'rod ' + (o.alls ? 'alls' : 'lina'), role: 'row' });
+      var r = el('div', { class: 'rod ' + (o.alls ? 'alls' : 'lina') + (o.undir ? ' undir' : ''), role: 'row' });
       r.appendChild(el('div', { class: 'heiti', role: 'rowheader' }, [el('b', { text: heiti }), el('span', { text: undir })]));
       gildi.forEach(function (v, i) {
         var c = el('div', { class: 'reitur' + (i === hi ? ' val' : ''), role: 'cell' });
@@ -1423,6 +1461,11 @@ html.innfellt .hetja { padding-top: 22px; }
     s.appendChild(el('div', { class: 'tafla-haus' }, [el('h2', { html: svg('badir', 18, 'var(--orange-hi)') }, ['Tekjur ' + g.ar + ' eftir mánuðum']), el('span', { class: 'lysing', text: 'Fjárhæðir í kr. með vsk · síðasti dálkur er árið' })]));
     s.appendChild(el('div', { class: 'skrun' }, [el('div', { class: 'tafla', role: 'table', 'aria-label': 'Tekjur ' + g.ar }, [haus,
       rod('Heildartekjur beggja', 'Slökkvitæki + Brunahólf', g.badir.tekjur, { alls: true }),
+      rod('Slökkvitæki · tekjur', 'appið + eldra kerfi', slAlls, { alls: true }),
+      TG ? rod('Úttektir', 'ársþjónusta: reikningur með akstri eða skýrslugerð', TG.uttekt, { undir: true }) : null,
+      tgTil('kerfi') ? rod('Brunakerfi', 'brunakerfi og slökkvikerfi', TG.kerfi, { undir: true }) : null,
+      TG ? rod('Búðarsala', 'afgreiðsla og vörusala', TG.bud, { undir: true }) : null,
+      tgTil('oflokkad') ? rod('Óflokkað', g.sl.stolpi_oflokkad_n ? g.sl.stolpi_oflokkad_n + ' reikningar úr Stólpa ólesnir' : 'sölutegund vantar', TG.oflokkad, { undir: true }) : null,
       rod('Slökkvitæki · sala í appinu', 'lokaðar sölur · mánuður = söludagur', g.sl.tekjur),
       rod('Slökkvitæki · eldra kerfi', 'Stólpi · upphæð með vsk', g.sl.stolpi),
       rod('Rukkanlegir tímar', 'klst. úr Tímaveru', g.bh.klst, { snid: dec }),
@@ -1430,7 +1473,7 @@ html.innfellt .hetja { padding-top: 22px; }
       rod('Landspítalinn · göt', 'samningstaxti', g.bh.lshV, { ajour: true }),
       rod('Heklureitur · göt', 'verð eftir stærð', g.bh.hekV, { ajour: true }),
       rod('Brunahólf · áunnið virði', 'tímar + göt', g.bh.virdi, { alls: true, ajour: true })
-    ])]));
+    ].filter(Boolean))]));
     w.appendChild(s);
 
     // fyrirvarar í stað ferskleika (sá kafli lýsir deginum)

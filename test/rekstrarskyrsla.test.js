@@ -572,3 +572,64 @@ test('RekstrarVsk: krónur × 1,24, fjöldi og klst. óbreytt, aldrei margfalda�
   assert.ok(html.includes('allar fjárhæðir í kr. með vsk'));
   assert.ok(!/Fjárhæðir í kr\. án vsk/.test(html) && !/· án vsk ·/.test(html));
 });
+
+// ── Sölutegundir (13.12.2026, Agnar: „skiptinguna milli úttekta og búðarsölu fyrir bæði 2025 og 2026“) ──────────────────────────
+test('arid: úttektir · kerfi · búðarsala · óflokkað leggjast upp í sl.samtals í hverjum dálki; kredit fylgir tegund frumsölu', () => {
+  const g = {
+    solur: [
+      { id: 1, status: 'final', vidskiptategund: 'uttekt', upphaed_an_vsk: 1000, created_at: '2026-05-10T10:00:00Z' },
+      { id: 2, status: 'final', vidskiptategund: 'bud', upphaed_an_vsk: 500, created_at: '2026-05-11T10:00:00Z' },
+      { id: 3, status: 'final', vidskiptategund: 'brunakerfi', upphaed_an_vsk: 300, created_at: '2026-06-01T10:00:00Z' },
+      { id: 4, status: 'final', vidskiptategund: 'vatnsudakerfi', upphaed_an_vsk: 200, created_at: '2026-06-02T10:00:00Z' },
+      { id: 5, status: 'final', vidskiptategund: 'ovisst', upphaed_an_vsk: 50, created_at: '2026-06-03T10:00:00Z' },
+      { id: 6, status: 'final', vidskiptategund: null, upphaed_an_vsk: 25, created_at: '2026-06-04T10:00:00Z' },
+      { id: 7, status: 'final', is_credit: true, credit_of: 1, vidskiptategund: 'bud', upphaed_an_vsk: -400, created_at: '2026-07-01T10:00:00Z' },   // nótan ber ranga tegund: frumsalan ræður (úttekt, maí)
+      { id: 8, status: 'void', vidskiptategund: 'uttekt', upphaed_an_vsk: 9999, created_at: '2026-05-12T10:00:00Z' },
+    ],
+    voidIds: [8],
+    stolpi: [
+      { dags: '2026-02-03', upphaed: 1240, tegund_solu: 'uttekt' }, { dags: '2026-02-04', upphaed: 620, tegund_solu: 'bud' },
+      { dags: '2026-02-05', upphaed: 124, tegund_solu: 'kerfi' }, { dags: '2026-02-06', upphaed: 248, tegund_solu: 'oflokkad' },
+      { dags: '2026-03-01', upphaed: 372 },                                    // sýnin brást (engin tegund): óflokkað, heildin samt rétt
+      { dags: '2026-03-02', upphaed: -124, tegund_solu: 'uttekt' },           // kreditnóta í Stólpa: neikvæð í sinni tegund
+      { dags: '2026-04-01', upphaed: 1000, tegund_solu: 'bud' }, { dags: '2026-04-02', upphaed: 1000, tegund_solu: 'bud' }, { dags: '2026-04-03', upphaed: 1000, tegund_solu: 'uttekt' },
+    ],
+    timavera: [], pricing: [], ajour: [], holeRates: [],
+  };
+  const a = R.arid(2026, '2026-12-11', g), t = a.sl.tegundir;
+  assert.deepEqual(Object.keys(t), ['uttekt', 'kerfi', 'bud', 'oflokkad']);
+  assert.deepEqual([t.uttekt[1], t.bud[1], t.kerfi[1], t.oflokkad[1]], [1000, 500, 100, 200], 'febrúar: Stólpi ÷ 1,24 eftir tegund');
+  assert.deepEqual([t.oflokkad[2], t.uttekt[2]], [300, -100], 'mars: röð án tegundar er óflokkuð; kredit neikvætt');
+  assert.deepEqual([t.uttekt[4], t.bud[4]], [600, 500], 'maí: nótan dregst frá úttektinni sem hún bakfærir; ógild sala er úti');
+  assert.deepEqual([t.kerfi[5], t.oflokkad[5]], [500, 75], 'júní: brunakerfi + úðakerfi = kerfi; ovisst og null = óflokkað');
+  a.sl.samtals.forEach((heild, i) => assert.equal(t.uttekt[i] + t.kerfi[i] + t.bud[i] + t.oflokkad[i], heild, 'dálkur ' + i + ' leggst upp'));
+  // apríl: 3 × 806,45 = 2.419 — rúnun per tegund gæfi 1.613 + 806 = 2.419 hér, en heildin ræður alltaf
+  assert.equal(a.sl.samtals[3], 2419); assert.equal(t.bud[3] + t.uttekt[3], 2419);
+  assert.equal(a.sl.stolpi_oflokkad_n, 2);
+  assert.equal(t.uttekt[12], 1000 - 100 + 806 + 600, 'árið');
+  // jafna(): afgangurinn fer á stærsta hlutann
+  assert.deepEqual(R.jafna([0.4, 0.4, 0.4], 1), [1, 0, 0]);
+  assert.deepEqual(R.jafna([10.5, 2.5, -3.5], 10), [10, 3, -3], 'rúnnað 11 + 3 − 3 = 11, einn of mikið → dregst af stærsta hlutanum');
+  assert.equal(R.solutegund('slokkvikerfi'), 'kerfi'); assert.equal(R.solutegund('annad'), 'oflokkad');
+  // dagsskýrslan ber ekki tegund (sækir ekki sölutegund)
+  const d = R.skyrsla('2026-06-05', Object.assign({}, g, { vorur: [], verkbeidnir: [], verklidur: [], uttektir: [], paydaySl: [], sentMeta: [], drog: [], paydayBh: [] }));
+  assert.equal(d.sl.tegund, undefined);
+});
+
+test('RekstrarVsk.ar: sölutegundir með vsk leggjast upp í sl.samtals upp á krónu', () => {
+  const { V, html } = rekstrarVsk();
+  const a = { arsham: true, sl: { tekjur: [0, 0], stolpi: [301, 301], samtals: [301, 301], tegundir: { uttekt: [101, 101], kerfi: [0, 0], bud: [101, 101], oflokkad: [99, 99] }, stolpi_oflokkad_n: 3 },
+    bh: { klst: [0, 0], tima: [0, 0], got: [0, 0], lshG: [0, 0], lshV: [0, 0], hekG: [0, 0], hekV: [0, 0], virdi: [0, 0] }, badir: { tekjur: [301, 301] }, fyrirvarar: [] };
+  V.ar(a); V.ar(a);
+  // 301 × 1,24 = 373 · hlutarnir 125 + 125 + 123 = 373 (án jöfnunar líka), og fjöldinn er ekki margfaldaður
+  assert.equal(a.sl.samtals[0], 373);
+  assert.equal(a.sl.tegundir.uttekt[0] + a.sl.tegundir.kerfi[0] + a.sl.tegundir.bud[0] + a.sl.tegundir.oflokkad[0], 373);
+  const b = { arsham: true, sl: { tekjur: [0], stolpi: [3], samtals: [3], tegundir: { uttekt: [1], kerfi: [1], bud: [1], oflokkad: [0] } }, bh: {}, badir: { tekjur: [3] }, fyrirvarar: [] };
+  V.ar(b);                                                                   // 3 × 1,24 = 4 en 1 + 1 + 1 = 3 → afgangurinn á stærsta hlutann
+  assert.equal(b.sl.samtals[0], 4);
+  assert.equal(b.sl.tegundir.uttekt[0] + b.sl.tegundir.kerfi[0] + b.sl.tegundir.bud[0] + b.sl.tegundir.oflokkad[0], 4);
+  assert.equal(a.sl.stolpi_oflokkad_n, 3);
+  assert.ok(html.includes("rod('Búðarsala'") && html.includes("rod('Úttektir'") && html.includes('v_stolpi_tegund') === false, 'síðan sýnir raðirnar; sýnin er aðeins lesin á þjóni');
+  assert.ok(fs0.readFileSync(path0.join(__dirname, '..', 'netlify', 'functions', 'rekstrarskyrsla.js'), 'utf8').includes("allt('v_stolpi_tegund'"));
+});
+const fs0 = require('fs'), path0 = require('path');
