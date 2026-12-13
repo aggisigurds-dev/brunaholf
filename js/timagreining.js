@@ -282,14 +282,16 @@
       const legend = DASH_SEGS.filter(s => F[s.k] > 0).map(s => '<span><i style="background:' + s.c + '"></i>' + esc(s.l) + ' · ' + klst(F[s.k]) + ' klst (' + pctOf(s.k) + ' %)</span>').join('');
 
       // Opin verk (óháð árstíð/mánuði) — grúppað eftir verkstað, aðeins í_vinnslu og ekki „rukkað síðar".
+      // ATH: c-liðurinn ER summa g-liðanna sama verkstaðar (ársheild) — leggja þau EKKI saman (tvítalning).
+      // Á verkstað með c-lið ræður hann klst (ársheildin); kr kemur úr g-liðunum (c ber enga kr).
       const YF = byggjaYfirferd();
       const opin = YF.filter(it => (it.tegund !== 'g' || !it.seinna) && it.stada !== 'i_lagi');
+      const cByWs = new Map(opin.filter(it => it.tegund === 'c').map(it => [it.ws, it]));
+      const gByWs = new Map();
+      for (const it of opin) { if (it.tegund !== 'g') continue; const o = gByWs.get(it.ws) || { klst: 0, kr: 0, lykill: it.lykill }; o.klst += it.klst; o.kr += (it.kr || 0); gByWs.set(it.ws, o); }
       const byWs = new Map();
-      for (const it of opin) {
-        const o = byWs.get(it.ws) || { ws: it.ws, klst: 0, kr: 0, lykill: it.lykill };
-        o.klst += it.klst; o.kr += (it.kr || 0); if (it.tegund === 'c') o.lykill = it.lykill;
-        byWs.set(it.ws, o);
-      }
+      for (const [ws, c] of cByWs) byWs.set(ws, { ws, klst: c.klst, kr: (gByWs.get(ws) || {}).kr || 0, lykill: c.lykill });
+      for (const [ws, g] of gByWs) if (!byWs.has(ws)) byWs.set(ws, { ws, klst: g.klst, kr: g.kr, lykill: g.lykill });
       const opnirWs = [...byWs.values()].sort((a, b) => b.klst - a.klst);
       const samtalsKr = opnirWs.reduce((a, x) => a + x.kr, 0);
       const stada = opnirWs.length
