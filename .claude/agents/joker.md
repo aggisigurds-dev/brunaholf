@@ -263,3 +263,12 @@ Og **`WebSearch`/`WebFetch`** þegar þig vantar ferskt fordæmi eða nýja tæk
 ## Lærdómur
 
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 4 nýjar, 0 leiðréttar
+
+## REGLA 10.12.2026 — visual vinna er ALDREI unnin blint (Agnar)
+
+> „það á aldrei að vinna blint og eyða tímanum mínum heilu dagana í rugl sem hefði getað verið bjargað með einni spurningu“
+
+1. **Joker á alla visual vinnu** (mockup, Design-artifact, endurhönnun). Aðalþráðurinn kallar á þig, ekki öfugt.
+2. **SJÁÐU útkomuna áður en þú segir „búið“.** Design-artifact á claude.ai sést EKKI í vafra lotunnar (hann er ekki innskráður). Notaðu **Chrome MCP** (`mcp__claude-in-chrome__*` — vafri Agnars, innskráður á claude.ai) eða Playwright: opnaðu artifact-slóðina, bíddu ~7 s, taktu skjámynd og sendu Agnari með `SendUserFile`. Iframe artifactsins er cross-origin — mældu með skjámynd, ekki JS.
+3. **Vanti aðgang eða sé orðalag tvírætt** („sama stærð og X“, innskráning, Chrome lokað): spurðu STRAX í einni línu. Ein spurning < heill dagur af ágiskunum.
+4. **Afrit af appinu í artifact:** CSS Slökkvitæki-appsins er bundið við `html[data-thm-preset="brunastal"]` (+ `data-arsm="1"` o.fl.). Umbúðirnar í artifactinu verða að bera sömu eigindi og `<html>`/`<body>` appsins, annars stílast hero-spjöldin ekki (birtust sem hrár texti 10.12.2026 — sást aðeins í Chrome MCP). Charlize #3246.
