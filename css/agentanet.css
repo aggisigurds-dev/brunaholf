@@ -85,6 +85,16 @@ body.an-lock #jvt-launch,body.an-lock #jvt-panel{display:none!important}
 .an-ov .an-sp .an-h{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin-top:10px}.an-ov .an-sp .an-h span{color:var(--mut)}
 .an-ov .an-sp .an-chips{display:flex;flex-wrap:wrap;gap:6px}.an-ov .an-sp .an-chip{font-size:10px;padding:3px 7px;border:1px solid var(--edge);color:var(--ink)}.an-ov .an-sp .an-chip.hae{border-color:var(--bad);color:var(--bad)}.an-ov .an-sp .an-chip.ok{border-color:var(--ok);color:var(--ok)}.an-ov .an-sp .an-chip.var{border-color:var(--warn);color:var(--warn)}
 .an-ov .an-sp .an-tom,.an-ov .an-sp .an-villa{font-size:10.5px;color:var(--mut)}.an-ov .an-sp .an-villa{color:var(--bad)}
+/* Claude-skipanir (13.12.2026): skipunin í letri forritara, lýsingin undir, Afrita hægra megin */
+.an-ov .kc.kc-claude{border-color:var(--acc)}
+@media (min-width:1201px){.an-ov .an-side.an-side-breid{flex-basis:460px}}   /* ≤1200 px stendur spjaldið undir netinu (lína 224) */
+.an-ov .an-sp .an-cs code{display:block;font-family:'JetBrains Mono',ui-monospace,Consolas,monospace;font-size:11.5px;color:var(--acc-hi);white-space:pre-wrap;overflow-wrap:anywhere}
+.an-ov .an-sp .an-cs .n i{color:var(--muted);font-size:10.5px;line-height:1.45;margin-top:2px}
+.an-ov .an-sp .an-cs .n i em{font-style:normal;color:var(--acc);white-space:nowrap}
+.an-ov .an-sp .an-cs.an-cs-d{padding:3px 0 3px 14px;border-bottom-style:dashed}
+.an-ov .an-sp .an-cs.an-cs-d code{font-size:10.5px;color:var(--ink)}
+.an-ov .an-sp .an-cs .an-lnk{flex:none;align-self:center}
+@media (pointer:coarse){.an-ov .an-sp .an-cs .an-lnk{min-height:40px;min-width:64px;font-size:11px}.an-ov .an-leit{font-size:16px;min-height:44px}}
 /* Staðapunktur (04.11.2026): grænn ≤ 24 klst · gulur ≤ 7 d · rauður ekki kallaður */
 .an-ov .st{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);box-shadow:0 0 6px var(--bad-in);vertical-align:middle;margin-right:5px;flex:none}
 .an-ov .st-g{background:var(--ok);box-shadow:0 0 7px var(--ok-glow)}

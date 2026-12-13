@@ -450,7 +450,9 @@
     // 04.11.2026 (Agnar: „myndi helst vilja komast allsstaðar inn“): hver mælir opnar sitt spjald í hliðarrammanum (data-sp).
     var SP = { 'Charlize': 'minni', 'Biðstofa': 'bidstofa', 'Kúnnaminni': 'kunni', 'Lotur 7 d': 'lotur', 'Ólokið minni': 'lotur', 'Síður án eiganda': 'sidukort', 'Göt': 'got', 'Lotur í dag': 'lotur' };
     var kc = function (lbl, v, cls, eftir) { var sp = SP[lbl]; return '<span class="kc ' + (cls || '') + (sp ? ' kc-sp' : '') + '"' + (sp ? ' data-sp="' + sp + '" role="button" tabindex="0" title="Opna ' + lbl + '"' : '') + '>' + lbl + ' <b>' + v + '</b>' + (eftir ? ' ' + eftir : '') + '</span>'; };
-    m.innerHTML = kc('Charlize', strik(k.active), k.active == null ? 'dauft' : '', 'virkar') +
+    // 13.12.2026 (Agnar: „Ekki séns að ég geti munað hvernig á að ræsa hitt og þetta"): Claude-skipanirnar fremst í línunni.
+    m.innerHTML = '<span class="kc kc-sp kc-claude" data-sp="claude" role="button" tabindex="0" title="Claude-skipanir: það sem þú skrifar í lotu og hvernig það er ræst">Claude-skipanir <b>/</b></span>' +
+      kc('Charlize', strik(k.active), k.active == null ? 'dauft' : '', 'virkar') +
       kc('Biðstofa', strik(ib.pending), ib.pending > 0 ? 'var' : '') +
       kc('Kúnnaminni', ku.felog != null ? ku.felog + ' / ' + (ku.af || '?') : '—', '') +
       kc('Lotur 7 d', strik(t.lotur), '') +
@@ -464,13 +466,16 @@
   }
 
   /* ---------- Mælarnir opna spjöldin í hliðarrammanum (04.11.2026) ---------- */
-  var SP_HEITI = { minni: 'Minnið — Charlize', lotur: 'Lotur síðustu 7 daga', got: 'Göt og tillögur', sidukort: 'Síðukort', kunni: 'Kúnnaminni — félög', skipanir: 'Skipanahólfið' };
+  var SP_HEITI = { minni: 'Minnið — Charlize', lotur: 'Lotur síðustu 7 daga', got: 'Göt og tillögur', sidukort: 'Síðukort', kunni: 'Kúnnaminni — félög', skipanir: 'Skipanahólfið', claude: 'Claude-skipanir' };
+  var SP_UNDIR = { claude: 'afritaðu og límdu í Claude-lotu' };
   function opnaSpjald(sp) {
     if (sp === 'bidstofa') { openBidstofa(); return; }
     if (!sideEl) return;
     valinn = null; teiknaNet();
     sideEl.onclick = null;
-    sideEl.innerHTML = '<div><h3>' + esc(SP_HEITI[sp] || sp) + '</h3><div class="u">úr Jarvis-spjaldinu · sömu aðgerðir</div></div><div class="an-sp" id="an-sp"></div>' +
+    // Skipanirnar eru langar línur: breiðara spjald á tölvu svo þær brotni ekki í þrennt (netið minnkar til að passa)
+    if (sideEl.classList.contains('an-side-breid') !== (sp === 'claude')) { sideEl.classList.toggle('an-side-breid', sp === 'claude'); fitStageSeint(); }
+    sideEl.innerHTML = '<div><h3>' + esc(SP_HEITI[sp] || sp) + '</h3><div class="u">' + esc(SP_UNDIR[sp] || 'úr Jarvis-spjaldinu · sömu aðgerðir') + '</div></div><div class="an-sp" id="an-sp"></div>' +
       '<button type="button" class="btn-out" id="an-sp-aftur" style="align-self:flex-start;margin-top:auto">Til baka í netið</button>';
     sideEl.querySelector('#an-sp-aftur').onclick = function () { velja(null); };
     var box = sideEl.querySelector('#an-sp');
@@ -481,7 +486,81 @@
     else if (sp === 'sidukort') teiknaSidukort(box);
     else if (sp === 'kunni') teiknaKunni(box);
     else if (sp === 'skipanir') teiknaSkipanir(box);
+    else if (sp === 'claude') teiknaClaude(box);
     if (window.innerWidth <= 860 && sideEl.scrollIntoView) sideEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* Claude-skipanir (13.12.2026, Agnar: „Ekki séns að ég geti munað hvernig á að ræsa hitt og þetta og gleymi hvað er í
+   * boði"): það sem hann skrifar í Claude-lotu og hvernig það er ræst. Handvalið í data/claude-skipanir.json; skills og
+   * agentar agentaskrárinnar (R.list) bætast sjálfkrafa við neðst, svo nýtt skill sést án þess að skráin sé snert.
+   * Afrita-takki á hverri línu (síminn). Lesaðeins. Bein slóð: /jarvis.html#claude-skipanir */
+  var claudeP = null, claudeLeit = '';
+  var leitTexti = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
+  // Það sem er afritað: skipunin fram að fyrsta <…>, svo Agnar fyllir sjálfur inn slóðina eða lýsinguna.
+  var afritsTexti = function (s) { var i = s.indexOf('<'); return i === -1 ? s : s.slice(0, i); };
+  function afrita(txt, b) {
+    var buid = function () { if (!b) return; var t = b.textContent; b.textContent = 'Afritað'; b.disabled = true; setTimeout(function () { b.textContent = t; b.disabled = false; }, 1400); };
+    var vara = function () {
+      var ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      try { if (document.execCommand('copy')) buid(); else window.prompt('Afritaðu:', txt); } catch (_) { window.prompt('Afritaðu:', txt); }
+      document.body.removeChild(ta);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(buid, vara); else vara();
+  }
+  function claudeLina(skipun, hvad, hvar, afr, aukaKlasi) {
+    afr = afr == null ? afritsTexti(skipun) : afr;
+    return '<div class="an-rod an-cs' + (aukaKlasi ? ' ' + aukaKlasi : '') + '"><span class="n"><code>' + esc(skipun) + '</code><i>' + esc(hvad) + (hvar ? ' <em>' + esc(hvar) + '</em>' : '') + '</i></span>' +
+      '<button type="button" class="an-lnk" data-afrita="' + esc(afr) + '" title="Afrita: ' + esc(afr) + '">Afrita</button></div>';
+  }
+  function teiknaClaude(box) {
+    if (!claudeP) claudeP = getJSON('/data/claude-skipanir.json', { cache: 'no-store' }).catch(function (e) { claudeP = null; throw e; });
+    claudeP.then(function (j) {
+      var hopar = (j && j.hopar) || [];
+      var handvalid = {};
+      hopar.forEach(function (h) { (h.skipanir || []).forEach(function (s) { var n = (s.skipun.match(/^\/([\w:-]+)/) || [])[1]; if (n) handvalid[n] = 1; }); });
+      var skills = R.list.filter(function (e) { return e.type === 'skill' && !handvalid[e.name]; });
+      var agentar = R.list.filter(function (e) { return e.type === 'agent'; });
+      var kv = function (e) { return (e.kveikjuord || []).slice(0, 3).join(' · '); };
+      var hvar = function (e) { return (e.heimili || []).join(', '); };
+      var teikna = function () {
+        var q = leitTexti(claudeLeit), passar = function () { return !q || leitTexti([].join.call(arguments, ' ')).indexOf(q) !== -1; };
+        var h = '<div class="an-chips"><span class="an-chip"><b>' + Object.keys(handvalid).length + '</b> skipanir</span><span class="an-chip"><b>' + skills.length + '</b> skills til viðbótar</span><span class="an-chip"><b>' + agentar.length + '</b> agentar</span></div>';
+        h += '<input class="an-leit" id="an-claude-leit" placeholder="Leita: improve, Blender, reikningur…" value="' + esc(claudeLeit) + '">';
+        var fundid = 0;
+        hopar.forEach(function (g) {
+          var lin = '';
+          (g.skipanir || []).forEach(function (s) {
+            var daemi = s.daemi || [];
+            var adal = passar(s.skipun, s.hvad, s.hvar, g.heiti), dLin = daemi.filter(function (d) { return adal || passar(d[0], d[1]); });
+            if (!adal && !dLin.length) return;
+            fundid++;
+            lin += claudeLina(s.skipun, s.hvad, s.hvar);
+            dLin.forEach(function (d) { lin += claudeLina(d[0], d[1], '', null, 'an-cs-d'); });
+          });
+          if (lin) h += '<div class="an-h">' + esc(g.heiti) + (g.lysing ? ' <span>' + esc(g.lysing) + '</span>' : '') + '</div>' + lin;
+        });
+        var sk = skills.filter(function (e) { return passar(e.name, kv(e), e.lysing, hvar(e)); });
+        if (sk.length) {
+          fundid += sk.length;
+          h += '<div class="an-h">Fleiri skills <span>' + sk.length + ' · úr agentaskránni · virka í repóinu sem er nefnt</span></div>' +
+            sk.map(function (e) { return claudeLina('/' + e.name, kv(e) || cut(e.lysing, 110), hvar(e)); }).join('');
+        }
+        var ag = agentar.filter(function (e) { return passar(e.name, kv(e), e.lysing, persona(e)); });
+        if (ag.length) {
+          fundid += ag.length;
+          h += '<div class="an-h">Agentar <span>' + ag.length + ' · ræstir með orðum, ekki skástriki</span></div>' +
+            ag.map(function (e) { return claudeLina((e.emoji ? e.emoji + ' ' : '') + e.name + (persona(e) ? ' · ' + persona(e) : ''), kv(e) ? 'Kveikjuorð: ' + kv(e) : cut(e.lysing, 110), '', 'Notaðu ' + e.name + ': '); }).join('');
+        }
+        if (!fundid) h += '<div class="an-tom">Ekkert fannst fyrir „' + esc(claudeLeit) + '“.</div>';
+        h += '<p class="dim">Skástriksskipun skrifarðu fremst í lotu. Agent kallarðu með kveikjuorði eða „Notaðu &lt;nafn&gt;“. „alls staðar“ = hvaða mappa sem er; annars þarf lotan að vera í repóinu. Listinn uppfærður ' + esc(j.uppfaert || '—') + '.</p>';
+        box.innerHTML = h;
+        var inp = box.querySelector('#an-claude-leit');
+        inp.oninput = function () { claudeLeit = inp.value; var p = inp.selectionStart; teikna(); var i2 = box.querySelector('#an-claude-leit'); i2.focus(); try { i2.setSelectionRange(p, p); } catch (_) {} };
+      };
+      teikna();
+      box.onclick = function (ev) { var b = ev.target.closest('[data-afrita]'); if (b && !b.disabled) afrita(b.getAttribute('data-afrita'), b); };
+    }).catch(function (e) { box.innerHTML = '<div class="an-villa">Skipanalistinn náðist ekki: ' + esc(e.message) + '</div>'; });
   }
 
   /* Kúnnaminni: félög með minni (op=kunni) + félög án minnis úr data/felog.json. Hver lína: Kúnni (customer.html) · Spyrja (spyrja.html). */
@@ -628,6 +707,7 @@
     valinn = valinn === n ? null : n;
     teiknaNet();
     var e = entry(n); if (!sideEl) return;
+    if (sideEl.classList.contains('an-side-breid')) { sideEl.classList.remove('an-side-breid'); fitStageSeint(); }
     sideEl.onclick = null; sideEl.onkeydown = null;
     if (!e || valinn !== n) { sideEl.innerHTML = '<p class="dim">Smelltu á agent til að lýsa síðurnar hans og sjá hverja hann kallar á. Tvísmellur opnar Agentaskrána.</p>'; return; }
     var sid = eigandaSidur(e), und = (e.sidur || []).filter(function (s) { return s.hlutverk === 'undiragent'; });
@@ -729,6 +809,7 @@
     document.querySelectorAll('.spjald[data-spjald]').forEach(function (el) { if (el.style.display !== 'none') syn.push(el.getAttribute('data-spjald')); });
     saekja(syn);
     if (/^#agentanet/.test(location.hash || '')) openNet();
+    if (/^#claude-skipanir/.test(location.hash || '')) { openNet(); opnaSpjald('claude'); }   // hlekkurinn af Þjónustuborðinu (556, Tengingar)
     if (/^#bidstofa/.test(location.hash || '')) openBidstofa();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

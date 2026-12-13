@@ -267,6 +267,12 @@ Agnar biður um íslensku; upplesturinn á jarvis.html er alltaf enska.
   sameinar í `data/sidukort.json` + SIDUKORT-blokkina í `docs/AGENTASKRA.md`; lotur skrást í `charlize_sessions` (ný); göt-spjaldið les
   `verkefnalisti` (`category='villa'`, `status='beidni'`). Jarvis á síðurnar jarvis.html (15 spjöld), radd.html, afkastavakt.html,
   Afköst-flipann, Verkefnaskrá og verkefnalisti.html.
+- **13.12.2026 — Claude-skipanir á agentaborðinu:** hnappurinn „Claude-skipanir /“ fremst í mælalínu Agentanetsins opnar spjald
+  (`teiknaClaude` í `js/agentanet.js`) með því sem Agnar skrifar í Claude-lotu og hvernig það er ræst, afrita-takki á hverri línu.
+  Handvalið efni: `data/claude-skipanir.json` — bættu línu þar þegar ný skipun, skill eða plugin er sett upp (Agnar: „Ekki séns að ég
+  geti munað hvernig á að ræsa hitt og þetta og gleymi hvað er í boði“). Skills og agentar agentaskrárinnar birtast sjálfkrafa neðst.
+  Bein slóð `/jarvis.html#claude-skipanir`; hlekkurinn á hana er í Tengingar-spjaldinu (Yfirsýn → Kerfi) á Þjónustuborði Agnars
+  (slokkvitaeki `js/patches/556-yfirsyn-log.js`, `CLAUDE_SKIPANIR`).
 - **OPIÐ 04.11.2026 (ekki breytt — js er utan þessarar lotu):** `js/jarvis-voice.js:118` gefur Charlize-röddinni role „Verkstaðir“ — rangt,
   Charlize er kúnnaskrá (`kunnaskra`); verkstaðir eru nú `verkstadur` (The Rock). Sama skrá :88 merkir Statham „Rukkarinn — ógreitt“
   (rukkari er Jóakim, Statham er gagnaleidslur) og :41 gefur Arnold tvö störf (oryggi heitir nú Ripley). Fer á verkefnalistann.
