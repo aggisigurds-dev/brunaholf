@@ -49,6 +49,7 @@ const lokad = (v) => json(v === 503 ? 503 : v === 502 ? 502 : 401, { error: v ==
 // Ógreitt/ósent: SÖMU reglur og Kröfu yfirlit (krofu-yfirlit-bru.js) — búa í _krofu-flokkun.js.
 const K = require('./_krofu-flokkun');
 const N = require('./_vk-nytt');
+const TF = require('../../js/tima-flokkar.js');   // ein flokkun Tímaveru-tíma (13.12.2026)
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -68,7 +69,7 @@ exports.handler = async (event) => {
     if (event.httpMethod === 'POST') return await save(event);
     if (event.httpMethod !== 'GET') return json(405, { error: 'Method not allowed' });
     const q = event.queryStringParameters || {};
-    if (q.rukkad_timar) return await rukkadTimar();
+    if (q.rukkad_timar) return await rukkadTimar(Number(q.ar) || new Date().getFullYear());
     if (q.timavera_master) return await timaveraMaster(Number(q.ar) || new Date().getFullYear());
     if (q.nytt) return await nytt();
     if (q.samningar) { const h = await notandi(event); if (!h.ok) return lokad(h.villa); return await samningar(); }
@@ -106,16 +107,18 @@ function dedupe(list) {
 }
 
 // 09.12.2026 (Agnar: „með Fjallaböðin höfum við rukkað svipað marga tíma og heildin í Tímaveru") — rukkaðir tímar per
-// verkstað 2026: tímar á REIKNINGSFÆRÐUM drögum (status 'invoiced'; merged-börn eru 'merged' og teljast ekki tvisvar).
+// verkstað á völdu ári (?ar=, sjálfgefið yfirstandandi ár; 13.12.2026 — var harðkóðað 2026): tímar á REIKNINGSFÆRÐUM drögum (status 'invoiced'; merged-börn eru 'merged' og teljast ekki tvisvar).
 // Viðmótið ber þetta saman við Tímaveru-tímana (úr lifandi listanum) og flaggar verkstaði þar sem rukkað víkur frá unnu.
 // aliasMap fylgir svo viðmótið geti parað Tímaveru-verkheiti við worksite_name eins og billing gerir.
-async function rukkadTimar() {
+function rukkadTimabil(ar) { return { fraM: ar + '-01', tilM: (ar + 1) + '-01', fra: ar + '-01-01' }; }
+async function rukkadTimar(ar) {
+  const { fraM, tilM, fra } = rukkadTimabil(ar);
   const [drafts, aliases, pg, map, invs, allDrafts] = await Promise.all([
-    sbAll('invoice_drafts?select=worksite_name,work_month,status,hours_dagvinna,hours_eftirvinna,fixed_total&work_month=gte.2026-01&work_month=lt.2027-01'),
+    sbAll('invoice_drafts?select=worksite_name,work_month,status,hours_dagvinna,hours_eftirvinna,fixed_total&work_month=gte.' + fraM + '&work_month=lt.' + tilM),
     sb('project_aliases?select=canonical_name,alias'),
     sb('pricing_guide?select=worksite_name,dagvinna_rate,customer_name,kennitala'),
     sbAll('customer_worksite_map?select=worksite_name,customer_name,kt_greidanda'),
-    sbAll('invoices?select=id,tilvisun,customer_name,kt_greidanda,upphaed_total,status,utgafudagur,greidsla_date,worksite_match&source=eq.payday&status=in.(PAID,SENT)&utgafudagur=gte.2026-01-01'),
+    sbAll('invoices?select=id,tilvisun,customer_name,kt_greidanda,upphaed_total,status,utgafudagur,greidsla_date,worksite_match&source=eq.payday&status=in.(PAID,SENT)&utgafudagur=gte.' + fra),
     sbAll('invoice_drafts?select=worksite_name,payday_invoice_id,total_m_vsk,kennitala,customer_name&total_m_vsk=gt.1'),
   ]);
   const aliasMap = {}; for (const a of aliases) if (a && a.alias) aliasMap[a.alias] = a.canonical_name;
@@ -145,7 +148,7 @@ async function rukkadTimar() {
   // drögin segja óunninn en var RUKKAÐUR á Payday-reikningi (337 júní-Fjallaböðin, 367 Stangarhyl) birtist sem „rukkað síðar á X".
   // Röð: worksite_match → drög með payday_invoice_id = reikningur → drög með sömu upphæð (±0,5 %, sama kt ef þekkt) → kúnni með einn verkstað.
   const invoicesByWs = kortleggjaReikninga(invs, allDrafts, pg, map, aliasMap).byWs;
-  return json(200, { aliasMap, invoiced, drafted, draftMonths: draftMonthsOut, skipMonths: skipMonthsOut, invoicesByWs, knownWs, rateByWs, generated_at: new Date().toISOString() });
+  return json(200, { ar, aliasMap, invoiced, drafted, draftMonths: draftMonthsOut, skipMonths: skipMonthsOut, invoicesByWs, knownWs, rateByWs, generated_at: new Date().toISOString() });
 }
 
 // Payday-reikningur → verkstaður (09–10.12.2026). Röð: worksite_match → drög með payday_invoice_id = reikningur → drög með sömu
@@ -197,7 +200,6 @@ async function timaveraMaster(ar) {
     sbAll(`bok_bankafaerslur?select=id,bokunardagur,upphaed,motadili_kt&felag=eq.brunaholf&upphaed=gt.0&bokunardagur=gte.${fra}`).catch(() => []),
   ]);
   const aliasMap = {}; for (const a of aliases) if (a && a.alias) aliasMap[a.alias] = a.canonical_name;
-  const FASTIR = /landss?p[ií]tal|veikind|heklu\s*reit|dalvegur/i;
   const canon = (n) => { const t = String(n || '').trim(); return t ? (aliasMap[t] || t) : null; };
   const known = new Set([...pg.map((p) => canon(p.worksite_name)), ...map.map((m) => canon(m.worksite_name))].filter(Boolean));
   const rate = {}, kunni = {};
@@ -233,14 +235,16 @@ async function timaveraMaster(ar) {
   }
   for (const ws of [...Object.keys(byWs), ...Object.keys(drogBy)]) verk(ws);
   const listi = Object.values(V).map((o) => {
-    const ws = o.verk, rt = rate[ws] || 9951, inv = byWs[ws] || [], dr = (drogBy[ws] || []).sort((a, b) => String(a.manudur).localeCompare(String(b.manudur)));
+    const ws = o.verk, rt = rate[ws] || TF.SJALFGEFINN_TAXTI, inv = byWs[ws] || [], dr = (drogBy[ws] || []).sort((a, b) => String(a.manudur).localeCompare(String(b.manudur)));
     // Ósend drög = drög sem eru hvorki pöruð við reikning né frá mánuði sem síðari reikningur á verkið nær yfir (Stangarhyl júl+ágú = 367).
     const sidastaReikn = inv.reduce((m, x) => (String(x.dags || '').slice(0, 7) > m ? String(x.dags).slice(0, 7) : m), '');
     const ose = dr.filter((x) => !['invoiced', 'void', 'skipped', 'merged'].includes(String(x.stada)) && !x.sameinad && !x.a_reikningi && x.upphaed > 1 && (!sidastaReikn || String(x.manudur) > sidastaReikn));
     for (const x of dr) x.osent = ose.includes(x);
-    const tegund = FASTIR.test(ws) ? 'fastur' : (known.has(ws) ? 'timavinna' : 'innra');
+    // Flokkun: js/tima-flokkar.js. Verk utan verðskrár teljast tímavinna á sjálfgefnum taxta (Agnar 13.12.2026).
+    const flokkur = TF.flokka(ws, { known, aliasMap });
+    const tegund = TF.eldriTegund(flokkur);
     return {
-      verk: ws, tegund, kunni: kunni[ws] || null, taxti: rt,
+      verk: ws, tegund, flokkur, kunni: kunni[ws] || null, taxti: rt, utan_verdskrar: flokkur === 'utan_verdskrar',
       klst: r1(o.klst), faerslur: o.faerslur, virdi: Math.round(o.klst * rt),
       manudir: Object.entries(o.manudir).sort().map(([m, h]) => ({ manudur: m, klst: r1(h) })),
       starfsmenn: Object.entries(o.starfsmenn).map(([n, h]) => ({ nafn: n, klst: r1(h) })).sort((a, b) => b.klst - a.klst),
@@ -260,6 +264,7 @@ async function timaveraMaster(ar) {
       greitt: sum((x) => x.greitt) + opadir.filter((x) => x.greitt).reduce((a, x) => a + x.upphaed, 0),
       ogreitt: sum((x) => x.ogreitt) + opadir.filter((x) => !x.greitt).reduce((a, x) => a + x.upphaed, 0),
       osent_drog: sum((x) => x.osent_drog), verk_n: listi.length, opadir_n: opadir.length,
+      klst_flokkar: TF.ROD.reduce((o, k) => { o[k] = r1(sum((x) => x.klst, (x) => x.flokkur === k)); return o; }, {}),
       banki_til: bank.length ? String(bank.reduce((m, b) => (String(b.bokunardagur) > m ? String(b.bokunardagur) : m), '')).slice(0, 10) : null,
     },
     generated_at: new Date().toISOString(),
@@ -954,3 +959,5 @@ async function sb(qs) {
 }
 function resp(code, body, extra) { return { statusCode: code, headers: Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, extra || {}), body }; }
 function json(code, obj) { return resp(code, JSON.stringify(obj)); }
+
+exports._rukkadTimabil = rukkadTimabil;   // prófað í test/verkkaupar-rukkad-ar.test.js

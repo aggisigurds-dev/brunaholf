@@ -6,6 +6,11 @@
 //   year=2026   (default: current year)
 //   weeks=12    (default: 12 weeks in the weekly trend)
 //   topProjects=8  (default: 8 projects in stacked monthly chart)
+//   flokkar=timavinna,fastur  (13.12.2026: aðeins þessir flokkar úr js/tima-flokkar.js; tómt = allir)
+//   starfsmadur=<nafn>        (13.12.2026: aðeins þessi starfsmaður; tómt = allir)
+// Svarið ber líka starfsmenn_allir og flokkar_klst (reiknað ÓSÍAÐ) svo síuröndin geti sýnt valkosti og fjölda.
+
+const TF = require('../../js/tima-flokkar.js');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -19,11 +24,20 @@ exports.handler = async (event) => {
   const year = parseInt(p.year || String(new Date().getFullYear()), 10);
   const weeksWindow = clamp(parseInt(p.weeks || '12', 10), 4, 26);
   const topN = clamp(parseInt(p.topProjects || '8', 10), 3, 20);
+  const flokkar = String(p.flokkar || '').split(',').map((x) => x.trim()).filter((x) => TF.ROD.includes(x));
+  const starfsmadur = String(p.starfsmadur || '').trim();
 
   try {
-    const rows = await fetchAll(year);
-    const meta = await fetchMeta();
-    const report = build(rows, year, weeksWindow, topN, meta);
+    const [rows, meta, kort] = await Promise.all([fetchAll(year), fetchMeta(), fetchKort()]);
+    const allar = siaRadir(rows, { known: kort.known, aliasMap: kort.aliasMap });
+    const sidad = siaRadir(allar, { flokkar, starfsmadur });
+    const report = build(sidad, year, weeksWindow, topN, meta);
+    const fk = {}; for (const k of TF.ROD) fk[k] = 0;
+    for (const r of allar) fk[r.flokkur] += Number(r.hours) || 0;
+    for (const k of TF.ROD) fk[k] = round1(fk[k]);
+    report.flokkar_klst = fk;
+    report.starfsmenn_allir = [...new Set(allar.map((r) => r.employee).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'is'));
+    report.sia = { flokkar, starfsmadur };
     return json(200, report);
   } catch (err) {
     return json(500, { error: err.message || String(err) });
@@ -68,6 +82,38 @@ async function fetchMeta() {
     const arr = await r.json();
     return arr[0] || null;
   } catch { return null; }
+}
+
+// Verðskrá + kort + alias (sama smíð og timaveraMaster í verkkaupar.js). Bregðist kall → tómt; aldrei 500 út af þessu.
+async function fetchKort() {
+  const les = async (q) => {
+    try {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/${q}`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Range': '0-9999', 'Range-Unit': 'items' } });
+      return r.ok ? await r.json() : [];
+    } catch { return []; }
+  };
+  const [aliases, pg, map] = await Promise.all([
+    les('project_aliases?select=canonical_name,alias'), les('pricing_guide?select=worksite_name'), les('customer_worksite_map?select=worksite_name'),
+  ]);
+  const aliasMap = {}; for (const a of aliases) if (a && a.alias) aliasMap[a.alias] = a.canonical_name;
+  const canon = (n) => { const t = String(n || '').trim(); return t ? (aliasMap[t] || t) : null; };
+  const known = new Set([...pg.map((x) => canon(x.worksite_name)), ...map.map((x) => canon(x.worksite_name))].filter(Boolean));
+  return { aliasMap, known };
+}
+
+// Hreint (prófað í test/timavera-sia.test.js): setur flokkur á hverja röð (ef vantar) og síar eftir flokkum/starfsmanni.
+function siaRadir(rows, opts) {
+  const o = opts || {};
+  const fl = (o.flokkar || []).filter((x) => TF.ROD.includes(x));
+  const emp = String(o.starfsmadur || '').trim();
+  const out = [];
+  for (const r of rows || []) {
+    const f = r.flokkur || TF.flokka(r.project, { known: o.known, aliasMap: o.aliasMap });
+    if (fl.length && !fl.includes(f)) continue;
+    if (emp && r.employee !== emp) continue;
+    out.push(r.flokkur ? r : Object.assign({}, r, { flokkur: f }));
+  }
+  return out;
 }
 
 function build(rows, year, weeksWindow, topN, meta) {
@@ -124,7 +170,7 @@ function build(rows, year, weeksWindow, topN, meta) {
     .map(([project, hours]) => ({
       project,
       hours: round1(hours),
-      share: round1((hours / total) * 100),
+      share: total > 0 ? round1((hours / total) * 100) : 0,
     }))
     .sort((a, b) => b.hours - a.hours);
 
@@ -248,6 +294,8 @@ function json(statusCode, payload) {
   return resp(statusCode, JSON.stringify(payload), { 'content-type': 'application/json', ...cors() });
 }
 function resp(statusCode, body, headers) { return { statusCode, headers, body }; }
+
+exports._siaRadir = siaRadir;
 
 // ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
 { const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'timavera' }); }
