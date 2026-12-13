@@ -1137,3 +1137,16 @@ details.tvm-dagur>summary>div:first-child::before,details.ef-man .ef-man-t::befo
 details.tvm-dagur[open]>summary>div:first-child::before,details.ef-man[open] .ef-man-t::before{content:"\25BE"}
 details.ef-man:not([open]){padding-bottom:0;margin-bottom:8px}
 details.ef-man:not([open])>summary{margin-bottom:0;border-bottom:0}
+
+/* 13.12.2026 — á símaskjá koma upphæðirnar á Kröfu yfirliti beint undir hausinn, samstillingin þar fyrir neðan. */
+@media (max-width:700px){
+  body[data-skin="brunaholf"][data-v3] .kyf-wrap{display:flex;flex-direction:column}
+  body[data-skin="brunaholf"][data-v3] .kyf-wrap>*{order:3;min-width:0}
+  body[data-skin="brunaholf"][data-v3] .kyf-wrap>.kyf-head, body[data-skin="brunaholf"][data-v3] .kyf-wrap>#kyf-villa{order:0}
+  body[data-skin="brunaholf"][data-v3] .kyf-wrap>.kyf-cards{order:1}
+  body[data-skin="brunaholf"][data-v3] .kyf-wrap>.kyf-syncs{order:2;margin-bottom:12px}
+}
+@media (max-width:380px){
+  body[data-skin="brunaholf"][data-v3] .hub-sync{padding:2px 7px 2px 1px}
+  body[data-skin="brunaholf"][data-v3] .hub-sync button{font-size:11px;padding:4px 3px}
+}
