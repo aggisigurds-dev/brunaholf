@@ -222,7 +222,7 @@ body[data-skin="brunaholf"]{
        kort              #123a6e → #0a2752 → #071c3e, endar í síðugrunninum #051430          → hliðarstikan og dökkir takkar hér
        (síðugrunnurinn einn, #071c3c → #030b1c, var prófaður á stikuna 13.12 og las sem svartur við hlið ljósa efnisins)
      Áður: grár slate-navy brunahólf.is (#2a3f63 #1b2a4d #0d1526 #16213d #1f3052) — ekki endurvekja hann.
-     Sömu gildi eru í hönnunarkerfinu Brunahólf V3 (navy-700 … navy-950). */
+     Sömu gildi eru í hönnunarkerfinu Brunahólf V3 (navy-800, navy-850, navy-900, navy-950). */
   --header-bg-boss:linear-gradient(180deg,rgba(255,255,255,.07) 0,rgba(255,255,255,0) 15%),radial-gradient(40% 220% at 50% 0%,rgba(20,110,190,.35),rgba(0,0,0,0) 70%),linear-gradient(180deg,#0a2142 0%,#050f22 100%);
   --header-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 0 -1px 0 rgba(0,0,0,.6),0 10px 28px -10px rgba(0,0,0,.72);
   --sidebar-bg:linear-gradient(180deg,rgba(255,255,255,.045) 0,rgba(0,0,0,0) 20%),linear-gradient(180deg,#123a6e 0%,#0a2752 34%,#071c3e 68%,#051430 100%);
