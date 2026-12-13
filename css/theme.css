@@ -1129,3 +1129,11 @@ body[data-skin="brunaholf"][data-v3] .nl-kort-b.on{border-color:#071c3e!importan
   body[data-skin="brunaholf"] header.topbar #bhSkinToggle{font-size:0;padding:0 9px}
   body[data-skin="brunaholf"] header.topbar #bhSkinToggle::before{content:"\1F537";font-size:13px}
 }
+
+/* 13.12.2026 — aðeins nýjasti dagurinn (Mæting) og nýjasti mánuðurinn (Efniskostnaður) opinn. */
+details.tvm-dagur>summary,details.ef-man>summary{cursor:pointer;list-style:none;min-height:44px}
+details.tvm-dagur>summary::-webkit-details-marker,details.ef-man>summary::-webkit-details-marker{display:none}
+details.tvm-dagur>summary>div:first-child::before,details.ef-man .ef-man-t::before{content:"\25B8";display:inline-block;width:18px}
+details.tvm-dagur[open]>summary>div:first-child::before,details.ef-man[open] .ef-man-t::before{content:"\25BE"}
+details.ef-man:not([open]){padding-bottom:0;margin-bottom:8px}
+details.ef-man:not([open])>summary{margin-bottom:0;border-bottom:0}

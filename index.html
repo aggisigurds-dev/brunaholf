@@ -19607,12 +19607,13 @@ async function renderTvMaeting(t){
       // Gull þema (mockup 05): fasta taflan → flex-wrap raðir — nafn ·
       // „07:51 → 15:31 · 4,09 klst" (mætti grænt, hætti rautt á tímanum
       // sjálfum) · verkstaðapillur undir. Engin lárétt rennsla lengur.
-      list.innerHTML = staleBanner + d.days.map(day=>`
-        <div style="background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:12px;overflow:hidden;box-shadow:var(--shadow-sm)">
-          <div style="padding:11px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:var(--tbl-header)">
+      const opnirDagar = new Set([...list.querySelectorAll('details.tvm-dagur[open]')].map(x=>x.dataset.dagur));
+      list.innerHTML = staleBanner + d.days.map((day,i)=>`
+        <details class="tvm-dagur" data-dagur="${esc(day.date)}"${i===0 || opnirDagar.has(String(day.date)) ? ' open' : ''} style="background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:12px;overflow:hidden;box-shadow:var(--shadow-sm)">
+          <summary style="padding:11px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:var(--tbl-header)">
             <div style="font-family:var(--font-display);font-weight:600;color:var(--ink);font-size:15px;letter-spacing:.2px">${esc(dayLbl(day.date))}</div>
             <div style="font-size:12px;color:var(--muted);font-weight:600" class="ky-num">${day.staff.length} starfsm. · ${day.open_count?`<span style="color:var(--green)">${day.open_count} inni núna</span> · `:''}<span style="color:var(--ink)">${hf(day.total_hours)} klst${day.open_count?' hingað til':''}</span></div>
-          </div>
+          </summary>
           ${day.staff.map(s=>`
             <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:9px 18px;border-top:1px solid var(--line)">
               <span style="font-weight:600;color:var(--ink);text-transform:capitalize;min-width:140px">${esc(s.employee)}</span>
@@ -19636,7 +19637,7 @@ async function renderTvMaeting(t){
               ${notaReitur(day.date, n)}
               <span style="flex:1 1 100%;display:flex;flex-wrap:wrap">${(FM[day.date+'|'+n.toLowerCase()]||[]).map(fmChip).join('')}</span>
             </div>`).join('')}
-        </div>`).join('');
+        </details>`).join('');
     }catch(e){
       list.innerHTML = '<div style="padding:26px;color:var(--red);background:#fff;border:1px solid var(--red-line);border-radius:12px">Gat ekki sótt mætingu: '+esc(e.message||String(e))+'</div>';
     }
@@ -25293,14 +25294,15 @@ async function renderEfniskostnadur(t){
     const efManudir = (gr, itemFn) => {
       const man = [];
       for (const g of gr) { let m = man.find(x => x.month === g.month); if (!m) { m = { month: g.month, groups: [], total: 0, n: 0, otengt: 0 }; man.push(m); } m.groups.push(g); m.total += g.total_m_vsk; m.n += g.invoices.length; if (g.worksite === '(ótengt)') m.otengt += g.invoices.length; }
-      return man.map(m => `
-        <section class="ef-man">
-          <div class="ef-man-h">
+      const opnirMan = new Set([...document.querySelectorAll('details.ef-man[open]')].map(x=>x.dataset.man));
+      return man.map((m,i) => `
+        <details class="ef-man" data-man="${escapeAttr(m.month)}"${i===0 || fMonth || fWs || opnirMan.has(m.month) ? ' open' : ''}>
+          <summary class="ef-man-h">
             <div><span class="ef-man-t">${escapeHtml(monthLabelStatic(m.month))}</span><span class="ef-man-m">${m.n} ${m.n===1?'reikningur':'reikningar'} · ${m.groups.filter(g=>g.worksite!=='(ótengt)').length} verkstaðir${m.otengt ? ` · <span style="color:var(--warn);font-weight:600">${m.otengt} ótengd${m.otengt>1?'ir':'ur'}</span>` : ''}</span></div>
             <div class="ef-man-amt">${fmt(m.total)} kr<small>m. vsk</small></div>
-          </div>
+          </summary>
           ${m.groups.map(itemFn).join('')}
-        </section>`).join('');
+        </details>`).join('');
     };
 
     const html = `
