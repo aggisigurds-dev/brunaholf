@@ -15,16 +15,34 @@
 --   2025: úttektir 17.638.872 · kerfi 4.425.359 · búðarsala 21.110.452 · óflokkað 52.579 (6 raðir) = 43.227.262
 --   2026 jan–maí: úttektir 7.262.950 · kerfi 2.023.895 · búðarsala 3.269.155 · óflokkað 6.132.365 (203 raðir, PDF ólesin) = 18.688.365
 --
+-- Uppfært sama dag: Stólpaútprentanir jan–maí 2026 í Drive (839 PDF í þremur möppum) lesnar með reikningar-rename
+-- (action 'scan': skráir aðeins flokkun í reikningar_rename_log, engu breytt í Drive). Óflokkað 2026 fór úr 203 röðum í 8:
+--   2026 jan–maí: úttektir 8.020.569 · kerfi 2.036.114 · búðarsala 8.075.935 · óflokkað 555.747 (8 raðir, PDF fannst ekki) = 18.688.365
+--   2025 (eftir regluna „næst Stólpaupphæð“): úttektir 17.672.784 · kerfi 4.391.447 · búðarsala 21.110.452 · óflokkað 52.579 = 43.227.262
+--
 -- Ein röð per röð í stolpi_reikningar (engin margföldun: allar hliðartöflur eru þjappaðar á reikningsnúmer).
 -- Engin nöfn né kennitölur. Lesið með service-role úr netlify/functions/rekstrarskyrsla.js (árshamur).
 -- Afturköllun: drop view if exists public.v_stolpi_tegund;
 
 create or replace view public.v_stolpi_tegund with (security_invoker = true) as
-with l as (
-  select distinct on (nr) nr, flokkur
-  from (select regexp_replace(coalesce(reikn_nr,''),'[^0-9]','','g') as nr, flokkur, updated_at
-        from public.reikningar_rename_log where flokkur is not null) h
-  where nr <> '' order by nr, updated_at desc
+with lg as (
+  select regexp_replace(coalesce(reikn_nr,''),'[^0-9]','','g') as nr, flokkur, updated_at,
+         nullif(left(regexp_replace(coalesce(upphaed,''),'[^0-9]','','g'), 12),'')::numeric as upph
+  from public.reikningar_rename_log where flokkur is not null
+),
+s as (
+  select reikn_nr, dags, upphaed, tegund, kt10, vidskiptategund,
+         regexp_replace(coalesce(reikn_nr,''),'[^0-9]','','g') as nr,
+         regexp_replace(coalesce(kredit_tengsl,''),'[^0-9]','','g') as tnr
+  from public.stolpi_reikningar
+),
+-- Fleiri en eitt lesið skjal getur borið sama reikningsnúmer (tvítök, kreditnóta merkt upprunalega númerinu, eða númer
+-- lesið af röngu skjali: 107643 las 13.12 skjal upp á 235.915 kr þótt reikningurinn sé 193.600 kr). Skjalið sem er næst
+-- Stólpaupphæðinni ræður; standi þau jöfn ræður nýjasti lesturinn.
+l as (
+  select distinct on (s.reikn_nr) s.reikn_nr, lg.flokkur
+  from s join lg on lg.nr = s.nr and s.nr <> ''
+  order by s.reikn_nr, abs(coalesce(lg.upph, 1e15) - round(abs(s.upphaed))) asc, lg.updated_at desc
 ),
 cd as (
   select regexp_replace(coalesce(invoice_number,''),'[^0-9]','','g') as nr,
@@ -39,12 +57,6 @@ rl as (
          bool_or(lysing ~* 'akstur|sk[ýy]rsluger') as utt
   from public.reikningslinur group by 1
 ),
-s as (
-  select reikn_nr, dags, upphaed, tegund, kt10, vidskiptategund,
-         regexp_replace(coalesce(reikn_nr,''),'[^0-9]','','g') as nr,
-         regexp_replace(coalesce(kredit_tengsl,''),'[^0-9]','','g') as tnr
-  from public.stolpi_reikningar
-),
 eigin as (
   select s.*,
     case when l.flokkur = 'slokkvitaeki' then 'uttekt' when l.flokkur = 'brunakerfi' then 'kerfi' when l.flokkur = 'verslun' then 'bud'
@@ -58,7 +70,7 @@ eigin as (
          when rl.nr is not null then 'reikningslínur'
          when s.vidskiptategund in ('uttekt','brunakerfi','vatnsudakerfi','slokkvikerfi','bud') then 'stólpi' end as hm
   from s
-  left join l  on s.nr <> '' and l.nr  = s.nr
+  left join l  on l.reikn_nr = s.reikn_nr
   left join cd on s.nr <> '' and cd.nr = s.nr
   left join rl on s.nr <> '' and rl.nr = s.nr
 ),
