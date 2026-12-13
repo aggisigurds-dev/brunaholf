@@ -154,3 +154,18 @@ tengt hverri sölu (vörukostnaður per sölulínu er ekki aðskilinn frá almen
 — en eru EKKI hagnaðartala (laun vantar). Efnahagsreikningur er ekki ábyrgt að setja upp fyrr en
 bankafærslur eru ferskar og birgðaverðlagning er lokið — annars er það ágiskun með tölum sem líta út
 fyrir að vera mældar.
+
+**Reynt 13.12.2026 (Agnar #90): sjálfvirk pörun á þessar 112 óverðlögðu vörur við raunverulega innkaupareikninga
+(`innkaupabokari`, `kostnadur.linur`).** Engin öruggt pörun fannst — reikningslínur bera vörumerkis-/módel-heiti
+(„Reykskynjari Opt. SND-500-S 9V", „Reykskynjari Zorro stakur") en `vorur`-skráin ber almenn heiti
+(„Reykskynjari", „Reykskynjari 2") án sameiginlegs vörunúmers, svo verðið er stærðar-/módel-háð og ekki
+einhlítt (t.d. reykskynjarar 1.815–9.051 kr hjá sama birgi, O-hringir 24–54 kr eftir stærð). Agentinn
+HAFNAÐI því réttilega að giska. Raunhæf leið héðan: Agnar/birgdastjóri staðfesta verðin handvirkt af
+núverandi verðlistum birgja — ekki sjálfvirkt úr núverandi gögnum.
+
+**Nýtt 13.12.2026 (Agnar #91): sjónrænt merki á kaupverði í Birgðir-síðunni (`js/patches/36-stock-management.js`).**
+Ný dálkur `vorur.kostnadarverd_heimild` (texti, NULL=engin heimild). Kaupverð-reiturinn sýnir nú lítið
+SVG-merki: grænt ✓ (`ik('stadfest')`) með tooltip=heimildin þegar heimild er skráð, gult ⚠ (`ik('giskad')`)
+þegar kaupverð er sett en engin heimild er skráð. Handvirk breyting í reitnum núllstillir heimildina
+(innsláttur án reikningstilvísunar er ekki "staðfest"). Þetta sýnir strax — án þess að lesa þessa skrá —
+hvaða kaupverð á kerfið má treysta og hvaða eru áætlun.
