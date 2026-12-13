@@ -85,7 +85,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://osfdzskyvisifcwyjkuk.supabase.co">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=IBM+Plex+Mono:wght@500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/theme.css?v=20261213d">
 <script src="/js/verkstadur.js?v=20261118a"></script>
 <style>
@@ -3437,6 +3437,7 @@ function renderVidskiptavinir(t) {
   if (!document.getElementById('vk-css')) {
     const s = document.createElement('style');
     s.id = 'vk-css';
+    const V3 = 'html:not([data-theme="dark"]) body[data-skin="brunaholf"][data-tab="vidskiptavinir"]';
     s.textContent = `
       .vk-wrap{max-width:1380px;margin:0 auto;padding:16px 16px 48px}
       .vk-top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 14px}
@@ -3506,13 +3507,6 @@ function renderVidskiptavinir(t) {
       .vk-name{margin:0;font-family:var(--font-display,Georgia,serif);font-size:26px;font-weight:800;line-height:1.1;letter-spacing:-.01em;color:var(--ink)}
       .vk-sub{font-family:var(--font-mono,ui-monospace,monospace);font-size:12px;color:var(--muted);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap}
       .vk-dact{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-      .vk-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;padding:14px 18px 4px}
-      .vk-kpis .boss-kpi{padding:10px 12px}
-      .vk-kpis .k-label{font-family:var(--font-mono,ui-monospace,monospace);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-      .vk-kpis .k-num{font-family:var(--font-display,Georgia,serif);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);margin-top:2px}
-      .vk-kpis .osent .k-num{color:#b5522a}.vk-kpis .ogreitt .k-num{color:#8a6a1c}.vk-kpis .greitt .k-num{color:#2f7a4a}
-      .vk-kpis .k-sub{font-family:var(--font-mono,ui-monospace,monospace);font-size:11px;color:var(--muted);margin-top:3px;white-space:nowrap}
-      .vk-kpis .vk-tv-kpi .k-num{color:#2f6a7a}
       /* Tímavera-flipi (08.12.2026) */
       .vk-tv-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0 0 12px}
       .vk-tv-sum .boss-kpi{padding:10px 12px}
@@ -3693,6 +3687,86 @@ function renderVidskiptavinir(t) {
         .vk-name{font-size:22px}
         .vk-fact.wide{grid-column:auto}
       }
+      /* 13.12.2026 — peningarnir fyrst: ógreitt í hausnum */
+      .vk-dh{flex-wrap:wrap;gap:8px 16px}
+      .vk-dh .vk-dt{flex:1 1 260px}
+      .vk-r1{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 20px}
+      .vk-tolur{font-size:13.5px;margin-top:6px;font-variant-numeric:tabular-nums}
+      .vk-nedri{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 16px;margin-top:4px}
+      .vk-nedri .vk-sub{flex:1 1 260px}
+      .vk-stada{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+      .vk-stada:empty{display:none}
+      .vk-stada b{font-family:var(--font-display,Georgia,serif);font-size:28px;font-weight:700;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+      .vk-stada-l{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+      .vk-stada-g{font-size:12px;color:var(--warn,#b5522a)}
+      .vk-tabs .vk-tab{padding:9px 11px;font-size:13px;white-space:nowrap}
+      .vk-tabs .vk-tab .n{margin-left:5px}
+      .vk-pane .vk-tv-sum{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+      .vk-pane .vk-tv-sum .k-num{font-size:20px;white-space:nowrap}
+      .vk-led{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+      .vk-led.warn{background:#e8a100;box-shadow:0 0 7px rgba(232,161,0,.6),0 0 0 3px rgba(232,161,0,.15)}
+      .vk-led.bad{background:#ef4444;box-shadow:0 0 7px rgba(239,68,68,.6),0 0 0 3px rgba(239,68,68,.15)}
+      .vk-led.ok{background:#1fb257;box-shadow:0 0 7px rgba(31,178,87,.6),0 0 0 3px rgba(31,178,87,.15)}
+      @media(max-width:600px){
+        .vk-dh .vk-dt{flex-basis:100%}
+        .vk-stada{width:100%}
+        .vk-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:10px 10px 0}
+        .vk-tabs .vk-tab{min-height:44px;padding:6px 3px;font-size:12.5px;white-space:normal}
+        .vk-pane .vk-tv-sum{grid-template-columns:repeat(2,minmax(0,1fr))}
+        .vk-pane .vk-tv-sum .boss-kpi{padding:10px 9px}
+        .vk-pane .vk-tv-sum .k-num{font-size:16px}
+        .vk-tab .n{display:inline-block;margin-left:4px}
+      }
+      /* 13.12.2026 (Agnar: „brunaholf v3 litirnir fyrir brunahólf þema" · „notast við design system v2 eða v3") — hönnunarkerfið
+         Brunahólf V3: dökkblátt eingöngu á hausum, virkum flipa og valinni línu; ljóst efni; appelsínugult sem brún og aðalaðgerð.
+         Aðeins ljóst Brunahólfs-skinn á Viðskiptavina-síðunni — Boss og dökkt þema halda sínum litum. */
+      ${V3} main{background:#e9f0fa}
+      ${V3} .vk-wrap, ${V3} .vk-ov{--ink:#0b1c3d;--ink-2:#334a70;--muted:#51607d;--line:#e3ebf6;--line-2:#dce5f2;--edge:#cdd9ea;--card:#fff;--bg:#f2f6fc;--bg-2:#eef3fb;--gold:#ff6702;--gold-600:#e25000;--gold-700:#b34105;--warn:#8f5500;--panel-bg:#fff;--border:#cdd9ea;--radius:7px;--radius-sm:7px;--panel-shadow:0 1px 2px rgba(2,25,60,.08);--font-display:Poppins,system-ui,sans-serif;--font-ui:Poppins,system-ui,sans-serif;--font-mono:Poppins,system-ui,sans-serif;font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif}
+      ${V3} .vk-wrap{color:#0b1c3d}
+      ${V3} .vk-wrap .boss-h1{color:#0b1c3d;text-shadow:none;font-weight:700}
+      ${V3} .vk-wrap .boss-panel-head{background:linear-gradient(180deg,#123a6e,#071c3e);color:#fff;border-image:none;border-bottom:2px solid #ff6702;box-shadow:none}
+      ${V3} .vk-wrap .boss-panel-title, ${V3} .vk-wrap .vk-name{color:#fff;text-shadow:none}
+      ${V3} .vk-wrap .boss-panel-head :is(.vk-sub,.vk-tolur,.vk-yf-lina,.vk-allir,.vk-rod-row,.vk-rod-row label,.vk-rod-row span){color:#c9d3e3}
+      ${V3} .vk-wrap .boss-panel-head .vk-stada-g{color:#ffc4b8}
+      ${V3} .vk-wrap .boss-kpi{background:#f2f6fc;border:1px solid #dce5f2;border-image:none;border-radius:7px;box-shadow:none}
+      ${V3} .vk-wrap .boss-kpi :is(.k-label,.k-sub,.k-meta){color:#51607d;text-shadow:none}
+      ${V3} .vk-wrap .boss-kpi .k-num{color:#0b1c3d;text-shadow:none}
+      ${V3} .vk-wrap .boss-kpi.greitt .k-num{color:#0b7a3b}
+      ${V3} .vk-wrap .boss-kpi.ogreitt .k-num{color:#8f5500}
+      ${V3} .vk-wrap .boss-kpi.osent .k-num{color:#b42318}
+      ${V3} .vk-wrap button.vk-yf-k:hover{box-shadow:0 0 0 1px #ff6702}
+      ${V3} .vk-wrap button.vk-yf-k.on{box-shadow:0 0 0 2px #ff6702}
+      ${V3} .vk-wrap :is(.boss-btn.ivory,.vk-edit-btn,.vk-yf-btn){background:#fff;border:1px solid #cdd9ea;border-radius:7px;color:#334a70;box-shadow:none;text-shadow:none}
+      ${V3} .vk-wrap .boss-panel-head :is(.boss-btn.ivory,.vk-yf-btn){background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:#fff}
+      ${V3} .vk-wrap .vk-top #vk-new{background:linear-gradient(180deg,#c8500a,#b34105);border-color:#a53c04;color:#fff;font-weight:600}
+      ${V3} .vk-ov .vk-save{background:linear-gradient(180deg,#c8500a,#b34105);border-color:#a53c04;color:#fff}
+      ${V3} .vk-wrap .vk-tabs{background:#f2f6fc;border-bottom:1px solid #cdd9ea;gap:4px}
+      ${V3} .vk-wrap .vk-tab{background:#fff;border-color:#cdd9ea;color:#334a70;border-radius:7px 7px 0 0;font-weight:600}
+      ${V3} .vk-wrap .vk-tab .n{background:rgba(11,28,61,.08)}
+      ${V3} .vk-wrap .vk-tab.on{background:linear-gradient(180deg,#123a6e,#0a2752);border-color:#071c3e;color:#fff;box-shadow:inset 0 -2px 0 #ff6702}
+      ${V3} .vk-wrap .vk-tab.on .n{background:rgba(255,255,255,.18)}
+      ${V3} .vk-wrap .vk-row .s span.osent{background:#fdecea;color:#b42318}
+      ${V3} .vk-wrap .vk-row .s span.ogreitt{background:#fdf4df;color:#8f5500}
+      ${V3} .vk-wrap .vk-row .s span.ibokun{background:#eaf0fe;color:#1d4ed8}
+      ${V3} .vk-wrap .vk-row.sel{background:linear-gradient(180deg,#123a6e,#071c3e);color:#fff;box-shadow:inset 3px 0 0 #ff6702}
+      ${V3} .vk-wrap .vk-row.sel .m{color:#c9d3e3}
+      ${V3} .vk-wrap .vk-row.sel .s span{background:rgba(255,255,255,.14);color:#fff}
+      ${V3} .vk-wrap .vk-yf-r .a i.ny{background:#123a6e;color:#fff}
+      ${V3} .vk-wrap .vk-yf-r .a i.os{background:#fdecea;color:#b42318}
+      ${V3} .vk-wrap .vk-yf-r .a i.gr{background:#eaf7ee;color:#0b7a3b}
+      ${V3} .vk-wrap .vk-yf-r .a i.se{background:#fdf4df;color:#8f5500}
+      ${V3} .vk-wrap :is(.vk-yf-r .b .warn,.vk-yf-k .k-meta b){color:#b42318}
+      ${V3} .vk-wrap .vk-chip.on{background:#123a6e;border-color:#071c3e;color:#fff;box-shadow:inset 0 -3px 0 #ff6702}
+      ${V3} .vk-wrap .vk-chip.on small{color:#c9d3e3}
+      ${V3} .vk-wrap .vk-pill.greitt{background:#eaf7ee;color:#0b7a3b}
+      ${V3} .vk-wrap .vk-pill.ogreitt{background:#fdf4df;color:#8f5500}
+      ${V3} .vk-wrap .vk-pill.osent{background:#fdecea;color:#b42318}
+      ${V3} .vk-wrap .vk-tv-tbl{font-size:12px}
+      ${V3} .vk-wrap .vk-tv-tbl :is(th,td){padding:5px 5px}
+      ${V3} .vk-wrap .vk-tv-tbl small, ${V3} .vk-wrap .vk-up-det summary small{font-size:11px}
+      ${V3} .vk-wrap .vk-tv-tbl td.ok{color:#0b7a3b}
+      ${V3} .vk-wrap .vk-tv-tbl td.warn{color:#8f5500}
+      ${V3} .vk-wrap :is(.k-label,.vk-mail .hf,.vk-fact label,.vk-tv-tbl th,.vk-tbl th,.vk-tab .n,.vk-tag,.vk-pill,.vk-row .s span,.vk-yf-r .a i,.vk-pd b,.vk-sect-lbl){font-size:11px;letter-spacing:.05em}
     `;
     document.head.appendChild(s);
   }
@@ -3738,6 +3812,12 @@ function renderVidskiptavinir(t) {
   const vkKlst = n => String(Math.round((Number(n) || 0) * 10) / 10).replace('.', ',');
   // 13.12.2026 (Agnar: „stemmir ekkkkiii"): `ogreitt` frá þjóninum telur líka drög „Sent í bókun" sem eiga enga kröfu í Payday
   // (JÁVERK 4.459.020, Deluxe 3.286.676). Hér er ÓGREITT = ógreiddir reikningar (stemmir við Reikningar-flipann) og Í BÓKUN sér.
+  // sendar kröfur greiðandans (ekki drög, ógiltar né kredit) + það sem er komið fram yfir eindaga — haus og „Um verkið" nota sömu tölu
+  const vkKrofurSendar = d => {
+    const idag = new Date().toISOString().slice(0, 10), summa = a => a.reduce((s, v) => s + (Number(v.upphaed_total) || 0), 0);
+    const send = (d.krofur || []).filter(v => !['drog', 'ogilt', 'kredit'].includes(v.stada));
+    return { send, sum: summa(send), gjf: summa(send.filter(v => { const e = String(v.eindagi || v.gjalddagi || '').slice(0, 10); return v.stada === 'ogreitt' && !v.falid && e && e < idag; })) };
+  };
   const vkOgr = x => Math.max(0, (Number((x || {}).ogreitt) || 0) - (Number((x || {}).i_bokun) || 0));
   const vkIso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const vkNaer = s => { const d = String(s || '').slice(0, 10); if (!d) return ''; const n = new Date(); if (d === vkIso(n)) return 'í dag';
@@ -3750,7 +3830,7 @@ function renderVidskiptavinir(t) {
     const osent = sum('osent'), ibok = sum('i_bokun'), ogreitt = sum('ogreitt') - ibok, gjaldf = sum('gjaldfallid'), greittAr = sum('greitt_ar');
     const nOs = S.filter(x => x.osent > 0).length, nOg = S.filter(x => vkOgr(x) > 0).length, nAn = S.filter(x => x.an_greidanda).length;
     const N = VKNYTT, T = N && N.talning;
-    const falid = !!vidmotLesa('vk_yf_falid', false);
+    const falid = !!vidmotLesa('vk_yf_falid', true);
     const sia = vidmotLesa('vk_sia', '');
     const tala = n => komid ? vkMoney(n) + ' kr' : '…';
     const lina = falid
@@ -3803,7 +3883,7 @@ function renderVidskiptavinir(t) {
     }
     el.innerHTML = html;
     if (!el.__bundid) { el.__bundid = true; el.addEventListener('click', e => {
-      if (e.target.closest('#vk-yf-fela')) { vidmotSetja('vk_yf_falid', !vidmotLesa('vk_yf_falid', false)); teiknaYfirlit(); return; }
+      if (e.target.closest('#vk-yf-fela')) { vidmotSetja('vk_yf_falid', !vidmotLesa('vk_yf_falid', true)); teiknaYfirlit(); return; }
       const sb = e.target.closest('[data-vk-sia]'); if (sb) { const v = sb.dataset.vkSia; vidmotSetja('vk_sia', vidmotLesa('vk_sia', '') === v ? '' : v); teiknaLista(); teiknaYfirlit(); return; }
       const m = e.target.closest('[data-vk-meira]'); if (m) { const on = m.closest('.vk-yf-col').classList.toggle('allt'); m.textContent = on ? 'Sýna færri' : m.dataset.texti; return; }
       const o = e.target.closest('[data-vk-opna]'); if (o && o.dataset.vkOpna) { leit = ''; const si = wrap.querySelector('#vk-search'); if (si) si.value = '';
@@ -3892,8 +3972,7 @@ function renderVidskiptavinir(t) {
   // Samantekt úr því sem kerfið VEIT: verðskrá, sendum kröfum, ósendum drögum, efni úr Redder, kostnaði á stað og pósti.
   // Ekkert er ályktað eða skáldað — lína sem á sér enga heimild birtist ekki.
   function umVerkidHtml(name, d, i, S){
-    const idag = new Date().toISOString().slice(0, 10);
-    const send = (d.krofur || []).filter(v => !['drog', 'ogilt', 'kredit'].includes(v.stada));
+    const K = vkKrofurSendar(d), send = K.send;
     const drog = d.drog || [], pgR = hopar()[name] || [];
     const wsl = [...new Set([...pgR.map(w => w.worksite_name), ...(d.map || []).map(m => m.worksite_name), ...drog.map(x => x.worksite_name), ...send.map(v => v.worksite_match)].filter(Boolean))];
     const lin = [], L = (lbl, html) => { if (html) lin.push('<dt>' + lbl + '</dt><dd>' + html + '</dd>'); };
@@ -3905,13 +3984,11 @@ function renderVidskiptavinir(t) {
       : (wsl.length ? '<span class="warn">Engin verðskrá skráð</span>' : ''));
     const man = [...send.map(v => String(v.utgafudagur || v.gjalddagi || '').slice(0, 7)), ...drog.map(x => String(x.work_month || '').slice(0, 7))].filter(x => /^\d{4}-\d{2}$/.test(x)).sort();
     if (man.length) L('Tímabil', man[0] === man[man.length - 1] ? manHeiti(man[0]) : 'frá ' + manHeiti(man[0]) + ' til ' + manHeiti(man[man.length - 1]));
-    const sentSum = send.reduce((a, v) => a + (Number(v.upphaed_total) || 0), 0), klst = drog.reduce((a, x) => a + (Number(x.hours) || 0), 0);
+    const sentSum = K.sum, klst = drog.reduce((a, x) => a + (Number(x.hours) || 0), 0);
     const osent = Number(S.osent) || 0;
     L('Umfang', [send.length ? send.length + (send.length === 1 ? ' krafa send' : ' kröfur sendar') + ' · ' + vkMoney(sentSum) + ' kr' : 'Engin krafa send enn',
       osent > 0 ? 'ósent ' + vkMoney(osent) + ' kr' + (drog.length ? ' (' + drog.length + ' drög' + (klst ? ', ' + vkKlst(klst) + ' klst' : '') + ')' : '') : ''].filter(Boolean).join(' — '));
-    const og = Number(S.ogreitt) || 0;
-    const gjf = send.filter(v => { const e = String(v.eindagi || v.gjalddagi || '').slice(0, 10); return v.stada === 'ogreitt' && !v.falid && e && e < idag; })
-      .reduce((a, v) => a + (Number(v.upphaed_total) || 0), 0);
+    const og = vkOgr(S), gjf = K.gjf;
     L('Staða', og > 0 ? '<span class="warn">Ógreitt ' + vkMoney(og) + ' kr</span>' + (gjf > 0 ? ' · þar af ' + vkMoney(gjf) + ' kr fram yfir eindaga' : '')
       : (send.length ? 'Allt sem hefur verið sent er greitt' : ''));
     // verk greiðandans í samningsviðræðum (SV-panelinn efst) — uppfærist þegar þau hlaðast (uppfaeraUmVerkid)
@@ -3933,7 +4010,7 @@ function renderVidskiptavinir(t) {
     const s1 = (d.samskipti || [])[0];
     if (s1) L('Síðustu samskipti', vkDate(s1.received_at) + ' · ' + escapeHtml(s1.sender_name || s1.sender_email || '') + ' — ' + escapeHtml(vkHreintEfni(s1.subject) || '(án efnis)'));
     const krofuLinur = lykilSetningar(i.general_notes);
-    return '<div class="vk-sec" id="vk-um-sec"><div class="vk-sec-h"><span class="boss-plate">03</span>Um verkið <small>samantekt úr verðskrá, kröfum, drögum, efni og pósti</small></div>'
+    return '<div class="vk-sec" id="vk-um-sec"><div class="vk-sec-h"><span class="boss-plate">06</span>Um verkið <small>samantekt úr verðskrá, kröfum, drögum, efni og pósti</small></div>'
       + (lin.length ? '<dl class="vk-um">' + lin.join('') + '</dl>' : '<div class="vk-muted">Ekkert skráð enn um þennan greiðanda — engin verðskrá, kröfur, drög né póstur.</div>')
       + krofuLinur.map(s => '<div class="vk-um-krafa">' + escapeHtml(s) + '</div>').join('')
       + '<div style="margin-top:10px"><button type="button" class="vk-edit-btn" data-vk-nyttsv style="margin:0">＋ Skrá verk í samningsviðræður</button></div></div>';
@@ -3963,7 +4040,7 @@ function renderVidskiptavinir(t) {
     const leitarord = netf ? (ALMENN.test(len) ? netf : len) : String(name || '').replace(/[,.]?\s*\b(ehf|hf|slf|sf|ses|ohf)\b\.?\s*$/i, '').trim();
     const iSkra = ktD.length === 10 && (d.stadir || []).length > 0;
     const leitBtn = '<button type="button" class="vk-edit-btn" data-vk-postleit data-kt="' + (iSkra ? escapeAttr(kt) : '') + '" data-nafn="' + escapeAttr(leitarord) + '" style="margin:8px 0 0">'
-      + (iSkra ? '🔎 Allur póstur á kt. ' + escapeHtml(kt) + ' — Póstsaga' : '🔎 Leita í öllum pósti að „' + escapeHtml(leitarord) + '"') + '</button>';
+      + (iSkra ? 'Allur póstur á kt. ' + escapeHtml(kt) + ' — Póstsaga' : 'Leita í öllum pósti að „' + escapeHtml(leitarord) + '"') + '</button>';
     const rad = M.map((m, ix) => {
       const full = String(m.body_preview || '');
       const vid = Array.isArray(m.attachment_names) ? m.attachment_names.filter(Boolean) : [];
@@ -3982,7 +4059,7 @@ function renderVidskiptavinir(t) {
         + (ath ? '<div class="ath">' + ath + '</div>' : '') + '</div></div>';
     }).join('');
     const fj = M.length >= 40 ? '40 nýjustu póstar' : M.length + (M.length === 1 ? ' póstur' : ' póstar');
-    return '<div class="vk-sec"><div class="vk-sec-h"><span class="boss-plate">06</span>Samskipti <small>' + (M.length ? fj + ' · ' : '') + 'úr pósthólfum Brunahólfs og Eldklárs</small></div>'
+    return '<div class="vk-sec" style="border-top:0"><div class="vk-sec-h"><span class="boss-plate">03</span>Samskipti <small>' + (M.length ? fj + ' · ' : '') + 'úr pósthólfum Brunahólfs og Eldklárs</small></div>'
       + (M.length ? '<div class="vk-mails">' + rad + '</div>'
         + (M.length > SYNT ? '<button type="button" class="vk-edit-btn" data-vk-allirpostar data-texti="Sýna alla ' + M.length + '" style="margin:8px 8px 0 0">Sýna alla ' + M.length + '</button>' : '')
         : '<div class="vk-muted">Engir póstar fundust sem nefna verkstaðina eða greiðandann.</div>') + leitBtn + '</div>';
@@ -4212,24 +4289,29 @@ function renderVidskiptavinir(t) {
     const grouped = hopar(); const ws = grouped[name] || [];
     col.innerHTML = `<div class="boss-panel vk-d">
       <div class="boss-panel-head vk-dh"><span class="boss-plate">02</span><span class="vk-dmynd" id="vk-dmynd"></span>
-        <div class="vk-dt"><h2 class="vk-name">${escapeHtml(name)}</h2><div class="vk-sub" id="vk-sub"></div></div>
-        <div class="vk-dact">
-          <button type="button" class="boss-btn ivory" id="vk-hreyf" title="Hreyfingaryfirlit greiðandans í bókhaldi Brunahólfs">📒 Hreyfingar</button>
-          <button type="button" class="boss-btn ivory" data-vk-addws="${escapeAttr(name)}">＋ Verkstaður</button>
+        <div class="vk-dt">
+          <div class="vk-r1"><h2 class="vk-name">${escapeHtml(name)}</h2><div class="vk-stada" id="vk-stada"></div></div>
+          <div class="vk-tolur" id="vk-tolur"></div>
+          <div class="vk-nedri"><div class="vk-sub" id="vk-sub"></div>
+            <div class="vk-dact">
+              <button type="button" class="boss-btn ivory" id="vk-hreyf" title="Hreyfingaryfirlit greiðandans í bókhaldi Brunahólfs">Hreyfingar</button>
+              <button type="button" class="boss-btn ivory" data-vk-addws="${escapeAttr(name)}">＋ Verkstaður</button>
+            </div>
+          </div>
         </div>
       </div>
+      <div id="vk-vidvorun"></div>
       <div class="vk-tabs" role="tablist">
-        <button type="button" class="vk-tab on" role="tab" data-vk-tab="fjarmal">Yfirlit</button>
-        <button type="button" class="vk-tab" role="tab" data-vk-tab="uppgjor">Reikningar <span class="n">…</span></button>
+        <button type="button" class="vk-tab on" role="tab" data-vk-tab="uppgjor">Reikningar <span class="n">…</span></button>
+        <button type="button" class="vk-tab" role="tab" data-vk-tab="samskipti">Samskipti <span class="n">…</span></button>
+        <button type="button" class="vk-tab" role="tab" data-vk-tab="samningur">Samningur</button>
         <button type="button" class="vk-tab" role="tab" data-vk-tab="stadir">Staðir &amp; teikningar <span class="n">…</span></button>
-        <button type="button" class="vk-tab" role="tab" data-vk-tab="timavera">Tímar <span class="n">…</span></button>
+        <button type="button" class="vk-tab" role="tab" data-vk-tab="timavera">Tímar</button>
         <button type="button" class="vk-tab" role="tab" data-vk-tab="greining">Greining</button>
       </div>
-      <div class="vk-pane" id="vk-pane-fjarmal">
-        <div class="vk-kpis" id="vk-kpis"></div>
-        <div id="vk-box"><div class="vk-sec vk-muted">Sæki…</div></div>
-      </div>
-      <div class="vk-pane" id="vk-pane-uppgjor" hidden><div class="vk-sec vk-muted">Sæki…</div></div>
+      <div class="vk-pane" id="vk-pane-uppgjor"><div class="vk-sec vk-muted">Sæki…</div></div>
+      <div class="vk-pane" id="vk-pane-samskipti" hidden><div class="vk-sec vk-muted">Sæki…</div></div>
+      <div class="vk-pane" id="vk-pane-samningur" hidden><div class="vk-sec vk-muted">Sæki…</div></div>
       <div class="vk-pane" id="vk-pane-stadir" hidden><div class="vk-sec vk-muted">Sæki…</div></div>
       <div class="vk-pane" id="vk-pane-timavera" hidden><div class="vk-sec vk-muted">Sæki…</div></div>
       <div class="vk-pane" id="vk-pane-greining" hidden><div class="vk-sec vk-muted">Sæki…</div></div>
@@ -4237,9 +4319,9 @@ function renderVidskiptavinir(t) {
     col.querySelectorAll('[data-vk-edit]').forEach(btn => { const w = allRows.find(r => r.worksite_name === btn.dataset.vkEdit); if (w) btn.addEventListener('click', () => openModal(w, null)); });
     col.querySelectorAll('[data-vk-addws]').forEach(btn => btn.addEventListener('click', () => openModal(null, btn.dataset.vkAddws)));
     col.querySelectorAll('[data-vk-tab]').forEach(b => b.addEventListener('click', () => velduFlipa(col, b.dataset.vkTab)));
-    velduFlipa(col, flipi || (fyrriValinn === name ? opinnFlipi : 'fjarmal'));
+    velduFlipa(col, flipi || (fyrriValinn === name ? opinnFlipi : 'uppgjor'));
     if (scroll && window.innerWidth <= 980) col.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    await loadDetail(name, col.querySelector('#vk-box'), col);
+    await loadDetail(name, col.querySelector('.vk-d'), col);
   }
 
   async function loadDetail(name, box, col){
@@ -4254,7 +4336,7 @@ function renderVidskiptavinir(t) {
         if (!r.ok || d.error) throw new Error(d.error || ('HTTP ' + r.status));
         VKDETAIL[name] = d;
       } catch (e) {
-        box.innerHTML = '<div class="vk-sec" style="color:#b5522a;font-size:13px">Villa: ' + escapeHtml(e.message||String(e)) + '</div>';
+        box.querySelectorAll('.vk-pane').forEach(p => { p.innerHTML = '<div class="vk-sec" style="color:#b42318;font-size:13px">Villa: ' + escapeHtml(e.message||String(e)) + '</div>'; });
         return;
       }
     }
@@ -4262,18 +4344,22 @@ function renderVidskiptavinir(t) {
     const i = d.info || {}, S = d.samtals || {};
     // kennitala: customer_info → verðskrá → customer_worksite_map (kt_greidanda) — sama röð og Efnislistinn notar
     const kt = kennitalaFyrir(name, i) || d.kt || ((d.map||[]).find(m => m.kt_greidanda)||{}).kt_greidanda || '', addr = heimilisfangFyrir(name, i);
-    const sub = col.querySelector('#vk-sub'); if (sub) sub.innerHTML = [kt ? 'kt. ' + escapeHtml(kt) : '', addr ? escapeHtml(addr) : '', i.contact_name ? '👤 ' + escapeHtml(i.contact_name) : '', i.contact_email ? '✉ ' + escapeHtml(i.contact_email) : '', (VKSUMS[name] || {}).fyrsta_virkni ? 'í viðskiptum síðan ' + vkDate(VKSUMS[name].fyrsta_virkni) : '', (VKSUMS[name] || {}).sidasta_virkni ? 'síðast ' + vkDate(VKSUMS[name].sidasta_virkni) : ''].filter(Boolean).map(x => '<span>' + x + '</span>').join('');
-    // 08.12.2026 (Agnar): „Verkstaðir"-reiturinn víkur fyrir „Tímar" — heildartímar úr Tímaveru + heildarvirði á taxta (sjá Tímavera-flipann).
-    const kp = col.querySelector('#vk-kpis'); if (kp) { const TVt = (d.timavera && d.timavera.totals) || { hours: 0, worth: 0 };
-      kp.innerHTML = [
-        // 13.12.2026: sömu tölur og Reikningar-flipinn — Ógreitt = ógreiddir reikningar; drög í bókun (engin krafa enn) sér
-        ['osent','Ósent', vkMoney(S.osent) + ' kr', 'drög, ekki farin úr húsi'],
-        ...(S.i_bokun ? [['vk-ibok','Í bókun', vkMoney(S.i_bokun) + ' kr', 'send bókara · engin krafa í Payday']] : []),
-        ['ogreitt','Ógreitt', vkMoney(vkOgr(S)) + ' kr', 'ógreiddir reikningar'], ['greitt','Greitt alls', vkMoney(S.greitt) + ' kr', ''],
-        ['','Kröfur sendar', String(S.krofur||0), ''],
-        ['vk-tv-kpi','Tímar', vkKlst(TVt.hours||0) + ' klst', TVt.worth ? vkMoney(TVt.worth) + ' kr á taxta' : (TVt.hours ? 'taxti óskráður' : 'engin Tímavera')]
-      ].map(k => '<div class="boss-kpi ' + k[0] + '"><div class="k-label">' + k[1] + '</div><div class="k-num">' + k[2] + '</div>' + (k[3] ? '<div class="k-sub">' + k[3] + '</div>' : '') + '</div>').join('');
-    }
+    const sub = col.querySelector('#vk-sub'); if (sub) sub.innerHTML = [kt ? 'kt. ' + escapeHtml(kt) : '', addr ? escapeHtml(addr) : '', i.contact_name ? 'Tengiliður: ' + escapeHtml(i.contact_name) : '', i.contact_email ? escapeHtml(i.contact_email) : '', (VKSUMS[name] || {}).fyrsta_virkni ? 'í viðskiptum síðan ' + vkDate(VKSUMS[name].fyrsta_virkni) : '', (VKSUMS[name] || {}).sidasta_virkni ? 'síðast ' + vkDate(VKSUMS[name].sidasta_virkni) : ''].filter(Boolean).map(x => '<span>' + x + '</span>').join('');
+    // 13.12.2026 (Agnar: „leið þrír" — peningarnir fyrst): ógreitt stórt í hausnum og ein lína um samninginn. Yfirlit-flipinn er
+    // farinn: sömu tölur standa hér, í Reikningar-flipanum (greitt, ósent, í bókun) og í Tíma-flipanum (tímar, virði á taxta).
+    const K = vkKrofurSendar(d), ogr = vkOgr(S);
+    const tolur = col.querySelector('#vk-tolur'); if (tolur) tolur.textContent = [
+      K.send.length ? K.send.length + (K.send.length === 1 ? ' krafa' : ' kröfur') : 'Engin krafa send',
+      K.send.length ? vkMoney(K.sum) + ' kr' : '',
+      String(i.payment_terms || '').trim(),
+      Number(i.retention_pct) > 0 ? Number(i.retention_pct) + '% verktrygging' : '',
+      Number(S.osent) > 0 ? 'ósent ' + vkMoney(S.osent) + ' kr' : '',
+      Number(S.i_bokun) > 0 ? 'í bókun ' + vkMoney(S.i_bokun) + ' kr' : ''
+    ].filter(Boolean).join(' · ');
+    const stada = col.querySelector('#vk-stada'); if (stada) stada.innerHTML = ogr > 0
+      ? '<span class="vk-stada-l"><i class="vk-led ' + (K.gjf > 0 ? 'bad' : 'warn') + '"></i>Ógreitt</span><b>' + vkMoney(ogr) + ' kr</b>'
+        + (K.gjf > 0 ? '<span class="vk-stada-g">þar af ' + vkMoney(K.gjf) + ' kr fram yfir eindaga</span>' : '')
+      : (K.send.length ? '<span class="vk-stada-l"><i class="vk-led ok"></i>Ekkert ógreitt</span>' : '');
     // 03.11.2026 (Agnar: „setja sem profile mynd"): utanmynd verkstaðar greiðandans í haus prófílsins — sama vél og borðinn í Kröfu
     // yfirliti (js/verkstadur.js): besti verkstaðurinn með mynd; smellur opnar verkstaðagluggann (skipta um mynd, heimilisfang, teikningar).
     const dm = col.querySelector('#vk-dmynd'), VSV = window.BhVerkstadur;
@@ -4322,10 +4408,13 @@ function renderVidskiptavinir(t) {
         + '<button class="vk-edit-btn" data-vk-skrataxta="' + escapeAttr(w) + '">＋ Skrá taxta</button></div>'; }).join('');
     const nyttKort = '<div class="vk-ws-item vk-ws-an"><div class="vk-muted" style="font-size:12px">' + (((hopar()[name] || []).length || anVerdskrar.length) ? 'Annar verkstaður hjá þessum greiðanda?' : 'Enginn verkstaður skráður enn.') + '</div>'
       + '<button class="vk-edit-btn" data-vk-skrataxta="">＋ Skrá verkstað og taxta</button></div>';
-    box.innerHTML = ''
-      // 16.11.2026: verkstaður með ósend drög en engan greiðanda — segja hvað vantar í stað þess að sýna tóman prófíl
-      + (d.an_greidanda ? '<div class="vk-sec" style="border-left:3px solid var(--warn,#b5522a)"><b>Enginn greiðandi skráður á þetta verk.</b> <span class="vk-muted">Drögin hér fyrir neðan fara ekki á reikning fyrr en greiðandi er valinn: opnaðu Kröfu yfirlit, finndu verkið og ýttu á „✎ Skrá kt." í haus spjaldsins.</span></div>' : '')
-      + umVerkidHtml(name, d, i, S)   // 16.11.2026: „Um verkið" efst — kaflarnir á eftir færðust um eitt númer
+    // 16.11.2026: verkstaður með ósend drög en engan greiðanda — segja hvað vantar (ofan við flipana svo það sjáist alltaf)
+    const vv = box.querySelector('#vk-vidvorun');
+    if (vv) vv.innerHTML = d.an_greidanda ? '<div class="vk-sec" style="border-left:3px solid var(--warn,#b5522a)"><b>Enginn greiðandi skráður á þetta verk.</b> <span class="vk-muted">Drögin í Reikningar-flipanum fara ekki á reikning fyrr en greiðandi er valinn: opnaðu Kröfu yfirlit, finndu verkið og ýttu á „✎ Skrá kt." í haus spjaldsins.</span></div>' : '';
+    box.querySelector('#vk-pane-samskipti').innerHTML = samskiptiHtml(d, kt, name);
+    const sn = box.querySelector('[data-vk-tab="samskipti"] .n'); if (sn) { const m = (d.samskipti || []).length; sn.textContent = m >= 40 ? '40+' : String(m); }
+    box.querySelector('#vk-pane-samningur').innerHTML = ''
+      + '<div class="vk-sec" style="border-top:0"><div class="vk-sec-h"><span class="boss-plate">03</span>Samningurinn <small>taxtar og reglur per verkstað</small></div><div class="vk-ws-grid">' + ((hopar()[name]||[]).map(wsCard).join('') + anKort + nyttKort) + '</div></div>'
       + '<div class="vk-sec"><div class="vk-sec-h"><span class="boss-plate">04</span>Tengiliður og skilmálar <small>vistast strax þegar reit er lokað</small><span class="vk-st" data-vk-notes-st></span></div><div class="vk-facts">'
         + fact('contact_name','Tengiliður','Nafn þess sem tekur við reikningum')
         + fact('contact_email','Netfang','netfang@fyrirtaeki.is')
@@ -4337,11 +4426,10 @@ function renderVidskiptavinir(t) {
         + pmSel
         + fact('retention_pct','Verktrygging %','t.d. 5')
       + '</div>' + pdHtml + '</div>'
-      + '<div class="vk-sec"><div class="vk-sec-h"><span class="boss-plate">05</span>Samningurinn <small>taxtar og reglur per verkstað</small></div><div class="vk-ws-grid">' + ((hopar()[name]||[]).map(wsCard).join('') + anKort + nyttKort) + '</div></div>'
-      + samskiptiHtml(d, kt, name)
-      + '<div class="vk-sec"><div class="vk-sec-h"><span class="boss-plate">07</span>Minnispunktar <small>hvað var samið um, hver samþykkir reikninga, sérstök skilyrði</small></div>'
+      + '<div class="vk-sec"><div class="vk-sec-h"><span class="boss-plate">05</span>Minnispunktar <small>hvað var samið um, hver samþykkir reikninga, sérstök skilyrði</small></div>'
         + '<textarea class="vk-notes" data-vk-notes placeholder="Skrifaðu hér…">' + escapeHtml(i.general_notes || '') + '</textarea>'
-        + '<div style="margin-top:8px;display:flex;align-items:center;gap:8px"><button type="button" class="boss-btn ivory" data-vk-savenotes>💾 Vista minnispunkta</button><span class="vk-st" data-vk-notes-st2></span></div></div>';
+        + '<div style="margin-top:8px;display:flex;align-items:center;gap:8px"><button type="button" class="boss-btn ivory" data-vk-savenotes>Vista minnispunkta</button><span class="vk-st" data-vk-notes-st2></span></div></div>'
+      + umVerkidHtml(name, d, i, S);
     // 16.11.2026: póstur opnast í heild / „Sýna alla" — einn hlustari á hvern kassa (varinn gegn tvítengingu)
     if (!box.__vkPostur) { box.__vkPostur = true; box.addEventListener('click', e => {
       const o = e.target.closest('[data-vk-post]'); if (o) { const m = o.closest('.vk-mail'); const on = m.classList.toggle('opinn'); o.textContent = on ? '▴ Fela póstinn' : '▾ Sýna allan póstinn'; return; }
@@ -4377,7 +4465,7 @@ function renderVidskiptavinir(t) {
   // skel appsins). Þetta er SAMA vélin — Teikning, Búnaðargreining og Greining vista í sömu töflur, á STAÐINN (fyrirtaeki)
   // sem er tengdur greiðandanum á kennitölu. Staður sem vantar er stofnaður hér (POST /api/verkkaupar {action:'stofna_stad'}).
   const SLOKK = 'https://slokkvitaeki.netlify.app';
-  let opinnFlipi = 'fjarmal';
+  let opinnFlipi = 'uppgjor';
   function rammi(slod, titill){
     const f = document.createElement('iframe');
     f.className = 'vk-frame'; f.src = slod; f.title = titill;
@@ -4385,6 +4473,7 @@ function renderVidskiptavinir(t) {
     return f;
   }
   function velduFlipa(col, nafn){
+    if (!col.querySelector('#vk-pane-' + nafn)) nafn = 'uppgjor';
     opinnFlipi = nafn;
     col.querySelectorAll('[data-vk-tab]').forEach(b => { const on = b.dataset.vkTab === nafn; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     col.querySelectorAll('.vk-pane').forEach(p => { p.hidden = p.id !== 'vk-pane-' + nafn; });
@@ -4406,10 +4495,14 @@ function renderVidskiptavinir(t) {
     if (pu) {
       const U = d.uppgjor;
       const utn = col.querySelector('[data-vk-tab="uppgjor"] .n');
-      if (!U || U.villa) { pu.innerHTML = '<div class="vk-sec vk-muted">Uppgjör náðist ekki' + (U && U.villa ? ': ' + escapeHtml(U.villa) : '') + '</div>'; if (utn) utn.textContent = ''; }
+      if (!U || U.villa) {
+        pu.innerHTML = '<div class="vk-sec vk-muted" style="border-top:0">Uppgjör náðist ekki' + (U && U.villa ? ': ' + escapeHtml(U.villa) : '') + '</div>' + (col.__vkDrogHtml || '');
+        if (utn) utn.textContent = '';
+        pu.querySelectorAll('[data-vk-open]').forEach(b => b.addEventListener('click', () => { if (typeof grOpenWorksite === 'function') grOpenWorksite(b.dataset.vkOpen, b.dataset.vkMonth); }));
+      }
       else {
         const S = U.samtals || {};
-        if (utn) utn.textContent = S.ogreitt > 0 ? vkMoney(S.ogreitt) + ' ógr.' : String(S.reikningar_n || 0);
+        if (utn) utn.textContent = String(S.reikningar_n || 0);
         const kpi = (cls, l, v, sub) => '<div class="boss-kpi ' + cls + '"><div class="k-label">' + l + '</div><div class="k-num">' + v + '</div>' + (sub ? '<div class="k-sub">' + sub + '</div>' : '') + '</div>';
         const dmy = s => s ? vkDate(s) : '—';
         const kpis = [
@@ -4460,12 +4553,11 @@ function renderVidskiptavinir(t) {
     }
     // ---------- Tímar-flipi: Tímavera ÞESSA greiðanda (heildargreiningin er á síðunni Tímagreining síðan 13.12.2026) ----------
     const pt = col.querySelector('#vk-pane-timavera');
-    const ttn = col.querySelector('[data-vk-tab="timavera"] .n');
     // 10.12.2026 (Agnar: „hvar er tímaveru samantektin"): samantekt ÞESSA greiðanda efst í flipanum — úr d.timavera (verkkaupar.js:
     // timavera_entries paraðar við verkstaði hans gegnum project_aliases). Hrái ótengdi 2026-listinn og síurnar koma fyrir neðan.
     const tvSam = (() => {
       const T = d.timavera || {}, tot = T.totals || {};
-      if (!tot.entries) return '<div class="vk-sec" style="border-top:0"><div class="vk-sec-h">⏱ Tímavera-samantekt — ' + escapeHtml(name) + '</div><div class="vk-muted">Engin Tímaveru-skráning á verkstaði þessa greiðanda (parað gegnum verkheiti og project_aliases — liggi tímarnir undir öðru verkheiti vantar alias).</div></div>';
+      if (!tot.entries) return '<div class="vk-sec" style="border-top:0"><div class="vk-sec-h">Tímavera-samantekt — ' + escapeHtml(name) + '</div><div class="vk-muted">Engin Tímaveru-skráning á verkstaði þessa greiðanda (parað gegnum verkheiti og project_aliases — liggi tímarnir undir öðru verkheiti vantar alias).</div></div>';
       const by = T.byWorksite || [], be = T.byEmployee || [], bm = T.byMonth || [];
       const k26 = Math.round(bm.filter(m => String(m.month) >= '2026-01').reduce((a, m) => a + (Number(m.hours) || 0), 0) * 10) / 10;
       const rs = [...new Set(by.map(w => w.rate))];
@@ -4479,17 +4571,16 @@ function renderVidskiptavinir(t) {
         + '<tr style="font-weight:700"><td>Alls</td><td class="n">' + vkKlst(tot.hours) + '</td><td></td><td class="n">' + vkMoney(tot.worth) + '</td></tr>');
       const em = tbl('<th>Starfsmaður</th><th class="n">Klst</th><th class="n">Virði</th>', be.map(e => '<tr><td>' + escapeHtml(e.employee) + '</td><td class="n">' + vkKlst(e.hours) + '</td><td class="n">' + vkMoney(e.worth) + '</td></tr>').join(''));
       const mo = tbl('<th>Mánuður</th><th class="n">Klst</th><th class="n">Virði</th>', bm.map(m => '<tr><td>' + vkMonth(m.month) + '</td><td class="n">' + vkKlst(m.hours) + '</td><td class="n">' + vkMoney(m.worth) + '</td></tr>').join(''));
-      return '<div class="vk-sec" style="border-top:0"><div class="vk-sec-h">⏱ Tímavera-samantekt — ' + escapeHtml(name) + ' <small>allir tímar á verkstaði greiðandans</small></div>'
+      return '<div class="vk-sec" style="border-top:0"><div class="vk-sec-h">Tímavera-samantekt — ' + escapeHtml(name) + ' <small>allir tímar á verkstaði greiðandans</small></div>'
         + '<div class="vk-tv-sum">' + kp + '</div>' + ws
         + '<details class="vk-up-det" style="margin-top:10px"><summary>Per starfsmaður <small>(' + be.length + ')</small></summary>' + em + '</details>'
         + '<details class="vk-up-det"><summary>Per mánuður <small>(' + bm.length + ')</small></summary>' + mo + '</details></div>';
     })();
-    if (ttn) ttn.textContent = (d.timavera && d.timavera.totals && d.timavera.totals.entries) ? vkKlst(d.timavera.totals.hours) + ' klst' : '0';
     // 13.12.2026 (Agnar: „alllt tímaveru greiningardótið er þar innnaní, það á að vera sér page, Tímagreiningin"): ótengdi
     // 2026-listinn, frávikin og „Rukkað vs Tímavera" fluttu á eigin síðu (flipinn timagreining, js/timagreining.js). Hér stendur
     // aðeins það sem er um ÞENNAN greiðanda.
     if (pt) {
-      pt.innerHTML = tvSam + '<div class="vk-sec"><button type="button" class="boss-btn ivory" data-vk-tg>📈 Opna Tímagreiningu</button>'
+      pt.innerHTML = tvSam + '<div class="vk-sec"><button type="button" class="boss-btn ivory" data-vk-tg>Opna Tímagreiningu</button>'
         + ' <span class="vk-muted" style="font-size:12px">öll Tímavera 2026, frávik og „gleymt að rukka?" fyrir alla verkstaði</span></div>';
       const tgb = pt.querySelector('[data-vk-tg]');
       if (tgb) tgb.addEventListener('click', () => { try { window.state.ui.activeTab = 'timagreining'; save({ nav: true }); render(); } catch (_) { location.hash = '#timagreining'; } });
