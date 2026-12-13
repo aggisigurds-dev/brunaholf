@@ -101,12 +101,19 @@
   var cardRef = /\.claude\/(agents|skills)\/([^\/\s.]+)/;
   function addEntry() {
     var card = document.querySelector('.spjald[data-spjald="serfraedingar"]');
-    if (!card || card.querySelector('#ag-open')) return;
+    if (!card || document.getElementById('ag-open')) return;
     var btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'ag-open'; btn.id = 'ag-open';
-    btn.textContent = '📖 Agentaskráin — lýsing, kveikjuorð, uppfært';
-    var h2 = card.querySelector('h2');
-    if (h2 && h2.parentNode === card) h2.insertAdjacentElement('afterend', btn); else card.insertBefore(btn, card.firstChild);
+    btn.type = 'button'; btn.id = 'ag-open';
+    // 13.12.2026 (Agnar: „mátt færa þessa 2 liði upp“): takkinn býr í efstu röðinni
+    var rod = document.querySelector('.utlitsrod');
+    if (rod) {
+      btn.className = 'tskra'; btn.textContent = '📖 Agentaskrá'; btn.title = 'Agentaskráin — lýsing, kveikjuorð, uppfært';
+      rod.appendChild(btn); btn.addEventListener('click', function () { openWin(); });
+    } else {
+      btn.className = 'ag-open'; btn.textContent = '📖 Agentaskráin — lýsing, kveikjuorð, uppfært';
+      var h2 = card.querySelector('h2');
+      if (h2 && h2.parentNode === card) h2.insertAdjacentElement('afterend', btn); else card.insertBefore(btn, card.firstChild);
+    }
     card.addEventListener('click', function (ev) {
       if (ev.target.closest('#ag-open')) return openWin();
       var r = ev.target.closest('.sfr-rod'); if (!r) return;

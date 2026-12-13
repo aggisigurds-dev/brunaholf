@@ -828,12 +828,20 @@
   /* ---------- Sérfræðinga-spjaldið fær takka ---------- */
   function addEntry() {
     var card = document.querySelector('.spjald[data-spjald="serfraedingar"]');
-    if (!card || card.querySelector('#an-open-sfr')) return;
+    if (!card || document.getElementById('an-open-sfr')) return;
     var btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'an-open'; btn.id = 'an-open-sfr'; btn.style.margin = '2px 0 6px';
-    btn.innerHTML = SVG.net + '<span>Agentanetið — stjóri → sérfræðingar → síður</span>';
-    var ref = card.querySelector('#ag-open') || card.querySelector('h2');
-    if (ref) ref.insertAdjacentElement('afterend', btn); else card.insertBefore(btn, card.firstChild);
+    btn.type = 'button'; btn.id = 'an-open-sfr';
+    // 13.12.2026: í efstu röðinni við hlið Agentaskrárinnar
+    var rod = document.querySelector('.utlitsrod');
+    if (rod) {
+      btn.className = 'tskra'; btn.innerHTML = SVG.net + '<span>Agentanet</span>'; btn.title = 'Agentanetið — stjóri → sérfræðingar → síður';
+      rod.appendChild(btn);
+    } else {
+      btn.className = 'an-open'; btn.style.margin = '2px 0 6px';
+      btn.innerHTML = SVG.net + '<span>Agentanetið — stjóri → sérfræðingar → síður</span>';
+      var ref = card.querySelector('#ag-open') || card.querySelector('h2');
+      if (ref) ref.insertAdjacentElement('afterend', btn); else card.insertBefore(btn, card.firstChild);
+    }
     btn.addEventListener('click', openNet);
   }
 
