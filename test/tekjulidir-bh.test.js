@@ -143,7 +143,7 @@ test('síðurnar: Tekjuliðir Brunahólfs lesið úr /api/tekjulidir-bh; platan 
   assert.match(fj, /Ógreitt · sent og óborgað/); assert.match(fj, /Ósent · ekki sent/); assert.match(fj, /g2Felag\('Slökkvitæki', 'sl', A\.ogreitt_payday, A\.osendar, 'kröfur'\)/, 'Slökkvitæki: „kröfur“ eins og spjaldið'); assert.match(fj, /g2Felag\('Brunahólf', 'bh', d\.bru_payday_ogreitt, d\.bru_osendar, 'drög'\)/); assert.match(fj, /Unnið en ekki gefið út/);
   assert.match(fj, /m\.ogefid==null/, 'ógefið út: null er ómælt, ekki „ekkert“');
   assert.match(fj, /render\(d, nlsh, Date\.now\(\)\);\s*fyReksturHlada\(\);/); assert.match(fj, /fyG2\('sl', j\.slokkvitaeki\); fyG2\('bh', j\.brunaholf\)/);
-  assert.match(fj, /css\/fjarmalyfirlit\.css\?v=10/); assert.match(fj, /📊 Tekjuliðir/, 'hnappurinn í haus stendur');
+  assert.match(fj, /css\/fjarmalyfirlit\.css\?v=11/); assert.match(fj, /📊 Tekjuliðir/, 'hnappurinn í haus stendur');
   assert.match(fj, /ómælt/, 'ómælt með ástæðu, aldrei 0');
 });
 
