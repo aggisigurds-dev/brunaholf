@@ -1097,7 +1097,7 @@ body[data-skin="brunaholf"][data-v3] .boss-btn.obsidian{color:#fff}
 body[data-skin="brunaholf"][data-v3] .card.card--hero, body[data-skin="brunaholf"][data-v3] .card.card--sub{background:#fff}
 body[data-skin="brunaholf"][data-v3] .sh-r{font-family:inherit}
 body[data-skin="brunaholf"][data-v3] .genlysing{background:#f6faff}
-body[data-skin="brunaholf"][data-v3] [style*="#8f6a1c"]{color:#8f5500!important}
+body[data-skin="brunaholf"][data-v3] [style^="color:#8f6a1c"], body[data-skin="brunaholf"][data-v3] [style*=";color:#8f6a1c"]{color:#8f5500!important}
 body[data-skin="brunaholf"][data-v3] td[style*="JetBrains"]{font-family:inherit!important}
 body[data-skin="brunaholf"][data-v3] .nl-kort-t, body[data-skin="brunaholf"][data-v3] .nl-kort-b, body[data-skin="brunaholf"][data-v3] .nl-kort-notch, body[data-skin="brunaholf"][data-v3] .nl-kort-map{border-color:#dce5f2}
 body[data-skin="brunaholf"][data-v3] .nl-kort-t, body[data-skin="brunaholf"][data-v3] .nl-kort-t small, body[data-skin="brunaholf"][data-v3] .nl-kort-b{font-family:Poppins,system-ui,sans-serif}
@@ -1106,3 +1106,6 @@ body[data-skin="brunaholf"][data-v3] .nl-kort-notch b{color:#8f5500}
 body[data-skin="brunaholf"][data-v3] #bk-ih .ih-g, body[data-skin="brunaholf"][data-v3] #bk-dl .dl-g{background:#fff}
 body[data-skin="brunaholf"][data-v3] #bk-ih .ih-r, body[data-skin="brunaholf"][data-v3] #bk-ih textarea, body[data-skin="brunaholf"][data-v3] #bk-ih select, body[data-skin="brunaholf"][data-v3] #bk-ih button:not(.ih-a), body[data-skin="brunaholf"][data-v3] #bk-dl input, body[data-skin="brunaholf"][data-v3] #bk-dl select, body[data-skin="brunaholf"][data-v3] #bk-dl button:not(.dl-a){border-color:#cdd9ea}
 body[data-skin="brunaholf"][data-v3] #bk-ih .ih-svid{border-color:#123a6e}
+body[data-skin="brunaholf"][data-v3] .nl-kort-b, body[data-skin="brunaholf"][data-v3] .nl-kort-notch, body[data-skin="brunaholf"][data-v3] .nl-kort-map{border-color:#dce5f2!important}
+body[data-skin="brunaholf"][data-v3] .nl-kort-b{font-family:Poppins,system-ui,sans-serif!important}
+body[data-skin="brunaholf"][data-v3] .nl-kort-b.on{border-color:#071c3e!important}
