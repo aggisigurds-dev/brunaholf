@@ -69,6 +69,7 @@
   html:not([data-thema="ragnarok"]) .sfr-rod.sfr-dim{opacity:1}
   html:not([data-thema="ragnarok"]) .sfr-rod.sfr-dim .sfr-r{color:#8fc4e4}
   html:not([data-thema="ragnarok"]) .sfr-meta .sfr-heim{opacity:.9}
+  html:not([data-thema="ragnarok"]) .sfr-rod.sfr-hvit .sfr-n,html:not([data-thema="ragnarok"]) .sfr-rod.sfr-hvit .sfr-r{opacity:1}
   .spjald>h2{flex-wrap:wrap}
   .sfr-rod{grid-template-columns:22px minmax(96px,128px) 1fr}
   .sfr-rod .sfr-n{overflow-wrap:anywhere;min-width:0;white-space:normal;overflow:visible}
@@ -2603,6 +2604,17 @@ document.addEventListener('visibilitychange', function(){ if(synilegt()) sakja()
   if(allBtn) allBtn.addEventListener('click', playAll);
 })();
 
+</script>
+<script>
+// 13.12.2026: í einum dálki (sími, app) fara Lotur og Göt neðst, annars lentu þau á undan stöðuspjöldunum.
+(function(){
+  var mq = window.matchMedia('(max-width:960px)'), d = document.querySelectorAll('.grind > .dalkur');
+  var l = document.querySelector('[data-spjald="lotur"]'), g = document.querySelector('[data-spjald="got"]');
+  if(d.length < 3 || !l || !g) return;
+  function rada(){ var s = d[mq.matches ? 2 : 1]; s.appendChild(l); s.appendChild(g); }
+  if(mq.addEventListener) mq.addEventListener('change', rada);
+  rada();
+})();
 </script>
 </body>
 </html>
