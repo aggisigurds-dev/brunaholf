@@ -199,6 +199,22 @@
    ]
   },
   {
+   "id": "timagreining",
+   "titill": "Tímagreining",
+   "tegund": "flipi",
+   "leid": "/#timagreining",
+   "skilgreind": [
+    "js/timagreining.js", "index.html#renderTimagreining"
+   ],
+   "yfir": null,
+   "eigandi": "gagnaleidslur",
+   "undiragentar": [
+    "bokari",
+    "verkstadur"
+   ],
+   "kveikjuord": ["Tímagreining", "gleymt að rukka", "rukkað vs Tímavera", "frávik í Tímaveru"]
+  },
+  {
    "id": "tvmaeting",
    "titill": "Mæting · verkstaðir",
    "tegund": "flipi",

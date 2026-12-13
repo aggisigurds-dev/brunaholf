@@ -285,7 +285,7 @@ async function list() {
   // krofur_n: sendar kröfur (án tvífara) — viðmótið getur sýnt greiðendur sem eru aðeins í Payday (03.11.2026)
   // 16.11.2026 (Agnar: „Sorter á Greiðendur, nýjustu, tekjuhæstu, nýjasta virknin, með ógreitt"): tekjur_alls (sent og
   // ekki kreditfært), sidasta_virkni / fyrsta_virkni (reikningar + ósend drög). `sidustu_samskipti` var aldrei fyllt — fjarlægt.
-  const get = (name) => (acc[name] = acc[name] || { name, kt: null, worksites: 0, osent: 0, ogreitt: 0, gjaldfallid: 0, greitt_ar: 0, tekjur_alls: 0, sidasta_krafa: null, sidasta_virkni: null, fyrsta_virkni: null, skrad: false, stadir: 0, greining: false, krofur_n: 0 });
+  const get = (name) => (acc[name] = acc[name] || { name, kt: null, worksites: 0, osent: 0, ogreitt: 0, i_bokun: 0, gjaldfallid: 0, greitt_ar: 0, tekjur_alls: 0, sidasta_krafa: null, sidasta_virkni: null, fyrsta_virkni: null, skrad: false, stadir: 0, greining: false, krofur_n: 0 });
   const virkni = (a, d) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return; if (!a.sidasta_virkni || d > a.sidasta_virkni) a.sidasta_virkni = d; if (!a.fyrsta_virkni || d < a.fyrsta_virkni) a.fyrsta_virkni = d; };
   // skrad = greiðandinn er skráður viljandi (verðskrá eða customer_info) — ekki bara nefndur á reikningi; viðmótið sýnir aðeins þá
   const wsSet = {}; const addWs = (n, w) => { if (n && w) (wsSet[n] = wsSet[n] || new Set()).add(w); };
@@ -332,7 +332,9 @@ async function list() {
     const a = get(name);
     // Sent í bókun er ekki ósent — sama upphæð telur með ógreiddu þar til krafan parast (erSentIBokun er ósatt þegar pörun er til).
     if (K.erOsent(d, tenging, mt)) a.osent += kr(d.total_m_vsk);
-    else if (K.erSentIBokun(d, tenging, mt)) a.ogreitt += kr(d.total_m_vsk);
+    // 13.12.2026: i_bokun = sá hluti ógreidds sem er drög „Sent í bókun" án kröfu í Payday — Viðskiptavinir sýna hann sér, svo
+    // „Ógreitt" þar stemmir við reikningana sjálfa (Uppgjör). `ogreitt` heldur sinni merkingu (sama og Kröfu yfirlit).
+    else if (K.erSentIBokun(d, tenging, mt)) { a.ogreitt += kr(d.total_m_vsk); a.i_bokun += kr(d.total_m_vsk); }
     else continue;
     if (/^\d{4}-\d{2}$/.test(String(d.work_month || ''))) virkni(a, d.work_month + '-15');
     if (!eigandi) a.an_greidanda = true;
@@ -565,6 +567,7 @@ async function detail(name, medPost) {
     osent: drog.reduce((a, d) => a + d.total_m_vsk, 0)
       + inv2.filter((v) => v.stada === 'drog' && iSum(v)).reduce((a, v) => a + kr(v.upphaed_total), 0),
     verkstadir: wsNames.length,
+    i_bokun: iBokun.reduce((a, d) => a + d.total_m_vsk, 0),   // 13.12.2026: hluti af ogreitt — drög í bókun, engin krafa í Payday enn
   };
   // Staðir í Slökkvitæki: fyrirtaeki á sömu kennitölu eða sama customers_base — þar búa teikningar, Greining, skjöl og tæki
   let stadir = [];
@@ -707,6 +710,7 @@ async function detail(name, medPost) {
         payday_greitt: v.greidsla_date || null,
         banki: bk ? { dags: String(bk.bokunardagur).slice(0, 10), upphaed: kr(bk.upphaed) } : null,
         greitt: v.stada === 'greitt' || !!bk,
+        falid: !!v.falid,                                // 13.12.2026: falið í Kröfu yfirliti — sést, telst ekki í summu (sama regla og samtals)
         payday_urelt: v.stada === 'ogreitt' && !!bk,      // Payday segir ógreitt en bankinn sýnir greiðslu
         pdf: v.source === 'payday' && tilv ? '/api/payday-invoice-pdf?tilvisun=' + encodeURIComponent(tilv) : null,
         verkstadur: v.worksite_match || (dr && dr.worksite_name) || (v.draft_match && v.draft_match.worksite_name) || null,
@@ -742,7 +746,8 @@ async function detail(name, medPost) {
         reikningsfaert: s((r) => r.upphaed),                                   // m/vsk, kreditreikningar dregnir frá
         reikningsfaert_net: s((r) => (r.upphaed >= 0 ? r.net : -Math.abs(r.net))),
         greitt: s((r) => (r.upphaed > 0 && r.greitt ? r.upphaed : 0)),
-        ogreitt: s((r) => (r.upphaed > 0 && !r.greitt ? r.upphaed : 0)),
+        ogreitt: s((r) => (r.upphaed > 0 && !r.greitt && !r.falid ? r.upphaed : 0)),
+        ogreitt_falid: s((r) => (r.upphaed > 0 && !r.greitt && r.falid ? r.upphaed : 0)),
         payday_urelt: reik.filter((r) => r.payday_urelt).length,
         reikningar_n: reik.filter((r) => r.upphaed > 0).length,
         oparad_innborgun: bank.filter((b) => !bankUsed.has(b.id)).reduce((a, b) => a + kr(b.upphaed), 0),
@@ -760,7 +765,7 @@ async function detail(name, medPost) {
   } catch (e) { uppgjor = { villa: String(e && e.message || e) }; }
   // an_greidanda: prófíllinn er verkstaður sem á ósend drög en engan skráðan greiðanda — viðmótið segir hvað vantar.
   const an_greidanda = !infoRows.length && !pg.length && !map.length && drafts.some((d) => anGreidanda(d) && !K.EKKI_OSENT.has(String(d.status || '')));
-  return json(200, { info, kt, worksites: pg, map, krofur: krofurOut, drog, samskipti, samtals, stadir, verkstadir_heimili, payday, sidasti_taxti, an_greidanda,
+  return json(200, { info, kt, worksites: pg, map, krofur: krofurOut, drog, i_bokun: iBokun, samskipti, samtals, stadir, verkstadir_heimili, payday, sidasti_taxti, an_greidanda,
     efni, kostnadur, timavera, uppgjor, postur_lokad: !medPost, generated_at: new Date().toISOString() });
 }
 
