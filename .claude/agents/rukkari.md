@@ -226,6 +226,12 @@ tekur „ósent" úr `/api/verkkaupar` (sama flokkun og þrep 2) og segir per gr
 kennitala · netfang reiknings · skráning í Payday · heimilisfang · taxti verksins í verðskrá · tómir reitir á drögunum
 sjálfum · heimilisfang draga sem stangast á við Payday. Reglan er `N.greidandaGat` (`_vk-nytt.js`, prófuð).
 
+**Í bókun (13.12.2026):** `/api/verkkaupar` skilar nú `i_bokun` per greiðanda (listi og detail): drög send bókara sem
+hafa engan paraðan Payday-reikning. Þau eru enn í `ogreitt` (sama flokkun og Kröfu yfirlit), en Viðskiptavinir sýna
+Ógreitt = ogreitt − i_bokun og Í bókun sér. Segðu Agnari „í bókun“ um þau, ekki „ógreitt“: kúnninn hefur enga kröfu
+fengið. Pörun verður ekki sjálfvirk ef Payday-reikningurinn er á annarri upphæð (t.d. afsláttur) — þá handvirkt í
+Kröfu yfirliti. Falinn reikningur í Kröfu yfirliti telst ekki í ógreitt í Reikningar-flipanum (`ogreitt_falid`).
+
 - **Þú fyllir aðeins tóma reiti á drögum** (greiðandi, kt, heimilisfang) úr Payday hjá greiðanda sem er ÞEGAR tengdur
   verkinu, og aðeins eftir að Agnar segir já (16.11.: „Mátt halda áfram"). Skrifar aldrei yfir gildi sem er til.
 - **Agnar ákveður:** taxta verks sem er ekki í verðskrá (drögin reikna þá á sjálfgefnum 9.951 — það er ekki ákvörðun),
