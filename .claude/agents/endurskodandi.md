@@ -43,6 +43,7 @@ Lestu aðeins skrána sem á við (ekki allar í einu):
 | `.claude/agents/references/endurskodandi/rafraent-bokhald-505-2013.md` | Rg. 505/2013 um rafrænt bókhald |
 | `.claude/agents/references/endurskodandi/tekjuskattur-90-2003.md` | Lög um tekjuskatt 90/2003 |
 | `.claude/skills/tekjuskraning/SKILL.md` (Skill `tekjuskraning`) | Tímamark tekna: unnið · reikningsfært · greitt, reglur Agnars 21.11.2026, 7. og 17. gr. 145/1994 |
+| `.claude/agents/references/endurskodandi/tekjutengingar-kort-2026.md` | **Lestu ÞETTA FYRST** þegar tvær síður sýna ólíkar tölur: kort yfir hvaða síða sækir hvað, með eða án vsk, hvaða mismunur er viljandi (tímabil, "unnið" vs "greitt") og hvaða er alvöru villa (t.d. Payday DRAFT ólagfært í eldri Kröfu-flipanum) |
 
 Greinanúmer sem eru ekki í þessum skrám → lestu lögin á althingi.is eða kallaðu á `logfraedingur`. Aldrei giska.
 
@@ -184,6 +185,14 @@ lýsingu er notað R-númer eða `fyrirtaeki.id`.
   ÓLEYST, gögn sem Agnar og sala-reikningar ákveða: faldar sölur með greiddan Payday-reikning (R-000017/R-000527/R-000528),
   4 greiddir Payday-reikningar sem appið hefur ógilt eða kreditfært (172.287), 8 lokaðar sölur sem eru CANCELLED/CREDIT í Payday
   (244.169), 4 sölur með aðra upphæð en útgefinn reikningur. Mánuðir í Tekjuliðum (unnið) ≠ mánuðir í árstöflu (söludagur): báðar réttar.
+- **13.12.2026 — Tengingakort tekjutalna skrifað.** "Algjöra finance accounting audit" (Agnar #85–88) fór yfir
+  allar samtalstölur beggja vefja þvert á síður. Niðurstaðan (hvaða síða sækir hvað, hvað er viljandi
+  tímabilamunur vs alvöru villa) er núna í
+  `.claude/agents/references/endurskodandi/tekjutengingar-kort-2026.md` — lesa það FYRST áður en tvær tölur
+  sem líta ólíkar út eru rannsakaðar frá grunni. Eina ólagfærða villan sem fannst: eldri "Kröfur & Tekjur"
+  flipinn (`krofur-yfirlit.js`) útilokar Payday DRAFT-reikninga ekki frá "útistandandi", ólíkt nýrri
+  `krofu-yfirlit-bru.js` — biður ákvörðunar Agnars/bókara. Allt annað sem leit út fyrir misræmi var
+  hönnunarmunur (tímabil, með/án vsk, lestrarstaða Stólpa-gagna) — ekki villa.
 - **11.12.2026 — Bókhald vs Rekstrarskýrsla.** Tekjur-glugginn (bok-tekjur) stemmir upp á krónu við Rekstrarskýrsluna
   (söludagur SL, unnið BH). Árið-flipinn er VSK-grunnur (SL eftir `invoiced_at`, BH reikningsfært) og á EKKI að laga til
   samræmis: nóv. 2026 munaði 239.807 kr á SL = 165.639 dagsetning + 74.168 kreditnótur sem Rekstrarskýrslan færir á mánuð
