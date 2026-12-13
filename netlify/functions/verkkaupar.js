@@ -483,10 +483,17 @@ async function detail(name, medPost) {
   const netfong = [...new Set([info.contact_email, info.invoice_email, payday && payday.netfang, ...map.map((m) => m.netfang), ...stadaNetfong]
     .filter(Boolean).flatMap((s) => String(s).split(/[,;\s]+/)).map((s) => s.trim().toLowerCase())
     .filter((s) => /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(s) && !/@(brunaholf|eldklar|slokkvitaeki)\./.test(s)))].slice(0, 8);
+  const vidtakParts = [];
   for (const addr of netfong) {
     orParts.push(`sender_email.ilike.${like(addr)}`);
-    orParts.push(`to_addresses.ilike.${like(addr)}`);
+    vidtakParts.push(`to_addresses.ilike.${like(addr)}`);
   }
+  // 13.12.2026: fjöldapóstur er ekki samskipti viðskiptavinar. Netfang ÞG var eitt af 50 og 138 viðtakendum tveggja auglýsinga
+  // og þær sáust sem „síðustu samskipti" á prófílnum. Mælt sama dag á netföngum greiðenda: póstur frá þriðja aðila hafði mest
+  // 11 viðtakendur, auglýsingarnar 50 og 138. Síað er AÐEINS þegar viðtakendalistinn er eina ástæðan — póstur sem nefnir
+  // verkstaðinn eða nafnið, kemur frá greiðandanum eða frá okkur sjálfum stendur óbreyttur. Þess vegna tvær fyrirspurnir.
+  const FJOLDAPOSTUR = 25;
+  const fjoldiVidtakenda = (s) => new Set(String(s || '').toLowerCase().match(/[^\s<>,;"'()]+@[^\s<>,;"'()]+/g) || []).size;
   let samskipti = [];
   if (orParts.length) {
     // or-gildið VERÐUR að vera kóðað: „&" í verkstaðarheiti („Gjáhella 5 bil 107 & 110") klauf slóðina, PostgREST svaraði 400
@@ -494,7 +501,21 @@ async function detail(name, medPost) {
     // 16.11.2026 (Agnar: „ég myndi vilja sjá allann póstinn, ekki bara hluta"): meginmálið (body_preview, allt að 4.000 stafir
     // í innsoginu), viðtakendur, viðhengi og pósthólf fylgja — prófíllinn opnar póstinn í heild. Persónulega hólfið síað út.
     const postDalkar = medPost ? 'to_addresses,subject,snippet,body_preview,has_attachment,attachment_names' : 'subject,snippet,has_attachment';
-    samskipti = await sb(`email_digest?select=id,account,sender_name,sender_email,${postDalkar},received_at,folder&or=${encodeURIComponent('(' + orParts.join(',') + ')')}${ekkiPersonulegt}&order=received_at.desc&limit=40`).catch(() => []);
+    const saekja = (parts, dalkar) => parts.length
+      ? sb(`email_digest?select=id,account,sender_name,sender_email,${dalkar},received_at,folder&or=${encodeURIComponent('(' + parts.join(',') + ')')}${ekkiPersonulegt}&order=received_at.desc&limit=40`).catch(() => [])
+      : Promise.resolve([]);
+    const [beint, iVidtakendum] = await Promise.all([
+      saekja(orParts, postDalkar),
+      saekja(vidtakParts, medPost ? postDalkar : 'to_addresses,' + postDalkar),   // viðtakendur aðeins til að telja
+    ]);
+    const saman = new Map(beint.map((m) => [m.id, m]));
+    for (const m of iVidtakendum) {
+      const fraOkkur = /@(brunaholf|eldklar|slokkvitaeki)\./i.test(m.sender_email || '');
+      if (saman.has(m.id) || (!fraOkkur && fjoldiVidtakenda(m.to_addresses) >= FJOLDAPOSTUR)) continue;
+      if (!medPost) delete m.to_addresses;
+      saman.set(m.id, m);
+    }
+    samskipti = [...saman.values()].sort((a, b) => String(b.received_at || '').localeCompare(String(a.received_at || ''))).slice(0, 40);
   }
 
   // 03.11.2026 (Agnar: „Taka tvítök"): bankaspeglar Payday-reikninga og handskráðar Tekjur-raðir detta út; kredit-par (ógiltur
