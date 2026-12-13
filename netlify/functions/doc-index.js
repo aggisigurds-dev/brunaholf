@@ -91,7 +91,13 @@ exports.handler = async (event) => {
         const text = await readPdfText(f.id, token);
         const norm = (text || '').replace(/\s+/g, ' ');
         const ktName = customerKtFromName(f.name);
-        const hasIssuer = norm.replace(/\D/g, '').indexOf(ISSUER_KT) !== -1;
+        // Full kt (600508-0400) is the normal issuer mark, but older/"Stólpi"-sourced
+        // invoices never print it — only the Slökkvitæki VSK number, 98107 (customer VSK
+        // is never printed, so this is safe: drive-multitool.js's slokkviIssuer() uses the
+        // same mark). Without it, a whole Stólpi batch (no kt, filename has no "R-nnnnnn"
+        // either) silently misses doc-index entirely — measured 13.12.2026, 165 files in
+        // "2026 Reikningar úttektarskýrslur" all fell to notSlokkvitaeki.
+        const hasIssuer = norm.replace(/\D/g, '').indexOf(ISSUER_KT) !== -1 || /VSK\s*nr\.?\s*:?\s*98107|\b98107\b/i.test(norm);
         // Trust a canonical Slökkvitæki filename when the PDF text can't be read (scanned
         // reports): a customer kt in the name + a report/invoice signature in the name.
         const nameVouches = !!ktName && (nameIsReport(f.name) || nameIsInvoice(f.name));
