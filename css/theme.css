@@ -1150,3 +1150,12 @@ details.ef-man:not([open])>summary{margin-bottom:0;border-bottom:0}
   body[data-skin="brunaholf"][data-v3] .hub-sync{padding:2px 7px 2px 1px}
   body[data-skin="brunaholf"][data-v3] .hub-sync button{font-size:11px;padding:4px 3px}
 }
+
+/* 13.12.2026 — Fjármála-yfirlitið hefur enga aðra dagsetningarlínu: textinn fer undir takkann í stað þess að hverfa. */
+@media (max-width:700px){
+  body[data-skin="brunaholf"][data-v3] .syncbar .hub-sync{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:2px 8px 6px 2px}
+  body[data-skin="brunaholf"][data-v3] .syncbar .hub-sync .d{max-width:100%;min-width:0;overflow:hidden;padding-left:6px;font-size:10.5px}
+  body[data-skin="brunaholf"][data-v3] .syncbar .hub-sync .txt{display:inline!important;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  body[data-skin="brunaholf"][data-v3] .syncbar .hub-sync.err .d, body[data-skin="brunaholf"][data-v3] .syncbar .hub-sync.ok .d{white-space:normal}
+  body[data-skin="brunaholf"][data-v3] .syncbar .hub-sync:not(.err):not(.ok):has(button:enabled) .d{white-space:nowrap}
+}

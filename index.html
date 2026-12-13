@@ -86,7 +86,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://osfdzskyvisifcwyjkuk.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=IBM+Plex+Mono:wght@500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/theme.css?v=20261213h">
+<link rel="stylesheet" href="/css/theme.css?v=20261213i">
 <script src="/js/verkstadur.js?v=20261118a"></script>
 <style>
 *{box-sizing:border-box}
@@ -19538,6 +19538,14 @@ async function renderTvMaeting(t){
 
      Reiturinn er í sömu línu og tímarnir, hægra megin (margin-left:auto). */
   const notaLykill = (dags, nafn) => dags + '|' + String(nafn || '').trim().toLowerCase();
+  // Lokaður dagur má ekki fela neitt: hausinn telur þá sem vantar í Tímaveru og skráðar skýringar.
+  const dagMerki = (day, rows) => {
+    const inni = day.staff.map(s=>String(s.employee).toLowerCase());
+    const vantar = [...new Set((rows||[]).filter(e=>e.entry_date===day.date).map(e=>String(e.employee||'').toLowerCase()).filter(n=>!inni.includes(n)))];
+    const skyr = [...inni, ...vantar].filter(n => TVM_NOTUR && TVM_NOTUR[notaLykill(day.date, n)]).length;
+    return (vantar.length ? '<span style="color:var(--red)">' + vantar.length + ' ekki í Tímaveru</span> · ' : '')
+      + (skyr ? '<span style="color:var(--ink)">📝 ' + skyr + (skyr === 1 ? ' skýring' : ' skýringar') + '</span> · ' : '');
+  };
   const notaReitur = (dags, nafn) => {
     const k = notaLykill(dags, nafn);
     const v = (TVM_NOTUR && TVM_NOTUR[k]) || '';
@@ -19612,7 +19620,7 @@ async function renderTvMaeting(t){
         <details class="tvm-dagur" data-dagur="${esc(day.date)}"${i===0 || opnirDagar.has(String(day.date)) ? ' open' : ''} style="background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:12px;overflow:hidden;box-shadow:var(--shadow-sm)">
           <summary style="padding:11px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:var(--tbl-header)">
             <div style="font-family:var(--font-display);font-weight:600;color:var(--ink);font-size:15px;letter-spacing:.2px">${esc(dayLbl(day.date))}</div>
-            <div style="font-size:12px;color:var(--muted);font-weight:600" class="ky-num">${day.staff.length} starfsm. · ${day.open_count?`<span style="color:var(--green)">${day.open_count} inni núna</span> · `:''}<span style="color:var(--ink)">${hf(day.total_hours)} klst${day.open_count?' hingað til':''}</span></div>
+            <div style="font-size:12px;color:var(--muted);font-weight:600" class="ky-num">${dagMerki(day, fj.rows)}${day.staff.length} starfsm. · ${day.open_count?`<span style="color:var(--green)">${day.open_count} inni núna</span> · `:''}<span style="color:var(--ink)">${hf(day.total_hours)} klst${day.open_count?' hingað til':''}</span></div>
           </summary>
           ${day.staff.map(s=>`
             <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:9px 18px;border-top:1px solid var(--line)">
