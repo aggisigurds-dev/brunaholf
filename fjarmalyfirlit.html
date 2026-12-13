@@ -14,9 +14,9 @@
 <script src="/js/theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=IBM+Plex+Mono:wght@500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/theme.css?v=4">
-<link rel="stylesheet" href="/css/fjarmalyfirlit.css?v=7">
+<link rel="stylesheet" href="/css/fjarmalyfirlit.css?v=8">
   <script src="/js/dags-snid.js?v=20260918b"></script>
 <style>
   /* Tekjur eftir ári — söguleg reikninguð tekjusamantekt, bæði félög */
@@ -158,22 +158,22 @@
     // invoice_drafts (mælt 22.11: 0 drög á Landspítala í öllum mánuðum), svo hann skarast ekki við Ósent; hann er hluti af „unnið“ Brunahólfs og kortið hans stendur áfram.
     var g2Tala = function(merki, o, undir){
       var ok = o && o.kr!=null && isFinite(o.kr);
-      return '<div><div class="pl">'+esc(merki)+'</div><div class="gv">'+(ok ? num(o.kr)+'<span class="kr">kr</span>' : 'ómælt')+'</div><div class="ps">'+esc(ok ? (o.n!=null ? o.n+' '+undir : undir) : 'gögn vantar')+'</div></div>';
+      return '<div class="g2-c"><div class="pl">'+esc(merki)+'</div><div class="gv">'+(ok ? num(o.kr)+'<span class="kr">kr</span>' : 'ómælt')+'</div><div class="ps">'+esc(ok ? (o.n!=null ? o.n+' '+undir : undir) : 'gögn vantar')+'</div></div>';
     };
     var g2Felag = function(nafn, id, ogr, osent, osentEining){   // osentEining: „kröfur“ (Slökkvitæki) / „drög“ (Brunahólf) — eins og spjöldin neðar
-      return '<div class="g2-f"><div class="g2-nafn">'+esc(nafn)+'</div><div class="g2-man" id="fy-g2-man-'+id+'">Sæki mánuðinn …</div>' +
-        '<div class="g2-tolur">' + g2Tala('Ógreitt · sent og óborgað', ogr, 'kröfur · m. VSK') + g2Tala('Ósent · ekki sent', osent, osentEining+' · m. VSK') +
-          '<div><div class="pl">Unnið en ekki gefið út</div><div class="gv" id="fy-g2-og-'+id+'">…</div><div class="ps" id="fy-g2-ogs-'+id+'">án VSK · sæki …</div></div>' +
-        '</div></div>';
+      return '<div class="g2-f"><div class="g2-nafn">'+esc(nafn)+'</div>' +
+        '<div class="g2-tolur">' + g2Tala('Ógreitt · sent og óborgað', ogr, 'kröfur') + g2Tala('Ósent · ekki sent', osent, osentEining) +
+          '<div class="g2-c"><div class="pl">Unnið en ekki gefið út</div><div class="gv" id="fy-g2-og-'+id+'">…</div><div class="ps" id="fy-g2-ogs-'+id+'">sæki …</div></div>' +
+        '</div><div class="g2-man" id="fy-g2-man-'+id+'">Sæki mánuðinn …</div></div>';
     };
 
     document.getElementById('app').innerHTML =
       warnHtml +
       '<a class="boss-slab grand grand2" href="/rekstur#tekjulidir" target="_top" title="Opna Tekjuliði í Rekstrarskýrslu">' +
-        '<span class="coin"></span>' +
-        '<div class="lbl"><span class="boss-plate dark">00</span><span class="t">Staðan núna · þrjár tölur á félag, aldrei lagðar saman</span></div>' +
+        '<div class="g2-haus"><span class="t">Staðan núna</span><span class="g2-fot">Tekjuliðir og Rekstrarskýrsla →</span></div>' +
+        '<div class="g2-vsk">Ógreitt og ósent með VSK · unnið án VSK</div>' +
+        '<div class="g2-dalkar" aria-hidden="true"><span></span><span>Ógreitt <i>m. VSK</i></span><span>Ósent <i>m. VSK</i></span><span>Unnið, ekki gefið út <i>án VSK</i></span></div>' +
         g2Felag('Slökkvitæki', 'sl', A.ogreitt_payday, A.osendar, 'kröfur') + g2Felag('Brunahólf', 'bh', d.bru_payday_ogreitt, d.bru_osendar, 'drög') +
-        '<div class="g2-fot">Tekjuliðir og Rekstrarskýrsla →</div>' +
       '</a>' +
       // 22.11.2026 (Agnar: „setja líka hingað“): hvernig gengur reksturinn — unnið (ekki sent) hjá hvoru félagi, ein skýr setning + merkt áætlun
       '<div id="fy-rekstur" class="fy-rk" aria-live="polite"><span class="fy-rk-d">Sæki reksturinn …</span></div>' +
@@ -262,10 +262,10 @@
     var man=document.getElementById('fy-g2-man-'+id), og=document.getElementById('fy-g2-og-'+id), ogs=document.getElementById('fy-g2-ogs-'+id);
     if(!man||!og||!ogs) return;
     var m = b && !b.omaelt && b.man && b.man.length ? b.man[b.man.length-1] : null;
-    if(!m || m.unnid==null || m.reikningsfaert==null || m.ogefid==null){ man.textContent='Mánuðurinn er ómældur'; og.textContent='ómælt'; ogs.textContent='án VSK · '+((b&&b.omaelt)||(m&&(m.ogefid_omaelt||m.omaelt))||'gögn vantar'); return; }
+    if(!m || m.unnid==null || m.reikningsfaert==null || m.ogefid==null){ man.textContent='Mánuðurinn er ómældur'; og.textContent='ómælt'; ogs.textContent=((b&&b.omaelt)||(m&&(m.ogefid_omaelt||m.omaelt))||'gögn vantar'); return; }
     man.textContent=mlabel(m.man)+' til dags (án VSK): unnið '+mkrF(m.unnid)+' · reikningsfært '+mkrF(m.reikningsfaert)+' · greitt '+mkrF(m.greitt);
-    if(m.ogefid>0){ og.innerHTML=num(m.ogefid)+'<span class="kr">kr</span>'; ogs.textContent='unnið '+mkrF(m.unnid)+' − reikningsfært '+mkrF(m.reikningsfaert)+' · án VSK · áætlun'; }
-    else { og.textContent='ekkert'; ogs.textContent='reikningsfært '+mkrF(m.reikningsfaert)+' er umfram unnið '+mkrF(m.unnid)+' · án VSK'; }
+    if(m.ogefid>0){ og.innerHTML=num(m.ogefid)+'<span class="kr">kr</span>'; ogs.textContent='áætlun'; }
+    else { og.textContent='ekkert'; ogs.textContent='meira reikningsfært en unnið'; }
   }
   // ---- Tekjur eftir ári (söguleg reikninguð tekjusamantekt, bæði félög) úr /api/tekjur-ar ----
   function taMkr(n){ if(n==null||!isFinite(n)) return '—'; var a=Math.abs(n); var s=(a>=1e6?(a/1e6).toFixed(1).replace('.',','):(Math.round(a/1e3))+' þ'); return (n<0?'−':'')+s+(a>=1e6?' m':''); }

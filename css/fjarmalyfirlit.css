@@ -43,22 +43,38 @@ body{
 .grand .pipe .ps{font-size:10.5px;color:var(--on-dark-mute);margin-top:6px;white-space:nowrap;font-weight:500;letter-spacing:.02em}
 
 /* 22.11.2026 (fasi 3b): „Staðan núna“ — þrjár aðskildar tölur á félag í stað einnar heildar-pípu; platan er hlekkur á Tekjuliði */
-a.grand2{display:block;color:var(--on-dark);text-decoration:none}
-a.grand2:hover{filter:brightness(1.06)}
-a.grand2:focus-visible{outline:3px solid var(--gold-300);outline-offset:3px}
-.grand2 .g2-f{position:relative;padding:14px 0 4px;border-top:1px solid rgba(255,255,255,.09);margin-top:14px}
-.grand2 .lbl + .g2-f{margin-top:12px}
-.grand2 .g2-nafn{font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--gold-300)}
-.grand2 .g2-man{font-size:11.5px;color:var(--on-dark-mute);margin-top:3px;line-height:1.4}
-.grand2 .g2-tolur{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 22px;margin-top:12px}
-.grand2 .pl{font-size:9.5px;font-weight:700;letter-spacing:.14em;color:var(--on-dark-mute);text-transform:uppercase}
-.grand2 .gv{font-family:var(--font-mono);font-size:24px;font-weight:700;color:var(--on-dark);margin-top:7px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
-.grand2 .gv .kr{font-size:12px;font-weight:600;margin-left:5px;color:var(--on-dark-mute)}
-.grand2 .ps{font-size:10.5px;color:var(--on-dark-mute);margin-top:6px;font-weight:500;letter-spacing:.02em;line-height:1.35}
-.grand2 .g2-fot{position:relative;margin-top:14px;font-size:12px;font-weight:700;color:var(--gold-300);text-align:right}
-@media(max-width:780px){
-  .grand2 .g2-tolur{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 14px}
-  .grand2 .gv{font-size:19px}
+/* 13.12.2026 (Agnar: „þetta er alltof klunnalegt" um svörtu plötuna): ljóst spjald í litum Brunahólfs V3, dálkaheitin einu sinni og ein lína á félag */
+a.boss-slab.grand.grand2{display:block;padding:0;gap:0;margin-bottom:22px;overflow:hidden;background:#fff;border:1px solid #cdd9ea;border-image:none;border-top:3px solid #ff6702;border-radius:7px;box-shadow:0 1px 2px rgba(2,25,60,.08);color:#0b1c3d;text-decoration:none;font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif}
+a.boss-slab.grand2:hover{border-color:#9fb3d1;border-top-color:#ff6702}
+a.boss-slab.grand2:focus-visible{outline:3px solid #ff6702;outline-offset:3px}
+.grand2 .g2-haus{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 14px;padding:12px 18px 8px}
+.grand2 .g2-haus .t{font-size:15px;font-weight:700}
+.grand2 .g2-fot{font-size:12px;font-weight:600;color:#1f4a8a}
+.grand2 .g2-dalkar,.grand2 .g2-f{display:grid;grid-template-columns:140px repeat(3,minmax(0,1fr));column-gap:18px;padding-left:18px;padding-right:18px}
+.grand2 .g2-dalkar{padding-top:5px;padding-bottom:5px;background:#f2f6fc;border-top:1px solid #e3ebf6;border-bottom:1px solid #e3ebf6;font-size:11px;font-weight:600;color:#334a70}
+.grand2 .g2-dalkar i{font-style:normal;font-weight:400;color:#51607d;margin-left:4px}
+.grand2 .g2-f{padding-top:11px;padding-bottom:9px;row-gap:5px;align-items:baseline}
+.grand2 .g2-f + .g2-f{border-top:1px solid #e3ebf6}
+.grand2 .g2-nafn{font-size:14px;font-weight:700}
+.grand2 .g2-tolur{display:contents}
+.grand2 .g2-vsk{display:none;padding:0 14px 8px;font-size:12px;color:#51607d;border-bottom:1px solid #e3ebf6}
+.grand2 .g2-c{min-width:0}
+.grand2 .pl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.grand2 .gv{font-size:20px;font-weight:700;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.grand2 .gv .kr{font-size:12px;font-weight:500;margin-left:4px;color:#51607d}
+.grand2 .ps{font-size:12px;color:#51607d;line-height:1.35}
+.grand2 .g2-man{grid-column:2 / -1;font-size:12px;color:#51607d;line-height:1.4}
+@media(max-width:700px){
+  .grand2 .g2-dalkar{display:none}
+  .grand2 .g2-vsk{display:block}
+  .grand2 .g2-f{display:block;padding-left:14px;padding-right:14px}
+  .grand2 .g2-haus{padding-left:14px;padding-right:14px}
+  .grand2 .g2-tolur{display:block}
+  .grand2 .g2-c{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:baseline;padding:7px 0;border-bottom:1px solid #eef3fb}
+  .grand2 .pl{position:static;width:auto;height:auto;clip:auto;white-space:normal;font-size:12px;font-weight:600;color:#334a70;grid-column:1;grid-row:1}
+  .grand2 .ps{grid-column:1;grid-row:2}
+  .grand2 .gv{grid-column:2;grid-row:1 / span 2;text-align:right;font-size:18px}
+  .grand2 .g2-man{margin-top:7px}
 }
 
 /* Kaflaskil: plata · Playfair heiti · samtala · gull-hárlína */

@@ -246,6 +246,8 @@ Defined in `DEFAULT_STATE.tabs`. Render functions in `index.html`:
 
 ## Fjármála-yfirlit-flipi — 2026-08-08
 
+**13.12.2026 (Agnar: „þetta er alltof klunnalegt" + „hafðu frekar ljósan bakgrunn"):** platan „Staðan núna" efst er ljóst spjald (litir Brunahólfs V3): dálkaheitin einu sinni, ein lína á félag, mánaðarlínan undir; í síma listi. Stíllinn er `.grand2` í `css/fjarmalyfirlit.css`. Settu ekki dökka plötu aftur þarna.
+
 Nýr flipi **`fjarmalyfirlit`** (💰 Fjármála-yfirlit, beint á eftir `krofuyfirlit`) —
 app-síðan `/fjarmalyfirlit.html` (peningapípan þvert á Slökkvitæki + Brunahólf,
 les `/api/fjarmal-yfirlit` + `/api/nlsh-dashboard`) er nú líka alvöru hub-flipi.
