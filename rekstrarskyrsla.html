@@ -544,7 +544,12 @@
     .d3 .arsham .s3d .hlf { display: none; }
     .d3 .s3d .sula.valin::after { left: -6px; bottom: -3px; width: calc(100% - var(--dz) + 6px); height: calc(var(--dz) + 6px); }
   }
+/* Innfellt í stjórnstöðina (flipinn Rekstrarskýrsla, ?embed=1): haus stjórnstöðvarinnar ber sama merki og sama bláa lit
+   síðan 13.12.2026, svo sláin hér væri tvítekið merki (og tengillinn á / opnaði stjórnstöðina inni í sjálfri sér). */
+html.innfellt .toppur { display: none; }
+html.innfellt .hetja { padding-top: 22px; }
 </style>
+<script>if (/[?&]embed=1(&|$)/.test(location.search)) document.documentElement.classList.add("innfellt");</script>
 </head>
 <body>
 <div class="toppur">
