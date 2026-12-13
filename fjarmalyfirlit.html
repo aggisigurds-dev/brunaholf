@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=IBM+Plex+Mono:wght@500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/theme.css?v=20261213k">
-<link rel="stylesheet" href="/css/fjarmalyfirlit.css?v=10">
+<link rel="stylesheet" href="/css/fjarmalyfirlit.css?v=11">
   <script src="/js/dags-snid.js?v=20260918b"></script>
 <style>
   /* Tekjur eftir ári — söguleg reikninguð tekjusamantekt, bæði félög */
@@ -209,7 +209,7 @@
           card('card--blue', 'Ósendar kröfur'+(d.bru_osendar.heimild==='krofu-yfirlit-bru'?'':' ⚠ varaleið'), d.bru_osendar.kr, d.bru_osendar.n+' drög · bíður sendingar', d.bru_osendar.list, LINK_BRU) +
           card('card--sub', 'Heildarkröfur (millisamtala)', bruHeildKr, ((+d.bru_payday_ogreitt.n||0)+(+d.bru_osendar.n||0))+' kröfur og drög', (d.bru_payday_ogreitt.list||[]).concat(d.bru_osendar.list||[])) +
           card('card--hero', 'Áunnið Tímavera — '+mlabel(d.month), d.timavera_manudur.kr,
-            String(d.timavera_manudur.klst).replace('.',',')+' klst · taxti '+kr(d.taxti_mvsk)+'/klst' + (d.timavera_manudur.i_drogum_klst>0 ? ' · þar af '+String(d.timavera_manudur.i_drogum_klst).replace('.',',')+' klst þegar í drögum' : ''), d.timavera_manudur.list, LINK_TIMI) +
+            String(d.timavera_manudur.klst).replace('.',',')+' klst · taxti '+kr(d.taxti_mvsk)+'/klst' + (d.timavera_manudur.i_drogum_klst>0 ? ' · þar af '+String(d.timavera_manudur.i_drogum_klst).replace('.',',')+' klst ('+kr(d.timavera_manudur.i_drogum_kr)+') þegar í drögum' : ''), d.timavera_manudur.list, LINK_TIMI) +
           (nlshBy.length ? card('card--hero', 'Áunnið NLSH (Landsspítalinn)', nlshMonthKr, 'þessi mánuður · uppsafnað í ár '+kr(nlshCumKr), nlshList) : '') +
         '</div></section>' +
       '<div class="note">Uppfært '+new Date(d.generated_at).toLocaleString('is-IS')+'. Taxti '+kr(d.taxti_mvsk)+'/klst m/vsk (9.951 × 1,24). Rukkanlegir Tímavera-verkstaðir (án Slökkvitæki-innri / NLSH).</div>';
