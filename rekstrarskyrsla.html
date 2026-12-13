@@ -562,7 +562,7 @@
     <div>
       <div class="eyebrow">SLÖKKVITÆKI · BRUNAHÓLF</div>
       <h1>Rekstrarskýrsla</h1>
-      <div class="undir"><span id="dagsetning">Sæki tölur…</span> · allar fjárhæðir í kr. án vsk</div>
+      <div class="undir"><span id="dagsetning">Sæki tölur…</span> · allar fjárhæðir í kr. með vsk</div>
       <nav class="tl-tenglar" aria-label="Tengdar síður">
         <a href="/#fjarmalyfirlit" target="_top">← Fjármála-yfirlit</a>
         <a href="/#krofuyfirlit" target="_top">Kröfu yfirlit</a>
@@ -658,15 +658,67 @@
       <h2 id="hm-h"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--orange-ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>Heimildir og ferskleiki</h2>
       <div class="heimildir" id="heimildir"></div>
       <div class="skyringar">
-        <span><b>Tekjur Slökkvitækis:</b> lokaðar sölur án vsk eftir stofndegi, kreditnótur dregnar frá, ógildar sölur úti (sama regla og Tekjur í beinni).</span>
-        <span><b>Áunnið virði Brunahólfs:</b> rukkanlegir Tímaveru-tímar × dagvinnutaxti verkstaðar í Verðskrá (annars 9.951 kr.) + kláruð göt × samningstaxti (Landspítalinn, Heklureitur). Áætlun, ekki reikningur; Landspítalinn fyrir 5 % geymslufé; yfirvinna ekki reiknuð.</span>
-        <span><b>Greitt til okkar:</b> verslun (kort og reiðufé eftir greiðsludegi) + greiddar kröfur í Payday beggja félaga + reikningar Brunahólfs merktir greiddir í Kröfu yfirliti (t.d. millifærsla framhjá Payday). Án vsk; yfirsýnarröndin á Þjónustuborðinu sýnir sömu greiðslur með vsk.</span>
+        <span><b>Tekjur Slökkvitækis:</b> lokaðar sölur með vsk eftir stofndegi, kreditnótur dregnar frá, ógildar sölur úti (sama regla og Tekjur í beinni).</span>
+        <span><b>Áunnið virði Brunahólfs:</b> rukkanlegir Tímaveru-tímar × dagvinnutaxti verkstaðar í Verðskrá (annars 9.951 kr. án vsk) + kláruð göt × samningstaxti (Landspítalinn, Heklureitur). Áætlun, ekki reikningur; Landspítalinn fyrir 5 % geymslufé; yfirvinna ekki reiknuð.</span>
+        <span><b>Greitt til okkar:</b> verslun (kort og reiðufé eftir greiðsludegi) + greiddar kröfur í Payday beggja félaga + reikningar Brunahólfs merktir greiddir í Kröfu yfirliti (t.d. millifærsla framhjá Payday). Með vsk, eins og yfirsýnarröndin á Þjónustuborðinu.</span>
+        <span><b>Með vsk:</b> hver krónutala á síðunni er talan án vsk × 1,24. Bókhald, Fjármála-yfirlit og Tekjur í beinni sýna sömu tölur án vsk.</span>
         <span><b>Tímavera</b> sýnir aðeins vaktir sem búið er að stimpla út; <b>Ajour</b> berst í lotum, svo nýjustu dagar geta verið ófullir.</span>
       </div>
     </section>
   </div>
 </main>
 
+<script>
+// MEÐ VSK (Agnar 13.12.2026: „breyta öllu á rekstrarsíðunni í tekjur með vsk“). Föllin skila öllu ÁN vsk — sömu reglur og Bókhald,
+// Fjármála-yfirlit og Tekjur í beinni, sem sýna áfram án vsk. Þessi síða margfaldar HVERJA krónutölu með 1,24 um leið og svarið berst,
+// á þessum eina stað; teikniföllin fyrir neðan vita ekkert af vsk. Fjöldi, klst. og stk. breytast ekki. Hvert svar er merkt (_medVsk)
+// svo það sé aldrei margfaldað tvisvar (skyndiminni, endurteikning).
+// Mælt 13.12.2026: vsk er 24 % á 1.228 af 1.229 lokuðum sölum og öllum 586 Payday-reikningum Slökkvitækis; hjá Brunahólfi víkja 19 af
+// 164 reikningum ársins (22,6 % og 13 %, samtals 34 þús. kr. af 247 m). Stólpi geymir upphæð með vsk: (upphæð ÷ 1,24) × 1,24 = upphæðin.
+(function () {
+  'use strict';
+  var F = 1.24;
+  function kr(v) { return typeof v === 'number' && isFinite(v) ? Math.round(v * F) : v; }
+  function reitir(o, lyklar) { if (!o) return; lyklar.forEach(function (k) { var v = o[k]; if (Array.isArray(v)) o[k] = v.map(kr); else if (v && typeof v === 'object') Object.keys(v).forEach(function (m) { v[m] = kr(v[m]); }); else o[k] = kr(v); }); }
+  function einu_sinni(j, f) { if (!j || typeof j !== 'object' || j._medVsk) return j; f(j); j._medVsk = true; return j; }
+  var HLUTAR = ['man', 'samtals', 'i_vinnslu', 'fyrir_yfirtoku'];
+  window.RekstrarVsk = {
+    F: F,
+    // /api/rekstrarskyrsla?dagur=… — tímabilin sjö
+    dagur: function (g) { return einu_sinni(g, function () {
+      reitir(g.sl, ['tekjur', 'verslun', 'krafa', 'sent', 'greitt']);
+      reitir(g.bh, ['tima', 'lshV', 'hekV', 'bokun', 'greitt', 'virdi']);
+      reitir(g.badir, ['tekjur', 'inn']);
+      (g.rod || []).forEach(function (r) { reitir(r, ['sl', 'bh']); });
+      Object.keys(g.samanburdur || {}).forEach(function (k) { var s = g.samanburdur[k]; if (s) { reitir(s.nu, ['sl', 'bh']); reitir(s.fyrr, ['sl', 'bh']); } });
+    }); },
+    // /api/rekstrarskyrsla?ar=… — mánuðirnir og árið
+    ar: function (g) { return einu_sinni(g, function () {
+      reitir(g.sl, ['tekjur', 'stolpi', 'samtals']);
+      reitir(g.bh, ['tima', 'lshV', 'hekV', 'virdi']);
+      reitir(g.badir, ['tekjur']);
+      // fyrirvarinn um „÷ 1,24“ lýsir tölu án vsk, sem er ekki sýnd hér
+      g.fyrirvarar = (g.fyrirvarar || []).map(function (f) { return /÷\s*1,24/.test(String(f)) ? 'Stólpi geymir heildarupphæð hvers reiknings með vsk. Hún er sýnd óbreytt.' : f; });
+      g.fyrirvarar.unshift('Allar fjárhæðir eru með 24 % vsk. Bókhald og Fjármála-yfirlit sýna sömu tölur án vsk (÷ 1,24).');
+    }); },
+    // /api/tekjulidir — flokkar × mánuðir
+    tekjulidirSl: function (j) { return einu_sinni(j, function () {
+      (j.flokkar || []).forEach(function (f) { reitir(f, HLUTAR); (f.topp || []).forEach(function (x) { reitir(x, ['kr']); }); });
+      (j.hopar || []).forEach(function (h) { reitir(h, HLUTAR); });
+      (j.solutegundir || []).forEach(function (t) { reitir(t, HLUTAR); });
+      reitir(j, ['samtals_man', 'samtals', 'i_vinnslu', 'fyrir_yfirtoku', 'heild', 'heild_solur']);
+    }); },
+    // /api/tekjulidir-bh — verkstaðir × mánuðir (taxtinn sjálfur stendur án vsk og er sýndur þannig)
+    tekjulidirBh: function (j) { return einu_sinni(j, function () {
+      var KR = ['unnid', 'reikningsfaert', 'greitt', 'ogreitt'];
+      (j.verkstadir || []).forEach(function (v) { reitir(v, KR); reitir(v.hlutir, ['tima', 'got']); });
+      reitir(j.an_verkstadar, ['reikningsfaert', 'greitt', 'ogreitt']);
+      reitir(j.samtals, KR.concat(['ogefid']));
+      reitir(j, ['eldra_ogreitt_kr']);
+    }); }
+  };
+})();
+</script>
 <script>
 // Tekjuliðir Slökkvitækis (fasi 3, 22.11.2026). Gögn: /api/tekjulidir (gegnumstreymi á slokkvitaeki; EITT flokkunarfall þar). Síðan reiknar ekkert nema
 // % og samtölur úr tölunum sem fallið skilar. Allt úr svarinu fer gegnum esc(). Bregðist lesturinn: „ómælt“ með ástæðu — aldrei 0.
@@ -724,7 +776,7 @@
     sec.hidden = false;
     if (!d) return;
     var heild = d.heild != null ? d.heild : d.samtals;
-    el('tl-undir').textContent = 'Úr hverju tekjurnar eru gerðar · án vsk · mánuðir eins og „Unnið“ (skoðunarmánuður, klart_at, kredit á dag frumsölu) · smelltu á flokk til að sjá stærstu línurnar';
+    el('tl-undir').textContent = 'Úr hverju tekjurnar eru gerðar · með vsk · mánuðir eins og „Unnið“ (skoðunarmánuður, klart_at, kredit á dag frumsölu) · smelltu á flokk til að sjá stærstu línurnar';
     var pilla = el('tl-pilla'); pilla.hidden = false;
     pilla.className = 'pilla ' + (d.stemmir ? 'ok' : 'warn');
     pilla.innerHTML = '<span class="p" style="background:currentColor"></span>' + (d.stemmir ? 'Heildin stemmir við lokaðar sölur' : 'Heildin STEMMIR EKKI við lokaðar sölur');
@@ -738,7 +790,7 @@
     if (skrun1) { sec.style.setProperty('--tlw', skrun1.clientWidth + 'px'); skrun1.scrollLeft = sl0; }
     if (fok) { var nyr = sec.querySelector('.tl-takki[data-fl=' + JSON.stringify(fok) + ']'); if (nyr && nyr.focus) { try { nyr.focus({ preventScroll: true }); } catch (e) { nyr.focus(); } } }
     var s = d.skilgreining || {};
-    el('tl-skil').innerHTML = ['almennt', 'manudir', 'afslattur', 'flokkar', 'fyrirvarar'].filter(function (k) { return s[k]; }).map(function (k) { return '<div>' + esc(s[k]) + '</div>'; }).join('');
+    el('tl-skil').innerHTML = '<div>MEÐ VSK: tölurnar hér eru sýndar með 24 % vsk (án vsk × 1,24). Skýringarnar fyrir neðan lýsa reglunum, sem reikna án vsk.</div>' + ['almennt', 'manudir', 'afslattur', 'flokkar', 'fyrirvarar'].filter(function (k) { return s[k]; }).map(function (k) { return '<div>' + esc(s[k]) + '</div>'; }).join('');
     if (location.hash === '#tekjulidir' && !teikna.skrunad) { teikna.skrunad = true; try { sec.scrollIntoView(); } catch (e) { /* skrun er bónus */ } }
   }
   function villa(texti) {
@@ -761,7 +813,7 @@
           return j;
         });
       })
-      .then(function (j) { if (j) { gogn = j; sottKl = Date.now(); teikna(); } })
+      .then(function (j) { if (j) { gogn = window.RekstrarVsk.tekjulidirSl(j); sottKl = Date.now(); teikna(); } })
       .catch(function (e) { villa((e && e.message) || String(e)); })
       .then(function () { bid = null; });
     return bid;
@@ -810,7 +862,7 @@
   }
   // nánar um verkstað: tímar, taxti, göt og reikningar sem eru merktir verkstaðnum
   function nanar(v, mans, vi) {                 // id er númer raðarinnar (nöfn verkstaða geta innihaldið bil — ógild id)
-    var taxti = v.taxti ? (v.an_taxta ? 'Enginn taxti í Verðskrá — notaðir ' + tal(v.taxti) + ' kr./klst. (sjálfgefið)' : 'Dagvinnutaxti ' + tal(v.taxti) + ' kr./klst.') : 'Engar rukkanlegar tímaskráningar';
+    var taxti = v.taxti ? (v.an_taxta ? 'Enginn taxti í Verðskrá — notaðir ' + tal(v.taxti) + ' kr./klst. án vsk (sjálfgefið)' : 'Dagvinnutaxti ' + tal(v.taxti) + ' kr./klst. án vsk (' + tal(v.taxti * window.RekstrarVsk.F) + ' með vsk)') : 'Engar rukkanlegar tímaskráningar';
     var t = '<table><tr><th scope="col"></th>' + mans.map(function (m) { return '<th scope="col">' + esc(manNafn(m).slice(0, 3)) + '</th>'; }).join('') + '</tr>' +
       [['Klst.', function (m) { return v.klst[m] ? String(v.klst[m]).replace('.', ',') : ''; }, true], ['Tímavinna kr.', function (m) { return v.hlutir.tima[m]; }], ['Göt stk', function (m) { return v.got[m]; }, true], ['Göt kr.', function (m) { return v.hlutir.got[m]; }],
         ['Reikningsfært (merkt verkstað)', function (m) { return v.reikningsfaert[m]; }], ['Greitt', function (m) { return v.greitt[m]; }], ['Ógreitt', function (m) { return v.ogreitt[m]; }]].map(function (r) {
@@ -825,7 +877,7 @@
     var haus = '<tr><th scope="col">Úr unnu í greitt</th>' + mans.map(function (m) { return '<th scope="col">' + esc(manNafn(m).slice(0, 3)) + '</th>'; }).join('') + '<th scope="col">Samtals</th></tr>';
     function lina(heiti, o, klass, titill) { return '<tr' + (klass ? ' class="' + klass + '"' : '') + '><td' + (titill ? ' title="' + esc(titill) + '"' : '') + '>' + esc(heiti) + '</td>' + mans.map(function (m) { return '<td>' + reit(o[m]) + '</td>'; }).join('') + '<td>' + reit(sumMan(o, mans)) + '</td></tr>'; }
     var gap = {}; mans.forEach(function (m) { gap[m] = s.ogefid[m]; });
-    var rows = lina('Unnið (áætlun)', s.unnid, 'tl-hopur') + lina('Reikningsfært', s.reikningsfaert, '', 'Payday-reikningar PAID/SENT án vsk eftir útgáfudegi') +
+    var rows = lina('Unnið (áætlun)', s.unnid, 'tl-hopur') + lina('Reikningsfært', s.reikningsfaert, '', 'Payday-reikningar PAID/SENT með vsk eftir útgáfudegi') +
       lina('↳ þar af merkt verkstað', med, '', 'invoices.worksite_match til') + lina('↳ þar af án verkstaðar', an.reikningsfaert, '', 'invoices.worksite_match vantar — ekki giskað') +
       lina('Unnið en ekki reikningsfært', gap, 'tl-samtals', 'Unnið − reikningsfært; mínus = reikningsfært umfram unnið (yfirvinna, efni, akstur, samningsverk)') +
       lina('Greitt (eftir greiðsludegi)', s.greitt) + lina('Ógreitt núna (útgefið mánuðinn)', s.ogreitt);
@@ -838,7 +890,7 @@
     if (!d) return;
     var mans = d.manudir.map(function (m) { return m.man; });
     var nu = d.manudir[d.manudir.length - 1];
-    el('tb-undir').textContent = 'Aðeins ' + mans.map(function (m) { return manNafn(m); }).join(', ') + ' (' + manNafn(nu.man) + ' til ' + nu.til.slice(8, 10) + '.' + nu.til.slice(5, 7) + '.) · án vsk · unnið eftir verkstað · smelltu á verkstað til að sjá tíma, taxta og göt';
+    el('tb-undir').textContent = 'Aðeins ' + mans.map(function (m) { return manNafn(m); }).join(', ') + ' (' + manNafn(nu.man) + ' til ' + nu.til.slice(8, 10) + '.' + nu.til.slice(5, 7) + '.) · með vsk · unnið eftir verkstað · smelltu á verkstað til að sjá tíma, taxta og göt';
     var pilla = el('tb-pilla'), ok = d.krossathugun && d.krossathugun.unnid_stemmir && d.krossathugun.greitt_stemmir; pilla.hidden = false;
     pilla.className = 'pilla ' + (ok ? 'ok' : 'warn');
     pilla.innerHTML = '<span class="p" style="background:currentColor"></span>' + (ok ? 'Stemmir við „Áunnið virði“ og „Greitt“ í Rekstrarskýrslunni (sömu mánuðir)' : 'STEMMIR EKKI við Rekstrarskýrsluna (sömu mánuðir)');
@@ -855,8 +907,9 @@
     if (skrun1) { sec.style.setProperty('--tlw', skrun1.clientWidth + 'px'); skrun1.scrollLeft = sl0; }   // breidd nánar-raðar = breidd gluggans (sjá .tl-nanar-i)
     if (fok) { var nyr = sec.querySelector('.tl-takki[data-vk=' + JSON.stringify(fok) + ']'); if (nyr && nyr.focus) { try { nyr.focus({ preventScroll: true }); } catch (e) { nyr.focus(); } } }
     el('tb-skil').innerHTML = [
+      'MEÐ VSK: tölurnar hér eru sýndar með 24 % vsk (án vsk × 1,24). Taxtar í Verðskrá eru án vsk.',
       'UNNIÐ: sama regla og „Áunnið virði Brunahólfs“ hér að ofan — rukkanlegir Tímaveru-tímar × dagvinnutaxti verkstaðarins í Verðskrá (9.951 kr. ef verkstaðinn vantar þar, merkt „án taxta“) + kláruð göt í Ajour (Landspítalinn eftir checked_date × samningsverð, Heklureitur eftir execution_date × verðskrá Heklureits). Summa verkstaða = talan í skýrslunni.',
-      'REIKNINGSFÆRT: Payday-reikningar Brunahólfs (greiddir og sendir) án vsk eftir útgáfudegi; kreditnótur og felldir reikningar jafnast út og eru utan. Verkstaður er aðeins sýndur þar sem worksite_match er skráð á reikninginn — annars „án verkstaðar“.',
+      'REIKNINGSFÆRT: Payday-reikningar Brunahólfs (greiddir og sendir) með vsk eftir útgáfudegi; kreditnótur og felldir reikningar jafnast út og eru utan. Verkstaður er aðeins sýndur þar sem worksite_match er skráð á reikninginn — annars „án verkstaðar“.',
       'GREITT: greiðsludagur í Payday, auk reikninga merktra greiddra í Kröfu yfirliti (innan 120 daga frá útgáfu). ÓGREITT: sendir reikningar sem eru hvorki greiddir né faldir/kláraðir í Kröfu yfirliti, flokkaðir eftir útgáfumánuði.',
       'FYRIRVARAR: Unnið er áætlun, ekki reikningur. Tímavera sýnir aðeins vaktir sem búið er að stimpla út og Ajour berst í lotum, svo nýjustu dagar geta verið ófullir. Landspítalinn er sýndur fyrir 5 % geymslufé.'
     ].map(function (t) { return '<div>' + esc(t) + '</div>'; }).join('');
@@ -882,7 +935,7 @@
           return j;
         });
       })
-      .then(function (j) { if (j) { gogn = j; sottKl = Date.now(); teikna(); } })
+      .then(function (j) { if (j) { gogn = window.RekstrarVsk.tekjulidirBh(j); sottKl = Date.now(); teikna(); } })
       .catch(function (e) { villa((e && e.message) || String(e)); })
       .then(function () { bid = null; });
     return bid;
@@ -981,7 +1034,7 @@
         return r.json().then(function (j) { if (!r.ok) throw new Error(j && j.villa || ('Villa ' + r.status)); return j; });
       })
       .then(function (j) {
-        if (!j) return; skyndi[d] = j; teikna(j);
+        if (!j) return; j = j.arsham ? window.RekstrarVsk.ar(j) : window.RekstrarVsk.dagur(j); skyndi[d] = j; teikna(j);
         if (endurnyja && j.sott) {
           var t = new Date(j.sott);
           $('sott').textContent = 'Uppfært kl. ' + [t.getUTCHours(), t.getUTCMinutes(), t.getUTCSeconds()].map(function (x) { return String(x).padStart(2, '0'); }).join(':');
@@ -1230,13 +1283,13 @@
     var ajourMerki = ofullt.some(Boolean) ? 'Skráningar ná til ' + ddmm(ajourTil) + ' · nýrri dagar vantar' : '';
     var golfOfull = ofullt.map(function (x) { return x ? 'göt ófull' : ''; });
     var w = $('toflur'); w.textContent = '';
-    w.appendChild(tafla('badir', 'Bæði félög', 'Fjárhæðir í kr. án vsk · súlur bera saman mánuði', [
+    w.appendChild(tafla('badir', 'Bæði félög', 'Fjárhæðir í kr. með vsk · súlur bera saman mánuði', [
       rod('Heildartekjur beggja', 'Slökkvitæki + Brunahólf', g.badir.tekjur, { alls: true, undir: golfOfull }),
       rod('Slökkvitæki · tekjur', 'lokaðar sölur', g.sl.tekjur),
       rod('Brunahólf · áunnið virði', 'tímar + göt', g.bh.virdi, { ajour: true }),
       rod('Greitt til okkar', 'verslun + greiddar kröfur', g.badir.inn)
     ]));
-    w.appendChild(tafla('sl', 'Slökkvitæki', 'Fjárhæðir í kr. án vsk', [
+    w.appendChild(tafla('sl', 'Slökkvitæki', 'Fjárhæðir í kr. með vsk', [
       hopur('SALA'),
       rod('Greitt í verslun', 'kort og reiðufé', g.sl.verslun),
       rod('Sett í kröfu', 'sölur á reikning', g.sl.krafa, { undir: fjoldi(g.sl.reikn, 'reikningur', 'reikningar') }),
@@ -1251,7 +1304,7 @@
       rod('Kröfur greiddar til okkar', 'Payday', g.sl.greitt, { undir: fjoldi(g.sl.greittN, 'greiðsla', 'greiðslur') }),
       rod('Heildartekjur Slökkvitækis', 'tekjuregla', g.sl.tekjur, { alls: true })
     ]));
-    w.appendChild(tafla('bh', 'Brunahólf', 'Fjárhæðir í kr. án vsk', [
+    w.appendChild(tafla('bh', 'Brunahólf', 'Fjárhæðir í kr. með vsk', [
       hopur('VINNA'),
       rod('Rukkanlegir tímar', 'klst. úr Tímaveru', g.bh.klst, { snid: dec }),
       rod('Virði tíma', 'klst. × taxti', g.bh.tima),
@@ -1362,11 +1415,11 @@
     var haus = el('div', { class: 'rod haus', role: 'row' }, [el('div', { role: 'columnheader' }, [el('span', { class: 'n', text: 'TEKJUR ' + g.ar })])]);
     t.forEach(function (p, i) { haus.appendChild(el('div', { role: 'columnheader', class: i === hi ? 'val' : '' }, [el('span', { class: 'n', text: p.heiti.n }), el('span', { class: 's', text: p.heiti.s })])); });
     var s = el('section', { class: 'spjald', 'aria-label': 'Tekjur ' + g.ar + ' eftir mánuðum' });
-    s.appendChild(el('div', { class: 'tafla-haus' }, [el('h2', { html: svg('badir', 18, 'var(--orange-hi)') }, ['Tekjur ' + g.ar + ' eftir mánuðum']), el('span', { class: 'lysing', text: 'Fjárhæðir í kr. án vsk · síðasti dálkur er árið' })]));
+    s.appendChild(el('div', { class: 'tafla-haus' }, [el('h2', { html: svg('badir', 18, 'var(--orange-hi)') }, ['Tekjur ' + g.ar + ' eftir mánuðum']), el('span', { class: 'lysing', text: 'Fjárhæðir í kr. með vsk · síðasti dálkur er árið' })]));
     s.appendChild(el('div', { class: 'skrun' }, [el('div', { class: 'tafla', role: 'table', 'aria-label': 'Tekjur ' + g.ar }, [haus,
       rod('Heildartekjur beggja', 'Slökkvitæki + Brunahólf', g.badir.tekjur, { alls: true }),
       rod('Slökkvitæki · sala í appinu', 'lokaðar sölur (tekjuregla)', g.sl.tekjur),
-      rod('Slökkvitæki · eldra kerfi', 'Stólpi · upphæð ÷ 1,24', g.sl.stolpi),
+      rod('Slökkvitæki · eldra kerfi', 'Stólpi · upphæð með vsk', g.sl.stolpi),
       rod('Rukkanlegir tímar', 'klst. úr Tímaveru', g.bh.klst, { snid: dec }),
       rod('Brunahólf · virði tíma', 'klst. × taxti', g.bh.tima),
       rod('Landspítalinn · göt', 'samningstaxti', g.bh.lshV, { ajour: true }),
