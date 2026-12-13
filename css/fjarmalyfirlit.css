@@ -150,3 +150,29 @@ section{display:flex;flex-direction:column;gap:10px}
 .fy-rk-a{display:block;color:#8a5a00;font-size:12.5px;margin-top:2px}
 .fy-rk-d{color:#5b6573;font-size:12.5px}
 .fy-rk a{color:#8a5a00;font-weight:600}
+
+/* 13.12.2026 (Agnar: „7 tölur þurfa heldur ekki að taka heilan skjá“) — þéttar flísar hlið við hlið; opið spjald fær alla breiddina. */
+.grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:stretch}
+.card{padding:9px 12px}
+.card.full{grid-column:auto}
+.card.expandable:has(> .cardbtn[aria-expanded="true"]){grid-column:1/-1}
+.card .l{font-size:11px}
+.card .v,.card--sub .v,.card--hero .v{font-size:19px;margin-top:3px}
+.card .worklink{margin-top:5px}
+.card .cstamp{margin-top:5px}
+.card .cstamp .cs-n{display:none}
+/* Kaflarnir með einni tölu standa hlið við hlið; samtalan í hausnum var sama talan og á flísinni. */
+#app{display:grid;grid-template-columns:minmax(0,1fr);column-gap:16px;align-items:stretch}
+@media (min-width:640px){#app{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1400px){#app{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#app>*{grid-column:1/-1;min-width:0}
+#app>section:not(:first-of-type){grid-column:auto}
+#app>section:not(:first-of-type):has(.cardbtn[aria-expanded="true"]){grid-column:1/-1}
+#app>section:not(:first-of-type) .grid{flex:1}
+#app>section:not(:first-of-type) .sh{flex-wrap:wrap;row-gap:2px}
+#app>section:not(:first-of-type) .sh h2{font-size:15px}
+#app>section:not(:first-of-type) .sh .st, #app>section:not(:first-of-type) .sh .hair{display:none}
+/* haus: heiti og ↻ á efri línu, sótt-tíminn alltaf á neðri — þá byrja flísarnar í sömu hæð */
+#app>section:not(:first-of-type) .sh h2{flex:1 1 0;min-width:0}
+#app>section:not(:first-of-type) .sh .sh-r{order:4;margin-left:0}
+#app>section:not(:first-of-type) .sh .sh-t{order:5;flex:1 1 100%;margin-left:0}

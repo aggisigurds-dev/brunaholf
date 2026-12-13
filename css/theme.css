@@ -1112,7 +1112,7 @@ body[data-skin="brunaholf"][data-v3] .nl-kort-b.on{border-color:#071c3e!importan
 
 /* 13.12.2026 — á símaskjá fer samstillingin í tvo dálka. Ljósin og takkarnir halda sér; tímatextinn sést
    aðeins þegar verið er að samstilla, það tókst eða eitthvað bilaði. */
-@media (max-width:700px){
+@media (max-width:900px){
   body[data-skin="brunaholf"][data-v3] .kyf-syncs, body[data-skin="brunaholf"][data-v3] .syncbar{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
   body[data-skin="brunaholf"][data-v3] .hub-sync{width:100%;box-sizing:border-box;height:auto;min-height:44px;margin:0;padding:2px 10px 2px 2px;justify-content:space-between;flex-wrap:nowrap}
   body[data-skin="brunaholf"][data-v3] .hub-sync button{min-height:40px;text-align:left;font-size:11.5px;padding:4px 6px}
@@ -1139,7 +1139,7 @@ details.ef-man:not([open]){padding-bottom:0;margin-bottom:8px}
 details.ef-man:not([open])>summary{margin-bottom:0;border-bottom:0}
 
 /* 13.12.2026 — á símaskjá koma upphæðirnar á Kröfu yfirliti beint undir hausinn, samstillingin þar fyrir neðan. */
-@media (max-width:700px){
+@media (max-width:900px){
   body[data-skin="brunaholf"][data-v3] .kyf-wrap{display:flex;flex-direction:column}
   body[data-skin="brunaholf"][data-v3] .kyf-wrap>*{order:3;min-width:0}
   body[data-skin="brunaholf"][data-v3] .kyf-wrap>.kyf-head, body[data-skin="brunaholf"][data-v3] .kyf-wrap>#kyf-villa{order:0}
@@ -1152,10 +1152,46 @@ details.ef-man:not([open])>summary{margin-bottom:0;border-bottom:0}
 }
 
 /* 13.12.2026 — Fjármála-yfirlitið hefur enga aðra dagsetningarlínu: textinn fer undir takkann í stað þess að hverfa. */
-@media (max-width:700px){
+@media (max-width:900px){
   body[data-skin="brunaholf"][data-v3] .syncbar .hub-sync{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:2px 8px 6px 2px}
   body[data-skin="brunaholf"][data-v3] .syncbar .hub-sync .d{max-width:100%;min-width:0;overflow:hidden;padding-left:6px;font-size:10.5px}
   body[data-skin="brunaholf"][data-v3] .syncbar .hub-sync .txt{display:inline!important;min-width:0;overflow:hidden;text-overflow:ellipsis}
   body[data-skin="brunaholf"][data-v3] .syncbar .hub-sync.err .d, body[data-skin="brunaholf"][data-v3] .syncbar .hub-sync.ok .d{white-space:normal}
   body[data-skin="brunaholf"][data-v3] .syncbar .hub-sync:not(.err):not(.ok):has(button:enabled) .d{white-space:nowrap}
+}
+
+/* 13.12.2026 — Kröfu yfirlit á mjóu spjaldi (sími, app, spjaldtölva): raðirnar brotna niður í stað þess að skríða til hliðar.
+   Miðað við breidd SPJALDSINS, ekki gluggans: appið sýnir síðuna um 820 px breiða í 50 % zoomi. */
+.ky-card{container:kykort / inline-size}
+@container kykort (max-width:900px){
+  .ky-card .ky-card-rows{overflow-x:visible}
+  .ky-card .ky-card-rows .ky-tier{padding-left:12px}
+  .ky-card .ky-card-rows .ky-tier::before{display:none}
+  .ky-card .ky-card-rows .ky-row{flex-wrap:wrap;align-items:center;gap:6px 6px;padding:10px 10px}
+  .ky-card .ky-card-rows .ky-row::before{display:none}
+  .ky-card .ky-card-rows .ky-row > .ky-st{order:1;position:static;transform:none}
+  .ky-card .ky-card-rows .ky-row > .ky-amt{order:2;margin-left:auto;flex:0 0 auto;width:auto;padding-right:0;font-size:16px}
+  .ky-card .ky-card-rows .ky-row > .ky-main{order:3;flex:1 1 100%;width:auto;min-width:0}
+  .ky-card .ky-card-rows .ky-row .ky-main .n{overflow-wrap:anywhere}
+  .ky-card .ky-card-rows .ky-row > span:not([class]){display:none}
+  .ky-card .ky-card-rows .ky-row > .ky-notewrap{order:4;flex:1 1 100%;width:auto}
+  .ky-card .ky-card-rows .ky-row > .ky-wf-boxes{order:5;flex:0 1 auto!important;width:auto!important;min-width:0;max-width:100%;margin-left:0;align-items:flex-start!important}
+  .ky-card .ky-card-rows .ky-row > .ky-wf-boxes > span:first-child{flex-wrap:wrap!important;justify-content:flex-start;align-items:flex-start!important;gap:6px 5px!important;margin-bottom:0!important}
+  .ky-card .ky-card-rows .ky-row > .ky-wf-boxes > span:first-child > span{flex-direction:column;align-items:center}
+  .ky-card .ky-card-rows .ky-row .ky-wf-boxes .ky-abtn, .ky-card .ky-card-rows .ky-row > .ky-actrow .ky-abtn{width:50px;min-width:50px;padding-left:2px;padding-right:2px}
+  .ky-card .ky-card-rows .ky-row .ky-wf-cap{position:static;transform:none;margin-top:3px}
+  .ky-card .ky-card-rows .ky-row > .ky-actrow{order:6;flex:0 0 auto!important;width:auto!important;margin-left:0;justify-content:flex-start;flex-wrap:wrap;align-self:flex-start}
+  /* tómur minnispunktur tekur ekki heila línu */
+  .ky-card .ky-card-rows .ky-row > .ky-notewrap:has(.ky-note:placeholder-shown:not(:focus)){order:7;flex:1 1 110px}
+}
+@container kykort (max-width:560px){
+  .ky-card .ky-card-head{display:grid;grid-template-columns:auto auto minmax(0,1fr);column-gap:8px;row-gap:6px;padding:10px 12px;align-items:center}
+  .ky-card .ky-card-head > .ky-caret{grid-column:1;grid-row:1;align-self:start;margin-top:13px}
+  .ky-card .ky-card-head > .ky-wsm.ky-wsb{grid-column:2;grid-row:1;width:52px;height:36px;align-self:start;font-size:8px}
+  .ky-card .ky-card-head > div:not(.ky-total){grid-column:3;grid-row:1}
+  .ky-card .ky-card-head > .ky-total{grid-column:2 / -1;grid-row:2;margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:10px;text-align:left}
+  .ky-card .ky-card-head > .ky-total .v{margin-top:0;font-size:21px}
+  .ky-card .ky-card-head > div[style*="margin-left:auto"]{grid-column:2 / -1;grid-row:2;margin:0!important;justify-content:space-between}
+  .ky-card .ky-card-head > div[style*="margin-left:auto"] > .ky-total{flex:1;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .ky-card .ky-card-head > div[style*="margin-left:auto"] > .ky-total .v{margin-top:0;font-size:21px}
 }
