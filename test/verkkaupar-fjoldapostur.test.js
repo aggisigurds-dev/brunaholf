@@ -7,6 +7,7 @@
 // Keyrsla: node --test test/verkkaupar-fjoldapostur.test.js
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 
 process.env.SUPABASE_URL = 'https://x.test';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
@@ -25,22 +26,42 @@ const VIDTAK = [
   postur(5, 'y@thridji.test', 60, '2026-11-30'),          // fjöldapóstur sem nefnir verkstaðinn → stendur
 ];
 
+const LEYND = 'prufuleyndarmal-fjoldapostur-0123456789';
+const PW = '2026-11-01T00:00:00+00:00';
+const gogn = Buffer.from(JSON.stringify({ uid: 1, exp: Math.floor(Date.now() / 1000) + 3600, v: PW })).toString('base64url');
+const KAKA = 'hub_user=' + encodeURIComponent(gogn + '.' + crypto.createHmac('sha256', LEYND).update(gogn).digest('base64url'));
+let STADFESTING = 'i_lagi';
+
+const ALLIR = [...new Map([...BEINT, ...VIDTAK].map((m) => [m.id, m])).values()].sort((a, b) => b.received_at.localeCompare(a.received_at));
+
 global.fetch = async (url) => {
   const u = new URL(url), tafla = u.pathname.split('/').pop();
-  const svar = (body, status = 200) => ({ ok: status < 300, status, headers: { get: () => null }, json: async () => body, text: async () => JSON.stringify(body) });
+  const svar = (body, status = 200) => ({ ok: status < 300, status, headers: { get: () => null }, json: async () => JSON.parse(JSON.stringify(body)), text: async () => JSON.stringify(body) });
+  if (tafla === 'hub_adgangar_stilling') return svar([{ session_secret: LEYND, pw_changed_at: PW }]);
+  if (tafla === 'hub_adgangar') return svar([{ id: 1, nafn: 'Prufa', notandanafn: 'prufa', rola: 'Admin', virkur: true }]);
   if (tafla === 'email_digest') {
-    const rod = /to_addresses\.ilike/.test(u.searchParams.get('or') || '') ? VIDTAK : BEINT;
-    return svar(JSON.parse(JSON.stringify(rod)));
+    const idir = u.searchParams.get('id');
+    if (!idir) return svar(ALLIR);
+    if (STADFESTING === 'bilad') return svar({ message: 'statement timeout' }, 500);
+    assert.ok(!/to_addresses/.test(u.searchParams.get('or')), 'staðfestingin spyr ekki um viðtakendur');
+    return svar(BEINT.filter((m) => idir.includes(String(m.id))).map((m) => ({ id: m.id })));
   }
   if (tafla === 'customer_info') return svar([{ customer_name: 'Prufa ehf.', contact_email: 'a@vidsk.test' }]);
   if (tafla === 'pricing_guide') return svar([{ customer_name: 'Prufa ehf.', worksite_name: 'Prufugata 7', kennitala: '0000000000', dagvinna_rate: 9951 }]);
   return svar([]);
 };
 
-test('fjöldapóstur sem aðeins nær viðskiptavininum í viðtakendalista sést ekki; annað stendur, nýjast fyrst', async () => {
-  const r = await handler({ httpMethod: 'GET', headers: {}, body: null, queryStringParameters: { name: 'Prufa ehf.' } });
-  const d = JSON.parse(r.body);
+const sottur = async () => JSON.parse((await handler({ httpMethod: 'GET', headers: { cookie: KAKA }, body: null, queryStringParameters: { name: 'Prufa ehf.' } })).body);
+
+test('fjöldapóstur sem aðeins nær viðskiptavininum í viðtakendalista sést ekki; annað stendur í sömu röð', async () => {
+  STADFESTING = 'i_lagi';
+  const d = await sottur();
+  assert.equal(d.postur_lokad, false);
   assert.deepEqual(d.samskipti.map((m) => m.id), [3, 4, 1, 5]);
-  assert.equal(d.postur_lokad, true);
-  assert.ok(d.samskipti.filter((m) => m.id !== 1 && m.id !== 5).every((m) => m.to_addresses === undefined), 'viðtakendur fara ekki út án innskráningar');
+});
+
+test('bregðist staðfestingarfyrirspurnin hverfur enginn póstur', async () => {
+  STADFESTING = 'bilad';
+  const d = await sottur();
+  assert.deepEqual(d.samskipti.map((m) => m.id), [2, 3, 4, 1, 5]);
 });
