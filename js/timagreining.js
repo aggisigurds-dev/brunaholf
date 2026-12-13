@@ -6,6 +6,11 @@
  * Flokkun verka: js/tima-flokkar.js (window.BhTimaFlokkar — EIN regla fyrir allar síður, plans/002).
  * 13.12.2026 (Agnar: „yfirleitt sami tímataxtinn allstaðar"): verk utan verðskrár teljast tímavinna á sjálfgefnum taxta og
  * koma með í „Gleymt að rukka?", merkt „utan verðskrár".
+ * 13.12.2026, kvöld (Agnar: „vil síðan geta flett á milli verka sem eru í vinnslu eða stemma ekki og að geta leiðrétt. Og
+ * merkt í lagi"): panill „🔁 Yfirferð" flettir (◀▶) gegnum frávikin úr „Gleymt að rukka?" og „Rukkað vs Tímavera", með
+ * athugasemd og merkingu í_vinnslu/í_lagi. Vistað í Supabase (timagreining_meta, /api/timagreining-meta) — ekki
+ * localStorage, svo yfirferðin er eins á öllum vélum. Breytir ENGU í undirliggjandi Tímaveru/drögum/reikningum — merkt
+ * „í lagi" tekur frávikið úr „opið"-tölunni en röðin sést áfram, grámáluð.
  * Val notandans (ár, síur) vistast í state.ui (timagreining_ar, timagreining_sia) — eins á öllum vélum (regla 15.10.2026).
  * Tímavera-samantekt hvers greiðanda er áfram í prófílnum hans (Viðskiptavinir → Tímar). */
 (function () {
@@ -43,6 +48,7 @@
     .tg-tbl th{font-family:var(--font-mono,ui-monospace,monospace);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card,#fff)}
     .tg-tbl td.n,.tg-tbl th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     .tg-tbl tr.vantar td{background:#fdf1ea}.tg-tbl tr.yfir td{background:#fff8e6}
+    .tg-tbl tr.i-lagi td{background:transparent;opacity:.55}
     .tg-tbl tr.samtals td{font-weight:700;border-top:2px solid var(--line,#d8d2c4)}
     .tg-tbl tr.fleiri{display:none}.tg-tbl.allar tr.fleiri{display:table-row}
     .tg-scroll{max-height:520px;overflow:auto}
@@ -51,16 +57,35 @@
     .tg-filters select{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line,#d8d2c4);border-radius:6px;background:#fff;max-width:280px;min-height:36px}
     .tg-btn{border:1px solid var(--edge,#c9c2b3);background:#fff;border-radius:4px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink-2,#4a463f);min-height:36px}
     .tg-btn:hover{border-color:var(--gold-600,#a8801f)}
+    .tg-btn.ok{border-color:#2f7a4a;color:#2f7a4a}
     .tg-sumline{font-size:13px;margin:0 0 8px}
     .tg-ok{color:#2f7a4a;font-weight:700}
     .tg-merki{font-size:11px;padding:1px 6px;border-radius:999px;background:#eef2f8;color:#465b80;white-space:nowrap}
+    .tg-status{font-size:11px;padding:1px 7px;border-radius:999px;white-space:nowrap}
+    .tg-status-ov{background:#fdf1ea;color:#b5522a}.tg-status-lagi{background:#e7f4ec;color:#2f7a4a}
+    .tg-yf-chips{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+    .tg-yf-chip{border:1px solid var(--line,#d8d2c4);background:transparent;border-radius:999px;padding:4px 12px;font:inherit;font-size:12px;cursor:pointer;color:inherit}
+    .tg-yf-chip.on{background:#1b1e24;color:#fff;border-color:#1b1e24}
+    .tg-yf-grid{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:14px;align-items:start}
+    .tg-yf-list{max-height:460px;overflow:auto;border:1px solid var(--line,#e6e1d6);border-radius:8px}
+    .tg-yf-row{display:grid;grid-template-columns:1fr auto;gap:1px 8px;padding:8px 10px;border-bottom:1px solid var(--line,#eee);cursor:pointer;font-size:13px}
+    .tg-yf-row:hover{background:rgba(127,127,127,.07)}
+    .tg-yf-row.on{background:rgba(180,127,30,.13);box-shadow:inset 3px 0 0 #b47f1e}
+    .tg-yf-row small{color:var(--muted);font-size:11px;justify-self:end}
+    .tg-yf-dh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+    .tg-yf-dh h3{margin:0;font-size:16px}
+    .tg-yf-nav{border:1px solid var(--line,#d8d2c4);background:transparent;border-radius:6px;padding:3px 10px;cursor:pointer;font:inherit;color:inherit}
+    .tg-yf-note{width:100%;min-height:70px;font:inherit;font-size:13px;padding:8px;border:1px solid var(--line,#d8d2c4);border-radius:6px;resize:vertical;box-sizing:border-box;margin:8px 0}
+    .tg-yf-meta{font-size:11px;color:var(--muted);margin:0 0 6px}
+    @media(max-width:900px){.tg-yf-grid{grid-template-columns:1fr}.tg-yf-list{max-height:260px}}
     @media(max-width:700px){.tg-top h1{font-size:24px}.tg-body{padding:10px 10px 14px}.tg-tbl{font-size:12px}.tg-tbl th,.tg-tbl td{padding:4px 5px}.tg-filters select{max-width:100%;flex:1 1 140px}}
   `;
 
-  // `state` er `let` efst í index.html: í sameiginlegu global-umfangi skriftanna en EKKI á window — því lesið með nafni.
-  /* global state, save */
+  // `state`/`save`/`bhMe` eru efst í index.html: sameiginlegt global-umfang skriftanna, EKKI endilega á window — lesin með nafni.
+  /* global state, save, bhMe */
   const ui = () => { try { return (typeof state !== 'undefined' && state && state.ui) || null; } catch (_) { return null; } };
   const vista = (lykill, gildi) => { try { const u = ui(); if (!u) return; u[lykill] = gildi; if (typeof save === 'function') save(); } catch (_) {} };
+  const hverErVid = () => { try { return typeof bhMe === 'function' ? bhMe() : ''; } catch (_) { return ''; } };
 
   async function saekjaTimaveru(ar) {
     const C = (window.__tvAr = window.__tvAr || {});
@@ -87,6 +112,13 @@
     try { const r = await fetch('/api/verkkaupar?rukkad_timar=1&ar=' + ar, { cache: 'no-store' }); C[ar] = r.ok ? await r.json() : null; }
     catch (_) { C[ar] = null; }
     return C[ar];
+  }
+  async function saekjaMeta(ar) {
+    try {
+      const r = await fetch('/api/timagreining-meta?ar=' + ar, { cache: 'no-store' });
+      if (!r.ok) return [];
+      const j = await r.json(); return Array.isArray(j.rows) ? j.rows : [];
+    } catch (_) { return []; }
   }
 
   // Rukkað vs Tímavera: (verkstaður, mánuður) með unna tíma en engin drög → „Gleymt að rukka?"; per verkstað samanburður.
@@ -132,6 +164,7 @@
     return '<section class="boss-panel tg-panel"><div class="boss-panel-head"><span class="boss-plate">' + nr + '</span><h2 class="tg-h">' + titill + (undir ? '<small>' + undir + '</small>' : '') + '</h2></div><div class="tg-body">' + efni + '</div></section>';
   }
   const kpi = (cls, l, v, sub) => '<div class="boss-kpi ' + cls + '"><div class="k-label">' + esc(l) + '</div><div class="k-num">' + v + '</div><div class="k-sub">' + sub + '</div></div>';
+  const CMP_VIDMID = (r) => r.vantar > Math.max(8, r.tv * 0.05);
 
   async function render(el) {
     if (!document.getElementById('tg-css')) { const s = document.createElement('style'); s.id = 'tg-css'; s.textContent = CSS; document.head.appendChild(s); }
@@ -143,10 +176,10 @@
     const arVal = '<select data-tg-ar aria-label="Ár">' + [nuAr, nuAr - 1, nuAr - 2].map(y => '<option value="' + y + '"' + (y === ar ? ' selected' : '') + '>' + y + '</option>').join('') + '</select>';
     el.innerHTML = '<div class="tg-wrap"><div class="tg-top"><h1 class="boss-h1">Tímagreining ' + ar + '</h1>' + arVal + '</div>'
       + '<div class="tg-sub">Öll Tímavera ársins — allir starfsmenn, öll verk — flokkuð og borin saman við það sem var rukkað. Tímar einstaks greiðanda: Viðskiptavinir → greiðandi → Tímar.</div>'
-      + '<div id="tg-efni"><div class="tg-muted">⏳ Sæki alla Tímaveru ' + ar + ' og rukkaða tíma…</div></div></div>';
+      + '<div id="tg-efni"><div class="tg-muted">⏳ Sæki alla Tímaveru ' + ar + ', rukkaða tíma og yfirferð…</div></div></div>';
     el.querySelector('[data-tg-ar]').addEventListener('change', e => { vista('timagreining_ar', Number(e.target.value) || nuAr); render(el); });
     const box = el.querySelector('#tg-efni');
-    const [data, rk] = await Promise.all([saekjaTimaveru(ar), saekjaRukkad(ar)]);
+    const [data, rk, metaRows] = await Promise.all([saekjaTimaveru(ar), saekjaRukkad(ar), saekjaMeta(ar)]);
     if (!box.isConnected) return;
     if (!data) { box.innerHTML = '<div class="tg-muted">Náði ekki í lifandi Tímaveru. Hún er læst við Admin-innskráningu — skráðu þig inn sem stjórnandi og reyndu aftur.</div>'; return; }
     const known = new Set(rk ? rk.knownWs || [] : []), aliasMap = rk ? rk.aliasMap || {} : {};
@@ -154,20 +187,33 @@
     const fl = v => { if (!flCache.has(v)) flCache.set(v, TF.flokka(v, { known, aliasMap })); return flCache.get(v); };
     const rows = data.rows.map(r => Object.assign({}, r, { flokkur: fl(r.verk) }));
     const G = rk ? rukkunarGreining(rows, rk, fl, TF) : null;
-    const gKlst = G ? r1(G.opin.reduce((a, x) => a + x.h, 0)) : 0, gKr = G ? G.opin.reduce((a, x) => a + x.kr, 0) : 0;
 
-    // ---- 01 Gleymt að rukka? (allt árið, óháð síum) ----
-    let gHtml = '<div class="tg-muted">Samanburður við rukkaða tíma náðist ekki (/api/verkkaupar?rukkad_timar=1).</div>', cHtml = gHtml;
-    if (G) {
-      gHtml = '<div class="tg-muted">Mánuðir þar sem unnið var (Tímavera) en ENGIN drög eru til. Mánuður sem á drög telst kominn í reikningagerð. ≈ Virði = tímar × dagvinnutaxti (án vsk); verk utan verðskrár reiknast á sjálfgefnum taxta ' + kr(TF.SJALFGEFINN_TAXTI) + ' kr/klst. Föst verk, veikindi, yfirbygging og vinna fyrir Slökkvitæki ehf undanskilin.</div>'
-        + (G.gleymt.length ? '<div class="tg-scroll"><table class="tg-tbl"><thead><tr><th>Verkstaður</th><th>Mánuður</th><th class="n">Klst</th><th class="n">≈ Virði</th><th>Hvað gerðist</th></tr></thead><tbody>'
-          + G.gleymt.map(x => '<tr class="' + (x.seinna ? 'yfir' : 'vantar') + '"><td>' + esc(x.ws) + (x.utan ? ' <span class="tg-merki">utan verðskrár</span>' : '') + '</td><td>' + manTxt(x.m) + '</td><td class="n">' + klst(x.h) + '</td><td class="n">' + kr(x.kr) + ' kr</td><td>'
-            + (x.seinna ? '✓ rukkað síðar? reikn. ' + esc(x.seinna.nr) + ' (' + dags(x.seinna.dags) + ', ' + kr(x.seinna.upphaed) + ' kr, ' + (x.seinna.greitt ? 'greitt' : 'ógreitt') + ') · ' + x.hvad : '⚠ ' + x.hvad) + '</td></tr>').join('')
-          + '</tbody></table></div>' : '<div class="tg-ok">✓ Allir unnir mánuðir eiga drög.</div>');
-      cHtml = '<div class="tg-muted">Tímavera = unnir tímar · Rukkað = reikningsfært · Drög = ósent · Vantar = tímar í mánuðum án draga. Aðeins tímavinna.</div>'
-        + '<div class="tg-scroll"><table class="tg-tbl"><thead><tr><th>Verkstaður</th><th class="n">Tímavera</th><th class="n">Rukkað</th><th class="n">Drög</th><th class="n">Vantar</th></tr></thead><tbody>'
-        + G.cmp.map(r => '<tr' + (r.vantar > Math.max(8, r.tv * 0.05) ? ' class="vantar"' : '') + '><td>' + esc(r.ws) + (r.utan ? ' <span class="tg-merki">utan verðskrár</span>' : '') + '</td><td class="n">' + klst(r.tv) + '</td><td class="n">' + klst(r.rk) + '</td><td class="n">' + klst(r.dr) + '</td><td class="n">' + (r.vantar > 0 ? klst(r.vantar) : '—') + '</td></tr>').join('')
-        + '</tbody></table></div>';
+    // ---- Yfirferð: metaMap (Supabase, timagreining_meta) + sameinaður listi úr „Gleymt" og „Rukkað vs Tímavera" ----
+    const metaMap = new Map(metaRows.map(r => [r.lykill, r]));
+    const metaOf = lykill => metaMap.get(lykill) || { stada: 'i_vinnslu', nota: '', by: null, at: null };
+    function byggjaYfirferd() {
+      const gItems = G ? G.gleymt.map(x => {
+        const lykill = ar + '|g|' + x.ws + '|' + x.m, mt = metaOf(lykill);
+        return { tegund: 'g', lykill, ws: x.ws, m: x.m, titill: x.ws + ' · ' + manTxt(x.m), klst: x.h, kr: x.kr,
+          seinna: x.seinna, utan: x.utan, hvad: x.hvad, stada: mt.stada, nota: mt.nota || '', by: mt.by, at: mt.at };
+      }) : [];
+      const cItems = G ? G.cmp.filter(CMP_VIDMID).map(r => {
+        const lykill = ar + '|c|' + r.ws, mt = metaOf(lykill);
+        return { tegund: 'c', lykill, ws: r.ws, m: null, titill: r.ws + ' · allt árið (samtals)', klst: r.vantar, kr: null,
+          tv: r.tv, rk: r.rk, dr: r.dr, utan: r.utan, stada: mt.stada, nota: mt.nota || '', by: mt.by, at: mt.at };
+      }) : [];
+      return [...gItems, ...cItems];
+    }
+    async function setMeta(lykill, patch) {
+      const cur = metaOf(lykill);
+      metaMap.set(lykill, Object.assign({}, cur, patch, { lykill }));
+      renderAlt();
+      try {
+        const n = metaOf(lykill);
+        const r = await fetch('/api/timagreining-meta', { method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ lykill, ar, stada: n.stada, nota: n.nota, by: hverErVid() }) });
+        if (r.ok) { const j = await r.json(); if (j && j.meta) { metaMap.set(lykill, j.meta); renderAlt(); } }
+      } catch (_) { /* vistað staðbundið þótt netið klikki — sést aftur eftir endurhleðslu ef það tókst ekki */ }
     }
 
     // ---- Síur (gilda um flísar, nýtingu, mánuði, færslur og frávik) ----
@@ -185,10 +231,10 @@
       + '<button type="button" class="tg-btn" data-tg-hreinsa>Hreinsa</button><span class="tg-muted" data-tg-siad style="margin:0"></span></div>';
 
     box.innerHTML = sia + '<div data-tg-kpis></div>'
-      + panel('01', '🧾 Gleymt að rukka?', G ? (G.opin.length ? G.opin.length + ' opnir · ' + klst(gKlst) + ' klst · allt árið' : 'ekkert opið · allt árið') : '', gHtml)
+      + '<div data-tg-yfirlit></div>'
       + '<div data-tg-nyting></div>'
-      + panel('04', '📊 Rukkað vs Tímavera per verkstað', G ? G.cmp.length + ' verkstaðir · allt árið' : '', cHtml)
-      + panel('05', '⏱ Færslur og frávik', 'síurnar gilda', '<div data-tg-fravik></div><div data-tg-faerslur></div>');
+      + '<div data-tg-cmp></div>'
+      + panel('06', '⏱ Færslur og frávik', 'síurnar gilda', '<div data-tg-fravik></div><div data-tg-faerslur></div>');
 
     const fyrri = u.timagreining_sia || {};
     const gilt = (v, leyfd) => (v && leyfd.indexOf(v) >= 0 ? v : 'all');
@@ -196,10 +242,91 @@
     let fEmp = gilt(fyrri.emp, empList), fMon = gilt(fyrri.man, monthList);
     const selV = box.querySelector('[data-tg="verk"]'), selE = box.querySelector('[data-tg="emp"]'), selM = box.querySelector('[data-tg="month"]');
     selV.value = fVerk; selE.value = fEmp; selM.value = fMon;
-    const kpiEl = box.querySelector('[data-tg-kpis]'), nyEl = box.querySelector('[data-tg-nyting]');
+    const kpiEl = box.querySelector('[data-tg-kpis]'), yfirlitEl = box.querySelector('[data-tg-yfirlit]'), nyEl = box.querySelector('[data-tg-nyting]'), cmpEl = box.querySelector('[data-tg-cmp]');
     const fravikEl = box.querySelector('[data-tg-fravik]'), resEl = box.querySelector('[data-tg-faerslur]'), siadEl = box.querySelector('[data-tg-siad]');
     const flDalkar = TF.ROD.filter(k => flN[k]);
+    const GSTATE = { opinLen: 0, klst: 0, kr: 0 };
 
+    // ===== Panill 01 (Gleymt) + 02 (Yfirferð) — meta-háð, óháð síunum =====
+    let yfVal = null, yfSia = 'ov';   // ov = í vinnslu, lg = í lagi, allt
+    const badge = st => st === 'i_lagi' ? '<span class="tg-status tg-status-lagi">✓ í lagi</span>' : '<span class="tg-status tg-status-ov">í vinnslu</span>';
+    const toggleBtn = (it, cls) => '<button type="button" class="' + (cls || 'tg-btn') + '" data-tgm-toggle="' + esc(it.lykill) + '" data-tgm-stada="' + (it.stada === 'i_lagi' ? 'i_vinnslu' : 'i_lagi') + '">'
+      + (it.stada === 'i_lagi' ? '↺ Aftur í vinnslu' : '✓ Merkja í lagi') + '</button>';
+
+    function renderYfirlit() {
+      const YF = byggjaYfirferd();
+      const opin = YF.filter(it => it.tegund === 'g' && !it.seinna && it.stada !== 'i_lagi');
+      GSTATE.opinLen = opin.length; GSTATE.klst = r1(opin.reduce((a, x) => a + x.klst, 0)); GSTATE.kr = opin.reduce((a, x) => a + (x.kr || 0), 0);
+      const lagiN = YF.filter(it => it.stada === 'i_lagi').length;
+
+      // -- Panill 01: Gleymt að rukka? (taflan óbreytt + Staða-dálkur) --
+      const gItems = YF.filter(it => it.tegund === 'g');
+      let gHtml;
+      if (!G) gHtml = '<div class="tg-muted">Samanburður við rukkaða tíma náðist ekki (/api/verkkaupar?rukkad_timar=1).</div>';
+      else {
+        gHtml = '<div class="tg-muted">Mánuðir þar sem unnið var (Tímavera) en ENGIN drög eru til. Mánuður sem á drög telst kominn í reikningagerð. ≈ Virði = tímar × dagvinnutaxti (án vsk); verk utan verðskrár reiknast á sjálfgefnum taxta ' + kr(TF.SJALFGEFINN_TAXTI) + ' kr/klst. Föst verk, veikindi, yfirbygging og vinna fyrir Slökkvitæki ehf undanskilin. „Merkja í lagi" tekur röðina úr tölunni hér fyrir ofan en hún sést áfram, grámáluð — leiðréttu og fletta í „🔁 Yfirferð" hér fyrir neðan.</div>'
+          + (gItems.length ? '<div class="tg-scroll"><table class="tg-tbl"><thead><tr><th>Verkstaður</th><th>Mánuður</th><th class="n">Klst</th><th class="n">≈ Virði</th><th>Hvað gerðist</th><th>Staða</th></tr></thead><tbody>'
+            + gItems.map(x => '<tr class="' + (x.stada === 'i_lagi' ? 'i-lagi' : x.seinna ? 'yfir' : 'vantar') + '"><td>' + esc(x.ws) + (x.utan ? ' <span class="tg-merki">utan verðskrár</span>' : '') + '</td><td>' + manTxt(x.m) + '</td><td class="n">' + klst(x.klst) + '</td><td class="n">' + kr(x.kr) + ' kr</td><td>'
+              + (x.seinna ? '✓ rukkað síðar? reikn. ' + esc(x.seinna.nr) + ' (' + dags(x.seinna.dags) + ', ' + kr(x.seinna.upphaed) + ' kr, ' + (x.seinna.greitt ? 'greitt' : 'ógreitt') + ') · ' + x.hvad : '⚠ ' + x.hvad) + '</td><td>' + badge(x.stada) + ' ' + toggleBtn(x) + '</td></tr>').join('')
+            + '</tbody></table></div>' : '<div class="tg-ok">✓ Allir unnir mánuðir eiga drög.</div>');
+      }
+
+      // -- Panill 02: Yfirferð — fletta milli frávika --
+      const sidudYF = (yfSia === 'allt' ? YF : YF.filter(it => it.stada === (yfSia === 'lg' ? 'i_lagi' : 'i_vinnslu')))
+        .slice().sort((a, b) => (a.stada === 'i_lagi') - (b.stada === 'i_lagi') || (b.klst || 0) - (a.klst || 0));
+      if (!sidudYF.some(it => it.lykill === yfVal)) yfVal = sidudYF.length ? sidudYF[0].lykill : null;
+      const it = sidudYF.find(x => x.lykill === yfVal) || null;
+      const i = it ? sidudYF.indexOf(it) : -1;
+      const chip = (val, l, n) => '<button type="button" class="tg-yf-chip' + (yfSia === val ? ' on' : '') + '" data-tgy-sia="' + val + '">' + l + ' (' + n + ')</button>';
+      const listRows = sidudYF.map(x => '<div class="tg-yf-row' + (x.lykill === yfVal ? ' on' : '') + '" data-tgy-v="' + esc(x.lykill) + '"><b>' + esc(x.titill) + '</b>' + badge(x.stada) + '<small>' + klst(x.klst) + ' klst' + (x.kr ? ' · ≈ ' + kr(x.kr) + ' kr' : '') + '</small></div>').join('')
+        || '<div class="tg-muted" style="padding:12px">Ekkert í þessum flokki.</div>';
+      let det = '<div class="tg-muted">Veldu frávik til vinstri.</div>';
+      if (it) {
+        det = '<div class="tg-yf-dh"><button type="button" class="tg-yf-nav" data-tgy-nav="-1"' + (i <= 0 ? ' disabled' : '') + '>◀</button>'
+          + '<button type="button" class="tg-yf-nav" data-tgy-nav="1"' + (i >= sidudYF.length - 1 ? ' disabled' : '') + '>▶</button>'
+          + '<h3>' + esc(it.titill) + '</h3><span class="tg-muted">' + (i + 1) + ' / ' + sidudYF.length + '</span></div>'
+          + '<div class="tg-yf-meta">' + (it.tegund === 'g' ? (it.utan ? 'utan verðskrár · ' : '') + klst(it.klst) + ' klst · ≈ ' + kr(it.kr) + ' kr · ' + esc(it.hvad) + (it.seinna ? ' · ✓ rukkað síðar? reikn. ' + esc(it.seinna.nr) : '')
+            : 'Rukkað vs Tímavera — samtals árið: Tímavera ' + klst(it.tv) + ' · Rukkað ' + klst(it.rk) + ' · Drög ' + klst(it.dr) + ' · Vantar ' + klst(it.klst) + ' klst' + (it.utan ? ' · utan verðskrár' : '')) + '</div>'
+          + '<div>' + badge(it.stada) + (it.by ? ' <span class="tg-muted">· síðast ' + esc(it.by) + (it.at ? ' ' + dags(it.at) : '') + '</span>' : '') + '</div>'
+          + '<label class="tg-muted" style="display:block;margin-top:8px">Leiðrétting / athugasemd</label>'
+          + '<textarea class="tg-yf-note" data-tgy-note placeholder="Hvað var gert, af hverju stemmir þetta ekki, hvað vantar…">' + esc(it.nota) + '</textarea>'
+          + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="tg-btn" data-tgy-vista="' + esc(it.lykill) + '">💾 Vista athugasemd</button>' + toggleBtn(it, 'tg-btn ok') + '</div>';
+      }
+      const yfirferdHtml = '<div class="tg-yf-chips">' + chip('ov', 'Í vinnslu', YF.length - lagiN) + chip('lg', 'Í lagi', lagiN) + chip('allt', 'Öll', YF.length) + '</div>'
+        + '<div class="tg-yf-grid"><div class="tg-yf-list">' + listRows + '</div><div>' + det + '</div></div>';
+
+      yfirlitEl.innerHTML = panel('01', '🧾 Gleymt að rukka?', G ? (GSTATE.opinLen ? GSTATE.opinLen + ' opnir · ' + klst(GSTATE.klst) + ' klst · allt árið' : 'ekkert opið · allt árið') : '', gHtml)
+        + panel('02', '🔁 Yfirferð — fletta milli frávika', YF.length + ' alls · ' + lagiN + ' í lagi', '<div class="tg-muted">Sami listi og „Gleymt að rukka?" og „Rukkað vs Tímavera" (dálkurinn „Vantar"), eitt í einu. Merktu „í lagi" þegar skýring liggur fyrir eða það er rukkað með öðrum hætti — röðin hverfur úr „opið"-tölunni en sést áfram hér.</div>' + yfirferdHtml);
+
+      if (!yfirlitEl.__tgy) {
+        yfirlitEl.__tgy = true;
+        yfirlitEl.addEventListener('click', e => {
+          const c = e.target.closest('[data-tgy-sia]'); if (c) { yfSia = c.dataset.tgySia; renderYfirlit(); teikna(); return; }
+          const v = e.target.closest('[data-tgy-v]'); if (v) { yfVal = v.dataset.tgyV; renderYfirlit(); teikna(); return; }
+          const n = e.target.closest('[data-tgy-nav]'); if (n) { const ks = [...yfirlitEl.querySelectorAll('[data-tgy-v]')].map(x => x.dataset.tgyV); const idx = ks.indexOf(yfVal) + Number(n.dataset.tgyNav); if (ks[idx]) { yfVal = ks[idx]; renderYfirlit(); teikna(); const on = yfirlitEl.querySelector('.tg-yf-row.on'); if (on) on.scrollIntoView({ block: 'nearest' }); } return; }
+          const sv = e.target.closest('[data-tgy-vista]'); if (sv) { const ta = yfirlitEl.querySelector('[data-tgy-note]'); setMeta(sv.dataset.tgyVista, { nota: ta ? ta.value : '' }); return; }
+          const tg = e.target.closest('[data-tgm-toggle]'); if (tg) { setMeta(tg.dataset.tgmToggle, { stada: tg.dataset.tgmStada }); return; }
+        });
+      }
+    }
+
+    // ===== Panill 05: Rukkað vs Tímavera per verkstað — meta-háð (staða-dálkur), óháð síunum =====
+    function renderCmp() {
+      let cHtml;
+      if (!G) cHtml = '<div class="tg-muted">Samanburður við rukkaða tíma náðist ekki (/api/verkkaupar?rukkad_timar=1).</div>';
+      else {
+        const stadaByWs = new Map(byggjaYfirferd().filter(it => it.tegund === 'c').map(it => [it.ws, it]));
+        cHtml = '<div class="tg-muted">Tímavera = unnir tímar · Rukkað = reikningsfært · Drög = ósent · Vantar = tímar í mánuðum án draga (aðeins tímavinna). Staða/leiðrétting: sjá „🔁 Yfirferð" hér fyrir ofan.</div>'
+          + '<div class="tg-scroll"><table class="tg-tbl"><thead><tr><th>Verkstaður</th><th class="n">Tímavera</th><th class="n">Rukkað</th><th class="n">Drög</th><th class="n">Vantar</th><th>Staða</th></tr></thead><tbody>'
+          + G.cmp.map(r => { const it = stadaByWs.get(r.ws); const flagga = CMP_VIDMID(r);
+            return '<tr' + (flagga ? (it && it.stada === 'i_lagi' ? ' class="i-lagi"' : ' class="vantar"') : '') + '><td>' + esc(r.ws) + (r.utan ? ' <span class="tg-merki">utan verðskrár</span>' : '') + '</td><td class="n">' + klst(r.tv) + '</td><td class="n">' + klst(r.rk) + '</td><td class="n">' + klst(r.dr) + '</td><td class="n">' + (r.vantar > 0 ? klst(r.vantar) : '—') + '</td><td>' + (it ? badge(it.stada) + ' ' + toggleBtn(it) : '—') + '</td></tr>'; }).join('')
+          + '</tbody></table></div>';
+      }
+      cmpEl.innerHTML = panel('05', '📊 Rukkað vs Tímavera per verkstað', G ? G.cmp.length + ' verkstaðir · allt árið' : '', cHtml);
+      if (!cmpEl.__tgc) { cmpEl.__tgc = true; cmpEl.addEventListener('click', e => { const tg = e.target.closest('[data-tgm-toggle]'); if (tg) setMeta(tg.dataset.tgmToggle, { stada: tg.dataset.tgmStada }); }); }
+    }
+
+    // ===== Panill 03 (Nýting) + 04 (Per mánuð) + 06 (Færslur/frávik) — síu-háð =====
     const teikna = () => {
       let fr = rows;
       if (fVerk === 'r:reikn') fr = fr.filter(r => TF.REIKNINGSHAEFT.indexOf(r.flokkur) >= 0);
@@ -208,7 +335,7 @@
       if (fEmp !== 'all') fr = fr.filter(r => r.employee === fEmp);
       if (fMon !== 'all') fr = fr.filter(r => (r.date || '').slice(0, 7) === fMon);
       const sad = fVerk !== 'all' || fEmp !== 'all' || fMon !== 'all';
-      siadEl.textContent = sad ? 'Síað: flísar, nýting, mánuðir og færslur sýna aðeins úrvalið. „Gleymt að rukka?" og „Rukkað vs Tímavera" sýna alltaf allt árið.' : '';
+      siadEl.textContent = sad ? 'Síað: flísar, nýting, mánuðir og færslur sýna aðeins úrvalið. „Gleymt að rukka?", „Yfirferð" og „Rukkað vs Tímavera" sýna alltaf allt árið.' : '';
       const S = TF.samantekt(fr, { known, aliasMap });
       const H = S.heild, F = H.flokkar, alls = H.klst || 0, hlut = k => (alls > 0 ? Math.round((F[k] || 0) / alls * 100) : 0);
       const starfsmenn = new Set(fr.map(r => r.employee)).size;
@@ -223,23 +350,23 @@
         + kpi('', TF.HEITI.veikindi, klst(F.veikindi) + ' klst', hlut('veikindi') + ' % af tímum')
         + kpi('', TF.HEITI.yfirbygging, klst(F.yfirbygging) + ' klst', hlut('yfirbygging') + ' % · almennt, heimavinna')
         + kpi('', TF.HEITI.slokkvitaeki, klst(F.slokkvitaeki) + ' klst', hlut('slokkvitaeki') + ' % af tímum')
-        + (G ? kpi(G.opin.length ? 'warn' : 'ok', 'Gleymt að rukka?', G.opin.length ? '≈ ' + kr(gKr) + ' kr' : '✓ ekkert', G.opin.length ? G.opin.length + ' verkstaður·mánuður · ' + klst(gKlst) + ' klst · allt árið' : 'allir unnir mánuðir eiga drög') : kpi('', 'Gleymt að rukka?', '—', 'samanburður náðist ekki'))
+        + (G ? kpi(GSTATE.opinLen ? 'warn' : 'ok', 'Gleymt að rukka?', GSTATE.opinLen ? '≈ ' + kr(GSTATE.kr) + ' kr' : '✓ ekkert', GSTATE.opinLen ? GSTATE.opinLen + ' verkstaður·mánuður · ' + klst(GSTATE.klst) + ' klst · allt árið' : 'allir unnir mánuðir eiga drög eða eru merktir í lagi') : kpi('', 'Gleymt að rukka?', '—', 'samanburður náðist ekki'))
         + kpi(langir.length ? 'warn' : 'ok', 'Frávik', String(langir.length), 'dagar yfir ' + DAGTHAK + ' klst á mann')
         + '</div>';
 
-      // 02 Nýting per starfsmann + 03 Per mánuð
+      // 03 Nýting per starfsmann + 04 Per mánuð
       const flHaus = flDalkar.map(k => '<th class="n" title="' + esc(TF.HEITI[k]) + '">' + esc(STUTT[k] || k) + '</th>').join('');
       const flSellur = o => flDalkar.map(k => '<td class="n">' + (o[k] ? klst(o[k]) : '—') + '</td>').join('');
       const stRows = S.starfsmenn.map(s => '<tr' + (s.klst >= 40 && s.reikningshaeft_pct < VIDMID_STARFSMADUR ? ' class="vantar"' : '') + '><td>' + esc(s.nafn) + '</td><td class="n">' + klst(s.klst) + '</td><td class="n">' + s.dagar + '</td><td class="n">' + klst(s.dagar ? s.klst / s.dagar : 0) + '</td><td class="n">' + s.reikningshaeft_pct + ' %</td><td class="n">' + (s.veikindadagar || '—') + '</td>' + flSellur(s.flokkar) + '</tr>').join('');
       const mnRows = S.manudir.map(m => '<tr><td>' + manTxt(m.manudur) + '</td><td class="n">' + klst(m.klst) + '</td><td class="n">' + m.reikningshaeft_pct + ' %</td>' + flSellur(m.flokkar) + '</tr>').join('')
         + (S.manudir.length > 1 ? '<tr class="samtals"><td>Samtals</td><td class="n">' + klst(alls) + '</td><td class="n">' + H.reikningshaeft_pct + ' %</td>' + flSellur(F) + '</tr>' : '');
-      nyEl.innerHTML = panel('02', '👥 Nýting per starfsmann', S.starfsmenn.length + ' starfsmenn' + (sad ? ' · síað' : ''),
+      nyEl.innerHTML = panel('03', '👥 Nýting per starfsmann', S.starfsmenn.length + ' starfsmenn' + (sad ? ' · síað' : ''),
           '<div class="tg-muted">Reikningshæft = tímavinna (líka utan verðskrár) + föst verk. Veikindadagar = dagar með veikindafærslu. Appelsínugul lína = minnst 40 klst og undir ' + VIDMID_STARFSMADUR + ' % reikningshæft (ábending, ekki dómur).</div>'
           + (stRows ? '<div class="tg-scroll"><table class="tg-tbl"><thead><tr><th>Starfsmaður</th><th class="n">Klst</th><th class="n">Dagar</th><th class="n">Klst/dag</th><th class="n">Reikn.hæft</th><th class="n">Veik.dagar</th>' + flHaus + '</tr></thead><tbody>' + stRows + '</tbody></table></div>' : '<div class="tg-muted">Engar færslur í úrvalinu.</div>'))
-        + panel('03', '📅 Per mánuð', S.manudir.length + ' mánuðir' + (sad ? ' · síað' : ''),
+        + panel('04', '📅 Per mánuð', S.manudir.length + ' mánuðir' + (sad ? ' · síað' : ''),
           mnRows ? '<div class="tg-scroll"><table class="tg-tbl"><thead><tr><th>Mánuður</th><th class="n">Klst</th><th class="n">Reikn.hæft</th>' + flHaus + '</tr></thead><tbody>' + mnRows + '</tbody></table></div>' : '<div class="tg-muted">Engar færslur í úrvalinu.</div>');
 
-      // 05 Frávik + færslur
+      // 06 Frávik + færslur
       let h = 0; for (const r of fr) h += r.hours;
       fravikEl.innerHTML = langir.length
         ? '<h3 class="tg-h" style="font-size:14px;margin:4px 0 4px">⚠ Frávik — ' + langir.length + ' dag' + (langir.length === 1 ? 'ur' : 'ar') + ' yfir ' + DAGTHAK + ' klst á mann</h3>'
@@ -256,6 +383,9 @@
       const ab = resEl.querySelector('[data-tg-allar]');
       if (ab) ab.addEventListener('click', () => { const t = resEl.querySelector('[data-tg-tbl]'); const on = t.classList.toggle('allar'); ab.textContent = on ? 'Sýna færri' : 'Sýna allar ' + fr.length; });
     };
+
+    function renderAlt() { renderYfirlit(); renderCmp(); teikna(); }
+
     const geyma = () => vista('timagreining_sia', { verk: fVerk, emp: fEmp, man: fMon });
     selV.addEventListener('change', e => { fVerk = e.target.value; geyma(); teikna(); });
     selE.addEventListener('change', e => { fEmp = e.target.value; geyma(); teikna(); });
@@ -263,7 +393,7 @@
     box.querySelector('[data-tg-hreinsa]').addEventListener('click', () => {
       fVerk = fEmp = fMon = 'all'; selV.value = selE.value = selM.value = 'all'; geyma(); teikna();
     });
-    teikna();
+    renderAlt();
   }
 
   window.BhTimagreining = { render };
