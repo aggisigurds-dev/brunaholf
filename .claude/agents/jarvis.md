@@ -271,6 +271,9 @@ Agnar biður um íslensku; upplesturinn á jarvis.html er alltaf enska.
   (`teiknaClaude` í `js/agentanet.js`) með því sem Agnar skrifar í Claude-lotu og hvernig það er ræst, afrita-takki á hverri línu.
   Handvalið efni: `data/claude-skipanir.json` — bættu línu þar þegar ný skipun, skill eða plugin er sett upp (Agnar: „Ekki séns að ég
   geti munað hvernig á að ræsa hitt og þetta og gleymi hvað er í boði“). Skills og agentar agentaskrárinnar birtast sjálfkrafa neðst.
+  Stjarna á hverri línu setur hana í „Uppáhald“ efst: `Vidmot` lykill `claude_skipanir_fav.<skipun>` (agentar `agent:<nafn>`), einn
+  lykill per línu, eins á öllum vélum. Mods-skipanirnar (`/lotur`, `/samthykkja`, `/verkefni`, `/verk`, `/verkplan`) eru lesnar úr
+  `~/.claude/dev-mods/*/hooks/register.tsx` — bættu línu í skrána þegar mod fær nýja skipun.
   Bein slóð `/jarvis.html#claude-skipanir`; hlekkurinn á hana er í Tengingar-spjaldinu (Yfirsýn → Kerfi) á Þjónustuborði Agnars
   (slokkvitaeki `js/patches/556-yfirsyn-log.js`, `CLAUDE_SKIPANIR`).
 - **OPIÐ 04.11.2026 (ekki breytt — js er utan þessarar lotu):** `js/jarvis-voice.js:118` gefur Charlize-röddinni role „Verkstaðir“ — rangt,

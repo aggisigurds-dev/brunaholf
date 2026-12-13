@@ -495,7 +495,7 @@
    * agentar agentaskrárinnar (R.list) bætast sjálfkrafa við neðst, svo nýtt skill sést án þess að skráin sé snert.
    * Afrita-takki á hverri línu (síminn). Lesaðeins. Bein slóð: /jarvis.html#claude-skipanir */
   var claudeP = null, claudeLeit = '';
-  var leitTexti = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
+  var leitTexti = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
   // Það sem er afritað: skipunin fram að fyrsta <…>, svo Agnar fyllir sjálfur inn slóðina eða lýsinguna.
   var afritsTexti = function (s) { var i = s.indexOf('<'); return i === -1 ? s : s.slice(0, i); };
   function afrita(txt, b) {
@@ -508,58 +508,102 @@
     };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(buid, vara); else vara();
   }
-  function claudeLina(skipun, hvad, hvar, afr, aukaKlasi) {
-    afr = afr == null ? afritsTexti(skipun) : afr;
-    return '<div class="an-rod an-cs' + (aukaKlasi ? ' ' + aukaKlasi : '') + '"><span class="n"><code>' + esc(skipun) + '</code><i>' + esc(hvad) + (hvar ? ' <em>' + esc(hvar) + '</em>' : '') + '</i></span>' +
-      '<button type="button" class="an-lnk" data-afrita="' + esc(afr) + '" title="Afrita: ' + esc(afr) + '">Afrita</button></div>';
+  /* Uppáhald (Agnar 13.12.2026: „leyfa að ég setji stjörnu … og kemur þá efst í þeim lista"). Vistast með Vidmot
+   * (hub_state.ui.vidmot, regla 15.10.2026: eins á öllum vélum), EINN lykill per línu svo tvær vélar sem stjörnumerkja
+   * sitt hvora línuna yfirskrifa ekki hvor aðra. Afstjörnun = null (mengi() sleppir falsgildum). */
+  var FAV = 'claude_skipanir_fav.', claudeVid = false, claudeAftur = null;
+  var STJARNA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17.2l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
+  var favMap = function () { return (window.Vidmot && Vidmot.mengi) ? Vidmot.mengi(FAV) : {}; };
+  var favTs = function (id) { var a = window.Vidmot && Vidmot.allt && Vidmot.allt()[FAV + id]; return (a && a.ts) || 0; };
+  function claudeRod(skipun, hvad, hvar, afr, kl, id) {
+    return { id: id || skipun, skipun: skipun, hvad: hvad || '', hvar: hvar || '', afr: afr == null ? afritsTexti(skipun) : afr, kl: kl || '', leit: leitTexti([skipun, hvad, hvar].join(' ')) };
+  }
+  function claudeLina(r, fav, iUppah) {
+    var stj = window.Vidmot ? '<button type="button" class="an-stj' + (fav ? ' an-stj-a' : '') + '" data-stjarna="' + esc(r.id) + '" aria-pressed="' + (fav ? 'true' : 'false') + '" title="' +
+      (fav ? 'Taka úr uppáhaldi' : 'Setja í uppáhald: línan fer efst') + '" aria-label="' + (fav ? 'Taka úr uppáhaldi: ' : 'Setja í uppáhald: ') + esc(r.skipun) + '">' + STJARNA + '</button>' : '';
+    return '<div class="an-rod an-cs' + (r.kl && !iUppah ? ' ' + r.kl : '') + (iUppah ? ' an-cs-up' : '') + '"><span class="n"><code>' + esc(r.skipun) + '</code><i>' + esc(r.hvad) + (r.hvar ? ' <em>' + esc(r.hvar) + '</em>' : '') + '</i></span>' +
+      stj + '<button type="button" class="an-lnk" data-afrita="' + esc(r.afr) + '" title="Afrita: ' + esc(r.afr) + '">Afrita</button></div>';
   }
   function teiknaClaude(box) {
     if (!claudeP) claudeP = getJSON('/data/claude-skipanir.json', { cache: 'no-store' }).catch(function (e) { claudeP = null; throw e; });
     claudeP.then(function (j) {
-      var hopar = (j && j.hopar) || [];
       var handvalid = {};
-      hopar.forEach(function (h) { (h.skipanir || []).forEach(function (s) { var n = (s.skipun.match(/^\/([\w:-]+)/) || [])[1]; if (n) handvalid[n] = 1; }); });
-      var skills = R.list.filter(function (e) { return e.type === 'skill' && !handvalid[e.name]; });
-      var agentar = R.list.filter(function (e) { return e.type === 'agent'; });
+      (j && j.hopar || []).forEach(function (h) { (h.skipanir || []).forEach(function (s) { var n = (s.skipun.match(/^\/([\w:-]+)/) || [])[1]; if (n) handvalid[n] = 1; }); });
       var kv = function (e) { return (e.kveikjuord || []).slice(0, 3).join(' · '); };
       var hvar = function (e) { return (e.heimili || []).join(', '); };
+      // Allar línur í einu formi: hópur → lína með dæmum (born). Uppáhaldið vísar í þær eftir id.
+      var hopar = (j && j.hopar || []).map(function (g) {
+        return { heiti: g.heiti, lysing: g.lysing, leit: leitTexti(g.heiti), linur: (g.skipanir || []).map(function (s) {
+          return { rod: claudeRod(s.skipun, s.hvad, s.hvar), born: (s.daemi || []).map(function (d) { return claudeRod(d[0], d[1], '', null, 'an-cs-d'); }) };
+        }) };
+      });
+      var skills = R.list.filter(function (e) { return e.type === 'skill' && !handvalid[e.name]; });
+      var agentar = R.list.filter(function (e) { return e.type === 'agent'; });
+      hopar.push({ heiti: 'Fleiri skills', lysing: skills.length + ' · úr agentaskránni · virka í repóinu sem er nefnt', leit: '', linur: skills.map(function (e) {
+        return { rod: claudeRod('/' + e.name, kv(e) || cut(e.lysing, 110), hvar(e)), born: [] };
+      }) });
+      hopar.push({ heiti: 'Agentar', lysing: agentar.length + ' · ræstir með orðum, ekki skástriki', leit: '', linur: agentar.map(function (e) {
+        var r = claudeRod((e.emoji ? e.emoji + ' ' : '') + e.name + (persona(e) ? ' · ' + persona(e) : ''), kv(e) ? 'Kveikjuorð: ' + kv(e) : cut(e.lysing, 110), '', 'Notaðu ' + e.name + ': ', '', 'agent:' + e.name);
+        r.leit += ' ' + leitTexti(e.lysing); return { rod: r, born: [] };
+      }) });
+      var byId = {};
+      hopar.forEach(function (g) { g.linur.forEach(function (l) { byId[l.rod.id] = l.rod; l.born.forEach(function (b) { if (!byId[b.id]) byId[b.id] = b; }); }); });
+
       var teikna = function () {
-        var q = leitTexti(claudeLeit), passar = function () { return !q || leitTexti([].join.call(arguments, ' ')).indexOf(q) !== -1; };
+        var q = leitTexti(claudeLeit), passar = function (r) { return !q || r.leit.indexOf(q) !== -1; };
+        var fm = favMap();
         var h = '<div class="an-chips"><span class="an-chip"><b>' + Object.keys(handvalid).length + '</b> skipanir</span><span class="an-chip"><b>' + skills.length + '</b> skills til viðbótar</span><span class="an-chip"><b>' + agentar.length + '</b> agentar</span></div>';
         h += '<input class="an-leit" id="an-claude-leit" placeholder="Leita: improve, Blender, reikningur…" value="' + esc(claudeLeit) + '">';
         var fundid = 0;
+        // Uppáhald efst, í þeirri röð sem stjarnan var sett (elsta fyrst). Lína sem er horfin úr listanum birtist ekki.
+        var fav = Object.keys(fm).filter(function (id) { return byId[id]; }).sort(function (a, b) { return favTs(a) - favTs(b); });
+        var favSyn = fav.filter(function (id) { return passar(byId[id]); });
+        if (favSyn.length) { fundid += favSyn.length; h += '<div class="an-h an-h-up">Uppáhald <span>' + favSyn.length + ' · stjarnan tekur línu út</span></div>' + favSyn.map(function (id) { return claudeLina(byId[id], true, true); }).join(''); }
+        else if (window.Vidmot && !q && !fav.length) h += '<div class="an-tom">Smelltu á stjörnuna við línu og hún kemur hingað, efst. Valið er eins á öllum tölvunum og í símanum.</div>';
         hopar.forEach(function (g) {
-          var lin = '';
-          (g.skipanir || []).forEach(function (s) {
-            var daemi = s.daemi || [];
-            var adal = passar(s.skipun, s.hvad, s.hvar, g.heiti), dLin = daemi.filter(function (d) { return adal || passar(d[0], d[1]); });
+          var lin = '', gHit = !!(q && g.leit && g.leit.indexOf(q) !== -1);
+          g.linur.forEach(function (l) {
+            var adal = gHit || passar(l.rod), dLin = l.born.filter(function (b) { return adal || passar(b); });
             if (!adal && !dLin.length) return;
             fundid++;
-            lin += claudeLina(s.skipun, s.hvad, s.hvar);
-            dLin.forEach(function (d) { lin += claudeLina(d[0], d[1], '', null, 'an-cs-d'); });
+            lin += claudeLina(l.rod, !!fm[l.rod.id]);
+            dLin.forEach(function (b) { lin += claudeLina(b, !!fm[b.id]); });
           });
           if (lin) h += '<div class="an-h">' + esc(g.heiti) + (g.lysing ? ' <span>' + esc(g.lysing) + '</span>' : '') + '</div>' + lin;
         });
-        var sk = skills.filter(function (e) { return passar(e.name, kv(e), e.lysing, hvar(e)); });
-        if (sk.length) {
-          fundid += sk.length;
-          h += '<div class="an-h">Fleiri skills <span>' + sk.length + ' · úr agentaskránni · virka í repóinu sem er nefnt</span></div>' +
-            sk.map(function (e) { return claudeLina('/' + e.name, kv(e) || cut(e.lysing, 110), hvar(e)); }).join('');
-        }
-        var ag = agentar.filter(function (e) { return passar(e.name, kv(e), e.lysing, persona(e)); });
-        if (ag.length) {
-          fundid += ag.length;
-          h += '<div class="an-h">Agentar <span>' + ag.length + ' · ræstir með orðum, ekki skástriki</span></div>' +
-            ag.map(function (e) { return claudeLina((e.emoji ? e.emoji + ' ' : '') + e.name + (persona(e) ? ' · ' + persona(e) : ''), kv(e) ? 'Kveikjuorð: ' + kv(e) : cut(e.lysing, 110), '', 'Notaðu ' + e.name + ': '); }).join('');
-        }
         if (!fundid) h += '<div class="an-tom">Ekkert fannst fyrir „' + esc(claudeLeit) + '“.</div>';
         h += '<p class="dim">Skástriksskipun skrifarðu fremst í lotu. Agent kallarðu með kveikjuorði eða „Notaðu &lt;nafn&gt;“. „alls staðar“ = hvaða mappa sem er; annars þarf lotan að vera í repóinu. Listinn uppfærður ' + esc(j.uppfaert || '—') + '.</p>';
+        var leitVirk = document.activeElement && document.activeElement.id === 'an-claude-leit';
         box.innerHTML = h;
         var inp = box.querySelector('#an-claude-leit');
+        if (leitVirk) inp.focus();
         inp.oninput = function () { claudeLeit = inp.value; var p = inp.selectionStart; teikna(); var i2 = box.querySelector('#an-claude-leit'); i2.focus(); try { i2.setSelectionRange(p, p); } catch (_) {} };
       };
       teikna();
-      box.onclick = function (ev) { var b = ev.target.closest('[data-afrita]'); if (b && !b.disabled) afrita(b.getAttribute('data-afrita'), b); };
+      claudeAftur = function () { if (box.isConnected) teikna(); };
+      if (window.Vidmot && !claudeVid) { claudeVid = true; Vidmot.vid(function () { if (claudeAftur) claudeAftur(); }); if (Vidmot.hlada) Vidmot.hlada(); }
+      box.onclick = function (ev) {
+        var s = ev.target.closest('[data-stjarna]');
+        if (s) {
+          var id = s.getAttribute('data-stjarna'), varFav = s.classList.contains('an-stj-a'), iUp = !!s.closest('.an-cs-up');
+          var y0 = s.getBoundingClientRect().top;
+          Vidmot.setja(FAV + id, varFav ? null : true);
+          teikna();
+          // Sama lína helst undir fingrinum: finn hana aftur (í sama hluta listans) og jafna skrunið um muninn.
+          // Afstjörnun í Uppáhaldi: línan hverfur þaðan og listinn styttist — þá er skrunið látið eiga sig.
+          var nyr = null;
+          if (!(iUp && varFav)) box.querySelectorAll('[data-stjarna]').forEach(function (b) {
+            if (!nyr && b.getAttribute('data-stjarna') === id && !!b.closest('.an-cs-up') === iUp) nyr = b;
+          });
+          if (nyr) {
+            var d = nyr.getBoundingClientRect().top - y0;
+            if (d) { var f = box.scrollTop; box.scrollTop += d; d -= box.scrollTop - f; if (d) window.scrollBy(0, d); }
+            nyr.focus();
+          }
+          return;
+        }
+        var b = ev.target.closest('[data-afrita]'); if (b && !b.disabled) afrita(b.getAttribute('data-afrita'), b);
+      };
     }).catch(function (e) { box.innerHTML = '<div class="an-villa">Skipanalistinn náðist ekki: ' + esc(e.message) + '</div>'; });
   }
 

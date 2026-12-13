@@ -34,6 +34,41 @@
       ]
     },
     {
+      "heiti": "Mods (þín eigin)",
+      "lysing": "Smíðuð fyrir þig. Á skrifstofutölvunni; á hinni eftir setja-upp.cjs úr OneDrive\\ClaudeMods. Græna ljósið yfir skilaboðareitnum er líka mod og þarf enga skipun.",
+      "skipanir": [
+        { "skipun": "/lotur", "hvad": "Gluggi: beiðnalisti þessarar lotu (opið og klárað) og hvaða lotur bíða eftir þér, með stjörnu á hverri.", "hvar": "mods" },
+        { "skipun": "/samthykkja", "hvad": "Samþykkjaborðinn: samþykkismál af Þjónustuborðinu með ✓ og ✕ beint úr lotunni.", "hvar": "mods" },
+        { "skipun": "/verkefni", "hvad": "Opnar Verkefnaspjaldið til hliðar: lotur, plan og verkefnalisti.", "hvar": "mods" },
+        {
+          "skipun": "/verk <texti>",
+          "hvad": "Bætir verki á Verkefnaspjaldið. Án texta sýnir það listann.",
+          "hvar": "mods",
+          "daemi": [["/verk Hringja í Distica", "nýtt verk"], ["/verk", "sýna listann"]]
+        },
+        {
+          "skipun": "/verkplan <skref; skref; skref>",
+          "hvad": "Setur planið á Verkefnaspjaldinu, skrefin aðskilin með semíkommu. Án texta les það planið.",
+          "hvar": "mods",
+          "daemi": [["/verkplan 1. Laga X; 2. Prófa; 3. Birta", "þriggja skrefa plan"]]
+        }
+      ]
+    },
+    {
+      "heiti": "Orð sem ræsa verk",
+      "lysing": "Engin skástrik: skrifaðu orðin í lotu og rétti sérfræðingurinn tekur við.",
+      "skipanir": [
+        { "skipun": "kíktu í vasann", "hvad": "Les það sem þú settir í Vasann: skjáskot, myndir, skrár og upptökur.", "hvar": "slokkvitaeki" },
+        { "skipun": "kíktu í innhólfið", "hvad": "Les skrárnar í innhólfi bókhaldsins og merkir þær tilbúnar.", "hvar": "brunaholf" },
+        { "skipun": "Óðinn: <regla>", "hvad": "Kennir Óðni nýja reglu um hvernig mál eru afgreidd. Skráð orðrétt.", "hvar": "alls staðar" },
+        { "skipun": "uppfæra þjónustuborðið", "hvad": "Fer yfir öll opin mál, lokar því sem er leyst og segir hvað bíður í raun.", "hvar": "slokkvitaeki" },
+        { "skipun": "hvað er tilbúið að senda", "hvad": "Rukkarinn: hvað er tilbúið, hvað vantar og hver ákveður.", "hvar": "alls staðar" },
+        { "skipun": "stemmir þetta <félag>", "hvad": "Staðreyndayfirferð: tækjaskrá, skýrsla og reikningur bornir saman.", "hvar": "slokkvitaeki" },
+        { "skipun": "Tony, hvað á ég að einbeita mér að", "hvad": "Aðalráðgjafinn forgangsraðar eftir áhrifum á tekjur og hagnað.", "hvar": "alls staðar" },
+        { "skipun": "stop adhd mode", "hvad": "Slekkur á stuttu svörunum í þessari lotu. „normal mode“ gerir það sama.", "hvar": "alls staðar" }
+      ]
+    },
+    {
       "heiti": "Heilt teymi í einni skipun",
       "lysing": "Kallar teymið saman og lotan stýrir verkinu til enda.",
       "skipanir": [
@@ -51,7 +86,13 @@
         { "skipun": "/simahermir", "hvad": "Síðan í 360, 390 og 412 px á einni mynd, áður en þú opnar hana í símanum.", "hvar": "brunaholf, slokkvitaeki" },
         { "skipun": "/profa-fyrir-birtingu", "hvad": "Skylduprófin áður en breyting á Slökkvitæki-appinu er birt.", "hvar": "slokkvitaeki" },
         { "skipun": "/allsherjar-uttekt", "hvad": "Úttekt á öllu kerfinu í einu, með eftirfylgni.", "hvar": "slokkvitaeki" },
-        { "skipun": "/graphify <mappa>", "hvad": "Þekkingargraf úr kóða eða skjölum.", "hvar": "alls staðar" }
+        { "skipun": "/graphify <mappa>", "hvad": "Þekkingargraf úr kóða eða skjölum.", "hvar": "alls staðar" },
+        { "skipun": "/bord-uppfaersla", "hvad": "Færir Þjónustuborðið til samræmis við raunveruleikann og lokar því sem er búið.", "hvar": "slokkvitaeki" },
+        { "skipun": "/sannreyna-fyrirtaeki", "hvad": "Fer yfir fyrirtæki eitt í einu: kt, heimilisfang, tæki, netfang og staða.", "hvar": "slokkvitaeki" },
+        { "skipun": "/uttekt-audit", "hvad": "Samræmi ársins: tækjaskrá, skýrsla og reikningur fyrir hvert skoðað fyrirtæki.", "hvar": "slokkvitaeki" },
+        { "skipun": "/lotu-uttekt", "hvad": "Fer yfir lotur tímabils og skilar því sem þær lærðu í þekkingargrunninn.", "hvar": "slokkvitaeki" },
+        { "skipun": "/gata-manadarlok", "hvad": "Mánaðarlok Landspítalans og Heklureits: drög og PDF.", "hvar": "brunaholf" },
+        { "skipun": "/stadfesting-brunalokana", "hvad": "Staðfesting brunalokana til verkkaupa í Eyðublöðum.", "hvar": "brunaholf" }
       ]
     },
     {
@@ -66,7 +107,49 @@
         },
         { "skipun": "/simplify", "hvad": "Hreinsar og einfaldar kóðann sem var breytt. Leitar ekki að villum.", "hvar": "alls staðar" },
         { "skipun": "/security-review", "hvad": "Öryggisyfirferð á breytingunum.", "hvar": "alls staðar" },
-        { "skipun": "/ship", "hvad": "Commit, push og PR, og vaktar þar til sameinað. Claude sameinar aldrei sjálft.", "hvar": "alls staðar" }
+        { "skipun": "/ship", "hvad": "Commit, push og PR, og vaktar þar til sameinað. Claude sameinar aldrei sjálft.", "hvar": "alls staðar" },
+        { "skipun": "/steward", "hvad": "Vaktar opna PR-ið: lagar árekstra, CI-villur og athugasemdir í allt að 7 daga.", "hvar": "alls staðar" },
+        { "skipun": "/run", "hvad": "Ræsir appið og sýnir að breytingin virki í raun, ekki bara í prófum.", "hvar": "alls staðar" },
+        { "skipun": "/superpowers:verification-before-completion", "hvad": "Sannreynir að verkið sé raunverulega búið áður en það er sagt búið.", "hvar": "alls staðar" },
+        { "skipun": "/superpowers:test-driven-development", "hvad": "Prófið skrifað fyrst, svo kóðinn.", "hvar": "alls staðar" }
+      ]
+    },
+    {
+      "heiti": "Hönnun og útlit",
+      "skipanir": [
+        { "skipun": "/frontend-design:frontend-design", "hvad": "Smíðar vandað viðmót með skýrum hönnunarstíl.", "hvar": "alls staðar" },
+        { "skipun": "/design-council:design-council", "hvad": "Hönnunarráð: þekktir hönnuðir rýna útlitið hver frá sínu sjónarhorni.", "hvar": "alls staðar" },
+        { "skipun": "/anthropic-skills:theme-factory", "hvad": "Heilt litaþema og letur úr einni lýsingu.", "hvar": "alls staðar" },
+        { "skipun": "/anthropic-skills:canvas-design", "hvad": "Plaköt og myndverk sem PNG eða PDF.", "hvar": "alls staðar" },
+        { "skipun": "/dataviz", "hvad": "Gröf og mælaborð sem líta vel út og eru rétt lesin.", "hvar": "alls staðar" },
+        { "skipun": "/mockup-i-sidu", "hvad": "ChatGPT-mynd af hluta síðu verður að breytingu án þess að gæðin hrynji.", "hvar": "slokkvitaeki" },
+        { "skipun": "/utlitsvel", "hvad": "Þú dregur til á striga og Claude setur aðeins þær breytingar í kóðann.", "hvar": "slokkvitaeki" }
+      ]
+    },
+    {
+      "heiti": "Skjöl, gögn og rannsóknir",
+      "skipanir": [
+        { "skipun": "/anthropic-skills:deep-research", "hvad": "Ítarleg rannsókn á vefnum með heimildum.", "hvar": "alls staðar" },
+        { "skipun": "/anthropic-skills:xlsx", "hvad": "Excel-skjöl: lesa, laga, smíða með formúlum.", "hvar": "alls staðar" },
+        { "skipun": "/anthropic-skills:docx", "hvad": "Word-skjöl: búa til, breyta, breytingarakning.", "hvar": "alls staðar" },
+        { "skipun": "/anthropic-skills:pdf", "hvad": "PDF: lesa, sameina, skipta, fylla út eyðublöð.", "hvar": "alls staðar" },
+        { "skipun": "/anthropic-skills:pptx", "hvad": "Glærukynningar í PowerPoint.", "hvar": "alls staðar" },
+        { "skipun": "/data:analyze", "hvad": "Svarar spurningu um gögn með greiningu.", "hvar": "alls staðar" },
+        { "skipun": "/data:build-dashboard", "hvad": "Smíðar mælaborð úr gögnum.", "hvar": "alls staðar" }
+      ]
+    },
+    {
+      "heiti": "Claude sjálfur: stillingar og nýtt",
+      "skipanir": [
+        { "skipun": "/plugin-authoring", "hvad": "Smíða nýtt mod: þema, spjald, borða, skipun eða hook.", "hvar": "alls staðar" },
+        { "skipun": "/anthropic-skills:skill-creator", "hvad": "Smíða nýtt skill úr verklagi sem þú vilt endurtaka.", "hvar": "alls staðar" },
+        { "skipun": "/hookify:hookify", "hvad": "Býr til hook úr hegðun sem á aldrei að endurtaka sig.", "hvar": "alls staðar" },
+        { "skipun": "/update-config", "hvad": "Breyta stillingum Claude Code: leyfi, umhverfisbreytur, hookar.", "hvar": "alls staðar" },
+        { "skipun": "/fewer-permission-prompts", "hvad": "Færri leyfisspurningar: leyfir lesskipanir sem eru alltaf öruggar.", "hvar": "alls staðar" },
+        { "skipun": "/anthropic-skills:consolidate-memory", "hvad": "Tekur til í minninu: sameinar tvítök og lagar úreltar staðreyndir.", "hvar": "alls staðar" },
+        { "skipun": "/init", "hvad": "Skrifar CLAUDE.md fyrir nýtt repó.", "hvar": "alls staðar" },
+        { "skipun": "/compact", "hvad": "Þjappar samtalinu þegar lotan er orðin löng.", "hvar": "alls staðar" },
+        { "skipun": "/clear", "hvad": "Hreinsar samtalið og byrjar upp á nýtt í sömu lotu.", "hvar": "alls staðar" }
       ]
     },
     {
@@ -75,6 +158,9 @@
         { "skipun": "/superpowers:brainstorming", "hvad": "Hugmyndavinna og hönnun áður en byrjað er að smíða.", "hvar": "alls staðar" },
         { "skipun": "/superpowers:writing-plans", "hvad": "Skrifar framkvæmdaplan skref fyrir skref.", "hvar": "alls staðar" },
         { "skipun": "/superpowers:systematic-debugging", "hvad": "Kerfisbundin villuleit: rótin fyrst, svo lagfæring.", "hvar": "alls staðar" },
+        { "skipun": "/superpowers:executing-plans", "hvad": "Vinnur skrifað plan skref fyrir skref með yfirferð á milli.", "hvar": "alls staðar" },
+        { "skipun": "/superpowers:dispatching-parallel-agents", "hvad": "Skiptir óháðum verkum á marga agenta samtímis.", "hvar": "alls staðar" },
+        { "skipun": "/grill-me", "hvad": "Claude spyr þig spjörunum úr um planið þar til allt er skýrt.", "hvar": "brunaholf, slokkvitaeki" },
         { "skipun": "/design-flow", "hvad": "Allt hönnunarferlið í réttri röð.", "hvar": "brunaholf, slokkvitaeki" }
       ]
     },

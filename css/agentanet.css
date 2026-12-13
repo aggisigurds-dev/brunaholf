@@ -94,7 +94,14 @@ body.an-lock #jvt-launch,body.an-lock #jvt-panel{display:none!important}
 .an-ov .an-sp .an-cs.an-cs-d{padding:3px 0 3px 14px;border-bottom-style:dashed}
 .an-ov .an-sp .an-cs.an-cs-d code{font-size:10.5px;color:var(--ink)}
 .an-ov .an-sp .an-cs .an-lnk{flex:none;align-self:center}
-@media (pointer:coarse){.an-ov .an-sp .an-cs .an-lnk{min-height:40px;min-width:64px;font-size:11px}.an-ov .an-leit{font-size:16px;min-height:44px}}
+/* Stjarnan (uppáhald): útlína þegar ekki valið, fyllt í áherslulit þegar valið */
+.an-ov .an-sp .an-stj{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:1px solid transparent;background:none;color:var(--muted);cursor:pointer}
+.an-ov .an-sp .an-stj svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.an-ov .an-sp .an-stj:hover,.an-ov .an-sp .an-stj:focus-visible{color:var(--acc-hi);border-color:var(--edge)}
+.an-ov .an-sp .an-stj.an-stj-a{color:var(--acc-hi)}.an-ov .an-sp .an-stj.an-stj-a svg{fill:currentColor}
+.an-ov .an-sp .an-h.an-h-up{color:var(--acc-hi)}
+.an-ov .an-sp .an-cs.an-cs-up{background:rgba(255,255,255,.03)}
+@media (pointer:coarse){.an-ov .an-sp .an-cs .an-lnk{min-height:40px;min-width:64px;font-size:11px}.an-ov .an-sp .an-stj{width:40px;height:40px}.an-ov .an-sp .an-stj svg{width:20px;height:20px}.an-ov .an-leit{font-size:16px;min-height:44px}}
 /* Staðapunktur (04.11.2026): grænn ≤ 24 klst · gulur ≤ 7 d · rauður ekki kallaður */
 .an-ov .st{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);box-shadow:0 0 6px var(--bad-in);vertical-align:middle;margin-right:5px;flex:none}
 .an-ov .st-g{background:var(--ok);box-shadow:0 0 7px var(--ok-glow)}
