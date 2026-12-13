@@ -1120,3 +1120,12 @@ body[data-skin="brunaholf"][data-v3] .nl-kort-b.on{border-color:#071c3e!importan
   body[data-skin="brunaholf"][data-v3] .hub-sync.err, body[data-skin="brunaholf"][data-v3] .hub-sync.ok, body[data-skin="brunaholf"][data-v3] .hub-sync:has(button:disabled), body[data-skin="brunaholf"][data-v3] .hub-sync.kyf-deep{grid-column:1/-1;flex-wrap:wrap}
   body[data-skin="brunaholf"][data-v3] .hub-sync .d{white-space:normal}
 }
+
+/* 13.12.2026 — merkið klipptist („Brunahól") á síma: 46px hæðin vann símaregluna hér ofar. */
+@media (max-width:780px){
+  body[data-skin="brunaholf"] header.topbar .bh-brand .bh-merki-gull .bh-logo-bru{height:32px}
+}
+@media (max-width:420px){
+  body[data-skin="brunaholf"] header.topbar #bhSkinToggle{font-size:0;padding:0 9px}
+  body[data-skin="brunaholf"] header.topbar #bhSkinToggle::before{content:"\1F537";font-size:13px}
+}

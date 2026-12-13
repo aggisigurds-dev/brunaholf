@@ -70,7 +70,8 @@
     // Ramma AÐEINS á tölvu-skjá (mús + nóg breidd). Snertiskjár → fullur skjár.
     if ((m === 'mobile' || m === 'tablet') && !isRealTouchDevice() && window.innerWidth >= target + 80) {
       buildFrame(m);
-    } else {
+    } else if (!(isRealTouchDevice() && window.innerWidth < 780)) {
+      // 13.12.2026: á síma rammar rofinn aldrei neitt (sjá ofar) en flaut yfir tölunum — ekki teiknaður þar.
       buildFloatingToggle(m);
     }
   });
