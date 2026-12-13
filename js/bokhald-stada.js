@@ -17,7 +17,7 @@
   const hluti = (titill, innihald) => '<h2 style="font-size:15px;margin:18px 0 8px">' + titill + '</h2>' + innihald;
 
   const valid = () => (window.bokFelag ? window.bokFelag.get() : 'brunaholf');
-  const rammi = (f) => 'flex:1 1 360px;padding:14px;min-width:0' + (f.felag === valid() ? ';border:3px solid ' + (f.felag === 'brunaholf' ? '#17140f' : '#9b1c1c') : ';opacity:.85');
+  const rammi = (f) => 'flex:1 1 360px;padding:14px;min-width:0' + (f.felag === valid() ? ';border:3px solid ' + (f.felag === 'brunaholf' ? 'var(--bk-bh,#17140f)' : '#9b1c1c') : ';opacity:.85');
   function spjald(f) {
     const t = f.stada;
     if (!f.faerslur_n) {

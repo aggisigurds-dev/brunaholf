@@ -234,7 +234,7 @@
   // Eigin þúsundaskil: toLocaleString('is-IS') fellur á ensku (kommur) í vöfrum án íslenskra staðfærslugagna.
   const kr = (n) => { const x = Math.round(n || 0); return (x < 0 ? '−' : '') + String(Math.abs(x)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
   // Félagsrofinn efst (05.12.2026, Agnar: „auglýsara hvaða gögn eru í brunahólf eða slökkvitæki“). ar.felag er eina valið.
-  const ROFI = [['brunaholf', 'Brunahólf', 'kt. 520417-2300', '#17140f', '#f6e7c1'], ['slokkvitaeki', 'Brunahólf Slökkvitæki', 'kt. 600508-0400', '#9b1c1c', '#ffffff']];
+  const ROFI = [['brunaholf', 'Brunahólf', 'kt. 520417-2300', 'var(--bk-bh,#17140f)', 'var(--bk-bh-t,#f6e7c1)'], ['slokkvitaeki', 'Brunahólf Slökkvitæki', 'kt. 600508-0400', '#9b1c1c', '#ffffff']];
   const rofaNota = (virkur) => (virkur === 'reglur' || virkur === 'lyklar' ? 'Þessi flipi gildir fyrir bæði félög' : virkur === 'faerslur' && fs.felag === 'ovist' ? 'Listinn sýnir núna færslur þar sem félag er óvíst' : '');
   const rofi = (virkur) => { const v = ROFI.find((x) => x[0] === ar.felag) || ROFI[0];
     return '<div id="bk-rofi" style="display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin-bottom:10px;padding-bottom:10px;border-bottom:5px solid ' + v[3] + '">'

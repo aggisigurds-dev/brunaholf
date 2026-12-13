@@ -86,7 +86,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://osfdzskyvisifcwyjkuk.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=IBM+Plex+Mono:wght@500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/theme.css?v=20261213d">
+<link rel="stylesheet" href="/css/theme.css?v=20261213e">
 <script src="/js/verkstadur.js?v=20261118a"></script>
 <style>
 *{box-sizing:border-box}
@@ -1447,14 +1447,14 @@ body[data-tab="reikningatenglar"] #luna-fab{display:none !important}
 <script src="/js/adgangur-hub.js?v=20261103a" defer></script>
 <!-- 02.12.2026: Bókhald — lyklastýring (flipinn „Bókhald“); renderBokhald(t, $view) -->
 <script src="/js/bokhald-innholf.js?v=20261205c" defer></script>
-<script src="/js/bokhald-tekjur.js?v=20261205c" defer></script>
+<script src="/js/bokhald-tekjur.js?v=20261213e" defer></script>
 <script src="/js/bokhald-deiling.js?v=20261207c" defer></script>
 <script src="/js/bokhald-banki.js?v=20261205c" defer></script>
-<script src="/js/bokhald-stada.js?v=20261205a" defer></script>
+<script src="/js/bokhald-stada.js?v=20261213e" defer></script>
 <script src="/js/bokhald-birgdir.js?v=20261210" defer></script>
 <script src="/js/bokhald-bhskra.js?v=20261203b" defer></script>
 <script src="/js/bokhald-teya.js?v=20261209nota" defer></script>
-<script src="/js/bokhald.js?v=20261210b" defer></script>
+<script src="/js/bokhald.js?v=20261213e" defer></script>
 <!-- 11.12.2026: Gagnagrunnur — Excel ↔ kerfi stemming per ár; window.renderGagnagrunnur(t) -->
 <script src="/js/gagnagrunnur.js?v=20261211b" defer></script>
 <script src="/js/kerfisheilsa-widget.js?v=20260805a" defer></script>
@@ -3031,6 +3031,8 @@ function render(){
   document.body.classList.toggle('wide-view', t.id === 'skyrslustod');   // full breidd fyrir skjalabordid
   $brandTitle.textContent = tabNafn(t);
   document.body.dataset.tab = t.id;
+  // Brunahólf V3 á efninu (css/theme.css): síðurnar undir Daglegt og Vinna.
+  document.body.toggleAttribute('data-v3', ['fjarmalyfirlit','krofuyfirlit','eydublod','tvmaeting','bokhald','efniskostnadur','nlsh','ajour','vidskiptavinir'].includes(t.id));
   try{ if(window.cgSyncBanner) window.cgSyncBanner(); }catch(_){}
   if(t.id==='dagurinn') return renderDagurinn(t);
   if(t.id==='yfirlit') return renderYfirlit(t);
