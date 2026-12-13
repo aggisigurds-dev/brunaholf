@@ -105,3 +105,52 @@ DRAFT-útilokun og `_krofu-flokkun.js`, eða sameina flipann við `krofu-yfirlit
 5. Finnist alvöru misræmi (ekki hönnunarmunur af liðum 1–4): skrá það í `charlize_knowledge`
    (`topic='endurskodandi'`) OG hér í "Lærdómur"-kaflanum í `endurskodandi.md`, með dagsetningu og mælingu —
    ekki bara "þetta er rangt", heldur skrá:lína og tölurnar tvær sem stangast á.
+
+## Birgðir, kostnaður og staðan fyrir hálfgerðan rekstrar-/efnahagsreikning (mælt 13.12.2026)
+
+Agnar #89: "setja upp hálfgerðan rekstrarreikning og efnahagsreikning". Mælt núna, ekki giskað:
+
+**Birgðavirði Slökkvitækis (`vorur.birgdir × vorur.kostnadarverd`, virkt=true):**
+- **5.247.349 kr er LÁGMARKSTALA, EKKI heildartala.** Af 142 virkum vörum eru öll (142/142) talin í
+  birgðum, en aðeins **30 af 142 (21 %) bera `kostnadarverd`**. Flokkarnir Slökkvitæki (978 stk, 8/12
+  verðlögð, 3.244.204 kr) og Slökkvitækjafestingar (422 stk, 3/4 verðlögð, 1.852.569 kr) eru best þakin.
+  Varahlutir (226 stk, 1/18 verðlögð, nær öll óverðlögð), Skilti/ljós/miðar (5.494 stk, 5/30 verðlögð) og
+  Ýmsar vörur (1.009 stk, 0 verðlögð) bera ÞEKKT en ÓMETIÐ virði — summan hér telur þær sem 0 kr, ekki
+  sem "óþekkt". `flokkur='Þjónusta'`/`'Vinna og akstur'`/`'Leiga'` eru ekki birgðir — `birgdir`-talan þar
+  er ekki fjárhagslega marktæk (þjónustulínur, ekki vörustokkur).
+  → Til að fá rétta tölu: fylla `kostnadarverd` á þær 112 vörur sem skortir það, sérstaklega Varahlutir.
+
+**Kostnaður Slökkvitækis 2026 til dags (`kostnadur`, `stada<>'hunsad'`, án vsk):** ~7.636.823 kr, eftir
+flokki: annad 2.470.015 · rekstur 1.575.282 · verkstaedi 1.510.964 · lager 947.519 · verk 413.120 ·
+hugbunadur 364.767 · bill 355.156. **Þetta er EKKI heildarkostnaður** — sjá næsta lið.
+
+**Rekstrarreikningur — það sem ER mælanlegt núna (drög, Slökkvitæki, 2026 til 13.12):**
+| Liður | Upphæð án vsk | Heimild |
+|---|---|---|
+| Tekjur | **47.655.514 kr** | `/api/rekstrarskyrsla?ar=2026` → `sl.samtals` (appið 32.584.251 maí-des + Stólpi 15.071.262 jan-apr, Stólpi áætlað ÷1,24) |
+| − Innkomnir kostnaðarreikningar | **7.636.823 kr** | `kostnadur`, sjá að ofan |
+| = Framlegð EFTIR INNKAUP (EKKI hagnaður) | ≈ 40.0 m.kr. | mismunur, ekki sjálfstætt mæld tala |
+
+**Vantar algerlega til að þetta yrði alvöru rekstrarreikningur:** laun og launatengd gjöld — **engin
+laun/payroll-tafla er til í grunninum** (staðfest: `information_schema` á `%laun%`/`%payroll%` finnur
+ekkert nema `skr_starfsmenn` sem er Kjarna-skráningarstarfsfólk, ekki laun). Afskriftir — engin
+eignaskrá/fyrningaráætlun er smíðuð (staðfest í eigin "Lærdómur" 09.12.2026 hér að ofan: flokkarnir
+`smaeignir`/`staerri_verkfaeri` eru til, en bara sem dropdown-merking, engin fyrningartafla). Full COGS
+tengt hverri sölu (vörukostnaður per sölulínu er ekki aðskilinn frá almennum `lager`-kostnaðarflokki).
+
+**Efnahagsreikningur — EKKI framkvæmanlegur af öryggi núna. Punktalisti yfir það sem vantar, ekki
+ágiskun í staðinn:**
+- **Sjóður/bankainnistæða: ÚRELT gagnasafn.** `bank_transactions` stoppar 15.05.2026 (Slökkvitæki, 473
+  færslur) og 15.06.2026 (Brunahólf, 372 færslur) — sjö og sex mánuðum gömul. Núverandi bankastaða er
+  EKKI í grunninum. (`gagnaleidslur` á innsogið — sjá `endurskodandi.md` kaflann „Hvar gögnin liggja“.)
+- **Viðskiptakröfur (AR):** til og mælanlegt — Kröfu yfirlit/`krofu-yfirlit-bru.js`.
+- **Viðskiptaskuldir (AP):** til að hluta — `kostnadur` með `stada` ógreitt, en ekki vottað heildstætt.
+- **Birgðir:** sjá að ofan — lágmarkstala, 79 % varanna óverðlagðar.
+- **Fastafjármunir:** flokkar til (`smaeignir`/`staerri_verkfaeri`), EKKI eignaskrá eða afskriftir.
+- **Eigið fé:** ekki til sem mæld tala neins staðar í kerfinu — í alvöru bókhaldi er það reiknað sem
+  eignir − skuldir, sem krefst þess að allt hið ofangreinda sé heildstætt FYRST.
+
+**Niðurstaða:** rekstrarreikningur-drögin hér að ofan eru raunhæf og rétt miðað við þau gögn sem eru til
+— en eru EKKI hagnaðartala (laun vantar). Efnahagsreikningur er ekki ábyrgt að setja upp fyrr en
+bankafærslur eru ferskar og birgðaverðlagning er lokið — annars er það ágiskun með tölum sem líta út
+fyrir að vera mældar.

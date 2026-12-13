@@ -185,6 +185,12 @@ lýsingu er notað R-númer eða `fyrirtaeki.id`.
   ÓLEYST, gögn sem Agnar og sala-reikningar ákveða: faldar sölur með greiddan Payday-reikning (R-000017/R-000527/R-000528),
   4 greiddir Payday-reikningar sem appið hefur ógilt eða kreditfært (172.287), 8 lokaðar sölur sem eru CANCELLED/CREDIT í Payday
   (244.169), 4 sölur með aðra upphæð en útgefinn reikningur. Mánuðir í Tekjuliðum (unnið) ≠ mánuðir í árstöflu (söludagur): báðar réttar.
+- **13.12.2026 — Birgðavirði + drög að rekstrar-/efnahagsreikningi Slökkvitækis (Agnar #89).** Mælt, ekki
+  giskað — sjá `tekjutengingar-kort-2026.md`, kaflinn „Birgðir, kostnaður og staðan …“: birgðavirði
+  5.247.349 kr er LÁGMARK (aðeins 30/142 vörur verðlagðar). Tekjur 2026 til dags 47.655.514 kr, mælt
+  kostnaður (innkomnir reikningar) 7.636.823 kr — framlegð EFTIR INNKAUP ≈ 40 m.kr., EKKI hagnaður (engin
+  laun-tafla til í grunninum). Efnahagsreikningur ekki framkvæmanlegur: bankafærslur úreltar (5–7 mán.
+  gamlar), enginn eignaskrár-/afskriftakerfi.
 - **13.12.2026 — Tengingakort tekjutalna skrifað.** "Algjöra finance accounting audit" (Agnar #85–88) fór yfir
   allar samtalstölur beggja vefja þvert á síður. Niðurstaðan (hvaða síða sækir hvað, hvað er viljandi
   tímabilamunur vs alvöru villa) er núna í
