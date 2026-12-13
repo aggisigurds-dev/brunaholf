@@ -3437,7 +3437,7 @@ function renderVidskiptavinir(t) {
   if (!document.getElementById('vk-css')) {
     const s = document.createElement('style');
     s.id = 'vk-css';
-    const V3 = 'html:not([data-theme="dark"]) body[data-skin="brunaholf"][data-tab="vidskiptavinir"]';
+    const V3 = 'body[data-skin="brunaholf"][data-tab="vidskiptavinir"]';
     s.textContent = `
       .vk-wrap{max-width:1380px;margin:0 auto;padding:16px 16px 48px}
       .vk-top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 14px}
@@ -3688,17 +3688,18 @@ function renderVidskiptavinir(t) {
         .vk-fact.wide{grid-column:auto}
       }
       /* 13.12.2026 — peningarnir fyrst: ógreitt í hausnum */
-      .vk-dh{flex-wrap:wrap;gap:8px 16px}
+      .vk-dhl{flex-wrap:wrap;gap:8px 12px}
+      @media(max-width:600px){ .vk-dhl .vk-dact{width:100%;margin-left:0} .vk-dhl .vk-dact .boss-btn{flex:1;min-height:44px} }
+      .vk-dhl .vk-dact{margin-left:auto}
+      .vk-dh{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 16px;padding:14px 18px 12px}
       .vk-dh .vk-dt{flex:1 1 260px}
       .vk-r1{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 20px}
       .vk-tolur{font-size:13.5px;margin-top:6px;font-variant-numeric:tabular-nums}
-      .vk-nedri{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 16px;margin-top:4px}
-      .vk-nedri .vk-sub{flex:1 1 260px}
       .vk-stada{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
       .vk-stada:empty{display:none}
       .vk-stada b{font-family:var(--font-display,Georgia,serif);font-size:28px;font-weight:700;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
       .vk-stada-l{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
-      .vk-stada-g{font-size:12px;color:var(--warn,#b5522a)}
+      .vk-stada-g{font-size:12px;font-weight:600;color:#b5522a}
       .vk-tabs .vk-tab{padding:9px 11px;font-size:13px;white-space:nowrap}
       .vk-tabs .vk-tab .n{margin-left:5px}
       .vk-pane .vk-tv-sum{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
@@ -3719,15 +3720,20 @@ function renderVidskiptavinir(t) {
       }
       /* 13.12.2026 (Agnar: „brunaholf v3 litirnir fyrir brunahólf þema" · „notast við design system v2 eða v3") — hönnunarkerfið
          Brunahólf V3: dökkblátt eingöngu á hausum, virkum flipa og valinni línu; ljóst efni; appelsínugult sem brún og aðalaðgerð.
-         Aðeins ljóst Brunahólfs-skinn á Viðskiptavina-síðunni — Boss og dökkt þema halda sínum litum. */
+         Brunahólfs-skinnið á Viðskiptavina-síðunni, alltaf ljóst — líka á dökku þema (Agnar: „hafðu frekar ljósan bakgrunn"). Boss heldur sínum litum. */
+      /* dökkt þema: takkar og reitir prófílsins stóðu hvítir með ljósum stöfum (ólæsilegt) */
+      html[data-theme="dark"] body[data-tab="vidskiptavinir"]:not([data-skin="brunaholf"]) .vk-wrap :is(.vk-edit-btn,.vk-yf-btn,.vk-rod,.vk-fact input,.vk-fact select,.vk-notes,.vk-vs-kort,.vk-tag,.vk-tv-greining,.vk-tv-filters select,.vk-sv-form textarea,.vk-field input,.vk-field select){background:var(--bg-2);color:var(--ink);border-color:var(--edge)}
+      /* dökkt þema hubbsins: breyturnar sem það setur eru núllaðar í ljós gildi hér inni */
+      html[data-theme="dark"] body[data-skin="brunaholf"][data-tab="vidskiptavinir"] :is(.vk-wrap,.vk-ov){--edge-deep:#a3b4cd;--gold-deep:#c2410c;--gold-ink:#c2410c;--red:#b42318;--green:#0b7a3b;--blue:#1f4a8a;--warn-bg:#fdf6e8;--red-bg:#fdeceb;--green-bg:#e7f7ee;--info-bg:#eef4fb;--blue-bg:#eef4fb;--strip-bg:linear-gradient(180deg,#f7f9fd,#eef3fb);--strip-shadow:inset 0 1px 0 #fff;--key-bg:linear-gradient(180deg,#fff,#eef3fb);--key-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(2,25,60,.14);--well-bg:linear-gradient(180deg,#eef3fb,#fff 55%);--well-shadow:inset 0 1px 3px rgba(2,25,60,.1);--kpi-bg:#f2f6fc;--kpi-shadow:none;--shadow:0 1px 2px rgba(2,25,60,.08);--shadow-sm:0 1px 2px rgba(2,25,60,.08);--page-bg:#e9f0fa}
       ${V3} main{background:#e9f0fa}
-      ${V3} .vk-wrap, ${V3} .vk-ov{--ink:#0b1c3d;--ink-2:#334a70;--muted:#51607d;--line:#e3ebf6;--line-2:#dce5f2;--edge:#cdd9ea;--card:#fff;--bg:#f2f6fc;--bg-2:#eef3fb;--gold:#ff6702;--gold-600:#e25000;--gold-700:#b34105;--warn:#8f5500;--panel-bg:#fff;--border:#cdd9ea;--radius:7px;--radius-sm:7px;--panel-shadow:0 1px 2px rgba(2,25,60,.08);--font-display:Poppins,system-ui,sans-serif;--font-ui:Poppins,system-ui,sans-serif;--font-mono:Poppins,system-ui,sans-serif;font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif}
+      ${V3} .vk-wrap, ${V3} .vk-ov{color-scheme:light;--tbl-header:#f2f6fc;--header-bg:#f2f6fc;--row-hover:#f2f6fc;--hover:#eef3fb;--selected:#e3edfd;--input-bg:#fff;--card-bg:#fff;--text:#0b1c3d;--muted-2:#51607d;--text-dim:#51607d;--ink:#0b1c3d;--ink-2:#334a70;--muted:#51607d;--line:#e3ebf6;--line-2:#dce5f2;--edge:#cdd9ea;--card:#fff;--bg:#f2f6fc;--bg-2:#eef3fb;--gold:#ff6702;--gold-600:#e25000;--gold-700:#b34105;--warn:#8f5500;--panel-bg:#fff;--border:#cdd9ea;--radius:7px;--radius-sm:7px;--panel-shadow:0 1px 2px rgba(2,25,60,.08);--font-display:Poppins,system-ui,sans-serif;--font-ui:Poppins,system-ui,sans-serif;--font-mono:Poppins,system-ui,sans-serif;font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif}
       ${V3} .vk-wrap{color:#0b1c3d}
       ${V3} .vk-wrap .boss-h1{color:#0b1c3d;text-shadow:none;font-weight:700}
       ${V3} .vk-wrap .boss-panel-head{background:linear-gradient(180deg,#123a6e,#071c3e);color:#fff;border-image:none;border-bottom:2px solid #ff6702;box-shadow:none}
-      ${V3} .vk-wrap .boss-panel-title, ${V3} .vk-wrap .vk-name{color:#fff;text-shadow:none}
-      ${V3} .vk-wrap .boss-panel-head :is(.vk-sub,.vk-tolur,.vk-yf-lina,.vk-allir,.vk-rod-row,.vk-rod-row label,.vk-rod-row span){color:#c9d3e3}
-      ${V3} .vk-wrap .boss-panel-head .vk-stada-g{color:#ffc4b8}
+      ${V3} .vk-wrap .boss-panel-title{color:#fff;text-shadow:none}
+      ${V3} .vk-wrap .vk-name{color:#0b1c3d;text-shadow:none}
+      ${V3} .vk-wrap .boss-panel-head :is(.vk-yf-lina,.vk-allir,.vk-rod-row,.vk-rod-row label,.vk-rod-row span){color:#c9d3e3}
+      ${V3} .vk-wrap .vk-stada-g{color:#b42318}
       ${V3} .vk-wrap .boss-kpi{background:#f2f6fc;border:1px solid #dce5f2;border-image:none;border-radius:7px;box-shadow:none}
       ${V3} .vk-wrap .boss-kpi :is(.k-label,.k-sub,.k-meta){color:#51607d;text-shadow:none}
       ${V3} .vk-wrap .boss-kpi .k-num{color:#0b1c3d;text-shadow:none}
@@ -3817,6 +3823,17 @@ function renderVidskiptavinir(t) {
     const idag = new Date().toISOString().slice(0, 10), summa = a => a.reduce((s, v) => s + (Number(v.upphaed_total) || 0), 0);
     const send = (d.krofur || []).filter(v => !['drog', 'ogilt', 'kredit'].includes(v.stada));
     return { send, sum: summa(send), gjf: summa(send.filter(v => { const e = String(v.eindagi || v.gjalddagi || '').slice(0, 10); return v.stada === 'ogreitt' && !v.falid && e && e < idag; })) };
+  };
+  const vkTolurTexti = d => {
+    const i = d.info || {}, S = d.samtals || {}, K = vkKrofurSendar(d);
+    return [
+      K.send.length ? K.send.length + (K.send.length === 1 ? ' krafa' : ' kröfur') : 'Engin krafa send',
+      K.send.length ? vkMoney(K.sum) + ' kr' : '',
+      String(i.payment_terms || '').trim(),
+      Number(i.retention_pct) > 0 ? Number(i.retention_pct) + '% verktrygging' : '',
+      Number(S.osent) > 0 ? 'ósent ' + vkMoney(S.osent) + ' kr' : '',
+      Number(S.i_bokun) > 0 ? 'í bókun ' + vkMoney(S.i_bokun) + ' kr' : ''
+    ].filter(Boolean).join(' · ');
   };
   const vkOgr = x => Math.max(0, (Number((x || {}).ogreitt) || 0) - (Number((x || {}).i_bokun) || 0));
   const vkIso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -4288,16 +4305,17 @@ function renderVidskiptavinir(t) {
     const col = wrap.querySelector('#vk-detail'); if(!col) return;
     const grouped = hopar(); const ws = grouped[name] || [];
     col.innerHTML = `<div class="boss-panel vk-d">
-      <div class="boss-panel-head vk-dh"><span class="boss-plate">02</span><span class="vk-dmynd" id="vk-dmynd"></span>
+      <div class="boss-panel-head vk-dhl"><span class="boss-plate">02</span><span class="boss-panel-title">Greiðandi</span>
+        <div class="vk-dact">
+          <button type="button" class="boss-btn ivory" id="vk-hreyf" title="Hreyfingaryfirlit greiðandans í bókhaldi Brunahólfs">Hreyfingar</button>
+          <button type="button" class="boss-btn ivory" data-vk-addws="${escapeAttr(name)}">＋ Verkstaður</button>
+        </div>
+      </div>
+      <div class="vk-dh"><span class="vk-dmynd" id="vk-dmynd"></span>
         <div class="vk-dt">
           <div class="vk-r1"><h2 class="vk-name">${escapeHtml(name)}</h2><div class="vk-stada" id="vk-stada"></div></div>
           <div class="vk-tolur" id="vk-tolur"></div>
-          <div class="vk-nedri"><div class="vk-sub" id="vk-sub"></div>
-            <div class="vk-dact">
-              <button type="button" class="boss-btn ivory" id="vk-hreyf" title="Hreyfingaryfirlit greiðandans í bókhaldi Brunahólfs">Hreyfingar</button>
-              <button type="button" class="boss-btn ivory" data-vk-addws="${escapeAttr(name)}">＋ Verkstaður</button>
-            </div>
-          </div>
+          <div class="vk-sub" id="vk-sub"></div>
         </div>
       </div>
       <div id="vk-vidvorun"></div>
@@ -4348,14 +4366,7 @@ function renderVidskiptavinir(t) {
     // 13.12.2026 (Agnar: „leið þrír" — peningarnir fyrst): ógreitt stórt í hausnum og ein lína um samninginn. Yfirlit-flipinn er
     // farinn: sömu tölur standa hér, í Reikningar-flipanum (greitt, ósent, í bókun) og í Tíma-flipanum (tímar, virði á taxta).
     const K = vkKrofurSendar(d), ogr = vkOgr(S);
-    const tolur = col.querySelector('#vk-tolur'); if (tolur) tolur.textContent = [
-      K.send.length ? K.send.length + (K.send.length === 1 ? ' krafa' : ' kröfur') : 'Engin krafa send',
-      K.send.length ? vkMoney(K.sum) + ' kr' : '',
-      String(i.payment_terms || '').trim(),
-      Number(i.retention_pct) > 0 ? Number(i.retention_pct) + '% verktrygging' : '',
-      Number(S.osent) > 0 ? 'ósent ' + vkMoney(S.osent) + ' kr' : '',
-      Number(S.i_bokun) > 0 ? 'í bókun ' + vkMoney(S.i_bokun) + ' kr' : ''
-    ].filter(Boolean).join(' · ');
+    const tolur = col.querySelector('#vk-tolur'); if (tolur) tolur.textContent = vkTolurTexti(d);
     const stada = col.querySelector('#vk-stada'); if (stada) stada.innerHTML = ogr > 0
       ? '<span class="vk-stada-l"><i class="vk-led ' + (K.gjf > 0 ? 'bad' : 'warn') + '"></i>Ógreitt</span><b>' + vkMoney(ogr) + ' kr</b>'
         + (K.gjf > 0 ? '<span class="vk-stada-g">þar af ' + vkMoney(K.gjf) + ' kr fram yfir eindaga</span>' : '')
@@ -4691,7 +4702,8 @@ function renderVidskiptavinir(t) {
         const j = await r.json(); if (!r.ok || j.error) throw new Error(j.error || ('HTTP ' + r.status));
         if (VKDETAIL[name]) { VKDETAIL[name].info = j.info || Object.assign({}, VKDETAIL[name].info, patch);
           // netfang/kennitala breyta samskiptum, stöðum og hvort greiðandinn sést í listanum → sótt aftur við næstu opnun
-          if (['contact_email','invoice_email','kennitala'].some(k => k in (patch || {}))) VKDETAIL[name].__urelt = true; }
+          if (['contact_email','invoice_email','kennitala'].some(k => k in (patch || {}))) VKDETAIL[name].__urelt = true;
+          const tl = wrap.querySelector('#vk-tolur'); if (tl && valinn === name) tl.textContent = vkTolurTexti(VKDETAIL[name]); }
         if (st) { st.textContent = '✓ vistað'; st.style.color = '#2f7a4a'; }
         try { loadSums(); } catch (_) {}
         teiknaLista();
