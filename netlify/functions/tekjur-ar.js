@@ -7,9 +7,12 @@
 //   • Slökkvitæki fyrir skiptidag (SWITCH) : `stolpi_reikningar` (Stólpi, fyrir yfirtöku).
 //       m.vsk = sum(upphaed) m.t.t. kredit-raða (neikvæðar). Engin geymd án-vsk tala
 //       → án vsk = m.vsk / 1,24 (ÁÆTLAÐ, merkt `an_vsk_aaetlad`).
-//   • Slökkvitæki frá SWITCH: `solur` (nýja kerfið). m.vsk = sum(samtals); án vsk =
-//       sum(upphaed_an_vsk); kredit/falið ekki talið.
-//   SWITCH = fyrsti dagur í `solur` (2026-05-04) svo Stólpi og solur skarist ekki.
+//   • Slökkvitæki í appinu: `solur` eftir TEKJUREGLUNNI (sama og Rekstrarskýrslan, _rekstur.js slokkvitaeki(), og Tekjur í
+//       beinni): aðeins status 'final', kreditnótur DREGNAR FRÁ (neikvæðar raðir) og taldar á ári frumsölunnar, nóta á ógilda
+//       sölu úti. m.vsk = sum(samtals); án vsk = sum(upphaed_an_vsk).
+//   Stólpi er talinn ALLUR (líka 05.–07.05.2026 þegar bæði kerfin voru í gangi), eins og Rekstrarskýrslan gerir.
+//   13.12.2026 (yfirferð endurskoðanda): fallið taldi áður ógildar sölur og drög með, dró kreditnótur ekki frá og henti 38
+//   Stólpareikningum eftir skiptidag — Slökkvitæki 2026 var 3.724.189 kr. of hátt án vsk (51.379.703 í stað 47.655.514).
 //
 // GET /api/tekjur-ar  → JSON (service role, read-only).
 
@@ -45,11 +48,11 @@ exports.handler = async (event) => {
   catch (e) { warnings.push('invoices (Brunahólf Payday) lestur mistókst: ' + e.message); }
   try { stolpi = await sbAll('stolpi_reikningar', 'select=dags,upphaed,tegund'); }
   catch (e) { warnings.push('stolpi_reikningar (Slökkvitæki Stólpi) lestur mistókst: ' + e.message); }
-  try { solur = await sbAll('solur', 'select=created_at,samtals,upphaed_an_vsk,is_credit,hidden'); }
+  try { solur = await sbAll('solur', 'select=id,status,created_at,samtals,upphaed_an_vsk,is_credit,credit_of&status=in.(final,void)&order=id.asc'); }
   catch (e) { warnings.push('solur (Slökkvitæki) lestur mistókst: ' + e.message); }
 
-  // Skiptidagur Stólpi→solur = fyrsti dagur í solur (annars myndi 2026 skarast).
-  const solurDates = solur.filter(s => !s.is_credit && s.created_at).map(s => String(s.created_at).slice(0, 10)).sort();
+  // Fyrsti söludagur í appinu — aðeins til skýringar í textanum (Stólpi er ekki lengur skorinn við hann).
+  const solurDates = solur.filter(s => s.status === 'final' && !s.is_credit && s.created_at).map(s => String(s.created_at).slice(0, 10)).sort();
   const SWITCH = solurDates[0] || '2026-05-04';
 
   const years = {};
@@ -67,25 +70,27 @@ exports.handler = async (event) => {
     y.bru_anvsk += Number(r.hofudstoll) || 0;
     y.bru_n += 1;
   }
-  // Slökkvitæki — Stólpi (fyrir SWITCH). upphaed inniheldur kredit-raðir (neikvæðar).
+  // Slökkvitæki — Stólpi (allar raðir). upphaed inniheldur kredit-raðir (neikvæðar).
   for (const r of stolpi) {
     const d = r.dags ? String(r.dags).slice(0, 10) : null;
-    if (!d || d >= SWITCH) continue;
+    if (!d) continue;
     const ar = yrOf(d); if (!ar) continue;
     const y = Y(ar);
     y.stolpi_mvsk += Number(r.upphaed) || 0;
     if (r.tegund !== 'kredit') y.stolpi_n += 1;
   }
-  // Slökkvitæki — solur (frá SWITCH). Raun-nettó til.
+  // Slökkvitæki — solur, tekjureglan (sjá haus). Kreditnóta ber neikvæða upphæð og fylgir ári frumsölunnar.
+  const voidIds = new Set(solur.filter((r) => r.status === 'void').map((r) => Number(r.id)));
+  const eftirId = new Map(solur.map((r) => [Number(r.id), r]));
   for (const r of solur) {
-    if (r.is_credit || r.hidden || !r.created_at) continue;
-    const d = String(r.created_at).slice(0, 10);
-    if (d < SWITCH) continue;
-    const ar = yrOf(d); if (!ar) continue;
+    if (r.status !== 'final' || !r.created_at) continue;
+    if (r.credit_of != null && voidIds.has(Number(r.credit_of))) continue;      // nóta á ógilda sölu: hvorug talin
+    const fs = r.credit_of != null ? eftirId.get(Number(r.credit_of)) : null;
+    const ar = yrOf(String((fs && fs.created_at) || r.created_at).slice(0, 10)); if (!ar) continue;
     const y = Y(ar);
     y.solur_mvsk += Number(r.samtals) || 0;
     y.solur_anvsk += Number(r.upphaed_an_vsk) || 0;
-    y.solur_n += 1;
+    if (!(r.is_credit === true || r.credit_of != null)) y.solur_n += 1;
   }
 
   // Lokaframsetning per ár
@@ -114,7 +119,7 @@ exports.handler = async (event) => {
     switch_date: SWITCH,
     current_year: nuAr,
     years: out,
-    skyring: 'Reikningaðar fjárhæðir (útgefnir reikningar/sölur), ekki ársreikningur. Brunahólf=Payday (hofudstoll=raun án vsk); Slökkvitæki fyrir ' + SWITCH + '=Stólpi (án vsk ÁÆTLAÐ ÷1,24), frá þeim degi=solur (raun án vsk). ' + nuAr + ' er líðandi ár (hálft). Fyrir 2026 voru félögin aðskilin.',
+    skyring: 'Reikningaðar fjárhæðir (útgefnir reikningar/sölur), ekki ársreikningur. Brunahólf=Payday (hofudstoll=raun án vsk); Slökkvitæki=Stólpi (eldra kerfi, án vsk ÁÆTLAÐ ÷1,24) + sala í appinu frá ' + SWITCH + ' (lokaðar sölur, kreditnótur dregnar frá — sama regla og Rekstrarskýrslan). ' + nuAr + ' er líðandi ár, til dagsins í dag. Fyrir 2026 voru félögin aðskilin.',
     warnings,
   });
 };

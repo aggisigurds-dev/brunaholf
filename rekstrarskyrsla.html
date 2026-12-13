@@ -781,7 +781,7 @@ html.innfellt .hetja { padding-top: 22px; }
     sec.hidden = false;
     if (!d) return;
     var heild = d.heild != null ? d.heild : d.samtals;
-    el('tl-undir').textContent = 'Úr hverju tekjurnar eru gerðar · með vsk · mánuðir eins og „Unnið“ (skoðunarmánuður, klart_at, kredit á dag frumsölu) · smelltu á flokk til að sjá stærstu línurnar';
+    el('tl-undir').textContent = 'Úr hverju tekjurnar eru gerðar · með vsk · mánuður = þegar verkið var unnið (skoðunarmánuður, klart_at; kredit á dag frumsölu). Árstaflan neðar raðar sömu sölum eftir söludegi, svo mánuðirnir eru ekki eins en árið er það sama · smelltu á flokk til að sjá stærstu línurnar';
     var pilla = el('tl-pilla'); pilla.hidden = false;
     pilla.className = 'pilla ' + (d.stemmir ? 'ok' : 'warn');
     pilla.innerHTML = '<span class="p" style="background:currentColor"></span>' + (d.stemmir ? 'Heildin stemmir við lokaðar sölur' : 'Heildin STEMMIR EKKI við lokaðar sölur');
@@ -1423,7 +1423,7 @@ html.innfellt .hetja { padding-top: 22px; }
     s.appendChild(el('div', { class: 'tafla-haus' }, [el('h2', { html: svg('badir', 18, 'var(--orange-hi)') }, ['Tekjur ' + g.ar + ' eftir mánuðum']), el('span', { class: 'lysing', text: 'Fjárhæðir í kr. með vsk · síðasti dálkur er árið' })]));
     s.appendChild(el('div', { class: 'skrun' }, [el('div', { class: 'tafla', role: 'table', 'aria-label': 'Tekjur ' + g.ar }, [haus,
       rod('Heildartekjur beggja', 'Slökkvitæki + Brunahólf', g.badir.tekjur, { alls: true }),
-      rod('Slökkvitæki · sala í appinu', 'lokaðar sölur (tekjuregla)', g.sl.tekjur),
+      rod('Slökkvitæki · sala í appinu', 'lokaðar sölur · mánuður = söludagur', g.sl.tekjur),
       rod('Slökkvitæki · eldra kerfi', 'Stólpi · upphæð með vsk', g.sl.stolpi),
       rod('Rukkanlegir tímar', 'klst. úr Tímaveru', g.bh.klst, { snid: dec }),
       rod('Brunahólf · virði tíma', 'klst. × taxti', g.bh.tima),

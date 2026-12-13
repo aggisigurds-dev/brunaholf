@@ -78,3 +78,22 @@ test('yfirfaraSkil: gilt, íslensk þúsundaskil, hreinsun og villur', () => {
   assert.match(Y.yfirfaraSkil({ felag: 'brunaholf', timabil: '2026-09', utskattur: 5, innskattur: '' }).villa, /tölur/);
   assert.match(Y.yfirfaraSkil({ felag: 'brunaholf', timabil: '2025-09', utskattur: 1, innskattur: 1 }, 2026).villa, /utan ársins/);
 });
+
+// ── 13.12.2026 (yfirferð endurskoðanda): nóta á ógilda sölu, rúnun Stólpa og mánaðabil athugasemdarinnar ──
+test('kreditnóta á ógilda sölu fellur út; nóta á gilda sölu og venjuleg sala standa', () => {
+  const radir = [{ id: 1, credit_of: null, upphaed_an_vsk: 1000 }, { id: 2, credit_of: 90, upphaed_an_vsk: -500 }, { id: 3, credit_of: 91, upphaed_an_vsk: -300 }];
+  const ut = Y.anNotuAOgilda(radir, new Set([90]));
+  assert.deepStrictEqual(ut.map((r) => r.id), [1, 3]);
+  assert.deepStrictEqual(Y.anNotuAOgilda(radir, new Set()).length, 3);
+  assert.deepStrictEqual(Y.anNotuAOgilda(null, new Set([1])), []);
+});
+test('Stólpi: mánuðurinn er rúnnaður, ekki hver reikningur; athugasemdin nefnir mánuðina sem gögnin ná yfir', () => {
+  // 3 × 1.000 kr. með vsk: 806,45 hver → mánuðurinn 2.419 (rúnun per röð gæfi 2.418)
+  const g = { stolpi: [{ d: '2025-03-01', upphaed: 1000 }, { d: '2025-03-02', upphaed: 1000 }, { d: '2025-03-03', upphaed: 1000 }, { d: '2025-12-30', upphaed: 1240 }] };
+  const y = Y.safna(2025, g), sl = y.felog.slokkvitaeki;
+  assert.strictEqual(sl.manudir[2].sala, 2419); assert.strictEqual(sl.manudir[2].sala_ur_stolpa, 2419); assert.strictEqual(sl.manudir[2].utskattur, 581);
+  assert.strictEqual(sl.manudir[11].sala, 1000);
+  assert.ok(y.athugasemdir.some((a) => /Slökkvitæki mar–des: 4 reikningar úr Stólpa/.test(a)), y.athugasemdir.join(' | '));
+  const y2 = Y.safna(2026, { stolpi: [{ d: '2026-01-15', upphaed: 1240 }] });
+  assert.ok(y2.athugasemdir.some((a) => /Slökkvitæki jan: 1 reikningar/.test(a)));
+});

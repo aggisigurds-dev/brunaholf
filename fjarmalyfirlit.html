@@ -291,8 +291,8 @@
         '<div class="ta-head"><h2>📅 Tekjur eftir ári</h2><span class="ta-sub">reikningað (m. VSK) · Brunahólf + Slökkvitæki · '+stampTxt(Date.parse(d.generated_at)||Date.now(),'sótt')+'</span></div>'+
         '<div class="ta-wrap"><table class="ta"><thead><tr><th class="ar">Ár</th><th>Brunahólf</th><th>Slökkvitæki</th><th>Samtals</th></tr></thead><tbody>'+body+'</tbody></table></div>'+
         '<div class="ta-foot">Reikningaðar fjárhæðir (útgefnir reikningar/sölur), ekki ársreikningur. <b>Með VSK</b> er aðaltalan, <b>án vsk</b> fyrir neðan. '+
-        'Brunahólf = Payday (raun-nettó). Slökkvitæki fyrir '+esc(d.switch_date)+' = Stólpi (<b>≈</b> án-vsk áætlað ÷1,24), eftir það = sölukerfið (raun-nettó). '+
-        d.current_year+' er líðandi ár (hálft). <b>stopul</b> = Payday-saga Brunahólfs nær illa fyrir 2024. Fyrir 2026 voru félögin aðskilin.'+
+        'Brunahólf = Payday (raun-nettó). Slökkvitæki = Stólpi, eldra kerfið (<b>≈</b> án-vsk áætlað ÷1,24), og frá '+esc(d.switch_date)+' sala í appinu: lokaðar sölur með kreditnótur dregnar frá, sama regla og Rekstrarskýrslan. '+
+        d.current_year+' er líðandi ár, til dagsins í dag. <b>stopul</b> = Payday-saga Brunahólfs nær illa fyrir 2024. Fyrir 2026 voru félögin aðskilin.'+
         (d.warnings&&d.warnings.length?'<br>⚠ '+d.warnings.map(function(w){return esc(w);}).join('<br>'):'')+'</div>';
     }).catch(function(e){ wrap.innerHTML='<div class="warn">Tekjur eftir ári — netvilla: '+esc(e.message)+'</div>'; });
   }

@@ -30,9 +30,11 @@ function safna(ar, g) {
   (g.bh || []).forEach((r) => sala('brunaholf', r.d, r.an_vsk, r.vsk));
   // Stólpi (eldra sölukerfi Slökkvitækja, til maí 2026) geymir aðeins heildarupphæð. VSK er ÁÆTLAÐUR 24/124 og
   // upphæðin merkt sérstaklega svo enginn lesi hana sem staðfesta tölu.
-  let stolpi = 0;
-  (g.stolpi || []).forEach((r) => { const u = tala(r.upphaed), an = Math.round(u / 1.24); const m = sala('slokkvitaeki', r.d, an, u - an); if (m) { m.sala_ur_stolpa += an; stolpi++; } });
-  if (stolpi) ut.athugasemdir.push('Slökkvitæki jan–maí: ' + stolpi + ' reikningar úr Stólpa (eldra kerfi) bera aðeins heildarupphæð; VSK er áætlaður sem 24/124 og þarf staðfestingu bókara.');
+  // Upphæðin er EKKI rúnnuð per reikning: mánuðurinn er rúnnaður í lokin, svo talan er sú sama og í Rekstrarskýrslunni
+  // (áður munaði 11 kr. 2026 og 60 kr. 2025 á rúnun hverrar raðar). Mánaðabilið í athugasemdinni er lesið úr gögnunum.
+  let stolpi = 0, stFyrst = 12, stSidast = -1;
+  (g.stolpi || []).forEach((r) => { const u = tala(r.upphaed), an = u / 1.24; const m = sala('slokkvitaeki', r.d, an, u - an); if (m) { m.sala_ur_stolpa += an; stolpi++; const i = manIx(r.d, ar); stFyrst = Math.min(stFyrst, i); stSidast = Math.max(stSidast, i); } });
+  if (stolpi) ut.athugasemdir.push('Slökkvitæki ' + (stFyrst === stSidast ? MAN[stFyrst] : MAN[stFyrst] + '–' + MAN[stSidast]) + ': ' + stolpi + ' reikningar úr Stólpa (eldra kerfi) bera aðeins heildarupphæð; VSK er áætlaður sem 24/124 og þarf staðfestingu bókara.');
 
   // fradrattur === false: bókari/Agnar hefur úrskurðað að innskattur fáist ekki (einkaúttekt, fólksbíll, risna …).
   // Kostnaðurinn telst áfram, VSK-inn ekki — hann er sýndur sér sem „innskattur_hafnad“.
@@ -75,6 +77,12 @@ function safna(ar, g) {
   return ut;
 }
 
+/* Kreditnóta á ÓGILDA sölu fellur út: ógilda salan (status void) er hvergi talin, svo nótan ein drægi frá sölu sem er ekki til og
+ * vantaldi útskattinn (13.12.2026: 4 nótur, 119.560 kr. án vsk og 28.694 kr. í útskatti 2026). ogild = Set af id ógildra sala. */
+function anNotuAOgilda(radir, ogild) {
+  return (radir || []).filter((r) => !(r.credit_of != null && ogild && ogild.has(Number(r.credit_of))));
+}
+
 /* Yfirfer skráningu á því sem var skilað. Skilar { rad } eða { villa }. Báðar tölur tómar = hreinsa skráninguna. */
 function yfirfaraSkil(b, ar) {
   const felag = String((b && b.felag) || '');
@@ -90,4 +98,4 @@ function yfirfaraSkil(b, ar) {
   return { rad: { felag, timabil, tolur: { utskattur: u, innskattur: i }, stada: 'skilad' } };
 }
 
-module.exports = { FELOG, MAN, safna, yfirfaraSkil, nrLykill };
+module.exports = { FELOG, MAN, safna, yfirfaraSkil, nrLykill, anNotuAOgilda };

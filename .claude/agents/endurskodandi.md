@@ -175,6 +175,15 @@ lýsingu er notað R-númer eða `fyrirtaeki.id`.
   við ársreikningagerð (má lögum skv. gjaldfæra að fullu); `staerri_verkfaeri` endurstillt á **≥250.000 kr** =
   lögbundin eignfærsla + fyrning. Báðir flokkar hreinir dropdown-valkostir, engin eignaskrá/fyrning smíðuð. SQL sama skrá.
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 10 nýjar, 3 leiðréttar
+- **13.12.2026 — afstemming tekjutalna milli síðna (Agnar: „athugað hvort þetta sé að stemma alltsama“).** App-sala Slökkvitækis 2026
+  er 32.584.251 án vsk á Rekstrarskýrslu, Tekjum í beinni, Bók-tekjum og Tekjuliðum (stemmir við `solur`). Lagað í kóða:
+  (1) `tekjur-ar.js` („Tekjur eftir ári“ á Fjármála-yfirliti) taldi ógildar sölur og drög, dró kredit ekki frá og henti Stólpa
+  eftir 04.05 — 2026 var 3.724.189 of hátt; fylgir nú tekjureglunni. (2) `bok-yfirlit.js` dró frá kreditnótur á ÓGILDAR sölur
+  (4 nótur, 119.560 án vsk, útskattur vantalinn um 28.694) — `anNotuAOgilda()`. (3) Stólpi í Bók rúnnaður per mánuð, ekki per röð;
+  mánaðabil athugasemdar lesið úr gögnum. Rekstrarskýrslan sýnir frá sama degi allt MEÐ vsk (framendi.md).
+  ÓLEYST, gögn sem Agnar og sala-reikningar ákveða: faldar sölur með greiddan Payday-reikning (R-000017/R-000527/R-000528),
+  4 greiddir Payday-reikningar sem appið hefur ógilt eða kreditfært (172.287), 8 lokaðar sölur sem eru CANCELLED/CREDIT í Payday
+  (244.169), 4 sölur með aðra upphæð en útgefinn reikningur. Mánuðir í Tekjuliðum (unnið) ≠ mánuðir í árstöflu (söludagur): báðar réttar.
 - **11.12.2026 — Bókhald vs Rekstrarskýrsla.** Tekjur-glugginn (bok-tekjur) stemmir upp á krónu við Rekstrarskýrsluna
   (söludagur SL, unnið BH). Árið-flipinn er VSK-grunnur (SL eftir `invoiced_at`, BH reikningsfært) og á EKKI að laga til
   samræmis: nóv. 2026 munaði 239.807 kr á SL = 165.639 dagsetning + 74.168 kreditnótur sem Rekstrarskýrslan færir á mánuð
