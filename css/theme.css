@@ -1109,3 +1109,14 @@ body[data-skin="brunaholf"][data-v3] #bk-ih .ih-svid{border-color:#123a6e}
 body[data-skin="brunaholf"][data-v3] .nl-kort-b, body[data-skin="brunaholf"][data-v3] .nl-kort-notch, body[data-skin="brunaholf"][data-v3] .nl-kort-map{border-color:#dce5f2!important}
 body[data-skin="brunaholf"][data-v3] .nl-kort-b{font-family:Poppins,system-ui,sans-serif!important}
 body[data-skin="brunaholf"][data-v3] .nl-kort-b.on{border-color:#071c3e!important}
+
+/* 13.12.2026 — á símaskjá fer samstillingin í tvo dálka. Ljósin og takkarnir halda sér; tímatextinn sést
+   aðeins þegar verið er að samstilla, það tókst eða eitthvað bilaði. */
+@media (max-width:700px){
+  body[data-skin="brunaholf"][data-v3] .kyf-syncs, body[data-skin="brunaholf"][data-v3] .syncbar{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+  body[data-skin="brunaholf"][data-v3] .hub-sync{width:100%;box-sizing:border-box;height:auto;min-height:44px;margin:0;padding:2px 10px 2px 2px;justify-content:space-between;flex-wrap:nowrap}
+  body[data-skin="brunaholf"][data-v3] .hub-sync button{min-height:40px;text-align:left;font-size:11.5px;padding:4px 6px}
+  body[data-skin="brunaholf"][data-v3] .hub-sync:not(.err):not(.ok):has(button:enabled) .txt{display:none}
+  body[data-skin="brunaholf"][data-v3] .hub-sync.err, body[data-skin="brunaholf"][data-v3] .hub-sync.ok, body[data-skin="brunaholf"][data-v3] .hub-sync:has(button:disabled), body[data-skin="brunaholf"][data-v3] .hub-sync.kyf-deep{grid-column:1/-1;flex-wrap:wrap}
+  body[data-skin="brunaholf"][data-v3] .hub-sync .d{white-space:normal}
+}
