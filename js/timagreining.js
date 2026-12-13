@@ -12,7 +12,13 @@
  * localStorage, svo yfirferðin er eins á öllum vélum. Breytir ENGU í undirliggjandi Tímaveru/drögum/reikningum — merkt
  * „í lagi" tekur frávikið úr „opið"-tölunni en röðin sést áfram, grámáluð.
  * Val notandans (ár, síur) vistast í state.ui (timagreining_ar, timagreining_sia) — eins á öllum vélum (regla 15.10.2026).
- * Tímavera-samantekt hvers greiðanda er áfram í prófílnum hans (Viðskiptavinir → Tímar). */
+ * Tímavera-samantekt hvers greiðanda er áfram í prófílnum hans (Viðskiptavinir → Tímar).
+ * 13.12.2026, kvöld #2 (Agnar: „gera öflugt samantektarborð efst. Reynum síðan að stemma allt af"): panill „🎯 Staða
+ * ársins" efst — heildartímar, reikningshæft %, stöplarit flokka, og badge + beinir hnappar á opin verk (stekkur í
+ * Yfirferð og opnar réttu röðina). Óháð síunum — sýnir alltaf allt árið. Sama kvöld fór greiningin yfir öll fráviku
+ * ársins: Stangarhyl 3 og 3A (maí+júní) reyndist þegar rukkað með reikningi 367/40893 (ALVA, greitt 15.09) — merkt í
+ * lagi. Eftir standa tvö ný, óskráð verk sem þurfa verð frá Agnari: Hyrjarhöfði 3 (102 klst, tengiliður sts.is/KJ
+ * Hönnun) og Álhella 7 (7,5 klst, líklega Norðnorðvestur ehf.). Sjá nóturnar á þeim í „🔁 Yfirferð". */
 (function () {
   'use strict';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -77,6 +83,21 @@
     .tg-yf-nav{border:1px solid var(--line,#d8d2c4);background:transparent;border-radius:6px;padding:3px 10px;cursor:pointer;font:inherit;color:inherit}
     .tg-yf-note{width:100%;min-height:70px;font:inherit;font-size:13px;padding:8px;border:1px solid var(--line,#d8d2c4);border-radius:6px;resize:vertical;box-sizing:border-box;margin:8px 0}
     .tg-yf-meta{font-size:11px;color:var(--muted);margin:0 0 6px}
+    .tg-dash{margin:0 0 18px}
+    .tg-dash-top{display:flex;flex-wrap:wrap;align-items:center;gap:22px;margin:2px 0 12px}
+    .tg-dash-n{font-family:var(--font-display,Georgia,serif);font-size:34px;font-weight:700;line-height:1;color:var(--ink)}
+    .tg-dash-l{font-family:var(--font-mono,ui-monospace,monospace);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+    .tg-dash-hero.warn .tg-dash-n{color:#b5522a}.tg-dash-hero.ok .tg-dash-n{color:#2f7a4a}
+    .tg-dash-badge{margin-left:auto;font-size:13px;font-weight:700;padding:7px 16px;border-radius:999px;white-space:nowrap}
+    .tg-dash-badge.warn{background:#fdf1ea;color:#b5522a}.tg-dash-badge.ok{background:#e7f4ec;color:#2f7a4a}
+    .tg-dash-bar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:#eee;margin-bottom:8px}
+    .tg-dash-bar>div{transition:flex-basis .2s}
+    .tg-dash-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:11px;color:var(--muted);margin-bottom:12px}
+    .tg-dash-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
+    .tg-dash-opin{font-size:13px;display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+    .tg-dash-opin b{margin-right:2px}
+    .tg-dash-opin .tg-yf-chip{border-color:#dfaa8d;color:#b5522a}
+    @media(max-width:700px){.tg-dash-n{font-size:26px}.tg-dash-top{gap:14px}.tg-dash-badge{margin-left:0}}
     @media(max-width:900px){.tg-yf-grid{grid-template-columns:1fr}.tg-yf-list{max-height:260px}}
     @media(max-width:700px){.tg-top h1{font-size:24px}.tg-body{padding:10px 10px 14px}.tg-tbl{font-size:12px}.tg-tbl th,.tg-tbl td{padding:4px 5px}.tg-filters select{max-width:100%;flex:1 1 140px}}
   `;
@@ -230,8 +251,8 @@
       + '<select data-tg="month" aria-label="Mánuður"><option value="all">Allir mánuðir</option>' + monthList.map(m => '<option value="' + m + '">' + manTxt(m) + '</option>').join('') + '</select>'
       + '<button type="button" class="tg-btn" data-tg-hreinsa>Hreinsa</button><span class="tg-muted" data-tg-siad style="margin:0"></span></div>';
 
-    box.innerHTML = sia + '<div data-tg-kpis></div>'
-      + '<div data-tg-yfirlit></div>'
+    box.innerHTML = '<div data-tg-dash></div>' + sia + '<div data-tg-kpis></div>'
+      + '<div data-tg-yfirlit id="tg-yfirferd-anchor"></div>'
       + '<div data-tg-nyting></div>'
       + '<div data-tg-cmp></div>'
       + panel('06', '⏱ Færslur og frávik', 'síurnar gilda', '<div data-tg-fravik></div><div data-tg-faerslur></div>');
@@ -242,10 +263,60 @@
     let fEmp = gilt(fyrri.emp, empList), fMon = gilt(fyrri.man, monthList);
     const selV = box.querySelector('[data-tg="verk"]'), selE = box.querySelector('[data-tg="emp"]'), selM = box.querySelector('[data-tg="month"]');
     selV.value = fVerk; selE.value = fEmp; selM.value = fMon;
-    const kpiEl = box.querySelector('[data-tg-kpis]'), yfirlitEl = box.querySelector('[data-tg-yfirlit]'), nyEl = box.querySelector('[data-tg-nyting]'), cmpEl = box.querySelector('[data-tg-cmp]');
+    const dashEl = box.querySelector('[data-tg-dash]'), kpiEl = box.querySelector('[data-tg-kpis]'), yfirlitEl = box.querySelector('[data-tg-yfirlit]'), nyEl = box.querySelector('[data-tg-nyting]'), cmpEl = box.querySelector('[data-tg-cmp]');
     const fravikEl = box.querySelector('[data-tg-fravik]'), resEl = box.querySelector('[data-tg-faerslur]'), siadEl = box.querySelector('[data-tg-siad]');
     const flDalkar = TF.ROD.filter(k => flN[k]);
     const GSTATE = { opinLen: 0, klst: 0, kr: 0 };
+
+    // ===== 🎯 Staða ársins — samantektarborð efst, óháð síunum (13.12.2026, kvöld #2) =====
+    const SALL = TF.samantekt(rows, { known, aliasMap });   // allt árið, aldrei síað — dashboard sýnir heildarmyndina
+    const DASH_SEGS = [
+      { k: 'timavinna', l: 'Tímavinna', c: '#2f7a4a' }, { k: 'utan_verdskrar', l: 'Tímav. utan verðskrár', c: '#7fbd92' },
+      { k: 'fastur', l: 'Föst verk', c: '#465b80' }, { k: 'veikindi', l: 'Veikindi', c: '#b5522a' },
+      { k: 'yfirbygging', l: 'Yfirbygging', c: '#b47f1e' }, { k: 'slokkvitaeki', l: 'Fyrir Slökkvitæki ehf', c: '#8a8f98' },
+    ];
+    function renderDashboard() {
+      const H = SALL.heild, F = H.flokkar, alls = H.klst || 0;
+      const pctOf = k => alls > 0 ? Math.round((F[k] || 0) / alls * 100) : 0;
+      const barHtml = DASH_SEGS.filter(s => F[s.k] > 0).map(s => '<div style="flex:' + F[s.k] + ' 0 0;background:' + s.c + '" title="' + esc(s.l) + ' — ' + klst(F[s.k]) + ' klst (' + pctOf(s.k) + ' %)"></div>').join('');
+      const legend = DASH_SEGS.filter(s => F[s.k] > 0).map(s => '<span><i style="background:' + s.c + '"></i>' + esc(s.l) + ' · ' + klst(F[s.k]) + ' klst (' + pctOf(s.k) + ' %)</span>').join('');
+
+      // Opin verk (óháð árstíð/mánuði) — grúppað eftir verkstað, aðeins í_vinnslu og ekki „rukkað síðar".
+      const YF = byggjaYfirferd();
+      const opin = YF.filter(it => (it.tegund !== 'g' || !it.seinna) && it.stada !== 'i_lagi');
+      const byWs = new Map();
+      for (const it of opin) {
+        const o = byWs.get(it.ws) || { ws: it.ws, klst: 0, kr: 0, lykill: it.lykill };
+        o.klst += it.klst; o.kr += (it.kr || 0); if (it.tegund === 'c') o.lykill = it.lykill;
+        byWs.set(it.ws, o);
+      }
+      const opnirWs = [...byWs.values()].sort((a, b) => b.klst - a.klst);
+      const samtalsKr = opnirWs.reduce((a, x) => a + x.kr, 0);
+      const stada = opnirWs.length
+        ? '<div class="tg-dash-badge warn">⚠ ' + opnirWs.length + ' verk þarfnast athygli</div>'
+        : '<div class="tg-dash-badge ok">✓ Allt stemmir</div>';
+
+      dashEl.innerHTML = '<section class="boss-panel tg-panel tg-dash"><div class="tg-body">'
+        + '<div class="tg-h" style="margin-bottom:10px">🎯 Staða ársins ' + ar + '</div>'
+        + '<div class="tg-dash-top">'
+        + '<div class="tg-dash-hero"><div class="tg-dash-n">' + klst(alls) + '</div><div class="tg-dash-l">klst skráð í ár</div></div>'
+        + '<div class="tg-dash-hero' + (H.reikningshaeft_pct < VIDMID_REIKNINGSHAEFT ? ' warn' : ' ok') + '"><div class="tg-dash-n">' + H.reikningshaeft_pct + ' %</div><div class="tg-dash-l">reikningshæft</div></div>'
+        + '<div class="tg-dash-hero' + (opnirWs.length ? ' warn' : ' ok') + '"><div class="tg-dash-n">' + opnirWs.length + '</div><div class="tg-dash-l">opin verk' + (opnirWs.length ? ' · ' + klst(opnirWs.reduce((a, x) => a + x.klst, 0)) + ' klst' : '') + '</div></div>'
+        + stada + '</div>'
+        + '<div class="tg-dash-bar">' + barHtml + '</div>'
+        + '<div class="tg-dash-legend">' + legend + '</div>'
+        + (opnirWs.length ? '<div class="tg-dash-opin"><b>Þarf athygli:</b>' + opnirWs.map(o => '<button type="button" class="tg-yf-chip" data-tgd-goto="' + esc(o.lykill) + '">' + esc(o.ws) + ' · ' + klst(o.klst) + ' klst' + (o.kr ? ' · ≈ ' + kr(o.kr) + ' kr' : '') + '</button>').join('') + (samtalsKr ? '<span class="tg-muted">≈ ' + kr(samtalsKr) + ' kr samtals</span>' : '') + '</div>'
+          : '<div class="tg-ok">✓ Ekkert opið verk — allt ýmist reikningsfært, í drögum eða merkt í lagi.</div>')
+        + '</div></section>';
+      if (!dashEl.__tgd) {
+        dashEl.__tgd = true;
+        dashEl.addEventListener('click', e => {
+          const b = e.target.closest('[data-tgd-goto]'); if (!b) return;
+          yfVal = b.dataset.tgdGoto; yfSia = 'ov'; renderYfirlit();
+          const anchor = document.getElementById('tg-yfirferd-anchor'); if (anchor) anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+    }
 
     // ===== Panill 01 (Gleymt) + 02 (Yfirferð) — meta-háð, óháð síunum =====
     let yfVal = null, yfSia = 'ov';   // ov = í vinnslu, lg = í lagi, allt
@@ -384,7 +455,7 @@
       if (ab) ab.addEventListener('click', () => { const t = resEl.querySelector('[data-tg-tbl]'); const on = t.classList.toggle('allar'); ab.textContent = on ? 'Sýna færri' : 'Sýna allar ' + fr.length; });
     };
 
-    function renderAlt() { renderYfirlit(); renderCmp(); teikna(); }
+    function renderAlt() { renderYfirlit(); renderDashboard(); renderCmp(); teikna(); }
 
     const geyma = () => vista('timagreining_sia', { verk: fVerk, emp: fEmp, man: fMon });
     selV.addEventListener('change', e => { fVerk = e.target.value; geyma(); teikna(); });
