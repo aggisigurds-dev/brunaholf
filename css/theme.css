@@ -212,7 +212,8 @@
    data-skin). AÐEINS endurlitun gegnum breytur/uppskriftir — ekkert nýtt
    þemaskjal (Brunastál frosið). Svart-gull króm (haus + hliðarstika + takkar)
    → dökkblár Rekstrarskýrslunnar (sjá að neðan), og gull-áherslur → brunahólf
-   appelsínu #f15a24 (sama paletta og vörumerkið/lógóið). Innihaldið
+   appelsínu #f15a24 (sama paletta og vörumerkið/lógóið). Fylltar merkjaflísar (númer, virkur flipi, teljarar) eru
+   þó BLÁR MÁLMUR síðan 13.12.2026, sjá „BLÁI MÁLMURINN" neðar; appelsínu er viðbótin. Innihaldið
    (pappírs-grunnur + dökkur texti) helst óbreytt svo kontrast skerðist ekki.
    ------------------------------------------------------------ */
 body[data-skin="brunaholf"]{
@@ -514,9 +515,9 @@ aside.sidebar::-webkit-scrollbar-thumb{background:#2a2823;border-radius:3px}
 body[data-skin="brunaholf"] aside.sidebar{scrollbar-color:rgba(150,185,235,.34) transparent}
 body[data-skin="brunaholf"] aside.sidebar::-webkit-scrollbar-thumb{background:rgba(150,185,235,.34)}
 body[data-skin="brunaholf"] .sb-brand .txt small{text-shadow:0 0 8px rgba(255,122,69,.35)}
-/* flokkaheiti + ör: appelsína Rekstrarskýrslunnar (#ff8a2a, yfirskriftir þar). #f85e2a mældist 3,67:1 á efsta
-   (bjartasta) hluta nýju bláu stikunnar 13.12.2026; #ff8a2a gefur ≥ 4,9:1 alla leið niður. */
-body[data-skin="brunaholf"] .tab-sep .sep-label{color:#ff8a2a;text-shadow:0 0 8px rgba(255,122,69,.3)}
+/* flokkaheiti: ljós stálblár texti; tígullinn og örin halda appelsínu (#ff8a2a, ≥ 4,9:1 á bláu stikunni) sem
+   viðbótarlit (Agnar 13.12.2026: „appelsínuguli ætti frekar bara að vera viðbót við bláa"). */
+body[data-skin="brunaholf"] .tab-sep .sep-label{color:#a9c4ea;text-shadow:none}
 body[data-skin="brunaholf"] .tab-sep .sep-label::before,body[data-skin="brunaholf"] .sep-caret{color:#ff8a2a}
 /* fjöldatala á óvirkum flipa: --on-dark-mute (#8f8776) mældist 3,68:1 á efsta hluta bláu stikunnar 13.12.2026.
    Ljós blágrár gefur ≥ 5,8:1 alla leið niður. :not(.active) svo virki flipinn (dökkt letur á appelsínugulu) haldist. */
@@ -554,6 +555,28 @@ body[data-skin="brunaholf"] .sb-grp:not(.collapsed) .sb-grp-items{overflow:clip;
   body[data-skin="brunaholf"] .sb-brand .sb-word{animation:none;background-position:0 0,0 0}
   body[data-skin="brunaholf"] .tab-v.active::after{display:none}
 }
+
+/* BLÁI MÁLMURINN ER AÐALLITUR MERKJA, APPELSÍNUGULT ER VIÐBÓT (Agnar 13.12.2026: „mátt alveg skipta út einhverjum
+   af appelsínugulu merkjum, hafa frekar dark metal blue … appelsínuguli ætti frekar bara að vera viðbót við bláa").
+   Fylltu appelsínugulu flísarnar verða blár málmur með mjórri appelsínugulri brún. Appelsínugult stendur áfram á
+   línum, merkinu, aðalaðgerð síðunnar (.boss-btn.gold, plús-takkinn) og stöðulitum.
+   Valið PER VALA — ekki --gold-* breytunum breytt: þær fæða líka texta, línur og takka. */
+body[data-skin="brunaholf"]{
+  /* sami halli og „Gerð Reikninga" (--obsidian-bg) með daufum gljáa og burstarákum */
+  --bh-malm:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.16) 46%,rgba(255,255,255,0) 54%),repeating-linear-gradient(180deg,rgba(255,255,255,.045) 0 1px,rgba(0,0,0,0) 1px 3px),linear-gradient(180deg,#1d4b86 0%,#123a6e 48%,#0a2752 52%,#0c2a58 100%);
+  /* ljósari útgáfa fyrir merki sem standa á dökku hliðarstikunni */
+  --bh-malm-ljos:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.2) 46%,rgba(255,255,255,0) 54%),repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 1px,rgba(0,0,0,0) 1px 3px),linear-gradient(180deg,#3a6cab 0%,#2a5893 48%,#1f4a82 52%,#234f89 100%);
+}
+/* númeraflísar á spjöldum (00, SV, 01 …) */
+body[data-skin="brunaholf"] .boss-plate:not(.dark){color:#fff;background:var(--bh-malm);border-color:#071c3e;text-shadow:0 -1px 0 rgba(0,0,0,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 0 #f15a24,0 1px 2px rgba(7,28,62,.45)}
+body[data-skin="brunaholf"] .boss-chip{color:#fff;background:var(--bh-malm);border-color:#071c3e;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+/* virkur flipi: ljósari blár málmur, ljós brún svo hann skeri sig úr stikunni, appelsínugulur kantur vinstra megin */
+body[data-skin="brunaholf"] .tab-v.active,body[data-skin="brunaholf"] .tab-v.active:hover,body[data-skin="brunaholf"] aside.sidebar.layout-h .tab.active{color:#fff;background:var(--bh-malm-ljos);border-color:#5b8fd6;text-shadow:0 -1px 0 rgba(0,0,0,.45)}
+body[data-skin="brunaholf"] .tab-v.active{box-shadow:inset 3px 0 0 #ff7a45,inset 0 1px 0 rgba(255,255,255,.22),0 2px 6px rgba(0,0,0,.5)}
+body[data-skin="brunaholf"] .tab-v.active .tc{color:#fff}
+body[data-skin="brunaholf"] .boss-view-switch > .active{color:#fff;background:var(--bh-malm-ljos);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 0 #ff7a45}
+/* fjöldamerki flokks */
+body[data-skin="brunaholf"] .sep-count{color:#fff;background:var(--bh-malm-ljos);border:1px solid #ff8a2a;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 2px rgba(0,0,0,.5)}
 
 .sb-foot{position:sticky;bottom:0;margin-top:auto;padding:14px 18px;border-top:1px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.07);background:linear-gradient(180deg,#1a1917,#0d0d0c);display:flex;align-items:center;gap:9px;color:var(--on-dark-soft);font-size:12.5px;flex:none;cursor:pointer}
 .sb-foot::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--gold-line)}
