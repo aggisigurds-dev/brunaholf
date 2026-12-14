@@ -17825,6 +17825,10 @@ async function renderHreyfingar(t){
           <div class="rg-sub-line">Viðskiptareikningur per fyrirtæki — reikningar (debet, m.vsk) og greiðslur (kredit). Staða = ógreiddir reikningar, eins og bókhaldið (Viðskiptakröfur). Bankainnborganir eru sýndar með til upplýsinga (breyta ekki stöðu).</div>
         </div>
         <div class="rg-controls">
+          <select id="hy-year" style="padding:8px 11px;border:1px solid var(--border,var(--edge));border-radius:8px;font:inherit;font-size:13px">
+            <option value="">Allt (síðan byrjun)</option>
+            ${Array.from({length:4},(_,i)=>new Date().getFullYear()-i).map(y=>'<option value="'+y+'"'+(y===new Date().getFullYear()?' selected':'')+'>'+y+'</option>').join('')}
+          </select>
           <input id="hy-search" type="search" placeholder="🔍 Leita…" style="padding:8px 11px;border:1px solid var(--border,var(--edge));border-radius:8px;font:inherit;font-size:13px;min-width:170px">
           <button id="hy-hidtoggle" class="tv-btn" type="button"></button>
           <button id="hy-refresh" class="tv-btn" type="button"><span class="tv-refresh-icon">↻</span> Sækja</button>
@@ -17896,19 +17900,27 @@ async function renderHreyfingar(t){
   // greiðslu-merki eftir uppruna (Payday / banki / hvort tveggja)
   const PAYLBL={payday:'💰 Greitt (Payday)',banki:'🏦 Innborgun (banki)','payday+banki':'💰 Greitt (Payday+banki)'};
 
+  // Árssían (13.12.2026) — valið ár vistast á þjóninum (state.ui), eins á öllum vélum (regla 15.10.2026).
+  (function(){
+    const ySel=document.getElementById('hy-year');
+    try{ const saved=(window.state&&state.ui&&state.ui.hy_year)||''; if(saved&&ySel.querySelector('option[value="'+saved+'"]')) ySel.value=saved; }catch(_){}
+    ySel.addEventListener('change',()=>{ try{ state.ui.hy_year=ySel.value; save(); }catch(_){} load(); });
+  })();
+
   async function load(){
     const meta=document.getElementById('hy-meta'); meta.textContent='Sækir…';
+    const ySel=document.getElementById('hy-year'), ar=ySel?ySel.value:'';
     let d;
-    try{ const r=await fetch('/api/hreyfingar',{cache:'no-store'}); d=await r.json(); if(d.error) throw new Error(d.error); }
+    try{ const r=await fetch('/api/hreyfingar'+(ar?('?ar='+encodeURIComponent(ar)):''),{cache:'no-store'}); d=await r.json(); if(d.error) throw new Error(d.error); }
     catch(e){ meta.textContent='Villa: '+e.message; return; }
     const T=d.totals||{};
-    meta.textContent=T.customer_count+' fyrirtæki · '+new Date(d.generated_at).toLocaleString('is-IS');
+    meta.textContent=T.customer_count+' fyrirtæki'+(ar?(' · hreyfingar '+ar):' · allt')+' · '+new Date(d.generated_at).toLocaleString('is-IS');
 
     document.getElementById('hy-cards').innerHTML=[
-      `<div class="nl-card"><div class="nl-card-l">Reikningað samtals</div><div class="nl-card-v">${kr(T.invoiced)}</div></div>`,
-      `<div class="nl-card"><div class="nl-card-l">Greitt (Payday)</div><div class="nl-card-v" style="color:var(--green)">${kr(T.paid)}</div></div>`,
-      `<div class="nl-card"><div class="nl-card-l">Útistandandi staða</div><div class="nl-card-v" style="color:var(--red-dark)">${kr(T.balance)}</div><div class="nl-card-s">skv. Payday · ${T.customer_count} fyrirtæki</div></div>`,
-      `<div class="nl-card"><div class="nl-card-l">þar af í banka</div><div class="nl-card-v" style="color:var(--blue)">${kr(T.bank_paid)}</div><div class="nl-card-s">kröfur + millifærslur</div></div>`,
+      `<div class="nl-card"><div class="nl-card-l">Reikningað ${ar||'í allt'}</div><div class="nl-card-v">${kr(T.invoiced)}</div></div>`,
+      `<div class="nl-card"><div class="nl-card-l">Greitt (Payday) ${ar||'í allt'}</div><div class="nl-card-v" style="color:var(--green)">${kr(T.paid)}</div></div>`,
+      `<div class="nl-card"><div class="nl-card-l">Útistandandi staða í dag</div><div class="nl-card-v" style="color:var(--red-dark)">${kr(T.balance)}</div><div class="nl-card-s">skv. Payday · ${T.customer_count} fyrirtæki · óháð árssíu</div></div>`,
+      `<div class="nl-card"><div class="nl-card-l">þar af í banka ${ar||'í allt'}</div><div class="nl-card-v" style="color:var(--blue)">${kr(T.bank_paid)}</div><div class="nl-card-s">kröfur + millifærslur</div></div>`,
     ].join('');
 
     // overview bars (top by |balance|)
@@ -17947,6 +17959,8 @@ async function renderHreyfingar(t){
           <td style="font-weight:600;color:${balCol(m.balance)}">${kr(m.balance)}</td>
         </tr>`;
       }).join('');
+      // 13.12.2026: staða sem fylgdi inn í árið (?ar= virkt) — fremst í töflunni, svo árslistinn byrji ekki á núlli.
+      const openRow=(ar&&c.opening_balance)?`<tr style="opacity:.7;font-style:italic"><td></td><td>Staða í upphafi ${esc(ar)}</td><td></td><td></td><td></td><td style="font-weight:600;color:${balCol(c.opening_balance)}">${kr(c.opening_balance)}</td></tr>`:'';
       return `<div class="hy-c${isHid?' hid':''}" data-kt="${c.kt}" data-name="${esc((c.name||'').toLowerCase())} ${c.kt}" data-hidden="${isHid?1:0}">
         <div class="hy-ch">
           <div><div class="hy-nm">${esc(c.name)}<span class="kt">${c.kt}</span></div>
@@ -17955,7 +17969,7 @@ async function renderHreyfingar(t){
             <div><div class="l">Reikningað</div><div class="v">${krM(c.invoiced)}</div></div>
             <div><div class="l">Greitt</div><div class="v" style="color:var(--green)">${krM(c.paid)}</div></div>
             <div><div class="l">🏦 þar af banki</div><div class="v" style="color:var(--blue)">${krM(c.bank_paid)}</div></div>
-            <div><div class="l">Staða</div><div class="v" style="color:${balCol(c.balance)}">${kr(c.balance)}</div></div>
+            <div><div class="l">${ar?'Staða í árslok':'Staða'}</div><div class="v" style="color:${balCol(c.balance)}">${kr(c.balance)}</div></div>
           </div>
           <div class="hy-actions">
             <button class="hy-ic hy-hide" type="button" title="${isHid?'Sýna':'Fela'} fyrirtæki">${isHid?'👁':'🙈'}</button>
@@ -17966,7 +17980,7 @@ async function renderHreyfingar(t){
           <div class="hy-chart"><div class="hy-leg"><span class="dot" style="background:var(--red-dark)"></span>uppsafnað reikningað <b>${kr(c.invoiced)}</b><span class="dot" style="background:var(--green)"></span>uppsafnað greitt <b>${kr(c.paid)}</b>${c.credited?` · kreditnótur ${kr(c.credited)}`:''}</div>${dualLine(c.months)}</div>
           <div class="hy-tw"><table class="hy-t">
             <thead><tr><th>Dags</th><th>Tegund</th><th>Tilvísun / skýring</th><th>Debet</th><th>Kredit</th><th>Staða</th></tr></thead>
-            <tbody>${rows}</tbody></table></div>
+            <tbody>${openRow}${rows}</tbody></table></div>
         </div>
       </div>`;
     }).join('');

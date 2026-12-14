@@ -1,7 +1,10 @@
 // hreyfingar.js — Hreyfingaryfirlit (customer account-movements / statement).
 //
-//   GET /api/hreyfingar
-//     → { generated_at, today, totals, customers[] }
+//   GET /api/hreyfingar[?ar=2026]
+//     → { generated_at, today, ar, totals, customers[] }
+//     ar valfrjálst: movements utan ársins síast frá (date = útgáfudagur/greiðsludagur/
+//     bankadagur); hver viðskiptavinur fær opening_balance (staða við áramót, reiknuð af
+//     ÖLLUM eldri hreyfingum, óháð síu) svo árslistinn byrji á réttum upphafsstað.
 //
 // ONE running account statement per customer that matches the accounting ledger
 // (Payday / Viðskiptakröfur). All amounts are MEÐ VSK (`upphaed_total`).
@@ -14,11 +17,17 @@
 //              the customer's Lokastaða in the accounting system (verified: ÞG
 //              verktakar 4.410.930 = reikn. 319; Eykt 22.799.337).
 //
-// Bank inflows (`bank_transactions`, matched by kt) are MIXED into the same list
-// for visibility but are INFORMATIONAL — they do NOT change the staða (the AR
-// balance is invoice-status based). A bank inflow whose Payday invoice is still
-// "Ógreitt" is the signal that money arrived but Payday is stale — reconcile by
-// hand.
+// Dagsetning hverrar reikningslínu er ÚTGÁFUDAGUR, ekki gjalddagi (13.12.2026 —
+// sbr. reference_invoices_landsbankinn_spegill: gjalddagi færir des.-reikninga yfir
+// á næsta ár og skekkir ártalið/mánuðinn). gjalddagi/greidsla_date eru varaleið þegar
+// útgáfudagur vantar (gömul handskráð röð).
+//
+// Bank inflows (`bok_bankafaerslur`, felag='brunaholf', matched by kt) eru MIXED inn
+// í sama lista til upplýsinga en breyta EKKI stöðu (AR-staðan miðast við reikningsstöðu).
+// 13.12.2026: skipt úr gömlu `bank_transactions` (dó út 15.06.2026, og bar ENGA
+// félags-síu — gat lekið Slökkvitækis-færslum inn í Brunahólfs-yfirlitið) yfir í
+// `bok_bankafaerslur`, sem er lifandi heimildin núna (sjá project_email_body_backfill/
+// project_brunaholf_uppgjor_20261211 minni).
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -43,12 +52,15 @@ exports.handler = async (event) => {
   if (!SUPABASE_URL || !SUPABASE_KEY) return json(500, { error: 'Supabase env missing' });
   if (event.httpMethod !== 'GET') return json(405, { error: 'Method not allowed' });
 
+  const q = event.queryStringParameters || {};
+  const ar = /^\d{4}$/.test(String(q.ar || '')) ? String(q.ar) : null;
+
   let invoices, bank;
   try {
     invoices = await fetchAll('invoices',
-      'select=id,tilvisun,kt_greidanda,customer_name,gjalddagi,hofudstoll,upphaed_total,status,greidsla_date,source');
-    bank = await fetchAll('bank_transactions',
-      'select=kt_counterparty,amount,trans_date,text,description&amount=gt.0');
+      'select=id,tilvisun,kt_greidanda,customer_name,utgafudagur,gjalddagi,hofudstoll,upphaed_total,status,greidsla_date,source');
+    bank = await fetchAll('bok_bankafaerslur',
+      'select=motadili_kt,upphaed,bokunardagur,skyring,skyring_greidslu&felag=eq.brunaholf&upphaed=gt.0');
   } catch (e) { return json(502, { error: e.message }); }
 
   const today = new Date().toISOString().slice(0, 10);
@@ -79,34 +91,52 @@ exports.handler = async (event) => {
     const cancelled = isCancelled(st);
     const kind = credit ? (amt < 0 ? 'kreditnota' : 'kreditfaersla') : 'reikningur';
     // 16.10.2026 (Agnar: „opna reikningana úr hreyfingarlistanum"): src=payday → viðmótið gerir röðina að hlekk á /api/payday-invoice-pdf.
-    c.mv.push({ date: r.gjalddagi || r.greidsla_date || null, kind, ref: refOf(r), delta: amt, via: null, text: null, cancelled, src: lc(r.source) || null });
+    // 13.12.2026: útgáfudagur ræður (ekki gjalddagi — sjá haus-athugasemd).
+    c.mv.push({ date: r.utgafudagur || r.gjalddagi || r.greidsla_date || null, kind, ref: refOf(r), delta: amt, via: null, text: null, cancelled, src: lc(r.source) || null });
     if (isPaid(st) && amt > 0) {
-      c.mv.push({ date: r.greidsla_date || r.gjalddagi || null, kind: 'greidsla', ref: refOf(r), delta: -amt, via: 'payday', text: null, src: lc(r.source) || null });
+      c.mv.push({ date: r.greidsla_date || r.utgafudagur || r.gjalddagi || null, kind: 'greidsla', ref: refOf(r), delta: -amt, via: 'payday', text: null, src: lc(r.source) || null });
     }
   }
 
   // ---- bank inflows → informational rows mixed into the ledger ----
   let unmatchedInflow = 0;
   for (const b of bank) {
-    const kt = digits(b.kt_counterparty);
-    const amt = +b.amount || 0; if (!amt) continue;
+    const kt = digits(b.motadili_kt);
+    const amt = +b.upphaed || 0; if (!amt) continue;
     if (!kt || !cust.has(kt)) { unmatchedInflow += amt; continue; }
-    cust.get(kt).mv.push({ date: b.trans_date || null, kind: 'banki', ref: null, delta: -amt, via: 'banki', text: b.text || b.description || '' });
+    cust.get(kt).mv.push({ date: b.bokunardagur || null, kind: 'banki', ref: null, delta: -amt, via: 'banki', text: b.skyring_greidslu || b.skyring || '' });
   }
 
   const ym = (d) => (d ? String(d).slice(0, 7) : null);
+  const yearOf = (d) => (d ? String(d).slice(0, 4) : null);
   const customers = [];
   for (const c of cust.values()) {
     let best = '', bestN = -1;
     for (const [n, k] of Object.entries(c.names)) if (k > bestN) { best = n; bestN = k; }
-    const mv = c.mv.filter(m => m.date).sort((a, b) =>
+    const mvAll = c.mv.filter(m => m.date).sort((a, b) =>
       a.date < b.date ? -1 : a.date > b.date ? 1 : (b.delta - a.delta));
-    if (!mv.length) continue;
+    if (!mvAll.length) continue;
 
-    // staða = Σinvoiced − Σpaid (Payday); bank rows are informational (no effect)
+    // Keyrt yfir ALLT (óháð ?ar=) svo m.balance á hverri röð og lokastaðan í DAG séu alltaf réttar.
+    let invCumAll = 0, payCumAll = 0;
+    for (const m of mvAll) {
+      if (m.kind === 'greidsla') payCumAll += -m.delta;
+      else if (m.kind !== 'banki') invCumAll += m.delta;
+      m.balance = Math.round(invCumAll - payCumAll);
+    }
+    const balanceToday = Math.round(invCumAll - payCumAll);
+
+    // ?ar=ÁÁÁÁ: aðeins hreyfingar þess árs birtast; opening_balance = staðan sem fylgdi inn í árið.
+    const mvYear = ar ? mvAll.filter(m => yearOf(m.date) === ar) : mvAll;
+    if (!mvYear.length) continue;   // ekkert hjá þessu fyrirtæki þetta ár
+    let openingInv = 0, openingPay = 0;
+    if (ar) for (const m of mvAll) { if (yearOf(m.date) >= ar) break; if (m.kind === 'greidsla') openingPay += -m.delta; else if (m.kind !== 'banki') openingInv += m.delta; }
+    const opening_balance = Math.round(openingInv - openingPay);
+
+    // staða = Σinvoiced − Σpaid (Payday), AÐEINS innan valda árs (eða alls ef ekkert ár valið); bank rows upplýsing.
     let invCum = 0, payCum = 0, bankCum = 0, grossInv = 0, credited = 0;
     const monthsMap = {};
-    for (const m of mv) {
+    for (const m of mvYear) {
       if (m.kind === 'banki') {
         bankCum += -m.delta;            // tally only — does not change staða
       } else if (m.kind === 'greidsla') {
@@ -116,40 +146,43 @@ exports.handler = async (event) => {
         if (m.delta >= 0 && m.kind === 'reikningur' && !m.cancelled) grossInv += m.delta;
         if (m.delta < 0) credited += -m.delta;
       }
-      m.balance = Math.round(invCum - payCum);
       const k = ym(m.date); const mo = monthsMap[k] || (monthsMap[k] = { ym: k });
-      mo.cum_invoiced = Math.round(invCum);
-      mo.cum_paid = Math.round(payCum);
+      mo.cum_invoiced = Math.round(openingInv + invCum);
+      mo.cum_paid = Math.round(openingPay + payCum);
     }
     const months = Object.values(monthsMap).sort((a, b) => a.ym < b.ym ? -1 : 1);
 
     customers.push({
       kt: c.kt, name: best || ('kt ' + c.kt),
+      opening_balance,
       invoiced: Math.round(invCum), gross_invoiced: Math.round(grossInv),
       credited: Math.round(credited), paid: Math.round(payCum),
-      bank_paid: Math.round(bankCum), balance: Math.round(invCum - payCum),
-      n_invoices: mv.filter(m => m.kind === 'reikningur').length,
-      n_payments: mv.filter(m => m.kind === 'greidsla').length,
-      n_bank: mv.filter(m => m.kind === 'banki').length,
-      first_date: mv[0].date, last_date: mv[mv.length - 1].date,
-      months, movements: mv,
+      bank_paid: Math.round(bankCum),
+      balance: Math.round(opening_balance + invCum - payCum),   // staða í lok valds árs (= balance_today þegar ar = yfirstandandi/vantar)
+      balance_today: balanceToday,                              // raunveruleg staða núna, óháð ?ar=
+      n_invoices: mvYear.filter(m => m.kind === 'reikningur').length,
+      n_payments: mvYear.filter(m => m.kind === 'greidsla').length,
+      n_bank: mvYear.filter(m => m.kind === 'banki').length,
+      first_date: mvYear[0].date, last_date: mvYear[mvYear.length - 1].date,
+      months, movements: mvYear,
     });
   }
 
-  customers.sort((a, b) => b.balance - a.balance || b.gross_invoiced - a.gross_invoiced);
+  customers.sort((a, b) => b.balance_today - a.balance_today || b.gross_invoiced - a.gross_invoiced);
 
   const totals = {
     customer_count: customers.length,
     invoiced: customers.reduce((s, c) => s + c.invoiced, 0),
     paid: customers.reduce((s, c) => s + c.paid, 0),
     bank_paid: customers.reduce((s, c) => s + c.bank_paid, 0),
-    balance: customers.reduce((s, c) => s + c.balance, 0),
+    balance: customers.reduce((s, c) => s + c.balance_today, 0),   // heildarstaða í DAG, óháð ?ar=
     unmatched_inflow: Math.round(unmatchedInflow),
   };
 
   return json(200, {
-    generated_at: new Date().toISOString(), today, totals, customers,
-    note: 'Staða = ógreiddir reikningar (m.vsk) — eins og bókhaldið/Payday. Bankainnborganir eru sýndar með í listanum til upplýsinga en breyta EKKI stöðu (séu þær ekki enn skráðar greiddar í Payday er það merki um að uppfæra þurfi stöðuna).',
+    generated_at: new Date().toISOString(), today, ar, totals, customers,
+    note: 'Staða = ógreiddir reikningar (m.vsk) — eins og bókhaldið/Payday. Bankainnborganir eru sýndar með í listanum til upplýsinga en breyta EKKI stöðu (séu þær ekki enn skráðar greiddar í Payday er það merki um að uppfæra þurfi stöðuna).'
+      + (ar ? ' Síað á ' + ar + ' — opening_balance er staðan sem fylgdi inn í árið; balance er staðan í lok þess (eða í dag ef árið er yfirstandandi); balance_today er alltaf raunveruleg staða núna.' : ''),
   });
 };
 
