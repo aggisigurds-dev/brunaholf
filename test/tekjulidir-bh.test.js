@@ -141,19 +141,22 @@ test('reikningar: engin útgáfudagsetning → gjalddagi ræður mánuði (eins 
   assert.deepEqual(e.rf, { '2026-11': 3000, '2026-10': 1000 }); assert.equal([...x.disp.values()][0], 'Tindasel The farm', 'sýnisnafn = fyrsta nafnið');
 });
 
-test('síðurnar: Tekjuliðir Brunahólfs lesið úr /api/tekjulidir-bh; platan á Fjármála-yfirliti er hlekkur með þremur aðskildum tölum á félag (engin heildarsumma)', () => {
+test('síðurnar: Tekjuliðir Brunahólfs lesið úr /api/tekjulidir-bh; Fjármála-yfirlit án „Staðan núna“-plötunnar, reksturinn undir spjöldunum', () => {
   const fs = require('node:fs'), path = require('node:path');
   const rs = fs.readFileSync(path.join(__dirname, '..', 'rekstrarskyrsla.html'), 'utf8');
   assert.match(rs, /id="tekjulidir-bh"/); assert.match(rs, /fetch\('\/api\/tekjulidir-bh'/); assert.match(rs, /RekstrarTekjulidirBh\.hlada\(\)/);
   assert.match(rs, /href="#tekjulidir-bh"/); assert.match(rs, /án verkstaðar/); assert.match(rs, /ÁÆTLUN/);
   assert.match(rs, /:is\(#tekjulidir, #tekjulidir-bh\)/, 'sami stíll á báðum köflum');
   const fj = fs.readFileSync(path.join(__dirname, '..', 'fjarmalyfirlit.html'), 'utf8');
-  assert.match(fj, /<a class="boss-slab grand grand2" href="\/rekstur#tekjulidir"/, 'platan er hlekkur á Tekjuliði');
+  // 14.12.2026 (Agnar: „taka út alveg efsta boxið, bara tvítalning“): platan endurtók tölur spjaldanna og er farin.
+  assert.doesNotMatch(fj, /grand2/, 'engin „Staðan núna“-plata'); assert.doesNotMatch(fj, /g2Felag|fyG2/, 'enginn dauður plötukóði');
   assert.doesNotMatch(fj, /Heildar-pípa · allt óinnheimt/, 'engin heildar-pípa lengur'); assert.doesNotMatch(fj, /class="pipe"/); assert.doesNotMatch(fj, /grandDisp/, 'engin samlögð tala');
-  assert.match(fj, /Ógreitt · sent og óborgað/); assert.match(fj, /Ósent · ekki sent/); assert.match(fj, /g2Felag\('Slökkvitæki', 'sl', A\.ogreitt_payday, A\.osendar, 'kröfur'\)/, 'Slökkvitæki: „kröfur“ eins og spjaldið'); assert.match(fj, /g2Felag\('Brunahólf', 'bh', d\.bru_payday_ogreitt, d\.bru_osendar, 'drög'\)/); assert.match(fj, /Unnið en ekki gefið út/);
-  assert.match(fj, /m\.ogefid==null/, 'ógefið út: null er ómælt, ekki „ekkert“');
-  assert.match(fj, /render\(d, nlsh, Date\.now\(\)\);\s*fyReksturHlada\(\);/); assert.match(fj, /fyG2\('sl', j\.slokkvitaeki\); fyG2\('bh', j\.brunaholf\)/);
+  // „færa síðan textagreininguna niður fyrir neðan kassana“: reksturinn stendur á eftir Brunahólfs-kaflanum.
+  const bh = fj.indexOf("sh('🏢 Brunahólf — kröfur'"), rk = fj.indexOf('<div id="fy-rekstur"');
+  assert.ok(bh > 0 && rk > bh, 'Hvernig gengur reksturinn? undir spjöldunum');
+  assert.match(fj, /render\(d, nlsh, Date\.now\(\)\);\s*fyReksturHlada\(\);/);
   assert.match(fj, /css\/fjarmalyfirlit\.css\?v=11/); assert.match(fj, /📊 Tekjuliðir/, 'hnappurinn í haus stendur');
+  assert.match(fj, /href="\/rekstur#tekjulidir"/, 'leið á Tekjuliði stendur (í rekstrarkaflanum)');
   assert.match(fj, /ómælt/, 'ómælt með ástæðu, aldrei 0');
 });
 
