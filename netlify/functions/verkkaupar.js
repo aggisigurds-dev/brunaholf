@@ -751,7 +751,12 @@ async function detail(name, medPost) {
     }
     for (const b of bank) if (!bankUsed.has(b.id)) hreyf.push({ dags: String(b.bokunardagur).slice(0, 10), texti: 'Innborgun, ópöruð' + (b.skyring ? ' — ' + String(b.skyring).slice(0, 60) : ''), debet: 0, kredit: kr(b.upphaed), banki: true, oparad: true });
     hreyf.sort((a, b) => String(a.dags || '').localeCompare(String(b.dags || '')) || (b.debet - a.debet));
-    let stada = 0; for (const h of hreyf) { stada += (h.debet || 0) - (h.kredit || 0); h.stada = stada; }
+    // 14.12.2026: ÓPÖRUÐ innborgun er upplýsing, ekki hluti af stöðunni (sama regla og Hreyfingaryfirlit
+    // bókhaldsins, hreyfingar.js: „Bank inflows ... are INFORMATIONAL — they do NOT change the staða").
+    // Án þessa tvítaldist greiðsla sem Payday segir þegar greidda (fallback-kredit-línan hér fyrir ofan)
+    // UM LEIÐ og bankafærslan hennar, af því magn-samsvörunin fann hana ekki (t.d. safnfærsla margra
+    // reikninga í eina innborgun) — stöðu GG verk sýndi ranglega -17,2 m.kr. í stað réttu 0 kr. (mælt).
+    let stada = 0; for (const h of hreyf) { if (!h.oparad) stada += (h.debet || 0) - (h.kredit || 0); h.stada = stada; }
     // 11.12.2026 — afrit úr Payday (payday-skjol-background): reikningurinn + fylgiskjöl (Efnislistar) festast á hvern reikning.
     const reikIds = reik.filter((r) => r.source === 'payday' && Number(r.id) > 0).map((r) => Number(r.id));
     const skjolRows = reikIds.length ? await sb(`payday_skjol?select=id,invoice_id,tegund,skraarnafn,staerd&tegund=neq.kannad&invoice_id=in.(${reikIds.join(',')})&order=tegund.desc,id.asc&limit=2000`).catch(() => []) : [];
