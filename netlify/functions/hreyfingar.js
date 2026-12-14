@@ -110,6 +110,7 @@ exports.handler = async (event) => {
   const ym = (d) => (d ? String(d).slice(0, 7) : null);
   const yearOf = (d) => (d ? String(d).slice(0, 4) : null);
   const customers = [];
+  let allBalanceToday = 0;
   for (const c of cust.values()) {
     let best = '', bestN = -1;
     for (const [n, k] of Object.entries(c.names)) if (k > bestN) { best = n; bestN = k; }
@@ -125,10 +126,11 @@ exports.handler = async (event) => {
       m.balance = Math.round(invCumAll - payCumAll);
     }
     const balanceToday = Math.round(invCumAll - payCumAll);
+    allBalanceToday += balanceToday;   // heildarskuld ALLRA fyrirtækja — talið ÁÐUR en ársían fellir einhver þeirra burt
 
     // ?ar=ÁÁÁÁ: aðeins hreyfingar þess árs birtast; opening_balance = staðan sem fylgdi inn í árið.
     const mvYear = ar ? mvAll.filter(m => yearOf(m.date) === ar) : mvAll;
-    if (!mvYear.length) continue;   // ekkert hjá þessu fyrirtæki þetta ár
+    if (!mvYear.length) continue;   // ekkert hjá þessu fyrirtæki þetta ár — balance þess er samt talið að ofan
     let openingInv = 0, openingPay = 0;
     if (ar) for (const m of mvAll) { if (yearOf(m.date) >= ar) break; if (m.kind === 'greidsla') openingPay += -m.delta; else if (m.kind !== 'banki') openingInv += m.delta; }
     const opening_balance = Math.round(openingInv - openingPay);
@@ -175,7 +177,7 @@ exports.handler = async (event) => {
     invoiced: customers.reduce((s, c) => s + c.invoiced, 0),
     paid: customers.reduce((s, c) => s + c.paid, 0),
     bank_paid: customers.reduce((s, c) => s + c.bank_paid, 0),
-    balance: customers.reduce((s, c) => s + c.balance_today, 0),   // heildarstaða í DAG, óháð ?ar=
+    balance: Math.round(allBalanceToday),   // heildarstaða í DAG, YFIR ÖLL FYRIRTÆKI — óháð ?ar= (líka þau sem ársían felur úr listanum)
     unmatched_inflow: Math.round(unmatchedInflow),
   };
 
