@@ -86,7 +86,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://osfdzskyvisifcwyjkuk.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=IBM+Plex+Mono:wght@500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/theme.css?v=20261214tg">
+<link rel="stylesheet" href="/css/theme.css?v=20261214tv">
 <script src="/js/verkstadur.js?v=20261118a"></script>
 <style>
 *{box-sizing:border-box}
@@ -3033,7 +3033,7 @@ function render(){
   $brandTitle.textContent = tabNafn(t);
   document.body.dataset.tab = t.id;
   // Brunahólf V3 á efninu (css/theme.css): síðurnar undir Daglegt og Vinna.
-  document.body.toggleAttribute('data-v3', ['fjarmalyfirlit','krofuyfirlit','eydublod','tvmaeting','bokhald','efniskostnadur','nlsh','ajour','vidskiptavinir','timagreining'].includes(t.id));
+  document.body.toggleAttribute('data-v3', ['fjarmalyfirlit','krofuyfirlit','eydublod','tvmaeting','bokhald','efniskostnadur','nlsh','ajour','vidskiptavinir','timagreining','timavera'].includes(t.id));
   try{ if(window.cgSyncBanner) window.cgSyncBanner(); }catch(_){}
   if(t.id==='dagurinn') return renderDagurinn(t);
   if(t.id==='yfirlit') return renderYfirlit(t);
