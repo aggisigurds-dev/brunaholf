@@ -11,6 +11,16 @@ const R = require('../netlify/functions/_rekstur.js');
 const TB = require('../netlify/functions/tekjulidir-bh.js');
 
 const per3 = R.manudir('2026-11-17').slice(4);                // sept · okt · nóv til dags
+
+test('manudirAr: heilt almanaksár, janúar til líðandi mánaðar — desember gefur 12, janúar gefur 1 (aldrei fram í tímann)', () => {
+  const des = R.manudirAr('2026-12-14');
+  assert.equal(des.length, 12);
+  assert.equal(des[0].fra, '2026-01-01'); assert.equal(des[0].til, '2026-01-31');
+  assert.equal(des[11].fra, '2026-12-01'); assert.equal(des[11].til, '2026-12-14');   // líðandi mánuður: til dags, ekki mánaðarloka
+  const jan = R.manudirAr('2026-01-09');
+  assert.equal(jan.length, 1);
+  assert.equal(jan[0].fra, '2026-01-01'); assert.equal(jan[0].til, '2026-01-09');     // engin m-1 lykkja fer aftur í fyrra ár
+});
 const done = (project_name, serial_number, category_group, execution_date, extra) => ({ project_name, serial_number, category_group, execution_date, registration_status: 'Done', ...(extra || {}) });
 const gogn = () => ({
   pricing: [{ worksite_name: 'Orkureitur', dagvinna_rate: 10500, effective_from: '2026-01-01' }],
@@ -156,9 +166,10 @@ function toki(uid, leynd = LEYND) {
 }
 const ev = (t) => ({ httpMethod: 'GET', headers: t ? { cookie: 'hub_user=' + encodeURIComponent(t) } : {} });
 
-test('tekjulidir-bh: 401/403/405; stjórnandi fær sjö mánuði; tómur lestur → 502 með ástæðu (aldrei 0)', async () => {
+test('tekjulidir-bh: 401/403/405; stjórnandi fær heilt ár (jan.–líðandi mánuð); tómur lestur → 502 með ástæðu (aldrei 0)', async () => {
   const idag = new Date().toISOString().slice(0, 10);
   const nuMan = idag.slice(0, 7);
+  const vaentFjoldi = Number(idag.slice(5, 7));   // janúar=1 tímabil, desember=12 — sama talning og R.manudirAr()
   const fyrri = global.fetch;
   const notendur = { 1: { id: 1, nafn: 'Agnar S', rola: 'Admin', virkur: true }, 2: { id: 2, nafn: 'Starfs M', rola: 'Starfsmaður', virkur: true } };
   let ham = 'ok';
@@ -182,7 +193,7 @@ test('tekjulidir-bh: 401/403/405; stjórnandi fær sjö mánuði; tómur lestur 
     const r = await TB.handler(ev(toki(1)));
     assert.equal(r.statusCode, 200);
     const j = JSON.parse(r.body);
-    assert.equal(j.manudir.length, 7); assert.equal(j.manudir[6].man, nuMan); assert.equal(j.manudir[6].til, idag);
+    assert.equal(j.manudir.length, vaentFjoldi); assert.equal(j.manudir[vaentFjoldi - 1].man, nuMan); assert.equal(j.manudir[vaentFjoldi - 1].til, idag);
     const a = j.verkstadir.find((x) => x.verk === 'Verk A');
     assert.equal(a.an_taxta, true); assert.equal(a.unnid[nuMan], 8 * 9951);
     assert.equal(j.verkstadir.find((x) => x.verk === 'Heklu reitur').unnid[nuMan], 60000);

@@ -110,12 +110,15 @@ DRAFT-útilokun og `_krofu-flokkun.js`, eða sameina flipann við `krofu-yfirlit
 
 Agnar #89: "setja upp hálfgerðan rekstrarreikning og efnahagsreikning". Mælt núna, ekki giskað:
 
-**Birgðavirði Slökkvitækis (`vorur.birgdir × vorur.kostnadarverd`, virkt=true):**
-- **5.247.349 kr er LÁGMARKSTALA, EKKI heildartala.** Af 142 virkum vörum eru öll (142/142) talin í
-  birgðum, en aðeins **30 af 142 (21 %) bera `kostnadarverd`**. Flokkarnir Slökkvitæki (978 stk, 8/12
-  verðlögð, 3.244.204 kr) og Slökkvitækjafestingar (422 stk, 3/4 verðlögð, 1.852.569 kr) eru best þakin.
-  Varahlutir (226 stk, 1/18 verðlögð, nær öll óverðlögð), Skilti/ljós/miðar (5.494 stk, 5/30 verðlögð) og
-  Ýmsar vörur (1.009 stk, 0 verðlögð) bera ÞEKKT en ÓMETIÐ virði — summan hér telur þær sem 0 kr, ekki
+**Birgðavirði Slökkvitækis (`vorur.birgdir × vorur.kostnadarverd`, virkt=true) — ÚPPFÆRT 13.12.2026
+eftir Agnar #92 ("þú mátt giska en merkja það"):** núna **15.223.025 kr**, af því 73 af 103 vara
+(fýsísk-vöru-flokkar, ekki Þjónusta/Vinna/Leiga) eru GISKAÐAR (flokksmeðalverð, sjá næsta kafla) og
+30 bera eldra, óskráð verð (óvitað hvort raunverulegt eða ágiskun í fortíð — ekki dæmt afturvirkt).
+**Upprunalega mælingin (sögulegt, ekki lengur í gildi):** 5.247.349 kr var LÁGMARKSTALA þegar aðeins
+30 af 142 virkum vörum báru `kostnadarverd`. Flokkarnir Slökkvitæki (978 stk, 8/12 verðlögð,
+3.244.204 kr) og Slökkvitækjafestingar (422 stk, 3/4 verðlögð, 1.852.569 kr) voru best þaktir.
+Varahlutir (226 stk, 1/18 verðlögð, nær öll óverðlögð), Skilti/ljós/miðar (5.494 stk, 5/30 verðlögð) og
+Ýmsar vörur (1.009 stk, 0 verðlögð) báru ÞEKKT en ÓMETIÐ virði — summan telur þær nú á flokksmeðalverði, ekki
   sem "óþekkt". `flokkur='Þjónusta'`/`'Vinna og akstur'`/`'Leiga'` eru ekki birgðir — `birgdir`-talan þar
   er ekki fjárhagslega marktæk (þjónustulínur, ekki vörustokkur).
   → Til að fá rétta tölu: fylla `kostnadarverd` á þær 112 vörur sem skortir það, sérstaklega Varahlutir.
@@ -163,9 +166,15 @@ einhlítt (t.d. reykskynjarar 1.815–9.051 kr hjá sama birgi, O-hringir 24–5
 HAFNAÐI því réttilega að giska. Raunhæf leið héðan: Agnar/birgdastjóri staðfesta verðin handvirkt af
 núverandi verðlistum birgja — ekki sjálfvirkt úr núverandi gögnum.
 
-**Nýtt 13.12.2026 (Agnar #91): sjónrænt merki á kaupverði í Birgðir-síðunni (`js/patches/36-stock-management.js`).**
-Ný dálkur `vorur.kostnadarverd_heimild` (texti, NULL=engin heimild). Kaupverð-reiturinn sýnir nú lítið
-SVG-merki: grænt ✓ (`ik('stadfest')`) með tooltip=heimildin þegar heimild er skráð, gult ⚠ (`ik('giskad')`)
-þegar kaupverð er sett en engin heimild er skráð. Handvirk breyting í reitnum núllstillir heimildina
-(innsláttur án reikningstilvísunar er ekki "staðfest"). Þetta sýnir strax — án þess að lesa þessa skrá —
-hvaða kaupverð á kerfið má treysta og hvaða eru áætlun.
+**Nýtt 13.12.2026 (Agnar #91+#92): sjónrænt merki á kaupverði + "Giskuð kaupverð"-teljari í Birgðir-síðunni
+(`js/patches/36-stock-management.js`).** Tvær nýjar `vorur`-dálkar: `kostnadarverd_heimild` (texti —
+ALVÖRU reikningsheimild, NULL=engin) og `kostnadarverd_aaetlun` (texti — HVERNIG var giskað, t.d.
+"meðalverð flokks", fyllt af kóðanum sjálfum við sjálfvirka fyllingu, NULL=engin ágiskun skráð).
+Kaupverð-reiturinn sýnir nú lítið SVG-merki: grænt ✓ (`ik('stadfest')`, tooltip=heimildin) þegar
+`kostnadarverd_heimild` er skráð; gult ⚠ (`ik('giskad')`, tooltip=áætlunartextinn) þegar
+`kostnadarverd_aaetlun` er skráð; ENGINN marki á eldri, handskráð verð sem bera hvorugt (óvitað hvort
+þau voru raunveruleg vitneskja eða ágiskun í fortíð — ekki dæmt afturvirkt). Handvirk breyting í
+reitnum núllstillir BÁÐA dálkana (innsláttur án tilvísunar er ekki "staðfest" og ekki okkar skráða
+ágiskun). Ný flís **„Giskuð kaupverð N"** við hliðina á „Þarf að panta" — fjöldi vara með
+`kostnadarverd_aaetlun` skráð; smellt síar listann á bara þær, svo það sést í einu lagi hvað er eftir
+að vinna niður (73 af 103 fýsískum vörum í dag, 13.12.2026).

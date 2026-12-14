@@ -76,10 +76,24 @@ function manudir(d) {
   t.push({ k: 'man', fra: manFyrsti(d), til: d });
   return t.map((p) => ({ ...p, heiti: heitiTimabils(p, d) }));
 }
+// Heilt almanaksár `d` er í, janúar til mánaðar `d` (Tekjuliðir Brunahólfs, 14.12.2026: Agnar "full year 2026" —
+// breikkað úr manudir()'s föstu sjö tímabilum). Sama lögun ({k,fra,til,heiti}) og manudir()/timabil(), svo
+// brunaholf()/verkstadir() nýtast óbreytt. Mánaðafjöldi fer eftir því hvaða mánuði `d` er í (12 í desember,
+// 1 í janúar) — aldrei fleiri en liðnir eru af árinu, aldrei inn í framtíðina.
+function manudirAr(d) {
+  const monthsBack = dagsetning(d).getUTCMonth();   // 0 = janúar → engir mánuðir á undan; 11 = desember → 11 á undan
+  const t = [];
+  for (let i = monthsBack; i >= 1; i--) t.push({ k: 'm' + i, fra: manFyrsti(d, i), til: manSidasti(d, i) });
+  t.push({ k: 'man', fra: manFyrsti(d), til: d });
+  return t.map((p) => ({ ...p, heiti: heitiTimabils(p, d) }));
+}
 // Fyrsti dagur sem gögn þarf að sækja frá: elsti mánuðurinn eða 35 dagar aftur (röðin + samanburður vikna).
 function fyrstiDagur(d) { const a = manFyrsti(d, 3), b = plusDagar(d, -34); return a < b ? a : b; }
 
-const tomt = () => [0, 0, 0, 0, 0, 0, 0];
+// Sjálfgefið 7 (upprunalega hardkóðuð lengd) fyrir eldri kallendur sem gefa ekkert `n` — `slokkvitaeki()`/`brunaholf()`
+// gefa núna `per.length` svo þessar uppsafnanir styðji HVAÐA fjölda tímabila sem er (14.12.2026, Agnar: "full year
+// 2026" — manudirAr() getur gefið allt að 12). Án þessa er sjöunda+ tímabil `undefined`, ekki 0 — NaN í summum.
+const tomt = (n) => new Array(n || 7).fill(0);
 function iTimabilum(per, s, fn) { if (!s) return; for (let i = 0; i < per.length; i++) if (s >= per[i].fra && s <= per[i].til) fn(i); }
 const tala = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
 
@@ -129,10 +143,11 @@ function jafna(hlutar, heild) {
 }
 
 function slokkvitaeki(per, g) {
-  const ut = { tekjur: tomt(), verslun: tomt(), krafa: tomt(), reikn: tomt(), ny: tomt(), uttekt: tomt(),
-    inn: tomt(), ut: tomt(), sent: tomt(), sentN: tomt(), greitt: tomt(), greittN: tomt(), verkstaedi: { nu: 0, bida: 0 } };
+  const n = per.length;
+  const ut = { tekjur: tomt(n), verslun: tomt(n), krafa: tomt(n), reikn: tomt(n), ny: tomt(n), uttekt: tomt(n),
+    inn: tomt(n), ut: tomt(n), sent: tomt(n), sentN: tomt(n), greitt: tomt(n), greittN: tomt(n), verkstaedi: { nu: 0, bida: 0 } };
   // tekjur eftir sölutegund (13.12.2026): sömu sölur og ut.tekjur, svo Σ tegund = tekjur í hverju tímabili. Aðeins notað í árinu (arid).
-  ut.tegund = {}; SOLUTEGUNDIR.forEach((k) => { ut.tegund[k] = tomt(); });
+  ut.tegund = {}; SOLUTEGUNDIR.forEach((k) => { ut.tegund[k] = tomt(n); });
   const voidIds = new Set((g.voidIds || []).map(Number));
   const kort = vorurKort(g.vorur);
   // frumsölur kreditnóta: úr sama lestri eða g.frumsolur (sótt sér, því nótan getur verið í öðru tímabili en frumsalan)
@@ -267,8 +282,9 @@ function nlshVirdi(radir) {
 }
 
 function brunaholf(per, g) {
-  const ut = { klst: tomt(), tima: tomt(), got: tomt(), lshG: tomt(), lshV: tomt(), hekG: tomt(), hekV: tomt(),
-    bokun: tomt(), bokunN: tomt(), greitt: tomt(), greittN: tomt(), virdi: tomt() };
+  const n = per.length;
+  const ut = { klst: tomt(n), tima: tomt(n), got: tomt(n), lshG: tomt(n), lshV: tomt(n), hekG: tomt(n), hekV: tomt(n),
+    bokun: tomt(n), bokunN: tomt(n), greitt: tomt(n), greittN: tomt(n), virdi: tomt(n) };
   const tx = taxtar(g.pricing);
   for (const e of g.timavera || []) {
     if (!rukkanlegt(e.project)) continue;
@@ -524,4 +540,4 @@ function arid(ar, til, g) {
   return ut;
 }
 
-module.exports = { SOLUTEGUNDIR, solutegund, jafna, skyrsla, timabil, manudir, arid, innheimta, verkstadir, verkLykill, verkKey, fyrstiDagur, slokkvitaeki, brunaholf, solulinaVara, solulinaMagn, vorurKort, heklaTaxtar, taxtar, nlshVirdi, manudagur, plusDagar, ajourDags, ajourNyjast, NLSH_AFRIT, GATAKORT_ENDIR, erGatakortAfrit };
+module.exports = { SOLUTEGUNDIR, solutegund, jafna, skyrsla, timabil, manudir, manudirAr, arid, innheimta, verkstadir, verkLykill, verkKey, fyrstiDagur, slokkvitaeki, brunaholf, solulinaVara, solulinaMagn, vorurKort, heklaTaxtar, taxtar, nlshVirdi, manudagur, plusDagar, ajourDags, ajourNyjast, NLSH_AFRIT, GATAKORT_ENDIR, erGatakortAfrit };
