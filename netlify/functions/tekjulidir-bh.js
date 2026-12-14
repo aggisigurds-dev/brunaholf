@@ -1,12 +1,15 @@
 // tekjulidir-bh.js — TEKJULIÐIR BRUNAHÓLFS (fasi 4, Agnar 22.11.2026: unnið eftir verkstað × mánuður).
 //
 //   GET /api/tekjulidir-bh
-//     → { idag, manudir[3]{man,fra,til,heiti}, verkstadir[{verk, unnid{}, klst{}, got{}, hlutir{tima{},got{}}, taxti, an_taxta,
+//     → { idag, manudir[7]{man,fra,til,heiti}, verkstadir[{verk, unnid{}, klst{}, got{}, hlutir{tima{},got{}}, taxti, an_taxta,
 //                                                          reikningsfaert{}, greitt{}, ogreitt{}}],
 //         an_verkstadar{reikningsfaert{}, greitt{}, ogreitt{}, n_reikningar}, samtals{unnid{}, reikningsfaert{}, greitt{}, ogreitt{}, ogefid{}},
 //         eldra_ogreitt_kr, klst{}, got{}, onnur_got{}, krossathugun{…}, ferskleiki, sott }
 //
-// AÐEINS ÞRÍR MÁNUÐIR (ákvörðun Agnars 22.11.2026): tveir heilir á undan + líðandi mánuður til dags (nú sept, okt, nóv til dags).
+// BREIKKAÐ 14.12.2026 (Agnar: „það vantar ennþá fyrri mánuðina inn í rekstrarskýrsluna") úr þremur í ÖLL SJÖ
+// tímabil R.manudir() skilar: sex heilir mánuðir á undan + líðandi mánuður til dags. Áður aðeins þrjú
+// (ákvörðun Agnars 22.11.2026: tveir heilir á undan + líðandi mánuður) — gagnasóknin (sotta()) notar nú þegar
+// `per[0].fra` sem upphafsdag, svo breikkunin ein og sér sækir lengra aftur án annarra breytinga.
 //   UNNIÐ         = _rekstur.js verkstadir() — SÖMU reglur og brunaholf() í Rekstrarskýrslunni (engin ný regla; Σ raða = brunaholf().virdi, prófað og
 //                   mælt á hverju kalli í `krossathugun`): rukkanlegir Tímaveru-tímar × dagvinnutaxti verkstaðar (9.951 ef verkstað vantar í Verðskrá,
 //                   merkt „án taxta“) + kláruð göt (Landspítalinn eftir checked_date, Heklureitur eftir execution_date × hole_size_rates).
@@ -29,8 +32,8 @@ const tala = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
 const kr = (x) => Math.round(x || 0);
 const tilvAf = (k) => (/^payday\|(\d{1,12})$/.exec(k || '') || [])[1];
 
-// síðustu þrjú tímabil manudir(): m2, m1 og líðandi mánuður til dags
-const timabilThrju = (d) => R.manudir(d).slice(4);
+// öll sjö tímabil manudir(): m6..m1 og líðandi mánuður til dags (breikkað 14.12.2026, sjá haus-athugasemd)
+const timabilThrju = (d) => R.manudir(d);
 
 // invoices → Map(verkstaðarlykill | AN → {rf{}, gr{}, ogr{}}), allt án vsk. Lykill = R.verkKey (án stafastærðar); disp geymir sýnisnafnið.
 function reikningar(per, radir, hand, idag) {

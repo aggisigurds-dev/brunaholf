@@ -156,7 +156,7 @@ function toki(uid, leynd = LEYND) {
 }
 const ev = (t) => ({ httpMethod: 'GET', headers: t ? { cookie: 'hub_user=' + encodeURIComponent(t) } : {} });
 
-test('tekjulidir-bh: 401/403/405; stjórnandi fær þrjá mánuði; tómur lestur → 502 með ástæðu (aldrei 0)', async () => {
+test('tekjulidir-bh: 401/403/405; stjórnandi fær sjö mánuði; tómur lestur → 502 með ástæðu (aldrei 0)', async () => {
   const idag = new Date().toISOString().slice(0, 10);
   const nuMan = idag.slice(0, 7);
   const fyrri = global.fetch;
@@ -182,7 +182,7 @@ test('tekjulidir-bh: 401/403/405; stjórnandi fær þrjá mánuði; tómur lestu
     const r = await TB.handler(ev(toki(1)));
     assert.equal(r.statusCode, 200);
     const j = JSON.parse(r.body);
-    assert.equal(j.manudir.length, 3); assert.equal(j.manudir[2].man, nuMan); assert.equal(j.manudir[2].til, idag);
+    assert.equal(j.manudir.length, 7); assert.equal(j.manudir[6].man, nuMan); assert.equal(j.manudir[6].til, idag);
     const a = j.verkstadir.find((x) => x.verk === 'Verk A');
     assert.equal(a.an_taxta, true); assert.equal(a.unnid[nuMan], 8 * 9951);
     assert.equal(j.verkstadir.find((x) => x.verk === 'Heklu reitur').unnid[nuMan], 60000);
