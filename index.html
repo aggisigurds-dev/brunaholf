@@ -4545,8 +4545,21 @@ function renderVidskiptavinir(t) {
               + fy.map(x => ' <a class="vk-pdf" href="' + escapeAttr(x.url) + '" target="_blank" rel="noopener" title="' + escapeAttr(x.nafn || 'Fylgiskjal') + '">📎 ' + escapeHtml(String(x.nafn || 'Fylgiskjal').replace(/\.[a-z0-9]+$/i, '').slice(0, 28)) + '</a>').join('');
           })() + '</td></tr>').join('');
         const H = U.hreyfingar || [];
-        const hRows = H.map(h => '<tr><td>' + dmy(h.dags) + '</td><td>' + escapeHtml(h.texti) + (h.pdf ? ' <a class="vk-pdf" href="' + escapeAttr(h.pdf) + '" target="_blank" rel="noopener">📄</a>' : '') + '</td>'
-          + '<td class="n">' + (h.debet ? vkMoney(h.debet) : '') + '</td><td class="n">' + (h.kredit ? vkMoney(h.kredit) : '') + '</td><td class="n">' + vkMoney(h.stada) + '</td></tr>').join('');
+        // 14.12.2026 (Agnar: „inn í hverjum company profile" — sama ársía og Hreyfingaryfirlit bókhaldsins):
+        // allt H er þegar sótt (ekkert nýtt netkall); ársían síar og reiknar stöðu við áramót í vafranum.
+        const vkHreyfAr = (ar) => {
+          const rs = ar ? H.filter(h => String(h.dags || '').slice(0, 4) === ar) : H;
+          const opning = ar ? (H.filter(h => String(h.dags || '').slice(0, 4) < ar).slice(-1)[0] || null) : null;
+          return { rows: rs, opening: opning ? opning.stada : 0, hasOpening: !!ar };
+        };
+        const vkHreyfRowsHtml = h => '<tr><td>' + dmy(h.dags) + '</td><td>' + escapeHtml(h.texti) + (h.pdf ? ' <a class="vk-pdf" href="' + escapeAttr(h.pdf) + '" target="_blank" rel="noopener">📄</a>' : '') + '</td>'
+          + '<td class="n">' + (h.debet ? vkMoney(h.debet) : '') + '</td><td class="n">' + (h.kredit ? vkMoney(h.kredit) : '') + '</td><td class="n">' + vkMoney(h.stada) + '</td></tr>';
+        const vkHreyfArList = [...new Set(H.map(h => String(h.dags || '').slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().reverse();
+        const vkHreyfDefAr = vkHreyfArList.includes(String(new Date().getFullYear())) ? String(new Date().getFullYear()) : '';
+        const vkHreyfSelOpts = '<option value=""' + (vkHreyfDefAr === '' ? ' selected' : '') + '>Allt (síðan byrjun)</option>'
+          + vkHreyfArList.map(y => '<option value="' + y + '"' + (y === vkHreyfDefAr ? ' selected' : '') + '>' + y + '</option>').join('');
+        const vkHreyfInit = vkHreyfAr(vkHreyfDefAr);
+        const hRows = vkHreyfInit.rows.map(vkHreyfRowsHtml).join('');
         const E = (d.efni && d.efni.listi) || [];
         const eRows = E.map(x => '<tr><td>' + dmy(x.dags) + '</td><td>' + escapeHtml(x.nr || '—') + '</td><td>' + escapeHtml(x.verkstadur || '—') + '</td><td class="n">' + vkMoney(x.an_vsk) + '</td><td class="n">' + (x.endurrukkad ? vkMoney(x.endurrukkad) : '—') + '</td><td>' + (x.afrit ? '<a class="vk-pdf" href="' + escapeAttr(x.afrit) + '" target="_blank" rel="noopener">📄 Afrit</a>' : '') + '</td></tr>').join('');
         const K = d.kostnadur || [];
@@ -4556,13 +4569,31 @@ function renderVidskiptavinir(t) {
           + (col.__vkDrogHtml || '')
           + '<div class="vk-sec"><div class="vk-sec-h">Reikningar <small>' + R.length + ' · nýjast efst · 📄 afrit reiknings · 📎 fylgiskjöl úr Payday (Efnislisti o.fl.)</small></div>'
           + (R.length ? '<div class="vk-up-scroll"><table class="vk-tv-tbl"><thead><tr><th>Dags.</th><th>Nr.</th><th>Verkstaður</th><th class="n">Upphæð</th><th>Greitt</th><th class="n">Tímar</th><th class="n">Efni</th><th></th></tr></thead><tbody>' + rRows + '</tbody></table></div>' : '<div class="vk-muted">Engir reikningar á þessa kennitölu.</div>') + '</div>'
-          + '<div class="vk-sec"><details class="vk-up-det" open><summary>Hreyfingarlisti <small>' + H.length + ' færslur · staða ' + vkMoney(H.length ? H[H.length - 1].stada : 0) + ' kr</small></summary>'
-          + (H.length ? '<div class="vk-up-scroll"><table class="vk-tv-tbl"><thead><tr><th>Dags.</th><th>Skýring</th><th class="n">Debet</th><th class="n">Kredit</th><th class="n">Staða</th></tr></thead><tbody>' + hRows + '</tbody></table></div>' : '<div class="vk-muted">Engar hreyfingar.</div>')
+          + '<div class="vk-sec"><details class="vk-up-det" open><summary id="vk-hreyf-sum">Hreyfingarlisti <small id="vk-hreyf-meta">' + vkHreyfInit.rows.length + ' færslur · staða ' + vkMoney(vkHreyfInit.rows.length ? vkHreyfInit.rows[vkHreyfInit.rows.length - 1].stada : vkHreyfInit.opening) + ' kr</small>'
+          + '<select id="vk-hreyf-ar" style="float:right;margin:0 0 0 10px;font:inherit;font-size:12.5px;padding:3px 7px;border:1px solid var(--line,#d8d2c4);border-radius:6px">' + vkHreyfSelOpts + '</select></summary>'
+          + '<div id="vk-hreyf-body">' + (vkHreyfInit.rows.length || vkHreyfInit.hasOpening ? '<div class="vk-up-scroll"><table class="vk-tv-tbl"><thead><tr><th>Dags.</th><th>Skýring</th><th class="n">Debet</th><th class="n">Kredit</th><th class="n">Staða</th></tr></thead><tbody>'
+            + (vkHreyfInit.hasOpening && vkHreyfInit.opening ? '<tr style="opacity:.7;font-style:italic"><td></td><td>Staða í upphafi árs</td><td></td><td></td><td class="n">' + vkMoney(vkHreyfInit.opening) + '</td></tr>' : '')
+            + hRows + '</tbody></table></div>' : '<div class="vk-muted">Engar hreyfingar.</div>') + '</div>'
           + '<div class="vk-muted" style="font-size:12px;margin-top:4px">Fullt hreyfingaryfirlit bókhaldsins: „📒 Hreyfingar" efst í prófílnum.</div></details></div>'
           + '<div class="vk-sec"><details class="vk-up-det"' + (E.length ? ' open' : '') + '><summary>Kostnaðarreikningar frá Redder <small>' + E.length + ' reikn. · ' + vkMoney(S.redder_an_vsk) + ' kr án vsk · endurrukkað ' + vkMoney(S.redder_endurrukkad) + ' kr</small></summary>'
           + (E.length ? '<div class="vk-up-scroll"><table class="vk-tv-tbl"><thead><tr><th>Dags.</th><th>Nr.</th><th>Verkstaður</th><th class="n">Án vsk</th><th class="n">Endurrukkað</th><th></th></tr></thead><tbody>' + eRows + '</tbody></table></div>' : '<div class="vk-muted">Engir Redder-reikningar paraðir við verkstaði greiðandans.</div>') + '</details></div>'
           + (K.length ? '<div class="vk-sec"><details class="vk-up-det"><summary>Aðrir kostnaðarreikningar <small>' + K.length + ' · ' + vkMoney(S.kostnadur) + ' kr</small></summary><table class="vk-tv-tbl"><thead><tr><th>Dags.</th><th>Seljandi</th><th>Nr.</th><th class="n">Upphæð</th></tr></thead><tbody>' + kRows + '</tbody></table></details></div>' : '');
         pu.querySelectorAll('[data-vk-open]').forEach(b => b.addEventListener('click', () => { if (typeof grOpenWorksite === 'function') grOpenWorksite(b.dataset.vkOpen, b.dataset.vkMonth); }));
+        // Ársían á Hreyfingarlistanum (14.12.2026) — allt H er þegar sótt, síað og endurteiknað hér, ekkert nýtt netkall.
+        const vkHreyfSel = pu.querySelector('#vk-hreyf-ar');
+        if (vkHreyfSel) {
+          vkHreyfSel.addEventListener('click', e => e.stopPropagation());
+          vkHreyfSel.addEventListener('change', () => {
+            const ar = vkHreyfSel.value;
+            const { rows, opening, hasOpening } = vkHreyfAr(ar);
+            const body = pu.querySelector('#vk-hreyf-body');
+            body.innerHTML = (rows.length || hasOpening) ? '<div class="vk-up-scroll"><table class="vk-tv-tbl"><thead><tr><th>Dags.</th><th>Skýring</th><th class="n">Debet</th><th class="n">Kredit</th><th class="n">Staða</th></tr></thead><tbody>'
+              + (hasOpening && opening ? '<tr style="opacity:.7;font-style:italic"><td></td><td>Staða í upphafi árs</td><td></td><td></td><td class="n">' + vkMoney(opening) + '</td></tr>' : '')
+              + rows.map(vkHreyfRowsHtml).join('') + '</tbody></table></div>' : '<div class="vk-muted">Engar hreyfingar.</div>';
+            const meta = pu.querySelector('#vk-hreyf-meta');
+            if (meta) meta.textContent = rows.length + ' færslur · staða ' + vkMoney(rows.length ? rows[rows.length - 1].stada : opening) + ' kr';
+          });
+        }
       }
     }
     // ---------- Tímar-flipi: Tímavera ÞESSA greiðanda (heildargreiningin er á síðunni Tímagreining síðan 13.12.2026) ----------
