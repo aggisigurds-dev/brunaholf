@@ -306,7 +306,7 @@ exports.handler = async (event) => {
         confirmed_by: m.confirmed_by || null, sent_by: m.sent_by || null, done_by: m.done_by || null, wf: m.wf_state || null })),
     draftKeys,
     // Drög sem þjónninn tengdi sjálfvirkt við Payday-reikning (detta úr Ósent, lifa í töflunni) — gagnsæi fyrir yfirferð.
-    sjalfvirk_tenging: [...sjalfvirkTenging].map(([k, r]) => ({ draft: k, tilvisun: r.tilvisun, status: r.status, amount: +r.upphaed_total || 0, haldid_eftir: r.haldid_eftir || 0 })),
+    sjalfvirk_tenging: [...sjalfvirkTenging].map(([k, r]) => ({ draft: k, tilvisun: r.tilvisun, status: r.status, amount: +r.upphaed_total || 0, haldid_eftir: r.haldid_eftir || 0, endurgerdur: r.endurgerdur || null })),
     // Payday-drög sem voru sameinuð ógreiddum reikningi (detta úr Ósent, lifa í töflunni) — gagnsæi fyrir yfirferð.
     tvitekin_payday_drog: [...tvitekin].map(([k, r]) => ({ drog: k, reikningur: r.tilvisun, amount: +r.upphaed_total || +r.hofudstoll || 0 })),
     likely_paid: { n: likely.length, kr: likely.reduce((a, r) => a + r.amount, 0) },

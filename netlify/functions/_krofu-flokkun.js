@@ -109,6 +109,44 @@ function sjalfvirkTenging({ drafts, invoices, resolvePayer }) {
     const haldid = Math.round(amt - (+hit.upphaed_total));
     out.set(draftKey(d), haldid > 1 ? Object.assign({}, hit, { haldid_eftir: haldid }) : hit);
   }
+
+  /* ENDURGERÐUR REIKNINGUR (Agnar 14.12.2026, Tindasel: „kemur ennþá bara sent í bókun … samt er payday kominn").
+   * Bókarinn setti drögin inn upp á krónu (R-389, 3.286.676), ógilti þau með kreditreikningi (R-395) og gaf út nýjan
+   * reikning með breyttri upphæð (R-396, 2.958.008, greiddur 01.12). Regla 1 sá aðeins ógilta reikninginn með réttu upphæðinni,
+   * svo drögin stóðu áfram „Sent í bókun" og töldust ógreidd. Mælt 14.12 á öllum ógiltum Payday-reikningum: endurgerði reikningurinn
+   * er NÆSTA NÚMER á eftir kreditreikningnum, á sömu kt (Nesdekk 398→399, Krókur 393→394, Rafís 400→401, ÞG 298→299 …).
+   * REGLAN (keyrir aðeins á drög sem regla 1 tengdi ekki, svo nákvæm SENT/PAID-pörun ræður alltaf):
+   *  - akkeri: ÓGILTUR (CANCELLED) Payday-reikningur á sömu kt, upphæð drags ±1 kr, gjalddagi ekki fyrr en vinnumánuðurinn byrjar,
+   *    sem á kreditpar (kreditPor) — hvert akkeri í mesta lagi einum drögum;
+   *  - endurgerðin: Payday-reikningur númer (kredit + 1), sama kt, SENT eða PAID, jákvæður, 50–150 % af drögunum, ekki frátekinn.
+   * Mismunurinn er EKKI öryggisfé: hann fer í `endurgerdur.mismunur`, aldrei í `haldid_eftir`. Aðeins reitir sem allir kallendur
+   * sækja (source, status, tilvisun, kt, customer_name, upphaed_total, gjalddagi). Ekkert er skrifað. */
+  const kp = kreditPor(invoices);
+  const paydayNr = new Map();
+  for (const r of invoices || []) if (lc(r.source) === 'payday' && /^\d+$/.test(tnorm(r.tilvisun))) paydayNr.set(tnorm(r.tilvisun), r);
+  const akkeriTekid = new Set();
+  for (const d of kandidatar) {
+    if (out.has(draftKey(d))) continue;
+    const payer = resolvePayer(d.worksite_name) || resolvePayer(d.customer_name);
+    const kt = digits(d.kennitala) || (payer && digits(payer.kt)) || '';
+    if (!kt) continue;
+    const amt = +d.total_m_vsk, manudur = d.work_month + '-01';
+    const akkeri = (invoices || [])
+      .filter((r) => lc(r.source) === 'payday' && /cancel/.test(lc(r.status)) && !akkeriTekid.has(String(r.id)) && digits(r.kt_greidanda) === kt
+        && Math.abs((+r.upphaed_total || 0) - amt) <= 1 && r.gjalddagi && String(r.gjalddagi) >= manudur && kp.has(invKey(r)))
+      .sort((a, b) => String(a.gjalddagi).localeCompare(String(b.gjalddagi)))[0];
+    if (!akkeri) continue;
+    const kredit = kp.get(invKey(akkeri));
+    const knr = tnorm(kredit.tilvisun);
+    if (!/^\d+$/.test(knr)) continue;
+    const ny = paydayNr.get(String(+knr + 1));
+    if (!ny || frataekid.has(String(ny.id)) || !/^(sent|paid)$/.test(lc(ny.status)) || digits(ny.kt_greidanda) !== kt) continue;
+    const hlutfall = (+ny.upphaed_total || 0) / amt;
+    if (!(hlutfall >= 0.5 && hlutfall <= 1.5)) continue;
+    akkeriTekid.add(String(akkeri.id));
+    frataekid.add(String(ny.id));
+    out.set(draftKey(d), Object.assign({}, ny, { endurgerdur: { ogiltur: akkeri.tilvisun, kredit: kredit.tilvisun, mismunur: Math.round(amt - (+ny.upphaed_total)) } }));
+  }
   return out;
 }
 
