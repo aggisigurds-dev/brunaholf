@@ -42,6 +42,14 @@ skilaboðum haus-commitsins (`%B`), ekki bara fyrirsögninni; sama gildir í sl�
 Setning eins og „Ekki [deploy]" í meginmáli BIRTIR. Viltu ekki birta: skrifaðu „ekki birt" og nefndu merkið aldrei.
 Eftir hverja ýtingu sem á að birta: `curl -s https://brunaholf.netlify.app/build.json` og berðu commit saman við þitt.
 
+**⚠️ `git pull`-samrunakommit GLEYPIR [deploy]-merkið (mælt 14.12.2026, mörg vélar/lotur ýta samtímis í bæði
+repóin núna).** Commitaðu `[deploy] ...`, en `git push` hafnar (önnur lota ýtti á meðan), svo `git pull --no-edit`
+býr til SAMRUNA-commit ofan á — og sjálfgefna skilaboð þess (`Merge branch 'master' of …`) bera EKKERT `[deploy]`.
+Sá samruna-commit er núna HEAD, svo Netlify sleppir að byggja og þitt alvöru `[deploy]`-commit eldra situr grafið
+undir honum — berst aldrei í loftið þótt `git push` hafi „heppnast“. **Staðfestu ALLTAF** eftir svona samruna:
+`curl -s https://brunaholf.netlify.app/build.json` (eða slökkvitaeki-jafngildið) og beran HEAD-commitinn saman við
+þinn. Stemmi ekki: `git commit --allow-empty -m "[deploy] birta <þitt-commit> — samrunakommit bar enga merkingu" && git push`.
+
 ## The flow
 ```bash
 # edit index.html and/or netlify/functions/*.js directly
