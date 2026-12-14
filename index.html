@@ -2219,6 +2219,27 @@ function ensureNewTabs(s){
     }
     s.ui._tpPinV1 = true;
   }
+  // 14.12.2026 — Tímavera-þyrpingin (timavera/tvmaeting/timaveragogn/timagreining) átti enga sértæka
+  // staðsetningarreglu hér fyrir ofan við fyrstu innsetningu og féll því á sjálfgefnu Tenglar-staðsetninguna
+  // (sama gildra og Leiðsögn/Stjórnborð hér fyrir ofan) — Agnar sá hana ekki í Vinnu-flokknum með
+  // Efniskostnaði/Landsspítalanum/Ajour og bað um „Tímagreininguna í sér page á hliðarstiku". Flutt beint
+  // á eftir Ajour, í sama sýnilega flokk. Einskiptis — fer ekki ofan í síðari handvirka röðun.
+  if(!s.ui._timaveruPinV1){
+    const ids = ['timavera','tvmaeting','timaveragogn','timagreining'];
+    const hefurAkkeri = s.tabs.some(t=>t.id==='ajour') || s.tabs.some(t=>t.id==='nlsh');
+    if(hefurAkkeri){
+      ids.forEach((id,k)=>{
+        const i = s.tabs.findIndex(t=>t.id===id);
+        if(i<0) return;
+        const [tab] = s.tabs.splice(i,1);
+        let anchor = s.tabs.findIndex(t=>t.id==='ajour');
+        if(anchor<0) anchor = s.tabs.findIndex(t=>t.id==='nlsh');
+        s.tabs.splice((anchor>=0?anchor:s.tabs.length-1)+1+k, 0, tab);
+      });
+    }
+    s.ui._timaveruPinV1 = true;
+    window.__flokkalinurNytt = true;
+  }
   // 07.10.2026 — Flokka-yfirlínur (Agnar: „svona flokka yfirlínur eins og á Slökkvitæki").
   // Einskiptis: ómerktu skillínurnar sem hann raðaði sjálfur fá heiti eftir fyrsta sýnilega
   // flipanum sem fylgir, og efsti hópurinn fær eigin línu. Röðin hans er ÓSNERT; heitin má
