@@ -1130,6 +1130,21 @@ body[data-skin="brunaholf"][data-v3] .nl-kort-b.on{border-color:#071c3e!importan
   body[data-skin="brunaholf"] header.topbar #bhSkinToggle::before{content:"\1F537";font-size:13px}
 }
 
+/* 14.12.2026 — Tímagreining í V3 (Agnar: „í sömu brunaholf v3 útlitinu og þu gerdir vid hinar"). Litir og letur koma úr
+   breytunum hér ofar; hér er aðeins það sem sat eftir í gamla útlitinu (hástafir, gyllt valin röð, hausrönd, snertifletir). */
+body[data-skin="brunaholf"][data-v3] .tg-top h1{font-size:28px;font-weight:600}
+body[data-skin="brunaholf"][data-v3] .tg-dash-tag, body[data-skin="brunaholf"][data-v3] .tg-dash-l, body[data-skin="brunaholf"][data-v3] .tg-kpi-group-l, body[data-skin="brunaholf"][data-v3] .tg-filters b{text-transform:none;letter-spacing:0;color:#334a70}
+body[data-skin="brunaholf"][data-v3] .tg-dash-l, body[data-skin="brunaholf"][data-v3] .tg-kpi-group-l, body[data-skin="brunaholf"][data-v3] .tg-filters b{font-size:12px;font-weight:600}
+body[data-skin="brunaholf"][data-v3] .tg-dash-tag{font-size:11px}
+body[data-skin="brunaholf"][data-v3] .tg-panel.tg-dash, body[data-skin="brunaholf"][data-v3] .tg-panel.tg-panel-primary{border-top:3px solid #ff6702}
+body[data-skin="brunaholf"][data-v3] .tg-dash-bar{background:#eef3fb}
+body[data-skin="brunaholf"][data-v3] .tg-yf-row:hover{background:#f6faff}
+body[data-skin="brunaholf"][data-v3] .tg-yf-row.on{background:#eef3fb;box-shadow:inset 3px 0 0 #ff6702}
+body[data-skin="brunaholf"][data-v3] .tg-btn:not(.ok):hover{border-color:#123a6e}
+@media (max-width:900px){
+  body[data-skin="brunaholf"][data-v3] .tg-btn, body[data-skin="brunaholf"][data-v3] .tg-yf-chip, body[data-skin="brunaholf"][data-v3] .tg-yf-nav, body[data-skin="brunaholf"][data-v3] .tg-top select, body[data-skin="brunaholf"][data-v3] .tg-filters select{min-height:44px}
+}
+
 /* 13.12.2026 — aðeins nýjasti dagurinn (Mæting) og nýjasti mánuðurinn (Efniskostnaður) opinn. */
 details.tvm-dagur>summary,details.ef-man>summary{cursor:pointer;list-style:none;min-height:44px}
 details.tvm-dagur>summary::-webkit-details-marker,details.ef-man>summary::-webkit-details-marker{display:none}
