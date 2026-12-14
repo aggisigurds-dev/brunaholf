@@ -43,8 +43,13 @@
     .tg-kpis .k-label{font-family:var(--font-mono,ui-monospace,monospace);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
     .tg-kpis .k-num{font-family:var(--font-display,Georgia,serif);font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);margin-top:2px}
     .tg-kpis .k-sub{font-family:var(--font-mono,ui-monospace,monospace);font-size:11px;color:var(--muted);margin-top:2px}
-    .tg-kpis .warn .k-num{color:#b5522a}.tg-kpis .ok .k-num{color:#2f7a4a}
+    .tg-kpis .warn .k-num{color:var(--red,#b5522a)}.tg-kpis .ok .k-num{color:var(--green,#2f7a4a)}
+    .tg-kpi-group{margin:0 0 12px}
+    .tg-kpi-group .tg-kpis{margin:0}
+    .tg-kpi-group-l{font-family:var(--font-mono,ui-monospace,monospace);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
     .tg-panel{margin:0 0 16px;overflow:hidden}
+    .tg-panel-primary{border-top:4px solid var(--gold-deep,#8f6a1c)}
+    .tg-panel-primary .tg-h{font-size:19px}
     .tg-body{padding:12px 18px 16px}
     .tg-h{display:flex;align-items:baseline;gap:10px;margin:0;font-family:var(--font-display,Georgia,serif);font-size:16px;font-weight:700}
     .tg-h small{font-family:var(--font-mono,ui-monospace,monospace);font-size:11px;font-weight:500;color:var(--muted);margin-left:auto}
@@ -53,50 +58,61 @@
     .tg-tbl th,.tg-tbl td{padding:5px 8px;border-bottom:1px solid var(--line,#ece7dc);text-align:left;vertical-align:top}
     .tg-tbl th{font-family:var(--font-mono,ui-monospace,monospace);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card,#fff)}
     .tg-tbl td.n,.tg-tbl th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-    .tg-tbl tr.vantar td{background:#fdf1ea}.tg-tbl tr.yfir td{background:#fff8e6}
+    .tg-tbl tr.vantar td{background:var(--red-bg,#fdf1ea)}.tg-tbl tr.yfir td{background:var(--warn-bg,#fff8e6)}
     .tg-tbl tr.i-lagi td{background:transparent;opacity:.55}
     .tg-tbl tr.samtals td{font-weight:700;border-top:2px solid var(--line,#d8d2c4)}
     .tg-tbl tr.fleiri{display:none}.tg-tbl.allar tr.fleiri{display:table-row}
-    .tg-scroll{max-height:520px;overflow:auto}
+    .tg-scroll{max-height:520px;overflow:auto;position:relative}
+    .tg-scroll-hint{display:none;font-size:11px;color:var(--muted);margin:0 0 6px}
+    @media(max-width:700px){.tg-scroll-hint{display:block}}
     .tg-filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;align-items:center;padding:10px 12px;border:1px solid var(--line,#e6e1d6);border-radius:8px;background:var(--card,#fff)}
     .tg-filters b{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:4px}
     .tg-filters select{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line,#d8d2c4);border-radius:6px;background:#fff;max-width:280px;min-height:36px}
+    .tg-scope{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line,#e6e1d6);color:var(--muted);background:transparent;flex-basis:100%}
+    .tg-scope.on{border-color:var(--gold-deep,#8f6a1c);color:var(--gold-deep,#8f6a1c);background:var(--info-bg,#fbf4e3)}
     .tg-btn{border:1px solid var(--edge,#c9c2b3);background:#fff;border-radius:4px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink-2,#4a463f);min-height:36px}
     .tg-btn:hover{border-color:var(--gold-600,#a8801f)}
-    .tg-btn.ok{border-color:#2f7a4a;color:#2f7a4a}
+    .tg-btn.ok{border-color:var(--green,#2f7a4a);color:var(--green,#2f7a4a)}
     .tg-sumline{font-size:13px;margin:0 0 8px}
-    .tg-ok{color:#2f7a4a;font-weight:700}
-    .tg-merki{font-size:11px;padding:1px 6px;border-radius:999px;background:#eef2f8;color:#465b80;white-space:nowrap}
-    .tg-status{font-size:11px;padding:1px 7px;border-radius:999px;white-space:nowrap}
-    .tg-status-ov{background:#fdf1ea;color:#b5522a}.tg-status-lagi{background:#e7f4ec;color:#2f7a4a}
+    .tg-ok{color:var(--green,#2f7a4a);font-weight:700}
+    .tg-merki{font-size:11px;padding:1px 6px;border-radius:999px;background:var(--blue-bg,#eef2f8);color:var(--blue-deep,#465b80);white-space:nowrap;cursor:help}
+    .tg-status{font-size:11px;padding:1px 7px;border-radius:999px;white-space:nowrap;cursor:help}
+    .tg-status-ov{background:var(--red-bg,#fdf1ea);color:var(--red,#b5522a)}.tg-status-lagi{background:var(--green-bg,#e7f4ec);color:var(--green,#2f7a4a)}
     .tg-yf-chips{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
     .tg-yf-chip{border:1px solid var(--line,#d8d2c4);background:transparent;border-radius:999px;padding:4px 12px;font:inherit;font-size:12px;cursor:pointer;color:inherit}
-    .tg-yf-chip.on{background:#1b1e24;color:#fff;border-color:#1b1e24}
+    .tg-yf-chip.on{background:var(--ink,#1b1e24);color:#fff;border-color:var(--ink,#1b1e24)}
     .tg-yf-grid{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:14px;align-items:start}
     .tg-yf-list{max-height:460px;overflow:auto;border:1px solid var(--line,#e6e1d6);border-radius:8px}
     .tg-yf-row{display:grid;grid-template-columns:1fr auto;gap:1px 8px;padding:8px 10px;border-bottom:1px solid var(--line,#eee);cursor:pointer;font-size:13px}
     .tg-yf-row:hover{background:rgba(127,127,127,.07)}
-    .tg-yf-row.on{background:rgba(180,127,30,.13);box-shadow:inset 3px 0 0 #b47f1e}
+    .tg-yf-row.on{background:rgba(184,137,46,.13);box-shadow:inset 3px 0 0 var(--accent,#b47f1e)}
     .tg-yf-row small{color:var(--muted);font-size:11px;justify-self:end}
     .tg-yf-dh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
     .tg-yf-dh h3{margin:0;font-size:16px}
-    .tg-yf-nav{border:1px solid var(--line,#d8d2c4);background:transparent;border-radius:6px;padding:3px 10px;cursor:pointer;font:inherit;color:inherit}
+    .tg-yf-nav{border:1px solid var(--line,#d8d2c4);background:transparent;border-radius:6px;padding:3px 10px;cursor:pointer;font:inherit;color:inherit;min-height:36px;min-width:44px}
     .tg-yf-note{width:100%;min-height:70px;font:inherit;font-size:13px;padding:8px;border:1px solid var(--line,#d8d2c4);border-radius:6px;resize:vertical;box-sizing:border-box;margin:8px 0}
     .tg-yf-meta{font-size:11px;color:var(--muted);margin:0 0 6px}
     .tg-dash{margin:0 0 18px}
+    .tg-dash-tag{font-family:var(--font-mono,ui-monospace,monospace);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line,#e6e1d6);border-radius:999px;padding:2px 9px;margin-left:4px}
     .tg-dash-top{display:flex;flex-wrap:wrap;align-items:center;gap:22px;margin:2px 0 12px}
     .tg-dash-n{font-family:var(--font-display,Georgia,serif);font-size:34px;font-weight:700;line-height:1;color:var(--ink)}
     .tg-dash-l{font-family:var(--font-mono,ui-monospace,monospace);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:3px}
-    .tg-dash-hero.warn .tg-dash-n{color:#b5522a}.tg-dash-hero.ok .tg-dash-n{color:#2f7a4a}
+    .tg-dash-hero.warn .tg-dash-n{color:var(--red,#b5522a)}.tg-dash-hero.ok .tg-dash-n{color:var(--green,#2f7a4a)}
     .tg-dash-badge{margin-left:auto;font-size:13px;font-weight:700;padding:7px 16px;border-radius:999px;white-space:nowrap}
-    .tg-dash-badge.warn{background:#fdf1ea;color:#b5522a}.tg-dash-badge.ok{background:#e7f4ec;color:#2f7a4a}
+    .tg-dash-badge.warn{background:var(--red-bg,#fdf1ea);color:var(--red,#b5522a)}.tg-dash-badge.ok{background:var(--green-bg,#e7f4ec);color:var(--green,#2f7a4a)}
     .tg-dash-bar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:#eee;margin-bottom:8px}
     .tg-dash-bar>div{transition:flex-basis .2s}
     .tg-dash-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:11px;color:var(--muted);margin-bottom:12px}
     .tg-dash-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
     .tg-dash-opin{font-size:13px;display:flex;flex-wrap:wrap;gap:7px;align-items:center}
     .tg-dash-opin b{margin-right:2px}
-    .tg-dash-opin .tg-yf-chip{border-color:#dfaa8d;color:#b5522a}
+    .tg-dash-opin .tg-yf-chip{border-color:color-mix(in srgb,var(--red,#b5522a) 45%,#fff);color:var(--red,#b5522a)}
+    .tg-det{margin:0}
+    .tg-det>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ink-2,#4a463f);padding:4px 0;list-style:revert}
+    .tg-det>summary:focus-visible{outline:2px solid var(--gold-deep,#8f6a1c);outline-offset:2px}
+    .tg-det[open]>summary{margin-bottom:10px}
+    .tg-btn:focus-visible,.tg-yf-nav:focus-visible,.tg-yf-chip:focus-visible,.tg-top select:focus-visible,.tg-filters select:focus-visible{outline:2px solid var(--gold-deep,#8f6a1c);outline-offset:2px}
+    @media(prefers-reduced-motion:reduce){.tg-dash-bar>div{transition:none}}
     @media(max-width:700px){.tg-dash-n{font-size:26px}.tg-dash-top{gap:14px}.tg-dash-badge{margin-left:0}}
     @media(max-width:900px){.tg-yf-grid{grid-template-columns:1fr}.tg-yf-list{max-height:260px}}
     @media(max-width:700px){.tg-top h1{font-size:24px}.tg-body{padding:10px 10px 14px}.tg-tbl{font-size:12px}.tg-tbl th,.tg-tbl td{padding:4px 5px}.tg-filters select{max-width:100%;flex:1 1 140px}}
@@ -181,8 +197,8 @@
     return [...pd.values()].filter(o => o.hours > DAGTHAK).sort((a, b) => b.hours - a.hours);
   }
 
-  function panel(nr, titill, undir, efni) {
-    return '<section class="boss-panel tg-panel"><div class="boss-panel-head"><span class="boss-plate">' + nr + '</span><h2 class="tg-h">' + titill + (undir ? '<small>' + undir + '</small>' : '') + '</h2></div><div class="tg-body">' + efni + '</div></section>';
+  function panel(nr, titill, undir, efni, cls) {
+    return '<section class="boss-panel tg-panel' + (cls ? ' ' + cls : '') + '"><div class="boss-panel-head"><span class="boss-plate">' + nr + '</span><h2 class="tg-h">' + titill + (undir ? '<small>' + undir + '</small>' : '') + '</h2></div><div class="tg-body">' + efni + '</div></section>';
   }
   const kpi = (cls, l, v, sub) => '<div class="boss-kpi ' + cls + '"><div class="k-label">' + esc(l) + '</div><div class="k-num">' + v + '</div><div class="k-sub">' + sub + '</div></div>';
   const CMP_VIDMID = (r) => r.vantar > Math.max(8, r.tv * 0.05);
@@ -197,7 +213,7 @@
     const arVal = '<select data-tg-ar aria-label="Ár">' + [nuAr, nuAr - 1, nuAr - 2].map(y => '<option value="' + y + '"' + (y === ar ? ' selected' : '') + '>' + y + '</option>').join('') + '</select>';
     el.innerHTML = '<div class="tg-wrap"><div class="tg-top"><h1 class="boss-h1">Tímagreining ' + ar + '</h1>' + arVal + '</div>'
       + '<div class="tg-sub">Öll Tímavera ársins — allir starfsmenn, öll verk — flokkuð og borin saman við það sem var rukkað. Tímar einstaks greiðanda: Viðskiptavinir → greiðandi → Tímar.</div>'
-      + '<div id="tg-efni"><div class="tg-muted">⏳ Sæki alla Tímaveru ' + ar + ', rukkaða tíma og yfirferð…</div></div></div>';
+      + '<div id="tg-efni"><div class="tg-muted">Sæki alla Tímaveru ' + ar + ', rukkaða tíma og yfirferð…</div></div></div>';
     el.querySelector('[data-tg-ar]').addEventListener('change', e => { vista('timagreining_ar', Number(e.target.value) || nuAr); render(el); });
     const box = el.querySelector('#tg-efni');
     const [data, rk, metaRows] = await Promise.all([saekjaTimaveru(ar), saekjaRukkad(ar), saekjaMeta(ar)]);
@@ -255,7 +271,7 @@
       + '<div data-tg-yfirlit id="tg-yfirferd-anchor"></div>'
       + '<div data-tg-nyting></div>'
       + '<div data-tg-cmp></div>'
-      + panel('06', '⏱ Færslur og frávik', 'síurnar gilda', '<div data-tg-fravik></div><div data-tg-faerslur></div>');
+      + panel('06', 'Færslur og frávik', 'síurnar gilda', '<details class="tg-det"><summary>Sýna hráar færslur og dagafrávik</summary><div data-tg-fravik></div><div data-tg-faerslur></div></details>');
 
     const fyrri = u.timagreining_sia || {};
     const gilt = (v, leyfd) => (v && leyfd.indexOf(v) >= 0 ? v : 'all');
@@ -295,11 +311,11 @@
       const opnirWs = [...byWs.values()].sort((a, b) => b.klst - a.klst);
       const samtalsKr = opnirWs.reduce((a, x) => a + x.kr, 0);
       const stada = opnirWs.length
-        ? '<div class="tg-dash-badge warn">⚠ ' + opnirWs.length + ' verk þarfnast athygli</div>'
-        : '<div class="tg-dash-badge ok">✓ Allt stemmir</div>';
+        ? '<div class="tg-dash-badge warn" title="Verkstaðir með unna tíma sem hvorki eiga drög né eru merktir í lagi — sjá „Þarf athygli" hér fyrir neðan.">⚠ ' + opnirWs.length + ' verk þarfnast athygli</div>'
+        : '<div class="tg-dash-badge ok" title="Allir unnir mánuðir eiga drög eða eru merktir í lagi.">✓ Allt stemmir</div>';
 
       dashEl.innerHTML = '<section class="boss-panel tg-panel tg-dash"><div class="tg-body">'
-        + '<div class="tg-h" style="margin-bottom:10px">🎯 Staða ársins ' + ar + '</div>'
+        + '<div class="tg-h" style="margin-bottom:10px">Staða ársins ' + ar + '<span class="tg-dash-tag" title="Þetta svæði sýnir alltaf allt árið, óháð síunum hér fyrir neðan.">Árið í heild · ósíað</span></div>'
         + '<div class="tg-dash-top">'
         + '<div class="tg-dash-hero"><div class="tg-dash-n">' + klst(alls) + '</div><div class="tg-dash-l">klst skráð í ár</div></div>'
         + '<div class="tg-dash-hero' + (H.reikningshaeft_pct < VIDMID_REIKNINGSHAEFT ? ' warn' : ' ok') + '"><div class="tg-dash-n">' + H.reikningshaeft_pct + ' %</div><div class="tg-dash-l">reikningshæft</div></div>'
@@ -307,7 +323,7 @@
         + stada + '</div>'
         + '<div class="tg-dash-bar">' + barHtml + '</div>'
         + '<div class="tg-dash-legend">' + legend + '</div>'
-        + (opnirWs.length ? '<div class="tg-dash-opin"><b>Þarf athygli:</b>' + opnirWs.map(o => '<button type="button" class="tg-yf-chip" data-tgd-goto="' + esc(o.lykill) + '">' + esc(o.ws) + ' · ' + klst(o.klst) + ' klst' + (o.kr ? ' · ≈ ' + kr(o.kr) + ' kr' : '') + '</button>').join('') + (samtalsKr ? '<span class="tg-muted">≈ ' + kr(samtalsKr) + ' kr samtals</span>' : '') + '</div>'
+        + (opnirWs.length ? '<div class="tg-dash-opin"><b>Þarf athygli:</b>' + opnirWs.map(o => '<button type="button" class="tg-yf-chip" data-tgd-goto="' + esc(o.lykill) + '" title="Opna í Yfirferð hér fyrir neðan">' + esc(o.ws) + ' · ' + klst(o.klst) + ' klst' + (o.kr ? ' · ≈ ' + kr(o.kr) + ' kr' : '') + ' →</button>').join('') + (samtalsKr ? '<span class="tg-muted">≈ ' + kr(samtalsKr) + ' kr samtals</span>' : '') + '</div>'
           : '<div class="tg-ok">✓ Ekkert opið verk — allt ýmist reikningsfært, í drögum eða merkt í lagi.</div>')
         + '</div></section>';
       if (!dashEl.__tgd) {
@@ -322,7 +338,7 @@
 
     // ===== Panill 01 (Gleymt) + 02 (Yfirferð) — meta-háð, óháð síunum =====
     let yfVal = null, yfSia = 'ov';   // ov = í vinnslu, lg = í lagi, allt
-    const badge = st => st === 'i_lagi' ? '<span class="tg-status tg-status-lagi">✓ í lagi</span>' : '<span class="tg-status tg-status-ov">í vinnslu</span>';
+    const badge = st => st === 'i_lagi' ? '<span class="tg-status tg-status-lagi" title="Staðfest í lagi — skýring liggur fyrir eða rukkað með öðrum hætti. Tekið úr „opið"-tölunni en sést áfram hér.">✓ í lagi</span>' : '<span class="tg-status tg-status-ov" title="Óstaðfest frávik — bíður yfirferðar og telst með í „opið"-tölunni.">í vinnslu</span>';
     const toggleBtn = (it, cls) => '<button type="button" class="' + (cls || 'tg-btn') + '" data-tgm-toggle="' + esc(it.lykill) + '" data-tgm-stada="' + (it.stada === 'i_lagi' ? 'i_vinnslu' : 'i_lagi') + '">'
       + (it.stada === 'i_lagi' ? '↺ Aftur í vinnslu' : '✓ Merkja í lagi') + '</button>';
 
@@ -337,9 +353,9 @@
       let gHtml;
       if (!G) gHtml = '<div class="tg-muted">Samanburður við rukkaða tíma náðist ekki (/api/verkkaupar?rukkad_timar=1).</div>';
       else {
-        gHtml = '<div class="tg-muted">Mánuðir þar sem unnið var (Tímavera) en ENGIN drög eru til. Mánuður sem á drög telst kominn í reikningagerð. ≈ Virði = tímar × dagvinnutaxti (án vsk); verk utan verðskrár reiknast á sjálfgefnum taxta ' + kr(TF.SJALFGEFINN_TAXTI) + ' kr/klst. Föst verk, veikindi, yfirbygging og vinna fyrir Slökkvitæki ehf undanskilin. „Merkja í lagi" tekur röðina úr tölunni hér fyrir ofan en hún sést áfram, grámáluð — leiðréttu og fletta í „🔁 Yfirferð" hér fyrir neðan.</div>'
+        gHtml = '<div class="tg-muted">Mánuðir þar sem unnið var (Tímavera) en ENGIN drög eru til. Mánuður sem á drög telst kominn í reikningagerð. ≈ Virði = tímar × dagvinnutaxti (án vsk); verk utan verðskrár reiknast á sjálfgefnum taxta ' + kr(TF.SJALFGEFINN_TAXTI) + ' kr/klst. Föst verk, veikindi, yfirbygging og vinna fyrir Slökkvitæki ehf undanskilin. „Merkja í lagi" tekur röðina úr tölunni hér fyrir ofan en hún sést áfram, grámáluð — leiðréttu og fletta í „Yfirferð" hér fyrir neðan.</div>'
           + (gItems.length ? '<div class="tg-scroll"><table class="tg-tbl"><thead><tr><th>Verkstaður</th><th>Mánuður</th><th class="n">Klst</th><th class="n">≈ Virði</th><th>Hvað gerðist</th><th>Staða</th></tr></thead><tbody>'
-            + gItems.map(x => '<tr class="' + (x.stada === 'i_lagi' ? 'i-lagi' : x.seinna ? 'yfir' : 'vantar') + '"><td>' + esc(x.ws) + (x.utan ? ' <span class="tg-merki">utan verðskrár</span>' : '') + '</td><td>' + manTxt(x.m) + '</td><td class="n">' + klst(x.klst) + '</td><td class="n">' + kr(x.kr) + ' kr</td><td>'
+            + gItems.map(x => '<tr class="' + (x.stada === 'i_lagi' ? 'i-lagi' : x.seinna ? 'yfir' : 'vantar') + '"><td>' + esc(x.ws) + (x.utan ? ' <span class="tg-merki" title="Verk án skráðs verðs í verðskránni — reiknað á sjálfgefnum taxta ' + kr(TF.SJALFGEFINN_TAXTI) + ' kr/klst.">utan verðskrár</span>' : '') + '</td><td>' + manTxt(x.m) + '</td><td class="n">' + klst(x.klst) + '</td><td class="n">' + kr(x.kr) + ' kr</td><td>'
               + (x.seinna ? '✓ rukkað síðar? reikn. ' + esc(x.seinna.nr) + ' (' + dags(x.seinna.dags) + ', ' + kr(x.seinna.upphaed) + ' kr, ' + (x.seinna.greitt ? 'greitt' : 'ógreitt') + ') · ' + x.hvad : '⚠ ' + x.hvad) + '</td><td>' + badge(x.stada) + ' ' + toggleBtn(x) + '</td></tr>').join('')
             + '</tbody></table></div>' : '<div class="tg-ok">✓ Allir unnir mánuðir eiga drög.</div>');
       }
@@ -363,13 +379,13 @@
           + '<div>' + badge(it.stada) + (it.by ? ' <span class="tg-muted">· síðast ' + esc(it.by) + (it.at ? ' ' + dags(it.at) : '') + '</span>' : '') + '</div>'
           + '<label class="tg-muted" style="display:block;margin-top:8px">Leiðrétting / athugasemd</label>'
           + '<textarea class="tg-yf-note" data-tgy-note placeholder="Hvað var gert, af hverju stemmir þetta ekki, hvað vantar…">' + esc(it.nota) + '</textarea>'
-          + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="tg-btn" data-tgy-vista="' + esc(it.lykill) + '">💾 Vista athugasemd</button>' + toggleBtn(it, 'tg-btn ok') + '</div>';
+          + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="tg-btn" data-tgy-vista="' + esc(it.lykill) + '">Vista athugasemd</button>' + toggleBtn(it, 'tg-btn ok') + '</div>';
       }
       const yfirferdHtml = '<div class="tg-yf-chips">' + chip('ov', 'Í vinnslu', YF.length - lagiN) + chip('lg', 'Í lagi', lagiN) + chip('allt', 'Öll', YF.length) + '</div>'
         + '<div class="tg-yf-grid"><div class="tg-yf-list">' + listRows + '</div><div>' + det + '</div></div>';
 
-      yfirlitEl.innerHTML = panel('01', '🧾 Gleymt að rukka?', G ? (GSTATE.opinLen ? GSTATE.opinLen + ' opnir · ' + klst(GSTATE.klst) + ' klst · allt árið' : 'ekkert opið · allt árið') : '', gHtml)
-        + panel('02', '🔁 Yfirferð — fletta milli frávika', YF.length + ' alls · ' + lagiN + ' í lagi', '<div class="tg-muted">Sami listi og „Gleymt að rukka?" og „Rukkað vs Tímavera" (dálkurinn „Vantar"), eitt í einu. Merktu „í lagi" þegar skýring liggur fyrir eða það er rukkað með öðrum hætti — röðin hverfur úr „opið"-tölunni en sést áfram hér.</div>' + yfirferdHtml);
+      yfirlitEl.innerHTML = panel('01', 'Gleymt að rukka?', G ? (GSTATE.opinLen ? GSTATE.opinLen + ' opnir · ' + klst(GSTATE.klst) + ' klst · allt árið' : 'ekkert opið · allt árið') : '', gHtml)
+        + panel('02', 'Yfirferð — fletta milli frávika', YF.length + ' alls · ' + lagiN + ' í lagi', '<div class="tg-muted">Sami listi og „Gleymt að rukka?" og „Rukkað vs Tímavera" (dálkurinn „Vantar"), eitt í einu. Merktu „í lagi" þegar skýring liggur fyrir eða það er rukkað með öðrum hætti — röðin hverfur úr „opið"-tölunni en sést áfram hér.</div>' + yfirferdHtml, 'tg-panel-primary');
 
       if (!yfirlitEl.__tgy) {
         yfirlitEl.__tgy = true;
@@ -389,13 +405,13 @@
       if (!G) cHtml = '<div class="tg-muted">Samanburður við rukkaða tíma náðist ekki (/api/verkkaupar?rukkad_timar=1).</div>';
       else {
         const stadaByWs = new Map(byggjaYfirferd().filter(it => it.tegund === 'c').map(it => [it.ws, it]));
-        cHtml = '<div class="tg-muted">Tímavera = unnir tímar · Rukkað = reikningsfært · Drög = ósent · Vantar = tímar í mánuðum án draga (aðeins tímavinna). Staða/leiðrétting: sjá „🔁 Yfirferð" hér fyrir ofan.</div>'
+        cHtml = '<div class="tg-muted">Tímavera = unnir tímar · Rukkað = reikningsfært · Drög = ósent · Vantar = tímar í mánuðum án draga (aðeins tímavinna). Staða/leiðrétting: sjá „Yfirferð" hér fyrir ofan.</div>'
           + '<div class="tg-scroll"><table class="tg-tbl"><thead><tr><th>Verkstaður</th><th class="n">Tímavera</th><th class="n">Rukkað</th><th class="n">Drög</th><th class="n">Vantar</th><th>Staða</th></tr></thead><tbody>'
           + G.cmp.map(r => { const it = stadaByWs.get(r.ws); const flagga = CMP_VIDMID(r);
-            return '<tr' + (flagga ? (it && it.stada === 'i_lagi' ? ' class="i-lagi"' : ' class="vantar"') : '') + '><td>' + esc(r.ws) + (r.utan ? ' <span class="tg-merki">utan verðskrár</span>' : '') + '</td><td class="n">' + klst(r.tv) + '</td><td class="n">' + klst(r.rk) + '</td><td class="n">' + klst(r.dr) + '</td><td class="n">' + (r.vantar > 0 ? klst(r.vantar) : '—') + '</td><td>' + (it ? badge(it.stada) + ' ' + toggleBtn(it) : '—') + '</td></tr>'; }).join('')
+            return '<tr' + (flagga ? (it && it.stada === 'i_lagi' ? ' class="i-lagi"' : ' class="vantar"') : '') + '><td>' + esc(r.ws) + (r.utan ? ' <span class="tg-merki" title="Verk án skráðs verðs í verðskránni — reiknað á sjálfgefnum taxta ' + kr(TF.SJALFGEFINN_TAXTI) + ' kr/klst.">utan verðskrár</span>' : '') + '</td><td class="n">' + klst(r.tv) + '</td><td class="n">' + klst(r.rk) + '</td><td class="n">' + klst(r.dr) + '</td><td class="n">' + (r.vantar > 0 ? klst(r.vantar) : '—') + '</td><td>' + (it ? badge(it.stada) + ' ' + toggleBtn(it) : '—') + '</td></tr>'; }).join('')
           + '</tbody></table></div>';
       }
-      cmpEl.innerHTML = panel('05', '📊 Rukkað vs Tímavera per verkstað', G ? G.cmp.length + ' verkstaðir · allt árið' : '', cHtml);
+      cmpEl.innerHTML = panel('05', 'Rukkað vs Tímavera per verkstað', G ? G.cmp.length + ' verkstaðir · allt árið' : '', cHtml);
       if (!cmpEl.__tgc) { cmpEl.__tgc = true; cmpEl.addEventListener('click', e => { const tg = e.target.closest('[data-tgm-toggle]'); if (tg) setMeta(tg.dataset.tgmToggle, { stada: tg.dataset.tgmStada }); }); }
     }
 
@@ -408,24 +424,28 @@
       if (fEmp !== 'all') fr = fr.filter(r => r.employee === fEmp);
       if (fMon !== 'all') fr = fr.filter(r => (r.date || '').slice(0, 7) === fMon);
       const sad = fVerk !== 'all' || fEmp !== 'all' || fMon !== 'all';
-      siadEl.textContent = sad ? 'Síað: flísar, nýting, mánuðir og færslur sýna aðeins úrvalið. „Gleymt að rukka?", „Yfirferð" og „Rukkað vs Tímavera" sýna alltaf allt árið.' : '';
+      const umfang = selV.options[selV.selectedIndex].text + ' · ' + selE.options[selE.selectedIndex].text + ' · ' + selM.options[selM.selectedIndex].text;
+      siadEl.innerHTML = '<span class="tg-scope' + (sad ? ' on' : '') + '">' + esc(umfang) + '</span>'
+        + (sad ? ' <span class="tg-muted">gildir um flísarnar, nýtingu, mánuði og færslur hér fyrir neðan — „Gleymt að rukka?", „Yfirferð" og „Rukkað vs Tímavera" sýna alltaf allt árið, óháð þessu.</span>' : '');
       const S = TF.samantekt(fr, { known, aliasMap });
       const H = S.heild, F = H.flokkar, alls = H.klst || 0, hlut = k => (alls > 0 ? Math.round((F[k] || 0) / alls * 100) : 0);
       const starfsmenn = new Set(fr.map(r => r.employee)).size;
       const langir = fravik(fr);
 
-      // Flísar
-      kpiEl.innerHTML = '<div class="tg-kpis">'
-        + kpi('', 'Tímar ' + ar + (sad ? ' (síað)' : ''), klst(alls) + ' klst', fr.length + ' færslur · ' + starfsmenn + ' starfsmenn')
-        + kpi(H.reikningshaeft_pct < VIDMID_REIKNINGSHAEFT ? 'warn' : 'ok', 'Reikningshæft', H.reikningshaeft_pct + ' %', klst(H.reikningshaeft_klst) + ' klst · tímavinna + föst verk')
-        + kpi('', TF.HEITI.timavinna, klst((F.timavinna || 0) + (F.utan_verdskrar || 0)) + ' klst', (F.utan_verdskrar ? klst(F.utan_verdskrar) + ' klst utan verðskrár' : 'allt í verðskrá'))
-        + kpi('', TF.HEITI.fastur, klst(F.fastur) + ' klst', hlut('fastur') + ' % · Landspítali, Heklureitur, Dalvegur')
-        + kpi('', TF.HEITI.veikindi, klst(F.veikindi) + ' klst', hlut('veikindi') + ' % af tímum')
-        + kpi('', TF.HEITI.yfirbygging, klst(F.yfirbygging) + ' klst', hlut('yfirbygging') + ' % · almennt, heimavinna')
-        + kpi('', TF.HEITI.slokkvitaeki, klst(F.slokkvitaeki) + ' klst', hlut('slokkvitaeki') + ' % af tímum')
-        + (G ? kpi(GSTATE.opinLen ? 'warn' : 'ok', 'Gleymt að rukka?', GSTATE.opinLen ? '≈ ' + kr(GSTATE.kr) + ' kr' : '✓ ekkert', GSTATE.opinLen ? GSTATE.opinLen + ' verkstaður·mánuður · ' + klst(GSTATE.klst) + ' klst · allt árið' : 'allir unnir mánuðir eiga drög eða eru merktir í lagi') : kpi('', 'Gleymt að rukka?', '—', 'samanburður náðist ekki'))
-        + kpi(langir.length ? 'warn' : 'ok', 'Frávik', String(langir.length), 'dagar yfir ' + DAGTHAK + ' klst á mann')
-        + '</div>';
+      // Flísar — þrjú hópuð svæði svo augað sjái samtals / sundurliðun / ábendingar hvert fyrir sig (ekki 9 jafnþung box í einni röð)
+      const grp = (l, inner) => '<div class="tg-kpi-group"><div class="tg-kpi-group-l">' + esc(l) + '</div><div class="tg-kpis">' + inner + '</div></div>';
+      kpiEl.innerHTML = grp('Samtals' + (sad ? ' · þetta úrval' : ' · árið'),
+          kpi('', 'Tímar ' + ar + (sad ? ' (síað)' : ''), klst(alls) + ' klst', fr.length + ' færslur · ' + starfsmenn + ' starfsmenn')
+          + kpi(H.reikningshaeft_pct < VIDMID_REIKNINGSHAEFT ? 'warn' : 'ok', 'Reikningshæft', H.reikningshaeft_pct + ' %', klst(H.reikningshaeft_klst) + ' klst · tímavinna + föst verk'))
+        + grp('Eftir flokki',
+          kpi('', TF.HEITI.timavinna, klst((F.timavinna || 0) + (F.utan_verdskrar || 0)) + ' klst', (F.utan_verdskrar ? klst(F.utan_verdskrar) + ' klst utan verðskrár' : 'allt í verðskrá'))
+          + kpi('', TF.HEITI.fastur, klst(F.fastur) + ' klst', hlut('fastur') + ' % · Landspítali, Heklureitur, Dalvegur')
+          + kpi('', TF.HEITI.veikindi, klst(F.veikindi) + ' klst', hlut('veikindi') + ' % af tímum')
+          + kpi('', TF.HEITI.yfirbygging, klst(F.yfirbygging) + ' klst', hlut('yfirbygging') + ' % · almennt, heimavinna')
+          + kpi('', TF.HEITI.slokkvitaeki, klst(F.slokkvitaeki) + ' klst', hlut('slokkvitaeki') + ' % af tímum'))
+        + grp('Þarf athygli',
+          (G ? kpi(GSTATE.opinLen ? 'warn' : 'ok', 'Gleymt að rukka?', GSTATE.opinLen ? '≈ ' + kr(GSTATE.kr) + ' kr' : '✓ ekkert', GSTATE.opinLen ? GSTATE.opinLen + ' verkstaður·mánuður · ' + klst(GSTATE.klst) + ' klst · allt árið' : 'allir unnir mánuðir eiga drög eða eru merktir í lagi') : kpi('', 'Gleymt að rukka?', '—', 'samanburður náðist ekki'))
+          + kpi(langir.length ? 'warn' : 'ok', 'Frávik', String(langir.length), 'dagar yfir ' + DAGTHAK + ' klst á mann'));
 
       // 03 Nýting per starfsmann + 04 Per mánuð
       const flHaus = flDalkar.map(k => '<th class="n" title="' + esc(TF.HEITI[k]) + '">' + esc(STUTT[k] || k) + '</th>').join('');
@@ -433,10 +453,10 @@
       const stRows = S.starfsmenn.map(s => '<tr' + (s.klst >= 40 && s.reikningshaeft_pct < VIDMID_STARFSMADUR ? ' class="vantar"' : '') + '><td>' + esc(s.nafn) + '</td><td class="n">' + klst(s.klst) + '</td><td class="n">' + s.dagar + '</td><td class="n">' + klst(s.dagar ? s.klst / s.dagar : 0) + '</td><td class="n">' + s.reikningshaeft_pct + ' %</td><td class="n">' + (s.veikindadagar || '—') + '</td>' + flSellur(s.flokkar) + '</tr>').join('');
       const mnRows = S.manudir.map(m => '<tr><td>' + manTxt(m.manudur) + '</td><td class="n">' + klst(m.klst) + '</td><td class="n">' + m.reikningshaeft_pct + ' %</td>' + flSellur(m.flokkar) + '</tr>').join('')
         + (S.manudir.length > 1 ? '<tr class="samtals"><td>Samtals</td><td class="n">' + klst(alls) + '</td><td class="n">' + H.reikningshaeft_pct + ' %</td>' + flSellur(F) + '</tr>' : '');
-      nyEl.innerHTML = panel('03', '👥 Nýting per starfsmann', S.starfsmenn.length + ' starfsmenn' + (sad ? ' · síað' : ''),
+      nyEl.innerHTML = panel('03', 'Nýting per starfsmann', S.starfsmenn.length + ' starfsmenn' + (sad ? ' · síað' : ''),
           '<div class="tg-muted">Reikningshæft = tímavinna (líka utan verðskrár) + föst verk. Veikindadagar = dagar með veikindafærslu. Appelsínugul lína = minnst 40 klst og undir ' + VIDMID_STARFSMADUR + ' % reikningshæft (ábending, ekki dómur).</div>'
-          + (stRows ? '<div class="tg-scroll"><table class="tg-tbl"><thead><tr><th>Starfsmaður</th><th class="n">Klst</th><th class="n">Dagar</th><th class="n">Klst/dag</th><th class="n">Reikn.hæft</th><th class="n">Veik.dagar</th>' + flHaus + '</tr></thead><tbody>' + stRows + '</tbody></table></div>' : '<div class="tg-muted">Engar færslur í úrvalinu.</div>'))
-        + panel('04', '📅 Per mánuð', S.manudir.length + ' mánuðir' + (sad ? ' · síað' : ''),
+          + (stRows ? (flDalkar.length ? '<div class="tg-scroll-hint">↔ skrunaðu til hliðar til að sjá alla flokkadálkana</div>' : '') + '<div class="tg-scroll"><table class="tg-tbl"><thead><tr><th>Starfsmaður</th><th class="n">Klst</th><th class="n">Dagar</th><th class="n">Klst/dag</th><th class="n">Reikn.hæft</th><th class="n">Veik.dagar</th>' + flHaus + '</tr></thead><tbody>' + stRows + '</tbody></table></div>' : '<div class="tg-muted">Engar færslur í úrvalinu.</div>'))
+        + panel('04', 'Per mánuð', S.manudir.length + ' mánuðir' + (sad ? ' · síað' : ''),
           mnRows ? '<div class="tg-scroll"><table class="tg-tbl"><thead><tr><th>Mánuður</th><th class="n">Klst</th><th class="n">Reikn.hæft</th>' + flHaus + '</tr></thead><tbody>' + mnRows + '</tbody></table></div>' : '<div class="tg-muted">Engar færslur í úrvalinu.</div>');
 
       // 06 Frávik + færslur
