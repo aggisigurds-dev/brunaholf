@@ -1153,6 +1153,10 @@ body[data-skin="brunaholf"][data-v3] .tv-sub{color:var(--muted)}
 body[data-skin="brunaholf"][data-v3] .tv-select{background:#fff;color:#0b1c3d;border:1px solid #cdd9ea;border-radius:7px}
 body[data-skin="brunaholf"][data-v3] .tv-select option{background:#fff;color:#0b1c3d}
 body[data-skin="brunaholf"][data-v3] .tv-wrap .tvm-row.on{background:#eef3fb;box-shadow:inset 3px 0 0 #ff6702}
+body[data-skin="brunaholf"][data-v3] .tv-wrap .tv-kpi-l, body[data-skin="brunaholf"][data-v3] .tv-wrap div.l, body[data-skin="brunaholf"][data-v3] .tv-wrap .tvm-h4, body[data-skin="brunaholf"][data-v3] .tv-wrap .tvm-t th{text-transform:none;letter-spacing:0;color:#334a70}
+body[data-skin="brunaholf"][data-v3] .tv-wrap .tv-kpi-l, body[data-skin="brunaholf"][data-v3] .tv-wrap div.l, body[data-skin="brunaholf"][data-v3] .tv-wrap .tvm-h4{font-size:12px;font-weight:600}
+body[data-skin="brunaholf"][data-v3] .tv-wrap .tvm-t th{font-size:11px}
+body[data-skin="brunaholf"][data-v3] .tv-wrap .tv-num, body[data-skin="brunaholf"][data-v3] .tv-wrap .tv-rank, body[data-skin="brunaholf"][data-v3] .tv-wrap .tv-staff-val, body[data-skin="brunaholf"][data-v3] .tv-wrap .tv-pct{font-family:inherit;font-variant-numeric:tabular-nums}
 @media (max-width:900px){
   body[data-skin="brunaholf"][data-v3] .tv-wrap, body[data-skin="brunaholf"][data-v3] .tv-wrap .tvm-grid{grid-template-columns:minmax(0,1fr)}
   body[data-skin="brunaholf"][data-v3] .tv-wrap .tvm-grid>*{min-width:0;overflow-x:auto}
