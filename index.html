@@ -17974,7 +17974,7 @@ async function renderHreyfingar(t){
       const isHid=hidden.has(c.kt);
       const rows=c.movements.map(m=>{
         const isBank=m.kind==='banki', isPay=m.kind==='greidsla';
-        const label0=isBank?'🏦 Innborgun (banki)':isPay?'💰 Greitt (Payday)':(KIND[m.kind]||m.kind);
+        const label0=isBank?'🏦 Innborgun (banki)':isPay?(m.via==='handvirkt'?'✋ Merkt greitt (dags óþekkt)':'💰 Greitt (Payday)'):(KIND[m.kind]||m.kind);
         // 16.10.2026 (Agnar: „opna reikningana úr hreyfingarlistanum"): Payday-raðir með númeri verða hlekkur á
         // /api/payday-invoice-pdf?tilvisun=N (PDF-ið sjálft úr Payday, GET /invoices/{id}/pdf) — bæði tegund og tilvísun.
         const pdfHref=(!isBank && m.src==='payday' && m.ref && !/^#/.test(String(m.ref)))?('/api/payday-invoice-pdf?tilvisun='+encodeURIComponent(m.ref)):'';

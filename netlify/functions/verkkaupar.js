@@ -729,7 +729,8 @@ async function detail(name, medPost) {
         id: v.id, tilvisun: tilv || null, source: v.source || null, utgafudagur: utg || null, gjalddagi: v.gjalddagi || null,
         upphaed: upph, net: kr(v.hofudstoll) || Math.round(upph / 1.24), stada: v.stada,
         payday_greitt: v.greidsla_date || null,
-        banki: bk ? { dags: String(bk.bokunardagur).slice(0, 10), upphaed: kr(bk.upphaed) } : null,
+        payday_status: v.status || null,                  // 15.12.2026: til að merkja „greitt handvirkt" (Payday segir SENT) rétt í Hreyfingarlistanum
+        banki: bk ?{ dags: String(bk.bokunardagur).slice(0, 10), upphaed: kr(bk.upphaed) } : null,
         greitt: v.stada === 'greitt' || !!bk,
         falid: !!v.falid,                                // 13.12.2026: falið í Kröfu yfirliti — sést, telst ekki í summu (sama regla og samtals)
         payday_urelt: v.stada === 'ogreitt' && !!bk,      // Payday segir ógreitt en bankinn sýnir greiðslu
@@ -746,7 +747,15 @@ async function detail(name, medPost) {
       else hreyf.push({ dags: r.utgafudagur, texti: 'Kreditreikningur ' + (r.tilvisun || ''), debet: 0, kredit: -r.upphaed, pdf: r.pdf, tilvisun: r.tilvisun });
       if (r.upphaed > 0 && r.greitt) {
         if (r.banki) hreyf.push({ dags: r.banki.dags, texti: 'Greiðsla (banki) — reikn. ' + (r.tilvisun || ''), debet: 0, kredit: r.banki.upphaed, banki: true });
-        else hreyf.push({ dags: r.payday_greitt || r.gjalddagi || r.utgafudagur, texti: 'Greitt skv. Payday — reikn. ' + (r.tilvisun || '') + (r.payday_greitt ? '' : ' (dags óþekkt)'), debet: 0, kredit: r.upphaed });
+        else {
+          // 15.12.2026: línan sagði „Greitt skv. Payday" þótt Payday segði SENT og greiðslan væri handmerkt í Kröfu yfirliti (✓ Greitt) — sama regla
+          // og Hreyfingaryfirlit bókhaldsins (hreyfingar.js). Payday-staðan er sögð hreint út svo listinn ljúgi ekki um uppruna greiðslunnar.
+          const pdGreitt = /^paid$/i.test(String(r.payday_status || ''));
+          hreyf.push({ dags: r.payday_greitt || r.gjalddagi || r.utgafudagur,
+            texti: (pdGreitt ? 'Greitt skv. Payday' : 'Merkt greitt handvirkt') + ' — reikn. ' + (r.tilvisun || '')
+              + (pdGreitt ? (r.payday_greitt ? '' : ' (dags óþekkt)') : ' (Payday: ' + (r.payday_status || 'ógreitt') + ' · dags óþekkt)'),
+            debet: 0, kredit: r.upphaed });
+        }
       }
     }
     for (const b of bank) if (!bankUsed.has(b.id)) hreyf.push({ dags: String(b.bokunardagur).slice(0, 10), texti: 'Innborgun, ópöruð' + (b.skyring ? ' — ' + String(b.skyring).slice(0, 60) : ''), debet: 0, kredit: kr(b.upphaed), banki: true, oparad: true });

@@ -62,6 +62,11 @@ exports.handler = async (event) => {
     bank = await fetchAll('bok_bankafaerslur',
       'select=motadili_kt,upphaed,bokunardagur,skyring,skyring_greidslu&felag=eq.brunaholf&upphaed=gt.0');
   } catch (e) { return json(502, { error: e.message }); }
+  // 15.12.2026 (Agnar: „ósamræmi á hreyfingarlista"): handvirkt „✓ Greitt" úr Kröfu yfirliti (krofur_yfirlit_meta.paid) ræður líka hér —
+  // sama regla og Kröfu yfirlit, Skuldunautar (debtors.js) og Hreyfingarlisti verkkaupa. Án þess sýndi þessi listi reikning sem ógreiddan
+  // (Payday segir SENT) meðan Hreyfingarlistinn á verkkaupa sýndi hann greiddan, og staðan á sama fyrirtæki var tvær tölur.
+  // Lestur má bregðast: þá gildir Payday-staðan ein og sér, eins og áður.
+  const handGreitt = new Set(await fetchAll('krofur_yfirlit_meta', 'select=inv_key&paid=eq.true').then((rs) => rs.map((x) => x.inv_key)).catch(() => []));
 
   const today = new Date().toISOString().slice(0, 10);
   const cust = new Map(); // kt -> { kt, names{}, mv:[] }
@@ -95,6 +100,9 @@ exports.handler = async (event) => {
     c.mv.push({ date: r.utgafudagur || r.gjalddagi || r.greidsla_date || null, kind, ref: refOf(r), delta: amt, via: null, text: null, cancelled, src: lc(r.source) || null });
     if (isPaid(st) && amt > 0) {
       c.mv.push({ date: r.greidsla_date || r.utgafudagur || r.gjalddagi || null, kind: 'greidsla', ref: refOf(r), delta: -amt, via: 'payday', text: null, src: lc(r.source) || null });
+    } else if (amt > 0 && !credit && !cancelled && handGreitt.has(`${r.source || 'x'}|${r.tilvisun || r.id}`)) {
+      // Merkt greitt handvirkt þótt Payday segi enn SENT. Greiðsludagurinn er óþekktur: sama varaleið og Hreyfingarlisti verkkaupa (gjalddagi).
+      c.mv.push({ date: r.greidsla_date || r.gjalddagi || r.utgafudagur || null, kind: 'greidsla', ref: refOf(r), delta: -amt, via: 'handvirkt', text: 'Merkt greitt handvirkt — Payday segir enn ' + (r.status || 'ógreitt'), src: lc(r.source) || null });
     }
   }
 
