@@ -3033,11 +3033,7 @@ function render(){
   $brandTitle.textContent = tabNafn(t);
   document.body.dataset.tab = t.id;
   // Brunahólf V3 á efninu (css/theme.css): síðurnar undir Daglegt og Vinna.
-<<<<<<< HEAD
-  document.body.toggleAttribute('data-v3', ['fjarmalyfirlit','krofuyfirlit','eydublod','tvmaeting','bokhald','efniskostnadur','nlsh','ajour','vidskiptavinir','timagreining','timavera'].includes(t.id));
-=======
-  document.body.toggleAttribute('data-v3', ['fjarmalyfirlit','krofuyfirlit','eydublod','tvmaeting','bokhald','efniskostnadur','nlsh','ajour','vidskiptavinir','timagreining','gerdreikninga'].includes(t.id));
->>>>>>> 33c855e (feat(v3): style Gerd reikninga & Efnislisti (.gb2) in Brunaholf V3 design system [deploy])
+  document.body.toggleAttribute('data-v3', ['fjarmalyfirlit','krofuyfirlit','eydublod','tvmaeting','bokhald','efniskostnadur','nlsh','ajour','vidskiptavinir','timagreining','timavera','gerdreikninga'].includes(t.id));
   try{ if(window.cgSyncBanner) window.cgSyncBanner(); }catch(_){}
   if(t.id==='dagurinn') return renderDagurinn(t);
   if(t.id==='yfirlit') return renderYfirlit(t);
