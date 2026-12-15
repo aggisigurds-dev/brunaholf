@@ -537,11 +537,17 @@ async function detail(name, medPost) {
   // sama vikmörk og teiknaSaga notar í Reikningagerð „06 Fyrri reikningar".
   const invoicedDrafts = drafts.filter((d) => d.status === 'invoiced' && (sami(d) || wsNames.includes(d.worksite_name)) && (+d.total_m_vsk || 0) > 0);
   const draftUsed = new Set();
+  // 15.12.2026 (Agnar: „ég vil sjá hvað ég á eftir að rukka og að ég sé með réttar upplýsingar"): drög sem K.sjalfvirkTenging hefur þegar tengt
+  // við reikninginn (t.d. endurgerður reikningur: ógiltur + kredit + nýr með 10 % lægri upphæð) ganga á undan upphæðarpörun — annars sýndi
+  // reikningurinn „án draga" og Rukkaðir tímar vantaði tímana þótt Kröfu yfirlit sæi tenginguna.
+  const tengdVid = (d, v) => { const t = tenging.get(K.draftKey(d)); return !!t && String(t.id) === String(v.id); };
+  const tengdDrog = drafts.filter((d) => (sami(d) || wsNames.includes(d.worksite_name)) && !['void', 'skipped'].includes(String(d.status || '')));
   for (const v of inv2) {
     if (v.stada === 'drog' || v.stada === 'ogilt' || v.falid) continue;
     const amt = kr(v.upphaed_total);
     if (!(amt > 0)) continue;
-    const hit = invoicedDrafts.find((d) => !draftUsed.has(d) && Math.abs(kr(d.total_m_vsk) - amt) <= 2);
+    const hit = tengdDrog.find((d) => !draftUsed.has(d) && tengdVid(d, v))
+      || invoicedDrafts.find((d) => !draftUsed.has(d) && Math.abs(kr(d.total_m_vsk) - amt) <= 2);
     if (!hit) continue;
     draftUsed.add(hit);
     v.draft_match = { worksite_name: hit.worksite_name, work_month: hit.work_month };
@@ -719,6 +725,7 @@ async function detail(name, medPost) {
       let dr = null;
       if (upph > 0) {
         dr = fDrog.find((d) => !drogUsed.has(d) && d.payday_invoice_id != null && Number(d.payday_invoice_id) === Number(v.id))
+          || fDrog.find((d) => !drogUsed.has(d) && tengdVid(d, v))   // 15.12.2026: sama tenging og Kröfu yfirlit (K.sjalfvirkTenging) — líka endurgerður reikningur með breyttri upphæð
           || fDrog.find((d) => !drogUsed.has(d) && String(d.status) === 'invoiced' && Math.abs(kr(d.total_m_vsk) - upph) <= Math.max(2, upph * 0.005))
           || fDrog.find((d) => !drogUsed.has(d) && Math.abs(kr(d.total_m_vsk) - upph) <= Math.max(2, upph * 0.005)) || null;
         if (dr) drogUsed.add(dr);
@@ -738,6 +745,8 @@ async function detail(name, medPost) {
         verkstadur: v.worksite_match || (dr && dr.worksite_name) || (v.draft_match && v.draft_match.worksite_name) || null,
         drog: dr ? { verkstadur: dr.worksite_name, manudur: dr.work_month, timar: Math.round((hTimar || Number(dr.timavera_klst_vid_vistun) || 0) * 10) / 10,
           timar_aaetlad: !hTimar && Number(dr.timavera_klst_vid_vistun) > 0, efni: kr(dr.materials_total) } : null,
+        // Endurgerður reikningur: ógilti reikningurinn sem hann leysti af hólmi (fylgiskjölin — Efnislistinn — hanga á honum, sjá hér að neðan)
+        ogiltur_tilv: (() => { const t = dr && tengdVid(dr, v) ? tenging.get(K.draftKey(dr)) : null; return t && t.endurgerdur ? String(t.endurgerdur.ogiltur) : null; })(),
       };
     });
     // Hreyfingarlisti: reikningar (+), kreditreikningar (−), greiðslur (−: bankinn, annars Payday-greiðsludagur), ópöruð innborgun (−)
@@ -767,14 +776,31 @@ async function detail(name, medPost) {
     // reikninga í eina innborgun) — stöðu GG verk sýndi ranglega -17,2 m.kr. í stað réttu 0 kr. (mælt).
     let stada = 0; for (const h of hreyf) { if (!h.oparad) stada += (h.debet || 0) - (h.kredit || 0); h.stada = stada; }
     // 11.12.2026 — afrit úr Payday (payday-skjol-background): reikningurinn + fylgiskjöl (Efnislistar) festast á hvern reikning.
-    const reikIds = reik.filter((r) => r.source === 'payday' && Number(r.id) > 0).map((r) => Number(r.id));
+    // 15.12.2026 (Agnar: „og hvar eru andskotans efnislistarnir"): endurgerður reikningur fær fylgiskjölin (Efnislistann) af ógilta reikningnum sem hann
+    // leysti af hólmi — bókarinn gaf nýja reikninginn út án viðhengis, Efnislistinn hékk áfram á þeim ógilta (sem er ekki sýndur sem reikningur).
+    const ogiltId = (r) => { if (!r.ogiltur_tilv) return null; const o = inv2.find((x) => String(x.source || '').toLowerCase() === 'payday' && String(x.tilvisun) === String(r.ogiltur_tilv)); return o ? Number(o.id) : null; };
+    const reikIds = [...new Set([
+      ...reik.filter((r) => r.source === 'payday' && Number(r.id) > 0).map((r) => Number(r.id)),
+      ...reik.map(ogiltId).filter((x) => x > 0),
+    ])];
     const skjolRows = reikIds.length ? await sb(`payday_skjol?select=id,invoice_id,tegund,skraarnafn,staerd&tegund=neq.kannad&invoice_id=in.(${reikIds.join(',')})&order=tegund.desc,id.asc&limit=2000`).catch(() => []) : [];
-    for (const r of reik) r.skjol = skjolRows.filter((x) => Number(x.invoice_id) === Number(r.id))
-      .map((x) => ({ id: x.id, tegund: x.tegund, nafn: x.skraarnafn, staerd: x.staerd, url: '/api/payday-skjol?skra=' + x.id }));
+    for (const r of reik) {
+      r.skjol = skjolRows.filter((x) => Number(x.invoice_id) === Number(r.id))
+        .map((x) => ({ id: x.id, tegund: x.tegund, nafn: x.skraarnafn, staerd: x.staerd, url: '/api/payday-skjol?skra=' + x.id }));
+      const oid = ogiltId(r);
+      if (oid) for (const x of skjolRows) if (Number(x.invoice_id) === oid && x.tegund === 'fylgiskjal') {
+        r.skjol.push({ id: x.id, tegund: 'fylgiskjal', nafn: 'úr ógiltum ' + r.ogiltur_tilv + ': ' + (x.skraarnafn || 'fylgiskjal'), staerd: x.staerd, url: '/api/payday-skjol?skra=' + x.id });
+      }
+    }
     const s = (f) => reik.reduce((a, r) => a + (f(r) || 0), 0);
     const tvM = (timavera.byMonth || []);
     uppgjor = {
       reikningar: reik.sort((a, b) => String(b.utgafudagur || '').localeCompare(String(a.utgafudagur || ''))),
+      // 15.12.2026 (Agnar: „bættu við plús svo ég geti tengt þá við sjálfur"): drög greiðandans sem enginn reikningur hefur tekið — ＋ á reikningsröð býður þau.
+      otengd_drog: fDrog.filter((d) => !drogUsed.has(d) && d.payday_invoice_id == null && String(d.status) !== 'merged')
+        .map((d) => ({ id: d.id, worksite_name: d.worksite_name, work_month: d.work_month, status: d.status || null, total_m_vsk: kr(d.total_m_vsk),
+          timar: Math.round(((Number(d.hours_dagvinna) || 0) + (Number(d.hours_eftirvinna) || 0)) * 10) / 10 }))
+        .sort((a, b) => String(b.work_month || '').localeCompare(String(a.work_month || ''))),
       hreyfingar: hreyf,
       banki_til: bankSidast.length ? String(bankSidast[0].bokunardagur).slice(0, 10) : null,
       samtals: {

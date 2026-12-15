@@ -4494,6 +4494,36 @@ function renderVidskiptavinir(t) {
     const p = col.querySelector('#vk-pane-' + nafn);
     if (p && p._opna && !p._opnad) { p._opnad = true; p._opna(); }      // rammar eru smíðaðir fyrst þegar flipinn er opnaður
   }
+  // 15.12.2026 (Agnar: „bættu við plús svo ég geti tengt þá við sjálfur"): ＋ á reikningsröð í Uppgjöri — velja drögin (Efnislistann) og tengja við reikninginn.
+  // Sama skrifleið og Gerð reikninga notar: POST /api/invoice-drafts { payday_invoice_id, status:'invoiced' }. Aðeins ótengd drög greiðandans eru boðin.
+  function vkTengjaDrog(name, d, col, invId, tilv){
+    const L = (d.uppgjor && d.uppgjor.otengd_drog) || [];
+    const old = document.getElementById('vk-tengja-ov'); if (old) old.remove();
+    const ov = document.createElement('div'); ov.id = 'vk-tengja-ov';
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+    const rows = L.map(x => '<button type="button" class="vk-edit-btn" data-id="' + escapeAttr(String(x.id)) + '" style="display:block;width:100%;text-align:left;margin:0 0 6px">' + escapeHtml(x.worksite_name || '—') + ' · ' + escapeHtml(vkMonth(x.work_month)) + ' · ' + vkKlst(x.timar) + ' klst · ' + vkMoney(x.total_m_vsk) + ' kr <small>(' + escapeHtml(x.status || '') + ')</small></button>').join('');
+    ov.innerHTML = '<div style="background:#fff;color:#1a1a1a;border-radius:12px;max-width:560px;width:100%;max-height:80vh;overflow:auto;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35)">'
+      + '<div style="font-weight:700;font-size:16px;margin-bottom:4px">Tengja Efnislista við reikning ' + escapeHtml(String(tilv || '')) + '</div>'
+      + '<div class="vk-muted" style="font-size:12.5px;margin-bottom:10px">Veldu drögin sem reikningurinn var gerður úr. Tímarnir og efnið koma þá í Rukkaðir tímar og Efnislista-takkinn á reikninginn.</div>'
+      + (rows || '<div class="vk-muted">Engin ótengd drög hjá þessum greiðanda.</div>')
+      + '<div data-st style="font-size:12.5px;margin:6px 0"></div><div style="text-align:right"><button type="button" class="vk-edit-btn" data-loka style="margin:0">Loka</button></div></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', async e => {
+      if (e.target === ov || e.target.closest('[data-loka]')) { ov.remove(); return; }
+      const b = e.target.closest('button[data-id]'); if (!b) return;
+      const x = L.find(y => String(y.id) === b.dataset.id); if (!x) return;
+      const st = ov.querySelector('[data-st]'); st.style.color = ''; st.textContent = 'Tengi…';
+      try {
+        const r = await fetch('/api/invoice-drafts', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin',
+          body: JSON.stringify({ id: x.id, worksite_name: x.worksite_name, work_month: x.work_month, payday_invoice_id: invId, status: 'invoiced', updated_by: 'Uppgjör ＋ Tengja (handvirkt)' }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || j.error) throw new Error(j.error || ('HTTP ' + r.status));
+        const r2 = await fetch('/api/verkkaupar?name=' + encodeURIComponent(name), { cache: 'no-store' }); const nd = await r2.json();
+        if (r2.ok && !nd.error) { VKDETAIL[name] = nd; buaFlipa(name, nd, col); }
+        ov.remove();
+      } catch (err) { st.style.color = '#b42318'; st.textContent = 'Tókst ekki: ' + (err.message || err); }
+    });
+  }
   function buaFlipa(name, d, col){
     const stadir = d.stadir || [], vh = d.verkstadir_heimili || [], info = d.info || {}, VSV = window.BhVerkstadur;
     // 03.11.2026 (Agnar: „er ekki hægt að láta greininguna geyma fyrirtækið bara í brunahólf, þau sem eru þarna"): verkstaðir greiðandans
@@ -4542,6 +4572,7 @@ function renderVidskiptavinir(t) {
             const af = rk ? rk.url : r.pdf;
             return (af ? '<a class="vk-pdf" href="' + escapeAttr(af) + '" target="_blank" rel="noopener">📄 Afrit</a>' : '')
               + (r.drog && r.drog.verkstadur && r.drog.manudur ? ' <button class="vk-edit-btn" data-vk-open="' + escapeAttr(r.drog.verkstadur) + '" data-vk-month="' + escapeAttr(r.drog.manudur) + '" style="margin:0" title="Efnislistinn sem reikningurinn var gerður úr">📄 Efnislisti</button>' : '')
+              + (!r.drog && r.upphaed > 0 && r.source === 'payday' && Number(r.id) > 0 ? ' <button class="vk-edit-btn" data-vk-tengja="' + escapeAttr(String(r.id)) + '" data-vk-tilv="' + escapeAttr(r.tilvisun || '') + '" style="margin:0" title="Tengja Efnislista (drög) við þennan reikning">＋ Efnislisti</button>' : '')
               + fy.map(x => ' <a class="vk-pdf" href="' + escapeAttr(x.url) + '" target="_blank" rel="noopener" title="' + escapeAttr(x.nafn || 'Fylgiskjal') + '">📎 ' + escapeHtml(String(x.nafn || 'Fylgiskjal').replace(/\.[a-z0-9]+$/i, '').slice(0, 28)) + '</a>').join('');
           })() + '</td></tr>').join('');
         const H = U.hreyfingar || [];
@@ -4579,6 +4610,7 @@ function renderVidskiptavinir(t) {
           + (E.length ? '<div class="vk-up-scroll"><table class="vk-tv-tbl"><thead><tr><th>Dags.</th><th>Nr.</th><th>Verkstaður</th><th class="n">Án vsk</th><th class="n">Endurrukkað</th><th></th></tr></thead><tbody>' + eRows + '</tbody></table></div>' : '<div class="vk-muted">Engir Redder-reikningar paraðir við verkstaði greiðandans.</div>') + '</details></div>'
           + (K.length ? '<div class="vk-sec"><details class="vk-up-det"><summary>Aðrir kostnaðarreikningar <small>' + K.length + ' · ' + vkMoney(S.kostnadur) + ' kr</small></summary><table class="vk-tv-tbl"><thead><tr><th>Dags.</th><th>Seljandi</th><th>Nr.</th><th class="n">Upphæð</th></tr></thead><tbody>' + kRows + '</tbody></table></details></div>' : '');
         pu.querySelectorAll('[data-vk-open]').forEach(b => b.addEventListener('click', () => { if (typeof grOpenWorksite === 'function') grOpenWorksite(b.dataset.vkOpen, b.dataset.vkMonth); }));
+        pu.querySelectorAll('[data-vk-tengja]').forEach(b => b.addEventListener('click', () => vkTengjaDrog(name, d, col, Number(b.dataset.vkTengja), b.dataset.vkTilv)));
         // Ársían á Hreyfingarlistanum (14.12.2026) — allt H er þegar sótt, síað og endurteiknað hér, ekkert nýtt netkall.
         const vkHreyfSel = pu.querySelector('#vk-hreyf-ar');
         if (vkHreyfSel) {
