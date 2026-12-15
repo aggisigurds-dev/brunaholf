@@ -147,7 +147,10 @@
     var nlshMonthKr = nlshCur ? (+nlshCur.revenue_m_vsk||0) : 0;
     var nlshCumKr = nlshBy.length ? (+nlshBy[nlshBy.length-1].cum_revenue_m_vsk||0) : 0;
     var nlshList = nlshBy.slice().reverse().map(function(m){ return { label: mlabel(m.month), sub: (m.holes||0)+' göt', kr: +m.revenue_m_vsk||0 }; });
-    var bruHeildKr = (+d.bru_payday_ogreitt.kr||0) + (+d.bru_osendar.kr||0);
+    // 15.12.2026 (Agnar: „þetta á allt að vera samræmt og rétt“): „Ósendar kröfur“ Brunahólfs er SAMA tala og „Ósent“ á Kröfu yfirliti (CG-02):
+    // drög liðinna mánaða + unnin vinna án draga. Drög líðandi mánaðar telur Kröfu yfirlit í „Áunnið í mán.“, ekki hér.
+    var ky = d.bru_osent_ky || { kr:(+d.bru_osendar.kr||0), n:(+d.bru_osendar.n||0), list:d.bru_osendar.list||[], heimild:'varaleid' };
+    var bruHeildKr = (+d.bru_payday_ogreitt.kr||0) + (+ky.kr||0);
     var A=d.slokk, warnHtml = (d.warnings&&d.warnings.length)? '<div class="warn">⚠ '+d.warnings.map(function(w){return w.replace(/</g,'&lt;');}).join('<br>')+'</div>' : '';
     var mon3 = MON3[(+String(d.month||'').split('-')[1])-1] || '';
     var meta = document.getElementById('fy-meta');
@@ -181,8 +184,11 @@
       '<section>'+sh('🏢 Brunahólf — kröfur', bruHeildKr) +
         '<div class="grid">' +
           card('card--amber', 'Ógreiddar í Payday', d.bru_payday_ogreitt.kr, d.bru_payday_ogreitt.n+' kröfur', d.bru_payday_ogreitt.list) +
-          card('card--blue', 'Ósendar kröfur'+(d.bru_osendar.heimild==='krofu-yfirlit-bru'?'':' ⚠ varaleið'), d.bru_osendar.kr, d.bru_osendar.n+' drög · bíður sendingar', d.bru_osendar.list, LINK_BRU) +
-          card('card--sub', 'Heildarkröfur (millisamtala)', bruHeildKr, ((+d.bru_payday_ogreitt.n||0)+(+d.bru_osendar.n||0))+' kröfur og drög', (d.bru_payday_ogreitt.list||[]).concat(d.bru_osendar.list||[])) +
+          card('card--blue', 'Ósendar kröfur'+(ky.heimild==='kroufu-yfirlit-cg02'?'':' ⚠ vinna án draga vantar'), ky.kr,
+            ky.n+' drög'+(ky.vinna_an_draga_kr>0?' + vinna án draga':'')+' · liðnir mánuðir · bíður sendingar', ky.list, LINK_BRU +
+            (ky.aunnid_drog_kr>0 ? '<div class="cstamp"><span class="cs-n">Drög líðandi mánaðar ('+kr(ky.aunnid_drog_kr)+', '+ky.aunnid_drog_n+' drög) eru í Áunnið, ekki hér — eins og á Kröfu yfirliti</span></div>' : '') +
+            (ky.updated_at ? '<div class="cstamp">'+stampHtml(Date.parse(ky.updated_at),'úr Kröfu yfirliti (CG-02)',360,false)+'</div>' : '')) +
+          card('card--sub', 'Heildarkröfur (millisamtala)', bruHeildKr, ((+d.bru_payday_ogreitt.n||0)+(+ky.n||0))+' kröfur og drög', (d.bru_payday_ogreitt.list||[]).concat(ky.list||[])) +
           card('card--hero', 'Áunnið Tímavera — '+mlabel(d.month), d.timavera_manudur.kr,
             String(d.timavera_manudur.klst).replace('.',',')+' klst · taxti '+kr(d.taxti_mvsk)+'/klst' + (d.timavera_manudur.i_drogum_klst>0 ? ' · þar af '+String(d.timavera_manudur.i_drogum_klst).replace('.',',')+' klst ('+kr(d.timavera_manudur.i_drogum_kr)+') þegar í drögum' : ''), d.timavera_manudur.list, LINK_TIMI) +
           (nlshBy.length ? card('card--hero', 'Áunnið NLSH (Landsspítalinn)', nlshMonthKr, 'þessi mánuður · uppsafnað í ár '+kr(nlshCumKr), nlshList) : '') +
