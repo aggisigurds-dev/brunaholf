@@ -1236,3 +1236,112 @@ details.ef-man:not([open])>summary{margin-bottom:0;border-bottom:0}
   .ky-card .ky-card-head > div[style*="margin-left:auto"] > .ky-total .v{margin-top:0;font-size:21px}
 }
 }
+
+/* ------------------------------------------------------------
+   BRUNAHÓLF V3 — GERÐ REIKNINGA & EFNISLISTI (.gb2)
+   15.12.2026: Tekur Gerð Reikninga og Efnislista-ritilinn (.gb2) inn í
+   Brunahólf V3 hönnunarkerfið þegar data-skin="brunaholf" og data-v3 eru virk.
+   Boss-þemað helst 100% óbreytt.
+   ------------------------------------------------------------ */
+body[data-skin="brunaholf"][data-v3] .gr-summary{background:linear-gradient(180deg,#123a6e,#071c3e);border:1px solid #071c3e;border-top:3px solid #ff6702;border-radius:7px;box-shadow:0 2px 8px rgba(2,25,60,.18)}
+body[data-skin="brunaholf"][data-v3] .gr-card{background:#fff;border-color:#cdd9ea;border-radius:7px;box-shadow:0 1px 2px rgba(2,25,60,.08)}
+body[data-skin="brunaholf"][data-v3] .gr-card.gr-todo{border-left:4px solid #ff6702}
+body[data-skin="brunaholf"][data-v3] .gr-btn-primary,
+body[data-skin="brunaholf"][data-v3] .gr-viewtog .gr-vt.on{background:linear-gradient(180deg,#123a6e,#071c3e);border-color:#071c3e;color:#fff}
+body[data-skin="brunaholf"][data-v3] .gr-viewtog{border-color:#cdd9ea;border-radius:7px}
+body[data-skin="brunaholf"][data-v3] .gr-logo-btn{border-color:#cdd9ea;border-radius:7px;color:#0b1c3d}
+
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2{background:rgba(7,28,62,.54);backdrop-filter:blur(3px)}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-modal{background:#e9f0fa;border:1px solid #cdd9ea;border-radius:10px;box-shadow:0 24px 64px rgba(2,25,60,.36);font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;color:#0b1c3d}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-head{background:linear-gradient(180deg,#123a6e,#071c3e);border-bottom:1px solid #071c3e;color:#eef3fb}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-head::after{height:2px;background:#ff6702}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-title{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;filter:none;font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700;letter-spacing:-.01em}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-sep{background:rgba(255,255,255,.18)}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-crumb{color:#a9c4ea}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-crumb i{color:#6f8db8}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-crumb b{color:#fff}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-plate{background:rgba(255,255,255,.1);border:1px solid rgba(255,103,2,.65);color:#ffd4b8;box-shadow:none;font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:10.5px;letter-spacing:.06em}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-status{box-shadow:0 1px 2px rgba(0,0,0,.25)}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-status.unsaved{background:linear-gradient(180deg,#c8500a,#9a3404);border-color:#7c2a03;color:#fff}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-status.unsaved .boss-led{background:#ffd29d;box-shadow:0 0 6px #ff914d}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-head .gr-x{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;box-shadow:none;border-radius:7px}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-head .gr-x:hover{background:rgba(255,255,255,.16)}
+
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tt{background:#fff;border-bottom:1px solid #dce5f2}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-h1{font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;color:#0b1c3d;font-weight:700}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tt .gb-meta{color:#51607d}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tt .gb-meta b,
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tt .gb-meta .gb-custlink{color:#0b1c3d;border-bottom-color:#94a3b8}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tt .gb-meta .gb-custlink:hover{color:#123a6e;border-bottom-color:#ff6702}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-key{background:#fff;border:1px solid #cdd9ea;border-radius:7px;box-shadow:0 1px 2px rgba(2,25,60,.08);color:#0b1c3d}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-key:hover,
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-key[aria-pressed="true"]{background:#eef3fb;border-color:#123a6e}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 #gr-save{background:linear-gradient(180deg,#c8500a,#b34105);border:1px solid #b34105;color:#fff;text-shadow:none;box-shadow:0 1px 2px rgba(255,103,2,.35);border-radius:7px;font-weight:700}
+
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-sec,
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tabbox,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-kpi{background:#fff;border:1px solid #cdd9ea;border-radius:7px;box-shadow:0 1px 2px rgba(2,25,60,.08)}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-sec::before,
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tabbox::before,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-kpi::before{left:0;right:0;height:3px;border-radius:7px 7px 0 0;background:#ff6702}
+
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-sec-h,
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tabbar,
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-kh{background:#f6faff;border-bottom:1px solid #e3ebf6;border-radius:7px 7px 0 0}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-sec-t,
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-kh{font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;color:#0b1c3d}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-sec .boss-plate{background:linear-gradient(180deg,#123a6e,#071c3e);border-color:#071c3e;color:#fff;text-shadow:none;box-shadow:inset 0 -2px 0 #ff6702;border-radius:4px;font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-mbtn{color:#334a70}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-mbtn:hover,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-mbtn.gr-btn-primary{background:#eef3fb;border-color:#cdd9ea;color:#0b1c3d}
+
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tab{color:#51607d}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tab i{color:#b34105;font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tab:hover,
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tab.on{color:#0b1c3d}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tab.on::after{background:#ff6702;height:3px}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tc{background:#eef3fb;color:#334a70;border:1px solid #dce5f2}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tdot{background:#ff6702;box-shadow:0 0 0 3px rgba(255,103,2,.18)}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tsum{color:#0b1c3d}
+
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-kpi .k{border-right:0;box-shadow:none;border-bottom:1px solid #eef3fb}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-kpi .kl{color:#51607d;font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11px;font-weight:600;letter-spacing:0;text-transform:none}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-kpi .kv{color:#0b1c3d}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-kpi .k.total{background:linear-gradient(180deg,#123a6e,#071c3e);border-bottom:0;padding:12px 16px;margin-top:4px;border-top:2px solid #ff6702}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-kpi .k.total .kl{color:#a9c4ea;text-transform:uppercase;letter-spacing:.08em;font-size:10px}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-kpi .k.total .kv{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;-webkit-text-fill-color:#fff;filter:none;text-shadow:none;font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:24px;font-weight:700}
+
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-f input,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-f textarea,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-mat-line input,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-mat-add select,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-dates2,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-unit,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-tbk-r input{background:#fff;border-color:#cdd9ea;box-shadow:none;color:#0b1c3d;border-radius:6px}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-manual,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-hstrip,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-tbk,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-tbk-r.head,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-tbk-foot,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-yf{background:#f6faff;border-color:#dce5f2;color:#334a70;box-shadow:none}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-hstrip.warn{background:#fdf4df;border-color:#f0d08f;color:#0b1c3d}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-hstrip #gr-fill-hours,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-btn,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 #gr-mat-custom,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-notes-btn,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-notes-grow,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-tbk-ic,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-saga-btn,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-redder-open{background:#fff;border:1px solid #cdd9ea;border-radius:7px;box-shadow:0 1px 2px rgba(2,25,60,.06);color:#0b1c3d}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-hstrip #gr-fill-hours:hover,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-btn:hover,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-saga-btn:hover{background:#eef3fb;border-color:#123a6e}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-actions{background:#fff;border-top:1px solid #cdd9ea;margin:0;padding:10px 18px}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-actions .gb-obs{background:linear-gradient(180deg,#123a6e,#071c3e);border-color:#071c3e;color:#fff;text-shadow:none}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-actions .gb-obs:hover{filter:brightness(1.08)}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-prev-h{color:#0b1c3d;font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-saga-r:hover{background:#f6faff}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-saga-f{border-top-color:#cdd9ea;color:#0b1c3d}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tabs{background:#eef3fb;border-top-color:#cdd9ea}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tabs button{color:#51607d}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tabs button.active{color:#0b1c3d;border-image:none;border-bottom:3px solid #ff6702}
