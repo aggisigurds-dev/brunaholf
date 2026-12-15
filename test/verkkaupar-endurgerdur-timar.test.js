@@ -67,7 +67,7 @@ test('endurgerður reikningur fær fylgiskjal (Efnislista) ógilta reikningsins;
   const r = u.reikningar.find((x) => x.tilvisun === '502');
   const fy = r.skjol.filter((x) => x.tegund === 'fylgiskjal');
   assert.equal(fy.length, 1, 'Efnislistinn af ógilta reikningnum');
-  assert.match(fy[0].nafn, /úr ógiltum 500/);
+  assert.match(fy[0].nafn, /gamli, úr 500/);
   assert.equal(r.skjol.filter((x) => x.tegund === 'reikningur').length, 1, 'ógilti reikningurinn sjálfur er ekki afritaður á þann nýja');
   assert.deepEqual(u.otengd_drog.map((x) => x.id), [12], 'aðeins ótengd drög í ＋ (10 er tengt 502)');
   SKJOL = [];

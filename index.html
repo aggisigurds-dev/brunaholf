@@ -4571,7 +4571,7 @@ function renderVidskiptavinir(t) {
             const sk = r.skjol || [], rk = sk.find(x => x.tegund === 'reikningur'), fy = sk.filter(x => x.tegund === 'fylgiskjal');
             const af = rk ? rk.url : r.pdf;
             return (af ? '<a class="vk-pdf" href="' + escapeAttr(af) + '" target="_blank" rel="noopener">📄 Afrit</a>' : '')
-              + (r.drog && r.drog.verkstadur && r.drog.manudur ? ' <button class="vk-edit-btn" data-vk-open="' + escapeAttr(r.drog.verkstadur) + '" data-vk-month="' + escapeAttr(r.drog.manudur) + '" style="margin:0" title="Efnislistinn sem reikningurinn var gerður úr">📄 Efnislisti</button>' : '')
+              + (r.drog && r.drog.verkstadur && r.drog.manudur ? ' <button class="vk-edit-btn" data-vk-open="' + escapeAttr(r.drog.verkstadur) + '" data-vk-month="' + escapeAttr(r.drog.manudur) + '" style="margin:0" title="' + (fy.length ? 'Opnar ritilinn (Gerð reikninga) — býr til NÝTT skjal úr drögunum. Upprunalega PDF-ið er 📎 hér til hægri.' : 'Efnislistinn sem reikningurinn var gerður úr') + '">' + (fy.length ? '✎ Ritill' : '📄 Efnislisti') + '</button>' : '')
               + (!r.drog && r.upphaed > 0 && r.source === 'payday' && Number(r.id) > 0 ? ' <button class="vk-edit-btn" data-vk-tengja="' + escapeAttr(String(r.id)) + '" data-vk-tilv="' + escapeAttr(r.tilvisun || '') + '" style="margin:0" title="Tengja Efnislista (drög) við þennan reikning">＋ Efnislisti</button>' : '')
               + fy.map(x => ' <a class="vk-pdf" href="' + escapeAttr(x.url) + '" target="_blank" rel="noopener" title="' + escapeAttr(x.nafn || 'Fylgiskjal') + '">📎 ' + escapeHtml(String(x.nafn || 'Fylgiskjal').replace(/\.[a-z0-9]+$/i, '').slice(0, 28)) + '</a>').join('');
           })() + '</td></tr>').join('');

@@ -789,7 +789,7 @@ async function detail(name, medPost) {
         .map((x) => ({ id: x.id, tegund: x.tegund, nafn: x.skraarnafn, staerd: x.staerd, url: '/api/payday-skjol?skra=' + x.id }));
       const oid = ogiltId(r);
       if (oid) for (const x of skjolRows) if (Number(x.invoice_id) === oid && x.tegund === 'fylgiskjal') {
-        r.skjol.push({ id: x.id, tegund: 'fylgiskjal', nafn: 'úr ógiltum ' + r.ogiltur_tilv + ': ' + (x.skraarnafn || 'fylgiskjal'), staerd: x.staerd, url: '/api/payday-skjol?skra=' + x.id });
+        r.skjol.push({ id: x.id, tegund: 'fylgiskjal', nafn: 'Efnislisti (gamli, úr ' + r.ogiltur_tilv + ') — ' + (x.skraarnafn || 'fylgiskjal'), staerd: x.staerd, url: '/api/payday-skjol?skra=' + x.id });
       }
     }
     const s = (f) => reik.reduce((a, r) => a + (f(r) || 0), 0);
