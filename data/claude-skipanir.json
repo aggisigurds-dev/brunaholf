@@ -1,6 +1,6 @@
 {
   "_lysing": "Claude-skipanir á agentaborðinu í Jarvis (flipinn „Claude-skipanir“ í mælalínu agentanetsins, js/agentanet.js). Það sem Agnar skrifar í Claude-lotu og hvernig það er ræst. Bættu línu hér þegar ný skipun, skill eða plugin er sett upp. Skills og agentar í agentaskránni (js/agents-registry.js) birtast sjálfkrafa neðst og eiga ekki heima hér.",
-  "uppfaert": "2026-12-13",
+  "uppfaert": "2026-12-16",
   "hopar": [
     {
       "heiti": "Ráðgjafi og smíði",
@@ -51,6 +51,12 @@
           "hvad": "Setur planið á Verkefnaspjaldinu, skrefin aðskilin með semíkommu. Án texta les það planið.",
           "hvar": "mods",
           "daemi": [["/verkplan 1. Laga X; 2. Prófa; 3. Birta", "þriggja skrefa plan"]]
+        },
+        {
+          "skipun": "Árekstrarvörn (sjálfvirk)",
+          "hvad": "Lotur á sömu tölvu sjá hver aðra. Breyti lota skrá sem önnur lota er með óvistaða fær hún viðvörun, og git add -A, commit -a, stash, reset --hard, checkout ., clean -f og skipti um grein stöðvast ef þau myndu taka með eða þurrka út verk annarrar lotu. Gul lína yfir skilaboðareitnum sýnir hvaða lotur það eru. Engin skipun.",
+          "hvar": "mods",
+          "daemi": [["# arekstrarvorn-leyfa", "aftast í git-skipun sem á samt að keyra (aðeins ef þú biður um það)"]]
         }
       ]
     },
