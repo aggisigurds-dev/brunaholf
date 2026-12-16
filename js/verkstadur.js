@@ -18,6 +18,10 @@
   'use strict';
   if (window.BhVerkstadur) return;
   const SLOKK = 'https://slokkvitaeki.netlify.app';
+  // 16.12.2026: föll Slökkvitækis krefjast innskráningar og kakan fylgir ekki milli vefja. Þau eru því sótt um brúna
+  // /api/sl-bru á ÞESSUM vef, sem ber kökuna áfram (netlify/functions/sl-bru.js).
+  const BRU = '/api/sl-bru?f=';
+  const teiknSlod = (u) => { const m = /^(?:https:\/\/slokkvitaeki\.netlify\.app)?\/\.netlify\/functions\/teikn-mynd\?(.+)$/.exec(String(u || '')); return m ? BRU + 'teikn-mynd&' + m[1] : u; };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const dmy = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; };
   const me = () => { try { return (typeof window.bhMe === 'function' ? window.bhMe() : '') || ''; } catch (_) { return ''; } };
@@ -47,7 +51,7 @@
   const anCacheSlodar = (u) => (u && !FOTOWEB_CACHE.test(String(u))) ? String(u) : null;
   const teiknSmamynd = (t) => {
     const info = String((t && t.infoUrl) || '');
-    if (RVK_PERMALINK.test(info)) return SLOKK + '/.netlify/functions/teikn-mynd?staerd=400&url=' + encodeURIComponent(info);
+    if (RVK_PERMALINK.test(info)) return BRU + 'teikn-mynd&staerd=400&url=' + encodeURIComponent(info);
     return anCacheSlodar(t && t.thumb) || '';
   };
   const teiknMynd = (t) => {
@@ -106,7 +110,7 @@
   }
   // Landeignaskrá: „Skúlagata 26 (101) - L 101118" → {gata, postnr, landnr}
   async function leit(q) {
-    const r = await fetch(SLOKK + '/.netlify/functions/landnr?leit=' + encodeURIComponent(q)); const j = await r.json().catch(() => ({}));
+    const r = await fetch(BRU + 'landnr&leit=' + encodeURIComponent(q)); const j = await r.json().catch(() => ({}));
     const seen = new Set(), out = [];
     for (const x of (j.results || [])) {
       const m = /^(.+?)\s*\((\d{3})\)\s*-\s*L\s*(\d+)/.exec(String(x.label || '')); if (!m) continue;
@@ -123,10 +127,10 @@
     return j;
   }
   async function saekja(ws, heimilisfang, heimild, nyMynd) {
-    const hu = await fetch(SLOKK + '/.netlify/functions/hus-upplysingar?heimilisfang=' + encodeURIComponent(heimilisfang)).then((r) => r.json()).catch(() => ({}));
+    const hu = await fetch(BRU + 'hus-upplysingar&heimilisfang=' + encodeURIComponent(heimilisfang)).then((r) => r.json()).catch(() => ({}));
     const e = hu.eign || null;
     const fullt = e && e.label ? (e.label + (e.postnr ? ', ' + e.postnr : '')) : heimilisfang;
-    const hm = await fetch(SLOKK + '/api/husmynd', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ address: fullt }) }).then((r) => r.json()).catch(() => ({}));
+    const hm = await fetch(BRU + 'husmynd', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ address: fullt }) }).then((r) => r.json()).catch(() => ({}));
     const res = (hu.results || []).map((t) => ({ filename: t.filename, infoUrl: t.infoUrl, thumb: anCacheSlodar(t.thumb), lysing: t.lysing || '', tegund: t.tegund || '', dags: t.dags || '', haed: t.haed || [], stig: t.stig || [], grunnmynd: !!t.grunnmynd, urelt: !!t.urelt }));
     res.sort((a, b) => (a.urelt - b.urelt) || (b.grunnmynd - a.grunnmynd) || String(b.dags).localeCompare(String(a.dags)));
     const body = { action: 'vista', ws, heimilisfang, heimilisfang_heimild: heimild,
@@ -174,7 +178,7 @@
     const kort = haedir.map((h) => {
       const f = h.frum || {}, s = h.skurdur || {}, t = tala(h);
       const ok = f.b > 0 && s.w > 0 && s.h > 0;
-      const mynd = h.image_url ? `<div class="kyvs-bhm" style="padding-top:${ok ? (s.h / s.w * 100).toFixed(1) : 70}%"><img src="${esc(/^https?:/.test(h.image_url) ? h.image_url : SLOKK + h.image_url)}" alt="" loading="lazy" style="${ok ? `width:${(f.b / s.w * 100).toFixed(2)}%;left:${(-s.x / s.w * 100).toFixed(2)}%;top:${(-s.y / s.h * 100).toFixed(2)}%` : 'width:100%;left:0;top:0'}"></div>` : '<div class="kyvs-bhm"></div>';
+      const mynd = h.image_url ? `<div class="kyvs-bhm" style="padding-top:${ok ? (s.h / s.w * 100).toFixed(1) : 70}%"><img src="${esc(/teikn-mynd\?/.test(h.image_url) ? teiknSlod(h.image_url) : /^https?:/.test(h.image_url) ? h.image_url : SLOKK + h.image_url)}" alt="" loading="lazy" style="${ok ? `width:${(f.b / s.w * 100).toFixed(2)}%;left:${(-s.x / s.w * 100).toFixed(2)}%;top:${(-s.y / s.h * 100).toFixed(2)}%` : 'width:100%;left:0;top:0'}"></div>` : '<div class="kyvs-bhm"></div>';
       const tolur = t.ei != null ? `<span class="kyvs-bhei">${esc(t.ei)} EI-merki</span> · ${esc(t.eld || 0)} eldveggir · <b>${esc(t.holf || 0)} brunahólf</b>${t.hurdir != null ? ' · ' + esc(t.hurdir) + ' hurðir' : ''}` : `<span style="color:var(--muted)">${esc(t.ath || 'ekki mælt')}</span>`;
       return `<a class="kyvs-bh" href="${esc(slod)}" target="_blank" rel="noopener" title="${esc(h.nafn)} — opna Teikninguna í Slökkvitæki (3D → Brunahólf)">${mynd}<span class="kyvs-tl">${esc(h.nafn)}</span><span class="kyvs-td">${tolur}</span></a>`;
     }).join('');

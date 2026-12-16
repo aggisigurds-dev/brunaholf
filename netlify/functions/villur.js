@@ -20,6 +20,8 @@ const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 const UPPRUNAR = ['brunaholf', 'slokkvitaeki'];
+// Þekktir sjálfvirkir lesarar. HeadlessChrome er viljandi EKKI hér: okkar eigin vafrapróf finna raunverulegar villur.
+const VELMENNI = /Google-Read-Aloud|Google-InspectionTool|Googlebot|AdsBot-Google|bingbot|facebookexternalhit|Twitterbot|Slackbot|\bcrawler\b|\bspider\b/i;
 const MAX = { skilabod: 500, slod: 300, skra: 300, stafli: 4000, vafri: 300, notandi: 120 };
 
 exports.handler = async (event) => {
@@ -60,6 +62,9 @@ exports.handler = async (event) => {
     }
 
     // ── skrá villu ────────────────────────────────────────────────────────
+    // 16.12.2026 (a66d3547): vélmenni eru ekki notendur. Google „Read Aloud" o.fl. opna síðuna án þess að sækja myndir og
+    // skriftur — mælt: 50 raðir og 1.057 atvik í villur-töflunni báru slíkan vafra, t.d. #31 (295×) á #bilstjori.
+    if (VELMENNI.test(String(b.vafri || ''))) return json(200, { ok: true, sleppt: 'velmenni' });
     const uppruni = UPPRUNAR.includes(String(b.uppruni)) ? b.uppruni : 'brunaholf';
     const skilabod = klippa(b.skilabod, MAX.skilabod);
     if (!skilabod) return json(400, { error: 'skilabod vantar' });

@@ -59,7 +59,7 @@ test('panill: dauðar fotoweb/cache-slóðir fara aldrei í <img> — smámyndin
   const m = myndir(el.innerHTML).map(afkoda).filter((x) => /teikn-mynd/.test(x));
   assert.equal(m.length, 2, 'tvær Reykjavíkurteikningar → tvær smámyndir');
   for (const n of ['124', '130']) {
-    const slod = 'https://slokkvitaeki.netlify.app/.netlify/functions/teikn-mynd?staerd=400&url=' + encodeURIComponent(INFO(n));
+    const slod = '/api/sl-bru?f=teikn-mynd&staerd=400&url=' + encodeURIComponent(INFO(n));   // 16.12.2026: um brúna, sjá sl-bru.test.js
     assert.ok(m.some((x) => x.includes('src="' + slod + '"')), 'smámynd ' + n + ' sótt eftir permalink');
   }
   assert.ok(m.every((x) => /onerror="[^"]*kyvs-pdf[^"]*replaceWith/.test(x)), 'mynd sem næst ekki fær staðgengil');
@@ -69,7 +69,7 @@ test('panill: dauðar fotoweb/cache-slóðir fara aldrei í <img> — smámyndin
 
 test('teiknSmamynd: permalink ræður; önnur stöðug smámynd heldur sér; fotoweb/cache án permalinks → engin mynd', () => {
   const { V } = vafri(() => ({}));
-  assert.match(V.teiknSmamynd(teikn('001')), /teikn-mynd\?staerd=400&url=https%3A%2F%2Fskjalasafn\.reykjavik\.is%2Ffotoweb%2Farchives%2F/);
+  assert.match(V.teiknSmamynd(teikn('001')), /^\/api\/sl-bru\?f=teikn-mynd&staerd=400&url=https%3A%2F%2Fskjalasafn\.reykjavik\.is%2Ffotoweb%2Farchives%2F/);
   assert.equal(V.teiknSmamynd({ infoUrl: KORTASJA, thumb: 'https://x.test/smamynd.jpg' }), 'https://x.test/smamynd.jpg');
   assert.equal(V.teiknSmamynd({ infoUrl: KORTASJA, thumb: DAUD('9') }), '');
   assert.equal(V.teiknSmamynd({ infoUrl: KORTASJA, thumb: null }), '');

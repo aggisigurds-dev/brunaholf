@@ -5,7 +5,10 @@
   functions = "netlify/functions"
   # 07.09.2026: build.json með stutta commit-hashinu svo morgunkeyrslan
   # (.github/workflows/morning-deploy.yml) og fólk sjái hvaða útgáfa er í loftinu — sama og slokkvitaeki.
-  command = "printf '{\"commit\":\"%s\",\"time\":\"%s\"}\\n' \"$(git rev-parse --short=7 HEAD)\" \"$(date -u +%Y-%m-%dT%H:%MZ)\" > build.json"
+  # 16.12.2026 (a66d3547): þáttunarprófið keyrir FYRST. 15.12. fór index.html með ómerktum árekstrarmerkjum (<<<<<<<) í
+  # loftið og hubbinn var auður þar til næsta commit (villur #2302/#2303); CI keyrir samhliða og stöðvar ekki birtingu.
+  # Falli prófið birtist ekkert nýtt og síðasta góða útgáfa stendur — sama regla og build-dist.js hjá slokkvitaeki.
+  command = "node tools/check-inline-js.cjs && printf '{\"commit\":\"%s\",\"time\":\"%s\"}\\n' \"$(git rev-parse --short=7 HEAD)\" \"$(date -u +%Y-%m-%dT%H:%MZ)\" > build.json"
   # 07.09.2026 (Agnar: „næstum 10$ á dag"): Netlify byggir AÐEINS þegar haus-commit segir [deploy]
   # (exit 1 = byggja, exit 0 = sleppa). Hvert framleiðslu-deploy kostar 15 krítur; 218 ýtingar á 20
   # dögum hefðu verið ~3.300 krítur. Ýtingar samstilla vélarnar áfram; birting = `git commit -m

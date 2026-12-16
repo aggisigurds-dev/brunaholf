@@ -28,3 +28,15 @@ test('netlify.toml: regla keyrð á fyrirsögnum — byggir aðeins þegar merki
   assert.strictEqual(a, 1, 'merki í fyrirsögn á að byggja');
   assert.strictEqual(keyra('Laga villu'), 0, 'án merkis á að sleppa');
 });
+
+// 16.12.2026 (a66d3547): 15.12. fór index.html með árekstrarmerkjum í loftið. Birtingin á að falla á því, ekki birta.
+test('netlify.toml: byggingin þáttar inline-skriftur ÁÐUR en nokkuð birtist', (t) => {
+  const command = (toml.match(/^\s*command\s*=\s*"(.*)"\s*$/m) || [])[1] || '';
+  assert.match(command, /^node tools\/check-inline-js\.cjs && /);
+  const os = require('os');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'bh-bygging-'));
+  fs.writeFileSync(path.join(d, 'index.html'), '<script>\nfunction render(){\n<<<<<<< HEAD\n  a();\n=======\n  b();\n>>>>>>> grein\n}\n</script>\n');
+  const r = spawnSync(process.execPath, [path.join(__dirname, '..', 'tools', 'check-inline-js.cjs')], { cwd: d, encoding: 'utf8' });
+  assert.strictEqual(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /index\.html/);
+});
