@@ -173,13 +173,13 @@ function hasFlag(c){ return c.n_unlinked>0 || c.n_dup>0 || c.no_kt || (c.in_serv
 async function load(){
   document.getElementById('body').innerHTML='<tr><td colspan="12" class="muted" style="padding:24px">Hleð…</td></tr>';
   try{
-    const [mapR, cntR, tbR] = await Promise.all([ fetch(API).then(r=>r.json()), fetch(API+'?counts=1').then(r=>r.json()), fetch(API+'?tobill=1').then(r=>r.json()).catch(()=>({ids:[]})) ]);
+    const [mapR, cntR, tbR] = await Promise.all([ fetch(API).then(r=>{ if(r.status===401) throw new Error('INNSKRA'); return r.json(); }), fetch(API+'?counts=1').then(r=>r.json()), fetch(API+'?tobill=1').then(r=>r.json()).catch(()=>({ids:[]})) ]);
     DATA = mapR.customers||[];
     STATE.tobill = new Set((tbR.ids||[]).map(Number));
     renderSchema(cntR);
     render();
     document.getElementById('gen').textContent='· '+DATA.length+' viðskiptavinir';
-  }catch(e){ document.getElementById('body').innerHTML='<tr><td colspan="12" style="padding:24px;color:var(--red)">Villa: '+esc(e.message||e)+'</td></tr>'; }
+  }catch(e){ document.getElementById('body').innerHTML='<tr><td colspan="12" style="padding:24px;color:var(--red)">'+(e.message==='INNSKRA' ? 'Kerfiskortið sést aðeins innskráðum. <a href="/adgangar.html?next=/kerfiskort.html">Skrá inn</a>' : 'Villa: '+esc(e.message||e))+'</td></tr>'; }
 }
 
 function node(nm,count,lbl,warn){

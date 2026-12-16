@@ -223,3 +223,17 @@ prof('ms-ingest-background: vörður á meðan áætlun er óskráð, og aðeins
   const aaetlad = /^\[functions\."ms-ingest-background"\]/m.test(toml);
   assert.equal(fall('ms-ingest-background').handler._vord === 'ms-ingest-background', !aaetlad);
 });
+
+prof('kröfuyfirlit og kerfiskort: 401 án innskráningar, inn með köku starfsmanns eða tóka', async () => {
+  for (const n of ['krofur-yfirlit', 'kerfi-kort']) {
+    for (const httpMethod of ['GET', 'POST']) {
+      const r = await fall(n).handler(ev({ httpMethod, body: '{}' }));
+      assert.equal(r.statusCode, 401, n + ' ' + httpMethod);
+      assert.equal(villa(r), 'LOGIN_REQUIRED', n);
+    }
+    for (const headers of [{ cookie: kaka(2) }, { 'x-hub-toki': toki() }]) {
+      const r = await fall(n).handler(ev({ headers }));
+      assert.notEqual(r.statusCode, 401, n + ' með auðkenni');
+    }
+  }
+});
