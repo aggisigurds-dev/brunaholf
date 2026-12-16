@@ -17,7 +17,7 @@
  * skráarnafni + LÍNUNÚMERI Í UPPRUNALEGU HTML-SKRÁNNI (ekki í útdrættinum —
  * annars er villan ófinnanleg í 18.000 lína skrá).
  *
- * Keyrsla:  node tools/check-inline-js.cjs [skrár…]     (sjálfgefið: allar *.html)
+ * Keyrsla:  node tools/check-inline-js.cjs [skrár…]     (sjálfgefið: allar *.html og js/tabs/*.js)
  * Skilar 0 ef allt þáttast, 1 annars.
  */
 const fs = require('fs');
@@ -50,6 +50,15 @@ function blankComments(src) {
 }
 
 function checkFile(file) {
+  // 16.12.2026 (cf048d58): flipar sem eru klofnir úr index.html (js/tabs/*.js) eru þáttaðir í heilu lagi — annars
+  // dytti kóðinn undan vörðinum við það eitt að flytjast.
+  if (file.endsWith('.js')) {
+    try { new vm.Script(fs.readFileSync(file, 'utf8'), { filename: file }); return { file, blocks: 1, problems: [] }; }
+    catch (e) {
+      const where = (e.stack || '').split('\n').find(l => l.includes(file)) || '';
+      return { file, blocks: 1, problems: [{ startLine: 1, msg: e.message, where: where.trim() }] };
+    }
+  }
   const src = blankComments(fs.readFileSync(file, 'utf8'));
   const problems = [];
   let blocks = 0;
@@ -78,9 +87,11 @@ function checkFile(file) {
 }
 
 const args = process.argv.slice(2);
+const TABS = path.join('js', 'tabs');
 const files = args.length
   ? args
-  : fs.readdirSync(process.cwd()).filter(f => f.endsWith('.html')).sort();
+  : fs.readdirSync(process.cwd()).filter(f => f.endsWith('.html')).sort().concat(
+    fs.existsSync(TABS) ? fs.readdirSync(TABS).filter(f => f.endsWith('.js')).sort().map(f => 'js/tabs/' + f) : []);
 
 let bad = 0, totalBlocks = 0;
 const rows = [];

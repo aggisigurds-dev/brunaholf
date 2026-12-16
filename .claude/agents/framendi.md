@@ -166,7 +166,8 @@ Defined in `DEFAULT_STATE.tabs`. Render functions in `index.html`:
 - `slokkvitaeki` — fire-extinguisher data
 - `gogn`, `samthaetting` — config/integration checklist
 - `kvittanir`, `tenglar`, `reikningar`, `utgjold`, `stillingar` — utility/link tabs
-- `bakendi` — Bakendi control panel (renderBakendi, bottom of sidebar above
+- `bakendi` — Bakendi control panel (renderBakendi in **`js/tabs/bakendi.js`** since
+  16.12.2026, not index.html; bump its `?v=` when edited. bottom of sidebar above
   Stillingar). Currently a PDF document-reader: pick a Google Drive folder,
   Prufa/Keyra the server-side `/api/doc-index` indexer in batches (live
   progress), shows connected docs + a RESOLVE list of kennitölur not in

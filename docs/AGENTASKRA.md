@@ -290,7 +290,7 @@ Byggt 2026-12-10 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/si
 | brunaholf | Skráalisti | `/#skraalisti` | `index.html#renderSkraalisti` · `skraalisti.html` | `skjol` | — | ✅ |
 | brunaholf | Drive-leit | `/#driveleit` | `index.html#renderDriveLeit` | `skjol` | `rukkari` | ✅ |
 | brunaholf | Póstleit | `/#postleit` | `index.html#renderPostleit` | `postur` | — | ✅ |
-| brunaholf | Bakendi | `/#bakendi` | `index.html#renderBakendi` | `skjol` | `kunnaskra` · `gagnaleidslur` · `sara-organizer` | ✅ |
+| brunaholf | Bakendi | `/#bakendi` | `js/tabs/bakendi.js` | `skjol` | `kunnaskra` · `gagnaleidslur` · `sara-organizer` | ✅ |
 | brunaholf | Stillingar | `/#stillingar` | `index.html#renderStillingar` | `tengingar` | `oryggi` · `framendi` | ✅ |
 | brunaholf | Aðgangar — Brunahólf | `/adgangar.html` | `adgangar.html` | `oryggi` | `tengingar` | ✅ |
 | brunaholf | Afkastavakt — Vélarrými | `/afkastavakt.html` | `afkastavakt.html` | `jarvis` | `bokari` · `rukkari` | ✅ |

@@ -41,6 +41,12 @@ function brunaholf() {
   for (const m of idx.matchAll(/function (render([A-Z][A-Za-z0-9]*))\s*\(/g)) {
     const k = lykill(m[2]); if (!render.has(k)) render.set(k, m[1]);
   }
+  // 16.12.2026 (cf048d58): flipar sem eru klofnir úr index.html búa í js/tabs/<flipi>.js — skráin sjálf er skilgreiningin.
+  const tabSkrar = new Map();
+  const tabMappa = path.join(repo, 'js', 'tabs');
+  for (const f of fs.existsSync(tabMappa) ? fs.readdirSync(tabMappa).filter(x => x.endsWith('.js')).sort() : []) {
+    for (const m of (les('js/tabs/' + f) || '').matchAll(/^function (render([A-Z][A-Za-z0-9]*))\s*\(/gm)) tabSkrar.set(lykill(m[2]), 'js/tabs/' + f);
+  }
   // DEFAULT_STATE.tabs — flipar hubsins
   const ds = idx.indexOf('const DEFAULT_STATE');
   const blokk = ds > -1 ? idx.slice(ds, ds + 40000) : '';
@@ -51,7 +57,7 @@ function brunaholf() {
     if (sed.has(id)) continue;
     const url = (m[3].match(/url\s*:\s*'([^']+)'/) || [])[1] || null;
     const fn = render.get(lykill(id));
-    const skilgreind = ['index.html' + (fn ? '#' + fn : '')];
+    const skilgreind = [tabSkrar.get(lykill(id)) || 'index.html' + (fn ? '#' + fn : '')];
     if (url && /^\/[\w-]+\.html$/.test(url) && til(url.slice(1))) skilgreind.push(url.slice(1));
     const p = sida({ id, titill: hreinsa(m[2]), tegund: url ? (/^https?:/.test(url) ? 'ytri' : 'sida') : 'flipi',
       leid: url || '/#' + id, skilgreind });

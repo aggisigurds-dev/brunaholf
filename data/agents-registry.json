@@ -11791,7 +11791,7 @@
    "tegund": "flipi",
    "leid": "/#bakendi",
    "skilgreind": [
-    "index.html#renderBakendi"
+    "js/tabs/bakendi.js"
    ],
    "yfir": null,
    "eigandi": "skjol",
