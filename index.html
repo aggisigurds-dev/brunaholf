@@ -10506,21 +10506,27 @@ function renderTimavera(t){
   $year.addEventListener('change', () => tvMaster(Number($year.value) || currentYear));
 
   async function load(force){
-    document.getElementById('tv-meta').textContent = 'Sækir…';
+    const $tvm = document.getElementById('tv-meta');
+    const farinn = () => !$tvm || !$tvm.isConnected;   // 16.12.2026 (villa #8): notandinn fór meðan beðið var
+    $tvm.textContent = 'Sækir…';
     $refresh.disabled = true; $refresh.classList.add('loading');
     const cb = force ? ('&_=' + Date.now()) : '';
     const SIA = tvSia();
     const siaQ = (SIA.flokkar.length ? '&flokkar=' + encodeURIComponent(SIA.flokkar.join(',')) : '') + (SIA.starfsmadur ? '&starfsmadur=' + encodeURIComponent(SIA.starfsmadur) : '');
     try {
       const r = await fetch(`/api/timavera?year=${selectedYear}${siaQ}${cb}`);
+      if (farinn()) return;
       if (!r.ok) {
         const e = await r.json().catch(()=>({error:'Villa'}));
+        if (farinn()) return;
         document.getElementById('tv-meta').innerHTML = `<span style="color:var(--red)">Villa: ${escapeHtml(e.error||('HTTP '+r.status))}</span>`;
         return;
       }
       const data = await r.json();
+      if (farinn()) return;
       renderAll(data);
     } catch(err) {
+      if (farinn()) return;
       document.getElementById('tv-meta').innerHTML = `<span style="color:var(--red)">Villa: ${escapeHtml(err.message||String(err))}</span>`;
     } finally {
       $refresh.disabled = false; $refresh.classList.remove('loading');
@@ -10914,18 +10920,23 @@ function renderSpurningar(t){
   }
 
   async function load(){
-    document.getElementById('sp-meta').textContent = 'Sækir…';
+    const $spm = document.getElementById('sp-meta');
+    const farinn = () => !$spm || !$spm.isConnected;   // 16.12.2026 (villa #8): notandinn fór meðan beðið var
+    $spm.textContent = 'Sækir…';
     $refresh.disabled = true; $refresh.classList.add('loading');
     try {
       const params = new URLSearchParams({ status: filterStatus, limit: '200' });
       if (qVal) params.set('q', qVal);
       const r = await fetch('/api/email-tasks?' + params.toString());
+      if (farinn()) return;
       if (!r.ok) {
         const e = await r.json().catch(()=>({error:'Villa'}));
+        if (farinn()) return;
         document.getElementById('sp-meta').innerHTML = `<span style="color:var(--red)">${escapeHtml(e.error||'HTTP '+r.status)}</span>`;
         return;
       }
       lastData = await r.json();
+      if (farinn()) return;
       const c = lastData.counts;
       document.getElementById('sp-k-new').textContent  = c.new||0;
       document.getElementById('sp-k-prog').textContent = c.in_progress||0;
@@ -11308,17 +11319,22 @@ function renderWorksites(t){
   }
 
   async function load(force){
-    document.getElementById('ws-meta').textContent = 'Sækir…';
+    const $wsm = document.getElementById('ws-meta');
+    const farinn = () => !$wsm || !$wsm.isConnected;   // 16.12.2026 (villa #8): notandinn fór meðan beðið var
+    $wsm.textContent = 'Sækir…';
     $refresh.disabled = true; $refresh.classList.add('loading');
     try {
       const cb = force ? ('&_=' + Date.now()) : '';
       const r = await fetch(`/api/worksites?year=${selectedYear}${cb}`);
+      if (farinn()) return;
       if (!r.ok) {
         const e = await r.json().catch(()=>({error:'Villa'}));
+        if (farinn()) return;
         document.getElementById('ws-meta').innerHTML = `<span style="color:var(--red)">${escapeHtml(e.error||('HTTP '+r.status))}</span>`;
         return;
       }
       lastData = await r.json();
+      if (farinn()) return;
       document.getElementById('ws-yr-label').textContent = lastData.summary.year;
       document.getElementById('ws-meta').textContent = `${lastData.summary.total_worksites} verkstaðir · ${lastData.summary.total_hours.toLocaleString('is-IS')} klst · ${(lastData.summary.total_ajour_registrations||0).toLocaleString('is-IS')} Ajour skráningar · ${lastData.summary.total_days} virkir dagar`;
       renderSummary(lastData.summary);
@@ -12580,9 +12596,11 @@ async function rgOpenEfniEditor(worksite, month){
     if(!r.ok) throw new Error('HTTP '+r.status);
     rows = (await r.json()).rows || [];
   }catch(e){
-    document.getElementById('efni-body').innerHTML = `<div class="wc-empty">Villa: ${e.message||e}</div>`;
+    const body = document.getElementById('efni-body');
+    if(body) body.innerHTML = `<div class="wc-empty">Villa: ${e.message||e}</div>`;
     return;
   }
+  if(!document.getElementById('efni-body')) return;   // 16.12.2026 (villa #8): glugganum lokað meðan beðið var
 
   if(!rows.length){
     document.getElementById('efni-body').innerHTML = `<div class="wc-empty">Engir Redder reikningar fyrir ${escapeHtml(worksite)} í ${monthLabelStatic(month)}.</div>`;
@@ -18025,6 +18043,7 @@ async function renderHreyfingar(t){
     let d;
     try{ const r=await fetch('/api/hreyfingar'+(ar?('?ar='+encodeURIComponent(ar)):''),{cache:'no-store'}); d=await r.json(); if(d.error) throw new Error(d.error); }
     catch(e){ meta.textContent='Villa: '+e.message; return; }
+    if(!meta.isConnected) return;   // 16.12.2026 (villa #8): notandinn fór meðan beðið var
     const T=d.totals||{};
     meta.textContent=T.customer_count+' fyrirtæki'+(ar?(' · hreyfingar '+ar):' · allt')+' · '+new Date(d.generated_at).toLocaleString('is-IS');
 
@@ -18945,8 +18964,9 @@ async function renderDrogstod(t){
       const [n, s, tg] = await Promise.all([ api('/api/reikningspunktar?status=nytt,flokkad&limit=400'), api('/api/reikningspunktar?op=stada'), api('/api/data-sources-status').catch(()=>null) ]);
       NOTES = n.rows||[]; STADA = s; TENG = tg;
       if(sel && !finnaSel()) sel = null;
+      if(!$view.querySelector('#ds-inn')) return;   // 16.12.2026 (villa #8): notandinn fór meðan beðið var
       teikna();
-    }catch(e){ $view.querySelector('#ds-inn').innerHTML = '<div class="ds-empty" style="color:var(--red)">Villa: '+esc(e.message)+'</div>'; }
+    }catch(e){ const inn = $view.querySelector('#ds-inn'); if(inn) inn.innerHTML = '<div class="ds-empty" style="color:var(--red)">Villa: '+esc(e.message)+'</div>'; }
   }
   const finnaSel = () => { if(!sel || !STADA) return null; if(sel.startsWith('bh|')){ const [,ws,wm] = sel.split('|'); return (STADA.verk||[]).find(v=>v.ws===ws && v.wm===wm) ? {tegund:'bh',ws,wm} : null; } if(sel.startsWith('sl|')){ const k = sel.slice(3); return {tegund:'sl',kunni:k}; } return null; };
   const synVal = () => ['baedi','slokkvitaeki','brunaholf'].includes(state.ui.ds_syn) ? state.ui.ds_syn : 'baedi';
@@ -22973,6 +22993,7 @@ async function renderSkuldunautar(t){
     let d;
     try{ const r=await fetch('/api/debtors',{cache:'no-store'}); d=await r.json(); if(d.error) throw new Error(d.error); }
     catch(e){ meta.textContent='Villa: '+e.message; return; }
+    if(!meta.isConnected) return;   // 16.12.2026 (villa #8): notandinn fór meðan beðið var
     const T=d.totals||{};
     meta.textContent = T.debtor_count+' skuldunautar · '+new Date(d.generated_at).toLocaleString('is-IS');
 
@@ -23311,6 +23332,9 @@ async function renderDagurinn(t){
   async function load(){
     $meta.textContent = 'Sækir…';
     if($refresh) $refresh.disabled = true;
+    // 16.12.2026 (villa #8): 14.10-vörnin náði aðeins fyrsta kallinu. Verkstaðakallið í Band B er líka hægt, og færi
+    // notandinn þá af síðunni var #dg-mail horfið: innerHTML á null, bæði í try og í catch.
+    const farinn = () => !$meta || !$meta.isConnected;
 
     // ---------- Skýrslu-vakt viðvörunarlína (birtist AÐEINS þegar vandi er) ----------
     (async ()=>{
@@ -23359,6 +23383,7 @@ async function renderDagurinn(t){
       if(!syncBox || !syncBox.isConnected) return;
       if(!r.ok) throw new Error('HTTP '+r.status);
       const j = await r.json();
+      if(farinn()) return;
       sources = Array.isArray(j.sources) ? j.sources : [];
       recentEmails = Array.isArray(j.recent_emails) ? j.recent_emails : [];
       emailAccounts = Array.isArray(j.email_accounts) ? j.email_accounts : [];
@@ -23441,6 +23466,7 @@ async function renderDagurinn(t){
         mailHost.remove();
       }
     }catch(e){
+      if(farinn()) return;
       syncBox.innerHTML = '<div class="dg-err">Villa: '+esc(e.message||e)+'</div>';
       $meta.textContent = 'Villa við samstillingu';
     }
@@ -23481,6 +23507,7 @@ async function renderDagurinn(t){
           }
         }
       }catch(_){ /* defensive — sleppum ef verkstaða-kall klikkar */ }
+      if(farinn()) return;   // verkstaðakallið er hægt — #dg-reco og #dg-mail geta verið horfin
 
       if(recs.length){
         recoBox.innerHTML = '<ul class="dg-list">'+recs.map(x=>`<li>${x}</li>`).join('')+'</ul>';
@@ -26501,19 +26528,25 @@ function renderCompetitors(t){
   const $refresh = document.getElementById('cmp-refresh');
 
   async function load(force){
-    document.getElementById('cmp-meta').textContent = 'Sækir…';
+    const $cmpm = document.getElementById('cmp-meta');
+    const farinn = () => !$cmpm || !$cmpm.isConnected;   // 16.12.2026 (villa #8): notandinn fór meðan beðið var
+    $cmpm.textContent = 'Sækir…';
     $refresh.disabled = true; $refresh.classList.add('loading');
     const cb = force ? ('?_=' + Date.now()) : '';
     try {
       const r = await fetch('/api/competitors' + cb);
+      if (farinn()) return;
       if (!r.ok) {
         const e = await r.json().catch(()=>({error:'Villa'}));
+        if (farinn()) return;
         document.getElementById('cmp-meta').innerHTML = `<span style="color:var(--red)">Villa: ${escapeHtml(e.error||('HTTP '+r.status))}</span>`;
         return;
       }
       const data = await r.json();
+      if (farinn()) return;
       renderAll(data);
     } catch(err) {
+      if (farinn()) return;
       document.getElementById('cmp-meta').innerHTML = `<span style="color:var(--red)">Villa: ${escapeHtml(err.message||String(err))}</span>`;
     } finally {
       $refresh.disabled = false; $refresh.classList.remove('loading');
