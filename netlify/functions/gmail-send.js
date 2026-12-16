@@ -36,7 +36,6 @@
  */
 const { freshAccessTokenFor, freshAccessToken, listConnectedAccounts, json, cors } = require('./_google');
 const HUB = require('./hub-adgangar');
-const { tomtVidhengi } = require('./_vidhengi-tomt');
 
 const GMAIL_SEND = 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send';
 
@@ -185,20 +184,6 @@ exports.handler = async (event) => {
              + 'Pósturinn var EKKI sendur — kúnninn hefði fengið hann án skjalsins. '
              + (warnings.length ? '(' + warnings.join('; ') + ')' : ''),
       requested, resolved: atts.length, warnings,
-    });
-  }
-
-  // ── Tómt eða ónýtt skjal STÖÐVAR sendinguna (16.12.2026, b364f595) ────────
-  // Leystist viðhengið en ber ekkert (0 bæti, auð PDF-síða, villusíða í stað PDF, læsiskrá Office) fær kúnninn tómt
-  // skjal. Það á við allar sendileiðir og allar þrjár gerðir viðhengja, því er skoðað hér. `allowPartial` breytir engu.
-  const tom = atts.map(a => ({ nafn: a.filename, astaeda: tomtVidhengi(a.filename, a.content) })).filter(x => x.astaeda);
-  if (tom.length) {
-    const listi = tom.map(x => '„' + x.nafn + '": ' + x.astaeda);
-    await logAttachmentFailure(requested, requested - tom.length, listi);
-    return json(422, {
-      error: 'ATTACHMENT_EMPTY',
-      message: 'Pósturinn var EKKI sendur, því skjalið er tómt eða ónýtt. ' + listi.join('; ') + '. Búðu skjalið til aftur og sendu svo.',
-      empty: tom.map(x => x.nafn),
     });
   }
 
