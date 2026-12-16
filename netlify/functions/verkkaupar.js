@@ -990,9 +990,7 @@ async function stofnaStad(b, customer) {
 // Tillaga stofnar ekkert sjálf: Agnar velur „＋ Bæta við" (forfyllt form) eða „✕ Hunsa". Ekkert er eytt — deleted_at.
 const STODUR = ['fyrirspurn', 'tilbod_sent', 'i_vidraedum', 'samthykkt', 'hafnad', 'hunsad'];
 const SAMNINGA_AKTIONIR = new Set(['samningur', 'samningur_eyda', 'punktur', 'punktur_eyda']);
-const OKKAR = /@(brunaholf|eldklar|slokkvitaeki)\.|^brunaholfehf@gmail\.com$/i;
-const hreintEfni = (s) => String(s || '').replace(/^\s*((re|sv|aw|fw|fwd|fs|tr)\s*:\s*)+/i, '').replace(/\s+/g, ' ').trim();
-const netfongIr = (s) => (String(s || '').match(/[^\s<>,;"'()]+@[^\s<>,;"'()]+\.[a-z]{2,}/gi) || []).map((x) => x.toLowerCase());
+const { netfongIr } = N;
 
 async function samningar() {
   const fra45 = new Date(Date.now() - 45 * 864e5).toISOString().slice(0, 10);
@@ -1007,30 +1005,7 @@ async function samningar() {
   const kunniNetfangs = new Map();
   for (const i of info) for (const e of netfongIr([i.contact_email, i.invoice_email].join(' '))) if (!kunniNetfangs.has(e)) kunniNetfangs.set(e, i.customer_name);
   const skrad = new Set(uppr.map((r) => String(r.uppruni || '').toLowerCase()));
-  // þræðir eftir hreinsaðri efnislínu; pósturinn kemur nýjastur fyrst, svo fyrsti póstur þráðar er sá nýjasti
-  const thraedir = new Map();
-  for (const m of post) {
-    const efni = hreintEfni(m.subject);
-    if (!efni) continue;
-    const key = ('mail:' + efni.toLowerCase()).slice(0, 300);
-    if (skrad.has(key)) continue;
-    const fra = String(m.sender_email || '').toLowerCase();
-    const fraOkkur = OKKAR.test(fra);
-    let t = thraedir.get(key);
-    if (!t) thraedir.set(key, t = { uppruni: key, efni, sidast: m.received_at, holf: m.account || '', fjoldi: 0, fraOkkur: false, nyjastFraOkkur: fraOkkur, motadili: null, tilAdila: null, bhHolf: false });
-    t.fjoldi++;
-    if (!N.erSlokkvitaekisHolf(m.account)) t.bhHolf = true;
-    if (fraOkkur) { t.fraOkkur = true; if (!t.tilAdila) t.tilAdila = netfongIr(m.to_addresses).find((e) => !OKKAR.test(e)) || null; }
-    else if (!t.motadili) t.motadili = { netfang: fra, nafn: m.sender_name || null };
-  }
-  // 16.12.2026 (Agnar: „Fullt af vidskiptavinum fra slokkvitæki eru inni hja brunaholf.. taka ut"): þráður sem er AÐEINS í
-  // Slökkvitækis-hólfi (slokkvitaeki@ / eldklar@) er tilboð Slökkvitækis — nema mótaðilinn sé skráður greiðandi Brunahólfs.
-  const okkarKunni = (t) => { const e = (t.motadili && t.motadili.netfang) || t.tilAdila; return !!(e && kunniNetfangs.has(e)); };
-  const tillogur = [...thraedir.values()].filter((t) => t.fraOkkur && (t.bhHolf || okkarKunni(t))).slice(0, 10).map((t) => {
-    const md = t.motadili || (t.tilAdila ? { netfang: t.tilAdila, nafn: null } : null);
-    return { uppruni: t.uppruni, efni: t.efni, sidast: t.sidast, holf: t.holf, fjoldi: t.fjoldi, motadili: md,
-      greidandi: (md && kunniNetfangs.get(md.netfang)) || null, stada: t.nyjastFraOkkur ? 'tilbod_sent' : 'i_vidraedum' };
-  });
+  const tillogur = N.tilbodsTillogur(post, { skrad, kunniNetfangs, hamark: 10 });
   const perVerk = new Map();
   for (const p of pkt) if (p.samningur_id) { const l = perVerk.get(p.samningur_id) || []; if (l.length < 30) l.push(p); perVerk.set(p.samningur_id, l); }
   return json(200, {
