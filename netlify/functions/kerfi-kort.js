@@ -33,6 +33,14 @@ async function sbCount(table, filter){
 function digits(s){ return String(s||'').replace(/\D/g,''); }
 function dash(kt){ const d=digits(kt); return d.length>=10 ? d.slice(0,6)+'-'+d.slice(6,10) : d; }
 
+// Búðarsala á engan stað, svo hún telst ekki „skjal án staðar“ (hvorki í heildartölunni né á viðskiptavininum).
+const EKKI_BUD = 'or=(vidskiptategund.is.null,vidskiptategund.neq.bud)';
+function anBudarsolu(customers, budRadir){
+  const n=new Map();
+  budRadir.forEach(r=> n.set(r.customer_base_id, (n.get(r.customer_base_id)||0)+1));
+  return customers.map(c=> n.has(c.id) ? Object.assign({}, c, { n_unlinked: Math.max(0, (+c.n_unlinked||0) - n.get(c.id)) }) : c);
+}
+
 exports.handler = async (event) => {
   if(event.httpMethod==='OPTIONS') return { statusCode:204, headers:cors(), body:'' };
   if(!SUPABASE_URL||!SUPABASE_KEY) return json(500,{ error:'Supabase env missing' });
@@ -52,7 +60,7 @@ exports.handler = async (event) => {
         sbCount('uttaeki','worksite_id=is.null'), sbCount('uttaeki','customer_base_id=is.null'),
         sbCount('fyrirtaeki','customer_base_id=is.null&deleted_at=is.null'),
         sbCount('fyrirtaeki','kennitala=is.null&deleted_at=is.null'),
-        sbCount('customer_documents','fyrirtaeki_id=is.null&is_duplicate=is.false'),
+        sbCount('customer_documents','fyrirtaeki_id=is.null&is_duplicate=is.false&'+EKKI_BUD),
         sbCount('customer_documents','customer_base_id=is.null'),
       ]);
       return json(200,{
@@ -91,11 +99,14 @@ exports.handler = async (event) => {
 
     // ── the whole map ──
     const customers = await sbGet('v_kerfi_kort?select=*&order=nafn.asc');
-    return json(200,{ customers, generated_at:null });
+    const bud = await sbGet('customer_documents?fyrirtaeki_id=is.null&vidskiptategund=eq.bud&customer_base_id=not.is.null&or=(is_duplicate.is.null,is_duplicate.is.false)&select=customer_base_id&order=id');
+    return json(200,{ customers: anBudarsolu(customers, bud), generated_at:null });
   }catch(e){
     return json(500,{ error:String(e.message||e) });
   }
 };
+
+exports.anBudarsolu = anBudarsolu;
 
 // ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
 { const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'kerfi-kort' }); }
