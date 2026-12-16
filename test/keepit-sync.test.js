@@ -68,7 +68,7 @@ function taeki(uid = 1, ls = {}, cards = []) {
   };
   vm.runInNewContext(SYNC, ctx);
   t.sync = ctx.window.KeepitSync;
-  t.byrja = () => t.sync.byrja({ state: () => t.state, sjalfgefid: SJALFGEFID, teikna: () => {} });
+  t.byrja = () => t.sync.byrja({ state: () => t.state, sjalfgefid: SJALFGEFID, teikna: () => !t.full });   // full = safnið kemst ekki í geymslu tækisins
   t.titlar = () => t.state.cards.map((c) => c.title).sort();
   return t;
 }
@@ -136,4 +136,82 @@ test('nýtt tæki með sjálfgefnar stillingar skrifar ekki yfir stillingar hins
   await b.byrja();
   assert.equal(b.state.ui.settings.cols, 2);
   assert.equal(b.state.ui.dark, true);
+});
+
+const HTML = fs.readFileSync(path.join(ROT, 'keepit.html'), 'utf8').replace(/\r\n/g, '\n');
+const fall = (heiti) => { const i = HTML.indexOf('function ' + heiti + '('); assert.ok(i > 0, 'keepit.html skilgreinir ' + heiti);
+  const lok = HTML.slice(i).match(/^function [^\n]*\}$|^function [\s\S]*?\n\}$/m); return lok[0]; };
+
+test('fyrsta samstilling sameinar sýnir, merki og stillingar og geymir það sem fyrir var', async () => {
+  KV = {};
+  const simi = taeki(1), tolva = taeki(1);
+  simi.state.ui.savedViews = [{ id: 'v_simi', name: 'úr símanum' }]; simi.state.ui.knownTags = ['sími']; simi.state.ui.settings.cols = 2;
+  tolva.state.ui.savedViews = [{ id: 'v_tolva', name: 'úr tölvunni' }]; tolva.state.ui.knownTags = ['tölva']; tolva.state.ui.sort = 'title';
+  await simi.byrja();                       // síminn fyrst
+  await tolva.byrja(); await simi.sync.samstilla();
+  for (const t of [tolva, simi]) {
+    assert.deepEqual(t.state.ui.savedViews.map((v) => v.id).sort(), ['v_simi', 'v_tolva']);
+    assert.deepEqual([...t.state.ui.knownTags].sort(), ['sími', 'tölva']);
+    assert.equal(t.state.ui.settings.cols, 2);
+    assert.equal(t.state.ui.sort, 'title', 'valið gildi gengur framar sjálfgefnu');
+  }
+  assert.match(tolva.ls['keepit:ui-afrit'], /v_tolva/);
+  assert.ok(KV['keepit:1:_ui'].fyrri.some((f) => f.urTaeki && f.card.savedViews[0].id === 'v_tolva'), 'afrit á þjóninum');
+});
+
+test('samstillt tæki bæta hvort sinni sýn við: báðar standa; eyðing sýnar fylgir', async () => {
+  KV = {};
+  const a = taeki(1), b = taeki(1);
+  a.state.ui.savedViews = [{ id: 'v0', name: 'grunnur' }];
+  await a.byrja(); await b.byrja();
+  a.state.ui.savedViews.push({ id: 'va', name: 'A' });
+  b.state.ui.savedViews.push({ id: 'vb', name: 'B' });
+  await a.sync.samstilla(); await b.sync.samstilla(); await a.sync.samstilla();
+  const ids = (t) => Array.from(t.state.ui.savedViews, (v) => v.id).sort();
+  assert.deepEqual(ids(a), ['v0', 'va', 'vb']);
+  assert.deepEqual(ids(b), ['v0', 'va', 'vb']);
+  a.state.ui.savedViews = a.state.ui.savedViews.filter((v) => v.id !== 'v0');
+  await a.sync.samstilla(); await b.sync.samstilla();
+  assert.deepEqual(ids(b), ['va', 'vb']);
+});
+
+test('full geymsla tækisins: samstillt engu að síður og gamalt eintak skrifar ekki yfir eftir endurhleðslu', async () => {
+  KV = {};
+  const a = taeki(1, {}, [spjald('k_full1', 'fyrst'), spjald('k_full2', 'hitt')]);
+  await a.byrja();
+  const iGeymslu = afrit(a.state.cards);    // það sem komst síðast í localStorage
+  a.full = true;
+  a.state.cards[0].title = 'breytt eftir að geymslan fylltist';
+  a.state.cards.splice(1, 1); a.sync.eytt(['k_full2']);
+  a.sync.vistad(false);
+  await a.sync.samstilla();
+  assert.equal(KV['keepit:1:k_full1'].card.title, 'breytt eftir að geymslan fylltist');
+  assert.match(a.stada, /geymsla tækisins er full/);
+  const eftir = taeki(1, a.ls, afrit(iGeymslu));   // endurhleðsla: gamla safnið
+  await eftir.byrja();
+  assert.equal(KV['keepit:1:k_full1'].card.title, 'breytt eftir að geymslan fylltist');
+  assert.equal(KV['keepit:1:k_full2'].eytt, true, 'eytt spjald lifnar ekki við');
+  assert.deepEqual(eftir.titlar(), ['breytt eftir að geymslan fylltist']);
+});
+
+test('keepit.html: save() samstillir líka þegar localStorage er fullt', () => {
+  const kollud = [];
+  const ctx = { LS_KEY: 'keepit:v1', state: { cards: [] }, JSON, window: {}, KeepitSync: { vistad: (ok) => kollud.push(ok) },
+    localStorage: { setItem: () => { throw new Error('QuotaExceededError'); } } };
+  ctx.window.KeepitSync = ctx.KeepitSync;
+  vm.runInNewContext(fall('geymaSafn') + '\n' + fall('save') + '\nsave();', ctx);
+  assert.deepEqual(kollud, [false]);
+});
+
+test('keepit.html: „Eyða öllu" segir að eyðingin nái til allra tækja áður en eytt er', () => {
+  for (const [samstillt, re] of [[true, /ÖLLUM tækjunum/], [false, /í þessu tæki/]]) {
+    const spurt = [];
+    const ctx = { window: { KeepitSync: {} }, KeepitSync: { samstillt: () => samstillt }, confirm: (t) => { spurt.push(t); return true; } };
+    ctx.window.KeepitSync = ctx.KeepitSync;
+    assert.equal(vm.runInNewContext(fall('erSamstillt') + '\n' + fall('stadfestaEydaOllu') + '\nstadfestaEydaOllu();', ctx), true);
+    assert.match(spurt[0], re);
+    assert.equal(spurt.length, 2);
+  }
+  assert.doesNotMatch(HTML, /confirm\('Þetta eyðir ÖLLU\.'\)/);
+  assert.equal(HTML.split('if(stadfestaEydaOllu()){').length, 3, 'báðar leiðirnar nota staðfestinguna');
 });

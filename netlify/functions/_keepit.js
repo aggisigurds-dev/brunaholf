@@ -56,6 +56,14 @@ async function keepit(event, hver) {
     }
     if (b.adgerd !== 'vista' || !b.card || typeof b.card !== 'object') return [400, { error: 'Óþekkt aðgerð' }];
     if (JSON.stringify(b.card).length > HAMARK) return [413, { error: 'Of stórt spjald' }];
+    // Sýnir, merki og stillingar: hver fyrri útgáfa (og það sem stóð í tækinu áður en sameinað var) er geymd, 10 síðustu.
+    if (id === '_ui') {
+      const fyrri = ((cur && cur.fyrri) || []).slice();
+      if (cur && cur.card && fast(cur.card) !== fast(b.card)) fyrri.push({ ts: cur.ts, card: cur.card });
+      if (b.fyrri) fyrri.push({ ts, card: b.fyrri, urTaeki: true });
+      await skrifa(id, { ts, eytt: false, card: b.card, fyrri: fyrri.slice(-10) });
+      return [200, { ok: true }];
+    }
     // Skrifað yfir útgáfu sem tækið hafði ekki séð: hún fer til baka svo appið geymi hana sem sérstakt spjald.
     const arekstur = cur && !cur.eytt && cur.card && Number(cur.ts) !== Number(b.base || 0) && fast(cur.card) !== fast(b.card) ? cur.card : null;
     await skrifa(id, { ts, eytt: false, card: b.card });
