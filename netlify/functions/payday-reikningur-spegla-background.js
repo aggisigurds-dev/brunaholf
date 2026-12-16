@@ -15,7 +15,7 @@
 // HTTP, svo áætlunin situr á -background tvíburanum (sama mynstur og payday-pull-background o.fl.).
 //
 // ÓGILTUR REIKNINGUR (16.12.2026): speglað eintak var aldrei sótt aftur, svo eftir kreditfærslu og endurgerð stóð
-// ÓGILTI reikningurinn áfram sem „🧾 Payday reikningur" mánaðarins (mælt: 2 af 10 spegluðum). Nú er nýi reikningurinn
+// ÓGILTI reikningurinn áfram sem „🧾 Payday reikningur" mánaðarins (mælt: 3 af 10 spegluðum). Nú er nýi reikningurinn
 // speglaður yfir þann ógilta (sjá endurnyjanir). Frumritið lifir í Payday og í payday_skjol.
 
 const vistaMod = require('./payday-reikningur-vista.js');
