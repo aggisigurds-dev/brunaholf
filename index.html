@@ -27357,6 +27357,8 @@ function renderYfirlit(t){
     // teikningin fyrir neðan haldist óbreytt.
     fetch('/api/timavera-dagar?days=3',{cache:'no-store'})
       .then(r=>r.json()).then(raw=>{
+        // Farinn af forsíðunni áður en mætingin kom → ekkert að teikna (innerHTML á null kastaði, hér og í catch).
+        if(!document.getElementById('yf-maeting-list')) return;
         const day = (raw && Array.isArray(raw.days) && raw.days[0]) || null;
         const today = new Date().toISOString().slice(0,10);
         const ageDaysReal = day ? Math.max(0, Math.round((Date.parse(today)-Date.parse(day.date))/864e5)) : null;
@@ -27431,7 +27433,9 @@ function renderYfirlit(t){
             `).join('')}
           </div>`;
       }).catch(()=>{
-        document.getElementById('yf-maeting-list').innerHTML = '<div class="empty">Tókst ekki að sækja mætingu — sjá Mæting·verkstaðir flipann.</div>';
+        const listi = document.getElementById('yf-maeting-list');
+        if(!listi) return;
+        listi.innerHTML = '<div class="empty">Tókst ekki að sækja mætingu — sjá Mæting·verkstaðir flipann.</div>';
         document.getElementById('yf-maett').textContent = '—';
       });
   } else {

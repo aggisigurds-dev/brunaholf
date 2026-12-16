@@ -143,3 +143,38 @@ for (const [hvad, fetchSvar] of [['svarið er autt', () => svar({ rows: [] })], 
     await keyra(s, ctx, fall('async function rgOpenEfniEditor('), 'rgOpenEfniEditor', ['Verk', '2026-11']);
   });
 }
+
+// Forsíðan (Yfirlit): mætingin kemur eftir að síðan er teiknuð. Fallið er samstillt svo keðjan sjálf er klippt út og keyrð;
+// hver höfnun sem sleppur úr henni fellir prófið.
+const maetingKedja = () => {
+  const i = SRC.indexOf("    fetch('/api/timavera-dagar?days=3'", SRC.indexOf('function renderYfirlit('));
+  assert.ok(i > 0, 'mætingarsóknin á Yfirliti finnst');
+  const endi = "\n      });\n";
+  const j = SRC.indexOf(endi, SRC.indexOf('}).catch(', i));
+  return SRC.slice(i, j + endi.length).replace('fetch(', 'this.__p = fetch(');
+};
+for (const [hvad, fetchSvar] of [
+  ['svarið kemur', () => svar({ days: [{ date: '2026-12-16', staff: [{ employee: 'Prófari', in: '08:00', hours: 4, projects: [{ project: 'Verk' }] }] }] })],
+  ['svarið er autt', () => svar({ days: [] })],
+  ['netið bregst', () => { throw new Error('net niðri'); }],
+]) {
+  test('Yfirlit: notandinn fer meðan mætingin er á leiðinni og ' + hvad + ' → engin villa', async () => {
+    const s = sida();
+    const ctx = umhverfi(s, { fetch: async () => { s.farinn = true; return fetchSvar(); } });
+    vm.runInNewContext(maetingKedja(), ctx);
+    await assert.doesNotReject(() => ctx.__p);
+    assert.strictEqual(s.farinn, true);
+  });
+}
+test('Yfirlit: sitji notandinn kyrr teiknast mætingin og villan sést í bandinu', async () => {
+  for (const [fetchSvar, vaenta] of [
+    [() => svar({ days: [{ date: '2026-12-16', staff: [{ employee: 'Prófari', in: '08:00', hours: 4, projects: [{ project: 'Verk' }] }] }] }), /Prófari/],
+    [() => { throw new Error('net niðri'); }, /Tókst ekki/],
+  ]) {
+    const s = sida();
+    const ctx = umhverfi(s, { fetch: async () => fetchSvar() });
+    vm.runInNewContext(maetingKedja(), ctx);
+    await ctx.__p;
+    assert.match(s.hlutur('yf-maeting-list').innerHTML, vaenta);
+  }
+});
