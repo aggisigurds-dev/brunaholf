@@ -13,8 +13,13 @@
 //
 // LES AÐEINS. Skrifar aðeins í OKKAR Storage + efnislisti_documents (afturkræft). Áætluð föll fá 403 á
 // HTTP, svo áætlunin situr á -background tvíburanum (sama mynstur og payday-pull-background o.fl.).
+//
+// ÓGILTUR REIKNINGUR (16.12.2026): speglað eintak var aldrei sótt aftur, svo eftir kreditfærslu og endurgerð stóð
+// ÓGILTI reikningurinn áfram sem „🧾 Payday reikningur" mánaðarins (mælt: 2 af 10 spegluðum). Nú er nýi reikningurinn
+// speglaður yfir þann ógilta (sjá endurnyjanir). Frumritið lifir í Payday og í payday_skjol.
 
 const vistaMod = require('./payday-reikningur-vista.js');
+const K = require('./_krofu-flokkun.js');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -45,6 +50,36 @@ async function logRun(status, detail, started_at) {
   } catch (_) { /* log má aldrei fella keyrsluna */ }
 }
 
+// Speglaðir reikningar sem eru ógiltir og eiga arftaka. Skilar Map „verk|mánuður" → nýja reikningsnúmerið.
+//  1) pörunin sem gildir núna (verk) vísar á annan reikning sem er ekki ógiltur;
+//  2) annars endurgerði reikningurinn: næsta númer á eftir kreditreikningnum, sama kt, SENT eða PAID, 50–150 % af
+//     upphæð þess ógilta (sama regla og K.sjalfvirkTenging).
+// Finnist hvorugt stendur speglaða eintakið óhreyft: ekkert er giskað.
+function endurnyjanir({ spegladir, invoices, verk }) {
+  const nr = new Map();
+  for (const r of invoices || []) if (K.lc(r.source) === 'payday') nr.set(String(r.tilvisun || '').replace(/\.0+$/, ''), r);
+  const ogiltur = (r) => !!r && /cancel/.test(K.lc(r.status));
+  const kp = K.kreditPor(invoices);
+  const out = new Map();
+  for (const d of spegladir || []) {
+    const ref = (String(d.title || '').match(/R-(\d+)\s*$/) || [])[1];
+    const gamli = ref && nr.get(ref);
+    if (!ogiltur(gamli)) continue;
+    const key = `${d.worksite_name}|${d.work_month}`;
+    const paradur = verk && verk.get(key) && String(verk.get(key).tilvisun);
+    if (paradur && paradur !== ref && nr.get(paradur) && !ogiltur(nr.get(paradur))) { out.set(key, paradur); continue; }
+    const kredit = kp.get(K.invKey(gamli));
+    const knr = kredit && String(kredit.tilvisun || '').replace(/\.0+$/, '');
+    if (!knr || !/^\d+$/.test(knr)) continue;
+    const ny = nr.get(String(+knr + 1));
+    if (!ny || !/^(sent|paid)$/.test(K.lc(ny.status)) || K.digits(ny.kt_greidanda) !== K.digits(gamli.kt_greidanda)) continue;
+    const hlutfall = (+ny.upphaed_total || 0) / (+gamli.upphaed_total || 1);
+    if (hlutfall >= 0.5 && hlutfall <= 1.5) out.set(key, String(ny.tilvisun).replace(/\.0+$/, ''));
+  }
+  return out;
+}
+exports._endurnyjanir = endurnyjanir;
+
 exports.handler = async () => {
   const started_at = new Date().toISOString();
   if (!SUPABASE_URL || !SUPABASE_KEY) return { statusCode: 500, body: 'env vantar' };
@@ -52,7 +87,7 @@ exports.handler = async () => {
     const [ky, drafts, docs] = await Promise.all([
       fetch(`${BASE}/api/krofu-yfirlit-bru`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       sbAll('invoice_drafts', 'select=worksite_name,work_month,total_m_vsk,payday_invoice_id,status'),
-      sbAll('efnislisti_documents', 'select=worksite_name,work_month&doc_type=eq.payday_reikningur'),
+      sbAll('efnislisti_documents', 'select=worksite_name,work_month,title&doc_type=eq.payday_reikningur'),
     ]);
     const mirrored = new Set(docs.map((d) => `${d.worksite_name}|${d.work_month}`));
 
@@ -90,15 +125,19 @@ exports.handler = async () => {
       }
     }
 
+    // Ógiltir speglaðir reikningar fá arftakann yfir sig (force).
+    const reikn = await sbAll('invoices', 'select=id,tilvisun,kt_greidanda,customer_name,upphaed_total,gjalddagi,status,source&source=eq.payday&order=id.asc');
+    for (const [key, tilvisun] of endurnyjanir({ spegladir: docs, invoices: reikn, verk })) verk.set(key, { tilvisun, endurnyja: true });
+
     let reynt = 0, vistad = 0, villur = 0; const skil = [];
     for (const [key, ref] of verk) {
-      if (mirrored.has(key)) continue;
+      if (mirrored.has(key) && !ref.endurnyja) continue;
       if (reynt >= MAX) { skil.push('hámarki náð — afgangur tekst næst'); break; }
       reynt++;
       const i = key.lastIndexOf('|');
       const ws = key.slice(0, i), month = key.slice(i + 1);
       try {
-        const out = await vistaMod.vista({ tilvisun: ref.tilvisun, worksite_name: ws, work_month: month });
+        const out = await vistaMod.vista({ tilvisun: ref.tilvisun, worksite_name: ws, work_month: month, force: !!ref.endurnyja });
         if (out && out.ok && !out.skipped) vistad++;
         else if (out && !out.ok) { villur++; skil.push(`${key}: ${out.error || '?'}`); }
       } catch (e) { villur++; skil.push(`${key}: ${((e && e.message) || e)}`.slice(0, 140)); }

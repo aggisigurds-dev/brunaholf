@@ -357,6 +357,14 @@ fremst í „Senda í bókun" — þannig verður aðsent uppgjörsskjal (Landss
 skjalið sem birtist og sendist. 🔒 `innra` fær engan takka og er nú **síað úr**
 `_docs` í `wfStrip` (skjáskot úr Athugasemd voru að lenda á 📄-tenglinum).
 
+## 🏦 Hvaða skjöl „Senda í bókun" býður (16.12.2026)
+
+Reglurnar búa í `js/bokun-skjol.js` (`bhBokunSkjol.velja` / `vidhengiNafn`), próf `test/bokun-skjol.test.js`. Payday-reikningur
+(`payday_reikningur`) er aldrei viðhengi: hann er þegar til og sést sem viðvörun (líka staðfesting fyrir sendingu). Ein útgáfa
+Efnislistans er hökuð (⭐ fremur en nýjust), tímaskýrslan ekki tvisvar, ekkert falið nema nákvæm tvítök (óhakað ber skýringu).
+Viðhengi heldur réttri endingu (Excel fékk áður „.pdf" og opnaðist ekki). Speglaði reikningurinn (`payday-reikningur-spegla-background`)
+endurnýjast þegar hann hefur verið ógiltur og endurgerður (næsta númer á eftir kreditreikningnum, sama kt).
+
 ## 📥 Drög-stöð (`drogstod`) — 2026-09-05
 
 Sameiginlegt innhólf reikningspunkta fyrir Slökkvitæki OG Brunahólf (Agnar: „draft
