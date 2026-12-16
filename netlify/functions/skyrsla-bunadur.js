@@ -111,21 +111,24 @@ async function runBatch(p, token){
 
   let wrote = 0;
   if(!dry && results.some(r=>r.ok)){
+    // 16.12.2026 (8d0cbdfa): áður var ALLT settings-skjalið lesið og skrifað aftur, svo vistun úr appinu á meðan
+    // PDF-arnir voru lesnir tapaðist. Nú sameinar app_settings_merge aðeins reiti þessara staða.
     const row = (await sbAll('app_settings?id=eq.1&select=settings'))[0] || {};
-    const settings = row.settings || {};
-    const A = settings.arsskodun_customers = settings.arsskodun_customers || {};
+    const A = (row.settings && row.settings.arsskodun_customers) || {};
+    const patch = {};
     for(const r of results){
       if(!r.ok) continue;
-      const cur = A[String(r.fyrirtaeki_id)] = A[String(r.fyrirtaeki_id)] || {};
-      cur.equipment = r.equipment;
-      if(r.month) cur.inspect_month = r.month;
+      // Sameiningin eyðir aldrei lykli: flokkar sem stóðu áður en eru ekki í skýrslunni fá null.
+      const gamlir = Object.keys((A[String(r.fyrirtaeki_id)] || {}).equipment || {});
+      const p = patch[String(r.fyrirtaeki_id)] = { equipment: Object.assign(Object.fromEntries(gamlir.map(k=>[k,null])), r.equipment) };
+      if(r.month) p.inspect_month = r.month;
       wrote++;
     }
-    const up = await fetch(`${SUPABASE_URL}/rest/v1/app_settings?id=eq.1`, {
-      method:'PATCH', headers:Object.assign(sbHeaders(),{'Content-Type':'application/json',Prefer:'return=minimal'}),
-      body: JSON.stringify({ settings }),
+    const up = await fetch(`${SUPABASE_URL}/rest/v1/rpc/app_settings_merge`, {
+      method:'POST', headers:Object.assign(sbHeaders(),{'Content-Type':'application/json'}),
+      body: JSON.stringify({ p_patch: { arsskodun_customers: patch } }),
     });
-    if(!up.ok) throw new Error('app_settings PATCH '+up.status+' '+(await up.text()).slice(0,140));
+    if(!up.ok) throw new Error('app_settings_merge '+up.status+' '+(await up.text()).slice(0,140));
   }
   return { total, offset, next_offset: offset+slice.length, done: offset+slice.length>=total, dry, wrote, results };
 }

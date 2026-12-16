@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="/js/hub-bru.js"></script><!-- lota 13: innfelld síða fær tóka frá appinu (_vord.js) -->
+<script src="/js/drog.js?v=20261216a"></script><!-- óvistuð drög fylgja manni milli tækja -->
 <meta name="color-scheme" content="light"/>
 <!-- Chrome Android Force Dark endurlitar síður sjálfkrafa og gerði sumar
      hub-síður ólæsilegar í síma Agnars. `only light` er opt-out Blink.
@@ -356,7 +357,8 @@ document.querySelectorAll('[data-add]').forEach(btn=>{
 
 // ── localStorage draft save/restore (ALLTAF LEYFA VISTUN — no required fields) ──
 let saveTimer=null;
-function scheduleSave(){ clearTimeout(saveTimer); saveTimer=setTimeout(saveDraft,600); }
+const DRAG='brunakerfi_skodun';   // nafn dragsins á þjóni (js/drog.js)
+function scheduleSave(){ clearTimeout(saveTimer); if(window.BhDrog) BhDrog.snert(LS_KEY); saveTimer=setTimeout(saveDraft,600); }
 function collect(){
   const data={ f:{}, seg:{}, ath:{}, hljod:[] };
   document.querySelectorAll('input[id^="f_"],input[id^="rb_"],textarea[id^="f_"],input[id^="f_"]').forEach(el=>{ if(el.id) data.f[el.id]=el.value; });
@@ -367,7 +369,7 @@ function collect(){
   try{ data.sig=$('sig').toDataURL(); }catch(_){}
   return data;
 }
-function saveDraft(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(collect())); const m=$('savedMsg'); m.textContent='✓ Drög vistuð '+new Date().toLocaleTimeString('is-IS',{hour:'2-digit',minute:'2-digit'}); }catch(_){} }
+function saveDraft(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(collect())); if(window.BhDrog) BhDrog.breytt(DRAG, LS_KEY); const m=$('savedMsg'); m.textContent='✓ Drög vistuð '+new Date().toLocaleTimeString('is-IS',{hour:'2-digit',minute:'2-digit'}); }catch(_){} }
 function restore(){
   let data; try{ data=JSON.parse(localStorage.getItem(LS_KEY)||'null'); }catch(_){}
   if(!data) return;
@@ -380,13 +382,18 @@ function restore(){
 document.addEventListener('input', e=>{ if(e.target.matches('input,textarea,select')) scheduleSave(); });
 $('saveBtn').onclick=saveDraft;
 $('printBtn').onclick=()=>window.print();
-$('clearBtn').onclick=()=>{ if(confirm('Hreinsa allt formið? Drög eyðast.')){ localStorage.removeItem(LS_KEY); location.reload(); } };
+$('clearBtn').onclick=()=>{ if(confirm('Hreinsa allt formið? Drög eyðast.')){ clearTimeout(saveTimer); if(window.BhDrog){ BhDrog.hreinsa(DRAG, LS_KEY); BhDrog.taema(); } else localStorage.removeItem(LS_KEY); location.reload(); } };
 
 // default today's date
 const today=new Date().toISOString().slice(0,10);
 if(!$('f_dags').value)$('f_dags').value=today;
 if(!$('f_sig_dags').value)$('f_sig_dags').value=today;
 restore();
+if(window.BhDrog){
+  BhDrog.stada = (nafn, ok) => { if(!ok) $('savedMsg').textContent='⚠ Drögin eru aðeins í þessu tæki'; };
+  // Nýrra drag af öðru tæki: síðan hlaðin aftur svo formið og undirskriftin byggist úr því.
+  BhDrog.samstilla(DRAG, LS_KEY).then(breytt => { if(breytt) location.reload(); });
+}
 </script>
 </body>
 </html>

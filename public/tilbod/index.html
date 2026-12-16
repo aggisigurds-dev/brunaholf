@@ -484,11 +484,14 @@
 
 <!-- docx UMD is loaded on "Sækja .docx" click (~147 KB gzip). Putting it here
      on every visit competed with the page's own HTML+logo for first paint. -->
+<script src="/js/hub-bru.js"></script>
+<script src="/js/drog.js?v=20261216a"></script><!-- óvistuð drög fylgja manni milli tækja -->
 <script>
 // ============================================================
 // State management
 // ============================================================
 const STORAGE_KEY = 'brunaholf-tilbod-v1';
+const DRAG = 'tilbod';   // nafn dragsins á þjóni (/js/drog.js — ekki til á staka tilboðsvefnum, þá er vafrinn einn)
 
 const defaultState = {
   tegund: 'uppsetning',     // 'uppsetning' | 'samningur'
@@ -550,6 +553,7 @@ function loadState() {
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  if (window.BhDrog) BhDrog.breytt(DRAG, STORAGE_KEY);
 }
 
 // ============================================================
@@ -1714,6 +1718,12 @@ loadState();
 syncFormFromState();
 bindInputs();
 render();
+if (window.BhDrog) {
+  BhDrog.samstilla(DRAG, STORAGE_KEY).then(breytt => {
+    if (!breytt) return;
+    state = { ...defaultState }; loadState(); syncFormFromState(); render();
+  });
+}
 </script>
 
 </body>

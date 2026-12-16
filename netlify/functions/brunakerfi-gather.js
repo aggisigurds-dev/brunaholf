@@ -364,22 +364,16 @@ async function updateSiteContact(siteId, contact) {
   return 1;
 }
 // Bæta stöðum í brunakerfisþjónustu-listann (app_settings.settings.brunakerfi_customers).
+// 16.12.2026 (8d0cbdfa): aðeins nýju staðirnir fara í app_settings_merge — allt skjalið er aldrei skrifað aftur.
 async function addToBrunakerfiMap(ids) {
   if (!ids.length) return 0;
   const r = await fetch(`${SUPABASE_URL}/rest/v1/app_settings?id=eq.1&select=settings`, { headers: sbHeaders() });
   const rows = await r.json().catch(() => []);
-  const exists = Array.isArray(rows) && rows[0];
-  const settings = (exists && rows[0].settings) || {};
-  const map = settings.brunakerfi_customers || {};
-  let added = 0;
-  for (const id of ids) { if (!map[id]) { map[id] = true; added++; } }
-  settings.brunakerfi_customers = map;
-  if (exists) {
-    await fetch(`${SUPABASE_URL}/rest/v1/app_settings?id=eq.1`, { method: 'PATCH', headers: sbHeaders(), body: JSON.stringify({ settings, updated_at: new Date().toISOString() }) });
-  } else {
-    await fetch(`${SUPABASE_URL}/rest/v1/app_settings`, { method: 'POST', headers: sbHeaders({ Prefer: 'return=minimal' }), body: JSON.stringify({ id: 1, settings, updated_at: new Date().toISOString() }) });
-  }
-  return added;
+  const map = (Array.isArray(rows) && rows[0] && rows[0].settings && rows[0].settings.brunakerfi_customers) || {};
+  const nyir = [...new Set(ids)].filter((id) => !map[id]);
+  if (!nyir.length) return 0;
+  const up = await fetch(`${SUPABASE_URL}/rest/v1/rpc/app_settings_merge`, { method: 'POST', headers: sbHeaders(), body: JSON.stringify({ p_patch: { brunakerfi_customers: Object.fromEntries(nyir.map((id) => [id, true])) } }) });
+  return up.ok ? nyir.length : 0;
 }
 // Tengiliðaupplýsingar úr skýrslunni: sími / netfang / tengiliður.
 // Útilokar SÖLUAÐILANN (Slökkvitæki: sími 565-4080, eldklar/brunaholf netföng).

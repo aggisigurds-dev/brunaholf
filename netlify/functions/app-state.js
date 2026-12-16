@@ -21,6 +21,9 @@ const ALLOWED_KEYS = new Set([
   // röð-læsingu — tvær vélar geta skrifað samtímis án þess að hvor yfirskrifi aðra.
   'maeting_notur',      // 23.09.2026 (Agnar: „texta lína hægra megin … vistist allstaðar")
   'timavera_gogn_syn',  // Tímavera · hrá gögn: tímabil, síur, röðun og sýn — eins á öllum vélum (11.12.2026, regla 15.10.2026)
+  // Óvistuð drög (eyðublöð, brunakerfisskoðun, tilboð) — js/drog.js, eitt drag per value.ui[nafn] (16.12.2026).
+  // Þau bera nöfn, heimilisföng og undirskrift: STRANGT hlið neðst, ólíkt hinum lyklunum.
+  'bh_drog',
 ]);
 
 exports.handler = async (event) => {
@@ -88,4 +91,9 @@ function json(statusCode, payload){ return resp(statusCode, JSON.stringify(paylo
 function resp(statusCode, body, headers){ return { statusCode, headers, body }; }
 
 // ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
-{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'app-state' }); }
+const erDrog = (event) => {
+  if (event.httpMethod === 'GET') return (event.queryStringParameters || {}).key === 'bh_drog';
+  const body = event.isBase64Encoded ? Buffer.from(event.body || '', 'base64').toString('utf8') : (event.body || '{}');
+  return JSON.parse(body).key === 'bh_drog';   // ólæsilegt meginmál → vörðurinn lokar (strangt)
+};
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'app-state', krefst: erDrog }); }

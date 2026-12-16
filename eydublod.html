@@ -272,6 +272,7 @@
 </style>
 <script src="/js/theme.js"></script>
 <script src="/js/vidmot.js?v=1"></script>
+<script src="/js/drog.js?v=20261216a"></script><!-- óvistuð drög fylgja manni milli tækja -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -736,6 +737,10 @@ let safn = [];                          // skjalasafnið (nýjasta útgáfa per 
 
 const $root = document.getElementById('root');
 const lsKey = id => 'bh_eydublad_' + id;
+const dragNafn = id => 'eydublad:' + id;                     // nafn dragsins á þjóni (js/drog.js)
+// Drögin fjarlægð hér OG á þjóni, svo þau lifni ekki við á öðru tæki.
+const hreinsaDrog = id => { if(window.BhDrog) BhDrog.hreinsa(dragNafn(id), lsKey(id)); else try{ localStorage.removeItem(lsKey(id)); }catch(e){} };
+if(window.BhDrog) BhDrog.stada = (nafn, ok) => { if(!ok) flash('savedFlag', '⚠ Aðeins vistað í þessu tæki'); };
 
 if(window.self !== window.top){
   const h = document.getElementById('homeLink');
@@ -842,7 +847,7 @@ async function genStart(){
   let eigin = ''; try{ eigin = localStorage.getItem('bh_undirskrift_sjalfgefin') || ''; }catch(e){}
   v.sig = eigin || SIG_SJALFGEFIN;
   const ao = {}; Object.keys(f.autos || {}).forEach(k => { ao[k] = false; });   // smíðin skrifar textann; ritanlegur í skjalinu
-  try{ localStorage.setItem(lsKey(f.id), JSON.stringify({ values:v, autoOn:ao, skjalId:'', utgafa:0 })); sessionStorage.setItem('bh_passa', '1'); }
+  try{ localStorage.setItem(lsKey(f.id), JSON.stringify({ values:v, autoOn:ao, skjalId:'', utgafa:0 })); sessionStorage.setItem('bh_passa', '1'); if(window.BhDrog) BhDrog.breytt(dragNafn(f.id), lsKey(f.id)); }
   catch(e){ if(msg){ msg.textContent = '✗ Tókst ekki að geyma drögin í vafranum.'; msg.style.color = '#b91c1c'; } return; }
   go(f.id);
 }
@@ -1017,7 +1022,7 @@ function applySaved(d){
   skjalId = d.skjal_id; utgafa = d.utgafa;
   currentRowId = d.id || null;
   lastPublicUrl = d.public_url || null;
-  try{ localStorage.removeItem(lsKey(form.id)); }catch(e){}
+  hreinsaDrog(form.id);
   paintForm();
 }
 
@@ -1141,9 +1146,11 @@ function recalcAuto(){
 
 function saveDraft(){
   clearTimeout(saveTimer);
+  if(window.BhDrog) BhDrog.snert(lsKey(form.id));      // drag af öðru tæki má ekki leggjast yfir það sem er verið að skrifa
   saveTimer = setTimeout(() => {
     try{
       localStorage.setItem(lsKey(form.id), JSON.stringify({ values, autoOn, skjalId, utgafa }));
+      if(window.BhDrog) BhDrog.breytt(dragNafn(form.id), lsKey(form.id));
       flash('savedFlag', '✓ Vistað');
     }catch(e){}
   }, 400);
@@ -1170,6 +1177,13 @@ async function openForm(){
   }
   paintForm();
   if(sessionStorage.getItem('bh_passa')){ sessionStorage.removeItem('bh_passa'); passaEinaSidu(); }   // drög úr sjálfvirkri smíði
+  // Nýrra drag af öðru tæki (sími ↔ tölva): teiknað aftur, ef notandinn er enn á sama eyðublaði.
+  const fid = form.id;
+  if(window.BhDrog && await BhDrog.samstilla(dragNafn(fid), lsKey(fid)) && form && form.id === fid){
+    skjalId = ''; utgafa = 0; currentRowId = null; lastPublicUrl = null;
+    loadValues(); paintForm();
+  }
+  if(!form || form.id !== fid) return;
   await loadSafn(form.id);
   renderSafn('safnList', false);
 }
@@ -1412,7 +1426,7 @@ function fitPreview(){
 
 function resetForm(){
   if(!confirm('Hreinsa allt og byrja upp á nýtt?')) return;
-  try{ localStorage.removeItem(lsKey(form.id)); }catch(e){}
+  hreinsaDrog(form.id);
   skjalId = ''; utgafa = 0;
   loadValues();
   paintForm();

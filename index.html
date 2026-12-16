@@ -18952,6 +18952,20 @@ async function renderDrogstod(t){
 
   const api = (path, opts) => fetch(path, Object.assign({ cache:'no-store' }, opts||{})).then(async r => { const j = await r.json().catch(()=>({})); if(!r.ok || j.error){ const e = new Error(j.error||('HTTP '+r.status)); e.status = r.status; e.locked = !!j.locked; throw e; } return j; });
   const post = body => api('/api/reikningspunktar', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body) });
+  // Kúnna-/verk-nóta (16.12.2026, 8d0cbdfa): ein sending í einu per nótu, með textanum sem byrjað var á (`adur`), svo
+  // þjónninn haldi línum sem annað tæki bætti við. Þær birtast hér líka um leið og vistast.
+  const _notuRod = {};
+  const vistaNotu = (lykill, o, reitur, body) => (_notuRod[lykill] = (_notuRod[lykill] || Promise.resolve()).catch(()=>{}).then(async () => {
+    const sent = o[reitur] || '';
+    const j = await post(Object.assign({ [reitur]: sent, adur: o.adur }, body));
+    if(typeof j[reitur] !== 'string') return;
+    const til = new Set(sent.split('\n').map(l=>l.trim()));
+    const annarra = j[reitur].split('\n').filter(l=>l.trim() && !til.has(l.trim()));
+    o.adur = j[reitur];
+    if(!annarra.length) return;
+    o[reitur] = [String(o[reitur]||'').replace(/\s+$/,''), ...annarra].filter(Boolean).join('\n');
+    const ta = $view.querySelector('#ds-val textarea[data-lykill="'+CSS.escape(lykill)+'"]'); if(ta) ta.value = o[reitur];
+  }));
   // Draft-karfan (js/ds-karfa.js) fær það sem hún þarf úr þessari lotu — ekkert afritað þangað.
   const dsCtx = { get NOTES(){ return NOTES; }, addNote: r => { NOTES.unshift(r); }, post, api, teikna: () => teikna(), setSync: t => setSync(t), skra: (raw, extra) => skra(raw, extra), felVal: () => felVal(), view: $view,   // lot-visanir: const-in koma a eftir (TDZ)
     setFelag: k => { const b = $view.querySelector('#ds-felag button[data-f="'+k+'"]'); if(b) b.click(); },
@@ -19211,9 +19225,11 @@ async function renderDrogstod(t){
       ta.addEventListener('input', () => { note.raw = ta.value; sidar(ta, 'raw'+nid, () => post({ action:'set', id:nid, raw: ta.value })); });
     });
     const kn = $view.querySelector('#ds-val textarea[data-k="kunni-nota"]');
-    if(kn) kn.addEventListener('input', () => { const k = ((STADA&&STADA.kunnar)||[]).find(x=>x.kunni===kn.dataset.kunni); if(k) k.athugasemdir = kn.value; sidar(kn, 'kn', () => post({ action:'kunni_nota', nafn: kn.dataset.kunni, athugasemdir: kn.value })); });
+    if(kn){ const k = ((STADA&&STADA.kunnar)||[]).find(x=>x.kunni===kn.dataset.kunni) || { athugasemdir: kn.value }; const lk = 'kn|'+kn.dataset.kunni; kn.dataset.lykill = lk;
+      kn.addEventListener('input', () => { if(k.adur === undefined) k.adur = k.athugasemdir || ''; k.athugasemdir = kn.value; sidar(kn, 'kn', () => vistaNotu(lk, k, 'athugasemdir', { action:'kunni_nota', nafn: kn.dataset.kunni })); }); }
     const vn = $view.querySelector('#ds-val textarea[data-k="verk-nota"]');
-    if(vn) vn.addEventListener('input', () => { const v = ((STADA&&STADA.verk)||[]).find(x=>x.ws===vn.dataset.ws && x.wm===vn.dataset.wm); if(v) v.notes = vn.value; sidar(vn, 'vn', () => post({ action:'verk_nota', worksite_name: vn.dataset.ws, work_month: vn.dataset.wm, notes: vn.value })); });
+    if(vn){ const v = ((STADA&&STADA.verk)||[]).find(x=>x.ws===vn.dataset.ws && x.wm===vn.dataset.wm) || { notes: vn.value }; const lv = 'vn|'+vn.dataset.ws+'|'+vn.dataset.wm; vn.dataset.lykill = lv;
+      vn.addEventListener('input', () => { if(v.adur === undefined) v.adur = v.notes || ''; v.notes = vn.value; sidar(vn, 'vn', () => vistaNotu(lv, v, 'notes', { action:'verk_nota', worksite_name: vn.dataset.ws, work_month: vn.dataset.wm })); }); }
     // Grunnaðgerðir á kúnna-spjaldinu (06.09.2026): eyða punkti, opna hann, tengja við kúnna (kt).
     $view.querySelectorAll('#ds-verk [data-pk-del]').forEach(b => b.addEventListener('click', async e => {
       e.stopPropagation(); const id = Number(b.dataset.pkDel); const n = NOTES.find(x=>x.id===id);

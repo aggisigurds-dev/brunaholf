@@ -62,6 +62,17 @@ async function del(path) {
 
 // CORS a oll svor: soluborð Slokkvitaekis (annad len) saekir draft-korfuna med ?id= (patch 352, 05.09.2026).
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS' };
+// Nóta opin í tveimur tækjum: `adur` = textinn sem vafrinn byrjaði á, `nytt` = það sem hann sendir, `nu` = það sem stendur.
+// Línur sem standa nú en voru hvorki í `adur` né `nytt` komu annars staðar frá og bætast aftan við.
+function sameinaNotu(adur, nytt, nu) {
+  const hrein = (s) => String(s || '').split('\n').map((l) => l.trim());
+  if (String(nu || '') === adur || !String(nu || '').trim()) return nytt;
+  const thekkt = new Set(hrein(adur).concat(hrein(nytt)));
+  const annarra = String(nu).split('\n').filter((l) => l.trim() && !thekkt.has(l.trim()));
+  return annarra.length ? [nytt.replace(/\s+$/, ''), ...annarra].filter(Boolean).join('\n') : nytt;
+}
+exports._sameinaNotu = sameinaNotu;
+
 exports.handler = async (event) => {
   const r = await innri(event);
   if (r && typeof r === 'object') r.headers = Object.assign({}, r.headers || {}, CORS);
@@ -318,17 +329,25 @@ async function handlePost(event) {
   if (action === 'kost_til_korfu') return kostTilKorfu(b, now);
   if (action === 'kost_set') return kostSet(b, now);
   // Krass á kúnnann / verkið úr Valið-dálknum (05.09.2026) — sömu reitir og appið/Efnislistinn nota.
+  // 16.12.2026 (8d0cbdfa): reiturinn var skrifaður yfir í heilu, svo gamall texti í einu tæki þurrkaði það sem hitt hafði
+  // bætt við. Vafrinn sendir nú `adur` (textann sem hann byrjaði á); línur sem hafa bæst við síðan fylgja með.
   if (action === 'kunni_nota') {
     const nafn = String(b.nafn || '').trim(); if (!nafn) return P.json(400, { error: 'nafn vantar' });
-    const r = await P.sbPatch(`fyrirtaeki?nafn=eq.${encodeURIComponent(nafn)}&deleted_at=is.null`, { athugasemdir: String(b.athugasemdir || '').slice(0, 4000) });
+    const sia = `fyrirtaeki?nafn=eq.${encodeURIComponent(nafn)}&deleted_at=is.null`;
+    let athugasemdir = String(b.athugasemdir || '').slice(0, 4000);
+    if (typeof b.adur === 'string') for (const rod of await all(`${sia}&select=athugasemdir`)) athugasemdir = sameinaNotu(b.adur, athugasemdir, rod.athugasemdir);
+    const r = await P.sbPatch(sia, { athugasemdir });
     if (!r.ok) return P.json(r.status, { error: (await r.text()).slice(0, 300) });
-    const rows = await r.json(); return P.json(200, { ok: true, n: rows.length });
+    const rows = await r.json(); return P.json(200, { ok: true, n: rows.length, athugasemdir });
   }
   if (action === 'verk_nota') {
     const ws = String(b.worksite_name || '').trim(); if (!ws || !isMonth(b.work_month)) return P.json(400, { error: 'verk og mánuð vantar' });
-    const r = await P.sbPatch(`invoice_drafts?worksite_name=eq.${encodeURIComponent(ws)}&work_month=eq.${b.work_month}`, { notes: String(b.notes || '').slice(0, 8000), updated_at: now });
+    const sia = `invoice_drafts?worksite_name=eq.${encodeURIComponent(ws)}&work_month=eq.${b.work_month}`;
+    let notes = String(b.notes || '').slice(0, 8000);
+    if (typeof b.adur === 'string') for (const rod of await all(`${sia}&select=notes`)) notes = sameinaNotu(b.adur, notes, rod.notes);
+    const r = await P.sbPatch(sia, { notes, updated_at: now });
     if (!r.ok) return P.json(r.status, { error: (await r.text()).slice(0, 300) });
-    const rows = await r.json(); return P.json(200, { ok: true, n: rows.length });
+    const rows = await r.json(); return P.json(200, { ok: true, n: rows.length, notes });
   }
 
   return P.json(400, { error: 'Óþekkt action' });
