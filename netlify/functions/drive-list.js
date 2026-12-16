@@ -7,8 +7,11 @@
 //     → { files:[{id,name,mime,size,modified,parents}], nextPageToken }
 //
 // Reuses the same Google OAuth token as the other drive-* functions.
+//
+// Aðgangur: fyrirspurn með q= krefst innskráningar eða tóka. luna-bridge kallar hingað með folder= (redder-drive.js,
+// doc-indexer.js) — breyttu ekki aðgangi að þeirri leið án þess að brúin fylgi.
 
-const { freshAccessToken, json, cors } = require('./_google');
+const { freshAccessToken, json, cors, erDriveId } = require('./_google');
 
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: cors(), body: '' };
@@ -18,7 +21,8 @@ exports.handler = async (event) => {
   const limit = Math.min(parseInt(p.limit || '200', 10) || 200, 1000);
   let driveQ;
   if (p.q) driveQ = p.q;
-  else if (p.folder) driveQ = `'${p.folder.replace(/'/g, "\\'")}' in parents and trashed=false`;
+  else if (p.folder && !erDriveId(p.folder)) return json(400, { error: 'folder er ekki Drive-auðkenni' });
+  else if (p.folder) driveQ = `'${p.folder}' in parents and trashed=false`;
   else return json(400, { error: 'folder or q query param required' });
 
   let token;
@@ -52,4 +56,4 @@ exports.handler = async (event) => {
 };
 
 // ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
-{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'drive-list' }); }
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'drive-list', krefst: (e) => !!(e.queryStringParameters || {}).q }); }

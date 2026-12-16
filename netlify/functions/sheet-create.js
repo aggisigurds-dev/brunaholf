@@ -152,5 +152,5 @@ async function saveExisting(sheet_id, sheet_url, title) {
   });
 }
 
-// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
-{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'sheet-create' }); }
+// ── Vörður: innskráning (hub_user) eða tóki, annars 401 — skrifar út á við og enginn kallari í appinu (STRANGT, sjá _vord.js) ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'sheet-create', krefst: true }); }

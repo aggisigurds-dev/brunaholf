@@ -329,7 +329,8 @@
 # svarstaðan á Þjónustuver póstum / company-mail helst fersk án handvirkni.
 # Áður var ekkert áætlað fall að sækja póst; sent-hólfið sat eftir frá 6.8.
 # Áætlunin situr á -background tvíbura því Netlify svarar HTTP á áætluð föll með
-# 403 — gmail-ingest sjálft er áfram frjálst (Kerfisheilsu-hnappur, bakfylling).
+# 403 — gmail-ingest sjálft er áfram HTTP-kallanlegt (Kerfisheilsu-hnappur,
+# bakfylling) en krefst innskráningar eða tóka.
 # Mínúta 35 svo það rekist ekki á timavera (:15) né payday (:00).
 [functions."gmail-ingest-background"]
   schedule = "35 */2 * * *"

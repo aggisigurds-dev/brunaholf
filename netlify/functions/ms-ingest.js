@@ -247,5 +247,6 @@ exports.handler = async (event) => {
   }
 };
 
-// ── Vörður (_vord.js): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) ──
-{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'ms-ingest' }); }
+// ── Vörður (_vord.js): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki), annars 401 — sami skrifari og
+//    gmail-ingest (STRANGT). ms-ingest-background kallar _innra beint. ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'ms-ingest', krefst: true }); }

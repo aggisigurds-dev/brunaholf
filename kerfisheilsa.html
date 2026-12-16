@@ -335,8 +335,10 @@ function kortHtml(s){
     s.sidasta_keyrsla && s.sidasta_keyrsla.at ? 'síðasta keyrsla '+relTimi(s.sidasta_keyrsla.at) : ''
   ].filter(Boolean).join(' · ');
 
+  // Póstsóknin krefst innskráningar: hún fer um fetch (kakan eða tóki appsins fylgir), ekki sem hlekkur í nýjan flipa.
   const acts = (s.adgerdir||[]).map(a =>
-    a.url ? '<a class="abtn'+(s.status==='raudt'?' abtn--fix':'')+'" href="'+esc(a.url)+'" target="_blank" rel="noopener">'+esc(a.label)+'</a>'
+    a.url && a.url.indexOf('/api/gmail-ingest') === 0 ? '<button class="abtn'+(s.status==='raudt'?' abtn--fix':'')+'" data-saekja="'+esc(a.url)+'">'+esc(a.label)+'</button>'
+    : a.url ? '<a class="abtn'+(s.status==='raudt'?' abtn--fix':'')+'" href="'+esc(a.url)+'" target="_blank" rel="noopener">'+esc(a.label)+'</a>'
     : a.rotate ? '<button class="abtn" data-rotate="'+esc(a.rotate)+'">'+esc(a.label)+'</button>'
           : '<button class="abtn" data-test="'+esc(a.test)+'">'+esc(a.label)+'</button>').join('')
     + (s.tenglar||[]).map(t =>
@@ -454,6 +456,18 @@ function teikna(services){
     }));
   $('#body').querySelectorAll('[data-test]').forEach(b =>
     b.addEventListener('click', () => sakja(b.dataset.test, b)));
+  $('#body').querySelectorAll('[data-saekja]').forEach(b =>
+    b.addEventListener('click', async () => {
+      b.disabled = true; const g = b.textContent; b.textContent = '⏳ …';
+      try{
+        const r = await fetch(b.dataset.saekja, {cache:'no-store'});
+        const d = await r.json().catch(()=>({}));
+        if(r.status === 401) b.textContent = '✗ Skráðu þig inn';
+        else if(!r.ok || d.error) b.textContent = '✗ ' + String(d.error || ('HTTP ' + r.status)).slice(0,60);
+        else b.textContent = '✓ ' + (d.nyir ?? d.upserted ?? 0) + (d.nyir == null ? ' póstar' : ' nýir');
+      }catch(_){ b.textContent = '✗ Náði ekki sambandi'; }
+      setTimeout(()=>{ b.textContent = g; b.disabled = false; sakja(''); }, 2500);
+    }));
   // „Merkja endurnýjað" skráir AÐEINS tímastimpil — lykillinn sjálfur kemur
   // hvergi nálægt vafranum.
   $('#body').querySelectorAll('[data-rotate]').forEach(b =>

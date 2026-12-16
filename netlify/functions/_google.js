@@ -200,10 +200,27 @@ function json(statusCode, payload) {
   return { statusCode, headers: { 'content-type': 'application/json', ...cors() }, body: JSON.stringify(payload) };
 }
 
+// Inntaksvörn: Google-slóðir eru settar saman úr auðkennum. Punktaliður í slóð er aldrei lögmætur hjá okkur og er
+// stöðvaður; föll sem taka auðkenni utan frá sannreyna það líka með erDriveId.
+const erDriveId = (s) => typeof s === 'string' && /^[A-Za-z0-9_-]{1,200}$/.test(s);
+function slodMedPunktalid(url) {
+  const s = String(url).replace(/[\t\r\n]/g, '').trim();
+  if (!/^https:\/\/[a-z0-9.-]*googleapis\.com[/\\]/i.test(s)) return false;
+  return s.split(/[?#]/)[0].replace(/\\/g, '/').split('/').slice(3).some((l) => /^(\.|%2e){1,2}$/i.test(l));
+}
+if (typeof globalThis.fetch === 'function' && !globalThis.__googleSlodVordur) {
+  globalThis.__googleSlodVordur = true;
+  const upphaflegt = globalThis.fetch;
+  globalThis.fetch = function (input, init) {
+    if (typeof input === 'string' && slodMedPunktalid(input)) return Promise.reject(new Error('Ógilt auðkenni í Google-slóð'));
+    return upphaflegt(input, init);
+  };
+}
+
 module.exports = {
   CLIENT_ID, CLIENT_SECRET, REDIRECT, SCOPES,
   buildAuthUrl, exchangeCodeForTokens, refreshAccessToken,
   getUserInfo, saveTokens, loadTokens, freshAccessToken,
   saveTokensFor, loadTokensFor, freshAccessTokenFor, listConnectedAccounts,
-  cors, json,
+  cors, json, erDriveId,
 };
