@@ -40,6 +40,8 @@ exports.handler = async (event) => {
     const urLotum = new Map();
     for (const s of lotur) {
       if (!s.machine || sedd.has(s.machine) || urLotum.has(s.machine)) continue;
+      // 16.12.2026: skýjalotur (vm, cursor, claude-code-remote) eru ekki vélar. Vélarnar eru Windows og mappan ber drifstaf.
+      if (!/^[A-Za-z]:[\\/]/.test(s.cwd || '')) continue;
       urLotum.set(s.machine, { vel: s.machine, hostname: s.machine, at: s.last_at, os: null, notendanafn: null, repos: [], verkfaeri: ['claude-code'],
         verk: ['claude-lotur'], athugasemd: 'séð um Claude-lotu (charlize_sessions) — ekkert luna-bridge lífsmark', heimild: 'charlize_sessions' });
     }

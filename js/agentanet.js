@@ -58,7 +58,7 @@
   var cut = function (s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s; };
   var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
   var fmtDT = function (iso) { var d = new Date(iso || ''); return isNaN(d) ? '—' : p2(d.getDate()) + '.' + p2(d.getMonth() + 1) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); };
-  var fmtD = function (iso) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(iso || ''); return m ? m[3] + '.' + m[2] : '—'; };
+  var fmtD = function (iso) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(iso || ''); return m ? m[3] + '.' + m[2] + (+m[1] === new Date().getFullYear() ? '' : '.' + m[1]) : '—'; };   // ártal þegar það er ekki í ár
   var idag = function (iso) { var d = new Date(iso || ''), n = new Date(); return !isNaN(d) && d.toDateString() === n.toDateString(); };
   var getAuthor = function () { try { return localStorage.getItem('bh_me') || ''; } catch (_) { return ''; } };
   var erRagnarok = function () { return document.documentElement.getAttribute('data-thema') === 'ragnarok'; };
@@ -278,7 +278,7 @@
       (bsFlokkur ? '&flokkur=' + encodeURIComponent(bsFlokkur) : '') + (bsAldur ? '&aldur=' + encodeURIComponent(bsAldur) : '')).then(function (j) {
       t.textContent = (j.pending || 0) + ' í bið' + (j.alls && j.pending !== j.alls ? ' af ' + j.alls : '');
       t.setAttribute('data-n', j.pending || 0);
-      var ps = (D.stada && D.stada.inbox && D.stada.inbox.per_scope) || {};
+      var ps = j.per_scope || (D.stada && D.stada.inbox && D.stada.inbox.per_scope) || {};
       var pf = j.per_flokkur || {}, pa = j.per_aldur || {};
       // Þrjár raðir: efnisflokkur (það sem Agnar spurði um), aldur, og gamla sviðs-sían.
       var h = '<div class="an-bs-fr">' +
@@ -296,7 +296,7 @@
       f.innerHTML = h;
       if (!(j.rows || []).length) { l.innerHTML = '<div class="an-tom">Enginn kandídat í þessari síu.</div>'; return; }
       l.innerHTML = j.rows.map(function (r) {
-        return '<div class="an-k" data-id="' + r.id + '"><small>#' + r.id + ' · <b>' + esc(FL_HEITI[r.flokkur] || r.flokkur || '—') + '</b> · ' + esc(r.scope) + ' / ' + esc(r.topic || '—') + ' · ' + esc(r.agent || '?') + ' · ' + fmtD(r.created_at) + (r.kennitala ? ' · kt ' + esc(r.kennitala) : '') + (r.confidence ? ' · ' + esc(r.confidence) : '') + '</small>' +
+        return '<div class="an-k" data-id="' + r.id + '"><small>#' + r.id + ' · <b>' + esc(FL_HEITI[r.flokkur] || r.flokkur || '—') + '</b> · ' + esc(r.scope) + ' / ' + esc(r.topic || '—') + ' · ' + esc(r.agent || '?') + ' · ' + fmtD(r.atburdur || r.created_at) + (r.kennitala ? ' · kt ' + esc(r.kennitala) : '') + (r.confidence ? ' · ' + esc(r.confidence) : '') + '</small>' +
           '<div class="f">' + esc(r.fact) + '</div>' + (r.detail ? '<div class="d">' + esc(cut(r.detail, 320)) + '</div>' : '') +
           (r.review_note ? '<div class="d sp">' + esc(cut(r.review_note, 300)) + '</div>' : '') +
           '<div class="r"><button type="button" class="btn-ok" data-adg="samthykkja">' + SVG.ok + 'Samþykkja</button><button type="button" class="btn-gh" data-adg="hafna">' + SVG.x + 'Hafna</button><span>' + esc(cut(r.source_path || '', 50)) + '</span></div></div>';

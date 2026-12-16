@@ -110,7 +110,7 @@ async function tolurHamur(){
   //    kostar ekkert og getur ekki brotnað á dálkanafni.
   const bundleN = (stada) => sbCount('v_bundle_coverage?yr=eq.' + curYear + '&stada=eq.' + stada + '&select=*');
   const [tolur, huntRows, amberN, enginSkN, rukkudN, porN, reiknN, skyrslaN,
-         systkiniN, blobN, hudN, driveN] = await Promise.all([
+         systkiniN, blobN, hudN, driveN, allsN] = await Promise.all([
     sbGet('v_veidin_tolur?select=*'),
     sbGet('v_veidin_hunt_tolur?select=*').catch(() => []),
     sbCount('v_veidin_amber?select=*'),
@@ -121,6 +121,7 @@ async function tolurHamur(){
     sbCount('v_veidin_blob_graen?select=*'),
     sbCount('v_veidin_hud_buid_gloppa?select=*'),
     sbCount('v_veidin_drive_tvitok?select=*'),
+    sbCount('v_bundle_coverage?yr=eq.' + curYear + '&select=*'),   // nefnari „Pör kláruð"
   ]);
   // 💰 Peningasýnirnar (07.11.2026) — mælingar úr rannsóknarlotunum sem fundu um 1,5 m.kr.
   // Þær eru EINANGRAÐAR: `Promise.all` að ofan má ekki brotna þótt sýn vanti, og sbCount
@@ -144,6 +145,7 @@ async function tolurHamur(){
     skyrslur_2026_reviewed: t.skyrslur_2026_reviewed,
     gleymd_felog: t.gleymd_felog,
     bundle_por: porN,
+    bundle_alls: allsN,
     bundle_reikn_vantar: reiknN,
     bundle_skyrsla_vantar: skyrslaN,
     systkini_kt: hunt.systkini_kt != null ? hunt.systkini_kt : systkiniN,
@@ -233,6 +235,7 @@ exports.handler = async (event) => {
       skyrslur_2026_reviewed: t.skyrslur_2026_reviewed,
       gleymd_felog: t.gleymd_felog,
       bundle_por: bundle.filter(b => b.stada === 'klarad').length,
+      bundle_alls: bundle.length,
       bundle_reikn_vantar: bundle.filter(b => b.stada === 'vantar_reikning').length,
       bundle_skyrsla_vantar: bundle.filter(b => b.stada === 'vantar_skyrslu').length,
       systkini_kt: hunt.systkini_kt != null ? hunt.systkini_kt : systkini.length,

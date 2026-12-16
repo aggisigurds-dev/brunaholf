@@ -97,7 +97,22 @@ function flokka(r) {
   return AF_TOPIC[r.topic] || 'annad';
 }
 // Aldursásinn er sjálfstæður: sama færsla er bæði í efnisflokki og í „nýtt“ eða „eldra“.
-function aldur(r) { return (Date.now() - new Date(r.created_at).getTime()) < 7 * 864e5 ? 'nytt' : 'eldra'; }
+// Aldurinn er ATBURÐARINS (dagur póstsins), ekki skráningardagur póst-agentsins: hann grefur upp margra ára
+// gamlan póst, svo „Nýtt (7 dagar)“ sagði 1.370 þegar atriðin voru 27 (mælt 16.11.2026).
+function aldur(r) { return (Date.now() - new Date(r.atburdur || r.created_at).getTime()) < 7 * 864e5 ? 'nytt' : 'eldra'; }
+
+// source_path „postur:<kt>:<id,id,…>“ → r.atburdur = dagur nýjasta póstsins. Náist það ekki gildir skráningardagur.
+async function dagsetjaAtburdi(radir) {
+  const ids = (r) => { const m = /^postur:[^:]*:([\d,\s]+)$/.exec(r.source_path || ''); return m ? m[1].split(',').map(Number).filter((n) => n > 0) : []; };
+  const oll = [...new Set(radir.flatMap(ids))];
+  const dags = new Map();
+  try {
+    for (let i = 0; i < oll.length; i += 200) {
+      (await all(`email_digest?select=id,received_at&id=in.(${oll.slice(i, i + 200).join(',')})`)).forEach((e) => dags.set(e.id, e.received_at));
+    }
+  } catch (_) { return; }
+  for (const r of radir) r.atburdur = ids(r).map((id) => dags.get(id)).filter(Boolean).sort().pop() || null;
+}
 
 async function stada() {
   const [kn, ib, skra] = await Promise.all([
@@ -123,25 +138,26 @@ async function stada() {
 
 async function inbox(q) {
   const lim = Math.min(200, Math.max(1, parseInt(q.limit, 10) || 40));
-  const parts = ['status=eq.pending'];
-  if (q.scope && ID_RE.test(q.scope)) parts.push(`scope=eq.${encodeURIComponent(q.scope)}`);
-  if (q.agent && ID_RE.test(q.agent)) parts.push(`agent=eq.${encodeURIComponent(q.agent)}`);
   // Flokkurinn er reiknaður, ekki dálkur, svo PostgREST getur hvorki síað né talið hann: biðröðin
   // er sótt í heilu lagi (þak 2000) og flokkuð hér. Þannig eru teljararnir á flipunum réttir —
   // ekki „40 af þeim sem komust í þetta kall“, sem væri mælitæki sem lýgur.
-  const allir = await all(`charlize_inbox?select=id,scope,topic,fact,detail,kennitala,agent,confidence,source_path,created_at,review_note&${parts.join('&')}&order=created_at.desc,id.desc&limit=2000`);
-  allir.forEach((r) => { r.flokkur = flokka(r); r.aldur = aldur(r); });
-  let valdir = allir;
-  if (q.flokkur && ID_RE.test(q.flokkur)) valdir = valdir.filter((r) => r.flokkur === q.flokkur);
-  if (q.aldur && ID_RE.test(q.aldur)) valdir = valdir.filter((r) => r.aldur === q.aldur);
+  const rodin = await all('charlize_inbox?select=id,scope,topic,fact,detail,kennitala,agent,confidence,source_path,created_at,review_note&status=eq.pending&order=created_at.desc,id.desc&limit=2000');
+  await dagsetjaAtburdi(rodin);
+  rodin.forEach((r) => { r.flokkur = flokka(r); r.aldur = aldur(r); });
+  // Hver sía telur aðeins innan HINNA síanna, svo talan á takkanum sé það sem smellurinn sýnir.
+  const valin = (k) => (q[k] && ID_RE.test(q[k]) ? q[k] : '');
+  const sia = (sleppa) => rodin.filter((r) => ['scope', 'agent', 'flokkur', 'aldur'].every((k) => k === sleppa || !valin(k) || r[k] === valin(k)));
+  const allir = rodin.filter((r) => ['scope', 'agent'].every((k) => !valin(k) || r[k] === valin(k)));
+  const valdir = sia(null);
   // Færsla sem ber review_note (snert áður) efst, svo nýjasta fyrst — sama röð og áður.
   valdir.sort((a, b) => (b.review_note ? 1 : 0) - (a.review_note ? 1 : 0) || String(b.created_at).localeCompare(String(a.created_at)) || b.id - a.id);
   return P.json(200, {
     rows: valdir.slice(0, lim),
     pending: valdir.length,
     alls: allir.length,
-    per_flokkur: tally(allir, 'flokkur'),
-    per_aldur: tally(allir, 'aldur'),
+    per_flokkur: tally(sia('flokkur'), 'flokkur'),
+    per_aldur: tally(sia('aldur'), 'aldur'),
+    per_scope: tally(sia('scope'), 'scope'),
   });
 }
 

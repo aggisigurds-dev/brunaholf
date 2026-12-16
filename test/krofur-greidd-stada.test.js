@@ -46,3 +46,17 @@ test('skuldunautar: spegill úr kröfuskrá Landsbankans tvítelst ekki við Pay
   assert.equal(d.totals.outstanding_kr, 1000);
   assert.equal(d.totals.outstanding_n, 1);
 });
+
+test('skuldunautar: innborgun úr Bókhaldi tengist, en aldrei sama greiðslan og gerði fyrri reikninginn upp', async () => {
+  const bok = [{ id: 1, motadili_kt: '1234567890', upphaed: 444444, bokunardagur: '2026-11-03', motadili: 'Félag', skyring: 'x' }];
+  const gamall = reikn(1, { kt_greidanda: '1234567890', upphaed_total: 444444, status: 'PAID', gjalddagi: '2026-10-10', greidsla_date: '2026-11-03' });
+  const nyr = reikn(2, { kt_greidanda: '1234567890', upphaed_total: 444444, gjalddagi: '2026-11-10' });
+  GOGN = { invoices: [gamall, nyr], bok_bankafaerslur: bok };
+  let d = await saekja(D);
+  assert.equal(d.totals.outstanding_kr, 444444);              // greiðslan átti eldri reikninginn
+  assert.equal(d.totals.bank_paid_n, 0);
+  GOGN = { invoices: [nyr], bok_bankafaerslur: bok };
+  d = await saekja(D);
+  assert.equal(d.totals.bank_paid_n, 1);                      // án hans er hún vísbending um að nýi sé greiddur
+  assert.equal(d.totals.outstanding_kr, 0);
+});

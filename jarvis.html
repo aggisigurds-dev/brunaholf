@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="/css/jarvis-ring.css?v=20261104">
 <link rel="stylesheet" href="/css/agentanet.css?v=20261213b">
 <script defer src="/js/jarvis-ring.js?v=20261104"></script>
-<script defer src="/js/agentanet.js?v=20261213c"></script>
+<script defer src="/js/agentanet.js?v=20261216"></script>
 <script defer src="/js/spyrja-agent.js?v=20261104a"></script>
 <!-- Útlit (Klassískt ↔ Ragnarök, Agnar 11.09.2026): eigindið á <html> er sett HÉR, áður en
      nokkuð málast, svo Ragnarök blikki ekki klassískt fyrst. Stillingin er á tækinu
@@ -1715,7 +1715,11 @@ function teiknaSerfraedinga(j){
   var skRadir  = skills.map(function(a){ return sfrRod(a, a.nafn, SFR_TAKN[a.nafn] || '◦', a.nafn === 'villuleit' ? 'sfr-vl' : 'sfr-dim'); });
 
   var teljari = {}; allt.forEach(function(a){ teljari[a.merki] = (teljari[a.merki] || 0) + 1; });
-  var vilt = (teljari['🔴'] || 0) + (teljari['🟡'] || 0);
+  // 16.12.2026: sami agentinn býr í báðum repóum og var talinn tvisvar. Haus og hópar telja nöfn; skrárnar í sviga.
+  var einstakir = function(l){ var s = {}; l.forEach(function(a){ s[a.nafn] = 1; }); return Object.keys(s).length; };
+  var talid = function(l){ var n = einstakir(l); return n + (n !== l.length ? ' (' + l.length + ' skrár)' : ''); };
+  var rautt = function(a){ return a.merki === '🔴' || a.merki === '🟡'; };
+  var vilt = einstakir(agentar.filter(rautt)) + einstakir(skills.filter(rautt));
 
   // Opin hópur = þar sem eitthvað er rautt/gult; heill hópur má vera samanbrotinn á síma.
   var opidHud = true;
@@ -1724,9 +1728,9 @@ function teiknaSerfraedinga(j){
 
   rot.innerHTML =
     sfrHopur('Raddir á HUD', hudTala + (hud.length !== hudTala ? ' (' + hud.length + ' skrár)' : ''), hudRadir, opidHud) +
-    sfrHopur('Lén á diski', len.length, lenRadir, opidLen) +
-    sfrHopur('Skills', skills.length, skRadir, opidSk);
-  if(tel) tel.innerHTML = agentar.length + ' agentar · ' + skills.length + ' skills' +
+    sfrHopur('Lén á diski', talid(len), lenRadir, opidLen) +
+    sfrHopur('Skills', talid(skills), skRadir, opidSk);
+  if(tel) tel.innerHTML = einstakir(agentar) + ' agentar · ' + einstakir(skills) + ' skills' +
     (vilt ? ' <span class="sfr-vilt">· ' + vilt + ' þarf athygli</span>' : '');
   var fot = document.getElementById('sfr-fot');
   if(fot) fot.innerHTML = 'Staða úr git til ' + sfrDags(j.nyjast) + ' · ' +
@@ -1863,14 +1867,16 @@ function teiknaTengingar(services){
   box.innerHTML = hopar.map(k => {
     const listi = eftir[k].slice().sort((a, b) => (TG_ROD[a.status] ?? 2) - (TG_ROD[b.status] ?? 2));
     const ok = listi.filter(s => s.status === 'graent').length;
+    const virk = listi.filter(s => s.status !== 'graat').length;   // grátt = ekki útfært, telst ekki í nefnara
     const slaem = listi.filter(s => s.status === 'raudt' || s.status === 'gult').length;
     iLagi += ok; aths += slaem;
     const hid = 'h:' + k, opin = TG_OPIN[hid] != null ? TG_OPIN[hid] : slaem > 0;
     return '<details class="tg-hop" data-tg="' + esc(hid) + '"' + (opin ? ' open' : '') + '><summary>' + esc(k) +
-      '<b>' + ok + '/' + listi.length + (slaem ? ' · ' + slaem + ' að athuga' : ' í lagi') + '</b></summary>' +
+      '<b>' + ok + '/' + virk + (slaem ? ' · ' + slaem + ' að athuga' : ' í lagi') + (virk < listi.length ? ' · ' + (listi.length - virk) + ' ekki útfært' : '') + '</b></summary>' +
       listi.map(kort).join('') + '</details>';
   }).join('');
-  if(u) u.textContent = iLagi + '/' + services.length + ' í lagi' + (aths ? ' · ' + aths + ' að athuga' : '');
+  const gratt = services.filter(s => s.status === 'graat').length;
+  if(u) u.textContent = iLagi + '/' + (services.length - gratt) + ' í lagi' + (aths ? ' · ' + aths + ' að athuga' : '') + (gratt ? ' · ' + gratt + ' ekki útfært' : '');
 }
 async function prufaTengingu(id, btn){
   const adur = btn.textContent;
@@ -1984,12 +1990,12 @@ async function sakja(){
         { k:'stadir_med_samning', t:'Staðir með þjónustusamning', laegra:false, af:'stadir_i_thjonustu' },
         { k:'felog_med_netfang', t:'Félög með netfang', laegra:false, af:'felog_i_thjonustu' },
         { k:'skyrslur_2026_reviewed', t:'2026-skýrslur fact-checkaðar', laegra:false, af:'skyrslur_2026' },
-        { k:'bundle_por', t:'Pör kláruð (skýrsla+reikn.)', laegra:false, af:'skyrslur_2026' }
+        { k:'bundle_por', t:'Pör kláruð (skýrsla+reikn.)', laegra:false, af:'bundle_alls' }
       ];
       const nyHunt = [
         { k:'systkini_kt', t:'Systkini-kt án eigin skýrslu', skyr:'deila kt, skýrslan situr á öðrum stað' },
         { k:'blob_graen_an_skyrslu', t:'Blob-græn án skýrslu', skyr:'systkini merkt Búið 2026 í blob' },
-        { k:'hud_buid_vs_skyrsla', t:'HUD Búið vs skýrsla', skyr:'blob Búið '+(n.hud_buid_2026??'—')+' minus skýrslur '+(n.stadir_med_2026_skyrslu??'—') },
+        { k:'hud_buid_vs_skyrsla', t:'HUD Búið vs skýrsla', skyr:'blob Búið '+(n.hud_buid_2026??'—')+' mínus skýrslur '+(n.stadir_med_2026_skyrslu??'—') },
         { k:'drive_tvitok', t:'Drive-tvítök 2026', skyr:(n.drive_2026_radir??'—')+' raðir · '+(n.drive_2026_distinct??'—')+' Drive · '+(n.drive_tvitok??'—')+' is_duplicate' }
       ];
       function veidiKortHtml(c, jakt){
@@ -2227,10 +2233,10 @@ document.addEventListener('visibilitychange', function(){ if(synilegt()) sakja()
       var j = await soek('/api/service-gaps?tolur=1');
       var c = j.counts || {};
       document.getElementById('gl-efni').innerHTML =
-        lina('Tengd skjol', (c.linked_total||0), 'var(--litur-graent,#5fd39a)') +
-        lina('Med stad', (c.med_stad||0)) +
-        lina('An stadar', (c.an_stadar||0), 'var(--litur-gult,#ffb84d)') +
-        lina('Otengd', (c.unlinked||0), 'var(--litur-rautt,#ff8f6b)');
+        lina('Felog med skjol, ekki i thjonustu', (c.linked_total||0), 'var(--litur-graent,#5fd39a)') +
+        lina('Thar af med stad', (c.med_stad||0)) +
+        lina('Thar af an stadar', (c.an_stadar||0), 'var(--litur-gult,#ffb84d)') +
+        lina('Otengd skjol', (c.unlinked||0), 'var(--litur-rautt,#ff8f6b)');
       stimp('gl-uppf');
     }catch(e){ villa('gl-efni'); }
   }
@@ -2532,8 +2538,12 @@ document.addEventListener('visibilitychange', function(){ if(synilegt()) sakja()
   var reload = document.getElementById('svidreload');
   var curSvid = null;
   function esc2(x){ return String(x).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
+  // 16.12.2026: geymd samantekt frá því í ágúst bar aðeins klukkuna og leit út eins og í dag.
   function stimp(iso){ if(!iso) return ''; try{ var d=new Date(iso), p=function(n){return String(n).padStart(2,'0');};
-    return p(d.getHours())+':'+p(d.getMinutes()); }catch(e){ return ''; } }
+    var kl = p(d.getHours())+':'+p(d.getMinutes()), nu = new Date();
+    if(d.toDateString() === nu.toDateString()) return kl;
+    var dagar = Math.round((new Date(nu.toDateString()) - new Date(d.toDateString())) / 86400000);
+    return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+' '+kl+' · '+dagar+(dagar % 10 === 1 && dagar % 100 !== 11 ? ' dags' : ' daga')+' gamalt'; }catch(e){ return ''; } }
   var playing = false;
   function _sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
   // bíður eftir að rödd klári (jarvis:done) — með timeout-varaleið svo raðspilun hangi aldrei
