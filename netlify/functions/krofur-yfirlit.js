@@ -286,7 +286,7 @@ exports.handler = async (event) => {
     let overdueEquip = 0;
     for (const u of overdue) {
       const st = String(u.status || '').toLowerCase();
-      if (['loaned', 'removed', 'archived', 'deleted'].includes(st)) continue;
+      if (['urelt', 'onytt', 'loaned', 'removed', 'archived', 'deleted'].includes(st)) continue;   // úrelt og ónýt tæki bíða engrar skoðunar
       const c = (u.client || '').trim(); if (!c) continue;
       overdueEquip++;
       const g = insMap.get(c) || { client: c, overdue_equip: 0, elsta: null, sidasta: null };
