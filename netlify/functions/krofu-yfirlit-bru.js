@@ -165,7 +165,7 @@ exports.handler = async (event) => {
     if (flokkur === 'greitt') {                               // Payday-greitt eða handvirkt merkt — ekki útistandandi
       // 05.12.2026: afgreitt án Payday-greiðsludags (handmerkt ✓ Greitt) heldur samt sinni bankainnborgun frá (K.bankaTenging fratekid)
       if (!(lc(r.source) === 'payday' && K.PAID.has(lc(r.status)) && r.greidsla_date)) frateknar.push({ lykill: key, kt: digits(r.kt_greidanda), amount: amt, gjalddagi: r.gjalddagi });
-      const dags = String(r.greidsla_date || mt.paid_at || r.gjalddagi || '').slice(0, 10);
+      const dags = K.greidsluAr(r, mt, ar);
       if (dags.startsWith(ar)) greiddar.push({ inv_key: key, tilvisun: r.tilvisun, source: r.source, kt: digits(r.kt_greidanda),
         customer: r.customer_name || '(óþekkt)', amount: mt.amount_override != null ? Number(mt.amount_override) : amt,
         dags, gjalddagi: r.gjalddagi, handvirkt: !K.PAID.has(lc(r.status)), hidden: !!mt.hidden, ...finnaVerkstad(r) });

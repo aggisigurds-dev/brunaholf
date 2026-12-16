@@ -589,4 +589,13 @@ function bankaTenging({ greidd, fratekid, ogreidd, innborganir }) {
   return { greidd: outG, fratekid: outF, ogreidd: outO };
 }
 
-module.exports = { digits, lc, PAID, CREDIT, DRAFT, EKKI_OSENT, ORUKKANLEGT, GATA, invKey, draftKey, greidendur, sjalfvirkTenging, porunTillogur, tvitekinPaydayDrog, flokkaReikning, grunnOsent, erOsent, erSentIBokun, iSummu, tvifarar, kreditPor, bankaInnborganir, bankaTenging, samanlagdarGreidslur, kreditadirOpnir };
+/* Greiðsludagur fyrir „Greitt ÁR''. Handmerkt greitt án greiðsludags: merkingardagurinn segir ekki hvenær var greitt, svo
+ * eldri gjalddagi ræður (16.12.2026: sex kröfur frá 2022–2025, merktar 2026, töldust til ársins). */
+function greidsluAr(r, mt, ar) {
+  if (r.greidsla_date) return String(r.greidsla_date).slice(0, 10);
+  const gj = String(r.gjalddagi || '').slice(0, 10);
+  if (gj && gj.slice(0, 4) < ar) return gj;
+  return String((mt && mt.paid_at) || gj).slice(0, 10);
+}
+
+module.exports = { greidsluAr, digits, lc, PAID, CREDIT, DRAFT, EKKI_OSENT, ORUKKANLEGT, GATA, invKey, draftKey, greidendur, sjalfvirkTenging, porunTillogur, tvitekinPaydayDrog, flokkaReikning, grunnOsent, erOsent, erSentIBokun, iSummu, tvifarar, kreditPor, bankaInnborganir, bankaTenging, samanlagdarGreidslur, kreditadirOpnir };
