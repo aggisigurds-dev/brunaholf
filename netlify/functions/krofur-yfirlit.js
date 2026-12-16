@@ -18,6 +18,7 @@
 // Amounts are MEÐ VSK (`upphaed_total`) to match Skuldunautar / Hreyfingaryfirlit.
 
 const K = require('./_krofu-flokkun');
+const TEYA = require('./_bok-teya-skyrsla');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -259,6 +260,16 @@ exports.handler = async (event) => {
     }
     s.byMonth = [...mMap.values()].sort((a, b) => a.month.localeCompare(b.month));
     s.daily = [...dMap.values()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 60);
+    // Raunkortavelta Teya við hlið kortasölu dagsins. Bilun hér fellir aldrei söluyfirlitið.
+    if (!tolurMode) {
+      try {
+        const skyrslur = await fetchAll('bok_teya_skyrslur', 'select=greitt_dags,manadarleg,dagar,villa,received_at&order=vidhengi_id');
+        const posi = await fetchAll('bok_posafaerslur', `select=faersludagur,upphaed,teya_stada,tegund&faersludagur=gte.${from}&faersludagur=lt.${to}&order=id`);
+        const velta = TEYA.dagsvelta(skyrslur, posi);
+        for (const k of [...velta.keys()]) if (k < from || k >= to) velta.delete(k);
+        s.daily = TEYA.medTeya(s.daily, velta);
+      } catch (_) { warnings.push('Teya-lestur mistókst — raunkortavelta vantar í daglegu söluna'); }
+    }
     s.uncollected.sort((a, b) => (a.created_at || '').localeCompare(b.created_at || ''));
     s.uncollected_total = s.uncollected.reduce((t, r) => t + r.amount, 0);
 

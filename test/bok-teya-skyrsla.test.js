@@ -34,3 +34,22 @@ test('samanburður: dagur eftir að posaskránni lýkur er „á eftir“, ekki 
     { received_at: '2026-03-08T12:00:00Z', dagar: [], villa: 'x' }, { received_at: '2025-12-01T12:00:00Z', dagar: [], villa: 'x' }], posi);
   assert.deepStrictEqual([b.stemma, b.fravik.length, b.eftir.map((d) => d.dags), b.olesnar], [1, 0, ['2026-03-06'], 1]);
 });
+
+test('dagsvelta: færsluskráin ræður á heilum dögum, skýrslan annars; endurgreiðslur og hafnanir ekki taldar', () => {
+  const d = (dags, n, sala) => ({ dags, n, sala });
+  const skyrslur = [{ manadarleg: false, greitt_dags: '2026-03-07', dagar: [d('2026-03-04', 9, 9999), d('2026-03-06', 3, 700), d('2026-03-09', 1, 80)] }];
+  const posi = [['2026-03-04', 400, 'PAYMENT', 'SAMÞYKKT'], ['2026-03-04', 600, 'PAYMENT', 'SAMÞYKKT'], ['2026-03-04', 50, 'REFUND', 'SAMÞYKKT'], ['2026-03-04', 999, 'PAYMENT', 'HAFNAÐ'], ['2026-03-06', 500, 'PAYMENT', 'SAMÞYKKT']]
+    .map(([faersludagur, upphaed, tegund, teya_stada]) => ({ faersludagur, upphaed, tegund, teya_stada }));
+  const v = S.dagsvelta(skyrslur, posi);
+  assert.deepStrictEqual(v.get('2026-03-04'), { sala: 1000, n: 2, heimild: 'posi' });
+  assert.deepStrictEqual(v.get('2026-03-06'), { sala: 700, n: 3, heimild: 'skyrsla' });   // síðasti dagur skrárinnar getur verið hálfur
+  assert.deepStrictEqual(v.get('2026-03-09'), { sala: 80, n: 1, heimild: 'skyrsla' });
+  assert.equal(v.has('2026-03-05'), false);
+});
+
+test('medTeya: óþekktur dagur er null (ekki núll); dagur með kortaveltu en enga sölu bætist við', () => {
+  const sala = (date, card) => ({ date, card, cash: 0, reikningur: 0, n: 1 });
+  const velta = new Map([['2026-03-04', { sala: 1000, n: 2, heimild: 'posi' }], ['2026-03-05', { sala: 300, n: 1, heimild: 'skyrsla' }], ['2026-01-01', { sala: 5, n: 1, heimild: 'posi' }]]);
+  const ut = S.medTeya([sala('2026-03-06', 250), sala('2026-03-04', 1000)], velta);
+  assert.deepStrictEqual(ut.map((r) => [r.date, r.card, r.n, r.teya]), [['2026-03-06', 250, 1, null], ['2026-03-05', 0, 0, 300], ['2026-03-04', 1000, 1, 1000]]);
+});

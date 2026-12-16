@@ -18492,9 +18492,18 @@ async function renderKrofur(t){
     const totCard = d.reduce((t,r)=>t+r.card,0), totCash = d.reduce((t,r)=>t+r.cash,0);
     $('kf-daily-note').textContent = `síðustu ${d.length} dagar · 💳 kort ${kr(totCard)} · 💵 reiðufé ${kr(totCash)}`;
     const head = `<div class="kf-dhead"><span>Dagur</span><span>💳 Kort</span><span>💵 Reiðufé</span><span>Staðgreitt</span><span>🧾 Reikn.</span><span>Teya raun</span></div>`;
-    const body = d.map(r=>`<div class="kf-drow"><span><b>${esc(r.date)}</b> <small>${r.n} sölur</small></span><span>${r.card?kr(r.card):'—'}</span><span>${r.cash?kr(r.cash):'—'}</span><span><b>${kr(r.card+r.cash)}</b></span><span class="kf-dmut">${r.reikningur?kr(r.reikningur):'—'}</span><span class="kf-dmut" title="Raunkortavelta úr Teya-uppgjöri — kemur þegar Teya-skýrslur eru sóttar">—</span></div>`).join('');
+    // Teya raun: kortavelta posans þann dag á móti kortasölu appsins. ✓ = stemmir, annars mismunurinn.
+    const teya = r=>{
+      if(r.teya==null) return '<span class="kf-dmut" title="Engin Teya-gögn fyrir þennan dag enn">—</span>';
+      const bil = r.teya - r.card;
+      const hvadan = r.teya_heimild==='posi' ? 'færsluskýrslu posans' : 'uppgjörsskýrslu Teya';
+      const titill = `${r.teya_n} kortagreiðslur úr ${hvadan}`;
+      if(Math.abs(bil)<=1) return `<span title="${titill}; stemmir við kortasöluna">${kr(r.teya)} ✓</span>`;
+      return `<span title="${titill}; mismunur við kortasöluna ${bil>0?'(posinn hærri)':'(salan hærri)'}">${kr(r.teya)} <small style="color:var(--red-dark)">${bil>0?'+':'−'}${kr(Math.abs(bil))}</small></span>`;
+    };
+    const body = d.map(r=>`<div class="kf-drow"><span><b>${esc(r.date)}</b> <small>${r.n} sölur</small></span><span>${r.card?kr(r.card):'—'}</span><span>${r.cash?kr(r.cash):'—'}</span><span><b>${kr(r.card+r.cash)}</b></span><span class="kf-dmut">${r.reikningur?kr(r.reikningur):'—'}</span>${teya(r)}</div>`).join('');
     $('kf-daily').innerHTML = `<div class="kf-dtable">${head}${body}</div>
-      <div class="kf-note" style="margin-top:6px">💳 Kort-talan verður stemmd af við Teya-uppgjör (raunkortavelta) til að finna sölu-skekkjur eða verkbeiðnir sem voru þegar sóttar. „Reikn." = á reikning (ekki staðgreitt).</div>`;
+      <div class="kf-note" style="margin-top:6px">💳 „Teya raun“ er kortaveltan samkvæmt posanum. ✓ þýðir að hún stemmir við kortasölu dagsins; rauð tala er mismunurinn (t.d. sala skráð með öðrum greiðslumáta eða greidd annan dag). „Reikn." = á reikning (ekki staðgreitt).</div>`;
   }
 
   function months(){

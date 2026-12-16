@@ -113,4 +113,38 @@ function bera(skyrslur, posi) {
   return { nyjasti, posiTil, fra, stemma, fravik, eftir, olesnar };
 }
 
-module.exports = { lesaSkyrslu, textiUrPdf, soludagar, bera, sida };
+/* Raunkortavelta hvers söludags fyrir yfirlit (samþykktar greiðslur, án endurgreiðslna, eins og skýrslurnar telja).
+ * Færsluskráin ræður á dögum á undan nýjasta degi hennar (þeir eru heilir); annars uppgjörsskýrslan. Dagur sem hvorug
+ * nær til er ekki í svarinu: óþekktur, aldrei núll. */
+function dagsvelta(skyrslur, posi) {
+  const pm = new Map();
+  let posiTil = '';
+  for (const t of posi || []) {
+    const k = t.faersludagur;
+    if (k > posiTil) posiTil = k;
+    if (t.teya_stada !== 'SAMÞYKKT' || t.tegund === 'REFUND') continue;
+    const x = pm.get(k) || { sala: 0, n: 0, heimild: 'posi' }; x.n++; x.sala += Math.round(+t.upphaed); pm.set(k, x);
+  }
+  const sd = soludagar(skyrslur || []);
+  const ut = new Map();
+  for (const k of new Set([...pm.keys(), ...sd.keys()])) {
+    const p = pm.get(k), s = sd.get(k);
+    ut.set(k, p && (k < posiTil || !s) ? p : { sala: s.sala, n: s.n, heimild: 'skyrsla' });
+  }
+  return ut;
+}
+
+/* Bætir `teya` (kr eða null) á dagalínur söluyfirlitsins. Dagur með kortaveltu en enga sölu í appinu bætist við
+ * innan sama tímabils, svo hann sjáist. Raðað nýjast fyrst. */
+function medTeya(dagar, velta) {
+  const elsti = dagar.reduce((m, r) => (!m || r.date < m ? r.date : m), '');
+  const til = new Set(dagar.map((r) => r.date));
+  const aukalega = [...velta.keys()].filter((k) => elsti && k > elsti && !til.has(k))
+    .map((k) => ({ date: k, card: 0, cash: 0, reikningur: 0, n: 0 }));
+  return [...dagar, ...aukalega].sort((a, b) => b.date.localeCompare(a.date)).map((r) => {
+    const v = velta.get(r.date);
+    return Object.assign({}, r, { teya: v ? v.sala : null, teya_n: v ? v.n : null, teya_heimild: v ? v.heimild : null });
+  });
+}
+
+module.exports = { lesaSkyrslu, textiUrPdf, soludagar, bera, sida, dagsvelta, medTeya };
