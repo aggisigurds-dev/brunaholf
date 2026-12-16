@@ -4167,11 +4167,15 @@ function renderVidskiptavinir(t) {
   }
   function svTillogur(till){
     if (!till.length) return '';
-    return '<details class="vk-sv-box vk-sv-till" data-sv-tilld' + (vidmotLesa('vk_sv_till_opid', false) ? ' open' : '') + '><summary>Tillögur úr pósti (' + till.length + ')'
-      + '<small>tilboðsþræðir síðustu 45 daga sem við tókum þátt í</small></summary>'
+    return '<details class="vk-sv-box vk-sv-till" data-sv-tilld' + (vidmotLesa('vk_sv_till_opid', true) ? ' open' : '') + '><summary>Tillögur úr pósti (' + till.length + ')'
+      + '<small>tilboð, útboð og fyrirspurnir síðustu 60 daga — einn smellur skráir verkið</small></summary>'
       + till.map((t, ix) => '<div class="vk-sv-t"><b>' + escapeHtml(t.efni) + '</b><div class="c">'
-        + escapeHtml([t.motadili ? (t.motadili.nafn || t.motadili.netfang) : '', t.greidandi ? '→ ' + t.greidandi : '', holfNafn(t.holf), vkNaer(t.sidast), t.fjoldi > 1 ? t.fjoldi + ' póstar' : ''].filter(Boolean).join(' · '))
-        + '</div><div class="vk-sv-t-act"><button type="button" class="vk-edit-btn" data-sv-baeta="' + ix + '" style="margin:0">＋ Bæta við</button>'
+        + escapeHtml([t.osvarad ? 'ÓSVARAÐ' : '', t.motadili ? (t.motadili.nafn || t.motadili.netfang) : '', t.greidandi ? '→ ' + t.greidandi : '', holfNafn(t.holf), vkNaer(t.sidast), t.fjoldi > 1 ? t.fjoldi + ' póstar' : ''].filter(Boolean).join(' · '))
+        + '</div><div class="vk-sv-t-act">'
+        + SV_STODUR.map(o => '<button type="button" class="vk-edit-btn" data-sv-skra="' + ix + '|' + o[0] + '" style="margin:0'
+          + (o[0] === t.stada ? ';border-color:#5a4410;background:#f3dc95' : '') + '"' + (o[0] === t.stada ? ' aria-pressed="true"' : '')
+          + '>' + o[1] + '</button>').join('')
+        + '<button type="button" class="vk-edit-btn" data-sv-baeta="' + ix + '" style="margin:0">✎ Breyta fyrst</button>'
         + '<button type="button" class="vk-edit-btn" data-sv-hunsa="' + ix + '" style="margin:0" title="Tillagan birtist ekki aftur">✕ Hunsa</button></div></div>').join('')
       + '</details>';
   }
@@ -4181,7 +4185,11 @@ function renderVidskiptavinir(t) {
     const L = (SV && SV.samningar) || [], virk = L.filter(s => !svLokid(s.stada)), lokid = L.filter(s => svLokid(s.stada));
     const till = (SV && SV.tillogur) || [];
     const aetlad = virk.reduce((a, s) => a + (Number(s.upphaed) || 0), 0);
+    const sam = L.filter(s => s.stada === 'samthykkt').length, haf = L.filter(s => s.stada === 'hafnad').length;
+    const osv = till.filter(t => t.osvarad).length;
     const lina = SV ? virk.length + ' verk í gangi' + (aetlad ? ' · áætlað ' + vkMoney(aetlad) + ' kr' : '') + (till.length ? ' · ' + till.length + (till.length === 1 ? ' tillaga' : ' tillögur') + ' úr pósti' : '')
+      + (sam + haf >= 3 ? ' · unnið ' + Math.round(100 * sam / (sam + haf)) + ' % (' + sam + ' af ' + (sam + haf) + ')' : '')
+      + (osv ? ' · ' + osv + ' ósvarað' : '')
       : (svVilla ? 'Næ ekki í samningsviðræðurnar: ' + escapeHtml(svVilla) : 'Sæki…');
     let h = '<div class="boss-panel-head vk-yf-h"><span class="boss-plate">SV</span><span class="boss-panel-title">Verk í samningsviðræðum</span><span class="vk-yf-lina">' + lina + '</span>'
       + '<button type="button" class="vk-yf-btn" data-sv-nytt>＋ Nýtt verk</button><button type="button" class="vk-yf-btn" data-sv-fela>' + (falid ? 'Sýna ▾' : 'Fela ▴') + '</button></div>';
@@ -4190,7 +4198,7 @@ function renderVidskiptavinir(t) {
         + '<div class="vk-sv-grid"><div class="vk-sv-list">'
         + (virk.length ? virk.map(svRod).join('') : '<div class="vk-yf-tomt">' + (SV ? 'Ekkert verk í samningsviðræðum skráð. Ýttu á „＋ Nýtt verk" eða bættu við tillögu úr pósti.' : 'Sæki…') + '</div>')
         + (lokid.length ? '<details class="vk-sv-lokid"' + (vidmotLesa('vk_sv_lokid_opid', false) ? ' open' : '') + '><summary>Lokið — samþykkt og hafnað (' + lokid.length + ')</summary>' + lokid.map(svRod).join('') + '</details>' : '')
-        + '</div><div class="vk-sv-side">' + svPunktar() + svTillogur(till) + '</div></div>';
+        + '</div><div class="vk-sv-side">' + svTillogur(till) + svPunktar() + '</div></div>';
     }
     const geymt = {};
     el.querySelectorAll('[data-sv-keep]').forEach(x => { if (x.value) geymt[x.dataset.svKeep] = x.value; });
@@ -4233,6 +4241,13 @@ function renderVidskiptavinir(t) {
       svBreyta = { heiti: x.efni, greidandi: x.greidandi || '', stada: x.stada, uppruni: x.uppruni,
         punktur: 'Úr pósti: ' + x.efni + (x.motadili ? ' — ' + (x.motadili.nafn || x.motadili.netfang) : '') + ' (' + vkDate(x.sidast) + ')' };
       teiknaSamninga(); el.scrollIntoView({ block: 'start', behavior: 'smooth' }); } return; }
+    if ((b = t.closest('[data-sv-skra]'))) { const [ix, st] = b.dataset.svSkra.split('|'); const x = TL()[Number(ix)]; if (!x) return;
+      const rad = b.closest('.vk-sv-t'); if (rad) rad.querySelectorAll('button').forEach(k => { k.disabled = true; });   // tveir hraðir smellir mega ekki stofna tvær raðir
+      await svGera({
+        action: 'samningur', heiti: x.efni, greidandi: x.greidandi || '', stada: st, uppruni: x.uppruni,
+        punktur: 'Úr pósti: ' + x.efni + (x.motadili ? ' — ' + (x.motadili.nafn || x.motadili.netfang) : '') + ' (' + vkDate(x.sidast) + ')' + (x.osvarad ? ' · ósvarað þegar skráð' : '') }, b);
+      if (rad && rad.isConnected) rad.querySelectorAll('button').forEach(k => { k.disabled = false; });   // villa: raðið lifir, opnum aftur
+      return; }
     if ((b = t.closest('[data-sv-hunsa]'))) { const x = TL()[Number(b.dataset.svHunsa)]; if (x) await svGera({ action: 'samningur', heiti: x.efni, stada: 'hunsad', uppruni: x.uppruni }, b); return; }
     if ((b = t.closest('[data-vk-opna]'))) { leit = ''; const si = wrap.querySelector('#vk-search'); if (si) si.value = '';
       velja(b.dataset.vkOpna, { scroll: true }); const dc = wrap.querySelector('#vk-detail'); if (dc && window.innerWidth > 980) dc.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
@@ -4252,7 +4267,7 @@ function renderVidskiptavinir(t) {
   function svToggle(e){
     const d = e.target; if (!d || d.tagName !== 'DETAILS') return;
     const k = d.classList.contains('vk-sv-lokid') ? 'vk_sv_lokid_opid' : d.hasAttribute('data-sv-tilld') ? 'vk_sv_till_opid' : '';
-    if (k && !!vidmotLesa(k, false) !== d.open) vidmotSetja(k, d.open);   // aðeins raunveruleg breyting fer á þjóninn
+    if (k && !!vidmotLesa(k, k === 'vk_sv_till_opid') !== d.open) vidmotSetja(k, d.open);   // aðeins raunveruleg breyting fer á þjóninn
   }
   async function svSenda(e){
     const f = e.target.closest('[data-sv-form]'); if (!f) return;
