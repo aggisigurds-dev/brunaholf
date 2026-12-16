@@ -164,7 +164,8 @@
   }
   function opnaGeymt(nafn, lykill, id) {
     haettaVid(nafn);
-    return iRod(nafn, function () { return senda(nafn, lykill); }).then(function () {
+    return iRod(nafn, function () { return senda(nafn, lykill); }).then(function (ok) {
+      if (!ok) return false;   // vistun þess sem er í reitnum tókst ekki: ekki skipta því út
       if (id.indexOf('her~') === 0) {
         var L = stadbundin(lykill), x = L.filter(function (y) { return 'her~' + y.ts === id; })[0];
         if (!x) return false;

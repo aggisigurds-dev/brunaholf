@@ -61,12 +61,16 @@ const kall = async (uid, method, { q = {}, body, headers = {} } = {}) => {
   return { status: r.statusCode, j: JSON.parse(r.body || '{}') };
 };
 
+// Sameiginleg, stranghækkandi klukka: tvö hermitæki mega aldrei fá sama millisekúndu-stimpil (prófið flökti, 17 af 40).
+let klukka = Date.now();
+class Klukka extends Date { static now() { return ++klukka; } }
+
 // Eitt „tæki": localStorage, teljarar og innskráður notandi. `net: false` = þjónninn næst ekki.
 function taeki(uid = 1, ls = {}) {
   const teljarar = [];
   const t = { uid, ls, net: true };
   const ctx = {
-    console, Promise, JSON, Math, Date, String, Number, Object, Array, Error,
+    console, Promise, JSON, Math, Date: Klukka, String, Number, Object, Array, Error,
     localStorage: { getItem: (k) => (k in ls ? ls[k] : null), setItem: (k, v) => { ls[k] = String(v); }, removeItem: (k) => { delete ls[k]; } },
     window: { addEventListener() {}, confirm: () => true }, document: { addEventListener() {}, getElementById: () => null, visibilityState: 'visible' },
     setTimeout: (f) => { teljarar.push(f); return teljarar.length; }, clearTimeout: (i) => { if (i) teljarar[i - 1] = null; },
