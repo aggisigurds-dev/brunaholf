@@ -5,7 +5,8 @@
  *   · skrifist annað innihald yfir drag sem tækið hefur ekki séð, geymir þjónninn hitt sem „geymt drag";
  *   · stika neðst sýnir geymd drög með „Opna" og „Henda" — ekkert hverfur nema notandinn hendi því eða hreinsi;
  *   · eldri drög án samstillingarsögu teljast óséð, svo hvorugt tækið vinnur hitt;
- *   · án innskráðs notanda (innfelld síða í appinu) eða náist þjónninn ekki virkar síðan eins og áður, í þessu tæki.
+ *   · innfelld í Slökkvitæki-appinu fylgir kakan ekki; þá sendir síðan eigið starfsmannatákn notandans (js/sb-starfstok.js);
+ *   · án innskráðs notanda eða náist þjónninn ekki virkar síðan eins og áður, í þessu tæki.
  *
  *   BhDrog.snert(lykill)                 notandinn er að skrifa (áður en síðan vistar með töf)
  *   BhDrog.breytt(nafn, lykill)          kallað EFTIR að síðan skrifar localStorage[lykill]
@@ -49,12 +50,23 @@
   var setStadbundin = function (lykill, L) { skrifa(lykill + '__geymt', L.length ? JSON.stringify(L) : null); };
   var segja = function (nafn, ok) { if (typeof api.stada === 'function') { try { api.stada(nafn, ok); } catch (_) {} } };
 
+  var innfellt = true;
+  try { innfellt = window.self !== window.top; } catch (_) {}
+  // Innfelld: bætir starfsmannatákninu við hausana. Utan ramma fer kallið strax og óbreytt.
+  function kalla(slod, o) {
+    if (!innfellt || typeof window.__sbToki !== 'function') return fetch(slod, o);
+    return Promise.resolve(window.__sbToki()).catch(function () { return null; }).then(function (t) {
+      if (t) o.headers = Object.assign({}, o.headers, { 'x-hub-sb': t });
+      return fetch(slod, o);
+    });
+  }
+
   function post(lykill, body) {
     var b = Object.assign({ key: KEY }, body);
     if (eigandi(lykill)) b.notandi = eigandi(lykill);
     var s = JSON.stringify(b);
     // keepalive lifir af að síðunni sé lokað, en vafrinn leyfir aðeins 64 KB þannig.
-    return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: s, keepalive: s.length < 30000 })
+    return kalla(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: s, keepalive: s.length < 30000 })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   }
   function iRod(nafn, f) { rod[nafn] = (rod[nafn] || Promise.resolve()).then(f, f); return rod[nafn]; }
@@ -120,7 +132,7 @@
     ['', '__sync', '__geymt'].forEach(function (e) { var v = lesa(fra + e); skrifa(til + e, v); skrifa(fra + e, null); });
   }
   function saekja() {
-    return fetch(API + '?key=' + KEY, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+    return kalla(API + '?key=' + KEY, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   }
   function geymdUr(ui, nafn) {
     return Object.keys(ui).filter(function (k) { return k.indexOf(nafn + '~') === 0 && ui[k] && ui[k].g != null; })

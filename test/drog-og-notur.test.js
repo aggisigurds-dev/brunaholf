@@ -23,6 +23,8 @@ process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
 
 // ── hermdur grunnur ─────────────────────────────────────────────────────────
 const LEYND = 'prufuleyndarmal-drog-0123456789';
+const JWT_LEYND = 'prufuleyndarmal-supabase-0123456789';
+delete process.env.SUPABASE_JWT_SECRET;
 const PW = '2026-11-01T00:00:00+00:00';
 const NOTENDUR = { 1: 'Anna Prófun', 2: 'Bjarni Prófun' };
 let KV = {}, SKRIF = [], ROD = {};
@@ -34,6 +36,11 @@ globalThis.fetch = async (input, init = {}) => {
   if (url.includes('hub_adgangar_stilling')) return svar([{ session_secret: LEYND, pw_changed_at: PW }]);
   const nm = /hub_adgangar\?id=eq\.(\d+)/.exec(url);
   if (nm) return svar(NOTENDUR[nm[1]] ? [{ id: +nm[1], nafn: NOTENDUR[nm[1]], notandanafn: 'p', rola: 'Starfsmaður', virkur: true }] : []);
+  // Supabase sannreynir starfsmannatáknið (leyndarmálið er aðeins hjá Supabase og Slökkvitæki).
+  if (url.includes('/rest/v1/app_settings?select=id&limit=0')) {
+    const [h, p, sig] = String((init.headers || {}).Authorization || '').replace(/^Bearer /, '').split('.');
+    return crypto.createHmac('sha256', JWT_LEYND).update(h + '.' + p).digest('base64url') === sig ? svar([]) : svar({ message: 'JWT' }, 401);
+  }
   if (url.endsWith('/rest/v1/rpc/hub_state_merge')) {
     const b = JSON.parse(init.body), cur = KV[b.p_key] || {};
     cur.ui = Object.assign({}, cur.ui, jsonb(b.p_ui));
@@ -66,18 +73,23 @@ let klukka = Date.now();
 class Klukka extends Date { static now() { return ++klukka; } }
 
 // Eitt „tæki": localStorage, teljarar og innskráður notandi. `net: false` = þjónninn næst ekki.
-function taeki(uid = 1, ls = {}) {
+function taeki(uid = 1, ls = {}, { sbToki } = {}) {
   const teljarar = [];
   const t = { uid, ls, net: true };
+  const gluggi = { addEventListener() {}, confirm: () => true };
+  gluggi.self = gluggi.top = gluggi;
+  // Innfelld í appinu: annar toppgluggi, engin kaka; hub-bru.js bætir tíma-tóka og appið gefur starfsmannatákn.
+  if (sbToki !== undefined) { gluggi.top = {}; gluggi.__sbToki = async () => sbToki; t.uid = null; }
   const ctx = {
     console, Promise, JSON, Math, Date: Klukka, String, Number, Object, Array, Error,
     localStorage: { getItem: (k) => (k in ls ? ls[k] : null), setItem: (k, v) => { ls[k] = String(v); }, removeItem: (k) => { delete ls[k]; } },
-    window: { addEventListener() {}, confirm: () => true }, document: { addEventListener() {}, getElementById: () => null, visibilityState: 'visible' },
+    window: gluggi, document: { addEventListener() {}, getElementById: () => null, visibilityState: 'visible' },
     setTimeout: (f) => { teljarar.push(f); return teljarar.length; }, clearTimeout: (i) => { if (i) teljarar[i - 1] = null; },
     fetch: async (url, init = {}) => {
       if (!t.net) throw new Error('netið niðri');
       const u = new URL(url, 'https://brunaholf.test');
-      const r = await kall(t.uid, init.method || 'GET', { q: Object.fromEntries(u.searchParams), body: init.body && JSON.parse(init.body) });
+      const headers = Object.assign({}, init.headers, sbToki !== undefined ? { 'x-hub-toki': hubToki() } : {});
+      const r = await kall(t.uid, init.method || 'GET', { q: Object.fromEntries(u.searchParams), body: init.body && JSON.parse(init.body), headers });
       return { ok: r.status < 300, status: r.status, json: async () => r.j };
     },
   };
@@ -89,6 +101,12 @@ function taeki(uid = 1, ls = {}) {
   t.opna = async (nafn, lykill) => { const s = await t.D.samstilla(nafn, lykill); await t.bida(); return s; };
   t.geymd = (nafn, lykill) => JSON.parse(JSON.stringify(t.D.listi(nafn, lykill).map((x) => x.g)));   // úr vm-heiminum
   return t;
+}
+const hubToki = () => { const m = Math.floor(Date.now() / 60000); return m + '.' + crypto.createHmac('sha256', LEYND).update('hub-api|' + m).digest('hex'); };
+function starfstoki(uid, { exp = 3600, leynd = JWT_LEYND, rola = 'Starfsmaður' } = {}) {
+  const b = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const d = b({ alg: 'HS256', typ: 'JWT' }) + '.' + b({ aud: 'authenticated', role: 'authenticated', sub: 'hub:' + uid, rola, exp: Math.floor(Date.now() / 1000) + exp });
+  return d + '.' + crypto.createHmac('sha256', leynd).update(d).digest('base64url');
 }
 const nytt = () => { KV = {}; };
 const rod = (uid) => (KV['bh_drog:' + uid] || { ui: {} }).ui;
@@ -313,5 +331,41 @@ test('föll sem breyta app_settings sameina reiti, skrifa aldrei allt skjalið t
     assert.doesNotMatch(s, /app_settings\?id=eq\.1`,\s*\{\s*method:\s*'PATCH'/, f);
     assert.doesNotMatch(s, /JSON\.stringify\(\{\s*(id:\s*1,\s*)?settings\b/, f);
     assert.match(s, /rpc\/app_settings_merge/, f);
+  }
+});
+
+// ── innfelld síða í Slökkvitæki-appinu (16.12.2026) ─────────────────────────
+test('innfelld í appinu: drögin fylgja notandanum í tölvuna og til baka, þótt kakan fylgi ekki', async () => {
+  nytt();
+  const simi = taeki(1, {}, { sbToki: starfstoki(2) }), tolva = taeki(2);
+  await simi.opna(N, L);
+  simi.skrifa(N, L, drag('Úr appinu')); await simi.bida();
+  assert.equal(rod(2)[N].g.values.stadur, 'Úr appinu', 'röð notandans sem táknið nefnir');
+  assert.equal((await tolva.opna(N, L)).breytt, true);
+  assert.equal(tolva.lesa(L).values.stadur, 'Úr appinu');
+  tolva.skrifa(N, L, drag('Haldið áfram í tölvu')); await tolva.bida();
+  assert.equal((await simi.opna(N, L)).breytt, true);
+  assert.equal(simi.lesa(L).values.stadur, 'Haldið áfram í tölvu');
+});
+
+test('innfelld: falsað, útrunnið eða ógilt tákn og óþekktur notandi opna ekki neitt', async () => {
+  nytt();
+  const gildur = starfstoki(1);
+  const [h, p, sig] = gildur.split('.');
+  const annarSub = h + '.' + Buffer.from(JSON.stringify(Object.assign(JSON.parse(Buffer.from(p, 'base64url')), { sub: 'hub:2' }))).toString('base64url') + '.' + sig;
+  const med = (tok) => kall(null, 'GET', { q: { key: 'bh_drog' }, headers: { 'x-hub-toki': hubToki(), 'x-hub-sb': tok } });
+  assert.equal((await med(gildur)).status, 200);
+  for (const [hvad, tok] of [['falsaður notandi', annarSub], ['röng undirskrift', starfstoki(1, { leynd: 'annad' })], ['útrunnið', starfstoki(1, { exp: -60 })],
+    ['óþekkt hlutverk', starfstoki(1, { rola: 'Gestur' })], ['notandi ekki til', starfstoki(99)], ['rusl', 'a.b.c'], ['ekkert', '']]) {
+    assert.equal((await med(tok)).status, 403, hvad);
+  }
+  // táknið eitt dugar ekki framhjá hliðinu (tíma-tóki eða kaka áfram krafin)
+  assert.equal((await kall(null, 'GET', { q: { key: 'bh_drog' }, headers: { 'x-hub-sb': gildur } })).status, 401);
+});
+
+test('síðurnar með drög hlaða sb-starfstok.js á undan drog.js', () => {
+  for (const f of ['eydublod.html', 'brunakerfi-skodun.html', 'public/tilbod/index.html']) {
+    const h = fs.readFileSync(path.join(ROT, f), 'utf8');
+    assert.ok(h.indexOf('/js/sb-starfstok.js') > 0 && h.indexOf('/js/sb-starfstok.js') < h.indexOf('/js/drog.js'), f);
   }
 });

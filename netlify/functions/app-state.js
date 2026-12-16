@@ -26,19 +26,48 @@ const ALLOWED_KEYS = new Set([
 
 // ── Óvistuð drög (js/drog.js, 16.12.2026) ─────────────────────────────────────
 // EIN RÖÐ PER INNSKRÁÐAN NOTANDA (app_kv 'bh_drog:<uid>'): drög bera nöfn og undirskrift, og „Hreinsa" hjá einum má
-// aldrei snerta drag annars. Notandinn er lesinn úr undirritaðri köku, aldrei úr beiðninni. Tóki (innfelld síða í
-// appinu) segir ekki hver notandinn er → 403, og drögin eru áfram aðeins í því tæki.
+// aldrei snerta drag annars. Notandinn er lesinn úr undirritaðri köku eða, í innfelldri síðu appsins þar sem kakan
+// fylgir ekki, úr hans eigin starfsmannatákni (haus x-hub-sb) — aldrei úr meginmáli eða slóð. Tíma-tókinn einn segir
+// ekki hver notandinn er → 403.
 // Glatað drag er ekki í boði: skrifi tæki yfir útgáfu sem það hefur ekki séð (`thekkt`), geymist hún sem „nafn~ts".
 const DRAGNAFN = /^[a-z0-9:_-]{1,60}$/i;
 const stadlad = (v) => Array.isArray(v) ? '[' + v.map(stadlad).join(',') + ']'
   : v && typeof v === 'object' ? '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + stadlad(v[k])).join(',') + '}'
     : JSON.stringify(v === undefined ? null : v);
+const OPINBER_LYKILL = 'sb_publishable_YVpznM5EK01qOdevQwOcIg_rMjTkT7f';
+// Sama tákn og appið notar sjálft á gagnagrunninn (sub 'hub:<uid>'); síðan fær það með postMessage (js/sb-starfstok.js).
+// Hér er ekkert nýtt tákn búið til og það opnar aðeins drög eigandans.
+async function uidUrStarfstoki(event) {
+  const h = (event && event.headers) || {};
+  const tok = String(h['x-hub-sb'] || '');
+  if (!tok || tok.length > 2000) return null;
+  const SBJWT = require('./_sb-jwt');
+  let p = SBJWT.verifyStaffJwt(tok);
+  if (!p) {
+    // Undirskriftarleyndarmálið er ekki á þessum vef: Supabase sannreynir táknið (401 á ógildu eða útrunnu).
+    // apikey er opinberi vafralykillinn (sami og í js/); það er Authorization-táknið sem er sannreynt.
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/app_settings?select=id&limit=0`, { headers: { apikey: OPINBER_LYKILL, Authorization: `Bearer ${tok}` } });
+    if (!r.ok) return null;
+    p = SBJWT.lesaPayload(tok);
+  }
+  const m = /^hub:(\d+)$/.exec(String((p && p.sub) || ''));
+  if (!m || p.role !== 'authenticated' || !SBJWT.ROLUR.includes(p.rola) || !(p.exp > Date.now() / 1000)) return null;
+  const u = await fetch(`${SUPABASE_URL}/rest/v1/hub_adgangar?id=eq.${m[1]}&select=id,virkur`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
+  if (!u.ok) return null;
+  const n = (await u.json())[0];
+  return n && n.virkur ? Number(n.id) : null;
+}
+
 const geymdDrog = (ui, nafn) => Object.keys(ui).filter((k) => k.startsWith(nafn + '~') && ui[k] && ui[k].g != null)
   .map((k) => ({ id: k, g: ui[k].g, ts: ui[k].ts })).sort((a, b) => b.ts - a.ts);
 
 async function drog(event) {
-  const hver = await require('./_vord').hver(event);
-  if (!hver || !hver.uid) return json(403, { error: 'ENGINN_NOTANDI', message: 'Drög fylgja innskráðum notanda.' });
+  let hver = await require('./_vord').hver(event);
+  if (!hver || !hver.uid) {
+    const uid = await uidUrStarfstoki(event).catch(() => null);
+    hver = uid ? { uid } : null;
+  }
+  if (!hver) return json(403, { error: 'ENGINN_NOTANDI', message: 'Drög fylgja innskráðum notanda.' });
   const rod = 'bh_drog:' + hver.uid;
   const H = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' };
   const lesa = async () => {
