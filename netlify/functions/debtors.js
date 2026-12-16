@@ -16,8 +16,9 @@
 //   • 'maybe' (weak)   — exact amount from a DIFFERENT/blank kt → shown with
 //                        the bank text so the user makes the call.
 //   • 'open'           — no candidate; genuinely outstanding.
-// Invoices with an exact offsetting credit note (Kreditreikningur) are flagged
-// 'credited' and dropped from the outstanding total.
+// A credit note belongs to the CANCELLED invoice it reverses; only a credit with
+// no cancelled counterpart drops an open invoice (K.kreditadirOpnir) — flagged
+// 'credited' and left out of the outstanding total.
 //
 // "Útistandandi" (the headline) = open invoices that are NEITHER credited NOR
 // strong-bank-matched. Drafts (Drög) and credit notes are excluded entirely.
@@ -80,40 +81,23 @@ exports.handler = async (event) => {
   for (const b of innborganir) if (b.kt) (inflowByKt.get(b.kt) || inflowByKt.set(b.kt, []).get(b.kt)).push(b);
 
   // ---- split invoices ----
-  const open = [], credits = [], handmerkt = [];
+  const open = [], handmerkt = [];
   // Speglar Payday-reikninga úr kröfuskrá Landsbankans (skrá frá maí 2026, stöðnuð): Payday-röðin ræður, spegillinn telst ekki.
   const tvifarar = K.tvifarar(invoices);
   for (const r of invoices) {
     if (tvifarar.has(K.invKey(r))) continue;
     const st = lc(r.status);
     const amt = +r.upphaed_total || +r.hofudstoll || 0;
-    if (isCreditWord(st) && amt < 0) { credits.push(r); continue; }  // credit note (negative leg)
+    if (isCreditWord(st) && amt < 0) continue;                       // credit note (negative leg)
     if (isDraft(st) || isCancelled(st) || isPaid(st)) continue;      // not outstanding
     if (amt <= 0) continue;
     if (metaCleared.has(`${r.source}|${r.tilvisun}`)) { handmerkt.push(r); continue; }   // office marked greitt/falið í Kröfu yfirliti
     open.push(r);   // SENT / Ógreidd / OPEN / OVERDUE, ekki handvirkt uppgert = raun-útistandandi
   }
 
-  // ---- offsetting credit notes: same kt, |open + credit| within tolerance ----
-  const creditByKt = new Map();
-  for (const c of credits) {
-    const kt = digits(c.kt_greidanda);
-    if (!kt) continue;
-    (creditByKt.get(kt) || creditByKt.set(kt, []).get(kt)).push({ amount: +c.upphaed_total || +c.hofudstoll || 0, used: false });
-  }
-  const isCredited = (inv) => {
-    const kt = digits(inv.kt_greidanda);
-    const amt = +inv.upphaed_total || +inv.hofudstoll || 0;
-    const pool = creditByKt.get(kt);
-    if (!pool) return false;
-    const tol = Math.max(5000, amt * 0.005);
-    const hit = pool.find(c => !c.used && Math.abs(amt + c.amount) <= tol);
-    if (hit) { hit.used = true; return true; }
-    return false;
-  };
-
-  // Kreditfærðu fyrst (hver kreditreikningur notaður einu sinni), svo þeir grípi enga innborgun.
-  const kreditad = new Set(open.filter(isCredited));
+  // ---- credit notes: fyrst á ógilta reikninginn, annars á opinn (sjá K.kreditadirOpnir) ----
+  // Kreditfærðir fara fyrst, svo þeir grípi enga innborgun.
+  const kreditad = K.kreditadirOpnir(invoices.filter((r) => !tvifarar.has(K.invKey(r))), open);
 
   // ---- bank reconciliation: greiddir og handmerktir taka sína innborgun fyrst ----
   const upph = (r) => +r.upphaed_total || +r.hofudstoll || 0;

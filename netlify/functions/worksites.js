@@ -11,6 +11,8 @@
 //        (per-verkstað gögn). Fyrir Jarvis/yfirlit sem sýna tölur en engan lista.
 //   POST /api/worksites  body { project_name, year, billing_status?, notes?, drive_folder_url?, payday_url? }
 
+const K = require('./_krofu-flokkun');
+
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -162,7 +164,8 @@ exports.handler = async (event) => {
       if (m) (invByMatch[m] = invByMatch[m] || []).push(inv);
     }
 
-    const bakfaerdir = bakfaerdirReikningar(invoices);
+    // Sama kreditregla og í Skuldunautum: kredit fyrir ógiltan reikning snertir engan opinn.
+    const bakfaerdir = new Set([...K.kreditadirOpnir(invoices, invoices.filter(erOpinn))].map(i => i.id));
     // Heildartölurnar telja hvern reikning EINU sinni (16.12.2026): reikningur greiðanda hangir á öllum hans
     // verkstöðum, svo summa verkstaða tvítaldi hann.
     const rukkadIHeild = new Map();   // id → hofudstoll
@@ -305,23 +308,11 @@ async function lesaUppgert() {
   return ut;
 }
 
-// Reikningar sem kreditreikningur jafnar út — sama regla og í debtors.js: sama kt, sama upphæð innan
-// max(5.000, 0,5%), og hver kreditreikningur notaður einu sinni.
-function bakfaerdirReikningar(invoices) {
-  const kt = (i) => String(i.kt_greidanda || '').replace(/\D/g, '');
-  const upph = (i) => Number(i.upphaed_total) || Number(i.hofudstoll) || 0;
-  const onotadir = invoices.filter(i => /credit|kredit/i.test(i.status || '') && upph(i) < 0 && kt(i));
-  const ut = new Set();
-  for (const i of invoices) {
-    const st = i.status || '';
-    const lokid = /paid|greitt|greidd|draft|dr[öo]g|cancel|afturk|felld|[óo]gild|credit|kredit/i.test(st) && !/[óo]grei/i.test(st);
-    if (i.greidsla_date || lokid) continue;
-    const a = upph(i);
-    if (a <= 0 || !kt(i)) continue;
-    const j = onotadir.findIndex(c => kt(c) === kt(i) && Math.abs(a + upph(c)) <= Math.max(5000, a * 0.005));
-    if (j >= 0) { onotadir.splice(j, 1); ut.add(i.id); }
-  }
-  return ut;
+// Opinn = hvorki greiddur, drög, ógiltur né kredit („ógreidd" inniheldur „greidd", svo neitunin ræður).
+function erOpinn(i) {
+  const st = i.status || '';
+  const lokid = /paid|greitt|greidd|draft|dr[öo]g|cancel|afturk|felld|[óo]gild|credit|kredit/i.test(st) && !/[óo]grei/i.test(st);
+  return !i.greidsla_date && !lokid && (Number(i.upphaed_total) || Number(i.hofudstoll) || 0) > 0;
 }
 
 async function updateStatus(event) {

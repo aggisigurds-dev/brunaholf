@@ -302,6 +302,32 @@ function kreditPor(invoices) {
   return out;
 }
 
+/* KREDIT SEM BAKFÆRIR OPINN REIKNING — ein regla fyrir Skuldunauta og verkstaði. Payday ógildir reikninginn sem
+ * kreditreikningur bakfærir, svo kreditið á FYRST við ógiltan reikning sama greiðanda á sömu upphæð (±1 kr, sami
+ * gjalddagi gengur fyrir). Aðeins kredit sem á engan ógiltan reikning má jafna út opinn reikning eftir upphæð.
+ * Mælt 16.12.2026: kredit fyrir ógiltan reikning var parað við endurgerða, ógreidda reikninginn, sem hvarf úr
+ * útistandandi. Skilar Set af röðunum úr `opnir`. */
+function kreditadirOpnir(invoices, opnir) {
+  const upph = (r) => +r.upphaed_total || +r.hofudstoll || 0;
+  const kt = (r) => digits(r.kt_greidanda);
+  const kredit = (invoices || []).filter((r) => /credit|kredit/i.test(r.status || '') && upph(r) < 0 && kt(r));
+  const ogiltir = (invoices || []).filter((r) => /cancel|afturk|felld|[óo]gild/i.test(r.status || '') && upph(r) > 0);
+  const notad = new Set();
+  const taka = (k, lika) => {
+    const o = ogiltir.find((x) => !notad.has(x) && kt(x) === kt(k) && Math.abs(upph(x) + upph(k)) <= 1 && lika(x));
+    if (o) notad.add(o);
+    return !!o;
+  };
+  const munadarlaus = kredit.filter((k) => !taka(k, (o) => o.gjalddagi === k.gjalddagi)).filter((k) => !taka(k, () => true));
+  const ut = new Set();
+  for (const r of opnir || []) {
+    const a = upph(r);
+    const j = munadarlaus.findIndex((k) => kt(k) === kt(r) && Math.abs(a + upph(k)) <= Math.max(5000, a * 0.005));
+    if (j >= 0) { munadarlaus.splice(j, 1); ut.add(r); }
+  }
+  return ut;
+}
+
 /* BANKATENGING (Agnar 05.12.2026: „tengir aðeins við [bókhaldið], svona til viðmiðunar og nánari staðfestingar … og kanski
  * bætir við checkmark, þegar atriði eru tengd").
  *
@@ -414,4 +440,4 @@ function bankaTenging({ greidd, fratekid, ogreidd, innborganir }) {
   return { greidd: outG, fratekid: outF, ogreidd: outO };
 }
 
-module.exports = { digits, lc, PAID, CREDIT, DRAFT, EKKI_OSENT, ORUKKANLEGT, GATA, invKey, draftKey, greidendur, sjalfvirkTenging, tvitekinPaydayDrog, flokkaReikning, grunnOsent, erOsent, erSentIBokun, iSummu, tvifarar, kreditPor, bankaInnborganir, bankaTenging, samanlagdarGreidslur };
+module.exports = { digits, lc, PAID, CREDIT, DRAFT, EKKI_OSENT, ORUKKANLEGT, GATA, invKey, draftKey, greidendur, sjalfvirkTenging, tvitekinPaydayDrog, flokkaReikning, grunnOsent, erOsent, erSentIBokun, iSummu, tvifarar, kreditPor, bankaInnborganir, bankaTenging, samanlagdarGreidslur, kreditadirOpnir };
