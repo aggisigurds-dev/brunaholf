@@ -101,6 +101,9 @@ function stub(h) {
     if (tafla === 'ajour_registrations') return svar(h.raufar);
     if (tafla === 'nlsh_raufar_metrar') return svar(h.yfir);
     if (tafla === 'invoice_drafts') return svar(h.drog);
+    if (tafla === 'invoices') return svar(h.invoices || []);
+    if (tafla === 'customer_worksite_map') return svar(h.cwmap || []);
+    if (tafla === 'pricing_guide') return svar([]);
     if (tafla === 'skr_skraningar') return svar(h.tvitok);
     if (tafla === 'app_kv' && method === 'POST') { h.kv[body.key] = body.value; return svar(null); }
     if (tafla === 'app_kv') { const k = (q.get('key') || '').replace(/^eq\./, ''); return svar(h.kv[k] ? [{ value: h.kv[k] }] : []); }
@@ -381,4 +384,41 @@ test('2.11: „1234/1235" — ein lína, tvær skráningar: hvorug telst aftur �
   const rauf = (sn) => ({ serial_number: sn, done: true, tvitak: false, yfirskrift: null, lesid: { metrar: 1.8 } });
   const R = M.raufarStada([rauf('1234'), rauf('1235')], skra);
   assert.equal(R.stada, 1.8); assert.equal(R.utan_m, 0);
+});
+
+// ── Sendur mánuður tengdur Payday AÐEINS í útreikningi (16.12.2026) ───────────────────────────────
+const KT = '1111111111';
+const sendDrog = () => [{ id: 9, worksite_name: 'Landsspitalinn', work_month: '2026-11', status: 'draft', payday_invoice_id: null, kennitala: KT, customer_name: null,
+  total_m_vsk: 1000000, materials_jsonb: [{ nlsh: true, verk_nr: '1.2', stakar: 104, qty: 104, rate_m_vsk: 56224 }] }];
+const reikningur = (o = {}) => Object.assign({ id: 77, tilvisun: '900', source: 'payday', status: 'SENT', kt_greidanda: KT, customer_name: 'Verktaki ehf.',
+  gjalddagi: '2026-12-09', upphaed_total: 950000, hofudstoll: 766129 }, o);
+const KORT = [{ worksite_name: 'Landsspitalinn', customer_name: 'Verktaki ehf.', kt_greidanda: KT, confidence: 'manual', tilvisun: null, retention_pct: 5 }];
+
+test('drög án payday_invoice_id sem tengjast SENT reikningi (95 %) frysta mánuðinn og geta um reikninginn', async () => {
+  const h = heimur({ drog: sendDrog(), invoices: [reikningur()], cwmap: KORT });
+  const kall = stub(h);
+  const P = await S._reikna('2026-11');
+  const man = P.skyrsla.manudir.find((m) => m.month === '2026-11');
+  assert.equal(man.fryst, true);
+  assert.match(man.fryst_heimild, /reikningsdrög #9 \(sent · Payday R-900\)/);
+  assert.equal(man.sent.payday_tilvisun, '900');
+  const g = lina(P, '2026-11', '1.2');
+  assert.deepEqual([g.delta, g.upphaed_man], [104, 104 * 56224]);        // línur draganna, ekki 95 %
+  const s = skrif(kall).filter((k) => k.tafla === 'nlsh_manadarlok');
+  assert.equal(s.length, 1);
+  assert.equal(P.regla.sidasti_sendi, '2026-11');
+});
+test('enginn tengdur reikningur, rangur status eða endurgerður reikningur: ekkert frystist', async () => {
+  const endurgerd = [
+    reikningur({ id: 71, tilvisun: '389', status: 'CANCELLED', upphaed_total: 1000000 }),
+    reikningur({ id: 72, tilvisun: '395', status: 'CREDIT', upphaed_total: -1000000, hofudstoll: -806452 }),
+    reikningur({ id: 73, tilvisun: '396', status: 'PAID', upphaed_total: 870000 }),      // ekki 100, 95 né 90 %: aðeins endurgerðarreglan nær honum
+  ];
+  for (const invoices of [[], [reikningur({ status: 'DRAFT' })], [reikningur({ upphaed_total: 940000 })], endurgerd]) {
+    const kall = stub(heimur({ drog: sendDrog(), invoices, cwmap: KORT }));
+    const P = await S._reikna('2026-11');
+    const man = P.skyrsla.manudir.find((m) => m.month === '2026-11');
+    assert.equal(man.fryst, false); assert.equal(man.sent, null);
+    assert.equal(skrif(kall).filter((k) => k.tafla === 'nlsh_manadarlok').length, 0);
+  }
 });

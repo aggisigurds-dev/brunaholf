@@ -38,6 +38,9 @@ const { VERK, NLSH_NAMES, studull } = require('./nlsh-uppgjor.js');
 // (raufMetrar), metraskráin og reglan „staðan núna − síðasti efnislisti" (04.12.2026) eru í _nlsh-model.js.
 const M = require('./_nlsh-model.js');
 const { raufMetrar } = M;
+// Sama tengiregla drög ↔ Payday og í Kröfu yfirliti (16.12.2026): sendur mánuður frystist líka þegar bókarinn
+// bjó reikninginn til í Payday og drögin bera ekkert payday_invoice_id.
+const K = require('./_krofu-flokkun.js');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -198,7 +201,7 @@ async function reikna(month) {
       fetch(`${SUPABASE_URL}/rest/v1/nlsh_manadarlok?select=month,verk_nr,lokatala,athugasemd,updated_at,stakar_man,heilar_man,upphaed_man,fryst_at,fryst_heimild,teknar_fram,ajour_vid_vistun&order=month`, { headers: H() }),
       fetch(`${SUPABASE_URL}/rest/v1/ajour_registrations?select=serial_number,registration_status,checked_date,execution_date,subject&${nofn}&category_group=ilike.Raufar*&limit=5000`, { headers: H() }),
       fetch(`${SUPABASE_URL}/rest/v1/nlsh_raufar_metrar?select=serial_number,metrar,athugasemd,updated_at&limit=5000`, { headers: H() }),
-      fetch(`${SUPABASE_URL}/rest/v1/invoice_drafts?worksite_name=ilike.*landssp*&select=id,work_month,status,payday_invoice_id,total_m_vsk,materials_jsonb`, { headers: H() }),
+      fetch(`${SUPABASE_URL}/rest/v1/invoice_drafts?worksite_name=ilike.*landssp*&select=id,worksite_name,work_month,status,payday_invoice_id,total_m_vsk,materials_jsonb`, { headers: H() }),
       // Kort-merkt tvítök (skr_skraningar.ajour_gogn.tvitak_af) — innlestrar-tvítök sem mega ekki teljast í sjálfvirku raufa-tillögunni (16.11 innlestrargalli). Endurheimsóknir/lagfæringar án tvitak_af haldast.
       fetch(`${SUPABASE_URL}/rest/v1/skr_skraningar?verk_id=eq.4&ajour_gogn->>tvitak_af=not.is.null&eytt=not.is.true&ajour_serial=not.is.null&select=ajour_serial&limit=5000`, { headers: H() }),
       // STAÐAN NÚNA (04.12.2026): kláraðar skráningar per flokk eins og þær standa í dag — líka án dagsetningar.
@@ -280,12 +283,14 @@ async function reikna(month) {
   // ── STAÐAN NÚNA per verklið (04.12.2026) ────────────────────────────────
   const ajourNu = new Map(VERK.map(v => [v.verk_nr, 0]));
   for (const r of nuRows) { const vn = verkAf(r.category_group); if (vn) ajourNu.set(vn, ajourNu.get(vn) + (Number(r.done_alls) || 0)); }
+  // Sendur mánuður: payday_invoice_id, staðan invoiced — eða Payday-reikningur sem tengist drögunum í útreikningi.
+  const tengd = await paydayTengingar(drogRows, lokRows);   // draft id → Payday-röð (invoices)
+  const sendDrog = d => !!(d && (d.payday_invoice_id || d.status === 'invoiced' || tengd.has(d.id)));
   // Nýja reglan gildir fyrir opna mánuði EFTIR síðasta senda mánuð (frosinn, eða drög send með NLSH-línum).
   let sidastiFrosni = null;
   for (const r of lokRows) if (r.fryst_at && (!sidastiFrosni || r.month > sidastiFrosni)) sidastiFrosni = r.month;
   for (const d of drogRows) {
-    const sent = !!(d.payday_invoice_id || d.status === 'invoiced');
-    if (sent && Array.isArray(d.materials_jsonb) && d.materials_jsonb.some(x => x && x.nlsh && x.verk_nr) && (!sidastiFrosni || d.work_month > sidastiFrosni)) sidastiFrosni = d.work_month;
+    if (sendDrog(d) && Array.isArray(d.materials_jsonb) && d.materials_jsonb.some(x => x && x.nlsh && x.verk_nr) && (!sidastiFrosni || d.work_month > sidastiFrosni)) sidastiFrosni = d.work_month;
   }
   // Seinni mánuður með vistaða lokatölu tók stöðuna: opinn mánuður á undan honum fær þá ekkert nýtt (tillaga = fyrri
   // staða), annars teldist sama verk á tveimur efnislistum.
@@ -308,8 +313,8 @@ async function reikna(month) {
   // endurreiknuð — hvorki eftir reglunni né Ajour. Sept 2025 – ágúst 2026 frystir úr senda blaðinu
   // (Landsspitalinn ágúst.xlsx; sql/2026-10-06_nlsh_fryst.sql). Næsti opni mánuður reiknast frá
   // lokastöðu síðasta senda mánaðar, svo leiðrétting kemur fram sem mismunur þar.
-  // Sjálfvirk frysting: drög mánaðarins send (payday_invoice_id / invoiced) og bera NLSH-línur
-  // (Efnislisti · NLSH vistar þær) → línur draganna eru það sem var sent og frystast.
+  // Sjálfvirk frysting: drög mánaðarins send (payday_invoice_id / invoiced / tengd Payday-reikningi) og bera
+  // NLSH-línur (Efnislisti · NLSH vistar þær) → línur draganna eru það sem var sent og frystast.
   const drog = new Map(drogRows.map(d => [d.work_month, d]));
   const nyFrysting = [], nowIso = new Date().toISOString();
   const r3 = x => Math.round(x * 1000) / 1000;   // metrar (2.11) — engin fleytitöluslæða
@@ -323,7 +328,8 @@ async function reikna(month) {
     const ny = nyjar.get(mo) || new Map();
     const lm = lok.get(mo) || new Map();
     const d = drog.get(mo);
-    const dSent = !!(d && (d.payday_invoice_id || d.status === 'invoiced'));
+    const dSent = sendDrog(d);
+    const dTengt = d ? tengd.get(d.id) : null;
     const dLin = dSent && Array.isArray(d.materials_jsonb) ? d.materials_jsonb.filter(x => x && x.nlsh && x.verk_nr) : [];
     const urDrogum = dLin.length > 0 && ![...lm.values()].some(r => r.fryst_at);
     const rows = VERK.map(v => {
@@ -348,8 +354,8 @@ async function reikna(month) {
         const stakar = x ? Number(x.stakar) || 0 : 0, h = x ? Number(x.qty) || 0 : 0;
         s = { month: mo, verk_nr: vn, lokatala: r3(prevStada.get(vn) + stakar), stakar_man: stakar, heilar_man: h,
           upphaed_man: x ? Math.round(h * (Number(x.rate_m_vsk) || v.rate)) : 0, fryst_at: nowIso,
-          ajour_vid_vistun: s && s.ajour_vid_vistun != null ? Number(s.ajour_vid_vistun) : talningVid(r3(fyrriStada + stakar)),
-          fryst_heimild: `reikningsdrög #${d.id} (sent)`, athugasemd: s ? s.athugasemd : null, updated_at: nowIso };
+          ajour_vid_vistun: s && s.ajour_vid_vistun != null ? Number(s.ajour_vid_vistun) : talningVid(r3(fyrriStada + stakar)), teknar_fram: s && s.teknar_fram != null ? Number(s.teknar_fram) : 0,
+          fryst_heimild: `reikningsdrög #${d.id} (sent${dTengt ? ' · Payday R-' + dTengt.tilvisun : ''})`, athugasemd: s ? s.athugasemd : null, updated_at: nowIso };
         nyFrysting.push(s);
       }
       const fryst = !!(s && s.fryst_at);
@@ -389,7 +395,8 @@ async function reikna(month) {
     const fsr = fr ? [...lm.values()].concat(nyFrysting.filter(x => x.month === mo)).find(r => r.fryst_at) : null;
     skyrslaMan.push({ month: mo, lines: rows, totals: t, vistad: lm.size, fryst: fr, ny_regla: rows.some(r => r.regla === 'nu' || r.regla === 'seinni'),
       fryst_heimild: fsr ? fsr.fryst_heimild : null,
-      sent: dSent ? { id: d.id, total_m_vsk: Math.round(Number(d.total_m_vsk) || 0), payday_invoice_id: d.payday_invoice_id || null } : null });
+      sent: dSent ? { id: d.id, total_m_vsk: Math.round(Number(d.total_m_vsk) || 0), payday_invoice_id: d.payday_invoice_id || null,
+        payday_tilvisun: dTengt ? dTengt.tilvisun : null } : null });
   }
   if (nyFrysting.length) {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/nlsh_manadarlok?on_conflict=month,verk_nr`, {
@@ -433,6 +440,40 @@ async function reikna(month) {
       tvitok: raufar.filter(r => r.tvitak).length,   // sleppt úr sjálfvirku tillögunni
     },
   };
+}
+
+// ── Drög ↔ Payday í útreikningi ──────────────────────────────────────────────────────────────────────
+// Lesið AÐEINS þegar ófrosinn mánuður á drög sem eru ekki merkt send. Endurgerður reikningur (önnur upphæð en
+// drögin) frystir ekkert sjálfkrafa. Bregðist lestur telst ekkert tengt — frysting er aldrei gerð á hálfum gögnum.
+async function paydayTengingar(nlshDrog, lokRows) {
+  const ut = new Map();
+  const frosnir = new Set(lokRows.filter(r => r.fryst_at).map(r => r.month));
+  const bida = nlshDrog.filter(d => !d.payday_invoice_id && d.status !== 'invoiced' && !frosnir.has(d.work_month));
+  if (!bida.length) return ut;
+  const allar = async (slod) => {
+    const radir = [];
+    for (let offset = 0; ; offset += 1000) {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/${slod}&limit=1000&offset=${offset}`, { headers: H() });
+      if (!r.ok) throw new Error(`${slod.split('?')[0]}: ${r.status}`);
+      const sida = await r.json();
+      radir.push(...sida);
+      if (sida.length < 1000) return radir;
+    }
+  };
+  try {
+    const [drafts, invoices, cwmap, pguide] = await Promise.all([
+      allar('invoice_drafts?select=id,worksite_name,work_month,total_m_vsk,customer_name,kennitala,status,payday_invoice_id&order=id'),
+      allar('invoices?select=id,tilvisun,kt_greidanda,customer_name,gjalddagi,hofudstoll,upphaed_total,status,source&order=id'),
+      allar('customer_worksite_map?select=customer_name,worksite_name,kt_greidanda,confidence,tilvisun,retention_pct&order=id'),
+      allar('pricing_guide?select=customer_name,worksite_name&order=worksite_name'),
+    ]);
+    const tenging = K.sjalfvirkTenging({ drafts, invoices, resolvePayer: K.greidendur({ cwmap, pguide, invoices }) });
+    for (const d of bida) {
+      const r = tenging.get(K.draftKey(d));
+      if (r && !r.endurgerdur && Math.abs((Number(d.total_m_vsk) || 0) - (r.haldid_eftir || 0) - Number(r.upphaed_total)) <= 1) ut.set(d.id, r);
+    }
+  } catch (e) { console.warn('nlsh-stada: payday-tenging', e.message); }
+  return ut;
 }
 
 // ── Metraskrá stokka (2.11) ─────────────────────────────────────────────────────────────────────────

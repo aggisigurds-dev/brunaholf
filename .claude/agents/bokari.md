@@ -64,8 +64,9 @@ EKKI regluföst saga: 2.2 helmingað apr–jún en heilt í júlí, 1.2 helminga
 heila, 1.2 jan 7 heilar án stakra — þess vegna má ALDREI endurreikna gamla mánuði eftir reglu.
 Opinn mánuður: Δ stakar = lokastaða − lokastaða síðasta mánaðar; heilar = Δ × ½ nema gólf/hæðarskil
 1.x (1=1); Upphæð Heild = Σ sent + mánuðurinn. POST á frosinn mánuð → 409. Sjálfvirk frysting: drög
-mánaðarins send (payday_invoice_id/invoiced) með `nlsh:true`-línum → línurnar frystast við næsta GET;
-annars „🔒 Festa" (POST `{action:'frysta', month}`).
+mánaðarins send (payday_invoice_id/invoiced, eða — 16.12.2026 — tengd Payday-reikningi í útreikningi með
+`K.sjalfvirkTenging`, líka 95 %; endurgerður reikningur telst ekki) með `nlsh:true`-línum → línurnar frystast
+við næsta GET; annars „🔒 Festa" (POST `{action:'frysta', month}`).
 **Efnislisti · NLSH** (Gerð reikninga → Landsspitalinn, `openNlshEfnislisti` + `drawNlshEfnislistiPage`
 í index.html): staða í lok mánaðar (reitir, tillaga = fyrri staða + Ajour), „Staða núna" lifandi, skjal
 eins og júlíblaðið (liggjandi A4), 📐 2.11-gluggi + ↗ Metraskrá stokka. Vista = lokatölur + drög

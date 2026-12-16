@@ -513,7 +513,8 @@ og Landsbanka-kröfur teljast EKKI. Sótt úr `load()` í Kröfu yfirliti (ekki 
   `EFDOCS[verkstaður|mánuður]` (aðalskjal fyrst, aldrei `innra`/`timabok_pdf`); tengillinn `[data-ky-sendpdf]` opnar í nýjum flipa og
   stöðvar smellinn svo röðin opnist ekki. Aðeins lestur. Drög sem hanga á `payday_invoice_id` (ekki í sjalfvirk_tenging) fá EKKI tengil enn.
   Próf án skrifa: scratchpad `ky_pdf_test.cjs` (skrár af diski á `bh.test`, GET → lifandi API): R-386/387/388 fengu tengil.
-  **Mundu:** tengingin er aðeins reiknuð — ekkert skrifar `payday_invoice_id` á drögin, svo NLSH-mánuður frystist ekki sjálfur (sjá skill `gata-manadarlok`).
+  **Mundu:** tengingin er aðeins reiknuð — ekkert skrifar `payday_invoice_id` á drögin. NLSH-mánuður frystist samt sjálfur:
+  `nlsh-stada.js` notar sömu tengireglu (16.12.2026).
 
 ## Ógreitt og ósent: EIN skilgreining fyrir Kröfu yfirlit og Viðskiptavini (31.10.2026, endurmælt 10.11.)
 - Reglurnar búa í `netlify/functions/_krofu-flokkun.js` (`flokkaReikning`, `erOsent`, `iSummu`, `greidendur`, `sjalfvirkTenging`,
