@@ -765,6 +765,17 @@ function renderCatBar(tasks) {
 
 let TASKS = {};   // id → task (fyrir ✏️ ritilinn)
 
+// Djúphlekkur af Þjónustuborðinu: verkefnalisti.html#v-<id> → skrunað að verkinu einu sinni.
+let HOPPID = false;
+function hoppaAVerk() {
+  const m = /^#v-([0-9a-f-]{8,36})$/i.exec(location.hash);
+  const el = m && !HOPPID ? document.querySelector('.task[data-id^="' + m[1] + '"]') : null;
+  if (!el) return;
+  HOPPID = true;
+  el.style.outline = '2px solid var(--brand)'; el.style.outlineOffset = '4px';
+  el.scrollIntoView({ block: 'center' });
+}
+
 async function load() {
   try {
     const r = await fetch('/api/verkefnalisti');
@@ -797,6 +808,7 @@ async function load() {
     applyCatFilter();
     wireDragDrop($('list-beidni'));
     wireDragDrop($('list-vinnu'));
+    hoppaAVerk();
   } catch (e) {
     $('load-status').textContent = 'Ekki tókst að sækja verkefni. Endurhladdu síðunni til að reyna aftur.';
     console.error(e);
