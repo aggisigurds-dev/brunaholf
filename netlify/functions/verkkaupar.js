@@ -211,6 +211,10 @@ async function timaveraMaster(ar) {
   // Bankinn: greiðsla per reikningur (kt + upphæð ±0,2 %, eftir útgáfudag − 3 d.)
   const bankUsed = new Set();
   const { byWs, opadir, notadirDrog } = kortleggjaReikninga(invs, drafts, pg, map, aliasMap);
+  // 16.12.2026 (Agnar: „sjá heildar tíma á nýjustu verkin og hvað við höfum rukkað marga tíma"): drög sem K.sjalfvirkTenging tengir við sendan reikning
+  // (líka ENDURGERÐAN reikning: ógiltur + kredit + nýr með breyttri upphæð, sbr. Tindasel 396) teljast á reikningi — annars sýndi taflan þá tíma órukkaða.
+  const allirReikn = await sbAll('invoices?select=id,source,customer_name,kt_greidanda,upphaed_total,hofudstoll,status,gjalddagi,tilvisun&source=eq.payday').catch(() => []);
+  const tengdarLykl = new Set(flokkunarGrunnur({ pg, inv: allirReikn, drafts, map, meta: [] }).tenging.keys());
   const merkjaBanka = (r) => {
     if (!r.kt) return;
     const b = bank.find((x) => !bankUsed.has(x.id) && String(x.motadili_kt || '').replace(/\D/g, '') === r.kt && Math.abs(Number(x.upphaed) - r.upphaed) <= Math.max(2, r.upphaed * 0.002) && String(x.bokunardagur) >= String(r.dags || ''));
@@ -233,7 +237,7 @@ async function timaveraMaster(ar) {
     if (!d.worksite_name || !String(d.work_month || '').startsWith(String(ar))) continue;
     const c = canon(d.worksite_name);
     (drogBy[c] = drogBy[c] || []).push({ manudur: d.work_month, stada: d.status, upphaed: Math.round(Number(d.total_m_vsk) || 0),
-      klst: r1((Number(d.hours_dagvinna) || 0) + (Number(d.hours_eftirvinna) || 0)), sameinad: !!d.merged_into, a_reikningi: notadirDrog.has(d) });
+      klst: r1((Number(d.hours_dagvinna) || 0) + (Number(d.hours_eftirvinna) || 0)), sameinad: !!d.merged_into, a_reikningi: notadirDrog.has(d) || tengdarLykl.has(K.draftKey(d)) });
   }
   for (const ws of [...Object.keys(byWs), ...Object.keys(drogBy)]) verk(ws);
   const listi = Object.values(V).map((o) => {

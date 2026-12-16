@@ -10307,6 +10307,25 @@ function tvMaster(ar){
   // 13.12.2026: flokkasían er sameiginleg síðunni allri (state.ui.timavera_sia, síuröndin efst) — js/tima-flokkar.js.
   const TF = window.BhTimaFlokkar, FL = TF ? TF.HEITI : {};
   W.ar = ar;
+  // 16.12.2026 (Agnar: „sjá ofarlega heildar tíma á nýjustu verkin frá Tímaveru og síðan hvað við höfum rukkað marga tíma"): tímavinnuverk með
+  // tíma í þessum eða síðasta mánuði, nýjustu fyrst. Rukkað = tímar drög sem eru á reikningi; eftir = Tímavera − rukkað − ósend drög.
+  const nyjustuHtml = V => {
+    const nu = new Date(), mk = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    const sidastiM = mk(new Date(nu.getFullYear(), nu.getMonth() - 1, 1));
+    const L = V.filter(v => v.tegund === 'timavinna' && (v.manudir || []).some(m => m.manudur >= sidastiM)).map(v => {
+      const dr = (v.drog || []).filter(d => !d.sameinad), a = dr.filter(d => d.stada === 'invoiced' || d.a_reikningi);
+      const rukkad = a.reduce((s, d) => s + d.klst, 0), osent = dr.filter(d => d.osent).reduce((s, d) => s + d.klst, 0);
+      return { v, rukkad, osent, eftir: v.klst - rukkad - osent, fyrst: ((v.manudir || [])[0] || {}).manudur || '',
+        antima: Math.max(0, (v.reikningar || []).length - a.filter(d => d.klst > 0).length) };
+    }).sort((x, y) => String(y.fyrst).localeCompare(String(x.fyrst)) || y.v.klst - x.v.klst).slice(0, 15);
+    if (!L.length) return '';
+    const rod = x => '<tr data-tvm-v="' + esc(x.v.verk) + '" style="cursor:pointer"><td><b>' + esc(x.v.verk) + '</b><br><small>' + esc(x.v.kunni || 'greiðandi óskráður') + '</small></td><td>' + fmo(x.fyrst)
+      + '</td><td class="n">' + fk(x.v.klst) + '</td><td class="n">' + fk(x.rukkad) + '</td><td class="n">' + (x.osent ? fk(x.osent) : '—') + '</td>'
+      + '<td class="n' + (x.eftir > 0.5 ? ' warn' : '') + '">' + (x.eftir > 0.5 ? '<b>' + fk(x.eftir) + '</b>' : x.eftir < -0.5 ? '<span title="Drögin eru með fleiri tíma en Tímavera sýnir">+' + fk(-x.eftir) + ' umfram</span>' : '0') + '</td><td><small>'
+      + [x.v.utan_verdskrar ? '⚠ vantar í verðskrá' : '', x.antima ? x.antima + ' reikn. án tímaskráningar' : ''].filter(Boolean).join(' · ') + '</small></td></tr>';
+    return '<div class="tvm-h4">Nýjustu verkin — tímar og hvað er rukkað (' + ar + ')</div><div style="overflow-x:auto"><table class="tvm-t"><thead><tr><th>Verk</th><th>Byrjaði</th><th class="n">Tímavera klst</th><th class="n">Rukkað klst</th><th class="n">Í ósendum drögum</th><th class="n">Eftir að rukka</th><th></th></tr></thead><tbody>'
+      + L.map(rod).join('') + '</tbody></table></div>';
+  };
   const teikna = () => {
     const D = W.gogn[ar];
     if (!D) return;
@@ -10369,6 +10388,7 @@ function tvMaster(ar){
       + '<div class="tvm-k ok"><div class="l">Greitt</div><div class="v">' + fm(H.greitt) + ' kr</div></div>'
       + '<div class="tvm-k ' + (H.ogreitt > 0 ? 'warn' : '') + '"><div class="l">Ógreitt</div><div class="v">' + fm(H.ogreitt) + ' kr</div></div>'
       + '<div class="tvm-k"><div class="l">Ósend drög</div><div class="v">' + fm(H.osent_drog) + ' kr</div></div></div>'
+      + nyjustuHtml(V)
       + '<div class="tvm-bar"><span class="tv-card-sub">' + syn.length + ' af ' + V.length + ' verkum' + (SIA.flokkar.length ? ' · flokkasían efst gildir (' + SIA.flokkar.map(k => FL[k] || k).join(', ') + ')' : ' · öll verk') + ' · starfsmannssían gildir ekki hér</span>'
       + '<input type="search" placeholder="🔍 Leita að verki eða greiðanda" value="' + esc(W.leit) + '" data-tvm-leit></div>'
       + '<div class="tvm-grid"><div class="tvm-list">' + rows + '</div><div class="tvm-detail">' + det + '</div></div>';
