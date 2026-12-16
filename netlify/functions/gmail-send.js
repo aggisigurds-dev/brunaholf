@@ -63,7 +63,7 @@ async function hlid(event) {
   // Opinn Slökkvitæki-flipi með gamla 254 (fyrir 15.11.2026) kallar hingað beint — segjum honum að endurhlaða.
   const fraAppi = /^https:\/\/slokkvitaeki\.netlify\.app$/.test(String((event.headers || {}).origin || ''));
   return { svar: json(401, { error: 'LOGIN_REQUIRED', need_login: true, login: '/adgangar.html', message: fraAppi
-    ? 'Póstleið appsins breyttist — endurhladdu síðunni (F5) og sendu aftur. Pósturinn var EKKI sendur.'
+    ? 'Póstleið appsins breyttist — endurhladdu síðuna (F5) og sendu aftur. Pósturinn var EKKI sendur.'
     : 'Innskráning vantar — skráðu þig inn til að senda póst. Pósturinn var EKKI sendur.' }) };
 }
 

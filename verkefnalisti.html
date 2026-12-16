@@ -485,7 +485,7 @@ function renderTask(t) {
     ? t.request_image_urls
     : (t.request_image_url ? [t.request_image_url] : []);
   reqUrls.forEach((u, i) => {
-    imgs.push('<div class="img-box"><div class="img-label">Beidni' + (reqUrls.length > 1 ? ' ' + (i + 1) : '') + '</div><a href="' + esc(u) + '" target="_blank"><img src="' + esc(u) + '" alt="beidni"></a></div>');
+    imgs.push('<div class="img-box"><div class="img-label">Beiðni' + (reqUrls.length > 1 ? ' ' + (i + 1) : '') + '</div><a href="' + esc(u) + '" target="_blank"><img src="' + esc(u) + '" alt="beiðni"></a></div>');
   });
   if (t.result_image_url) {
     imgs.push('<div class="img-box"><div class="img-label">Niðurstaða</div><a href="' + esc(t.result_image_url) + '" target="_blank"><img src="' + esc(t.result_image_url) + '" alt="niðurstaða"></a></div>');

@@ -2136,10 +2136,10 @@ document.addEventListener('visibilitychange', function(){ if(synilegt()) sakja()
 /* -- Utlit (4 forstillingar) + gogn i nyju spjoldin --------------------- */
 (function(){
   var UTLIT = {
-    adal:      { heiti:'Adal',      spjold:['vitals','oryggisnet','serfraedingar','sidukort','minni','villuleit','fjarskipti','velar','hljod','tengingar','gogn','markmid','lotur','got'] },
+    adal:      { heiti:'Aðal',      spjold:['vitals','oryggisnet','serfraedingar','sidukort','minni','villuleit','fjarskipti','velar','hljod','tengingar','gogn','markmid','lotur','got'] },
     kerfi:     { heiti:'Kerfi',     spjold:['vitals','oryggisnet','perf','fjarskipti','velar','tengingar','gogn'] },
-    thjonusta: { heiti:'Thjonusta', spjold:['thekja','gloppur','verk','markmid','villuleit'] },
-    fjarmal:   { heiti:'Fjarmal',   spjold:['krofur','thekja','markmid'] }
+    thjonusta: { heiti:'Þjónusta', spjold:['thekja','gloppur','verk','markmid','villuleit'] },
+    fjarmal:   { heiti:'Fjármál',   spjold:['krofur','thekja','markmid'] }
   };
   // 15.10.2026: útlitsvalið og sérsniðin eru vidmot-val (eins á öllum vélum). Sérsnið: EINN lykill per útlit
   // (jarvis_utlit_sersnid.<utlit>) með map {spjald:true} — fylki sameinast ekki. Gömlu localStorage-lyklarnir
@@ -2211,10 +2211,10 @@ document.addEventListener('visibilitychange', function(){ if(synilegt()) sakja()
       var j = await soek('/api/debtors');
       var t = j.totals || {};
       document.getElementById('kr-efni').innerHTML =
-        lina('Utistandandi', kr(t.outstanding_kr), 'var(--litur-rautt,#ff8f6b)') +
-        lina('Fjoldi reikninga', (t.outstanding_n||0)) +
+        lina('Útistandandi', kr(t.outstanding_kr), 'var(--litur-rautt,#ff8f6b)') +
+        lina('Fjöldi reikninga', (t.outstanding_n||0)) +
         lina('Skuldunautar', (t.debtor_count||0)) +
-        lina('Greitt i banka?', kr(t.bank_paid_kr), 'var(--litur-graent,#5fd39a)');
+        lina('Greitt í banka?', kr(t.bank_paid_kr), 'var(--litur-graent,#5fd39a)');
       stimp('kr-uppf');
     }catch(e){ villa('kr-efni'); }
   }
@@ -2223,10 +2223,10 @@ document.addEventListener('visibilitychange', function(){ if(synilegt()) sakja()
       var j = await soek('/api/svid-status?svid=por&tolur=1');
       var t = j.tolur || {};
       document.getElementById('th-efni').innerHTML =
-        lina('Klarud por', (t.klarad||0), 'var(--litur-graent,#5fd39a)') +
+        lina('Kláruð pör', (t.klarad||0), 'var(--litur-graent,#5fd39a)') +
         lina('Vantar reikning', (t.vantar_reikning||0), 'var(--litur-gult,#ffb84d)') +
-        lina('Vantar skyrslu', (t.vantar_skyrslu||0), 'var(--litur-gult,#ffb84d)') +
-        lina('I Payday', (t.reikn_payday||0));
+        lina('Vantar skýrslu', (t.vantar_skyrslu||0), 'var(--litur-gult,#ffb84d)') +
+        lina('Í Payday', (t.reikn_payday||0));
       stimp('th-uppf');
     }catch(e){ villa('th-efni'); }
   }
@@ -2237,10 +2237,10 @@ document.addEventListener('visibilitychange', function(){ if(synilegt()) sakja()
       var j = await soek('/api/service-gaps?tolur=1');
       var c = j.counts || {};
       document.getElementById('gl-efni').innerHTML =
-        lina('Felog med skjol, ekki i thjonustu', (c.linked_total||0), 'var(--litur-graent,#5fd39a)') +
-        lina('Thar af med stad', (c.med_stad||0)) +
-        lina('Thar af an stadar', (c.an_stadar||0), 'var(--litur-gult,#ffb84d)') +
-        lina('Otengd skjol', (c.unlinked||0), 'var(--litur-rautt,#ff8f6b)');
+        lina('Félög með skjöl, ekki í þjónustu', (c.linked_total||0), 'var(--litur-graent,#5fd39a)') +
+        lina('Þar af með stað', (c.med_stad||0)) +
+        lina('Þar af án staðar', (c.an_stadar||0), 'var(--litur-gult,#ffb84d)') +
+        lina('Ótengd skjöl', (c.unlinked||0), 'var(--litur-rautt,#ff8f6b)');
       stimp('gl-uppf');
     }catch(e){ villa('gl-efni'); }
   }
@@ -2473,12 +2473,12 @@ document.addEventListener('visibilitychange', function(){ if(synilegt()) sakja()
 /* -- Spjaldaval: ritar sersnid a VIRKA utlitid ------------------------- */
 (function(){
   var HEITI = {
-    vitals:'◆ Kerfis-vitals', fjarskipti:'◆ Fjarskipti', velar:'◆ Velar',
-    hljod:'◆ Hljodnemi', gogn:'◆ Gagnaleidslur', tengingar:'◆ Tengingar', markmid:'◆ Meginmarkmid', serfraedingar:'◆ Serfraedingar',
-    villuleit:'◆ Villuleit (hindra kludur)',
-    krofur:'◆ Krofur & utistandandi', thekja:'◆ Thekja — por',
-    gloppur:'◆ Thjonustu-gloppur', verk:'◆ Verkefni', perf:'◆ Thrystingur (frammistada)',
-    sidukort:'◆ Sidukort (agentar - sidur)', lotur:'◆ Lotur sidustu 7 daga', got:'◆ Got & tillogur', minni:'◆ Minnid (Charlize)'
+    vitals:'◆ Kerfis-vitals', fjarskipti:'◆ Fjarskipti', velar:'◆ Vélar',
+    hljod:'◆ Hljóðnemi', gogn:'◆ Gagnaleiðslur', tengingar:'◆ Tengingar', markmid:'◆ Meginmarkmið', serfraedingar:'◆ Sérfræðingar',
+    villuleit:'◆ Villuleit (hindra klúður)',
+    krofur:'◆ Kröfur & útistandandi', thekja:'◆ Þekja — pör',
+    gloppur:'◆ Þjónustu-gloppur', verk:'◆ Verkefni', perf:'◆ Þrýstingur (frammistaða)',
+    sidukort:'◆ Síðukort (agentar - síður)', lotur:'◆ Lotur síðustu 7 daga', got:'◆ Göt & tillögur', minni:'◆ Minnið (Charlize)'
   };
   var ov = document.getElementById('svalmynd');
   var listi = document.getElementById('svallisti');
@@ -2492,7 +2492,7 @@ document.addEventListener('visibilitychange', function(){ if(synilegt()) sakja()
     var u = U(); if(!u) return;
     var virk = u.spjold(u.nuv());
     var haus = ov.querySelector('h3');
-    if(haus) haus.textContent = '⚙ Spjold — ' + (u.allt[u.nuv()] || {}).heiti;
+    if(haus) haus.textContent = '⚙ Spjöld — ' + (u.allt[u.nuv()] || {}).heiti;
     listi.innerHTML = Object.keys(HEITI).map(function(k){
       return '<label><input type="checkbox" data-s="' + k + '"' +
              (virk.indexOf(k) !== -1 ? ' checked' : '') + '><span>' + HEITI[k] + '</span></label>';

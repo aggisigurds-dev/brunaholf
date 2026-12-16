@@ -277,7 +277,7 @@ function computeOpportunities(productGroups, serviceGroups, ours, alarmServices)
           kind: 'risk',
           title: `${sg.kind_label} ${o.product_type || ''} ${o.size_label}: ${pct}% dýrari en ${matching.vendor}`,
           detail: `Okkar: ${formatKr(o.price)} · ${matching.vendor}: ${formatKr(matching.price)}.`,
-          action: 'Endurskoða þjónustuverð eða útskýra þjónustubreyttingar í tilboðum.',
+          action: 'Endurskoða þjónustuverð eða útskýra þjónustubreytingar í tilboðum.',
         });
       }
     }

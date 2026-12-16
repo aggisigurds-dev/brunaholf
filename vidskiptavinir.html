@@ -99,7 +99,7 @@ function select(kt){
  var d=document.getElementById('detail');
  d.innerHTML=
   '<div class=ph><h2>'+esc(c.nafn)+'</h2><span class=kt>'+(/^VERK-/.test(c.kt)?'(órukkað verk)':'kt '+esc(c.kt))+'</span> '+svarBadge(c.svar_stada)+'</div>'
-  +'<div class=meta>'+(teng||'<i>engin tengiliður skráður</i>')+(c.stadsetning?' · 📍 '+esc(c.stadsetning):'')+'</div>'
+  +'<div class=meta>'+(teng||'<i>enginn tengiliður skráður</i>')+(c.stadsetning?' · 📍 '+esc(c.stadsetning):'')+'</div>'
   +'<div class=kpi>'
     +'<div class=c><div class=l>Útistandandi</div><div class=v>'+kr(c.krafa_kr)+'</div></div>'
     +'<div class=c><div class=l>Staða</div><div class=v style="font-size:13px">'+stadaBadge(c.krafa_stada)+'</div></div>'

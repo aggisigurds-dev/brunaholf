@@ -11813,7 +11813,7 @@ function renderReikningagerd(t){
               ? `<div class="rg-month-efni" title="Efni úr Redder · smelltu til að breyta verðum"><button type="button" class="rg-efni-btn" data-rg-efni="${escapeAttr(w.project)}|${ym}">📦 ${fmtIsk(efniKr)}</button></div>`
               : '';
             return `
-              <td class="rg-month${needsBill && !manualBilled?' rg-month-needs':''}${billedCls}" title="${needsBill?(monthHours.toFixed(1)+' klst skráðar — engin reikningur'):''}">
+              <td class="rg-month${needsBill && !manualBilled?' rg-month-needs':''}${billedCls}" title="${needsBill?(monthHours.toFixed(1)+' klst skráðar — enginn reikningur'):''}">
                 <div class="rg-month-amt ${cellCls}">${cellInner}</div>
                 ${efniLine}
                 <div class="rg-cb-row">
@@ -14263,7 +14263,7 @@ async function renderGerdReikninga(t){
                 <button type="button" class="gr-tbk-ic" id="gr-tbk-add" title="Bæta línu">＋</button>
                 <button type="button" class="gr-tbk-ic" id="gr-tbk-refetch" title="Endursækja úr tímaveru.is (hendir handvirkum breytingum)">🔄</button>
                 <button type="button" class="gr-tbk-ic" id="gr-tbk-expand" title="Stækka tímaskýrsluna / minnka (Efnislistinn helst sýnilegur)">⤢</button>
-                <button type="button" class="gr-tbk-ic" id="gr-tv-btn" title="Tímavera-skjáskot: frumtímarnir úr Tímaveru til að factchecka — eitt per mánuð, innra viðhengi, sendist aldrei">🖼</button><input type="file" id="gr-tv-file" accept="image/*" style="display:none">
+                <button type="button" class="gr-tbk-ic" id="gr-tv-btn" title="Tímavera-skjáskot: frumtímarnir úr Tímaveru til að sannreyna — eitt per mánuð, innra viðhengi, sendist aldrei">🖼</button><input type="file" id="gr-tv-file" accept="image/*" style="display:none">
               </span>
             </div>
             <div class="gr-tbk-body" id="gr-tbk-body"><div class="gr-tbk-empty">Sæki tímafærslur…</div></div>
@@ -16017,7 +16017,7 @@ async function renderGerdReikninga(t){
       const footMan = prev.map(m => { const dH = m.lines.reduce((a,l) => a + (l.delta_heilar||0), 0);
         return (BH ? '' : `<td>${nf(m.totals.delta,1)}</td>`) + `<td>${nf(dH,1)}</td>`; }).join('');
       return `<div class="nd-head">${LOGO?`<img class="nd-logo" src="${LOGO}" alt="Brunahólf">`:''}
-          <div class="nd-tit"><h1>Nýji Landsspítalinn Hringbraut</h1><div class="nd-sub">Landsspítalinn · 5.–6. hæð · Samtals kláraðir verkþættir per mánuð</div></div>
+          <div class="nd-tit"><h1>Nýi Landsspítalinn Hringbraut</h1><div class="nd-sub">Landsspítalinn · 5.–6. hæð · Samtals kláraðir verkþættir per mánuð</div></div>
           <div class="nd-right"><b>Brunahólf ehf</b><br>Uppgjör ${escapeHtml(manIs)} ${yy}<br>${String(sidasti).padStart(2,'0')}/${String(mm).padStart(2,'0')}/${yy}</div></div>
         <div class="nd-rule"></div>
         <table><thead>${r1}${r2}</thead><tbody>${body}</tbody>
@@ -23244,8 +23244,8 @@ async function renderDagurinn(t){
     ]},
     {key:'teya', label:'Teya kortafærslur', rows:[
       {k:'takki', t:'Uppfæra (uppgjörspóstar Teya)', st:'Bókhald › Teya-uppgjör', ep:'/api/bok-teya (POST uppfaera)', sk:'bok_posafaerslur + bok_teya_skyrslur', s:'virkar', n:'Sækir nýjar uppgjörsskýrslur í bókhaldspóstinn (bokhald@eldklar.is), les þær og parar við sölur.'},
-      {k:'takki', t:'Flytja inn færsluskýrslu (CSV)', st:'Bókhald › Teya-uppgjör · Innhólf bókhaldsins', ep:'/api/bok-teya (POST flytja_inn)', sk:'bok_posafaerslur (endurtekinn innlestur tvítelur aldrei)', s:'virkar', n:'EINA leiðin fyrir einstakar kortafærslur: CSV sótt í Teya-gáttina. Uppgjörsskýrslurnar í póstinum bera aðeins dagssamtöl.'},
-      {k:'sjalfvirkt', t:'Sjálfvirkur lestur uppgjörsskýrslna daglega kl. 13:30', st:'netlify.toml', ep:'bok-teya-uppfaera-background', sk:'bok_teya_skyrslur (dagssamtöl) + pörun', s:'virkar', n:'Teya sendir skýrsluna á bokhald@eldklar.is ~12:45 hvern virkan dag. Keyrslan skráist í automation_runs (bok-teya-uppfaera).'}
+      {k:'takki', t:'Flytja inn færsluskýrslu (CSV)', st:'Bókhald › Teya-uppgjör · Innhólf bókhaldsins', ep:'/api/bok-teya (POST flytja_inn)', sk:'bok_posafaerslur (endurtekinn innlestur tvítelur aldrei)', s:'virkar', n:'EINA leiðin fyrir einstakar kortafærslur: CSV sótt í Teya-gáttina. Uppgjörsskýrslurnar í póstinum bera aðeins dagssamtölur.'},
+      {k:'sjalfvirkt', t:'Sjálfvirkur lestur uppgjörsskýrslna daglega kl. 13:30', st:'netlify.toml', ep:'bok-teya-uppfaera-background', sk:'bok_teya_skyrslur (dagssamtölur) + pörun', s:'virkar', n:'Teya sendir skýrsluna á bokhald@eldklar.is ~12:45 hvern virkan dag. Keyrslan skráist í automation_runs (bok-teya-uppfaera).'}
     ]},
     {key:'ajour', label:'Ajour skráningar', rows:[
       {k:'takki', t:'Samstilla Ajour', st:'Gerð Reikninga · Kröfu yfirlit · Landsspítalinn', ep:'Beiðni (automation_triggers) til brúartölvu; varaleið /api/nlsh-update', sk:'ajour_registrations (brúartölvan skrifar)', s:'bru', n:'Ajour á ekkert API: engin kveikt brúartölva, engin ný gögn. Svari engin tölva innan 100 sek. er aðeins síðasta Drive-skrá lesin og það sagt.'},
@@ -28620,7 +28620,7 @@ function drawNlshEfnislistiPage(doc, month, M, o){
   let tx = 28;
   if(o.logo){ try{ doc.addImage(o.logo, bhLogoFmt(o.logo), 28, 20, 116, 36); tx = 176; }catch{} }
   if(tx > 28){ doc.setDrawColor(200); doc.setLineWidth(0.6); doc.line(160, 18, 160, 58); }
-  doc.setFont('times','bold'); doc.setFontSize(19); doc.setTextColor(26); doc.text('Nýji Landsspítalinn Hringbraut', tx, 37);
+  doc.setFont('times','bold'); doc.setFontSize(19); doc.setTextColor(26); doc.text('Nýi Landsspítalinn Hringbraut', tx, 37);
   doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(102);
   doc.text('Landsspítalinn · 5.–6. hæð · Samtals kláraðir verkþættir per mánuð', tx, 51);
   doc.setFont('times','bold'); doc.setFontSize(11.5); doc.setTextColor(26); doc.text('Brunahólf ehf', W-24, 30, { align:'right' });
