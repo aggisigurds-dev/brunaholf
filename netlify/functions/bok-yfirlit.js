@@ -9,6 +9,7 @@
 // Kerfið skilar engu til Skattsins og leiðréttir ekkert sjálft — það sýnir muninn. Aðeins stjórnandi.
 // Heimildir: Slökkvitæki sala = solur (final, ófalið; kredit er neikvætt; kreditnóta á ÓGILDA sölu er úti, því ógilda salan er hvergi
 // talin og nótan ein myndi draga frá sölu sem er ekki til — sama regla og _rekstur.js) + stolpi_reikningar (eldra kerfi);
+// VSK greitt = færslur á bankareikningum með skýringunni „Virðisaukaskattur“ (bok_bankafaerslur, lesaðeins);
 // Brunahólf sala = invoices (source payday; VSK = heild − höfuðstóll); innkaup = v_bok_innkaup + redder_invoices.
 'use strict';
 const B = require('./_bok');
@@ -21,6 +22,17 @@ async function allt(path) {
     ut.push(...(h || []));
     if (!h || h.length < 1000) return ut;
   }
+}
+
+// VSK-færslur bankans og hve langt bankagögn hvors félags ná (kortareikningar ná skemur og telja ekki).
+async function vskUrBanka(ar) {
+  const [radir, ...sidast] = await Promise.all([
+    allt('bok_bankafaerslur?select=felag,bokunardagur,upphaed&bokunardagur=gte.' + ar + '-01-01&or=(skyring.ilike.*Virðisaukaskatt*,skyring_greidslu.ilike.*Virðisaukaskatt*)&order=bokunardagur,id'),
+    ...Y.FELOG.map((f) => B.sb('bok_bankafaerslur?select=bokunardagur&felag=eq.' + f + '&reikningur=not.like.Kort*&order=bokunardagur.desc&limit=1')),
+  ]);
+  const bankTil = {};
+  Y.FELOG.forEach((f, i) => { bankTil[f] = sidast[i] && sidast[i][0] ? sidast[i][0].bokunardagur : null; });
+  return { bank: radir.map((r) => ({ felag: r.felag, d: r.bokunardagur, upphaed: r.upphaed })), bankTil };
 }
 
 // Hlekkur á reikninginn sjálfan (PDF úr Payday). Spegillinn ber GUID-ið payday_uuid; payday_invoice_id er tómur á öllum röðum.
@@ -61,7 +73,8 @@ exports.handler = async (event) => {
     const ogild = new Set(slVoid.map((r) => Number(r.id)));
     const salan = {
       sl: Y.anNotuAOgilda(sl.filter((r) => !r.hidden), ogild).map((r) => ({ d: String(r.invoiced_at || r.created_at).slice(0, 10), an_vsk: r.upphaed_an_vsk, vsk: r.vsk_upphaed,
-        nr: r.num, nafn: r.customer_nafn, slod: r.customer_id ? 'https://slokkvitaeki.netlify.app/#company/' + r.customer_id : null })),
+        // 16.12.2026: hlekkurinn opnar reikninginn sjálfan (#sale/<num>), ekki fyrirtækið.
+        nr: r.num, nafn: r.customer_nafn, slod: r.num ? 'https://slokkvitaeki.netlify.app/#sale/' + encodeURIComponent(r.num) : null })),
       stolpi: stolpi.map((r) => ({ d: r.dags, upphaed: r.upphaed, nr: r.reikn_nr, nafn: r.nafn })),
       bh: bh.map((r) => ({ d: r.utgafudagur, an_vsk: r.hofudstoll, vsk: (+r.upphaed_total || 0) - (+r.hofudstoll || 0),
         nr: r.tilvisun, nafn: r.customer_name, slod: reikningsSlod(r) })),
@@ -73,6 +86,8 @@ exports.handler = async (event) => {
       redder: redder.map((r) => ({ d: r.dagsetning, nr: r.invoice_nr, flokkur: 'brunathettiefni', an_vsk: r.an_vsk, vsk: (+r.m_vsk || 0) - (+r.an_vsk || 0) })),
       timabil,
     });
+    try { const v = await vskUrBanka(ar); Y.bankagreidslur(yfirlit, v.bank, v.bankTil); }
+    catch (_) { yfirlit.athugasemdir.push('Náði ekki í VSK-greiðslurnar úr bankanum.'); }
     yfirlit.undirflokkar = undirfl;
     yfirlit.sott = new Date().toISOString();
     return B.json(200, yfirlit);

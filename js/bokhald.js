@@ -55,6 +55,7 @@
       '.bk-inn{width:104px;box-sizing:border-box;padding:5px 7px;font:inherit;font-size:12.5px;text-align:right;border:1px solid var(--line,var(--border));border-radius:6px;background:var(--card,#fff);color:var(--text)}',
       '.bk-tb .bk-bod{margin-top:2px;font-size:11.5px}.bk-h2{font-size:15px;font-weight:600;margin:22px 0 4px}',
       '.bk-ath{font-size:12.5px;color:var(--muted);margin:14px 0 0;padding-left:18px;line-height:1.6}',
+      '.bk-vsk-simi{display:none;font-size:13px;line-height:1.5;margin:0 0 8px;padding-left:18px}@media(max-width:900px){.bk-vsk-simi{display:block}}',
       '.bk-grid-fs{grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr)}@media(max-width:900px){.bk-grid-fs{grid-template-columns:minmax(0,1fr)}}',
       '.bk-fs td.bk-vinstri{text-align:left;max-width:220px;overflow:hidden;text-overflow:ellipsis}.bk-fs .bk-m{margin-right:4px}',
       '.bk-fs tr.bk-smell:hover td,.bk-fs tr.bk-smell:hover th{background:rgba(127,127,127,.08)}.bk-fs tr.bk-valrod td,.bk-fs tr.bk-valrod th{background:rgba(143,106,28,.14)}',
@@ -314,22 +315,27 @@
   function timabilaTafla() {
     const f = ar.gogn.felog[ar.felag];
     const mis = (x) => (x == null ? '<td class="bk-tom">—</td>' : '<td class="' + (x === 0 ? '' : 'bk-mis') + '">' + (x > 0 ? '+' : '') + kr(x) + '</td>');
-    return '<table class="bk-ar bk-tb"><thead><tr><th scope="col">VSK-tímabil</th><th scope="col">Útskattur reiknaður</th><th scope="col">Innskattur reiknaður</th><th scope="col">Til greiðslu reiknað</th>'
+    // Greitt í banka: það sem fór til Ríkissjóðs merkt „Virðisaukaskattur“, á gjalddaga tímabilsins.
+    const greitt = (t) => (t.greitt == null ? '<td class="bk-tom">—</td>' : t.greitt === 0 ? '<td class="bk-mis">engin greiðsla fundin</td>' : '<td>' + kr(t.greitt) + '<div class="rg-sub">' + (t.greitt_dags || []).map(dagur).join(', ') + '</div></td>');
+    return '<table class="bk-ar bk-tb"><thead><tr><th scope="col">VSK-tímabil</th><th scope="col">Útskattur reiknaður</th><th scope="col">Innskattur reiknaður</th><th scope="col">Til greiðslu reiknað</th><th scope="col">Greitt í banka</th><th scope="col">Reiknað − greitt</th>'
       + '<th scope="col">Útskattur skilað</th><th scope="col">Innskattur skilað</th><th scope="col">Mismunur útsk.</th><th scope="col">Mismunur innsk.</th><th scope="col">Leiðrétting til greiðslu</th><th scope="col"></th></tr></thead><tbody>'
-      + f.timabil.map((t) => '<tr data-tb="' + esc(t.timabil) + '"><th scope="row">' + esc(t.heiti) + '</th><td>' + kr(t.utskattur) + threpUndir(t, 'utsk') + '</td><td>' + kr(t.innskattur) + threpUndir(t, 'innsk') + '</td><td>' + kr(t.til_greidslu) + '</td>'
+      + f.timabil.map((t) => '<tr data-tb="' + esc(t.timabil) + '"><th scope="row">' + esc(t.heiti) + '</th><td>' + kr(t.utskattur) + threpUndir(t, 'utsk') + '</td><td>' + kr(t.innskattur) + threpUndir(t, 'innsk') + '</td><td>' + kr(t.til_greidslu) + '</td>' + greitt(t) + mis(t.mismunur_greitt)
         + '<td><input type="text" inputmode="numeric" class="bk-inn" data-reit="utskattur" aria-label="Útskattur skilað ' + esc(t.heiti) + '" value="' + (t.skilad ? kr(t.skilad.utskattur) : '') + '"></td>'
         + '<td><input type="text" inputmode="numeric" class="bk-inn" data-reit="innskattur" aria-label="Innskattur skilað ' + esc(t.heiti) + '" value="' + (t.skilad ? kr(t.skilad.innskattur) : '') + '"></td>'
         + mis(t.mismunur && t.mismunur.utskattur) + mis(t.mismunur && t.mismunur.innskattur) + mis(t.mismunur && t.mismunur.til_greidslu)
         + '<td><button class="rg-tool" data-vista-tb="' + esc(t.timabil) + '">Vista</button><div class="bk-bod">' + (ar.bod[t.timabil] || '') + '</div></td></tr>').join('')
       + '</tbody></table>';
   }
+  // Í síma eru greiðsludálkarnir langt til hægri í töflunni: sama niðurstaða í línum fyrir ofan hana.
+  const greittListi = () => { const R = ar.gogn.felog[ar.felag].timabil.filter((t) => t.greitt != null); return R.length ? '<ul class="bk-vsk-simi">' + R.map((t) => '<li><b>' + esc(t.heiti) + '</b>: reiknað ' + kr(t.til_greidslu) + ' · ' + (t.greitt === 0 ? '<span class="bk-villa">engin greiðsla fundin</span>' : 'greitt ' + kr(t.greitt)) + '</li>').join('') + '</ul>' : ''; };
   function teiknaAr() {
     const host = view.querySelector('#bk-ar-host'); if (!host) return;
     const f = ar.gogn.felog[ar.felag];
     host.innerHTML = '<div class="bk-kort bk-skrun">' + arsTafla() + '</div>' + vantarLina() + '<div id="bk-utsk-host"></div>'
       + '<h2 class="bk-h2">VSK-tímabil: reiknað á móti skiluðu</h2>'
       + '<div class="rg-sub" style="margin-bottom:8px">Sláðu inn það sem var skilað til Skattsins fyrir hvert tímabil. Mismunurinn er það sem leiðréttingarskýrsla þyrfti að bera. Kerfið skilar engu sjálft.</div>'
-      + '<div class="bk-kort bk-skrun">' + timabilaTafla() + '</div>'
+      + greittListi() + '<div class="bk-kort bk-skrun">' + timabilaTafla() + '</div>'
+      + ((f.endurgreidslur || []).length ? '<div class="rg-sub" style="margin-top:6px">Endurgreiðslur VSK frá Ríkissjóði á árinu: ' + f.endurgreidslur.map((e) => dagur(e.dags) + ' ' + kr(e.upphaed)).join(' · ') + '</div>' : '')
       + '<ul class="bk-ath"><li>Innskattur nær aðeins yfir skjöl sem kerfið hefur lesið (' + kr(f.samtals.skjol) + ' á árinu). Ólesin skjöl og laun vantar, svo afkoma er ekki sýnd.</li>'
       + (ar.gogn.athugasemdir || []).map((a) => '<li>' + esc(a) + '</li>').join('') + '</ul>';
     view.querySelector('#bk-meta').textContent = 'Tekjur án VSK ' + kr(f.samtals.sala) + ' · útskattur ' + kr(f.samtals.utskattur) + ' · innskattur lesinn ' + kr(f.samtals.innskattur);

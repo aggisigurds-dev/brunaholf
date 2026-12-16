@@ -121,3 +121,30 @@ test('færslurnar á bak við útskattinn leggjast saman í sömu tölu og mánu
   assert.deepStrictEqual(Y.utskattsfaerslur(g, 'baedi', '2026-09').radir, []);
   assert.strictEqual(y.an_felags, 1);
 });
+
+// ── VSK greitt í banka (16.12.2026, verk e75441a1) ──────────────────────────
+test('gjalddagi VSK-tímabils er 5. dagur annars mánaðar eftir lok þess', () => {
+  assert.equal(Y.gjalddagi('2026-01'), '2026-04-05');
+  assert.equal(Y.gjalddagi('2026-09'), '2026-12-05');
+  assert.equal(Y.gjalddagi('2026-11'), '2027-02-05');
+});
+
+test('bankagreiðslur raðast á tímabil; engin greiðsla er sögð aðeins þegar bankagögnin ná fram yfir gjalddaga', () => {
+  const y = Y.safna(2026, grunnur());
+  Y.bankagreidslur(y, [
+    { felag: 'brunaholf', d: '2026-02-05', upphaed: -500 },    // nóv–des árið á undan: fer hvergi
+    { felag: 'brunaholf', d: '2026-04-07', upphaed: -900 },
+    { felag: 'brunaholf', d: '2026-06-05', upphaed: -700 },
+    { felag: 'brunaholf', d: '2026-09-16', upphaed: 800 },     // endurgreiðsla: sér, ekki frádregin tímabili
+    { felag: 'slokkvitaeki', d: '2026-10-04', upphaed: -250 },
+  ], { brunaholf: '2026-12-02', slokkvitaeki: '2026-12-20' });
+  const bh = y.felog.brunaholf.timabil;
+  assert.deepStrictEqual(bh.map((t) => t.greitt), [900, 700, 0, 0, null, null], 'jan–feb, mar–apr, ófundin maí–ágú, sep–okt ekki komin');
+  assert.deepStrictEqual(bh[0].greitt_dags, ['2026-04-07']);
+  assert.equal(bh[4].mismunur_greitt, null);
+  assert.equal(bh[0].mismunur_greitt, bh[0].til_greidslu - 900);
+  assert.deepStrictEqual(y.felog.brunaholf.endurgreidslur, [{ dags: '2026-09-16', upphaed: 800 }]);
+  const sl = y.felog.slokkvitaeki.timabil;
+  assert.equal(sl[3].greitt, 250);
+  assert.equal(sl[4].greitt, 0, 'sep–okt: gjalddagi 5.12, gögnin ná til 20.12');
+});

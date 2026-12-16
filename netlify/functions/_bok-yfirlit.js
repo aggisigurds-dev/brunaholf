@@ -127,4 +127,35 @@ function utskattsfaerslur(g, felag, man) {
   return { radir: ut, an_vsk: Math.round(ut.reduce((s, r) => s + r.an_vsk, 0)), vsk: Math.round(ut.reduce((s, r) => s + r.vsk, 0)) };
 }
 
-module.exports = { FELOG, MAN, safna, yfirfaraSkil, nrLykill, anNotuAOgilda, utskattsfaerslur, threp };
+/* ── VSK-greiðslur úr bankanum (16.12.2026, verk e75441a1) ─────────────────────────────────────────────────────────
+ * Skiluðu skýrslurnar eru ekki allar skráðar, en greiðslan til Ríkissjóðs sýnir hvað var borgað. Gjalddagi tímabils er
+ * 5. dagur annars mánaðar eftir lok þess (jan–feb → 5. apríl). Greiðsla fer á það tímabil ársins sem á gjalddaga næst
+ * færsludegi, mest 30 daga frá. Endurgreiðslur bera ekki tímabil og eru taldar sér. Lesaðeins. */
+const dagar = (a, b) => (Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 86400000;
+function gjalddagi(timabil) {
+  const [y, m] = String(timabil).split('-').map(Number);
+  const man = m + 3;
+  return (y + (man > 12 ? 1 : 0)) + '-' + String(((man - 1) % 12) + 1).padStart(2, '0') + '-05';
+}
+/* bank = [{ felag, d, upphaed }] (aðeins VSK-færslur) · bankTil = { felag: nýjasti dagur bankagagnanna } */
+function bankagreidslur(yfirlit, bank, bankTil) {
+  FELOG.forEach((felag) => {
+    const f = yfirlit.felog[felag];
+    f.timabil.forEach((t) => { t.gjalddagi = gjalddagi(t.timabil); t.greitt = null; t.greitt_dags = []; });
+    f.endurgreidslur = [];
+    (bank || []).filter((r) => r.felag === felag).forEach((r) => {
+      if (+r.upphaed > 0) { if (String(r.d).slice(0, 4) === String(yfirlit.ar)) f.endurgreidslur.push({ dags: r.d, upphaed: Math.round(+r.upphaed) }); return; }
+      const t = f.timabil.slice().sort((a, b) => Math.abs(dagar(r.d, a.gjalddagi)) - Math.abs(dagar(r.d, b.gjalddagi)))[0];
+      if (Math.abs(dagar(r.d, t.gjalddagi)) > 30) return;
+      t.greitt = (t.greitt || 0) + Math.round(-r.upphaed); t.greitt_dags.push(r.d);
+    });
+    const til = (bankTil || {})[felag];
+    f.timabil.forEach((t) => {
+      if (t.greitt == null && til && dagar(til, t.gjalddagi) >= 10) t.greitt = 0;     // gjalddaginn liðinn í gögnunum: engin greiðsla fannst
+      t.mismunur_greitt = t.greitt == null ? null : t.til_greidslu - t.greitt;
+    });
+  });
+  return yfirlit;
+}
+
+module.exports = { FELOG, MAN, safna, yfirfaraSkil, nrLykill, anNotuAOgilda, utskattsfaerslur, threp, gjalddagi, bankagreidslur };
