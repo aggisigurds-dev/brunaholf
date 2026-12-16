@@ -19,6 +19,7 @@
 
 const K = require('./_krofu-flokkun');
 const TEYA = require('./_bok-teya-skyrsla');
+const TEYA_BANKI = require('./_teya-banki');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -269,6 +270,11 @@ exports.handler = async (event) => {
         for (const k of [...velta.keys()]) if (k < from || k >= to) velta.delete(k);
         s.daily = TEYA.medTeya(s.daily, velta);
       } catch (_) { warnings.push('Teya-lestur mistókst — raunkortavelta vantar í daglegu söluna'); }
+      // 16.12.2026 (12ba9ff2): er uppgjör söludagsins komið inn á bankareikning?
+      try {
+        const banki = new Map((await TEYA_BANKI.lesa(fetchAll)).dagar.map((x) => [x.d, x]));
+        s.daily = s.daily.map((r) => { const b = banki.get(r.date); return Object.assign(r, { banki: b ? { stada: b.stada, vantar: b.vantar, greitt_dags: b.greitt_dags } : null }); });
+      } catch (_) { warnings.push('Bankastemming Teya mistókst — innborganir vantar í daglegu söluna'); }
     }
     s.uncollected.sort((a, b) => (a.created_at || '').localeCompare(b.created_at || ''));
     s.uncollected_total = s.uncollected.reduce((t, r) => t + r.amount, 0);

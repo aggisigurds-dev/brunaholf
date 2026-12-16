@@ -407,8 +407,9 @@ ANNAÐ kerfi en „Efniskostnaður / Kostnaðarreikningar (endurrukkun)" hér a�
     - Póstlesturinn sjálfur er `postur` (Meg Ryan, slokkvitaeki); þú átt innsogið.
   - **`bank_transactions`: 938 raðir, síðasta færsla 15.06.2026** (BH; SL 15.05) — innsogið hefur legið niðri í 4½ mánuð;
     V6-yfirferð greiðsluhreyfinga bíður þess.
-  - **`teya_faerslur` = 0 raðir** — engin Teya-afstemming; verkefni 12ba9ff2 í `beidni` síðan 17.07. Þú smíðar innsogið,
-    `sala-reikningar` á afstemminguna.
+  - **Teya (16.12.2026, verk 12ba9ff2):** posafærslur eru í `bok_posafaerslur` (CSV), uppgjör í `bok_teya_skyrslur`;
+    afstemmingin við bankann er `netlify/functions/_teya-banki.js` + `GET /api/teya-banki` (þóknun, posaleiga og
+    endurgreiðslur dregnar af uppgjöri; kjörin standa í `app_kv` lyklinum `teya_kjor`, ekki í repóinu). `teya_faerslur` er ónotuð.
   - **Ajour:** aðeins NLSH 5-6. hæð (innsog 03.11) og Heklureitur (30.10) samstillast; hin 23 verkin síðast 13.10.
     `ajour_registrations_villa_20260929` (16 096) er sóttkví tvítekinna NLSH-raða, enginn lesandi — má fella eftir samþykki.
   - **`timavera_worklogs`** (267) síðast 31.07, skrifað af `luna-bridge/timavera-fetch.js`, enginn lesandi í brunaholf.

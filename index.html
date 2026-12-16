@@ -18297,12 +18297,15 @@ async function renderKrofur(t){
       .kf-drow span:not(:first-child),.kf-dhead span:not(:first-child){text-align:right}
       .kf-drow small{color:var(--text-dim,var(--muted-2))}
       .kf-dmut{color:var(--text-dim,var(--muted-2))}
+      .kf-dbanki{display:block;font-size:11px;white-space:nowrap}
       @media(max-width:700px){.kf-dhead,.kf-drow{grid-template-columns:1.4fr 1fr 1fr}
         .kf-dhead span:nth-child(3),.kf-drow span:nth-child(3),.kf-dhead span:nth-child(5),.kf-drow span:nth-child(5),.kf-dhead span:nth-child(6){display:none}
         /* 16.12.2026 (12ba9ff2): „Teya raun“ fær eigin línu undir deginum — falinn dálkur sýndi aldrei mismuninn í síma */
         .kf-drow .kf-dteya{grid-column:1 / -1;display:flex;justify-content:flex-end;align-items:baseline;gap:8px;margin-top:-6px}
         .kf-drow .kf-dteya::before{content:'Teya raun';margin-right:auto;font-size:12px;color:var(--text-dim,var(--muted))}
-        .kf-drow .kf-dteya small{font-size:13px;font-weight:700}}
+        .kf-drow .kf-dteya small{font-size:13px;font-weight:700}
+        .kf-drow .kf-dteya{flex-wrap:wrap}
+        .kf-drow .kf-dteya .kf-dbanki{flex:0 0 100%;text-align:right;font-size:12px;font-weight:600}}
       .kf-mo-l{width:74px;flex:0 0 auto;font-size:12.5px;font-weight:600;color:var(--ink);text-transform:capitalize;white-space:nowrap}
       .kf-listctrl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
       .kf-chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -18525,14 +18528,18 @@ async function renderKrofur(t){
     const teya = r=>{
       if(r.teya==null) return '<span class="kf-dteya kf-dmut" title="Engin Teya-gögn fyrir þennan dag enn">—</span>';
       const bil = r.teya - r.card;
+      // Banki: er uppgjör Teya fyrir söludaginn komið inn (að frádreginni þóknun og posaleigu)?
+      const b = r.banki;
+      const banki = !b ? '' : b.stada==='greitt' ? `<small class="kf-dbanki">í banka ${String(b.greitt_dags||'').slice(8,10)}.${String(b.greitt_dags||'').slice(5,7)} ✓</small>`
+        : b.stada==='bidur' ? '<small class="kf-dbanki">bíður banka</small>' : `<small class="kf-dbanki" style="color:var(--red-dark)">vantar ${kr(b.vantar)} í banka</small>`;
       const hvadan = r.teya_heimild==='posi' ? 'færsluskýrslu posans' : 'uppgjörsskýrslu Teya';
       const titill = r.teya_heimild==='engin' ? 'Engin posafærsla þennan dag' : `${r.teya_n} kortagreiðslur úr ${hvadan}`;
-      if(Math.abs(bil)<=1) return `<span class="kf-dteya" title="${titill}; stemmir við kortasöluna">${kr(r.teya)} ✓</span>`;
-      return `<span class="kf-dteya" title="${titill}; mismunur við kortasöluna ${bil>0?'(posinn hærri)':'(salan hærri)'}">${kr(r.teya)} <small style="color:var(--red-dark)">${bil>0?'+':'−'}${kr(Math.abs(bil))}</small></span>`;
+      if(Math.abs(bil)<=1) return `<span class="kf-dteya" title="${titill}; stemmir við kortasöluna">${kr(r.teya)} ✓ ${banki}</span>`;
+      return `<span class="kf-dteya" title="${titill}; mismunur við kortasöluna ${bil>0?'(posinn hærri)':'(salan hærri)'}">${kr(r.teya)} <small style="color:var(--red-dark)">${bil>0?'+':'−'}${kr(Math.abs(bil))}</small> ${banki}</span>`;
     };
     const body = d.map(r=>`<div class="kf-drow"><span><b>${esc(r.date)}</b> <small>${r.n} sölur</small></span><span>${r.card?kr(r.card):'—'}</span><span>${r.cash?kr(r.cash):'—'}</span><span><b>${kr(r.card+r.cash)}</b></span><span class="kf-dmut">${r.reikningur?kr(r.reikningur):'—'}</span>${teya(r)}</div>`).join('');
     $('kf-daily').innerHTML = `<div class="kf-dtable">${head}${body}</div>
-      <div class="kf-note" style="margin-top:6px">💳 „Teya raun“ er kortaveltan samkvæmt posanum. ✓ þýðir að hún stemmir við kortasölu dagsins; rauð tala er mismunurinn (t.d. sala skráð með öðrum greiðslumáta eða greidd annan dag). „Reikn." = á reikning (ekki staðgreitt).</div>`;
+      <div class="kf-note" style="margin-top:6px">💳 „Teya raun“ er kortaveltan samkvæmt posanum. ✓ þýðir að hún stemmir við kortasölu dagsins; rauð tala er mismunurinn (t.d. sala skráð með öðrum greiðslumáta eða greidd annan dag). „í banka" segir hvenær uppgjör dagsins kom inn á bankareikninginn (að frádreginni þóknun og posaleigu). „Reikn." = á reikning (ekki staðgreitt).</div>`;
   }
 
   function months(){
