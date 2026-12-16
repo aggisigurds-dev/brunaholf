@@ -67,7 +67,7 @@ const nytt = () => { UT = []; LOG = []; DB_NIDRI = false; DB_HIK = 0; V._endurst
 const villa = (r) => { try { return JSON.parse(r.body).error; } catch (_) { return null; } };
 const prof = (nafn, f) => test(nafn, async () => { nytt(); await f(); });
 
-const STRONG = ['gmail-ingest', 'gmail-vidhengi-background', 'ms-ingest', 'ms-ingest-background', 'allt-sheet', 'sheet-create', 'mbox-extract-pdfs', 'mbox-extract-pdfs-background', 'dkplus-customer', 'email-send', 'krofu-yfirlit-bru'];
+const STRONG = ['gmail-ingest', 'gmail-vidhengi-background', 'ms-ingest', 'ms-ingest-background', 'allt-sheet', 'sheet-create', 'mbox-extract-pdfs', 'mbox-extract-pdfs-background', 'email-send', 'krofu-yfirlit-bru'];
 
 prof('án innskráningar → 401 á öllum ströngu föllunum og ekkert fer út', async () => {
   for (const n of STRONG) {
@@ -120,13 +120,6 @@ prof('HUB_VORD_STIG=slokkt slekkur líka strangt hlið (neyðarrofi)', async () 
   process.env.HUB_VORD_STIG = 'slokkt';
   try { assert.equal((await fall('sheet-create').handler(ev())).statusCode, 405); }
   finally { delete process.env.HUB_VORD_STIG; }
-});
-
-prof('dkplus-customer: aðeins Admin', async () => {
-  const D = fall('dkplus-customer');
-  assert.equal((await D.handler(ev({ headers: { cookie: kaka(2) } }))).statusCode, 403);
-  assert.equal((await D.handler(ev({ headers: { 'x-hub-toki': toki() } }))).statusCode, 403);
-  assert.equal((await D.handler(ev({ headers: { cookie: kaka(1) } }))).statusCode, 405, 'Admin nær í fallið (GET → 405 eins og áður)');
 });
 
 prof('mbox: innskráður ræsir, og innra kallið á -background ber tóka sem hleypir því inn', async () => {

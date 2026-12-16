@@ -64,8 +64,6 @@
   .foot .ty{font-style:italic;margin-bottom:18px;color:#333;}
   .legal{border-top:1px solid var(--line);padding-top:8px;color:#8a8f96;font-size:10.5px;}
   .empty{color:var(--muted);text-align:center;padding:14px;font-size:12.5px;}
-  .dk{max-width:820px;margin:0 auto 30px;}
-  .dk pre{background:#0b1220;color:#e6edf3;border-radius:10px;padding:12px;font-size:12px;overflow:auto;max-height:40vh;}
   /* Sími: haus, viðskiptavinur og reikn.upplýsingar stakkast; línutaflan skrunar lárétt. */
   @media screen and (max-width:640px){
     .sheet{padding:20px 14px;}
@@ -98,22 +96,7 @@
 
 <div class="bar no-print">
   <strong>Reikningur</strong>
-  <a href="reikningar-bid.html" style="font-size:12.5px;color:var(--accent);text-decoration:none">· Reikningar í bið →</a>
   <span class="grow"></span>
-  <input id="m_term" list="termlist" placeholder="Skilmáli" title="dkPlus greiðsluskilmáli (Head.Term): t.d. stgr, lm, d15, d30, post. Krafa-í-banka er sér innheimtustilling í dk (ekki skilmáli) sem fer af stað við bókun." style="width:108px;border:1px solid var(--line)">
-  <datalist id="termlist">
-    <option value="stgr">Staðgreitt</option>
-    <option value="lm">Líðandi mánuður</option>
-    <option value="m15">Líðandi mán. + 15</option>
-    <option value="m20">Líðandi mán. + 20</option>
-    <option value="d15">15 daga</option>
-    <option value="d20">20 daga</option>
-    <option value="d30">30 daga</option>
-    <option value="post">Póstkrafa</option>
-  </datalist>
-  <input id="m_seller" value="as" placeholder="Sölumaður" title="dkPlus Sölumaður-kóði — verður að vera til í dk. Sjálfgefið: as (Agnar Sigurðsson)." style="width:104px;border:1px solid var(--line)">
-  <button id="dkcalc" title="Forskoða verð í dkPlus (býr ekkert til)">Reikna í dkPlus</button>
-  <button id="dkdraft" title="Stofna óbókuð drög í dkPlus (engin krafa fyrr en bókað)">Stofna drög í dkPlus</button>
   <button class="primary" onclick="window.print()">🖨️ Prenta / PDF</button>
 </div>
 
@@ -197,11 +180,6 @@
   </div>
 </div>
 
-<div class="dk no-print" id="dkpanel" style="display:none">
-  <div style="font-size:12.5px;color:var(--muted);margin-bottom:4px">dkPlus forskoðun (PATCH sales/invoice/calculate — býr ekkert til):</div>
-  <pre id="dkout"></pre>
-</div>
-
 <script>
 const VSK = 0.24;
 let PRODUCTS = [];            // { id, nafn, flokkur, verd_an_vsk }
@@ -236,8 +214,8 @@ function loadSale(){
   const s = SALES.find(x=>String(x.id)===String(id));
   if(!s){ return; }
   // 2026-07-08 (afsláttar-úttekt): baka línu-discount_pct + sölu-afslátt inn í
-  // verðin þegar sala er hlaðin — annars sýndi forskoðunin og dk-drögin fullt
-  // verð þó salan væri bókuð með afslætti. Sama skalning og reikningar-bid.
+  // verðin þegar sala er hlaðin — annars sýnir reikningurinn fullt
+  // verð þó salan væri bókuð með afslætti.
   (function(){
     const ls = s.lines||[];
     const gross = ls.reduce((a,l)=>a + (l.qty||0)*(l.price||0)*(1-Math.max(0,Math.min(100,l.discount_pct||0))/100)*(1+((l.vsk_pct==null?24:l.vsk_pct)||0)/100), 0);
@@ -313,46 +291,6 @@ function upd(i,k,v){
 // default date = today
 $('m_date').value = new Date().toISOString().slice(0,10);
 render();
-
-// dkPlus preview (calculate — creates nothing). Best-effort payload; helps
-// confirm the dkPlus schema before enabling real invoice creation.
-// dkPlus payload — Invoice.Head / Line schema confirmed from the Swagger spec.
-// Line uses ItemCode + Price + IncludingVAT (our prices are án vsk → false).
-// Head.Term = the payment-term number; set it to the "Krafa í banka" term so dk
-// issues a bankakrafa when the invoice is posted.
-function buildInvoice(){
-  const inv = {
-    Customer: { Name: $('c_nafn').value, SSN: $('c_kt').value.replace(/\D/g,'') },
-    Date: $('m_date').value,
-    Reference: $('m_ref').value,
-    // Free-text lines (no ItemCode) — dk validates ItemCode against its own Vörur
-    // catalog, which is separate from the app's vorur. Description + qty + price.
-    Lines: lines.map(l=>({ Text: l.desc, Quantity: l.qty, Price: l.price, IncludingVAT: false })),
-  };
-  const term = $('m_term').value.trim(); if(term) inv.Term = term;
-  const seller = $('m_seller').value.trim(); if(seller) inv.SalesPerson = seller;
-  const a1 = $('c_addr1').value.trim(), a2 = $('c_addr2').value.trim();
-  if(a1) inv.Customer.Address1 = a1;
-  if(a2) inv.Customer.Address2 = a2;
-  return inv;
-}
-async function dkCall(mode, extra, label){
-  $('dkpanel').style.display='block'; $('dkout').textContent = label || 'Sæki…';
-  try{
-    const body = Object.assign({ mode, invoice: buildInvoice() }, extra||{});
-    const res = await fetch('/api/dkplus-invoice', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body) });
-    const b = await res.json();
-    const head = 'HTTP '+res.status+' · dk_status '+(b.dk_status!=null?b.dk_status:'?')
-      + (b.created ? ' · ✅ STOFNAÐ (óbókað drög)' : '') + (b.error ? ' · '+b.error : '');
-    $('dkout').textContent = head + '\n\n' + JSON.stringify(b.data!==undefined?b.data:b, null, 2);
-  }catch(e){ $('dkout').textContent = String(e); }
-}
-$('dkcalc').addEventListener('click', ()=> dkCall('calculate', null, 'Sæki forskoðun (býr ekkert til)…'));
-$('dkdraft').addEventListener('click', ()=>{
-  if(!lines.length){ alert('Engar línur til að stofna.'); return; }
-  if(!confirm('Stofna ÓBÓKUÐ drög í dkPlus?\n\nEngin krafa fer í heimabanka fyrr en reikningurinn er bókaður í dk.')) return;
-  dkCall('create', { confirm:true, post:false }, 'Stofna drög…');
-});
 </script>
 </body>
 </html>

@@ -1348,41 +1348,6 @@
    ]
   },
   {
-   "id": "dkplus-products",
-   "titill": "dk Vörur — innflutningur",
-   "tegund": "sida",
-   "leid": "/dkplus-products.html",
-   "skilgreind": [
-    "dkplus-products.html"
-   ],
-   "yfir": null,
-   "eigandi": "sala-reikningar",
-   "undiragentar": [
-    "endurskodandi"
-   ],
-   "kveikjuord": [
-    "dkPlus vörur"
-   ],
-   "athugasemd": "dkPlus-lotan í bið"
-  },
-  {
-   "id": "dkplus-test",
-   "titill": "DK Plus — tengipróf",
-   "tegund": "sida",
-   "leid": "/dkplus-test.html",
-   "skilgreind": [
-    "dkplus-test.html"
-   ],
-   "yfir": null,
-   "eigandi": "sala-reikningar",
-   "undiragentar": [
-    "tengingar"
-   ],
-   "kveikjuord": [
-    "dkPlus tengipróf"
-   ]
-  },
-  {
    "id": "doc-matrix",
    "titill": "Skjala-checklist · Brunahólf",
    "tegund": "sida",
@@ -1515,25 +1480,6 @@
    "kveikjuord": [
     "Raddminni"
    ]
-  },
-  {
-   "id": "reikningar-bid",
-   "titill": "Reikningar í bið — dk+",
-   "tegund": "sida",
-   "leid": "/reikningar-bid.html",
-   "skilgreind": [
-    "reikningar-bid.html"
-   ],
-   "yfir": null,
-   "eigandi": "sala-reikningar",
-   "undiragentar": [
-    "bokari"
-   ],
-   "kveikjuord": [
-    "Reikningar í bið",
-    "dkPlus"
-   ],
-   "athugasemd": "dkPlus-lotan í bið"
   },
   {
    "id": "rekstrarfelog",

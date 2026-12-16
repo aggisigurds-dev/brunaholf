@@ -138,7 +138,7 @@ fært, orðrétt. Hver þeirra hleðst AÐEINS þegar hann er kallaður til.
 |---|---|---|
 | Póstsvör til viðskiptavina úr hólfum Slökkvitækis ehf (eldklar@, bokhald@eldklar, slokkvitaeki@brunaholf; Brunahólfs-hólfin eru ekki hennar, Agnar 13.12.2026): hvað liggur á, flokkar, verkferli og kennsla Agnars. Heimaskrá í slokkvitaeki (`.claude/agents/anastasia.md`, skill `anastasia-postsvor`); sendir aldrei | `anastasia` | ✉️ Anastasia |
 | Viðskiptavini, kennitölur, rekstrarfélög, `customers_base`, customer.html | `kunnaskra` | ❄️ Charlize Theron |
-| Verðútreikninga, taxta, VSK, afslætti, NLSH, gata-uppgjör, dkPlus, pricing_guide, Efnislisti-yfirferð 👔 | `bokari` | 💫 Samantha |
+| Verðútreikninga, taxta, VSK, afslætti, NLSH, gata-uppgjör, pricing_guide, Efnislisti-yfirferð 👔 | `bokari` | 💫 Samantha |
 | Skýrslu↔reikningur pör (document_pairs), þekju, gloppur, skjalatengingu | `sara-organizer` | 🗂️ Margot Robbie |
 | Skjöl, Drive, PDF-lestur, endurnefningu, Skýrslu-stöð, multitool, Eyðublöð, Skráalisti | `skjol` | 🎙️ Morgan Freeman |
 | Tímavera, Ajour, Payday, Redder/Efniskostnaður, email-innsog, luna-bridge, sjálfvirkni | `gagnaleidslur` | 🥊 Jason Statham |
