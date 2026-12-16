@@ -11,10 +11,11 @@
 //   /.netlify/functions/storage-backup-background  (background → returns 202)
 //   ?dry=1  → do NOT upload; just log to automation_runs how many are pending.
 //
-// Enumerates the AUTHORITATIVE doc paths from the DB (not a recursive storage
-// walk): company_attachments (app_settings blob) for `samningar`, and
-// efnislisti_documents.storage_path for `efnislisti-pdf`. Signature PNGs are
-// intentionally NOT backed up (low value, live in the public bucket).
+// 16.12.2026 (verk a56fdd5f): skjalaföturnar eru gengnar í heild (Storage list), ekki aðeins slóðirnar sem
+// grunnurinn vísar á. Slóðirnar úr grunninum fylgja áfram með svo dauðir vísar sjáist. Undirskriftamyndir í
+// samningar eru ekki afritaðar. Stóru mynda- og gagnasöfnin (turbopaint, skraning, work3d, reference-images,
+// postur-vidhengi) eru ekki hér: þau þurfa ákvörðun um pláss.
+// Drive deilir kvóta með Gmail: viðbótarföturnar eru aðeins afritaðar meðan meira en VARASJODUR er laus.
 //
 // Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY + Google OAuth via _google.js.
 
@@ -24,8 +25,12 @@ const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 const ROOT_FOLDER_NAME = 'Slökkvitæki – skjöl backup';
-const BUCKETS = ['samningar', 'efnislisti-pdf'];
-const MAX_PER_RUN = 600; // safety cap per invocation
+const GRUNNFOTUR = ['samningar', 'efnislisti-pdf'];          // alltaf, eins og áður
+const VIDBOTARFOTUR = ['kostnadur', 'verkbord-files', 'verkstadir', 'verkefnalisti', 'vasinn', 'payday-skjol',
+  'verkdagbok', 'eydublod', 'gatt', 'skjaladropp', 'skjalarinn', 'thjonustubeidni-attachments'];
+const VARASJODUR = 5 * 1024 ** 3;   // bæti í Drive sem verða að standa laus
+const MAX_PER_RUN = 1500;           // safety cap per invocation
+const FRESTUR_MS = 12 * 60 * 1000;  // bakgrunnsfall fær 15 mín
 
 const sb = (path, opts = {}) => fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
   ...opts,
@@ -39,21 +44,23 @@ exports.handler = async (event) => {
   const qp = event.queryStringParameters || {};
   const dry = qp.dry === '1' || qp.dry === 'true';
   const started = new Date().toISOString();
+  const t0 = Date.now();
   try {
     if (!SUPABASE_URL || !SUPABASE_KEY) throw new Error('Supabase env vantar');
 
-    // 1) Gather authoritative doc paths per bucket from the DB.
-    const wanted = await gatherWantedPaths();               // [{bucket, path}]
+    // 1) Gather doc paths: the DB references plus everything in the document buckets.
+    const listavillur = [];
+    const wanted = await gatherWantedPaths(listavillur);    // [{bucket, path}]
     // 2) Subtract what's already backed up.
     const done = await loadBackedUpKeys();                  // Set('bucket\npath')
     const pending = wanted.filter(w => !done.has(w.bucket + '\n' + w.path));
 
     if (dry) {
-      await logRun('success', `DRY: ${pending.length} pending af ${wanted.length} skjölum`, started);
+      await logRun(listavillur.length ? 'error' : 'success', `DRY: ${pending.length} pending af ${wanted.length} skjölum` + (listavillur.length ? ' · náði ekki að lista: ' + listavillur.join(' ; ') : ''), started);
       return { statusCode: 200, body: JSON.stringify({ ok: true, dry: true, wanted: wanted.length, pending: pending.length }) };
     }
     if (!pending.length) {
-      await logRun('success', `Ekkert nýtt — ${wanted.length} skjöl þegar afrituð`, started);
+      await logRun(listavillur.length ? 'error' : 'success', `Ekkert nýtt — ${wanted.length} skjöl þegar afrituð` + (listavillur.length ? ' · náði ekki að lista: ' + listavillur.join(' ; ') : ''), started);
       return { statusCode: 200, body: JSON.stringify({ ok: true, backed_up: 0, total: wanted.length }) };
     }
 
@@ -61,7 +68,8 @@ exports.handler = async (event) => {
     const token = await freshAccessToken();
     const rootId = await ensureFolder(token, ROOT_FOLDER_NAME, null);
     const folderFor = {};
-    for (const b of BUCKETS) folderFor[b] = await ensureFolder(token, b, rootId);
+    let laust = await drivePlass(token);   // null = óþekkt → aðeins grunnföturnar
+    let plassStopp = 0;
 
     // 4) Copy each pending object: download from Supabase → upload to Drive → log.
     // 16.11.2026: keyrslan sagði aðeins „6 villur" hverja nótt frá 11.11 og enginn vissi hvaða skrár. Þær voru sex
@@ -70,12 +78,15 @@ exports.handler = async (event) => {
     let ok = 0, fail = 0;
     const vantar = [], villur = [];
     for (const item of pending.slice(0, MAX_PER_RUN)) {
+      if (Date.now() - t0 > FRESTUR_MS) break;
+      if (!GRUNNFOTUR.includes(item.bucket) && !(laust != null && laust - (item.size || 0) > VARASJODUR)) { plassStopp++; continue; }
       try {
         const d = await downloadObject(item.bucket, item.path);
         if (d.vantar) { vantar.push(item.bucket + '/' + item.path); continue; }
         if (!d.bytes) { fail++; villur.push(item.bucket + '/' + item.path + ' (sókn ' + d.status + ')'); continue; }
         const bytes = d.bytes;
         const name = (item.path.split('/').pop() || 'skjal').replace(/^\d+_/, '');
+        if (!folderFor[item.bucket]) folderFor[item.bucket] = await ensureFolder(token, item.bucket, rootId);
         const driveId = await uploadToDrive(token, folderFor[item.bucket], name, bytes, item.path);
         await sb('storage_backup_log', {
           method: 'POST',
@@ -83,6 +94,7 @@ exports.handler = async (event) => {
           body: JSON.stringify({ bucket: item.bucket, path: item.path, drive_file_id: driveId, size_bytes: bytes.length, backed_up_at: new Date().toISOString() }),
         });
         ok++;
+        if (laust != null) laust -= bytes.length;
       } catch (e) { fail++; villur.push(item.bucket + '/' + item.path + ' (' + String((e && e.message) || e).slice(0, 120) + ')'); }
     }
 
@@ -91,7 +103,9 @@ exports.handler = async (event) => {
     let detail = `Afritað ${ok} skjöl í Drive (${fail} villur, ${remaining} eftir)`;
     if (vantar.length) detail += ` · ${vantar.length} skráð á fyrirtæki en finnast EKKI í geymslu (dauð slóð — laga færsluna, ekki afritunina): ${stutt(vantar)}`;
     if (villur.length) detail += ` · villur: ${stutt(villur)}`;
-    await logRun((fail || vantar.length) ? 'error' : 'success', detail, started);
+    if (plassStopp) detail += ` · ${plassStopp} bíða vegna pláss í Drive (${laust == null ? 'staðan óþekkt' : (laust / 1024 ** 3).toFixed(1) + ' GB laus'})`;
+    if (listavillur.length) detail += ` · náði ekki að lista: ${listavillur.join(' ; ')}`;
+    await logRun((fail || vantar.length || plassStopp || listavillur.length) ? 'error' : 'success', detail, started);
     return { statusCode: 200, body: JSON.stringify({ ok: true, backed_up: ok, failed: fail, missing: vantar.length, remaining, total: wanted.length }) };
   } catch (e) {
     await logRun('error', String(e.message || e), started).catch(() => {});
@@ -100,7 +114,7 @@ exports.handler = async (event) => {
 };
 
 // ── enumerate doc paths ─────────────────────────────────────────────────────
-async function gatherWantedPaths() {
+async function gatherWantedPaths(listavillur = []) {
   const out = [];
   // samningar — company_attachments lives in the app_settings blob (id=1).
   try {
@@ -127,17 +141,61 @@ async function gatherWantedPaths() {
       from += page;
     }
   } catch (_) {}
-  // de-dup within the wanted list
-  const seen = new Set(); const uniq = [];
-  for (const w of out) { const k = w.bucket + '\n' + w.path; if (!seen.has(k)) { seen.add(k); uniq.push(w); } }
-  return uniq;
+  // Allt sem liggur í skjalafötunum (grunnslóðirnar hér að ofan haldast, líka þær sem vísa á skrá sem er horfin).
+  for (const bucket of [...GRUNNFOTUR, ...VIDBOTARFOTUR]) {
+    try {
+      for (const f of await listaFotu(bucket)) {
+        if (bucket === 'samningar' && /\.(png|jpg|jpeg)$/i.test(f.path)) continue;
+        out.push({ bucket, path: f.path, size: f.size });
+      }
+    } catch (e) { listavillur.push(bucket + ' (' + String((e && e.message) || e).slice(0, 100) + ')'); }
+  }
+  // de-dup within the wanted list (stærðin úr listanum fylgir), grunnföturnar fremst
+  const byKey = new Map();
+  for (const w of out) { const k = w.bucket + '\n' + w.path; byKey.set(k, Object.assign(byKey.get(k) || {}, w)); }
+  const rod = (w) => (GRUNNFOTUR.includes(w.bucket) ? 0 : 1);
+  return [...byKey.values()].sort((a, b) => rod(a) - rod(b));
+}
+
+// Allar skrár í fötu, möppu fyrir möppu (möppur koma með id = null). 8 listanir samtímis.
+async function listaFotu(bucket) {
+  const skrar = [], moppur = [''];
+  const lista = async (prefix) => {
+    for (let offset = 0; ; offset += 1000) {
+      const r = await fetch(`${SUPABASE_URL}/storage/v1/object/list/${bucket}`, {
+        method: 'POST',
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prefix, limit: 1000, offset, sortBy: { column: 'name', order: 'asc' } }),
+      });
+      if (!r.ok) throw new Error('list ' + r.status);
+      const rows = await r.json();
+      for (const x of rows) {
+        const path = prefix ? prefix + '/' + x.name : x.name;
+        if (x.id === null) moppur.push(path);
+        else if (x.name !== '.emptyFolderPlaceholder') skrar.push({ path, size: Number(x.metadata && x.metadata.size) || 0 });
+      }
+      if (rows.length < 1000) break;
+    }
+  };
+  while (moppur.length) await Promise.all(moppur.splice(0, 8).map(lista));
+  return skrar;
+}
+
+// Laust pláss í Drive í bætum. Infinity = ótakmarkað, null = náðist ekki að lesa.
+async function drivePlass(token) {
+  try {
+    const r = await fetch('https://www.googleapis.com/drive/v3/about?fields=storageQuota', { headers: { Authorization: `Bearer ${token}` } });
+    const q = r.ok ? (await r.json()).storageQuota : null;
+    if (!q) return null;
+    return q.limit ? Number(q.limit) - Number(q.usage || 0) : Infinity;
+  } catch (_) { return null; }
 }
 
 async function loadBackedUpKeys() {
   const set = new Set();
   let from = 0; const page = 1000;
   while (true) {
-    const r = await sb(`storage_backup_log?select=bucket,path&limit=${page}&offset=${from}`);
+    const r = await sb(`storage_backup_log?select=bucket,path&order=bucket,path&limit=${page}&offset=${from}`);
     const rows = await r.json().catch(() => []);
     if (!Array.isArray(rows) || !rows.length) break;
     rows.forEach(x => set.add(x.bucket + '\n' + x.path));
@@ -179,7 +237,10 @@ async function ensureFolder(token, name, parentId) {
 }
 
 async function uploadToDrive(token, folderId, fileName, buf, path) {
-  const mime = /\.png$/i.test(path) ? 'image/png' : /\.(jpg|jpeg)$/i.test(path) ? 'image/jpeg' : 'application/pdf';
+  const ending = (/\.([a-z0-9]+)$/i.exec(path) || [])[1];
+  const mime = ({ png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', pdf: 'application/pdf',
+    xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    csv: 'text/csv', txt: 'text/plain' })[String(ending || 'pdf').toLowerCase()] || 'application/octet-stream';
   const boundary = 'bh_' + Math.random().toString(36).slice(2);
   const meta = JSON.stringify({ name: fileName, parents: [folderId], mimeType: mime });
   const pre = Buffer.from(
