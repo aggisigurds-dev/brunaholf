@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="/js/hub-bru.js"></script><!-- lota 13: innfelld síða fær tóka frá appinu (_vord.js) -->
+<script src="/js/keepit-sync.js"></script><!-- spjöldin fylgja innskráðum notanda milli tækja -->
 <meta name="color-scheme" content="light"/>
 <!-- Chrome Android Force Dark endurlitar síður sjálfkrafa og gerði sumar
      hub-síður ólæsilegar í síma Agnars. `only light` er opt-out Blink.
@@ -475,7 +476,7 @@
     <div class="row" style="margin-top:6px">
       <button class="btn" id="sWipe" style="color:#b91c1c;border-color:#fecaca">Eyða öllu</button>
     </div>
-    <div class="row" style="font-size:11px;color:var(--muted);display:block;margin-top:4px">Geymsla: localStorage (per device). Cross-device sync er v3.</div>
+    <div class="row" id="kSyncStada" style="font-size:11px;color:var(--muted);display:block;margin-top:4px">Geymsla: í þessu tæki</div>
   </div>
 </aside>
 
@@ -531,7 +532,9 @@ function load(){
     return s;
   } catch(_) { return clone(DEFAULT_STATE); }
 }
-function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(_){} }
+function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(_){ return; } if(window.KeepitSync) KeepitSync.vistad(); }
+// Eyðing er aldrei ályktuð af því að spjald vanti: hver eyðingarleið segir samstillingunni frá.
+function eyttSpjold(ids){ if(window.KeepitSync && ids.length) KeepitSync.eytt(ids); }
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
 function newId(){ return 'k_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4); }
 function nowStr(){ return new Date().toISOString().slice(0,16).replace('T',' '); }
@@ -948,7 +951,7 @@ function onAction(btn){
   if(act==='pin'){ c.pinned = !c.pinned; }
   else if(act==='arch'){ c.archived = !c.archived; c.pinned = false; }
   else if(act==='dup'){ const d = clone(c); d.id = newId(); d.created_at = d.updated_at = nowStr(); d.pinned = false; state.cards.unshift(d); }
-  else if(act==='del'){ if(!confirm('Eyða spjaldi?')) return; state.cards = state.cards.filter(x=>x.id!==id); }
+  else if(act==='del'){ if(!confirm('Eyða spjaldi?')) return; state.cards = state.cards.filter(x=>x.id!==id); eyttSpjold([id]); }
   else if(act==='edit'){ return openEditor(c); }
   else if(act==='shot'){ return takeScreenshot(c, btn); }
   c.updated_at = nowStr();
@@ -1462,12 +1465,12 @@ document.getElementById('moreBtn').onclick = () => {
   const choice = prompt('Aðgerðir:\n1 = Flytja út (JSON)\n2 = Flytja inn (JSON)\n3 = Eyða öllu\n4 = Stillingar\n\nTölu eða Esc:');
   if(choice==='1'){ exportJson(); }
   else if(choice==='2'){ importJson(); }
-  else if(choice==='3'){ if(confirm('Þetta eyðir ÖLLU.') && confirm('Alveg viss?')){ state = clone(DEFAULT_STATE); save(); render(); } }
+  else if(choice==='3'){ if(confirm('Þetta eyðir ÖLLU.') && confirm('Alveg viss?')){ eyttSpjold(state.cards.map(c=>c.id)); state = clone(DEFAULT_STATE); save(); render(); } }
   else if(choice==='4'){ openDrawer(); }
 };
 document.getElementById('sExport').onclick = exportJson;
 document.getElementById('sImport').onclick = importJson;
-document.getElementById('sWipe').onclick   = () => { if(confirm('Þetta eyðir ÖLLU.') && confirm('Alveg viss?')){ state = clone(DEFAULT_STATE); save(); render(); closeDrawer(); } };
+document.getElementById('sWipe').onclick   = () => { if(confirm('Þetta eyðir ÖLLU.') && confirm('Alveg viss?')){ eyttSpjold(state.cards.map(c=>c.id)); state = clone(DEFAULT_STATE); save(); render(); closeDrawer(); } };
 
 function exportJson(){
   const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
@@ -1481,6 +1484,7 @@ function importJson(){
     const txt = await f.text();
     try { const s = JSON.parse(txt); if(!Array.isArray(s.cards)) throw 0;
       if(!confirm('Skipta út öllum spjöldum með '+s.cards.length+' úr skrá?')) return;
+      eyttSpjold(state.cards.map(c=>c.id).filter(id=>!s.cards.some(n=>n.id===id)));
       state = Object.assign(clone(DEFAULT_STATE), s); save(); render();
     } catch(_){ alert('Ógild Keepit JSON.'); }
   };
@@ -1540,6 +1544,8 @@ document.getElementById('installDismiss').onclick = () => {
 
 // First render
 render();
+if(window.KeepitSync) KeepitSync.byrja({ state: () => state, sjalfgefid: DEFAULT_STATE.ui,
+  teikna: () => { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(_){} render(); } });
 </script>
 
 </body>

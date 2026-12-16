@@ -48,6 +48,10 @@ globalThis.fetch = async (input, init = {}) => {
     KV[b.p_key] = Object.assign({}, cur, b.p_top, { ui });
     return svar(KV[b.p_key]);
   }
+  let l = /app_kv\?key=like\.([^&*]+)\*/.exec(url);   // Keepit: listi spjalda
+  if (l) { const f = decodeURIComponent(l[1]); return svar(Object.keys(KV).filter((k) => k.startsWith(f)).map((k) => ({ key: k, ts: KV[k].ts, eytt: KV[k].eytt }))); }
+  l = /app_kv\?key=in\.\(([^)]*)\)/.exec(url);
+  if (l) { const ks = l[1].split(',').map((x) => decodeURIComponent(x).replace(/^"|"$/g, '')); return svar(ks.filter((k) => KV[k]).map((k) => ({ key: k, value: KV[k] }))); }
   const m = /app_kv\?key=eq\.([^&]+)/.exec(url);
   if (m) { const k = decodeURIComponent(m[1]); return svar(KV[k] ? [{ value: KV[k], updated_at: KV[k].ui && KV[k].ui.updated_at }] : []); }
   if (url.includes('app_kv?on_conflict=key')) { const b = JSON.parse(init.body); KV[b.key] = b.value; return svar([b]); }
@@ -149,6 +153,22 @@ const athuga = (heiti, ok, meira) => { if (!ok) fallid++; console.log((ok ? '  �
   await tolva.waitForTimeout(1900);
   await opna(simi, SIDUR[0][1], '#f_stadur');
   athuga('hreinsað í tölvunni lifnar ekki við í símanum', (await gildi(simi, '#f_stadur')) === '', await gildi(simi, '#f_stadur'));
+
+  console.log('Keepit (spjöld)');
+  const spjold = (page) => page.locator('#mainArea').innerText();
+  const opnaKeepit = async (page) => { await opna(page, '/keepit.html', '#cmpTitle'); await page.waitForTimeout(1500); };
+  await opnaKeepit(simi);
+  await simi.locator('#cmpTitle').fill('Spjald úr símanum');
+  await simi.locator('#cmpTitle').click();
+  await simi.locator('#cmpSave').click();
+  await simi.waitForTimeout(3000);
+  await opnaKeepit(tolva);
+  athuga('spjald úr símanum sést í tölvunni', (await spjold(tolva)).includes('Spjald úr símanum'), (await spjold(tolva)).slice(0, 120));
+  await tolva.locator('[data-act="del"]').first().click();
+  await tolva.waitForTimeout(3000);
+  await opnaKeepit(simi);
+  athuga('eytt í tölvunni hverfur í símanum', !(await spjold(simi)).includes('Spjald úr símanum'), (await spjold(simi)).slice(0, 120));
+  athuga('engin JS-villa í Keepit', ![...tolva.villur, ...simi.villur].some((v) => /keepit|KeepitSync|eyttSpjold/i.test(v)), [...tolva.villur, ...simi.villur].join(' | ').slice(0, 200));
 
   console.log('Hubbinn (útlitsvalið Boss / Brunahólf í hausnum)');
   const utlit = (page) => page.evaluate(() => document.body.getAttribute('data-skin') || 'boss');

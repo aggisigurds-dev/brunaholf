@@ -91,11 +91,18 @@ async function drog(event) {
   }
 }
 
-// Er beiðnin um drög? Ólæsilegt meginmál er ekki drög (almenna leiðin svarar 400).
-function erDrog(event) {
-  if (event.httpMethod === 'GET') return (event.queryStringParameters || {}).key === 'bh_drog';
+// Er beiðnin um tiltekinn lykil? Ólæsilegt meginmál er það ekki (almenna leiðin svarar 400).
+function erLykill(event, lykill) {
+  if (event.httpMethod === 'GET') return (event.queryStringParameters || {}).key === lykill;
   if (event.httpMethod !== 'POST') return false;
-  try { return JSON.parse(event.body || '{}').key === 'bh_drog'; } catch (_) { return false; }
+  try { return JSON.parse(event.body || '{}').key === lykill; } catch (_) { return false; }
+}
+const erDrog = (event) => erLykill(event, 'bh_drog');
+// Keepit-spjöld (_keepit.js): ein röð per spjald og notanda, sama innskráningarkrafa og drögin.
+const erKeepit = (event) => erLykill(event, 'bh_keepit');
+async function keepit(event) {
+  const [status, svar] = await require('./_keepit').keepit(event, await require('./_vord').hver(event));
+  return json(status, svar);
 }
 
 exports.handler = async (event) => {
@@ -103,6 +110,7 @@ exports.handler = async (event) => {
   if (!SUPABASE_URL || !SUPABASE_KEY) return json(500, { error: 'Supabase env missing' });
 
   if (erDrog(event)) return drog(event);
+  if (erKeepit(event)) return keepit(event);
 
   if (event.httpMethod === 'GET') {
     const key = (event.queryStringParameters || {}).key || '';
@@ -165,4 +173,4 @@ function json(statusCode, payload){ return resp(statusCode, JSON.stringify(paylo
 function resp(statusCode, body, headers){ return { statusCode, headers, body }; }
 
 // ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
-{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'app-state', krefst: erDrog }); }
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'app-state', krefst: (e) => erDrog(e) || erKeepit(e) }); }
