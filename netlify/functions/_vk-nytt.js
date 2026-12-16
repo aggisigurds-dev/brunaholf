@@ -86,6 +86,7 @@ function samskiptaYfirlit({ postur, skra, verkstadir, wsOwner, idag }) {
     if (SJALFVIRKT.test(String(m.subject || '').trim())) continue;        // sjálfvirk svör og fundarboðssvör eru ekki samskipti
     let greidandi = null, netfang = null;
     for (const e of motadilar) { const g = skra.finna(e); if (g) { greidandi = g; netfang = e; break; } }
+    if (!greidandi && erSlokkvitaekisHolf(m.account)) continue;           // 16.12.2026: verkstaðarheiti eitt dugar ekki úr Slökkvitækis-hólfi
     let verkstadur = null;
     const efni = lc(m.subject);
     for (const v of vsNofn) if (efni.includes(lc(v))) { verkstadur = v; break; }
@@ -203,4 +204,80 @@ function greidandaGat(p) {
   return ut;
 }
 
-module.exports = { vantarADrog, greidandaGat, heimilisLykill, gotuMynstur, INNRA, ALMENN_LEN, netfangaskra, verkYfirlit, samskiptaYfirlit, krofuYfirlit, beidnaYfirlit, smida, dagaFra };
+/* 16.12.2026 (Agnar: „Fullt af vidskiptavinum fra slokkvitæki eru inni hja brunaholf.. taka ut"): customer_worksite_map fékk staði
+ * rekstrarfélaga og hótelkeðju Slökkvitækis afritaða (fyrirtaeki → kortið, 06/2026) án þess að Brunahólf hafi nokkurt verk hjá þeim.
+ * Greiðandi er AÐEINS Slökkvitækis þegar hann á enga Brunahólfs-slóð (Payday-reikning, drög, verðskrá, customer_info, Tímaveru)
+ * OG kennitalan er í þjónustu Slökkvitækis. Hvort tveggja verður að standast — annars er hann sýndur. */
+const tolur = (s) => String(s || '').replace(/\D/g, '');
+/** Greiðendur í kortinu sem eiga ENGA Brunahólfs-slóð → Map(nafn með lágstöfum → Set af kennitölum, aðeins tölustafir).
+ *  `unnin` = verkstaðir (lágstafir, eftir alias) sem hafa Tímaveru-tíma. */
+function anBrunaholfsSlodar({ pg, info, map, inv, drafts, unnin }) {
+  const kand = new Map();
+  for (const m of map || []) {
+    const n = lc(m.customer_name); if (!n) continue;
+    const k = kand.get(n) || kand.set(n, { kts: new Set(), ws: new Set() }).get(n);
+    if (tolur(m.kt_greidanda).length === 10) k.kts.add(tolur(m.kt_greidanda));
+    if (m.worksite_name) k.ws.add(lc(m.worksite_name));
+  }
+  const vinna = new Set([...(unnin || [])].map(lc));
+  const ut = new Map();
+  for (const [n, k] of kand) {
+    const hann = (nafn, kt) => lc(nafn) === n || k.kts.has(tolur(kt));
+    const slod = (pg || []).some((p) => hann(p.customer_name, p.kennitala))
+      || (info || []).some((i) => hann(i.customer_name, i.kennitala))
+      || (inv || []).some((v) => hann(v.customer_name, v.kt_greidanda))
+      || (drafts || []).some((d) => hann(d.customer_name, d.kennitala) || (!lc(d.customer_name) && k.ws.has(lc(d.worksite_name))))
+      || [...k.ws].some((w) => vinna.has(w));
+    if (!slod) ut.set(n, k.kts);
+  }
+  return ut;
+}
+/** Kandidatarnir sem eru í þjónustu Slökkvitækis (thjonustuKt = kennitölur fyrirtaeki með er_i_thjonustu). */
+function slokkvitaekiGreidendur(kandidatar, thjonustuKt) {
+  const thj = new Set([...(thjonustuKt || [])].map(tolur));
+  return new Set([...kandidatar].filter(([, kts]) => [...kts].some((k) => thj.has(k))).map(([n]) => n));
+}
+// Pósthólf Slökkvitækis/Eldklárs — tilboð og úttektarskýrslur þaðan eiga ekki heima á síðu Brunahólfs nema greiðandinn sé þekktur.
+const erSlokkvitaekisHolf = (a) => /@eldklar\.is$|^slokkvitaeki@brunaholf\.is$/i.test(String(a || '').trim());
+
+/* „Athugasemd við útreikninga" (Agnar 16.12.2026: „þa sem eru með athugasemnd vid utreikninga" efst): minnismiði á OPNUM útreikningi —
+ * 📝 í Kröfu yfirliti (krofur_yfirlit_meta.note á draftinv|/timavera|) eða „05 Athugasemd" draganna sjálfra. Sjálfvirkar kerfislínur
+ * og 🔒tímar-merkið eru ekki athugasemd. */
+function hreinAthugasemd(s) {
+  return String(s || '')
+    .replace(/Handvirkt skráð í Vinn[au]bók\s*\([^)]*\)/gi, '')
+    .replace(/^\s*Samreikningur \d{4}-\d{2}[^\n]*$/gmi, '')
+    .replace(/🔒\s*tímar/gi, '')
+    .replace(/\s+/g, ' ').trim();
+}
+/** opin = drög sem eru ósend eða í bókun, hvert með `greidandi`; allDrafts = öll drög (svo Tímavera-nóta á verki sem á þegar drög
+ *  teljist ekki tvisvar). Skilar Map(greiðandi → [{ texti, uppruni, verk, manudur }]), nýjasti mánuður fremst. */
+function utreikningsAthugasemdir({ opin, meta, allDrafts, wsOwner, idag }) {
+  const metaBy = new Map((meta || []).map((m) => [m.inv_key, m]));
+  const ut = new Map(); const sed = new Set();
+  const baeta = (nafn, texti, uppruni, verk, manudur) => {
+    const t = String(texti || '').replace(/\s+/g, ' ').trim();
+    if (!nafn || !t || sed.has(nafn + '|' + t)) return;
+    sed.add(nafn + '|' + t);
+    (ut.get(nafn) || ut.set(nafn, []).get(nafn)).push({ texti: t.slice(0, 240), uppruni, verk, manudur });
+  };
+  const nota = (key) => { const m = metaBy.get(key); return m && !m.hidden && !m.done ? m.note : null; };
+  for (const d of opin || []) {
+    // samreikningur ber mánuðina sem runnu inn í hann — nótur á þeim fylgja
+    const man = [d.work_month, ...(Array.isArray(d.merged_from) ? d.merged_from.map((x) => x && x.work_month) : [])].filter(Boolean);
+    for (const m of man) for (const teg of ['draftinv', 'timavera']) baeta(d.greidandi, nota(teg + '|' + d.worksite_name + '|' + m), 'krofuyfirlit', d.worksite_name, m);
+    baeta(d.greidandi, hreinAthugasemd(d.notes), 'drog', d.worksite_name, d.work_month);
+  }
+  // Nóta á áætlaðri Tímaveru-röð sem á engin drög enn (órukkað), síðustu 3 mánuðir.
+  const meidDrog = new Set((allDrafts || []).map((d) => d.worksite_name + '|' + d.work_month));
+  const fra = dagaFra(idag, 92).slice(0, 7);
+  for (const m of meta || []) {
+    const p = String(m.inv_key || '').split('|');
+    if (p[0] !== 'timavera' || p.length !== 3 || p[2] < fra || meidDrog.has(p[1] + '|' + p[2])) continue;
+    baeta((wsOwner || {})[p[1]], nota(m.inv_key), 'krofuyfirlit', p[1], p[2]);
+  }
+  for (const l of ut.values()) l.sort((a, b) => String(b.manudur).localeCompare(String(a.manudur)));
+  return ut;
+}
+
+module.exports = { anBrunaholfsSlodar, slokkvitaekiGreidendur, erSlokkvitaekisHolf, hreinAthugasemd, utreikningsAthugasemdir, vantarADrog, greidandaGat, heimilisLykill, gotuMynstur, INNRA, ALMENN_LEN, netfangaskra, verkYfirlit, samskiptaYfirlit, krofuYfirlit, beidnaYfirlit, smida, dagaFra };

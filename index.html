@@ -3505,6 +3505,13 @@ function renderVidskiptavinir(t) {
       .vk-row .s span{font-family:var(--font-mono,ui-monospace,monospace);font-size:10.5px;padding:1px 7px;border-radius:3px;background:var(--bg-2,#ece7dc);color:var(--ink-2,#4a463f);font-variant-numeric:tabular-nums}
       .vk-row .s span.osent{background:#f6dcd8;color:#8a3b12}.vk-row .s span.ibokun{background:#e6eef5;color:#2c4a73}.vk-row .s span.ogreitt{background:#fbf3d9;color:#8a6a1c}
       .vk-row.sel .s span{background:rgba(255,255,255,.12);color:#f4f1ea}
+      .vk-row .ath{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:5px;padding:2px 8px;border-left:3px solid #d97706;background:#fdf4df;color:#6b4100;font-size:12px;line-height:1.35;text-align:left}
+      .vk-row.sel .ath{background:rgba(255,255,255,.14);color:#fff}
+      .vk-up-scroll.vk-hreyf-scroll{max-height:none}
+      #vk-hreyf-body{clear:both}   /* ársvalið (float) klemmdi töfluna í 132 px í síma — upphæðirnar sáust ekki (16.12.2026) */
+      @media(max-width:600px){.vk-hreyf-tbl,.vk-hreyf-tbl tbody{display:block}.vk-hreyf-tbl thead{display:none}.vk-hreyf-tbl tr{display:grid;grid-template-columns:80px minmax(0,1fr) auto;column-gap:8px;padding:7px 0;border-bottom:1px solid var(--line,#ece7dc)}.vk-tv-tbl.vk-hreyf-tbl td{padding:0;border:0;text-align:left;grid-row:2}.vk-tv-tbl.vk-hreyf-tbl td:nth-child(1){grid-row:1;grid-column:1}.vk-tv-tbl.vk-hreyf-tbl td:nth-child(2){grid-row:1;grid-column:2/4}.vk-tv-tbl.vk-hreyf-tbl td:nth-child(3),.vk-tv-tbl.vk-hreyf-tbl td:nth-child(4){grid-column:2}.vk-tv-tbl.vk-hreyf-tbl td:nth-child(5){grid-column:3;text-align:right;font-weight:700}.vk-hreyf-tbl td:nth-child(3):not(:empty)::before{content:"Debet ";color:var(--muted)}.vk-hreyf-tbl td:nth-child(4):not(:empty)::before{content:"Kredit ";color:var(--muted)}.vk-hreyf-tbl td:nth-child(5)::before{content:"Staða ";color:var(--muted);font-weight:400}}
+      /* Efnislistar í síma: skjalið í eigin línu undir mánuði og verkstað (annars klipptist skráarheitið) */
+      @media(max-width:600px){.vk-efl-tbl,.vk-efl-tbl tbody{display:block}.vk-efl-tbl thead{display:none}.vk-efl-tbl tr{display:flex;flex-wrap:wrap;column-gap:8px;padding:7px 0;border-bottom:1px solid var(--line,#ece7dc)}.vk-tv-tbl.vk-efl-tbl td{padding:0;border:0}.vk-tv-tbl.vk-efl-tbl td:last-child{flex-basis:100%;min-width:0;overflow-wrap:anywhere;padding-top:2px}.vk-efl-tbl a.vk-pdf{white-space:normal}}
       .vk-empty{padding:40px 20px;text-align:center;color:var(--muted);font-size:14px}
       .vk-d{overflow:hidden}
       .vk-dh{align-items:flex-start}
@@ -3787,6 +3794,7 @@ function renderVidskiptavinir(t) {
   const wrap = $view.querySelector('.vk-wrap');
   let allRows = [];
   let VKSUMS = {};          // nafn → { osent, ogreitt, greitt_ar } úr /api/verkkaupar
+  let biduEfsta = false;    // fyrsta félagið bíður eftir summunum (röðun eftir virkni, 16.12.2026)
   let vsLofor = null;       // verkstaðaskráin (BhVerkstadur.hlada) — sótt einu sinni á síðu; loforðið lætur spjöldin vita
   const VKDETAIL = {};      // nafn → smáatriði (sótt við fyrsta val)
   let valinn = null;        // nafn greiðandans sem er valinn
@@ -3806,6 +3814,7 @@ function renderVidskiptavinir(t) {
       const j = await r.json();
       if (r.ok && j.rows) { VKSUMS = {}; for (const x of j.rows) VKSUMS[x.name] = x; if (allRows.length) teiknaLista(); teiknaYfirlit(); }
     } catch (_) {}
+    if (biduEfsta) veljaEfsta();   // náist summurnar ekki er fyrsti í stafrófsröð valinn, eins og áður
   }
 
   // ---------- Yfirlit efst (Agnar 16.11.2026: „samantekt efst, updates á verkum og samskiptum, nýtt um ný verk eða beiðnir") ----------
@@ -3948,9 +3957,11 @@ function renderVidskiptavinir(t) {
 
   // ---------- Röðun greiðenda (Agnar 16.11.2026: „Sorter á Greiðendur, nýjustu, tekjuhæstu, nýjasta virknin, með ógreitt") ----------
   // Valið er vidmot-lykill (vk_rod — eins á öllum vélum). Tölurnar koma úr /api/verkkaupar: sidasta_virkni / fyrsta_virkni
-  // (reikningar + ósend drög), tekjur_alls (sent, ekki kreditfært), ogreitt / gjaldfallid (sömu reglur og Kröfu yfirlit).
-  const RODUN = [['nafn', 'Nafn (A–Ö)'], ['virkni', 'Nýjasta virkni'], ['nyjustu', 'Nýjustu greiðendur'], ['tekjur', 'Tekjuhæstu'], ['ogreitt', 'Með ógreitt']];
-  const rodLesa = () => { const r = vidmotLesa('vk_rod', 'nafn'); return RODUN.some(x => x[0] === r) ? r : 'nafn'; };
+  // (reikningar + ósend drög + unnir tímar), tekjur_alls (sent, ekki kreditfært), ogreitt / gjaldfallid (sömu reglur og Kröfu yfirlit).
+  // 16.12.2026 (Agnar: „default nýjustu með virkni efst og þa sem eru með athugasemnd vid utreikninga"): sjálfgefið eru greiðendur
+  // með athugasemd á opnum útreikningi (ath_n) fremst og svo nýjasta virkni. Áður var sjálfgefið stafrófsröð.
+  const RODUN = [['virkni_ath', 'Athugasemd + nýjasta virkni'], ['virkni', 'Nýjasta virkni'], ['nafn', 'Nafn (A–Ö)'], ['nyjustu', 'Nýjustu greiðendur'], ['tekjur', 'Tekjuhæstu'], ['ogreitt', 'Með ógreitt']];
+  const rodLesa = () => { const r = vidmotLesa('vk_rod', 'virkni_ath'); return RODUN.some(x => x[0] === r) ? r : 'virkni_ath'; };
   const vkStutt = s => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '.' + m[2] + '.' + m[1].slice(2) : ''; };
   // Leit án broddstafa: „grensas" finnur „Grensásvegur", „skulagata" finnur „Skùlagata 26" (16.11.2026)
   const vkFold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ð/g, 'd').replace(/þ/g, 'th').replace(/æ/g, 'ae');
@@ -3958,6 +3969,7 @@ function renderVidskiptavinir(t) {
   function rada(listi, leitAn){
     const r = rodLesa(), S = n => VKSUMS[n] || {}, nafn = (a, b) => a.localeCompare(b, 'is');
     const dagsNidur = k => (a, b) => String(S(b)[k] || '').localeCompare(String(S(a)[k] || '')) || nafn(a, b);   // tómt fer neðst
+    if (r === 'virkni_ath') { const d = dagsNidur('sidasta_virkni'); return listi.slice().sort((a, b) => (S(b).ath_n > 0) - (S(a).ath_n > 0) || d(a, b)); }
     if (r === 'virkni') return listi.slice().sort(dagsNidur('sidasta_virkni'));
     if (r === 'nyjustu') return listi.slice().sort(dagsNidur('fyrsta_virkni'));
     if (r === 'tekjur') return listi.slice().sort((a, b) => (S(b).tekjur_alls || 0) - (S(a).tekjur_alls || 0) || nafn(a, b));
@@ -3967,7 +3979,7 @@ function renderVidskiptavinir(t) {
   }
   function rodMerki(name){
     const r = rodLesa(), s = VKSUMS[name] || {};
-    if (r === 'virkni') return s.sidasta_virkni ? 'síðast ' + vkStutt(s.sidasta_virkni) : 'engin virkni skráð';
+    if (r === 'virkni' || r === 'virkni_ath') return s.sidasta_virkni ? 'síðast ' + vkStutt(s.sidasta_virkni) : 'engin virkni skráð';
     if (r === 'nyjustu') return s.fyrsta_virkni ? 'frá ' + vkMonth(s.fyrsta_virkni) : '';
     if (r === 'tekjur') return s.tekjur_alls ? 'tekjur ' + vkMoney(s.tekjur_alls) + ' kr' : '';
     if (r === 'ogreitt') return s.gjaldfallid ? vkMoney(s.gjaldfallid) + ' kr fram yfir eindaga' : '';
@@ -4290,6 +4302,7 @@ function renderVidskiptavinir(t) {
         <span class="n">${escapeHtml(name)}</span>
         <span class="m">${s.an_greidanda ? '<b style="color:var(--warn,#b5522a)">án greiðanda</b> · ' : ''}${kt ? 'kt. ' + escapeHtml(kt) + ' · ' : ''}${s.skrad === false ? s.krofur_n + ' kröfur · aðeins í Payday' : Math.max(ws.length, s.worksites || 0) + ' verkst.'}${hittVerk[name] ? ' · 📍 ' + escapeHtml(hittVerk[name]) : ''}${rk ? ' · <span class="rk">' + escapeHtml(rk) + '</span>' : ''}</span>
         ${(s.osent || s.ogreitt || s.stadir) ? `<span class="s">${s.stadir ? '<span class="stadir">' + s.stadir + (s.stadir === 1 ? ' staður' : ' staðir') + (s.greining ? ' · greining' : '') + '</span>' : ''}${s.osent ? '<span class="osent">ósent ' + vkMoney(s.osent) + '</span>' : ''}${s.i_bokun ? '<span class="ibokun" title="Drög send í bókun — engin krafa í Payday enn">í bókun ' + vkMoney(s.i_bokun) + '</span>' : ''}${vkOgr(s) ? '<span class="ogreitt">ógreitt ' + vkMoney(vkOgr(s)) + '</span>' : ''}</span>` : ''}
+        ${s.ath_n ? `<span class="ath" title="${escapeAttr((s.ath || []).join('\n'))}">📝 ${escapeHtml((s.ath && s.ath[0]) || 'athugasemd við útreikning')}${s.ath_n > 1 ? ' <b>+' + (s.ath_n - 1) + '</b>' : ''}</span>` : ''}
       </button>`;
     }).join('') || '<div class="vk-empty">Ekkert félag passar.</div>';
     if (list.innerHTML !== html) list.innerHTML = html;
@@ -4589,13 +4602,21 @@ function renderVidskiptavinir(t) {
         const vkHreyfRowsHtml = h => '<tr><td>' + dmy(h.dags) + '</td><td>' + escapeHtml(h.texti) + (h.pdf ? ' <a class="vk-pdf" href="' + escapeAttr(h.pdf) + '" target="_blank" rel="noopener">📄</a>' : '') + '</td>'
           + '<td class="n">' + (h.debet ? vkMoney(h.debet) : '') + '</td><td class="n">' + (h.kredit ? vkMoney(h.kredit) : '') + '</td><td class="n">' + vkMoney(h.stada) + '</td></tr>';
         const vkHreyfArList = [...new Set(H.map(h => String(h.dags || '').slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().reverse();
-        const vkHreyfDefAr = vkHreyfArList.includes(String(new Date().getFullYear())) ? String(new Date().getFullYear()) : '';
+        // 16.12.2026 (Agnar: „Hreyfingarlistar oft ekki allir, vill allann hreyfingalistann"): sjálfgefið ALLT — áður aðeins yfirstandandi
+        // ár, svo eldri færslur sáust ekki nema ársían væri færð. Ársían er áfram til staðar.
+        const vkHreyfDefAr = '';
         const vkHreyfSelOpts = '<option value=""' + (vkHreyfDefAr === '' ? ' selected' : '') + '>Allt (síðan byrjun)</option>'
           + vkHreyfArList.map(y => '<option value="' + y + '"' + (y === vkHreyfDefAr ? ' selected' : '') + '>' + y + '</option>').join('');
         const vkHreyfInit = vkHreyfAr(vkHreyfDefAr);
         const hRows = vkHreyfInit.rows.map(vkHreyfRowsHtml).join('');
         const E = (d.efni && d.efni.listi) || [];
         const eRows = E.map(x => '<tr><td>' + dmy(x.dags) + '</td><td>' + escapeHtml(x.nr || '—') + '</td><td>' + escapeHtml(x.verkstadur || '—') + '</td><td class="n">' + vkMoney(x.an_vsk) + '</td><td class="n">' + (x.endurrukkad ? vkMoney(x.endurrukkad) : '—') + '</td><td>' + (x.afrit ? '<a class="vk-pdf" href="' + escapeAttr(x.afrit) + '" target="_blank" rel="noopener">📄 Afrit</a>' : '') + '</td></tr>').join('');
+        // 16.12.2026 (Agnar: „Finna alla efnislista"): allir efnislistar greiðandans á einum stað (verkkaupar.js uppgjor.efnislistar)
+        const EL = U.efnislistar || [];
+        const elRows = EL.map(x => '<tr><td>' + escapeHtml(vkMonth(x.manudur) || '—') + '</td><td>' + escapeHtml(x.verkstadur || '—') + '</td><td>' + escapeHtml(x.tegund || '') + (x.reikn ? ' <small>' + escapeHtml(x.reikn) + '</small>' : '') + '</td><td>'
+          + (x.url ? '<a class="vk-pdf" href="' + escapeAttr(x.url) + '" target="_blank" rel="noopener">📄 ' + escapeHtml(x.nafn) + '</a>'
+            : x.ritill ? '<button class="vk-edit-btn" data-vk-open="' + escapeAttr(x.verkstadur) + '" data-vk-month="' + escapeAttr(x.manudur) + '" style="margin:0">✎ Ritill</button> <small>' + escapeHtml(x.nafn) + '</small>'
+            : escapeHtml(x.nafn) + ' <small class="vk-muted">(skráin fannst ekki)</small>') + '</td></tr>').join('');
         const K = d.kostnadur || [];
         const kRows = K.map(k => '<tr><td>' + dmy(k.dags) + '</td><td>' + escapeHtml(k.seljandi || '—') + '</td><td>' + escapeHtml(k.reikningsnr || '—') + '</td><td class="n">' + vkMoney(k.upphaed) + '</td></tr>').join('');
         pu.innerHTML = '<div class="vk-sec" style="border-top:0"><div class="vk-tv-sum">' + kpis + '</div>'
@@ -4603,9 +4624,11 @@ function renderVidskiptavinir(t) {
           + (col.__vkDrogHtml || '')
           + '<div class="vk-sec"><div class="vk-sec-h">Reikningar <small>' + R.length + ' · nýjast efst · 📄 afrit reiknings · 📎 fylgiskjöl úr Payday (Efnislisti o.fl.)</small></div>'
           + (R.length ? '<div class="vk-up-scroll"><table class="vk-tv-tbl"><thead><tr><th>Dags.</th><th>Nr.</th><th>Verkstaður</th><th class="n">Upphæð</th><th>Greitt</th><th class="n">Tímar</th><th class="n">Efni</th><th></th></tr></thead><tbody>' + rRows + '</tbody></table></div>' : '<div class="vk-muted">Engir reikningar á þessa kennitölu.</div>') + '</div>'
+          + '<div class="vk-sec" data-vk-efl><details class="vk-up-det" open><summary>Efnislistar <small>' + (U.efnislistar_villa ? 'náðust ekki — opnaðu prófílinn aftur' : EL.length + ' skjöl · vistuð PDF, fylgiskjöl úr Payday og drög · nýjast efst') + '</small></summary>'
+          + (EL.length ? '<div class="vk-up-scroll vk-hreyf-scroll"><table class="vk-tv-tbl vk-efl-tbl"><thead><tr><th>Mánuður</th><th>Verkstaður</th><th>Tegund</th><th>Skjal</th></tr></thead><tbody>' + elRows + '</tbody></table></div>' : '<div class="vk-muted">Enginn efnislisti fannst á verkstöðum greiðandans.</div>') + '</details></div>'
           + '<div class="vk-sec"><details class="vk-up-det" open><summary id="vk-hreyf-sum">Hreyfingarlisti <small id="vk-hreyf-meta">' + vkHreyfInit.rows.length + ' færslur · staða ' + vkMoney(vkHreyfInit.rows.length ? vkHreyfInit.rows[vkHreyfInit.rows.length - 1].stada : vkHreyfInit.opening) + ' kr</small>'
           + '<select id="vk-hreyf-ar" style="float:right;margin:0 0 0 10px;font:inherit;font-size:12.5px;padding:3px 7px;border:1px solid var(--line,#d8d2c4);border-radius:6px">' + vkHreyfSelOpts + '</select></summary>'
-          + '<div id="vk-hreyf-body">' + (vkHreyfInit.rows.length || vkHreyfInit.hasOpening ? '<div class="vk-up-scroll"><table class="vk-tv-tbl"><thead><tr><th>Dags.</th><th>Skýring</th><th class="n">Debet</th><th class="n">Kredit</th><th class="n">Staða</th></tr></thead><tbody>'
+          + '<div id="vk-hreyf-body">' + (vkHreyfInit.rows.length || vkHreyfInit.hasOpening ? '<div class="vk-up-scroll vk-hreyf-scroll"><table class="vk-tv-tbl vk-hreyf-tbl"><thead><tr><th>Dags.</th><th>Skýring</th><th class="n">Debet</th><th class="n">Kredit</th><th class="n">Staða</th></tr></thead><tbody>'
             + (vkHreyfInit.hasOpening && vkHreyfInit.opening ? '<tr style="opacity:.7;font-style:italic"><td></td><td>Staða í upphafi árs</td><td></td><td></td><td class="n">' + vkMoney(vkHreyfInit.opening) + '</td></tr>' : '')
             + hRows + '</tbody></table></div>' : '<div class="vk-muted">Engar hreyfingar.</div>') + '</div>'
           + '<div class="vk-muted" style="font-size:12px;margin-top:4px">Fullt hreyfingaryfirlit bókhaldsins: „📒 Hreyfingar" efst í prófílnum.</div></details></div>'
@@ -4622,7 +4645,7 @@ function renderVidskiptavinir(t) {
             const ar = vkHreyfSel.value;
             const { rows, opening, hasOpening } = vkHreyfAr(ar);
             const body = pu.querySelector('#vk-hreyf-body');
-            body.innerHTML = (rows.length || hasOpening) ? '<div class="vk-up-scroll"><table class="vk-tv-tbl"><thead><tr><th>Dags.</th><th>Skýring</th><th class="n">Debet</th><th class="n">Kredit</th><th class="n">Staða</th></tr></thead><tbody>'
+            body.innerHTML = (rows.length || hasOpening) ? '<div class="vk-up-scroll vk-hreyf-scroll"><table class="vk-tv-tbl vk-hreyf-tbl"><thead><tr><th>Dags.</th><th>Skýring</th><th class="n">Debet</th><th class="n">Kredit</th><th class="n">Staða</th></tr></thead><tbody>'
               + (hasOpening && opening ? '<tr style="opacity:.7;font-style:italic"><td></td><td>Staða í upphafi árs</td><td></td><td></td><td class="n">' + vkMoney(opening) + '</td></tr>' : '')
               + rows.map(vkHreyfRowsHtml).join('') + '</tbody></table></div>' : '<div class="vk-muted">Engar hreyfingar.</div>';
             const meta = pu.querySelector('#vk-hreyf-meta');
@@ -4850,8 +4873,10 @@ function renderVidskiptavinir(t) {
       velja(hit || opna, { scroll: true }); return; }
     if (valinn) velja(valinn);
     // 16.11.2026: fyrsti greiðandinn í RÖÐUNINNI sem er valin (áður alltaf sá fyrsti í stafrófsröð)
-    else if (window.innerWidth > 980) { const allir = Object.keys(hopar()).sort((a,b) => a.localeCompare(b,'is')); const first = rada(allir)[0] || allir[0]; if (first) velja(first); }
+    // 16.12.2026: röðun eftir virkni þarf summurnar — áður en þær koma er ekkert valið (loadSums velur efsta)
+    else if (window.innerWidth > 980) { if (Object.keys(VKSUMS).length) veljaEfsta(); else biduEfsta = true; }
   }
+  function veljaEfsta(){ biduEfsta = false; const allir = Object.keys(hopar()).sort((a,b) => a.localeCompare(b,'is')); const first = rada(allir)[0] || allir[0]; if (first && !valinn) velja(first); }
 
   function openModal(w, defaultCustomer, forfyll) {
     const isNew = !w;

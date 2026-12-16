@@ -78,7 +78,9 @@ exports.handler = async (event) => {
       const h = await notandi(event).catch(() => ({ villa: 502 }));
       return await detail(String(q.name).trim(), !!h.ok);
     }
-    return await list();
+    // Athugasemdatextinn (innri minnismiði) fylgir listanum aðeins innskráðum — fjöldinn (ath_n) alltaf.
+    const h = await notandi(event).catch(() => ({ villa: 502 }));
+    return await list(!!h.ok);
   } catch (e) {
     return json(500, { error: e.message || String(e) });
   }
@@ -271,19 +273,39 @@ async function timaveraMaster(ar) {
   });
 }
 
-async function list() {
-  const [pg, info, inv, drafts, map, meta] = await Promise.all([
+// 16.12.2026: greiðendur sem eru aðeins Slökkvitækis (afritaðir staðir í kortinu, enginn Brunahólfs-slóð) — sjá _vk-nytt.js.
+// Bregðist lesturinn á fyrirtaeki er enginn falinn (aldrei fela á ágiskun).
+async function slokkvitaekiUt(gogn) {
+  const kand = N.anBrunaholfsSlodar(gogn);
+  const kts = [...new Set([...kand.values()].flatMap((s) => [...s]))].map(normKt).filter(Boolean);
+  if (!kts.length) return new Set();
+  const fy = await sb('fyrirtaeki?select=kennitala&deleted_at=is.null&er_i_thjonustu=is.true&kennitala=in.(' + kts.join(',') + ')&limit=1000').catch(() => null);
+  return fy ? N.slokkvitaekiGreidendur(kand, fy.map((f) => f.kennitala)) : new Set();
+}
+const nafnL = (s) => String(s || '').trim().toLowerCase();
+const ALIAS = (rows) => { const m = {}; for (const a of rows || []) if (a && a.alias) m[a.alias] = a.canonical_name; return m; };
+
+async function list(innskradur) {
+  const idag = new Date().toISOString().slice(0, 10);
+  const [pg, info, inv, drafts, map, meta, timar, aliasRows] = await Promise.all([
     sb('pricing_guide?select=worksite_name,customer_name,kennitala'),
     sb('customer_info?select=customer_name,kennitala,contact_email,last_payment_at'),
     sbAll('invoices?select=id,source,customer_name,kt_greidanda,upphaed_total,hofudstoll,status,utgafudagur,gjalddagi,eindagi,greidsla_date,worksite_match,tilvisun'),
-    sbAll('invoice_drafts?select=worksite_name,customer_name,kennitala,total_m_vsk,status,merged_into,work_month,payday_invoice_id'),
+    sbAll('invoice_drafts?select=worksite_name,customer_name,kennitala,total_m_vsk,status,merged_into,merged_from,work_month,payday_invoice_id,notes'),
     sbAll('customer_worksite_map?select=customer_name,worksite_name,kt_greidanda,confidence,tilvisun,retention_pct'),
-    sbAll('krofur_yfirlit_meta?select=inv_key,hidden,paid,done,sent'),
+    sbAll('krofur_yfirlit_meta?select=inv_key,hidden,paid,done,sent,note'),
+    // Virkni = líka unnir tímar (180 d.), ekki aðeins reikningar og drög (16.12.2026)
+    sbAll('timavera_entries?select=date,project&date=gte.' + N.dagaFra(idag, 180) + '&order=date.desc').catch(() => []),
+    sb('project_aliases?select=canonical_name,alias').catch(() => []),
   ]);
   const { metaBy, tenging, tvitekin } = flokkunarGrunnur({ pg, inv, drafts, map, meta });
+  const aliasMap = ALIAS(aliasRows);
+  const canon = (p) => aliasMap[p] || p;
+  const slokkvi = await slokkvitaekiUt({ pg, info, map, inv, drafts, unnin: timar.map((t) => canon(t.project)) });
+  const bhMap = slokkvi.size ? map.filter((m) => !slokkvi.has(nafnL(m.customer_name))) : map;
   // verkstaður → greiðandi (verðskrá ræður, kortið fyllir í eyður)
   const wsOwner = {};
-  for (const m of map) if (m.worksite_name && m.customer_name) wsOwner[m.worksite_name] = m.customer_name;
+  for (const m of bhMap) if (m.worksite_name && m.customer_name) wsOwner[m.worksite_name] = m.customer_name;
   for (const p of pg) if (p.worksite_name && p.customer_name) wsOwner[p.worksite_name] = p.customer_name;
 
   const acc = {};
@@ -297,7 +319,7 @@ async function list() {
   for (const p of pg) if (p.customer_name) { const a = get(p.customer_name); a.worksites++; a.skrad = true; if (!a.kt && p.kennitala) a.kt = p.kennitala; addWs(p.customer_name, p.worksite_name); }
   // 16.11.2026: greiðandi sem Agnar skráði sjálfur með ✎ Greiðandi (confidence 'manual') er skráður viljandi — áður sást
   // hvorki Landspítali (Áland 6) né Istanbul Market (Grensásvegur 10) í listanum nema með Payday-rofanum, eða alls ekki.
-  for (const m of map) if (m.customer_name) { const a = get(m.customer_name); if (!a.kt && m.kt_greidanda) a.kt = m.kt_greidanda; addWs(m.customer_name, m.worksite_name); if (m.confidence === 'manual') a.skrad = true; }
+  for (const m of bhMap) if (m.customer_name) { const a = get(m.customer_name); if (!a.kt && m.kt_greidanda) a.kt = m.kt_greidanda; addWs(m.customer_name, m.worksite_name); if (m.confidence === 'manual') a.skrad = true; }
   for (const i of info) if (i.customer_name) { const a = get(i.customer_name); if (i.kennitala) a.kt = i.kennitala; a.skrad = true; }
   // 16.11.2026: nöfn verkstaðanna fylgja svo leitin í listanum finni greiðanda eftir verkstað („Grensásvegur" → Istanbul Market)
   for (const n of Object.keys(wsSet)) { acc[n].worksites = Math.max(acc[n].worksites, wsSet[n].size); acc[n].verkstadir = [...wsSet[n]].slice(0, 40); }
@@ -308,7 +330,6 @@ async function list() {
   for (const a of Object.values(acc)) { const k = normKt(a.kt); if (a.skrad && k) ktSkrad.set(k, ktSkrad.has(k) ? null : a.name); }
   const tvi = K.tvifarar(inv);   // bankaspeglar Payday-reikninga („310.0") og handskráðar Tekjur-raðir — sjá _krofu-flokkun.js
   const ar = new Date().getFullYear();
-  const idag = new Date().toISOString().slice(0, 10);
   for (const v of dedupe(inv.filter((x) => !tvi.has(K.invKey(x))))) {
     if (!v.customer_name) continue;
     const alt = !(acc[v.customer_name] && acc[v.customer_name].skrad) && ktSkrad.get(normKt(v.kt_greidanda));
@@ -344,6 +365,21 @@ async function list() {
     if (/^\d{4}-\d{2}$/.test(String(d.work_month || ''))) virkni(a, d.work_month + '-15');
     if (!eigandi) a.an_greidanda = true;
   }
+  // 16.12.2026: unnir tímar eru líka virkni (verk í gangi án reiknings sat neðst). Breytir ekki fyrsta_virkni.
+  for (const t of timar) {
+    const ws = canon(t.project), nafn = wsOwner[ws] || wsOwner[t.project] || (acc[ws] && acc[ws].an_greidanda ? ws : null);
+    const a = nafn && acc[nafn], d = String(t.date || '').slice(0, 10);
+    if (a && d <= idag && (!a.sidasta_virkni || d > a.sidasta_virkni)) a.sidasta_virkni = d;
+  }
+  // „Athugasemd við útreikninga": 📝 á opnum útreikningi (Kröfu yfirlit eða drögin) — viðmótið raðar þeim fremst
+  const opin = drafts.filter((d) => { const mt = metaBy.get(K.draftKey(d)); return K.iSummu(mt) && (K.erOsent(d, tenging, mt) || K.erSentIBokun(d, tenging, mt)); })
+    .map((d) => Object.assign({}, d, { greidandi: d.customer_name || wsOwner[d.worksite_name] || d.worksite_name }));
+  for (const [nafn, l] of N.utreikningsAthugasemdir({ opin, meta, allDrafts: drafts, wsOwner, idag })) {
+    const a = acc[nafn];
+    if (!a) continue;
+    a.ath_n = l.length;
+    if (innskradur) a.ath = l.slice(0, 3).map((x) => x.texti);
+  }
   // 16.11.2026: greiðandi með ógreitt eða ósent er ALLTAF í listanum (Rafís: 2.589.597 kr ógreitt sást aðeins með rofanum).
   for (const a of Object.values(acc)) if (a.osent + a.ogreitt > 0) a.skrad = true;
   // Staðir í Slökkvitæki (fyrirtaeki á sömu kennitölu) og hvort Búnaðargreining er vistuð — fyrir merkin í listanum (aukaatriði)
@@ -359,7 +395,7 @@ async function list() {
     }
   } catch (_) { /* merkin eru aukaatriði */ }
   const rows = Object.values(acc).sort((a, b) => (b.osent + b.ogreitt) - (a.osent + a.ogreitt) || a.name.localeCompare(b.name, 'is'));
-  return json(200, { rows, generated_at: new Date().toISOString() });
+  return json(200, { rows, slokkvitaeki_falid: slokkvi.size, generated_at: new Date().toISOString() });
 }
 
 // „Yfirlit" efst á Viðskiptavinum (16.11.2026): verk í gangi og ný verk úr Tímaveru, póstur sem tengist skráðum greiðendum,
@@ -380,20 +416,23 @@ async function nytt() {
     sb('field_entries?select=id,kind,worksite_name,author,employee,item_label,note,status,category,created_at&kind=in.(beidni,verk)&created_at=gte.' + fra30 + 'T00:00:00Z&order=created_at.desc&limit=60').catch(() => []),
     sbAll('invoices?select=id,source,customer_name,kt_greidanda,upphaed_total,hofudstoll,status,gjalddagi,greidsla_date,worksite_match,tilvisun'),
   ]);
+  // 16.12.2026: staðir sem eru aðeins Slökkvitækis draga ekki póst inn í yfirlit Brunahólfs
+  const slokkvi = await slokkvitaekiUt({ pg, info, map, inv: invAll, drafts, unnin: timar.map((t) => t.project) });
+  const bhMap = slokkvi.size ? map.filter((m) => !slokkvi.has(nafnL(m.customer_name))) : map;
   const wsOwner = {};
-  for (const m of map) if (m.worksite_name && m.customer_name) wsOwner[m.worksite_name] = m.customer_name;
+  for (const m of bhMap) if (m.worksite_name && m.customer_name) wsOwner[m.worksite_name] = m.customer_name;
   for (const p of pg) if (p.worksite_name && p.customer_name) wsOwner[p.worksite_name] = p.customer_name;
   // kt → skráður greiðandi (aðeins þegar kt á einn) — Payday-nafn og skráð nafn eru ekki alltaf eins
   const ktNafn = new Map();
   const setKt = (kt, nafn) => { const k = normKt(kt); if (!k || !nafn) return; ktNafn.set(k, ktNafn.has(k) && ktNafn.get(k) !== nafn ? null : nafn); };
   for (const i of info) setKt(i.kennitala, i.customer_name);
   for (const p of pg) setKt(p.kennitala, p.customer_name);
-  for (const m of map) setKt(m.kt_greidanda, m.customer_name);
+  for (const m of bhMap) setKt(m.kt_greidanda, m.customer_name);
   const nafnFyrirKt = (kt) => ktNafn.get(normKt(kt)) || null;
   // netföng: customer_info, netfang á verkstað í kortinu og Payday-viðskiptavinur á sömu kennitölu
   const netfong = [];
   for (const i of info) netfong.push({ netfang: [i.contact_email, i.invoice_email].filter(Boolean).join(' '), nafn: i.customer_name });
-  for (const m of map) if (m.netfang) netfong.push({ netfang: m.netfang, nafn: m.customer_name });
+  for (const m of bhMap) if (m.netfang) netfong.push({ netfang: m.netfang, nafn: m.customer_name });
   for (const p of pv) { const n = nafnFyrirKt(p.ssn); if (n) netfong.push({ netfang: p.netfang, nafn: n }); }
   // ósend drög per verkstað — sömu reglur og listinn
   const { metaBy, tenging } = flokkunarGrunnur({ pg, inv: invAll, drafts, map, meta });
@@ -767,6 +806,17 @@ async function detail(name, medPost) {
         }
       }
     }
+    // 16.12.2026 (Agnar: „vill allann hreyfingalistann"): ógiltur reikningur og kreditreikningurinn hans (nettó 0) voru hvorugur
+    // í listanum. Nú báðir, eins og í Hreyfingaryfirliti bókhaldsins (hreyfingar.js) — summurnar í haus breytast ekki.
+    const tnr = (v) => String(v.tilvisun || '').replace(/\.0+$/, '');
+    const dgs = (v) => String(v.utgafudagur || v.gjalddagi || '').slice(0, 10) || null;
+    const pdfAf = (v) => (v.source === 'payday' && tnr(v) ? '/api/payday-invoice-pdf?tilvisun=' + encodeURIComponent(tnr(v)) : null);
+    const ogildir = inv2.filter((v) => v.stada === 'ogilt' && por.has(K.invKey(v)));
+    for (const v of ogildir) {
+      const c = por.get(K.invKey(v)), amt = kr(v.upphaed_total);
+      hreyf.push({ dags: dgs(v), texti: 'Reikningur ' + tnr(v) + ' · ógiltur', debet: amt, kredit: 0, pdf: pdfAf(v), tilvisun: tnr(v), ogilt: true });
+      hreyf.push({ dags: dgs(c), texti: 'Kreditreikningur ' + tnr(c) + ' (ógildir ' + tnr(v) + ')', debet: 0, kredit: amt, pdf: pdfAf(c), tilvisun: tnr(c), ogilt: true });
+    }
     for (const b of bank) if (!bankUsed.has(b.id)) hreyf.push({ dags: String(b.bokunardagur).slice(0, 10), texti: 'Innborgun, ópöruð' + (b.skyring ? ' — ' + String(b.skyring).slice(0, 60) : ''), debet: 0, kredit: kr(b.upphaed), banki: true, oparad: true });
     hreyf.sort((a, b) => String(a.dags || '').localeCompare(String(b.dags || '')) || (b.debet - a.debet));
     // 14.12.2026: ÓPÖRUÐ innborgun er upplýsing, ekki hluti af stöðunni (sama regla og Hreyfingaryfirlit
@@ -792,6 +842,65 @@ async function detail(name, medPost) {
         r.skjol.push({ id: x.id, tegund: 'fylgiskjal', nafn: 'Efnislisti (gamli, úr ' + r.ogiltur_tilv + ') — ' + (x.skraarnafn || 'fylgiskjal'), staerd: x.staerd, url: '/api/payday-skjol?skra=' + x.id });
       }
     }
+    // 16.12.2026 (Agnar: „Finna alla efnislista"): vistuðu efnislista-PDF-in (efnislisti_documents) sáust HVERGI á prófílnum.
+    // Safnað: (a) vistuð skjöl á verkstöðum greiðandans, (b) fylgiskjöl úr Payday á öllum reikningum, líka ógiltum,
+    // (c) drög sem bera efnislista en ekkert vistað skjal. Verkstaður sem tveir greiðendur deila: mánuður annars fer ekki hingað.
+    const fold = (x) => String(x || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ');
+    let efnislistar = [], efnislistar_villa = false;
+    try {
+      const ogiltar = ogildir.filter((v) => v.source === 'payday' && Number(v.id) > 0);
+      const [skjol2, docs, aliasRows] = await Promise.all([
+        ogiltar.length ? sb(`payday_skjol?select=id,invoice_id,tegund,skraarnafn&tegund=eq.fylgiskjal&invoice_id=in.(${ogiltar.map((v) => Number(v.id)).join(',')})&limit=1000`) : [],
+        sbAll('efnislisti_documents?select=worksite_name,work_month,drive_file_id,title,doc_type,public_url&doc_type=in.(efnislisti,efnislisti_pdf,efnislisti_timabok_pdf,timabok_pdf,vidhengi,invoice)&order=work_month.desc,added_at.desc'),
+        sb('project_aliases?select=canonical_name,alias'),
+      ]);
+      const aliasMap = {}; for (const a of aliasRows) if (a && a.alias) aliasMap[fold(a.alias)] = a.canonical_name;
+      const lykill = (w) => fold(aliasMap[fold(w)] || w);
+      const eiginDrog = drafts.filter((d) => (sami(d) || wsNames.includes(d.worksite_name)) && !['void', 'skipped'].includes(String(d.status || '')));
+      const verkin = new Set([...wsNames, ...drafts.filter(sami).map((d) => d.worksite_name), ...reik.map((r) => r.verkstadur)]
+        .filter((w) => w && !/^brunaþéttingar?$/i.test(String(w).trim())).map(lykill));
+      // Á greiðandinn þennan mánuð? Nefndi drög annan greiðanda → nei. Sé verkstaðurinn skráður á annan (verðskrá/kort), eða aðeins
+      // þekktur af eldri reikningi hans, þarf reikning hans á verkstaðinn gefinn út í mánuðinum eða næstu tveimur.
+      const eigin = new Set([...wsNames, ...drafts.filter(sami).map((d) => d.worksite_name)].filter(Boolean).map(lykill));
+      const adrir = new Set([...allPg, ...allMap].filter((r) => r.customer_name && String(r.customer_name).trim().toLowerCase() !== name.toLowerCase())
+        .map((r) => lykill(r.worksite_name)));
+      const manNr = (x) => Number(String(x).slice(0, 4)) * 12 + Number(String(x).slice(5, 7));
+      const aHeima = (w, m) => {
+        const dr = drafts.filter((d) => lykill(d.worksite_name) === w && String(d.work_month) === m && String(d.customer_name || '').trim());
+        if (dr.length) return dr.some(sami);
+        if (eigin.has(w) && !adrir.has(w)) return true;
+        return reik.some((r) => r.verkstadur && lykill(r.verkstadur) === w && manNr(r.utgafudagur) - manNr(m) >= 0 && manNr(r.utgafudagur) - manNr(m) <= 2);
+      };
+      const med = new Set();
+      for (const d of docs) {
+        const w = lykill(d.worksite_name), m = String(d.work_month || '');
+        if (!verkin.has(w) || !aHeima(w, m)) continue;
+        med.add(w + '|' + m);
+        const fid = String(d.drive_file_id || '');
+        const teg = { efnislisti_timabok_pdf: 'Efnislisti + tímaskýrsla', timabok_pdf: 'Tímaskýrsla', vidhengi: 'Viðhengi' }[d.doc_type] || 'Efnislisti';
+        efnislistar.push({ manudur: m, verkstadur: d.worksite_name, tegund: teg, nafn: d.title || teg,
+          url: d.public_url || (fid && !fid.startsWith('sb:') ? '/api/skjal?id=' + encodeURIComponent(fid) : null) });
+      }
+      // (b) fylgiskjöl úr Payday: sýndir reikningar + ógiltir (fylgiskjal þeirra sást hvergi nema reikningurinn hafi verið endurgerður)
+      const faFylgi = (v, rows, ogilt) => {
+        for (const x of rows) if (Number(x.invoice_id) === Number(v.id) && x.tegund === 'fylgiskjal') {
+          efnislistar.push({ manudur: String(v.utgafudagur || '').slice(0, 7), verkstadur: v.verkstadur || v.worksite_match || null,
+            tegund: ogilt ? 'Fylgiskjal (ógiltur reikn.)' : 'Fylgiskjal úr Payday', nafn: x.skraarnafn || 'Fylgiskjal',
+            url: '/api/payday-skjol?skra=' + x.id, reikn: String(v.tilvisun || '').replace(/\.0+$/, '') || null });
+        }
+      };
+      for (const r of reik) faFylgi(r, skjolRows, false);
+      for (const v of ogiltar) faFylgi(v, skjol2, true);
+      // (c) drög með efnislista sem engin skrá er til um — opnast í ritlinum (Gerð reikninga)
+      for (const d of eiginDrog) {
+        const n = Array.isArray(d.materials_jsonb) ? d.materials_jsonb.length : 0;
+        const m = String(d.work_month || '');
+        if (!n || String(d.status) === 'merged' || med.has(lykill(d.worksite_name) + '|' + m)) continue;
+        efnislistar.push({ manudur: m, verkstadur: d.worksite_name, tegund: 'Í drögum', nafn: n + (n === 1 ? ' efnislína' : ' efnislínur'), url: null, ritill: true });
+      }
+      efnislistar.sort((a, b) => String(b.manudur).localeCompare(String(a.manudur)) || String(a.verkstadur || '').localeCompare(String(b.verkstadur || ''), 'is'));
+    } catch (_) { efnislistar = []; efnislistar_villa = true; }   // listinn er viðbót — uppgjörið stendur þótt hann bresti, en viðmótið segir það
+
     const s = (f) => reik.reduce((a, r) => a + (f(r) || 0), 0);
     const tvM = (timavera.byMonth || []);
     uppgjor = {
@@ -802,6 +911,7 @@ async function detail(name, medPost) {
           timar: Math.round(((Number(d.hours_dagvinna) || 0) + (Number(d.hours_eftirvinna) || 0)) * 10) / 10 }))
         .sort((a, b) => String(b.work_month || '').localeCompare(String(a.work_month || ''))),
       hreyfingar: hreyf,
+      efnislistar, efnislistar_villa,
       banki_til: bankSidast.length ? String(bankSidast[0].bokunardagur).slice(0, 10) : null,
       samtals: {
         reikningsfaert: s((r) => r.upphaed),                                   // m/vsk, kreditreikningar dregnir frá
@@ -903,12 +1013,16 @@ async function samningar() {
     const fra = String(m.sender_email || '').toLowerCase();
     const fraOkkur = OKKAR.test(fra);
     let t = thraedir.get(key);
-    if (!t) thraedir.set(key, t = { uppruni: key, efni, sidast: m.received_at, holf: m.account || '', fjoldi: 0, fraOkkur: false, nyjastFraOkkur: fraOkkur, motadili: null, tilAdila: null });
+    if (!t) thraedir.set(key, t = { uppruni: key, efni, sidast: m.received_at, holf: m.account || '', fjoldi: 0, fraOkkur: false, nyjastFraOkkur: fraOkkur, motadili: null, tilAdila: null, bhHolf: false });
     t.fjoldi++;
+    if (!N.erSlokkvitaekisHolf(m.account)) t.bhHolf = true;
     if (fraOkkur) { t.fraOkkur = true; if (!t.tilAdila) t.tilAdila = netfongIr(m.to_addresses).find((e) => !OKKAR.test(e)) || null; }
     else if (!t.motadili) t.motadili = { netfang: fra, nafn: m.sender_name || null };
   }
-  const tillogur = [...thraedir.values()].filter((t) => t.fraOkkur).slice(0, 10).map((t) => {
+  // 16.12.2026 (Agnar: „Fullt af vidskiptavinum fra slokkvitæki eru inni hja brunaholf.. taka ut"): þráður sem er AÐEINS í
+  // Slökkvitækis-hólfi (slokkvitaeki@ / eldklar@) er tilboð Slökkvitækis — nema mótaðilinn sé skráður greiðandi Brunahólfs.
+  const okkarKunni = (t) => { const e = (t.motadili && t.motadili.netfang) || t.tilAdila; return !!(e && kunniNetfangs.has(e)); };
+  const tillogur = [...thraedir.values()].filter((t) => t.fraOkkur && (t.bhHolf || okkarKunni(t))).slice(0, 10).map((t) => {
     const md = t.motadili || (t.tilAdila ? { netfang: t.tilAdila, nafn: null } : null);
     return { uppruni: t.uppruni, efni: t.efni, sidast: t.sidast, holf: t.holf, fjoldi: t.fjoldi, motadili: md,
       greidandi: (md && kunniNetfangs.get(md.netfang)) || null, stada: t.nyjastFraOkkur ? 'tilbod_sent' : 'i_vidraedum' };
