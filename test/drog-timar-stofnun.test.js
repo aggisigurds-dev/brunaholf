@@ -148,10 +148,8 @@ function stub(h, opt = {}) {
     }
     if (tafla === 'invoice_drafts' && sel === '*') {
       if (opt.fasi1Bilar) return bilun(504);
-      // 16.12.2026: uppfærslan les bil mánaða (gte./lte.) — stubburinn les það eins og PostgREST.
-      const sia = u.searchParams.getAll('work_month');
-      const passar = (m) => sia.every((v) => v.startsWith('gte.') ? m >= v.slice(4) : v.startsWith('lte.') ? m <= v.slice(4) : inGildi(url, 'work_month').includes(m));
-      return svar(h.drafts.filter((d) => passar(d.work_month) && ['draft', 'overdue'].includes(d.status) && d.payday_invoice_id == null));
+      const man = inGildi(url, 'work_month');
+      return svar(h.drafts.filter((d) => man.includes(d.work_month) && ['draft', 'overdue'].includes(d.status) && d.payday_invoice_id == null));
     }
     if (tafla === 'invoice_drafts') return svar(h.drafts);
     throw new Error('óþekkt slóð ' + tafla);

@@ -253,8 +253,7 @@ async function keyra(opts) {
   // 16.12.2026 (Agnar: „drögin þurfa að uppfærast við nýja tíma … og séu opin þangað til maður ýtir á staðfesta"): uppfærslan nær til ALLRA opinna
   // draga síðustu 6 mánaða, ekki aðeins líðandi (+ fyrri fyrstu 3 dagana). Það sem læsir er 📌 Staðfesta, send/krafa send, falið eða Payday-tenging —
   // venjuleg „Vista" í Gerð reikninga læsir engu. `manudir` (stofnun nýrra draga) er óbreytt.
-  const fraMan = (() => { const d = (opts && opts.now) || new Date(); const f = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 6, 1)); return `${f.getUTCFullYear()}-${String(f.getUTCMonth() + 1).padStart(2, '0')}`; })();
-  const tilMan = manudir[0];
+  const inMan = Array.from({ length: 7 }, (_, i) => { const d = (opts && opts.now) || new Date(); const f = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - i, 1)); return `${f.getUTCFullYear()}-${String(f.getUTCMonth() + 1).padStart(2, '0')}`; }).join(',');
   // Sameiginleg gögn beggja áfanga: Verðskrá, greiðendakort og reikningar (greiðandi, sjálfvirk tenging við Payday), öll drög.
   // Minnið er lesið SÉR: bregðist lesturinn má áfangi 0 ekki keyra (tómt minni lífgaði eydd drög), en áfangi 1 heldur áfram.
   const minniLestur = sbGet(`app_kv?select=value&key=eq.${MINNI}`).then((r) => ({ r }), (e) => ({ e }));
@@ -282,7 +281,7 @@ async function keyra(opts) {
   // Bregðist lesturinn skilar keyrslan samt því sem áfangi 0 gerði (skýrslan má ekki týna stofnuðum drögum).
   let drog, metaBy;
   try {
-    drog = await sbGet(`invoice_drafts?select=*&work_month=gte.${fraMan}&work_month=lte.${tilMan}&status=in.(draft,overdue)&payday_invoice_id=is.null&order=work_month.desc,worksite_name.asc`);
+    drog = await sbGet(`invoice_drafts?select=*&work_month=in.(${inMan})&status=in.(draft,overdue)&payday_invoice_id=is.null&order=work_month.desc,worksite_name.asc`);
     const meta = await sbInn('krofur_yfirlit_meta?select=inv_key,sent,done,hidden,confirmed,wf_state', 'inv_key', drog.map((d) => K.draftKey(d)));
     metaBy = new Map(meta.map((m) => [m.inv_key, m]));
   } catch (e) {
