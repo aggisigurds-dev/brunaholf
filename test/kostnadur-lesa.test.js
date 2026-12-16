@@ -78,3 +78,23 @@ test('veljaPv: sleppir sölu-, sendi- og tímaveru-möppum, skjölum sem eru þe
   ], til).map((x) => x.id);
   assert.deepStrictEqual(ut, [1, 11]);
 });
+
+// 16.12.2026: Claude-API hafnar json_schema með fleiri en 16 union-reitum (anyOf / type-fylki). Skemað var
+// með 21 og hver lestur féll 10.–16.12. Þetta próf stöðvar að einhver bæti nullable-reit við yfir þakið.
+test('SCHEMA: mest 16 reitir með union-tegund (Claude-API þak)', () => {
+  const L2 = require('../netlify/functions/_kostnadur-lesa');
+  let n = 0;
+  const tel = (o) => { for (const v of Object.values(o.properties || {})) { if (v.anyOf || Array.isArray(v.type)) n++; if (v.type === 'array' && v.items) tel(v.items); } };
+  tel(L2.SCHEMA);
+  assert.ok(n <= 16, 'union-reitir: ' + n);
+});
+
+test('radUrAi: tómir strengir verða null (kaupandi, tilvisun, línureitir)', () => {
+  const L2 = require('../netlify/functions/_kostnadur-lesa');
+  const r = L2.radUrAi({ tegund: 'reikningur', flokkur: 'efni', seljandi: 'Ískraft', seljandi_kt: '551211-0290', seljandi_vsknr: '', kaupandi: '', kaupandi_kt: '',
+    reikningsnr: 'Srk1', dags: '2026-12-16', gjalddagi: null, upphaed: 1240, upphaed_an_vsk: 1000, vsk: 240, vsk_24: null, vsk_11: null, gjaldmidill: '', tilvisun: '',
+    samantekt: 'x', vissa: 0.9, linur: [{ lysing: 'kapall', vorunr: '', magn: 1, einingarverd: 1000, upphaed: 1000, dags: '', kort: '' }] });
+  assert.equal(r.kaupandi, null); assert.equal(r.tilvisun, null); assert.equal(r.seljandi_vsknr, null); assert.equal(r.kaupandi_kt, null);
+  assert.equal(r.gjaldmidill, 'ISK'); assert.equal(r.seljandi_kt, '5512110290');
+  assert.equal(r.linur[0].vorunr, null); assert.equal(r.linur[0].dags, null); assert.equal(r.linur[0].kort, null); assert.equal(r.linur[0].lysing, 'kapall');
+});

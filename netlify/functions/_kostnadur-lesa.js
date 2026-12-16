@@ -18,6 +18,11 @@ const FELOG = {
 const KT_FELAG = { 5204172300: 'brunaholf', 6005080400: 'slokkvitaeki' };
 
 const nullable = (t) => ({ anyOf: [{ type: t }, { type: 'null' }] });
+// Claude-API leyfir mest 16 reiti með union-tegund (anyOf / type-fylki) í json_schema. Skemað var með 21 og
+// HVER lestur féll frá ~10.12.2026 (Claude 400 „too many parameters with union types“) — reikningar lentu
+// tómir í kostnaði. Aukareitir sem mega vanta eru því venjulegir strengir (tómur strengur = sést ekki) og
+// radUrAi breytir '' í null. 21 → 13. Bættu ekki við nullable-reit án þess að telja (próf í test/).
+const strengur = { type: 'string' };
 const SCHEMA = {
   type: 'object', additionalProperties: false,
   properties: {
@@ -25,9 +30,9 @@ const SCHEMA = {
     flokkur: { type: 'string', enum: ['verkstaedi', 'verk', 'lager', 'efni', 'rekstur', 'bill', 'hugbunadur', 'annad', 'ekki_kostnadur'] },
     seljandi: nullable('string'),
     seljandi_kt: nullable('string'),
-    seljandi_vsknr: nullable('string'),
-    kaupandi: nullable('string'),
-    kaupandi_kt: nullable('string'),
+    seljandi_vsknr: strengur,
+    kaupandi: strengur,
+    kaupandi_kt: strengur,
     reikningsnr: nullable('string'),
     dags: nullable('string'),
     gjalddagi: nullable('string'),
@@ -36,15 +41,15 @@ const SCHEMA = {
     vsk: nullable('number'),
     vsk_24: nullable('number'),
     vsk_11: nullable('number'),
-    gjaldmidill: nullable('string'),
-    tilvisun: nullable('string'),
+    gjaldmidill: strengur,
+    tilvisun: strengur,
     samantekt: { type: 'string' },
     vissa: { type: 'number' },
     linur: {
       type: 'array',
       items: {
         type: 'object', additionalProperties: false,
-        properties: { lysing: { type: 'string' }, vorunr: nullable('string'), magn: nullable('number'), einingarverd: nullable('number'), upphaed: nullable('number'), dags: nullable('string'), kort: nullable('string') },
+        properties: { lysing: { type: 'string' }, vorunr: strengur, magn: nullable('number'), einingarverd: nullable('number'), upphaed: nullable('number'), dags: strengur, kort: strengur },
         required: ['lysing', 'vorunr', 'magn', 'einingarverd', 'upphaed', 'dags', 'kort'],
       },
     },
@@ -74,10 +79,10 @@ const SYSTEM =
   'upphaed = heildarupphæð MEÐ VSK; upphaed_an_vsk = samtals án VSK; vsk = VSK alls; vsk_24 og vsk_11 = ' +
   'VSK í hvoru þrepi ef sundurliðað (annars null). Dagsetningar sem YYYY-MM-DD (dags = útgáfudagur ' +
   'reiknings). Kennitölur sem 10 tölustafir án bandstriks. tilvisun = verknúmer, pöntunarnúmer, ' +
-  'heimilisfang eða nafn sem skjalið nefnir (null ef ekkert). linur = vörulínur reiknings (vorunr = ' +
+  'heimilisfang eða nafn sem skjalið nefnir (tómur strengur ef ekkert). linur = vörulínur reiknings (vorunr = ' +
   'vörunúmer seljanda ef það sést), eða færslur á Teya-/kortayfirliti (dags + upphaed + kort). samantekt = ' +
   'ein stutt setning á íslensku. vissa = 0–1 hversu viss þú ert um lesturinn. Notaðu null þegar gildi ' +
-  'sést ekki — aldrei giska á tölur, kennitölur eða númer.';
+  'sést ekki (í reitum sem leyfa ekki null: tómur strengur) — aldrei giska á tölur, kennitölur eða númer.';
 
 async function lesa(att, buf, samhengi) {
   if (!ANTHROPIC) throw new Error('ANTHROPIC_API_KEY vantar í Netlify');
@@ -131,16 +136,19 @@ function visbendingUr(account, mappa) {
   return null;
 }
 
+// Línureitir sem eru strengir í skemanu: '' (sést ekki) → null, svo línurnar líti út eins og áður.
+const tomtNull = (l) => Object.assign({}, l, { vorunr: (l && l.vorunr) || null, dags: (l && l.dags) || null, kort: (l && l.kort) || null });
+
 /* AI-svar → reitir í `kostnadur`. Snertir AÐEINS það sem lesið er úr skjalinu. */
 function radUrAi(ai) {
   const r = {
     tegund: ai.tegund, flokkur: ai.flokkur, seljandi: ai.seljandi, seljandi_kt: kt(ai.seljandi_kt),
     seljandi_vsknr: ai.seljandi_vsknr ? String(ai.seljandi_vsknr).replace(/\D/g, '') || null : null,
-    kaupandi: ai.kaupandi, kaupandi_kt: kt(ai.kaupandi_kt),
+    kaupandi: ai.kaupandi || null, kaupandi_kt: kt(ai.kaupandi_kt),
     reikningsnr: ai.reikningsnr, dags: dagsEda(ai.dags), gjalddagi: dagsEda(ai.gjalddagi),
     upphaed: tala(ai.upphaed), upphaed_an_vsk: tala(ai.upphaed_an_vsk), vsk: tala(ai.vsk),
     vsk_24: tala(ai.vsk_24), vsk_11: tala(ai.vsk_11), gjaldmidill: ai.gjaldmidill || 'ISK',
-    linur: Array.isArray(ai.linur) ? ai.linur.slice(0, 300) : [], samantekt: ai.samantekt, tilvisun: ai.tilvisun,
+    linur: Array.isArray(ai.linur) ? ai.linur.slice(0, 300).map(tomtNull) : [], samantekt: ai.samantekt, tilvisun: ai.tilvisun || null,
     ai_vissa: typeof ai.vissa === 'number' ? ai.vissa : null,
   };
   return r;

@@ -313,6 +313,13 @@
 [functions."bok-teya-uppfaera-background"]
   schedule = "30 13 * * *"
 
+# Fylgiskjöl → kostnaður (16.12.2026, Agnar: „láta ískraft póstana … lesast síðan inn í kerfið sem kostnaður").
+# Sama rökfræði og bok-lesa-background (handvirka, stjórnandi): viðhengi úr postur_vidhengi (öll pósthólf) og
+# Drive-möppu bókhaldsins, 45 daga aftur, aðeins það sem er ekki þegar lesið + endurlestur raða sem féllu á AI.
+# Tvisvar á dag kl. 06:05 og 14:05 (rekst ekki á :00/:15/:25/:30/:35/:50). job_name bok-lesa.
+[functions."bok-lesa-aaetlun-background"]
+  schedule = "5 6,14 * * *"
+
 # Payday-afrit (12.12.2026, Agnar: „Mátt setja á 2v fresti"): reikningur-PDF + fylgiskjöl (Efnislisti o.fl.) allra
 # Payday-reikninga ársins í payday_skjol / bucket payday-skjol, tengd viðskiptavinum á kt. Cron hefur ekki 2 vikur:
 # 1. og 15. hvers mánaðar kl. 06:10. Án force: aðeins nýir reikningar. Í janúar líka fyrra ár. job_name payday-skjol.

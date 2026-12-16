@@ -111,7 +111,11 @@ async function vinna(verk, fjoldi, fall) {
 exports.handler = async (event) => {
   // _vord-hliðið er slökkt og ver ekki: fallið kostar AI-lestur, svo stjórnandakakan er staðfest hér.
   if ((await require('./_bok').krefjastStjornanda(event)).svar) return;
-  const p = (event && event.queryStringParameters) || {};
+  return keyra((event && event.queryStringParameters) || {});
+};
+
+// Rökfræðin sjálf — kölluð af HTTP-fallinu (stjórnandi) og af áætlaða tvíburanum bok-lesa-aaetlun-background.
+async function keyra(p) {
   const uppruni =['pv', 'drive', 'allt'].includes(p.uppruni) ? p.uppruni : 'allt';
   const fra = L.dagsEda(p.fra) || '2026-01-01';
   const tilD = L.dagsEda(p.til) || '2100-01-01';
@@ -124,7 +128,12 @@ exports.handler = async (event) => {
   try {
     // Það sem er þegar til — sótt í einu lagi.
     const til = { pv: new Set(), drive: new Set(), sha: new Set(), gmail: new Set(), lyklar: new Map() };
-    for (const r of await sbAllt('kostnadur?select=id,uppruni,uppruna_id,sha256,message_id,account,seljandi_kt,reikningsnr,tvitak_af&order=id')) {
+    // Endurlestur (16.12.2026): röð sem fékk ai_villa (t.d. Claude 400 á skemanu 10.–16.12) var aldrei lesin
+    // aftur, því innsetningin er ignore-duplicates. Slíkar raðir — sem enginn hefur snert (breytt_af null) —
+    // eru valdar aftur hér og AI-reitirnir PATCH-aðir á SÖMU röð. Ekkert annað á röðinni er snert.
+    const endur = new Map();   // uppruna_id → kostnadur.id
+    for (const r of await sbAllt('kostnadur?select=id,uppruni,uppruna_id,sha256,message_id,account,seljandi_kt,reikningsnr,tvitak_af,ai_villa,breytt_af&order=id')) {
+      if (r.ai_villa && !r.breytt_af && !r.tvitak_af && (r.uppruni === 'pv' || r.uppruni === 'drive') && r.uppruna_id) { endur.set(r.uppruni + ':' + r.uppruna_id, r.id); continue; }
       if (r.uppruni === 'pv' && r.uppruna_id) til.pv.add(String(r.uppruna_id));
       if (r.uppruni === 'drive' && r.uppruna_id) til.drive.add(String(r.uppruna_id));
       if (r.sha256) til.sha.add(r.sha256);
@@ -182,6 +191,21 @@ exports.handler = async (event) => {
         const mime = mimeUr(nafn, v.teg === 'pv' ? v.r.mime : v.f.mime);
         row.mime = mime; row.staerd = buf.length;
         row.sha256 = crypto.createHash('sha256').update(buf).digest('hex');
+        const endurId = endur.get(row.uppruni + ':' + row.uppruna_id);
+        if (endurId) {
+          // Röð sem féll á AI-lestri: lesa aftur og PATCH-a AÐEINS AI-reitina á sömu röð.
+          const ai = await L.lesa({ fn: nafn, mime }, buf, samhengi);
+          const patch = Object.assign(L.radUrAi(ai), { ai: { model: L.MODEL, lesid: new Date().toISOString(), endurlesid: true }, ai_villa: null, felag: L.felagUr(ai, visb) });
+          patch.skraarheiti = L.skraarheiti(patch, mime === 'application/pdf' ? 'pdf' : mime.split('/')[1]);
+          if (L.erHunsad(ai)) patch.stada = 'hunsad';
+          const lyk = L.tvitakslykill(patch);
+          if (lyk && til.lyklar.has(lyk) && til.lyklar.get(lyk) !== endurId) { patch.tvitak_af = til.lyklar.get(lyk); s.tvitok++; }
+          else if (lyk) til.lyklar.set(lyk, endurId);
+          await sb('kostnadur?id=eq.' + endurId + '&breytt_af=is.null', { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(patch) });
+          til.sha.add(row.sha256);
+          s.endurlesid = (s.endurlesid || 0) + 1;
+          return;
+        }
         if (til.sha.has(row.sha256)) {
           // Nákvæmlega sama skrá er þegar lesin (annað pósthólf eða Drive) — ekki greitt fyrir annan lestur.
           // Skráð sem tvítak með vísun í frumröðina svo ekkert hverfi þegjandi.
@@ -217,7 +241,9 @@ exports.handler = async (event) => {
   s.a_ferd = false;
   s.lokid = new Date().toISOString();
   await stada(s);
-};
+  return s;
+}
+exports._keyra = keyra;
 exports._veljaPv = veljaPv;
 exports._mimeUr = mimeUr;
 exports._SLEPPA_MOPPU = SLEPPA_MOPPU;
