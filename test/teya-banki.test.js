@@ -107,3 +107,18 @@ test('án kjara í grunninum er ekkert reiknað', async () => {
   await assert.rejects(T.lesaKjor(async () => [{ value: { thoknun: 0.01 } }]), /teya_kjor/);
   assert.deepEqual(await T.lesaKjor(async () => [{ value: KJOR }]), KJOR);
 });
+
+// 16.12.2026: eldri skýrslur dagsettu sölu næsta bankadag. Helgarsala 19.–20. kom líka undir 22. og var talin tvisvar,
+// svo falskt „vantar“ sást á seinni degi (tilbúnar tölur).
+test('helgarsala sem skýrslan dagsetur á mánudegi telst ekki tvisvar', () => {
+  const tx = (faersludagur, upphaed) => ({ faersludagur, upphaed, teya_stada: 'SAMÞYKKT', tegund: 'PAYMENT' });
+  const posi = [tx('2026-06-19', 4000), tx('2026-06-19', 2000), tx('2026-06-20', 1000), tx('2026-06-24', 9000)];
+  const skyrslur = [{ manadarleg: false, greitt_dags: '2026-06-23', villa: null, dagar: [{ dags: '2026-06-22', n: 3, sala: 7000 }] }];
+  const dagar = T.soludagar(posi, skyrslur);
+  assert.deepEqual(dagar.map((x) => x.d), ['2026-06-19', '2026-06-20', '2026-06-24']);
+  const r = stemma({ dagar, innborganir: [inn('2026-06-22', net(6000)), inn('2026-06-23', net(1000)), inn('2026-06-25', net(9000))], bankTil: '2026-07-10' });
+  assert.equal(r.yfirlit.vantar, 0);
+  // Dagur sem færsluskrána vantar í raun (annar fjöldi eða upphæð) heldur sér.
+  const annad = [{ manadarleg: false, greitt_dags: '2026-06-23', villa: null, dagar: [{ dags: '2026-06-22', n: 3, sala: 7500 }] }];
+  assert.ok(T.soludagar(posi, annad).some((x) => x.d === '2026-06-22' && x.sala === 7500));
+});
