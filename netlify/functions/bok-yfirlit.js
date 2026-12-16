@@ -1,6 +1,7 @@
 // bok-yfirlit.js — árið í mánuðum og VSK-tímabilum fyrir hvort félag (02.12.2026).
 //
-//   GET  /api/bok-yfirlit?ar=2026   → { ar, felog:{ brunaholf:{manudir[12],timabil[6],samtals}, slokkvitaeki:{…} }, athugasemdir }
+//   GET  /api/bok-yfirlit?ar=2026   → { ar, felog:{ brunaholf:{manudir[12],timabil[6],samtals}, slokkvitaeki:{…} }, athugasemdir, an_felags }
+//   GET  /api/bok-yfirlit?ar=2026&utskattur=2026-09&felag=slokkvitaeki  → { radir[], an_vsk, vsk }  (færslurnar á bak við útskattinn)
 //   POST /api/bok-yfirlit { action:'skilad', felag, timabil:'2026-09', utskattur, innskattur }
 //        skráir hvað bókari SKILAÐI til Skattsins fyrir tímabilið → mismunurinn við reiknaðar tölur er það sem
 //        leiðréttingarskýrsla þyrfti að bera. Báðar tölur tómar = skráningin hreinsuð.
@@ -41,11 +42,11 @@ exports.handler = async (event) => {
     const fra = ar + '-01-01', til = (ar + 1) + '-01-01';
     const [sl, slVoid, stolpi, bh, innkaup, redder, timabil, undirfl, kuf] = await Promise.all([
       // Slökkvitæki: útgáfudagur = invoiced_at, annars created_at (sótt á báðum og síað hér — PostgREST á ekki coalesce í síu)
-      allt('solur?select=invoiced_at,created_at,upphaed_an_vsk,vsk_upphaed,hidden,credit_of&status=eq.final&or=(invoiced_at.gte.' + fra + ',created_at.gte.' + fra + ')'),
+      allt('solur?select=num,customer_nafn,customer_id,invoiced_at,created_at,upphaed_an_vsk,vsk_upphaed,hidden,credit_of&status=eq.final&or=(invoiced_at.gte.' + fra + ',created_at.gte.' + fra + ')'),
       allt('solur?select=id&status=eq.void'),
-      allt('stolpi_reikningar?select=dags,upphaed&dags=gte.' + fra + '&dags=lt.' + til),
-      allt('invoices?select=utgafudagur,hofudstoll,upphaed_total&source=eq.payday&utgafudagur=gte.' + fra + '&utgafudagur=lt.' + til),
-      allt('v_bok_innkaup?select=felag,dags,flokkur,upphaed,upphaed_an_vsk,vsk,seljandi,reikningsnr,stada,innskattur_fradrattarbaer,id&dags=gte.' + fra + '&dags=lt.' + til + '&stada=neq.hunsad&gjaldmidill=eq.ISK'),   // erlendar upphæðir eru ekki krónur — teljast ekki fyrr en gengi er skráð
+      allt('stolpi_reikningar?select=reikn_nr,nafn,dags,upphaed&dags=gte.' + fra + '&dags=lt.' + til),
+      allt('invoices?select=tilvisun,customer_name,payday_invoice_id,utgafudagur,hofudstoll,upphaed_total&source=eq.payday&utgafudagur=gte.' + fra + '&utgafudagur=lt.' + til),
+      allt('v_bok_innkaup?select=felag,dags,flokkur,upphaed,upphaed_an_vsk,vsk,vsk_24,vsk_11,seljandi,reikningsnr,stada,innskattur_fradrattarbaer,id&dags=gte.' + fra + '&dags=lt.' + til + '&stada=neq.hunsad&gjaldmidill=eq.ISK'),   // erlendar upphæðir eru ekki krónur — teljast ekki fyrr en gengi er skráð
       allt('redder_invoices?select=invoice_nr,dagsetning,an_vsk,m_vsk&dagsetning=gte.' + fra + '&dagsetning=lt.' + til),
       allt('bok_timabil?select=felag,timabil,stada,tolur&timabil=gte.' + ar + '-01&timabil=lte.' + ar + '-12'),
       allt('bok_undirflokkar?select=id,heiti,yfirflokkur,rod&order=rod'),
@@ -54,11 +55,17 @@ exports.handler = async (event) => {
     ]);
     const ufAf = new Map(kuf.map((r) => [r.id, r.undirflokkur]));
     const ogild = new Set(slVoid.map((r) => Number(r.id)));
+    const salan = {
+      sl: Y.anNotuAOgilda(sl.filter((r) => !r.hidden), ogild).map((r) => ({ d: String(r.invoiced_at || r.created_at).slice(0, 10), an_vsk: r.upphaed_an_vsk, vsk: r.vsk_upphaed,
+        nr: r.num, nafn: r.customer_nafn, slod: r.customer_id ? 'https://slokkvitaeki.netlify.app/#company/' + r.customer_id : null })),
+      stolpi: stolpi.map((r) => ({ d: r.dags, upphaed: r.upphaed, nr: r.reikn_nr, nafn: r.nafn })),
+      bh: bh.map((r) => ({ d: r.utgafudagur, an_vsk: r.hofudstoll, vsk: (+r.upphaed_total || 0) - (+r.hofudstoll || 0),
+        nr: r.tilvisun, nafn: r.customer_name, slod: r.payday_invoice_id ? 'https://app.payday.is/is/invoice/' + r.payday_invoice_id + '/' : null })),
+    };
+    if (p.utskattur) return B.json(200, Y.utskattsfaerslur(salan, String(p.felag || ''), String(p.utskattur)));
     const yfirlit = Y.safna(ar, {
-      sl: Y.anNotuAOgilda(sl.filter((r) => !r.hidden), ogild).map((r) => ({ d: String(r.invoiced_at || r.created_at).slice(0, 10), an_vsk: r.upphaed_an_vsk, vsk: r.vsk_upphaed })),
-      stolpi: stolpi.map((r) => ({ d: r.dags, upphaed: r.upphaed })),
-      bh: bh.map((r) => ({ d: r.utgafudagur, an_vsk: r.hofudstoll, vsk: (+r.upphaed_total || 0) - (+r.hofudstoll || 0) })),
-      innkaup: innkaup.map((r) => ({ felag: r.felag, d: r.dags, flokkur: ufAf.get(r.id) || r.flokkur, an_vsk: r.upphaed_an_vsk != null ? r.upphaed_an_vsk : (+r.upphaed || 0) - (+r.vsk || 0), vsk: r.vsk, seljandi: r.seljandi, reikningsnr: r.reikningsnr, fradrattur: r.innskattur_fradrattarbaer })),
+      ...salan,
+      innkaup: innkaup.map((r) => ({ felag: r.felag, d: r.dags, flokkur: ufAf.get(r.id) || r.flokkur, an_vsk: r.upphaed_an_vsk != null ? r.upphaed_an_vsk : (+r.upphaed || 0) - (+r.vsk || 0), vsk: r.vsk, vsk_24: r.vsk_24, vsk_11: r.vsk_11, seljandi: r.seljandi, reikningsnr: r.reikningsnr, fradrattur: r.innskattur_fradrattarbaer })),
       redder: redder.map((r) => ({ d: r.dagsetning, nr: r.invoice_nr, flokkur: 'brunathettiefni', an_vsk: r.an_vsk, vsk: (+r.m_vsk || 0) - (+r.an_vsk || 0) })),
       timabil,
     });

@@ -12,11 +12,18 @@ const MAN = ['jan', 'feb', 'mar', 'apr', 'maí', 'jún', 'júl', 'ágú', 'sep',
 const tala = (v) => (v == null || v === '' || isNaN(+v) ? 0 : +v);
 const manIx = (d, ar) => { const m = /^(\d{4})-(\d{2})/.exec(String(d || '')); return m && +m[1] === ar ? +m[2] - 1 : -1; };
 const nrLykill = (s) => String(s || '').replace(/\D/g, '').replace(/^0+/, '');
+/* VSK-þrep einnar færslu af hlutfallinu VSK / án VSK. Annað = blandaður reikningur, 0 % eða rúnun sem passar hvorugt. */
+const threp = (an, vsk) => {
+  const a = tala(an), v = tala(vsk), bil = Math.max(2, Math.abs(a) * 0.002);
+  return Math.abs(v - a * 0.24) <= bil ? '24' : Math.abs(v - a * 0.11) <= bil ? '11' : 'annad';
+};
+const THREP = ['utsk_24', 'utsk_11', 'utsk_annad', 'innsk_24', 'innsk_11', 'innsk_annad'];
 
 function tomtFelag(ar) {
   return {
     manudir: MAN.map((heiti, i) => ({ man: ar + '-' + String(i + 1).padStart(2, '0'), heiti, sala: 0, utskattur: 0, solufjoldi: 0, sala_ur_stolpa: 0,
-      innkaup: 0, innskattur: 0, innskattur_hafnad: 0, skjol: 0, skjol_an_vsk: 0, flokkar: {} })),
+      innkaup: 0, innskattur: 0, innskattur_hafnad: 0, skjol: 0, skjol_an_vsk: 0, flokkar: {},
+      utsk_24: 0, utsk_11: 0, utsk_annad: 0, innsk_24: 0, innsk_11: 0, innsk_annad: 0 })),
     timabil: [0, 2, 4, 6, 8, 10].map((i) => ({ timabil: ar + '-' + String(i + 1).padStart(2, '0'), heiti: MAN[i] + '–' + MAN[i + 1], utskattur: 0, innskattur: 0, til_greidslu: 0, skilad: null, mismunur: null, stada: 'opid' })),
   };
 }
@@ -25,7 +32,7 @@ function tomtFelag(ar) {
  *       redder:[{d,nr,an_vsk,vsk}], timabil:[{felag,timabil,stada,tolur}] } */
 function safna(ar, g) {
   const ut = { ar, felog: { brunaholf: tomtFelag(ar), slokkvitaeki: tomtFelag(ar) }, athugasemdir: [] };
-  const sala = (felag, d, an, vsk) => { const i = manIx(d, ar); if (i < 0) return null; const m = ut.felog[felag].manudir[i]; m.sala += tala(an); m.utskattur += tala(vsk); m.solufjoldi++; return m; };
+  const sala = (felag, d, an, vsk) => { const i = manIx(d, ar); if (i < 0) return null; const m = ut.felog[felag].manudir[i]; m.sala += tala(an); m.utskattur += tala(vsk); m['utsk_' + threp(an, vsk)] += tala(vsk); m.solufjoldi++; return m; };
   (g.sl || []).forEach((r) => sala('slokkvitaeki', r.d, r.an_vsk, r.vsk));
   (g.bh || []).forEach((r) => sala('brunaholf', r.d, r.an_vsk, r.vsk));
   // Stólpi (eldra sölukerfi Slökkvitækja, til maí 2026) geymir aðeins heildarupphæð. VSK er ÁÆTLAÐUR 24/124 og
@@ -38,9 +45,12 @@ function safna(ar, g) {
 
   // fradrattur === false: bókari/Agnar hefur úrskurðað að innskattur fáist ekki (einkaúttekt, fólksbíll, risna …).
   // Kostnaðurinn telst áfram, VSK-inn ekki — hann er sýndur sér sem „innskattur_hafnad“.
-  const kaup = (felag, d, flokkur, an, vsk, vskVantar, fradrattur) => {
+  const kaup = (felag, d, flokkur, an, vsk, vskVantar, fradrattur, vsk24, vsk11) => {
     const i = manIx(d, ar); if (i < 0 || !ut.felog[felag]) return;
-    const m = ut.felog[felag].manudir[i]; m.innkaup += tala(an); if (fradrattur === false) m.innskattur_hafnad += tala(vsk); else m.innskattur += tala(vsk); m.skjol++; if (vskVantar) m.skjol_an_vsk++;
+    const m = ut.felog[felag].manudir[i]; m.innkaup += tala(an); if (fradrattur === false) m.innskattur_hafnad += tala(vsk); else {
+      m.innskattur += tala(vsk); m.innsk_24 += tala(vsk24); m.innsk_11 += tala(vsk11); m.innsk_annad += tala(vsk) - tala(vsk24) - tala(vsk11);   // annað = ósundurliðað á skjalinu
+    }
+    m.skjol++; if (vskVantar) m.skjol_an_vsk++;
     const f = (m.flokkar[flokkur || 'annad'] = m.flokkar[flokkur || 'annad'] || { an_vsk: 0, vsk: 0, n: 0 }); f.an_vsk += tala(an); f.vsk += tala(vsk); f.n++;
   };
   const redderLesid = new Set();
@@ -48,19 +58,26 @@ function safna(ar, g) {
   (g.innkaup || []).forEach((r) => {
     if (!FELOG.includes(r.felag)) { ovist++; return; }
     if (/redder/i.test(String(r.seljandi || ''))) redderLesid.add(nrLykill(r.reikningsnr));
-    kaup(r.felag, r.d, r.flokkur, r.an_vsk, r.vsk, r.vsk == null, r.fradrattur);
+    kaup(r.felag, r.d, r.flokkur, r.an_vsk, r.vsk, r.vsk == null, r.fradrattur, r.vsk_24, r.vsk_11);
   });
   if (ovist) ut.athugasemdir.push(ovist + ' innkaupaskjöl eru án félags (kaupandi óþekktur) og teljast hvergi fyrr en þau eru flokkuð.');
   // Redder-reikningar Brunahólfs eru til í sér töflu. Sami reikningur lesinn úr pósti/Drive telst aðeins einu sinni.
-  (g.redder || []).forEach((r) => { if (!redderLesid.has(nrLykill(r.nr))) kaup('brunaholf', r.d, r.flokkur || 'efni', r.an_vsk, r.vsk, false); });
+  (g.redder || []).forEach((r) => { if (!redderLesid.has(nrLykill(r.nr))) { const t = threp(r.an_vsk, r.vsk); kaup('brunaholf', r.d, r.flokkur || 'efni', r.an_vsk, r.vsk, false, undefined, t === '24' ? r.vsk : 0, t === '11' ? r.vsk : 0); } });
+  ut.an_felags = ovist;
 
   const skil = {}; (g.timabil || []).forEach((t) => { skil[t.felag + '|' + t.timabil] = t; });
   FELOG.forEach((felag) => {
     const f = ut.felog[felag];
-    f.manudir.forEach((m) => { ['sala', 'utskattur', 'sala_ur_stolpa', 'innkaup', 'innskattur', 'innskattur_hafnad'].forEach((k) => { m[k] = Math.round(m[k]); }); m.til_greidslu = m.utskattur - m.innskattur; });
+    f.manudir.forEach((m) => {
+      ['sala', 'utskattur', 'sala_ur_stolpa', 'innkaup', 'innskattur', 'innskattur_hafnad', ...THREP].forEach((k) => { m[k] = Math.round(m[k]); });
+      // Rúnunarafgangur (mest 2 kr.) fer á 24 % svo þrepin leggist alltaf saman í heildartöluna.
+      [['utsk', 'utskattur'], ['innsk', 'innskattur']].forEach(([k, h]) => { const d = m[h] - m[k + '_24'] - m[k + '_11'] - m[k + '_annad']; if (d && Math.abs(d) <= 2) m[k + '_24'] += d; });
+      m.til_greidslu = m.utskattur - m.innskattur;
+    });
     f.timabil.forEach((t, i) => {
       const a = f.manudir[i * 2], b = f.manudir[i * 2 + 1];
       t.utskattur = a.utskattur + b.utskattur; t.innskattur = a.innskattur + b.innskattur; t.til_greidslu = t.utskattur - t.innskattur;
+      THREP.forEach((k) => { t[k] = a[k] + b[k]; });
       const s = skil[felag + '|' + t.timabil];
       if (s) {
         t.stada = s.stada || 'opid';
@@ -72,7 +89,7 @@ function safna(ar, g) {
         }
       }
     });
-    f.samtals = ['sala', 'utskattur', 'innkaup', 'innskattur', 'innskattur_hafnad', 'til_greidslu', 'skjol', 'solufjoldi'].reduce((o, k) => { o[k] = f.manudir.reduce((s, m) => s + m[k], 0); return o; }, {});
+    f.samtals = ['sala', 'utskattur', 'innkaup', 'innskattur', 'innskattur_hafnad', 'til_greidslu', 'skjol', 'skjol_an_vsk', 'solufjoldi', ...THREP].reduce((o, k) => { o[k] = f.manudir.reduce((s, m) => s + m[k], 0); return o; }, {});
   });
   return ut;
 }
@@ -98,4 +115,16 @@ function yfirfaraSkil(b, ar) {
   return { rad: { felag, timabil, tolur: { utskattur: u, innskattur: i }, stada: 'skilad' } };
 }
 
-module.exports = { FELOG, MAN, safna, yfirfaraSkil, nrLykill, anNotuAOgilda };
+/* Færslurnar á bak við útskatt eins mánaðar, sama val og í safna(). g eins og safna() nema raðirnar bera auk þess
+ * { nr, nafn, slod }. Skilar { radir, an_vsk, vsk } raðað eftir dagsetningu. */
+function utskattsfaerslur(g, felag, man) {
+  const i = /^(\d{4})-(\d{2})$/.exec(String(man || ''));
+  if (!i || !FELOG.includes(felag)) return { radir: [], an_vsk: 0, vsk: 0 };
+  const i1 = (r, an, vsk, uppruni) => ({ dags: String(r.d).slice(0, 10), nr: r.nr || '', nafn: r.nafn || '', an_vsk: tala(an), vsk: tala(vsk), threp: threp(an, vsk), uppruni, slod: r.slod || null });
+  const radir = felag === 'brunaholf' ? (g.bh || []).map((r) => i1(r, r.an_vsk, r.vsk, 'Payday'))
+    : [...(g.sl || []).map((r) => i1(r, r.an_vsk, r.vsk, 'Sala')), ...(g.stolpi || []).map((r) => { const u = tala(r.upphaed); return i1(r, u / 1.24, u - u / 1.24, 'Stólpi (VSK áætlaður)'); })];
+  const ut = radir.filter((r) => r.dags.slice(0, 7) === man).sort((a, b) => a.dags.localeCompare(b.dags) || String(a.nr).localeCompare(String(b.nr)));
+  return { radir: ut, an_vsk: Math.round(ut.reduce((s, r) => s + r.an_vsk, 0)), vsk: Math.round(ut.reduce((s, r) => s + r.vsk, 0)) };
+}
+
+module.exports = { FELOG, MAN, safna, yfirfaraSkil, nrLykill, anNotuAOgilda, utskattsfaerslur, threp };

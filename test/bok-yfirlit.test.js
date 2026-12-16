@@ -97,3 +97,27 @@ test('Stólpi: mánuðurinn er rúnnaður, ekki hver reikningur; athugasemdin ne
   const y2 = Y.safna(2026, { stolpi: [{ d: '2026-01-15', upphaed: 1240 }] });
   assert.ok(y2.athugasemdir.some((a) => /Slökkvitæki jan: 1 reikningar/.test(a)));
 });
+
+// ── 16.12.2026: VSK-þrep og færslurnar á bak við útskattinn ──
+test('VSK-þrep: 24 %, 11 % og blandað aðgreind og leggjast saman í heildartöluna; ósundurliðaður innskattur sér', () => {
+  const g = {
+    bh: [{ d: '2026-09-01', an_vsk: 1000, vsk: 240 }, { d: '2026-09-02', an_vsk: 1000, vsk: 110 }, { d: '2026-09-03', an_vsk: 1000, vsk: 180 }],
+    innkaup: [{ felag: 'brunaholf', d: '2026-09-05', an_vsk: 100, vsk: 35, vsk_24: 24, vsk_11: 11, reikningsnr: '1' }, { felag: 'brunaholf', d: '2026-10-05', an_vsk: 100, vsk: 24, reikningsnr: '2' }],
+  };
+  const bh = Y.safna(2026, g).felog.brunaholf;
+  const m = bh.manudir[8];
+  assert.deepStrictEqual([m.utsk_24, m.utsk_11, m.utsk_annad, m.utskattur], [240, 110, 180, 530]);
+  assert.deepStrictEqual([m.innsk_24, m.innsk_11, m.innsk_annad, m.innskattur], [24, 11, 0, 35]);
+  assert.strictEqual(bh.manudir[9].innsk_annad, 24);
+  assert.deepStrictEqual([bh.timabil[4].utsk_11, bh.timabil[4].innsk_annad, bh.samtals.utsk_24], [110, 24, 240]);
+});
+test('færslurnar á bak við útskattinn leggjast saman í sömu tölu og mánuðurinn', () => {
+  const g = grunnur(), y = Y.safna(2026, g);
+  const sep = Y.utskattsfaerslur(g, 'slokkvitaeki', '2026-09');
+  assert.strictEqual(sep.radir.length, 2);
+  assert.strictEqual(sep.vsk, y.felog.slokkvitaeki.manudir[8].utskattur);
+  assert.strictEqual(Y.utskattsfaerslur(g, 'slokkvitaeki', '2026-01').vsk, y.felog.slokkvitaeki.manudir[0].utskattur);   // Stólpi með
+  assert.strictEqual(Y.utskattsfaerslur(g, 'brunaholf', '2026-09').vsk, 2400);
+  assert.deepStrictEqual(Y.utskattsfaerslur(g, 'baedi', '2026-09').radir, []);
+  assert.strictEqual(y.an_felags, 1);
+});
