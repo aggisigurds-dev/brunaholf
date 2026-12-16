@@ -96,7 +96,7 @@
       + '<div style="margin-top:10px"><button type="button" class="adal" id="prenta">Prenta</button></div></div>'
       + h.haedir.map((x) => '<div class="kort" data-haed="' + esc(x.haed) + '"><h3>' + esc(haedHeiti(x.haed)) + '</h3>'
         + x.rymi.map((r) => rodHtml(r, false)).join('')
-        + (!x.rymi.length ? x.samtals_rod.map((r) => rodHtml(r, false)).join('') : '')
+        + (x.ur_samtals ? x.samtals_rod.map((r) => rodHtml(r, false)).join('') : '')
         + x.skrad.map((r) => rodHtml(r, true)).join('')
         + '<div class="samtals"><span>Mælt ' + tala(x.maelt) + ' m²</span>' + (x.vanskrad ? '<span class="flagg">Vanskráð um ' + tala(x.maelt - x.skrad_m2) + ' m²</span>' : '') + '</div>'
         + '<button type="button" class="nytt" style="margin-top:8px">+ Bæta við rými</button></div>').join('');
@@ -104,7 +104,7 @@
     $('prent').innerHTML = '<h1>' + esc(h.heimilisfang) + '</h1><div>' + (h.landnr ? 'Landnúmer ' + esc(h.landnr) + ' · ' : '') + 'Rýmismæling, ' + new Date().toLocaleDateString('de-DE') + '</div>'
       + '<h2>Samanburður við skráningu</h2>' + yfirlit
       + h.haedir.map((x) => '<h2>' + esc(haedHeiti(x.haed)) + '</h2><table><thead><tr><th>Rými</th><th>m²</th></tr></thead><tbody>'
-        + (x.rymi.length ? x.rymi : x.samtals_rod).map((r) => '<tr><td>' + esc(x.rymi.length ? r.rymi : 'Hæðin öll') + '</td><td>' + tala(+r.m2) + '</td></tr>').join('')
+        + (x.ur_samtals ? x.samtals_rod : x.rymi).map((r) => '<tr><td>' + esc(x.ur_samtals ? 'Hæðin öll' : r.rymi) + '</td><td>' + tala(+r.m2) + '</td></tr>').join('')
         + '</tbody><tfoot><tr><th>Samtals mælt</th><th>' + tala(x.maelt) + '</th></tr></tfoot></table>').join('');
   }
 

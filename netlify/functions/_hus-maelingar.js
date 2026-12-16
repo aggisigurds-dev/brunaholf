@@ -10,14 +10,16 @@ const erRymi = (r) => !erSamtals(r) && !erSkrad(r);
 const summa = (radir) => Math.round(radir.reduce((s, r) => s + (+r.m2 || 0), 0) * 100) / 100;
 const rodun = (h) => { const i = HAED_ROD.indexOf(h); return i < 0 ? HAED_ROD.length : i; };
 
-/* Mælt = summa rýmanna; sé engin rýmisröð gildir geymda SAMTALS-röðin (t.d. áætlaður bílskúr).
+/* Mælt = summa rýmanna; meðan engin rýmisröð ber fermetra gildir geymda SAMTALS-röðin (t.d. áætlaður bílskúr).
  * Vanskráð = mælt nýtanlegt flatarmál (innanmál) er stærra en skráð ytra mál: þá getur skráningin ekki staðist. */
 function haed(nafn, radir) {
   const rymi = radir.filter(erRymi), skrad = radir.filter(erSkrad), samt = radir.filter(erSamtals);
-  const maelt = rymi.length ? summa(rymi) : samt.length ? summa(samt) : null;
+  const urSamtals = samt.length > 0 && !(summa(rymi) > 0);
+  const maelt = urSamtals ? summa(samt) : rymi.length ? summa(rymi) : null;
+  const grunnur = urSamtals ? samt : rymi;
   const sk = skrad.length ? summa(skrad) : null;
   const hlutfall = maelt != null && sk ? Math.round((maelt / sk) * 1000) / 10 : null;
-  return { haed: nafn, rymi, skrad, samtals_rod: samt, maelt, aaetlad: !rymi.some((r) => r.flokkur === 'nytanlegt') && [...rymi, ...samt].some((r) => r.flokkur === 'aaetlad'),
+  return { haed: nafn, rymi, skrad, samtals_rod: samt, ur_samtals: urSamtals, maelt, aaetlad: !grunnur.some((r) => r.flokkur === 'nytanlegt') && grunnur.some((r) => r.flokkur === 'aaetlad'),
     skrad_m2: sk, hlutfall, vanskrad: maelt != null && sk != null && maelt > sk };
 }
 

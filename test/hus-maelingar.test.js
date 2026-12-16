@@ -19,7 +19,7 @@ globalThis.fetch = async (input, init = {}) => {
   if (!url.startsWith('https://x.test/rest/v1/hus_maelingar')) return svar([]);
   const id = (url.match(/id=eq\.([0-9a-f-]+)/) || [])[1], haed = (url.match(/haed=eq\.([^&]+)/) || [])[1];
   const m = init.method || 'GET';
-  if (m === 'GET') return svar(haed ? DB.filter((r) => r.haed === haed) : DB);
+  if (m === 'GET') return svar(id ? DB.filter((r) => r.id === id) : haed ? DB.filter((r) => r.haed === haed) : DB);
   if (m === 'PATCH') { const r = DB.find((x) => x.id === id); if (r) Object.assign(r, JSON.parse(init.body)); return svar(r ? [{ ...r }] : []); }
   if (m === 'DELETE') { const i = DB.findIndex((x) => x.id === id); return svar(i < 0 ? [] : DB.splice(i, 1)); }
   const ny = { id: ID(99), ...JSON.parse(init.body) }; DB.push(ny); return svar([{ ...ny }]);
@@ -53,6 +53,21 @@ test('breyting, eyðing og endurheimt halda SAMTALS-röð hæðarinnar réttri',
   await post({ action: 'endurheimta', rad: e.body.rad });
   assert.equal(samt(), 55);
   assert.equal(DB.find((r) => r.id === ID(2)).rymi, 'Herbergi');
+});
+
+test('sjálfstæð SAMTALS-tala (áætluð eða mæld án rýma) lifir af nýtt rými, breytingu og eyðingu', async () => {
+  for (const flokkur of ['aaetlad', 'nytanlegt']) {
+    DB = upphaf();
+    DB.find((r) => r.id === ID(7)).flokkur = flokkur;
+    const bilskur = () => H.husin(DB)[0].haedir.find((x) => x.haed === 'bilskur');
+    const samt = () => DB.find((r) => r.id === ID(7)).m2;
+    const ny = await post({ action: 'nytt', heimilisfang: 'Prófgata 1', haed: 'bilskur', rymi: '', m2: 0 });
+    assert.deepEqual([samt(), bilskur().maelt, bilskur().ur_samtals], [20, 20, true], flokkur);
+    await post({ action: 'vista', id: ny.body.rad.id, m2: '5' });
+    assert.deepEqual([samt(), bilskur().maelt], [20, 5], flokkur);
+    await post({ action: 'eyda', id: ny.body.rad.id });
+    assert.deepEqual([samt(), bilskur().maelt], [20, 20], flokkur);
+  }
 });
 
 test('óinnskráður fær 401 og ekkert er skrifað', async () => {

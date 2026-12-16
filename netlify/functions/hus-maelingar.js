@@ -32,12 +32,22 @@ async function allar() {
   }
 }
 
-/* Geymda SAMTALS-röðin = summa rýma hæðarinnar. Hæð án rýmisraða heldur sinni tölu (hún er þá eina mælingin). */
-async function uppfaeraSamtals(heimilisfang, haed) {
+/* Geymda SAMTALS-röðin er aðeins uppfærð þegar hún ER summa rýmanna, þ.e. var það fyrir breytinguna. Sjálfstæð tala
+ * (áætlun, eða mæling sem var skráð án rýma) er aldrei yfirskrifuð. */
+async function samtalsStada(heimilisfang, haed) {
   const radir = await sb(`hus_maelingar?select=id,rymi,m2,flokkur&heimilisfang=eq.${encodeURIComponent(heimilisfang)}&haed=eq.${encodeURIComponent(haed)}`);
-  const rymi = radir.filter(H.erRymi), samt = radir.filter(H.erSamtals);
-  if (!rymi.length || samt.length !== 1 || +samt[0].m2 === H.summa(rymi)) return;
-  await sb(`hus_maelingar?id=eq.${samt[0].id}`, { method: 'PATCH', body: JSON.stringify({ m2: H.summa(rymi), updated_at: new Date().toISOString() }) });
+  const samt = radir.filter(H.erSamtals), rymi = radir.filter(H.erRymi);
+  return { rod: rymi.length && samt.length === 1 && samt[0].flokkur !== 'aaetlad' ? samt[0] : null, summa: H.summa(rymi) };
+}
+async function medSamtolu(heimilisfang, haed, adgerd) {
+  const fyrir = await samtalsStada(heimilisfang, haed);
+  const afleidd = fyrir.rod && +fyrir.rod.m2 === fyrir.summa;
+  const radir = await adgerd();
+  if (afleidd && radir && radir.length && !H.erSamtals(radir[0])) {
+    const eftir = await samtalsStada(heimilisfang, haed);
+    if (eftir.rod && +eftir.rod.m2 !== eftir.summa) await sb(`hus_maelingar?id=eq.${eftir.rod.id}`, { method: 'PATCH', body: JSON.stringify({ m2: eftir.summa, updated_at: new Date().toISOString() }) });
+  }
+  return radir;
 }
 
 exports.handler = async (event) => {
@@ -51,10 +61,11 @@ exports.handler = async (event) => {
     if (b.action === 'vista' || b.action === 'eyda') {
       if (!UUID.test(String(b.id || ''))) return svar(400, { error: 'Auðkenni vantar' });
       const slod = `hus_maelingar?id=eq.${b.id}`;
-      const radir = b.action === 'eyda' ? await sb(slod, { method: 'DELETE', headers: skila })
-        : await sb(slod, { method: 'PATCH', headers: skila, body: JSON.stringify({ ...H.reitir(b), updated_at: nu }) });
+      const [til] = (await sb(`${slod}&select=heimilisfang,haed`)) || [];
+      if (!til) return svar(404, { error: 'Röðin finnst ekki' });
+      const radir = await medSamtolu(til.heimilisfang, til.haed, () => (b.action === 'eyda' ? sb(slod, { method: 'DELETE', headers: skila })
+        : sb(slod, { method: 'PATCH', headers: skila, body: JSON.stringify({ ...H.reitir(b), updated_at: nu }) })));
       if (!radir || !radir.length) return svar(404, { error: 'Röðin finnst ekki' });
-      if (!H.erSamtals(radir[0])) await uppfaeraSamtals(radir[0].heimilisfang, radir[0].haed);
       return svar(200, { ok: true, rad: radir[0] });
     }
     if (b.action === 'nytt' || b.action === 'endurheimta') {
@@ -63,8 +74,7 @@ exports.handler = async (event) => {
       if (!heimilisfang || !haed) return svar(400, { error: 'Heimilisfang og hæð þarf til að vita hvar rýmið á heima' });
       const ny = { ...H.reitir({ rymi: g.rymi || '', m2: g.m2 || 0, flokkur: g.flokkur, athugasemd: g.athugasemd }), heimilisfang, haed, landnr: g.landnr || null, source: g.source || 'handvirkt', updated_at: nu };
       if (b.action === 'endurheimta') for (const k of DALKAR) if (g[k] !== undefined) ny[k] = g[k];
-      const [rad] = await sb('hus_maelingar', { method: 'POST', headers: skila, body: JSON.stringify(ny) });
-      if (!H.erSamtals(rad)) await uppfaeraSamtals(heimilisfang, haed);
+      const [rad] = await medSamtolu(heimilisfang, haed, () => sb('hus_maelingar', { method: 'POST', headers: skila, body: JSON.stringify(ny) }));
       return svar(200, { ok: true, rad });
     }
     return svar(400, { error: 'action óþekkt' });
