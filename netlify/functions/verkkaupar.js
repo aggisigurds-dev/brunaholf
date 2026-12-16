@@ -993,19 +993,19 @@ const SAMNINGA_AKTIONIR = new Set(['samningur', 'samningur_eyda', 'punktur', 'pu
 const { netfongIr } = N;
 
 async function samningar() {
-  const fra45 = new Date(Date.now() - 45 * 864e5).toISOString().slice(0, 10);
+  const fra60 = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
   const [sam, uppr, pkt, post, info] = await Promise.all([
     sb('vk_samningar?select=id,heiti,greidandi,stada,upphaed,naesta_skref,uppruni,created_at,updated_at,updated_by&deleted_at=is.null&stada=neq.hunsad&order=updated_at.desc&limit=300'),
     sb('vk_samningar?select=uppruni&uppruni=not.is.null&limit=3000'),
     sb('vk_punktar?select=id,samningur_id,texti,hofundur,created_at&deleted_at=is.null&order=created_at.desc&limit=600'),
-    sb('email_digest?select=id,account,sender_name,sender_email,to_addresses,subject,received_at&subject=ilike.*tilbo*' + ekkiPersonulegt
-      + '&received_at=gte.' + fra45 + 'T00:00:00Z&order=received_at.desc&limit=250').catch(() => []),
+    sb('email_digest?select=id,account,sender_name,sender_email,to_addresses,subject,received_at&or=' + encodeURIComponent('(subject.ilike.*tilbo*,subject.ilike.*útboð*,subject.ilike.*utbod*,subject.ilike.*verðfyrirspurn*)') + ekkiPersonulegt
+      + '&received_at=gte.' + fra60 + 'T00:00:00Z&order=received_at.desc&limit=400').catch(() => []),
     sb('customer_info?select=customer_name,contact_email,invoice_email').catch(() => []),
   ]);
   const kunniNetfangs = new Map();
   for (const i of info) for (const e of netfongIr([i.contact_email, i.invoice_email].join(' '))) if (!kunniNetfangs.has(e)) kunniNetfangs.set(e, i.customer_name);
   const skrad = new Set(uppr.map((r) => String(r.uppruni || '').toLowerCase()));
-  const tillogur = N.tilbodsTillogur(post, { skrad, kunniNetfangs, hamark: 10 });
+  const tillogur = N.tilbodsTillogur(post, { skrad, kunniNetfangs, hamark: 15 });
   const perVerk = new Map();
   for (const p of pkt) if (p.samningur_id) { const l = perVerk.get(p.samningur_id) || []; if (l.length < 30) l.push(p); perVerk.set(p.samningur_id, l); }
   return json(200, {

@@ -305,12 +305,20 @@ function tilbodsTillogur(post, { skrad = new Set(), kunniNetfangs = new Map(), h
   // 16.12.2026 (Agnar: „Fullt af vidskiptavinum fra slokkvitæki eru inni hja brunaholf.. taka ut"): þráður sem er AÐEINS í
   // Slökkvitækis-hólfi (slokkvitaeki@ / eldklar@) er tilboð Slökkvitækis — nema mótaðilinn sé skráður greiðandi Brunahólfs.
   const okkarKunni = (t) => { const e = (t.motadili && t.motadili.netfang) || t.tilAdila; return !!(e && kunniNetfangs.has(e)); };
-  const tillogur = [...thraedir.values()].filter((t) => t.fraOkkur && (t.bhHolf || okkarKunni(t))).slice(0, hamark).map((t) => {
+  // Útboð og verðfyrirspurnir sem enginn hefur svarað (aðeins Brunahólfs-hólf) → 'fyrirspurn', osvarad. Þak 5 svo útboðstilkynningar
+  // og fréttabréf ýti ekki raunverulegum tilboðsþráðum út.
+  const erUtbod = (t) => !t.fraOkkur && t.bhHolf && /útboð|utbod|verðfyrirspurn/i.test(t.efni);
+  let osvOrd = 0;
+  const valdir = [...thraedir.values()].filter((t) => (t.fraOkkur && (t.bhHolf || okkarKunni(t))) || erUtbod(t))
+    .filter((t) => !erUtbod(t) || ++osvOrd <= 5);
+  valdir.sort((a, b) => String(b.sidast).localeCompare(String(a.sidast)));
+  return valdir.slice(0, hamark).map((t) => {
     const md = t.motadili || (t.tilAdila ? { netfang: t.tilAdila, nafn: null } : null);
+    const osvarad = erUtbod(t);
     return { uppruni: t.uppruni, efni: t.efni, sidast: t.sidast, holf: t.holf, fjoldi: t.fjoldi, motadili: md,
-      greidandi: (md && kunniNetfangs.get(md.netfang)) || null, stada: t.nyjastFraOkkur ? 'tilbod_sent' : 'i_vidraedum' };
+      greidandi: (md && kunniNetfangs.get(md.netfang)) || null,
+      stada: osvarad ? 'fyrirspurn' : (t.nyjastFraOkkur ? 'tilbod_sent' : 'i_vidraedum'), osvarad };
   });
-  return tillogur;
 }
 
 module.exports = { OKKAR, hreintEfni, netfongIr, tilbodsTillogur, anBrunaholfsSlodar, slokkvitaekiGreidendur, erSlokkvitaekisHolf, hreinAthugasemd, utreikningsAthugasemdir, vantarADrog, greidandaGat, heimilisLykill, gotuMynstur, INNRA, ALMENN_LEN, netfangaskra, verkYfirlit, samskiptaYfirlit, krofuYfirlit, beidnaYfirlit, smida, dagaFra };

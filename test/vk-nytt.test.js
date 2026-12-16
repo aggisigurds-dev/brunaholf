@@ -152,3 +152,66 @@ test('greidandaGat: netfang, Payday, taxti og misræmi heimilisfangs', () => {
   assert.deepStrictEqual(kr.heimilisfang_misraemi.map((x) => x.verk), ['Gullslètta 18']);
   assert.deepStrictEqual(kr.drog_vantar, [{ verk: 'Heklu reitur', manudur: '2026-11', vantar: ['heimilisfang'] }]);
 });
+
+// ---------- tilbodsTillogur (verkefnapípan): tilbúin gögn, enginn raunverulegur póstur ----------
+const BH = 'Brunaholf@brunaholf.is', SL = 'slokkvitaeki@brunaholf.is';
+const pst = (id, account, sender, to, subject, received_at) => ({ id, account, sender_name: null, sender_email: sender, to_addresses: to, subject, received_at });
+
+test('tilbodsTillogur: nýjasti póstur frá okkur → tilbod_sent, ekki ósvarað', () => {
+  const t = N.tilbodsTillogur([
+    pst(2, BH, BH, 'kunni@daemi.is', 'Sv: Tilboð í brunaþéttingar', '2026-12-10T10:00:00Z'),
+    pst(1, BH, 'kunni@daemi.is', BH, 'Tilboð í brunaþéttingar', '2026-12-09T10:00:00Z'),
+  ]);
+  assert.strictEqual(t.length, 1);
+  assert.strictEqual(t[0].stada, 'tilbod_sent');
+  assert.strictEqual(t[0].osvarad, false);
+  assert.strictEqual(t[0].fjoldi, 2);
+});
+
+test('tilbodsTillogur: nýjasti póstur frá mótaðila → i_vidraedum', () => {
+  const t = N.tilbodsTillogur([
+    pst(2, BH, 'kunni@daemi.is', BH, 'Re: Tilboð í brunaþéttingar', '2026-12-11T10:00:00Z'),
+    pst(1, BH, BH, 'kunni@daemi.is', 'Tilboð í brunaþéttingar', '2026-12-09T10:00:00Z'),
+  ]);
+  assert.strictEqual(t.length, 1);
+  assert.strictEqual(t[0].stada, 'i_vidraedum');
+  assert.strictEqual(t[0].osvarad, false);
+});
+
+test('tilbodsTillogur: ósvarað útboð í Brunahólfs-hólfi → fyrirspurn, osvarad', () => {
+  const t = N.tilbodsTillogur([pst(1, BH, 'kunni@daemi.is', BH, 'Útboð: brunavarnir í skóla', '2026-12-11T10:00:00Z')]);
+  assert.strictEqual(t.length, 1);
+  assert.strictEqual(t[0].stada, 'fyrirspurn');
+  assert.strictEqual(t[0].osvarad, true);
+});
+
+test('tilbodsTillogur: auglýsing og útboð aðeins í Slökkvitækis-hólfi detta út', () => {
+  const t = N.tilbodsTillogur([
+    pst(1, BH, 'kunni@daemi.is', BH, 'Tilboð mánaðarins', '2026-12-11T10:00:00Z'),
+    pst(2, SL, 'kunni@daemi.is', SL, 'Útboð: brunavarnir í skóla', '2026-12-10T10:00:00Z'),
+  ]);
+  assert.deepStrictEqual(t, []);
+});
+
+test('tilbodsTillogur: skráð þegar, Re:/Sv: sameinast, hamark, sjálfgildi', () => {
+  const post = [
+    pst(3, BH, BH, 'kunni@daemi.is', 'Sv: Re: Tilboð í brunaþéttingar', '2026-12-12T10:00:00Z'),
+    pst(2, BH, BH, 'kunni@daemi.is', 'Tilboð í lagnaleiðir', '2026-12-11T10:00:00Z'),
+    pst(1, BH, 'kunni@daemi.is', BH, 'tilboð í brunaþéttingar', '2026-12-10T10:00:00Z'),
+  ];
+  assert.strictEqual(N.tilbodsTillogur(post).length, 2);                       // án annars viðfangs kastar ekki
+  assert.strictEqual(N.tilbodsTillogur(post)[0].fjoldi, 2);                    // forskeyti sameina þráð
+  assert.strictEqual(N.tilbodsTillogur(post, { hamark: 1 }).length, 1);
+  const eftir = N.tilbodsTillogur(post, { skrad: new Set(['mail:tilboð í brunaþéttingar']) });
+  assert.deepStrictEqual(eftir.map((x) => x.efni), ['Tilboð í lagnaleiðir']);
+});
+
+test('tilbodsTillogur: þak 5 á ósvarað, svaraðir þræðir komast alltaf með', () => {
+  const post = [];
+  for (let i = 1; i <= 7; i++) post.push(pst(i, BH, 'kunni@daemi.is', BH, 'Útboð númer ' + i, '2026-12-1' + (i % 10) + 'T10:00:00Z'));
+  post.push(pst(20, BH, BH, 'kunni@daemi.is', 'Tilboð A', '2026-11-01T10:00:00Z'));
+  post.push(pst(21, BH, BH, 'kunni@daemi.is', 'Tilboð B', '2026-11-02T10:00:00Z'));
+  const t = N.tilbodsTillogur(post, { kunniNetfangs: new Map(), hamark: 15 });
+  assert.strictEqual(t.filter((x) => x.osvarad).length, 5);
+  assert.strictEqual(t.filter((x) => !x.osvarad).length, 2);
+});
