@@ -250,7 +250,11 @@ async function stofnaDrog({ dry, man, PG, alltDrog, resolvePayer, minni, ut }) {
 async function keyra(opts) {
   const dry = !!(opts && opts.dry);
   const manudir = manudirSemStanda(opts && opts.now);   // `now` aðeins fyrir próf — keyrslan notar rauntíma
-  const inMan = manudir.map(encodeURIComponent).join(',');
+  // 16.12.2026 (Agnar: „drögin þurfa að uppfærast við nýja tíma … og séu opin þangað til maður ýtir á staðfesta"): uppfærslan nær til ALLRA opinna
+  // draga síðustu 6 mánaða, ekki aðeins líðandi (+ fyrri fyrstu 3 dagana). Það sem læsir er 📌 Staðfesta, send/krafa send, falið eða Payday-tenging —
+  // venjuleg „Vista" í Gerð reikninga læsir engu. `manudir` (stofnun nýrra draga) er óbreytt.
+  const fraMan = (() => { const d = (opts && opts.now) || new Date(); const f = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 6, 1)); return `${f.getUTCFullYear()}-${String(f.getUTCMonth() + 1).padStart(2, '0')}`; })();
+  const tilMan = manudir[0];
   // Sameiginleg gögn beggja áfanga: Verðskrá, greiðendakort og reikningar (greiðandi, sjálfvirk tenging við Payday), öll drög.
   // Minnið er lesið SÉR: bregðist lesturinn má áfangi 0 ekki keyra (tómt minni lífgaði eydd drög), en áfangi 1 heldur áfram.
   const minniLestur = sbGet(`app_kv?select=value&key=eq.${MINNI}`).then((r) => ({ r }), (e) => ({ e }));
@@ -278,8 +282,8 @@ async function keyra(opts) {
   // Bregðist lesturinn skilar keyrslan samt því sem áfangi 0 gerði (skýrslan má ekki týna stofnuðum drögum).
   let drog, metaBy;
   try {
-    drog = await sbGet(`invoice_drafts?select=*&work_month=in.(${inMan})&status=in.(draft,overdue)&payday_invoice_id=is.null&order=work_month.desc,worksite_name.asc`);
-    const meta = await sbInn('krofur_yfirlit_meta?select=inv_key,sent,done', 'inv_key', drog.map((d) => K.draftKey(d)));
+    drog = await sbGet(`invoice_drafts?select=*&work_month=gte.${fraMan}&work_month=lte.${tilMan}&status=in.(draft,overdue)&payday_invoice_id=is.null&order=work_month.desc,worksite_name.asc`);
+    const meta = await sbInn('krofur_yfirlit_meta?select=inv_key,sent,done,hidden,confirmed,wf_state', 'inv_key', drog.map((d) => K.draftKey(d)));
     metaBy = new Map(meta.map((m) => [m.inv_key, m]));
   } catch (e) {
     ut.villur++; ut.linur.push({ villa: 'uppfærsla: ' + String(e.message || e) });
@@ -297,7 +301,9 @@ async function keyra(opts) {
       // 16.12.2026: hluti mánaðarins er á viðbótardragi (t.d. eftir „Aftengja") — að draga alla Tímaveruna inn tvíteldi hann.
       else if (VB.vidbotardrog(alltDrog, d.worksite_name, d.work_month).length) astaeda = 'viðbótardrag til';
       else if (/🔒\s*t[ií]mar/i.test(String(d.notes || ''))) astaeda = '🔒tímar í notes';
+      else if (mt.confirmed || (mt.wf_state && mt.wf_state.confirmed)) astaeda = '📌 staðfest';
       else if (mt.sent || mt.done) astaeda = mt.done ? '📨 krafa send' : '📤 sent í bókun';
+      else if (mt.hidden) astaeda = 'falið í Kröfu yfirliti';
       else if (tenging.has(K.draftKey(d))) astaeda = 'tengt Payday-reikningi';
       if (astaeda) { ut.sleppt++; ut.linur.push({ ...lina, sleppt: astaeda }); continue; }
 

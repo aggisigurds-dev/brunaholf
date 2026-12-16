@@ -72,7 +72,7 @@ async function keyraGata(opts) {
   const opin = verksins.filter((d) => ['draft', 'overdue'].includes(d.status) && d.payday_invoice_id == null);
   const vantar = manudir(now).filter((m) => !verksins.some((d) => d.work_month === m));
   const lyklar = [...opin.map((d) => K.draftKey(d)), ...vantar.map((m) => `draftinv|${VERK.drag}|${m}`)];
-  const meta = lyklar.length ? await sb(`krofur_yfirlit_meta?select=inv_key,sent,done,hidden&inv_key=in.${inLista(lyklar)}`) : [];
+  const meta = lyklar.length ? await sb(`krofur_yfirlit_meta?select=inv_key,sent,done,hidden,confirmed,wf_state&inv_key=in.${inLista(lyklar)}`) : [];
   const metaBy = new Map(meta.map((m) => [m.inv_key, m]));
 
   for (const d of opin) {
