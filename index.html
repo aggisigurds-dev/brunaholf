@@ -18878,8 +18878,9 @@ async function renderDrogstod(t){
   const LS = { get(k,d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(_){ return d; } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(_){} } };
   const SRC = { hub:'⌨', simi:'📱', postur:'✉', mynd:'🖼', rodd:'🎤' };
   const FEL = { slokkvitaeki:'Slökkvitæki', brunaholf:'Brunahólf' };
-  const CHK = [['timar','Tímar'],['efni','Efni'],['greidandi','Greiðandi & kt'],['upphaed','Upphæð'],['skjol','Skjöl'],['punktar','Punktar svaraðir']];
-  const VANTAR = { timar:'Vantar tíma', efni:'Efni óyfirfarið', greidandi:'Vantar greiðanda', upphaed:'Engin upphæð', skjol:'Skjöl vantar', punktar:'punktar bíða' };
+  const CHK = [['timar','Tímar'],['efni','Efni'],['greidandi','Greiðandi & kt'],['netfang','Netfang reiknings'],['payday','Greiðandi í Payday'],['upphaed','Upphæð'],['skjol','Skjöl'],['punktar','Punktar svaraðir']];
+  const chkOf = v => CHK.filter(([k]) => v && v.checks && Object.prototype.hasOwnProperty.call(v.checks, k));
+  const VANTAR = { timar:'Vantar tíma', efni:'Efni óyfirfarið', greidandi:'Vantar greiðanda', netfang:'Vantar netfang reiknings', payday:'Greiðandi ekki í Payday', upphaed:'Engin upphæð', skjol:'Skjöl vantar', punktar:'punktar bíða' };
   const TEG = [['klst','Klukkustundir'],['efni','Efni / vara'],['gjald','Fast verð'],['greidandi','Greiðandi'],['upplysing','Bara punktur']];
   const KEY = 'height:30px;padding:0 10px;border:1px solid var(--edge);border-bottom-color:#a89f8c;border-radius:4px;background:linear-gradient(180deg,#fff,#efeae0);box-shadow:inset 0 1px 0 #fff,0 2px 0 #cfc8b9;font:inherit;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer;white-space:nowrap';
   const GOLD = KEY+';border-color:#5a4410;background:var(--gold-face,linear-gradient(180deg,#f3dc95,#b8892e));color:#2e2004';
@@ -18920,7 +18921,7 @@ async function renderDrogstod(t){
       '.ds-form{margin-top:8px;padding:9px 10px;border:1px dashed var(--edge);border-radius:5px;background:var(--bg);display:flex;gap:6px;flex-wrap:wrap;align-items:center}',
       '.ds-verk{padding:10px 12px;border-top:1px solid var(--line);cursor:pointer}.ds-verk:first-child{border-top:0}.ds-verk:hover{background:var(--bg)}',
       '.ds-verk.sel{background:var(--warn-bg,#fbf3d9);box-shadow:inset 3px 0 0 var(--gold)}',
-      '.ds-ring{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:7px 0 6px}.ds-ring i{display:block;height:5px;border-radius:2px;background:var(--line-2)}.ds-ring i.on{background:var(--green)}',
+      '.ds-ring{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;margin:7px 0 6px}.ds-ring i{display:block;height:5px;border-radius:2px;background:var(--line-2)}.ds-ring i.on{background:var(--green)}',
       '.ds-kv{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:2px 0;color:var(--ink-2)}.ds-kv b{font-family:var(--font-mono);font-weight:600;color:var(--ink)}',
       '.ds-chk{display:flex;gap:8px;align-items:center;padding:5px 0;font-size:12.5px;border-top:1px solid var(--line)}.ds-chk:first-child{border-top:0}',
       '.ds-pk-list{margin-top:6px;border-top:1px dashed var(--line-2)}.ds-pk{display:flex;gap:6px;align-items:flex-start;padding:5px 0;border-top:1px solid var(--line);font-size:12.5px;line-height:1.35}.ds-pk:first-child{border-top:0}.ds-pk-t{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);flex:0 0 auto;padding-top:2px}.ds-pk-x{flex:1;min-width:0;word-break:break-word}.ds-pk button{flex:0 0 auto;height:24px;padding:0 7px;font-size:12px;cursor:pointer}',   // punktar á kúnna-spjaldinu (06.09.2026)
@@ -19087,9 +19088,9 @@ async function renderDrogstod(t){
     }
     for(const v of verk){
       const key = 'bh|'+v.ws+'|'+v.wm;
-      const vantar = CHK.filter(([k])=>!v.checks[k]).map(([k])=> k==='punktar' ? v.punktar+' '+VANTAR.punktar : VANTAR[k]);
+      const vantar = chkOf(v).filter(([k])=>!v.checks[k]).map(([k])=> k==='punktar' ? v.punktar+' '+VANTAR.punktar : VANTAR[k]);
       h += '<div class="ds-verk'+(sel===key?' sel':'')+'" data-sel="'+esc(key)+'"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 8px"><b style="font-size:14px;min-width:0">'+esc(v.ws)+'</b><span style="font-family:var(--font-mono);font-size:11.5px;color:var(--muted)">'+esc(mlS(v.wm))+'</span></div>'
-        + '<div class="ds-ring">'+CHK.map(([k])=>'<i class="'+(v.checks[k]?'on':'')+'" title="'+esc(CHK.find(c=>c[0]===k)[1])+'"></i>').join('')+'</div>'
+        + '<div class="ds-ring">'+chkOf(v).map(([k,l])=>'<i class="'+(v.checks[k]?'on':'')+'" title="'+esc(l)+'"></i>').join('')+'</div>'
         + '<div class="ds-kv"><span>Tímar</span><b>'+hf(v.hours)+' klst</b></div>'
         + '<div class="ds-kv"><span>Efni'+(v.redder?' · Redder '+fmt(v.redder):'')+'</span><b>'+fmt(v.materials_total)+'</b></div>'
         + '<div class="ds-kv"><span>Upphæð'+(v.fixed?' · fast verð':'')+'</span><b>'+(v.total?fmt(v.total)+' kr':'—')+'</b></div>'
@@ -19119,11 +19120,11 @@ async function renderDrogstod(t){
     const mine = NOTES.filter(n=>n.felag!=='slokkvitaeki' && n.worksite_name===s.ws && n.work_month===s.wm);
     h += '<div style="padding:10px 12px;border-bottom:1px solid var(--line)"><b style="font-size:15px">'+esc(v.ws)+'</b> <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--muted)">'+esc(mlS(v.wm))+'</span>'+(v.customer?'<div style="font-size:12px;color:var(--ink-2);margin-top:3px">'+esc(v.customer)+(v.kt?' · kt '+esc(v.kt):'')+'</div>':'')+'</div>';
     h += '<textarea class="ds-krass" data-k="verk-nota" data-ws="'+esc(v.ws)+'" data-wm="'+esc(v.wm)+'" placeholder="Krass um verkið — vistast á drögin (nótur Efnislistans)…" spellcheck="false">'+esc(v.notes||'')+'</textarea>';
-    h += '<div style="padding:6px 12px 2px">'+CHK.map(([k,l])=>'<div class="ds-chk"><span style="font-size:15px;color:'+(v.checks[k]?'var(--green)':'var(--warn)')+'">'+(v.checks[k]?'●':'○')+'</span><span style="flex:1">'+esc(l)+'</span>'+(k==='punktar'&&!v.checks[k]?'<span class="ds-chip warn">'+v.punktar+'</span>':'')+'</div>').join('')+'</div>';
+    h += '<div style="padding:6px 12px 2px">'+chkOf(v).map(([k,l])=>'<div class="ds-chk"><span style="font-size:15px;color:'+(v.checks[k]?'var(--green)':'var(--warn)')+'">'+(v.checks[k]?'●':'○')+'</span><span style="flex:1">'+esc(l)+'</span>'+(k==='punktar'&&!v.checks[k]?'<span class="ds-chip warn">'+v.punktar+'</span>':'')+'</div>').join('')+'</div>';
     h += '<div style="padding:4px 12px 8px;border-top:1px solid var(--line)"><div class="ds-kv"><span>Dagvinna</span><b>'+hf(v.hours_dv)+' klst</b></div><div class="ds-kv"><span>Eftirvinna</span><b>'+hf(v.hours_ev)+' klst</b></div><div class="ds-kv"><span>Efni</span><b>'+fmt(v.materials_total)+' kr</b></div><div class="ds-kv"><span>'+(v.fixed?'Fast verð':'Upphæð')+' m/vsk</span><b>'+(v.total?fmt(v.total)+' kr':'—')+'</b></div></div>';
     if(mine.length) h += '<div style="padding:6px 12px 2px;font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)">Punktar sem bíða</div>'+mine.map(n=>'<div class="ds-chk"><span style="flex:1">'+esc(n.raw)+'</span><button type="button" data-fokus="'+esc(n.id)+'" style="'+KEY+';height:26px;padding:0 8px;font-size:11px">Setja á</button></div>').join('');
     if(NOTAD.length) h += '<div style="padding:6px 12px 2px;font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)">Komið í drögin</div>'+NOTAD.map(n=>'<div class="ds-chk" style="opacity:.6"><span style="flex:1">'+esc(n.raw)+'</span><span style="font-family:var(--font-mono);font-size:10.5px;color:var(--muted)">'+esc(dt(n.applied_at||n.created_at))+'</span></div>').join('');
-    h += '<div style="padding:10px 12px;display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--line)"><button type="button" data-act="efnisl" style="'+KEY+'">🧾 Opna Efnislista</button><button type="button" data-act="senda" style="'+(v.ready?GOLD:KEY)+'"'+(v.ready?'':' title="Gátlistinn er ekki grænn enn"')+'>📤 Senda í bókun'+(v.ready?'':' · '+CHK.filter(([k])=>!v.checks[k]).length+' eftir')+'</button></div>';
+    h += '<div style="padding:10px 12px;display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--line)"><button type="button" data-act="efnisl" style="'+KEY+'">🧾 Opna Efnislista</button><button type="button" data-act="senda" style="'+(v.ready?GOLD:KEY)+'"'+(v.ready?'':' title="Gátlistinn er ekki grænn enn"')+'>📤 Senda í bókun'+(v.ready?'':' · '+chkOf(v).filter(([k])=>!v.checks[k]).length+' eftir')+'</button></div>';
     h += '</div>';
     return h;
   }

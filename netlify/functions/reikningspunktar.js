@@ -23,6 +23,7 @@
 // eins og hubbinn sjálfur).
 
 const P = require('./_portal');
+const G = require('./_drogstod-gatlisti');
 
 const SOURCES = ['hub', 'simi', 'postur', 'mynd', 'rodd'];
 const STATUS = ['nytt', 'flokkad', 'notad', 'hafnad'];
@@ -164,21 +165,23 @@ async function handleGet(event) {
   return P.json(200, { rows });
 }
 
-// Gátlistinn per drög. Sex atriði, öll reiknuð — sé eitthvað rautt sést nákvæmlega
-// hvað vantar áður en „Senda í bókun" á við.
+// Gátlistinn per drög. Átta atriði, öll reiknuð (netfang reiknings og Payday-skráning bættust við í plani 006 —
+// ómæld athugun er sleppt, aldrei sýnd rauð) — sé eitthvað rautt sést nákvæmlega hvað vantar áður en „Senda í bókun" á við.
 async function stada() {
   const cutoff = monthsAgo(4);
-  const [drafts, docs, pg, cwmap, meta, notes, aliases, redder, felog] = await Promise.all([
+  const [drafts, docs, pg, cwmap, meta, notes, aliases, redder, felog, info, payday] = await Promise.all([
     allPages(`invoice_drafts?select=worksite_name,work_month,status,source,total_m_vsk,fixed_total,customer_name,kennitala,hours_dagvinna,hours_eftirvinna,materials_total,notes,updated_at&work_month=gte.${cutoff}&order=work_month.desc`),
     allPages(`efnislisti_documents?select=worksite_name,work_month,doc_type,is_primary&work_month=gte.${cutoff}`).catch(() => []),
     all('pricing_guide?select=worksite_name,customer_name,kennitala').catch(() => []),
-    all('customer_worksite_map?select=worksite_name,customer_name').catch(() => []),
+    allPages('customer_worksite_map?select=worksite_name,customer_name,netfang').catch(() => []),
     allPages('krofur_yfirlit_meta?select=inv_key,confirmed,sent,sent_at,paid,hidden').catch(() => []),
     allPages('reikningspunktar?select=id,felag,worksite_name,work_month,status,raw,ai,created_at,source&status=in.(nytt,flokkad)'),
     all('project_aliases?select=canonical_name,alias').catch(() => []),
     allPages(`redder_invoices?select=worksite_match,dagsetning,month_override,an_vsk&dagsetning=gte.${cutoff}-01`).catch(() => []),
     // Kúnnar Slökkvitækis — nöfn + kt fyrir SL-hlið stöðvarinnar (leitarlisti og auðkenning).
     allPages('fyrirtaeki?select=id,nafn,kennitala,athugasemdir&deleted_at=is.null&order=nafn').catch(() => []),
+    allPages('customer_info?select=customer_name,invoice_email').catch(() => null),
+    allPages('payday_vidskiptavinir?select=ssn,netfang').catch(() => null),
   ]);
 
   // Greiðanda-keðjan — sama og krofu-yfirlit-bru.js: handvirk tenging → Verðskrá.
@@ -219,6 +222,13 @@ async function stada() {
     return { kunni: k.kunni, punktar: k.ids.length, punktar_ids: k.ids, id: f ? f.id : null, kt: f ? digits(f.kennitala) : '', thekktur: !!f, athugasemdir: f ? (f.athugasemdir || '') : '' };
   }).sort((a, b) => b.punktar - a.punktar || a.kunni.localeCompare(b.kunni, 'is'));
   const metaBy = new Map(meta.map((m) => [m.inv_key, m]));
+  // Netfang reiknings og Payday-skráning (plan 006). Tómur eða brostinn lestur er EKKI „vantar" — þá er athugunin ómæld og
+  // sleppt úr gátlistanum (ekki sýnd rauð, ekki talin í ready), og nafn hennar fer í omaeld_athuganir.
+  const omaeld = [];
+  const infoOk = Array.isArray(info) && info.length > 0, paydayOk = Array.isArray(payday) && payday.length > 0;
+  if (!infoOk || !paydayOk) omaeld.push('netfang');
+  if (!paydayOk) omaeld.push('payday');
+  const upp = G.uppflettingar({ info: infoOk ? info : [], payday: paydayOk ? payday : [], cwmap });
 
   const verk = [];
   for (const d of drafts) {
@@ -240,6 +250,9 @@ async function stada() {
       skjol: !!docBy[k],
       punktar: open.length === 0,
     };
+    const ga = G.greidandaAthuganir({ customer, kt, ws }, upp);
+    if (!omaeld.includes('netfang')) checks.netfang = ga.netfang;
+    if (!omaeld.includes('payday')) checks.payday = ga.payday;
     verk.push({
       ws, wm, source: d.source, total, fixed, hours, hours_dv: r2(d.hours_dagvinna), hours_ev: r2(d.hours_eftirvinna),
       materials_total: Math.round(num(d.materials_total)), redder: red, customer, kt,
@@ -251,7 +264,7 @@ async function stada() {
   // Tilbúin verk aftast (þau bíða bara sendingar), annars þau með flesta punkta fyrst, svo nýjast.
   verk.sort((a, b) => (a.ready - b.ready) || (b.punktar - a.punktar) || String(b.wm).localeCompare(String(a.wm)));
   return {
-    generated_at: new Date().toISOString(), cutoff, verk, unfiled, alls: verk.length, tilbuin: verk.filter((v) => v.ready).length,
+    generated_at: new Date().toISOString(), cutoff, verk, unfiled, omaeld_athuganir: omaeld, alls: verk.length, tilbuin: verk.filter((v) => v.ready).length,
     kunnar, kunnalisti: felog.map((f) => f.nafn).filter(Boolean),
     kunnaIds: Object.fromEntries(felog.filter((f) => f.nafn && f.id).map((f) => [f.nafn, f.id])),   // 🏢 prófíl-hlekkir (06.09.2026)
   };
