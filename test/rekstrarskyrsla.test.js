@@ -549,13 +549,16 @@ test('RekstrarVsk: krónur × 1,24, fjöldi og klst. óbreytt, aldrei margfalda�
   assert.equal(a.fyrirvarar.length, 3);
   assert.ok(/með 24 % vsk/.test(a.fyrirvarar[0]) && !a.fyrirvarar.some((t) => /áætluð sem upphæð ÷ 1,24/.test(t)));
 
-  const t = { flokkar: [{ id: '01', stk: 5, man: { '2026-05': 100 }, samtals: 100, i_vinnslu: 0, fyrir_yfirtoku: 10, topp: [{ heiti: 'x', stk: 2, kr: 50 }] }],
+  const t = { flokkar: [{ id: '01', stk: 5, man: { '2026-05': 100 }, samtals: 100, i_vinnslu: 0, fyrir_yfirtoku: 10, topp: [{ heiti: 'x', stk: 2, kr: 50, man: { '2026-05': 40 }, stk_man: { '2026-05': 2 }, i_vinnslu: 0, fyrir_yfirtoku: 10 }] }],
     hopar: [{ heiti: 'h', flokkar: ['01'], man: { '2026-05': 100 }, samtals: 100, i_vinnslu: 0, fyrir_yfirtoku: 10 }],
     solutegundir: [{ heiti: 's', man: { '2026-05': 100 }, samtals: 100, i_vinnslu: 0, fyrir_yfirtoku: 10 }],
     samtals_man: { '2026-05': 100 }, samtals: 100, i_vinnslu: 0, fyrir_yfirtoku: 10, heild: 110, heild_solur: 110, stemmir: true, kredit_an_frumsolu: 2, manudir: ['2026-05'] };
   V.tekjulidirSl(t); V.tekjulidirSl(t);
   assert.deepEqual([t.flokkar[0].man['2026-05'], t.flokkar[0].samtals, t.flokkar[0].fyrir_yfirtoku, t.flokkar[0].topp[0].kr, t.hopar[0].man['2026-05'], t.solutegundir[0].samtals, t.samtals_man['2026-05'], t.heild, t.heild_solur], [124, 124, 12, 62, 124, 124, 124, 136, 136]);
   assert.deepEqual([t.flokkar[0].stk, t.flokkar[0].topp[0].stk, t.kredit_an_frumsolu], [5, 2, 2], 'stk og fjöldi óbreytt');
+  // 16.12.2026: línur í topp bera mánuði — krónurnar fá vsk (einu sinni), stykkin ekki
+  const tl = t.flokkar[0].topp[0];
+  assert.deepEqual([tl.man['2026-05'], tl.fyrir_yfirtoku, tl.i_vinnslu, tl.stk_man['2026-05']], [50, 12, 0, 2], 'man og fyrir_yfirtoku × 1,24 (tvíkall breytir engu), stk_man óbreytt');
 
   const M = '2026-11';
   const b = { verkstadir: [{ verk: 'A', unnid: { [M]: 100 }, klst: { [M]: 4 }, got: { [M]: 3 }, hlutir: { tima: { [M]: 60 }, got: { [M]: 40 } }, reikningsfaert: { [M]: 50 }, greitt: { [M]: 25 }, ogreitt: { [M]: 25 }, taxti: 9951 }],
@@ -633,3 +636,11 @@ test('RekstrarVsk.ar: sölutegundir með vsk leggjast upp í sl.samtals upp á k
   assert.ok(fs0.readFileSync(path0.join(__dirname, '..', 'netlify', 'functions', 'rekstrarskyrsla.js'), 'utf8').includes("allt('v_stolpi_tegund'"));
 });
 const fs0 = require('fs'), path0 = require('path');
+
+test('Tekjuliðir: línur í nánari sundurliðun birta stykki og krónur per mánuð (16.12.2026)', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'rekstrarskyrsla.html'), 'utf8');
+  assert.ok(html.includes('tl-nanar-skrun') && html.includes('stk_man') && html.includes('tl-mstk'), 'mánaðadálkar í nánar-röð');
+  assert.ok(/reitir\(x, \['kr', 'man', 'i_vinnslu', 'fyrir_yfirtoku'\]\)/.test(html), 'vsk á mánuði línunnar');
+  assert.ok(!/reitir\(x, \['kr', 'man', 'i_vinnslu', 'fyrir_yfirtoku', 'stk_man'\]\)/.test(html), 'stk_man fær aldrei vsk');
+});

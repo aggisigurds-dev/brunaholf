@@ -407,6 +407,13 @@
   :is(#tekjulidir, #tekjulidir-bh) .tl-nanar-i table { width: 100%; min-width: 0; }
   :is(#tekjulidir, #tekjulidir-bh) .tl-nanar-i td, :is(#tekjulidir, #tekjulidir-bh) .tl-nanar-i th { white-space: normal; position: static; min-width: 0; max-width: none; background: transparent; }
   :is(#tekjulidir, #tekjulidir-bh) .tl-nanar-i td:first-child, :is(#tekjulidir, #tekjulidir-bh) .tl-nanar-i th:first-child { text-align: left; }
+  /* 16.12.2026: línur með mánuðum — taflan skrollar lárétt í sínum reit, mánaðareitir á einni línu (stykki ofan á krónum) */
+  :is(#tekjulidir, #tekjulidir-bh) .tl-nanar-skrun { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+  :is(#tekjulidir, #tekjulidir-bh) .tl-nanar-skrun table { width: max-content; min-width: 100%; }
+  :is(#tekjulidir, #tekjulidir-bh) .tl-nanar-skrun td.tl-mt { white-space: nowrap; text-align: right; line-height: 1.25; }
+  :is(#tekjulidir, #tekjulidir-bh) .tl-nanar-skrun .tl-mstk { display: block; font-weight: 700; }
+  :is(#tekjulidir, #tekjulidir-bh) .tl-nanar-skrun .tl-mkr { display: block; opacity: .85; }
+  :is(#tekjulidir, #tekjulidir-bh) .tl-nanar-skrun td:not(:first-child), :is(#tekjulidir, #tekjulidir-bh) .tl-nanar-skrun th:not(:first-child) { white-space: nowrap; text-align: right; }
   :is(#tekjulidir, #tekjulidir-bh) .tl-dauft { color: #a9b8d0; font-size: 12px; }
   :is(#tekjulidir, #tekjulidir-bh) .tl-neg { color: #fca5a5; }
   :is(#tekjulidir, #tekjulidir-bh) .tl-linur { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 12.5px; color: #c8d4e8; }
@@ -750,7 +757,7 @@ html.innfellt .hetja { padding-top: 22px; }
     }); },
     // /api/tekjulidir — flokkar × mánuðir
     tekjulidirSl: function (j) { return einu_sinni(j, function () {
-      (j.flokkar || []).forEach(function (f) { reitir(f, HLUTAR); (f.topp || []).forEach(function (x) { reitir(x, ['kr']); }); });
+      (j.flokkar || []).forEach(function (f) { reitir(f, HLUTAR); (f.topp || []).forEach(function (x) { reitir(x, ['kr', 'man', 'i_vinnslu', 'fyrir_yfirtoku']); }); });   // 16.12.2026: línurnar bera líka mánuði (stk_man er fjöldi — óbreytt)
       (j.hopar || []).forEach(function (h) { reitir(h, HLUTAR); });
       (j.solutegundir || []).forEach(function (t) { reitir(t, HLUTAR); });
       reitir(j, ['samtals_man', 'samtals', 'i_vinnslu', 'fyrir_yfirtoku', 'heild', 'heild_solur']);
@@ -806,10 +813,23 @@ html.innfellt .hetja { padding-top: 22px; }
   }
   // smellur á flokk: stærstu línur/vörur í honum (heiti, stk, kr) — hver tala sýnir hvað er á bak við hana
   function nanar(f, dalkar) {
-    var t = f.topp || [];
-    var inni = t.length ? '<table><tr><th scope="col">Lína / vara</th><th scope="col">Stk</th><th scope="col">Kr.</th></tr>' + t.map(function (x) {
-      return '<tr><td>' + esc(x.heiti) + (x.stakar ? ' <span class="tl-dauft">(' + esc(x.stakar) + ' línur)</span>' : '') + '</td><td>' + esc(String(x.stk).replace('.', ',')) + '</td><td>' + reit(x.kr) + '</td></tr>';
-    }).join('') + '</table><div class="tl-dauft" style="margin-top:6px">Stærstu línurnar yfir allt tímabilið; línur með texta sem kemur aðeins einu sinni fyrir eru ekki sýndar hver fyrir sig.</div>' : '<div class="tl-dauft">Engar línur í þessum flokki.</div>';
+    // 16.12.2026 (Agnar: „sundurliðunina inn í rekstrarskýrsluna“): hver lína ber stykki og krónur PER MÁNUÐ (man, stk_man frá /api/tekjulidir) með sömu
+    // dreifingu og flokkurinn, svo t.d. 6 L léttvatnstæki sjást mánuð fyrir mánuð. Σ mánaða + „á verkstæði“ + „fyrir yfirtöku“ = Kr.-dálkurinn.
+    var t = f.topp || [], mans = (gogn && gogn.manudir) || [];
+    var medMan = t.some(function (x) { return x && x.man; });
+    var iv = t.some(function (x) { return x && x.i_vinnslu; }), fy = t.some(function (x) { return x && x.fyrir_yfirtoku; });
+    var mReit = function (x, m) {
+      if (!x.man) return '<td></td>';
+      var k = x.man[m], q = x.stk_man ? x.stk_man[m] : 0;
+      if (!k && !q) return '<td class="tl-mt"><span class="tl-dauft">–</span></td>';
+      return '<td class="tl-mt">' + (q ? '<span class="tl-mstk">' + esc(String(q).replace('.', ',')) + ' stk</span>' : '') + '<span class="tl-mkr">' + reit(k) + '</span></td>';
+    };
+    var haus = '<tr><th scope="col">Lína / vara</th><th scope="col">Stk</th><th scope="col">Kr.</th>' +
+      (medMan ? mans.map(function (m) { return '<th scope="col" title="' + esc(m) + '">' + esc(manNafn(m)) + '</th>'; }).join('') + (iv ? '<th scope="col">Á verkstæði</th>' : '') + (fy ? '<th scope="col">Fyrir yfirtöku</th>' : '') : '') + '</tr>';
+    var inni = t.length ? '<div class="tl-nanar-skrun"><table>' + haus + t.map(function (x) {
+      return '<tr><td>' + esc(x.heiti) + (x.stakar ? ' <span class="tl-dauft">(' + esc(x.stakar) + ' línur)</span>' : '') + '</td><td>' + esc(String(x.stk).replace('.', ',')) + '</td><td>' + reit(x.kr) + '</td>' +
+        (medMan ? mans.map(function (m) { return mReit(x, m); }).join('') + (iv ? '<td>' + (x.man ? reit(x.i_vinnslu) : '') + '</td>' : '') + (fy ? '<td>' + (x.man ? reit(x.fyrir_yfirtoku) : '') + '</td>' : '') : '') + '</tr>';
+    }).join('') + '</table></div><div class="tl-dauft" style="margin-top:6px">Stærstu línurnar yfir allt tímabilið' + (medMan ? '; mánaðadálkarnir sýna stykki og krónur þegar línan var unnin (sama dreifing og flokkurinn)' : '') + '; línur með texta sem kemur aðeins einu sinni fyrir eru ekki sýndar hver fyrir sig.</div>' : '<div class="tl-dauft">Engar línur í þessum flokki.</div>';
     return '<tr class="tl-nanar" id="tl-n-' + esc(f.id) + '"><td colspan="' + dalkar + '"><div class="tl-nanar-i"><b>' + esc(f.id + ' ' + f.heiti) + '</b> — samtals ' + tal(f.samtals + (f.i_vinnslu || 0) + (f.fyrir_yfirtoku || 0)) + ' kr.' + inni + '</div></td></tr>';
   }
   function solutegundir(d) {
