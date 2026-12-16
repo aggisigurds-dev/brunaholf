@@ -121,8 +121,8 @@ exports.handler = async (event) => {
         const company = companyName(f.name, norm);
         // Tengireglan (_spine): staðurinn AÐEINS með sönnun (stimpill/einn staður/
         // heimilisfang í skráarheiti) — annars fyrirtaeki_id ósnert, aldrei giskað.
-        let site = null;
-        if (base) { try { site = resolveSite(f.name, await sitesForBase(base.id)); } catch (_) {} }
+        let site = null, fjolstada = false;
+        if (base) { try { const stadir = await sitesForBase(base.id); fjolstada = stadir.length > 1; site = resolveSite(f.name, stadir); } catch (_) {} }
         const rec = { file: f.name, drive_file_id: f.id, kt: dash(kt), company, doc_type, year, base_id: base ? base.id : null, base_name: base ? base.nafn : null, site_id: site ? site.id : null, site_name: site ? site.nafn : null };
         if (!base) stats.unmatched.push(rec);
         if (!dry) {
@@ -131,6 +131,8 @@ exports.handler = async (event) => {
           else await insertDoc({
             customer_base_id: base ? base.id : null,
             fyrirtaeki_id: siteOk ? site.id : null,
+            // Margir staðir og engin sönnun: kerfið spyr („vantar stað" í Skýrslu-stöð), giskar aldrei.
+            ...(fjolstada && !siteOk ? { needs_site: true } : {}),
             doc_type, year, drive_file_id: f.id, source: 'gdrive', found_by: 'code', amount,
             ...(invoice_number ? { invoice_number } : {}),
             // vidskiptategund (Pakki 8): stimpluð við innlestur — sala → línur

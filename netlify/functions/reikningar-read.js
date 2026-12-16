@@ -114,8 +114,8 @@ exports.handler = async (event) => {
         const address = extractAddress(text, f.name, kt);
         // Tengireglan (_spine): staðurinn AÐEINS með sönnun (stimpill / einn staður /
         // heimilisfang úr skráarheiti EÐA PDF-innihaldi) — annars ósnert, aldrei giskað.
-        let site = null;
-        if (base) { try { site = resolveSite(f.name, await sitesForBase(base.id), address); } catch (_) {} }
+        let site = null, fjolstada = false;
+        if (base) { try { const stadir = await sitesForBase(base.id); fjolstada = stadir.length > 1; site = resolveSite(f.name, stadir, address); } catch (_) {} }
 
         // Need at least one real signal to count it as an invoice.
         if (!kt && !invoice_number && !total) { stats.notInvoice++; continue; }
@@ -130,7 +130,8 @@ exports.handler = async (event) => {
         stats.rows.push(row);
 
         if (!dry) {
-          if (await alreadyIndexed(f.id)) { stats.dupSkip++; }
+          const skrad = await alreadyIndexed(f.id);
+          if (skrad) { stats.dupSkip++; }
           else {
             // Ný skrá fyrir reikning sem þegar er skráður undir annarri skrá → ekkert sett inn.
             const til = await finnaTvitak({ url: SUPABASE_URL, headers: sbHeaders(), invoice_number, baseId: base ? base.id : null, amount: total, kredit, date, driveFileId: f.id });
@@ -147,6 +148,8 @@ exports.handler = async (event) => {
           // fyrirtaeki_id fylgir AÐEINS þegar hann er sannaður OG má skrifast
           // (merge-upsert má aldrei núlla/yfirskrifa stað sem er þegar réttur).
           if (site && await siteWriteAllowed(f.id, site)) docRow.fyrirtaeki_id = site.id;
+          // Ný röð hjá fjölstaða-félagi án sönnunar um stað: spurt („vantar stað"), aldrei giskað.
+          else if (!skrad && !site && fjolstada) docRow.needs_site = true;
           // vidskiptategund (Pakki 8): stimpluð við innlestur — sala → línur →
           // búðarmappa (folder-inn sem verið er að lesa) → ovisst. Sett gildi
           // á fyrirliggjandi röð er ALDREI yfirskrifað (merge-upsert skrifar

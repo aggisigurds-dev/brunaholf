@@ -38,7 +38,14 @@ function addrKeyLoose(s) {
   return street && num ? street + '|' + num : '';
 }
 
-// Lifandi staðir margra félaga í einu: { '<base_id>': [{id,nafn,addrkey}, …] }
+// Húsbókstafurinn á eftir húsnúmerinu („Skipholti 50d", „50 D" → „d"; enginn → ''). Sker aðeins úr þegar laus lykill
+// passar við fleiri en einn stað.
+function addrLetter(s) {
+  const t = String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  return (t.match(/\d+\s*([a-z])(?![a-z])/) || [])[1] || '';
+}
+
+// Lifandi staðir margra félaga í einu: { '<base_id>': [{id,nafn,addrkey,letter}, …] }
 async function sitesByBases(baseIds) {
   const map = {};
   const ids = [...new Set((baseIds || []).filter(x => x != null).map(String))];
@@ -48,7 +55,7 @@ async function sitesByBases(baseIds) {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/fyrirtaeki?customer_base_id=in.(${encodeURIComponent(inList)})&deleted_at=is.null&select=id,nafn,heimilisfang,customer_base_id`, { headers: sbHeaders() });
     (await r.json().catch(() => [])).forEach(s => {
       const k = String(s.customer_base_id);
-      (map[k] = map[k] || []).push({ id: s.id, nafn: s.nafn, addrkey: addrKeyLoose(s.heimilisfang) });
+      (map[k] = map[k] || []).push({ id: s.id, nafn: s.nafn, addrkey: addrKeyLoose(s.heimilisfang), letter: addrLetter(s.heimilisfang) });
     });
   }
   return map;
@@ -76,12 +83,13 @@ function resolveSite(fileName, sites, extraAddr) {
   // (kanónísk nöfn eru „Fyrirtæki - Heimilisfang - kt - ár" — heildar-lykillinn
   // myndi maukast með fyrirtækjanafninu), svo PDF-heimilisfangið (extraAddr).
   const segs = String(fileName || '').replace(/\.pdf$/i, '').split(/\s+-\s+/);
-  const cands = [...new Set([addrKeyLoose(fileName), ...segs.map(addrKeyLoose), addrKeyLoose(extraAddr)].filter(Boolean))];
+  const cands = [fileName, ...segs, extraAddr].map(a => ({ key: addrKeyLoose(a), letter: addrLetter(a) })).filter(c => c.key);
   const matched = new Map();   // site.id → site; sönnunin verður að benda á EINN stað
   for (const cand of cands) {
-    const hits = sites.filter(s => s.addrkey && s.addrkey === cand);
+    let hits = sites.filter(s => s.addrkey && s.addrkey === cand.key);
+    if (hits.length > 1 && cand.letter) hits = hits.filter(s => s.letter === cand.letter);
     if (hits.length === 1) matched.set(hits[0].id, hits[0]);
-    else if (hits.length > 1) return null;   // tveir staðir á sama heimilisfangi → óvíst
+    else if (hits.length > 1) return null;   // tveir staðir á sama heimilisfangi → óvíst, spurt (needs_site)
   }
   if (matched.size === 1) { const hit = [...matched.values()][0]; return { id: hit.id, nafn: hit.nafn, via: 'addr' }; }
   return null;   // margir staðir, engin (einkvæm) sönnun → EKKI snert
