@@ -18,7 +18,7 @@ const pdf = require('pdf-parse');
 const { freshAccessToken, json, cors } = require('./_google');
 const { sitesByBases, sitesForBase, resolveSite, siteWriteAllowed, vidskiptategundSkjals } = require('./_spine');
 const KV = require('./_ktvorn');
-const { finnaTvitak } = require('./_tvitak');
+const { finnaTvitak, stolpaNumer } = require('./_tvitak');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -114,7 +114,7 @@ exports.handler = async (event) => {
         const invoice_number = doc_type === 'reikningur' ? invoiceNumber(f.name, norm) : null;
         // Ný skrá (engin röð enn) fyrir reikning sem þegar er skráður → ekkert sett inn.
         if (!existing && invoice_number) {
-          const til = await finnaTvitak({ url: SUPABASE_URL, headers: sbHeaders(), invoice_number, baseId: base ? base.id : null, amount,
+          const til = await finnaTvitak({ url: SUPABASE_URL, headers: sbHeaders(), invoice_number, baseId: base ? base.id : null, amount, date: invoiceDate(norm),
             kredit: /kredit/i.test(f.name) || /kredit\s*reikning|kreditreikning/i.test(norm), driveFileId: f.id });
           if (til) { stats.dupSkip++; stats.duplicates.push({ file: f.name, drive_file_id: f.id, invoice_number, existing_id: til.id }); continue; }
         }
@@ -243,17 +243,25 @@ function extractYear(s) {
   return null;
 }
 function extractAmount(s) {
-  const m = s.match(/til\s+greiðslu\s*:?\s*([\d.]+)/i); if (!m) return null;
+  const m = s.match(/til\s+greiðslu\s*(?:isk\s*)?:?\s*([\d.]+)/i); if (!m) return null;
   const n = parseInt(m[1].replace(/\./g, ''), 10); return Number.isFinite(n) ? n : null;
 }
 const dash = kt => kt.length === 10 ? kt.slice(0, 6) + '-' + kt.slice(6) : kt;
+// Útgáfudagur reiknings (yyyy-mm-dd) fyrir tvítakaleitina: fyrsta dd.mm.áá í textanum.
+function invoiceDate(s) {
+  const m = String(s || '').match(/(?<![\d.])(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})(?![\d.])/);
+  return m ? (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : null;
+}
 
-// Reikningsnúmer: úr skráarheitinu („… - R 108285 - …", „X_reikn_105530_07-2024"), annars „Reikningur nr" í textanum.
+// Reikningsnúmer: úr skráarheitinu („… - R 108285 - …", „X_reikn_105530_07-2024"), annars „Reikningur nr" eða
+// Stólpa-númerið (stolpaNumer í _tvitak.js) úr textanum.
 function invoiceNumber(name, text) {
   const n = String(name || '');
   const m = n.match(/(?:^|[\s_\-])R[\s_\-]?(\d{5,7})(?!\d)/i) || n.match(/reikn[_\s-]*(\d{5,7})/i)
     || String(text || '').match(/Reikningur\s*nr\.?\s*:?\s*(\d{5,7})\b/i);
-  return m ? 'R-' + m[1] : null;
+  if (m) return 'R-' + m[1];
+  const s = stolpaNumer(text);
+  return s ? 'R-' + s : null;
 }
 
 // ── Supabase REST ────────────────────────────────────────────────────────────

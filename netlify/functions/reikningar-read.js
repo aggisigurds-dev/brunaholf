@@ -18,7 +18,7 @@ const pdf = require('pdf-parse');
 const { freshAccessToken, json, cors } = require('./_google');
 const { sitesForBase, resolveSite, siteWriteAllowed, vidskiptategundSkjals } = require('./_spine');
 const KV = require('./_ktvorn');
-const { finnaTvitak } = require('./_tvitak');
+const { finnaTvitak, stolpaNumer } = require('./_tvitak');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -133,7 +133,7 @@ exports.handler = async (event) => {
           if (await alreadyIndexed(f.id)) { stats.dupSkip++; }
           else {
             // Ný skrá fyrir reikning sem þegar er skráður undir annarri skrá → ekkert sett inn.
-            const til = await finnaTvitak({ url: SUPABASE_URL, headers: sbHeaders(), invoice_number, baseId: base ? base.id : null, amount: total, kredit, driveFileId: f.id });
+            const til = await finnaTvitak({ url: SUPABASE_URL, headers: sbHeaders(), invoice_number, baseId: base ? base.id : null, amount: total, kredit, date, driveFileId: f.id });
             if (til) { stats.dupSkip++; row.duplicate_of = til.id; continue; }
           }
           const docRow = {
@@ -279,6 +279,9 @@ function customerKtFromName(name) { for (const kt of allKts(String(name || '')))
 function extractInvoiceNumberText(text) {
   let m = text.match(/Reikningur\s*nr\.?\s*:?\s*(\d{4,7})\b/i);
   if (m) return 'R-' + m[1];
+  // „Skilmáli1↵107628" felldi Stólpa-númerin út í leitinni hér að neðan (mælt 16.12.2026: 0 af 250).
+  const s = stolpaNumer(text);
+  if (s) return 'R-' + s;
   const re = /\b(1\d{5})\b(?!-?\d{4})/g; let x;
   while ((x = re.exec(text))) { const before = text.slice(Math.max(0, x.index - 7), x.index); if (!/\d[-\s]?$/.test(before)) return 'R-' + x[1]; }
   return '';
@@ -295,13 +298,12 @@ function extractYear(s) {
   m = s.match(/\b(20\d{2})\b/); if (m) return parseInt(m[1], 10);
   return null;
 }
-// Heildarupphæð m. vsk = the largest ISK-formatted figure (grand total ≥ every
-// line amount and the VSK amount). Numbers without a thousands separator
-// (invoice nr, raðnr, kt) are excluded by requiring "N.NNN".
+// Heildarupphæð m. vsk = talan við „Til greiðslu". Vanti hana: stærsta ISK-sniðna talan (N.NNN, svo númer og kt
+// teljist ekki). Stærsta talan eins og sér er röng á afsláttarreikningi (samtalan fyrir afslátt er stærri).
 function extractTotal(text) {
-  const kw = text.match(/Til\s*greiðslu\s*:?\s*(?:kr\.?)?\s*([\d.]{4,})/i);
+  const kw = text.match(/Til\s*greiðslu\s*(?:ISK\s*)?:?\s*(?:kr\.?)?\s*([\d.]{4,})/i);
+  if (kw) { const n = parseInt(kw[1].replace(/\./g, ''), 10); if (Number.isFinite(n) && n > 0) return n; }
   let best = 0;
-  if (kw) { const n = parseInt(kw[1].replace(/\./g, ''), 10); if (Number.isFinite(n)) best = n; }
   const re = /\b\d{1,3}(?:\.\d{3})+\b/g; let m;
   while ((m = re.exec(text))) { const n = parseInt(m[0].replace(/\./g, ''), 10); if (n > best) best = n; }
   return best || null;

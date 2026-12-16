@@ -13,7 +13,7 @@ const T = require('../netlify/functions/_tvitak.js');
 const DI = require('../netlify/functions/doc-index.js');
 const RR = require('../netlify/functions/reikningar-read.js');
 
-const PDF_TEXTI = 'Slökkvitæki ehf kt. 600508-0400 Kaupandi kt. 111111-2229 Reikningur nr. 105001 Dagsetning 05.05.2026 Til greiðslu 12.400';
+let PDF_TEXTI = 'Slökkvitæki ehf kt. 600508-0400 Kaupandi kt. 111111-2229 Reikningur nr. 105001 Dagsetning 05.05.2026 Til greiðslu 12.400';
 let skraar = [], skjol = [], skrif = [];
 
 global.fetch = async (url, o = {}) => {
@@ -69,5 +69,28 @@ for (const [heiti, mod] of [['doc-index', DI], ['reikningar-read', RR]]) {
     await keyra(mod);
     assert.equal(skrif.length, 1);
     assert.equal(skrif[0].rod.invoice_number, 'R-105001');
+  });
+}
+
+test('sami dagur og sami kúnni: eldri röð með upphæð fyrir afslátt er sami reikningurinn', () => {
+  const til = Object.assign(gamalt(), { amount: 14000, doc_date: '2026-05-05' });
+  assert.equal(T.samiReikningur(til, { baseId: 7, amount: 12400, kredit: false, date: '2026-05-05' }), true);
+  assert.equal(T.samiReikningur(til, { baseId: 7, amount: 12400, kredit: false, date: '2026-05-06' }), false);
+  assert.equal(T.samiReikningur(til, { baseId: 8, amount: 12400, kredit: false, date: '2026-05-05' }), false);
+  assert.equal(T.samiReikningur(til, { baseId: 7, amount: 12400, kredit: true, date: '2026-05-05' }), false);
+});
+
+// Stólpa-útprentun: ekkert R-númer í skráarheiti og ekkert „Reikningur nr" í textanum.
+const STOLPI = 'Félag kt. 111111-2229 05.05.26 Skilmáli1 105001 Slökkvitæki ehf VSK nr. 98107 Til greiðslu : 12.400 Samtals fyrir Vsk.: 14.000';
+for (const [heiti, mod] of [['doc-index', DI], ['reikningar-read', RR]]) {
+  test(`${heiti}: annað eintak Stólpa-útprentunar er ekki sett inn`, async () => {
+    const adur = PDF_TEXTI;
+    PDF_TEXTI = STOLPI;
+    try {
+      skraar = [skra('st', 'stolpi - bls 001.pdf')]; skjol = [gamalt()]; skrif = [];
+      const d = await keyra(mod);
+      assert.equal(skrif.length, 0);
+      assert.equal(d.dupSkip, 1);
+    } finally { PDF_TEXTI = adur; }
   });
 }
