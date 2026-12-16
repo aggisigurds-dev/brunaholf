@@ -1,7 +1,8 @@
 // krofu-yfirlit-bru.js — Kröfu yfirlit (þrepaskipt) fyrir Brunahólf.
 //
 //   GET /api/krofu-yfirlit-bru
-//     → { generated_at, newest_timavera, tier1, tier2, draftKeys }
+//     → { generated_at, newest_timavera, tier1, tier2, draftKeys, poranir, greitt }
+//   POST /api/krofu-yfirlit-bru  { action:'para'|'aftengja', drafts, invoice_id }  — sjá _krofu-porun.js
 //
 // Þrepaskipt kröfu-yfirlit í Slökkvitæki-stíl. Þessi endapunktur skilar tveimur
 // efstu þrepunum (þriðja þrepið — óinnvoiceaðir Tímavera-tímar — er reiknað í
@@ -30,7 +31,8 @@ const { digits, lc } = K;
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return resp(204, '', cors());
   if (!SUPABASE_URL || !SUPABASE_KEY) return json(500, { error: 'Supabase env missing' });
-  if (event.httpMethod !== 'GET') return json(405, { error: 'GET only (skrifað gegnum /api/krofur-yfirlit)' });
+  if (event.httpMethod === 'POST') { const ut = await require('./_krofu-porun').adgerd(event); return json(ut.status, ut.body); }
+  if (event.httpMethod !== 'GET') return json(405, { error: 'GET eða POST' });
 
   let invoices, drafts, meta, bank, bok, cwmap, pguide;
   // Non-fatal read failures are recorded here and returned so the frontend can
@@ -38,14 +40,14 @@ exports.handler = async (event) => {
   const warnings = [];
   try {
     invoices = await fetchAll('invoices',
-      'select=id,tilvisun,kt_greidanda,customer_name,gjalddagi,eindagi,hofudstoll,upphaed_total,status,source,greidsla_date&order=id.asc');
+      'select=id,tilvisun,kt_greidanda,customer_name,gjalddagi,eindagi,hofudstoll,upphaed_total,status,source,greidsla_date,utgafudagur&order=id.asc');
     // invoice_drafts feed the „Ósendar kröfur" (tier2) totals — a failure hides real drafts.
     drafts = await fetchAll('invoice_drafts',
       'select=worksite_name,work_month,total_m_vsk,customer_name,kennitala,status,payday_invoice_id,tilvisun,merged_into&order=id.asc')
       .catch(() => { warnings.push('invoice_drafts lestur mistókst — ósendar drög gætu vantað í þrep 2'); return []; });
     // meta carries the manual greitt/falið/staðfest flags — without it, hidden or
     // paid krófur reappear and the outstanding totals are wrong.
-    meta = await fetchAll('krofur_yfirlit_meta', 'select=inv_key,hidden,paid,note,confirmed,sent,done,sent_at,confirmed_at,done_at,confirmed_by,sent_by,done_by,wf_state,syna_alltaf&order=inv_key.asc')
+    meta = await fetchAll('krofur_yfirlit_meta', 'select=inv_key,hidden,paid,paid_at,amount_override,note,confirmed,sent,done,sent_at,confirmed_at,done_at,confirmed_by,sent_by,done_by,wf_state,syna_alltaf&order=inv_key.asc')
       .catch(() => { warnings.push('krofur_yfirlit_meta lestur mistókst — handvirkar merkingar (greitt/falið) vantar, tölur gætu verið rangar'); return []; });
     // Bank cross-ref only flags likely-paid krófur (does not change the total) — still surface a failure.
     bank = await fetchAll('bank_transactions',
@@ -121,7 +123,9 @@ exports.handler = async (event) => {
    * hangir þegar á drögum (payday_invoice_id) er frátekin. Tengd drög LIFA áfram í töflunni (ekkert er eytt eða skrifað — þetta er GET);
    * þau detta aðeins úr Ósent svo upphæðin tvítelst ekki. Greiðandi-kt kemur úr drögunum sjálfum eða greiðandakortinu (resolvePayer).
    * Reglan sjálf býr í K.sjalfvirkTenging (_krofu-flokkun.js) og notar sama K.EKKI_OSENT og þrep 2 hér að neðan. */
-  const sjalfvirkTenging = K.sjalfvirkTenging({ drafts, invoices, resolvePayer });   // draft inv_key → Payday-röð (invoices)
+  const sjalfvirkTenging = K.sjalfvirkTenging({ drafts, invoices, resolvePayer, metaBy });   // draft inv_key → Payday-röð (invoices)
+  // Sent drög sem parast ekki sjálfkrafa fá tillögur og takkann „Þetta er reikningurinn" (K.porunTillogur).
+  const tillogur = K.porunTillogur({ drafts, invoices, resolvePayer, metaBy, tenging: sjalfvirkTenging });
   for (const d of drafts) {                    // Payday-röðin fær verkstaðinn úr drögunum
     const hit = sjalfvirkTenging.get(K.draftKey(d));
     if (hit && !wsEftirPayday.has(String(hit.id))) wsEftirPayday.set(String(hit.id), d.worksite_name);
@@ -147,6 +151,8 @@ exports.handler = async (event) => {
   // ---- classify invoices ----
   const t1 = [], t2 = [];
   const frateknar = [];   // afgreidd án Payday-greiðsludags — halda bankainnborgun frá (sjá banka-mátun)
+  // Greiddar kröfur ársins (eftir greiðsludegi) sjást sér: þær eru í hvorugu þrepinu og hurfu annars alveg af síðunni.
+  const ar = today.slice(0, 4), greiddar = [];
   const tvifarar = K.tvifarar(invoices);   // 03.11.2026: bankaspeglar Payday-reikninga („302.0" ↔ R-302) — Payday-röðin ræður (_krofu-flokkun.js)
   for (const r of invoices) {
     const amt = +r.upphaed_total || +r.hofudstoll || 0;
@@ -159,6 +165,10 @@ exports.handler = async (event) => {
     if (flokkur === 'greitt') {                               // Payday-greitt eða handvirkt merkt — ekki útistandandi
       // 05.12.2026: afgreitt án Payday-greiðsludags (handmerkt ✓ Greitt) heldur samt sinni bankainnborgun frá (K.bankaTenging fratekid)
       if (!(lc(r.source) === 'payday' && K.PAID.has(lc(r.status)) && r.greidsla_date)) frateknar.push({ lykill: key, kt: digits(r.kt_greidanda), amount: amt, gjalddagi: r.gjalddagi });
+      const dags = String(r.greidsla_date || mt.paid_at || r.gjalddagi || '').slice(0, 10);
+      if (dags.startsWith(ar)) greiddar.push({ inv_key: key, tilvisun: r.tilvisun, source: r.source, kt: digits(r.kt_greidanda),
+        customer: r.customer_name || '(óþekkt)', amount: mt.amount_override != null ? Number(mt.amount_override) : amt,
+        dags, gjalddagi: r.gjalddagi, handvirkt: !K.PAID.has(lc(r.status)), hidden: !!mt.hidden, ...finnaVerkstad(r) });
       continue;
     }
     const isDraft = flokkur === 'drog';
@@ -248,6 +258,7 @@ exports.handler = async (event) => {
       confirmed_by: mt.confirmed_by || null, sent_by: mt.sent_by || null, done_by: mt.done_by || null,
       wf: mt.wf_state || null,
       worksite: d.worksite_name, work_month: wm,
+      tillogur: tillogur.get(key) || null,
       // 12.10.2026: tilvísun á reikninginn (drögin fyrst, svo verkstaðurinn) — sýnd á spjaldinu og í Senda í bókun.
       // ATH: ekki 'tilvisun' — sá reitur er R-númerið á Payday-röðum og viðmótið birtir hann sem 'R-…'.
       tilvisun_reiknings: String(d.tilvisun || '').trim() || (payer && payer.tilvisun) || null,
@@ -285,6 +296,22 @@ exports.handler = async (event) => {
   for (const row of t1) delete row.dueMs;   // innra hjálparfelt — ekki í svari
   const bankNyjast = innborganir.reduce((m, b) => (!m || b.date > m ? b.date : m), null);
 
+  // Paraðar, sem hægt er að rjúfa héðan: sjálfvirkar og þær sem voru staðfestar með takkanum (wf_state.porun).
+  const rodEftirId = new Map(invoices.map((r) => [String(r.id), r]));
+  const poranir = [];
+  for (const d of drafts) {
+    const dk = K.draftKey(d), skrad = ((metaBy.get(dk) || {}).wf_state || {}).porun;
+    let inv = null, stofn = null;
+    if (d.payday_invoice_id == null) { inv = sjalfvirkTenging.get(dk); stofn = inv && { via: 'sjalfvirkt', haldid_eftir: inv.haldid_eftir || 0 }; }
+    else if (skrad && String(skrad.invoice_id) === String(d.payday_invoice_id)) { inv = rodEftirId.get(String(d.payday_invoice_id)); stofn = inv && { via: 'handvirkt', at: skrad.at || null, by: skrad.by || null }; }
+    if (!stofn) continue;
+    poranir.push({ draft: dk, worksite: d.worksite_name, work_month: d.work_month, draft_amount: +d.total_m_vsk || 0,
+      invoice_id: inv.id, tilvisun: inv.tilvisun, amount: +inv.upphaed_total || 0, customer: inv.customer_name || '', ...stofn });
+  }
+  poranir.sort((a, b) => String(b.work_month).localeCompare(String(a.work_month)) || String(a.worksite).localeCompare(String(b.worksite), 'is'));
+  greiddar.sort((a, b) => b.dags.localeCompare(a.dags) || String(b.tilvisun).localeCompare(String(a.tilvisun)));
+  const greiddarSyn = greiddar.filter((r) => !r.hidden);
+
   const likely = t1.filter((r) => r.likely_paid && !r.hidden);
   return json(200, {
     generated_at: new Date().toISOString(),
@@ -305,6 +332,8 @@ exports.handler = async (event) => {
         sent_at: m.sent_at || null, confirmed_at: m.confirmed_at || null, done_at: m.done_at || null,
         confirmed_by: m.confirmed_by || null, sent_by: m.sent_by || null, done_by: m.done_by || null, wf: m.wf_state || null })),
     draftKeys,
+    poranir,
+    greitt: { ar, n: greiddarSyn.length, kr: greiddarSyn.reduce((a, r) => a + r.amount, 0), rows: greiddar },
     // Drög sem þjónninn tengdi sjálfvirkt við Payday-reikning (detta úr Ósent, lifa í töflunni) — gagnsæi fyrir yfirferð.
     sjalfvirk_tenging: [...sjalfvirkTenging].map(([k, r]) => ({ draft: k, tilvisun: r.tilvisun, status: r.status, amount: +r.upphaed_total || 0, haldid_eftir: r.haldid_eftir || 0, endurgerdur: r.endurgerdur || null })),
     // Payday-drög sem voru sameinuð ógreiddum reikningi (detta úr Ósent, lifa í töflunni) — gagnsæi fyrir yfirferð.
@@ -369,7 +398,7 @@ async function fetchAll(table, qs) {
   }
   return out;
 }
-function cors() { return { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, OPTIONS', 'access-control-allow-headers': 'content-type' }; }
+function cors() { return { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' }; }
 function json(s, p) { return resp(s, JSON.stringify(p), { 'content-type': 'application/json', ...cors() }); }
 function resp(statusCode, body, headers) { return { statusCode, headers, body }; }
 

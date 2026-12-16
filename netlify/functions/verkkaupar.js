@@ -213,7 +213,7 @@ async function timaveraMaster(ar) {
   const { byWs, opadir, notadirDrog } = kortleggjaReikninga(invs, drafts, pg, map, aliasMap);
   // 16.12.2026 (Agnar: „sjá heildar tíma á nýjustu verkin og hvað við höfum rukkað marga tíma"): drög sem K.sjalfvirkTenging tengir við sendan reikning
   // (líka ENDURGERÐAN reikning: ógiltur + kredit + nýr með breyttri upphæð, sbr. Tindasel 396) teljast á reikningi — annars sýndi taflan þá tíma órukkaða.
-  const allirReikn = await sbAll('invoices?select=id,source,customer_name,kt_greidanda,upphaed_total,hofudstoll,status,gjalddagi,tilvisun&source=eq.payday').catch(() => []);
+  const allirReikn = await sbAll('invoices?select=id,source,customer_name,kt_greidanda,upphaed_total,hofudstoll,status,utgafudagur,gjalddagi,tilvisun&source=eq.payday').catch(() => []);
   const tengdarLykl = new Set(flokkunarGrunnur({ pg, inv: allirReikn, drafts, map, meta: [] }).tenging.keys());
   const merkjaBanka = (r) => {
     if (!r.kt) return;
@@ -297,7 +297,7 @@ async function list(innskradur) {
     sbAll('invoices?select=id,source,customer_name,kt_greidanda,upphaed_total,hofudstoll,status,utgafudagur,gjalddagi,eindagi,greidsla_date,worksite_match,tilvisun'),
     sbAll('invoice_drafts?select=worksite_name,customer_name,kennitala,total_m_vsk,status,merged_into,merged_from,work_month,payday_invoice_id,notes'),
     sbAll('customer_worksite_map?select=customer_name,worksite_name,kt_greidanda,confidence,tilvisun,retention_pct'),
-    sbAll('krofur_yfirlit_meta?select=inv_key,hidden,paid,done,sent,note'),
+    sbAll('krofur_yfirlit_meta?select=inv_key,hidden,paid,done,sent,note,sent_at,wf_state'),
     // Virkni = líka unnir tímar (180 d.), ekki aðeins reikningar og drög (16.12.2026)
     sbAll('timavera_entries?select=date,project&date=gte.' + N.dagaFra(idag, 180) + '&order=date.desc').catch(() => []),
     sb('project_aliases?select=canonical_name,alias').catch(() => []),
@@ -412,13 +412,13 @@ async function nytt() {
     sb('customer_info?select=customer_name,kennitala,contact_email,invoice_email'),
     sbAll('customer_worksite_map?select=customer_name,worksite_name,kt_greidanda,confidence,netfang'),
     sbAll('invoice_drafts?select=worksite_name,customer_name,kennitala,total_m_vsk,status,merged_into,work_month,payday_invoice_id'),
-    sbAll('krofur_yfirlit_meta?select=inv_key,hidden,paid,done,sent'),
+    sbAll('krofur_yfirlit_meta?select=inv_key,hidden,paid,done,sent,sent_at,wf_state'),
     sbAll('timavera_entries?select=date,hours,employee,project&date=gte.' + fra45 + '&order=date.desc'),
     sbAll('email_digest?select=id,account,folder,sender_name,sender_email,to_addresses,subject,snippet,received_at&received_at=gte.' + fra14 + 'T00:00:00Z' + ekkiPersonulegt + '&order=received_at.desc').catch(() => []),
     sb('invoices?select=id,source,tilvisun,customer_name,kt_greidanda,upphaed_total,status,utgafudagur,gjalddagi,greidsla_date&source=eq.payday&or=(utgafudagur.gte.' + fra14 + ',greidsla_date.gte.' + fra14 + ',gjalddagi.gte.' + fra14 + ')&limit=500').catch(() => []),
     sb('payday_vidskiptavinir?select=ssn,netfang&netfang=not.is.null&limit=2000').catch(() => []),
     sb('field_entries?select=id,kind,worksite_name,author,employee,item_label,note,status,category,created_at&kind=in.(beidni,verk)&created_at=gte.' + fra30 + 'T00:00:00Z&order=created_at.desc&limit=60').catch(() => []),
-    sbAll('invoices?select=id,source,customer_name,kt_greidanda,upphaed_total,hofudstoll,status,gjalddagi,greidsla_date,worksite_match,tilvisun'),
+    sbAll('invoices?select=id,source,customer_name,kt_greidanda,upphaed_total,hofudstoll,status,utgafudagur,gjalddagi,greidsla_date,worksite_match,tilvisun'),
   ]);
   // 16.12.2026: staðir sem eru aðeins Slökkvitækis draga ekki póst inn í yfirlit Brunahólfs
   const slokkvi = await slokkvitaekiUt({ pg, info, map, inv: invAll, drafts, unnin: timar.map((t) => t.project) });
@@ -464,8 +464,8 @@ async function detail(name, medPost) {
     // af öðrum drögum má ekki tengjast hér, og greiðandi verkstaðar getur heitið annað en `name`.
     sb('pricing_guide?select=worksite_name,customer_name'),
     sbAll('customer_worksite_map?select=customer_name,worksite_name,kt_greidanda,confidence,tilvisun,retention_pct'),
-    sbAll('invoices?select=id,source,customer_name,kt_greidanda,upphaed_total,hofudstoll,status,gjalddagi,tilvisun'),
-    sbAll('krofur_yfirlit_meta?select=inv_key,hidden,paid,done,sent'),
+    sbAll('invoices?select=id,source,customer_name,kt_greidanda,upphaed_total,hofudstoll,status,utgafudagur,gjalddagi,tilvisun'),
+    sbAll('krofur_yfirlit_meta?select=inv_key,hidden,paid,done,sent,sent_at,wf_state'),
   ]);
   const { metaBy, tenging, tvitekin } = flokkunarGrunnur({ pg: allPg, inv: allInv, drafts, map: allMap, meta });
   const info = infoRows[0] || { customer_name: name };
@@ -1090,7 +1090,7 @@ async function skrifa(method, qs, body) {
 function flokkunarGrunnur({ pg, inv, drafts, map, meta }) {
   const metaBy = new Map((meta || []).map((m) => [m.inv_key, m]));
   const resolvePayer = K.greidendur({ cwmap: map, pguide: pg, invoices: inv });
-  const tenging = K.sjalfvirkTenging({ drafts, invoices: inv, resolvePayer });
+  const tenging = K.sjalfvirkTenging({ drafts, invoices: inv, resolvePayer, metaBy });
   // Payday-drög sem afrita ógreiddan reikning (01.11.2026), sama drag tvísótt eða ósend gerð-drög okkar (16.11.2026) — telja ekki sem ósend.
   const tvitekin = K.tvitekinPaydayDrog({ invoices: inv, metaBy, drafts, resolvePayer, tenging });
   return { metaBy, tenging, tvitekin };

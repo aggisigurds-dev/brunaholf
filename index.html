@@ -86,7 +86,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://osfdzskyvisifcwyjkuk.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=IBM+Plex+Mono:wght@500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/theme.css?v=20261215gb">
+<link rel="stylesheet" href="/css/theme.css?v=20261216porun">
 <script src="/js/verkstadur.js?v=20261216a"></script>
 <style>
 *{box-sizing:border-box}
@@ -20606,7 +20606,7 @@ async function renderKrofuyfirlit(t){
    *   company / likely → sjálfstæðir hamir (ein sýn í einu, óbreytt)
    *   tiers            → þrepin, og tierSel segir hver þeirra eru hökuð
    * „Allt" er því ekki lengur sérstakt ástand heldur „öll þrjú hökuð". */
-  const state = { data:null, tier3:null, sort:'amount_desc', search:'', tierFilter:'company', tierSel:new Set(['t1','t2','t3']), newest:null, showHidden:false, pgFailed:false, wsFailed:false, t3ok:false };
+  const state = { data:null, tier3:null, sort:'amount_desc', search:'', tierFilter:'company', tierSel:new Set(['t1','t2','t3']), newest:null, showHidden:false, pgFailed:false, wsFailed:false, t3ok:false, opid:{ porun:false, greitt:false } };
   // ── Sameina drög (tier 2): valstaða ──────────────────────────────────────
   let t2SelectMode = false;
   const t2Selected = new Map();  // inv_key → invoice object (tier-2 gerd-drög only)
@@ -20657,7 +20657,7 @@ async function renderKrofuyfirlit(t){
       <div class="boss-panel kyf-toolbar kyf-print-hide">
         <input class="kyf-search boss-field" type="search" placeholder="Leita (viðskiptavinur · kt · R-nr)…">
         <div class="boss-seg kyf-vfs">
-          ${[['company','🏢 Fyrirtæki'],['all','Allt'],['t1','Ógreitt'],['likely','🏦 Líklega greitt'],['t2','Ósent'],['t3','Áunnið']].map(([k,label])=>
+          ${[['company','🏢 Fyrirtæki'],['all','Allt'],['t1','Ógreitt'],['likely','🏦 Líklega greitt'],['t2','Ósent'],['t3','Áunnið'],['greitt','✅ Greitt']].map(([k,label])=>
             `<button class="kyf-vf${k==='company'?' active':''}" data-vf="${k}" type="button">${label}</button>`).join('')}
         </div>
         <div class="kyf-right">
@@ -20682,6 +20682,8 @@ async function renderKrofuyfirlit(t){
           <div><b>🔴 Ógreiddar</b> — reikningar sem eru <b>sendir</b> en enn óborgaðir (Payday SENT + Landsbanki + handvirkir).</div>
           <div><b>🟡 Ósendar</b> — <b>liðnir mánuðir</b> sem á eftir að senda: drög, og unnin vinna sem á engin drög enn (enginn gjalddagi enn).</div>
           <div><b>⚪ Áunnið í mánuðinum</b> — vinna <b>líðandi mánaðar</b> sem er unnin en enn ekki send í bókun / komin í Payday (Tímavera-tímar × dagvinnutaxti m.vsk <b>+ ósend drög mánaðarins</b> = áætlaðar tekjur í pípunni).</div>
+          <div style="font-weight:700;color:var(--ink);margin:10px 0 4px">💡 Pörun við Payday</div>
+          <div>Drög sem eru <b>send í bókun</b> parast sjálf þegar <b>einn</b> Payday-reikningur kemur til greina (sami greiðandi, sama upphæð, ekki eldri en verkið). Annars birtast tillögur á röðinni með <b>Þetta er reikningurinn</b>. Allt parað sést neðst undir „Paraðar við Payday" með <b>↩ Aftengja</b>. Ekkert breytist í Payday.</div>
           <div style="font-weight:700;color:var(--ink);margin:10px 0 4px">Aldurs-litir (gjalddagi)</div>
           <div><span class="boss-badge greitt">grænt ≤30D</span> &nbsp;<span class="boss-badge osent">gull 31–60D</span> &nbsp;<span class="boss-badge ogreitt">terra &gt;60D</span> — hve langt síðan gjalddagi rann út.</div>
           <div style="font-weight:700;color:var(--ink);margin:10px 0 4px">🏦 Líklega þegar greitt</div>
@@ -21257,6 +21259,64 @@ async function renderKrofuyfirlit(t){
   // ── Kröfu-röð (þrep 1/2/3) — EIN smíð fyrir fyrirtækja-spjöld OG þrepa-lista (Boss) ──
   // ▸ · verkstaður/R-nr + mánaðar-plata (+ aldur á þrepi 1) · undirlína · minnispunktur
   // · mono-upphæð · vinnuflæðis-lyklar (þrep 2/3) · Greitt/Fela. Sundurliðun undir.
+  // ── Pörun við Payday (16.12.2026): tillögur á drögum sem bíða, „Þetta er reikningurinn" og ↩ Aftengja ──
+  const dagStutt = d => d ? String(d).slice(8,10)+'/'+String(d).slice(5,7) : '—';
+  const porunSkyring = c => c.tegund==='sama' ? (Math.abs(c.munur)>1 ? 'öryggisfé '+fmtKr(Math.abs(c.munur))+' haldið eftir' : 'sama upphæð')
+    : c.tegund==='samanlagt' ? 'einn reikningur fyrir þessi drög og '+(c.med||[]).map(m=>wsDisp(m.worksite)+' '+monthTag(m.work_month)).join(', ')
+    : c.tegund==='annar_greidandi' ? 'sama upphæð en annar greiðandi: '+c.customer
+    : (c.munur>0?'+':'−')+fmtKr(Math.abs(c.munur))+' miðað við drögin';
+  function tillagaHtml(inv){
+    return (inv.tillogur||[]).map(c=>{
+      if(c.tegund==='payday_drog') return '<div class="ky-till ky-till-drog">📝 Komið í Payday sem drög ('+fmtKr(c.amount)+') en ekki sent — parast þegar bókarinn sendir reikninginn.</div>';
+      const drog = [inv.inv_key, ...(c.med||[]).map(m=>m.draft)];
+      return '<div class="ky-till"><span>💡 Payday <b>R-'+esc(c.tilvisun)+'</b> · '+fmtKr(c.amount)+' · '+dagStutt(c.utgafudagur||c.gjalddagi)+' · '+esc(porunSkyring(c))+'</span>'
+        + '<button type="button" class="ky-para" data-drog="'+esc(JSON.stringify(drog))+'" data-inv="'+esc(c.invoice_id)+'">Þetta er reikningurinn</button></div>';
+    }).join('');
+  }
+  const leitar = (...reitir) => { const q=(state.search||'').trim().toLowerCase(); return !q || reitir.some(r=>String(r||'').toLowerCase().indexOf(q)!==-1); };
+  const foldHaus = (lykill, titill, fjoldi, heild, opid) => '<div class="ky-sec ky-fold" data-fold="'+lykill+'" role="button" tabindex="0" aria-expanded="'+opid+'">'
+    + '<h2>'+esc(titill)+'</h2><span class="ky-sec-n">'+fjoldi+' '+(fjoldi===1?'krafa':'kröfur')+' · '+(opid?'▾ loka':'▸ sýna')+'</span>'
+    + (heild==null ? '' : '<span class="ky-sec-total ky-num">'+fmtNum(heild)+' <span class="boss-kr">kr</span></span>')+'</div>';
+  function porunSection(){
+    const rows = ((state.data&&state.data.poranir)||[]).filter(r=>leitar(r.worksite, r.customer, 'r-'+r.tilvisun));
+    if(!rows.length) return '';
+    const opid = state.opid.porun;
+    const lina = r => '<div class="ky-lina"><span class="t"><b>'+esc(wsDisp(r.worksite))+'</b> '+esc(monthTag(r.work_month))+' → R-'+esc(r.tilvisun)+' · '+fmtKr(r.amount)
+      + ' <small>'+(r.via==='handvirkt' ? 'staðfest'+(r.by?' af '+esc(r.by):'')+(r.at?' '+dagStutt(r.at):'') : 'sjálfvirkt')
+      + (r.haldid_eftir>0 ? ' · öryggisfé '+fmtKr(r.haldid_eftir) : (Math.abs(r.draft_amount-r.amount)>1 ? ' · drögin voru '+fmtKr(r.draft_amount) : ''))+'</small></span>'
+      + '<button type="button" class="ky-aftengja" data-draft="'+esc(r.draft)+'" data-inv="'+esc(r.invoice_id)+'" title="Rjúfa pörunina — drögin fara aftur á sinn stað. Ekkert breytist í Payday.">↩ Aftengja</button></div>';
+    return foldHaus('porun', '🔗 Paraðar við Payday', rows.length, null, opid) + (opid ? '<div class="boss-panel ky-linur">'+rows.map(lina).join('')+'</div>' : '');
+  }
+  // Greiddar kröfur ársins: hvorki í Ógreitt né Ósent, svo þær eiga sinn eigin kafla með samtölu.
+  function greittSection(alltaf){
+    const G = state.data && state.data.greitt; if(!G) return '';
+    const rows = (G.rows||[]).filter(r=>(state.showHidden || !invHidden(r)) && leitar(r.customer, r.worksite, 'r-'+r.tilvisun, r.kt));
+    const taldar = rows.filter(r=>!invHidden(r));
+    const opid = alltaf || state.opid.greitt;
+    let html = foldHaus('greitt', '✅ Greitt '+G.ar, taldar.length, taldar.reduce((a,r)=>a+r.amount,0), opid);
+    if(!opid) return html;
+    if(!rows.length) return html + emptyBox(state.search?'Ekkert passar við leit':'Engin greiðsla skráð í ár');
+    const manudir = [...new Set(rows.map(r=>r.dags.slice(0,7)))];
+    html += manudir.map(m=>{
+      const l = rows.filter(r=>r.dags.slice(0,7)===m), s = l.filter(r=>!invHidden(r)).reduce((a,r)=>a+r.amount,0);
+      return '<div class="boss-panel ky-linur"><div class="ky-man"><span>'+esc(monthPeriod(m))+' · '+l.length+'</span><span class="ky-num">'+fmtKr(s)+'</span></div>'
+        + l.map(r=>'<div class="ky-lina"'+(invHidden(r)?' style="opacity:.5"':'')+'><span class="t"><span class="ky-num">'+dagStutt(r.dags)+'</span> · '+(r.source==='payday'?'R-':'')+esc(r.tilvisun||'')+' · <b>'+esc(r.customer)+'</b>'
+          + (r.worksite?' <small>'+esc(wsDisp(r.worksite))+'</small>':'')+(r.handvirkt?' <small>merkt greitt</small>':'')+(invHidden(r)?' <small>falin, ekki talin</small>':'')+'</span><span class="k ky-num">'+fmtKr(r.amount)+'</span></div>').join('')
+        + '</div>';
+    }).join('');
+    return html;
+  }
+  async function kyPorun(action, drog, invoiceId, btn){
+    const texti = btn.textContent; btn.disabled = true; btn.textContent = 'Vista…';
+    try{
+      const r = await fetch('/api/krofu-yfirlit-bru', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ action, drafts: drog, invoice_id: invoiceId, by: bhMe()||'' }) });
+      const j = await r.json().catch(()=>({}));
+      if(!r.ok || j.error) throw new Error(j.error || ('HTTP '+r.status));
+      kyTilkynna(action==='para' ? '✓ Parað við R-'+esc(j.tilvisun)+' — má aftengja neðst undir „Paraðar við Payday"' : '↩ Aftengt', false);
+      await fetchAll(); metaFromState(); renderList(); cacheStore();
+    }catch(e){ kyTilkynna('✗ '+esc(e.message||e), true); btn.disabled = false; btn.textContent = texti; }
+  }
+
   function invRow(inv, tier, t2chk){
     if(tier===3 && inv.vidbot && t2DragLykill(inv.worksite, inv.work_month)) return '';   // sameinað drögunum (05.10.2026)
     // 17.09.2026: áður annaðhvort R-númer EÐA verkstaður, svo Payday-kröfur földu
@@ -21369,6 +21429,7 @@ async function renderKrofuyfirlit(t){
             ${sameinadLine}
             ${sendPdfLine}
             ${reikPdfLine}
+            ${tillagaHtml(inv)}
             ${noteInline}
           </div>
           ${tier===2?'<span style="flex:1 1 0;min-width:0"></span>':''}
@@ -22098,6 +22159,7 @@ async function renderKrofuyfirlit(t){
       for(const bag of [state.data&&state.data.tier1, state.data&&state.data.tier2, state.tier3])
         for(const d of ((bag&&bag.debtors)||[])) for(const iv of (d.invoices||[]))
           if(invHidden(iv) && !paidSet.has(iv.inv_key)) hc++;
+      hc += (((state.data||{}).greitt||{}).rows||[]).filter(invHidden).length;
       if(hc===0 && !state.showHidden){ btn.style.display='none'; return; }
       btn.style.display='';
       const on = state.showHidden;
@@ -22188,8 +22250,10 @@ async function renderKrofuyfirlit(t){
     const t3sub = 'Vinna líðandi mánaðar, unnin en enn ekki send í bókun / komin í Payday — Tímavera-tímar × dagvinnutaxti m.vsk + ósend drög mánaðarins'+
       (state.newest ? ' · til '+dayMon(state.newest)+' (hluti)' : '');
     let html = '';
-    if(state.tierFilter==='company'){
-      html += renderCompanyView(l1, l2sent, l2aun, l3cur, l3old);
+    if(state.tierFilter==='greitt'){
+      html += greittSection(true);
+    } else if(state.tierFilter==='company'){
+      html += renderCompanyView(l1, l2sent, l2aun, l3cur, l3old) + porunSection() + greittSection(false);
     } else if(state.tierFilter==='likely'){
       html += section(1,'🏦','Líklega þegar greitt','Enn ógreiddar í Payday en fundust greiddar í banka (sama kt + upphæð) — smelltu ✓ Greitt til að staðfesta.', onlyLikely(l1));
     } else {
@@ -22197,8 +22261,16 @@ async function renderKrofuyfirlit(t){
       if(show('t1')) html += section(1,'🔴','Ógreiddar kröfur','Sendir reikningar sem eru enn óborgaðir — Payday SENT + Landsbanki + handvirkir.', l1);
       if(show('t2')) html += section(2,'🟡','Ósendar kröfur','Liðnir mánuðir sem á eftir að senda: drög og unnin vinna án draga (engir gjalddagar enn).', l2sent, l3old);
       if(show('t3')) html += aunnidSection(l2aun, l3cur, t3sub);
+      html += porunSection() + greittSection(false);
     }
     listEl.innerHTML = html;
+    listEl.querySelectorAll('.ky-fold').forEach(h=>{
+      const toggle = ()=>{ const k = h.dataset.fold; if(k==='greitt' && state.tierFilter==='greitt') return; state.opid[k] = !state.opid[k]; renderList(); };
+      h.addEventListener('click', toggle);
+      h.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle(); } });
+    });
+    listEl.querySelectorAll('.ky-para').forEach(b=>b.addEventListener('click', e=>{ e.stopPropagation(); kyPorun('para', JSON.parse(b.dataset.drog), Number(b.dataset.inv), b); }));
+    listEl.querySelectorAll('.ky-aftengja').forEach(b=>b.addEventListener('click', e=>{ e.stopPropagation(); kyPorun('aftengja', [b.dataset.draft], Number(b.dataset.inv), b); }));
 
     // „Sýna þessar" hnappur í banner → skipta á 🏦 síuna.
     const showLikelyBtn = banner && banner.querySelector('.kyf-show-likely');
@@ -22796,7 +22868,7 @@ async function renderKrofuyfirlit(t){
   function syncVfTakka(){
     $view.querySelectorAll('.kyf-vf').forEach(x=>{
       const k = x.dataset.vf;
-      const virkur = (k==='company'||k==='likely') ? state.tierFilter===k
+      const virkur = (k==='company'||k==='likely'||k==='greitt') ? state.tierFilter===k
                    : k==='all' ? (state.tierFilter==='tiers' && state.tierSel.size===3)
                    : (state.tierFilter==='tiers' && state.tierSel.has(k));
       x.classList.toggle('active', virkur);
@@ -22804,7 +22876,7 @@ async function renderKrofuyfirlit(t){
   }
   $view.querySelectorAll('.kyf-vf').forEach(b=>b.addEventListener('click',()=>{
     const k = b.dataset.vf;
-    if(k==='company' || k==='likely'){
+    if(k==='company' || k==='likely' || k==='greitt'){
       if(state.tierFilter===k) return;
       state.tierFilter = k;
     } else if(k==='all'){

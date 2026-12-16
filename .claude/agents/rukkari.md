@@ -173,6 +173,12 @@ bankagreiðsla.
 
 ## Kröfu yfirlit Brunahólfs — þrepin þrjú og hvar línur týnast (07.10.2026)
 
+> **16.12.2026 — „Sent í bókun" og Payday.** Sent drag parast sjálft aðeins þegar EINN reikningur kemur til greina
+> (`K.sjalfvirkTenging` með `metaBy`); annars tillaga á röðinni (`K.porunTillogur`) með „Þetta er reikningurinn".
+> „🔗 Paraðar við Payday" neðst ber „↩ Aftengja". Skrifleiðin er `POST /api/krofu-yfirlit-bru` (`_krofu-porun.js`):
+> aðeins `invoice_drafts.payday_invoice_id` og `wf_state.porun` / `porun_hafnad`, ekkert í Payday. Aldrei para óvíst í
+> gagnagrunni fyrir hann. Greiddar kröfur eru í hvorugu þrepinu: þær sjást í „✅ Greitt <ár>" (eftir greiðsludegi).
+
 > **16.11.2026 — allt klárað í Kröfu yfirliti (Agnar: „ég vill ekki þurfa að fara inn í gerð reikninga").** Tími eftir-röð
 > (`timavera|verk|mánuður`, ekki vidbot) ber „＋ Stofna drög", og „🔗 Sameina <mán + mán>" í haus fyrirtækisins birtist þegar
 > SAMA verk á ≥ 2 mánuði — vistuð drög eða Tími eftir (áður aðeins vistuð gerd-drög, svo verk utan sjálfvirku stofnunarinnar

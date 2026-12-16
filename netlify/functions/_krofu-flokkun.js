@@ -88,26 +88,92 @@ function greidendur({ cwmap, pguide, invoices }) {
  * allir 95% upp á krónu (sept 3.827.435 → R-376 3.636.063). Þar passar reikningur líka þegar hann er 95% eða 90% (eða kortagildið) af
  * drögunum — enn með 1 kr vikmörkum og sömu skilyrðum að öðru leyti; aðrir verkstaðir passa aðeins á 100%. Mismunurinn er EKKI afsláttur:
  * hann fylgir tengingunni sem `haldid_eftir` (kr) svo hann týnist ekki — hann innheimtist þegar verkinu lýkur. */
-function sjalfvirkTenging({ drafts, invoices, resolvePayer }) {
+/* „SENT Í BÓKUN" (16.12.2026, Agnar: „þau haldast í drög því það er annar sem gerir reikninginn … ekki alltaf sem hún matchar beint").
+ * Mælt á 27 drögum merktum „Sent í bókun" (04.09–10.12.2026): gamla reglan fann 23; hin 4 voru tveir mánuðir á einum reikningi (2),
+ * annar greiðandi (1) og önnur upphæð (1). Bókarinn dagsetur reikninginn oft aftur í mánaðarlok (allt að 25 d fyrir sendingu), svo
+ * „eftir sendingu" er mælt á gjalddaga með 14 daga svigrúmi, og útgáfudagurinn má aldrei vera fyrir vinnumánuðinum.
+ *
+ * Með `metaBy` (krofur_yfirlit_meta eftir inv_key) gilda strangari reglur um sent drög: þau parast AÐEINS þegar einn reikningur kemur
+ * til greina og ekkert annað sent drag á þann eina kost. Tvírætt parast aldrei — það verður tillaga (porunTillogur). Lítill munur
+ * (0,1 %, mest 1.000 kr) parast aðeins á sent drag og einan kost. `wf_state.porun_hafnad` eru reikningar sem notandinn aftengdi; þeir
+ * parast ekki aftur sjálfkrafa. Án `metaBy` ræður gamla röðin (elsta drög fyrst).
+ * Reikningsfærð drög án payday_invoice_id halda sínum reikningi frá — annars grípur næsti mánuður á sömu upphæð hann. */
+const dags10 = (x) => (x ? String(x).slice(0, 10) : '');
+const metaDrags = (metaBy, d) => (metaBy && metaBy.get(draftKey(d))) || {};
+const hafnadir = (mt) => new Set(((mt && mt.wf_state && mt.wf_state.porun_hafnad) || []).map(String));
+const gilturDragi = (d) => d.payday_invoice_id == null && d.worksite_name && /^\d{4}-\d{2}$/.test(String(d.work_month || '')) && (+d.total_m_vsk || 0) > 0;
+// Reikningurinn er ekki eldri en vinnumánuðurinn: gjalddaginn og (sé hann skráður) útgáfudagurinn.
+const ekkiFyrirManud = (r, manudur) => String(r.gjalddagi || '') >= manudur && (!r.utgafudagur || dags10(r.utgafudagur) >= manudur);
+const eftirSendingu = (r, mt) => !(mt && mt.sent && mt.sent_at)
+  || dags10(r.gjalddagi || r.utgafudagur) >= new Date(Date.parse(dags10(mt.sent_at)) - 14 * DAGUR).toISOString().slice(0, 10);
+const vikmorkSent = (amt) => Math.max(1, Math.min(1000, Math.round(amt * 0.001)));
+function dragStadreyndir(d, resolvePayer) {
+  const payer = (resolvePayer && (resolvePayer(d.worksite_name) || resolvePayer(d.customer_name))) || null;
+  return { kt: digits(d.kennitala) || (payer && digits(payer.kt)) || '', amt: +d.total_m_vsk, manudur: d.work_month + '-01',
+    faktorar: [1, ...((payer && payer.hald) || []).map((p) => 1 - p / 100)] };
+}
+
+function sjalfvirkTenging({ drafts, invoices, resolvePayer, metaBy }) {
   const out = new Map();
   const frataekid = new Set((drafts || []).filter((d) => d.payday_invoice_id != null).map((d) => String(d.payday_invoice_id)));
   const paydayRodur = (invoices || []).filter((r) => lc(r.source) === 'payday' && /^(sent|paid)$/.test(lc(r.status)) && digits(r.kt_greidanda) && (+r.upphaed_total || 0) > 0 && r.gjalddagi);
-  const kandidatar = (drafts || [])
-    .filter((d) => !EKKI_OSENT.has(String(d.status || '')) && d.payday_invoice_id == null && d.worksite_name && /^\d{4}-\d{2}$/.test(String(d.work_month || '')) && (+d.total_m_vsk || 0) > 0)
-    .sort((a, b) => String(a.work_month).localeCompare(String(b.work_month)));
-  for (const d of kandidatar) {
-    const payer = resolvePayer(d.worksite_name) || resolvePayer(d.customer_name);
-    const kt = digits(d.kennitala) || (payer && digits(payer.kt)) || '';
-    if (!kt) continue;
-    const amt = +d.total_m_vsk, manudur = d.work_month + '-01';
-    const faktorar = [1, ...((payer && payer.hald) || []).map((p) => 1 - p / 100)];
-    const hit = paydayRodur
-      .filter((r) => !frataekid.has(String(r.id)) && digits(r.kt_greidanda) === kt && faktorar.some((f) => Math.abs((+r.upphaed_total) - amt * f) <= 1) && String(r.gjalddagi) >= manudur)
-      .sort((a, b) => String(a.gjalddagi).localeCompare(String(b.gjalddagi)))[0];
-    if (!hit) continue;
+  const radad = (drafts || []).filter(gilturDragi).sort((a, b) => String(a.work_month).localeCompare(String(b.work_month)));
+  const kandidatar = radad.filter((d) => !EKKI_OSENT.has(String(d.status || '')));
+  // Lausir reikningar á sömu kt sem uppfylla `passar`, elsti gjalddagi fyrst.
+  const lausir = (d, s, passar) => {
+    if (!s.kt) return [];
+    const nei = hafnadir(metaDrags(metaBy, d));
+    return paydayRodur
+      .filter((r) => !frataekid.has(String(r.id)) && !nei.has(String(r.id)) && digits(r.kt_greidanda) === s.kt && ekkiFyrirManud(r, s.manudur) && passar(+r.upphaed_total))
+      .sort((a, b) => String(a.gjalddagi).localeCompare(String(b.gjalddagi)));
+  };
+  const nakvaemir = (d, s) => lausir(d, s, (u) => s.faktorar.some((f) => Math.abs(u - s.amt * f) <= 1));
+  const taka = (d, s, hit) => {
     frataekid.add(String(hit.id));
-    const haldid = Math.round(amt - (+hit.upphaed_total));
+    const haldid = Math.round(s.amt - (+hit.upphaed_total));
     out.set(draftKey(d), haldid > 1 ? Object.assign({}, hit, { haldid_eftir: haldid }) : hit);
+  };
+
+  // 0. Reikningsfærð án payday-id halda sínum reikningi frá (koma ekki í svarið).
+  for (const d of radad) {
+    if (String(d.status || '') !== 'invoiced') continue;
+    const hit = nakvaemir(d, dragStadreyndir(d, resolvePayer))[0];
+    if (hit) frataekid.add(String(hit.id));
+  }
+
+  // 1. Sent í bókun: aðeins ótvírætt. 100 % upphæð gengur fyrir öryggisfjár-hlutfalli.
+  const sendDrog = kandidatar.filter((d) => metaDrags(metaBy, d).sent);
+  const kostir = (d) => {
+    const s = dragStadreyndir(d, resolvePayer), c = nakvaemir(d, s);
+    const heil = c.filter((r) => Math.abs((+r.upphaed_total) - s.amt) <= 1);
+    return heil.length ? heil : c;
+  };
+  for (let breytt = true; breytt;) {
+    breytt = false;
+    for (const d of sendDrog) {
+      if (out.has(draftKey(d))) continue;
+      const c = kostir(d);
+      if (c.length !== 1 || !eftirSendingu(c[0], metaDrags(metaBy, d))) continue;
+      const keppir = sendDrog.some((x) => {
+        if (x === d || out.has(draftKey(x))) return false;
+        const k = kostir(x);
+        return k.length === 1 && k[0] === c[0];
+      });
+      if (keppir) continue;
+      taka(d, dragStadreyndir(d, resolvePayer), c[0]);
+      breytt = true;
+    }
+  }
+  // Það sem sent drag gæti enn átt er geymt — ósent drag má ekki hirða það.
+  const geymt = new Set();
+  for (const d of sendDrog) if (!out.has(draftKey(d))) for (const r of kostir(d)) geymt.add(String(r.id));
+
+  // 2. Önnur ósend drög: eins og áður, elsta drög fyrst.
+  for (const d of kandidatar) {
+    if (metaDrags(metaBy, d).sent) continue;
+    const s = dragStadreyndir(d, resolvePayer);
+    const hit = nakvaemir(d, s).find((r) => !geymt.has(String(r.id)));
+    if (hit) taka(d, s, hit);
   }
 
   /* ENDURGERÐUR REIKNINGUR (Agnar 14.12.2026, Tindasel: „kemur ennþá bara sent í bókun … samt er payday kominn").
@@ -127,25 +193,108 @@ function sjalfvirkTenging({ drafts, invoices, resolvePayer }) {
   const akkeriTekid = new Set();
   for (const d of kandidatar) {
     if (out.has(draftKey(d))) continue;
-    const payer = resolvePayer(d.worksite_name) || resolvePayer(d.customer_name);
-    const kt = digits(d.kennitala) || (payer && digits(payer.kt)) || '';
+    const { kt, amt, manudur } = dragStadreyndir(d, resolvePayer);
     if (!kt) continue;
-    const amt = +d.total_m_vsk, manudur = d.work_month + '-01';
+    const erSent = !!metaDrags(metaBy, d).sent;
+    if (erSent && kostir(d).length) continue;   // tvírætt — verður tillaga
     const akkeri = (invoices || [])
       .filter((r) => lc(r.source) === 'payday' && /cancel/.test(lc(r.status)) && !akkeriTekid.has(String(r.id)) && digits(r.kt_greidanda) === kt
         && Math.abs((+r.upphaed_total || 0) - amt) <= 1 && r.gjalddagi && String(r.gjalddagi) >= manudur && kp.has(invKey(r)))
       .sort((a, b) => String(a.gjalddagi).localeCompare(String(b.gjalddagi)))[0];
     if (!akkeri) continue;
+    if (erSent && sendDrog.some((x) => { if (x === d || out.has(draftKey(x))) return false; const s = dragStadreyndir(x, resolvePayer);
+      return s.kt === kt && Math.abs(s.amt - amt) <= 1 && String(akkeri.gjalddagi) >= s.manudur; })) continue;
     const kredit = kp.get(invKey(akkeri));
     const knr = tnorm(kredit.tilvisun);
     if (!/^\d+$/.test(knr)) continue;
     const ny = paydayNr.get(String(+knr + 1));
-    if (!ny || frataekid.has(String(ny.id)) || !/^(sent|paid)$/.test(lc(ny.status)) || digits(ny.kt_greidanda) !== kt) continue;
+    if (!ny || frataekid.has(String(ny.id)) || hafnadir(metaDrags(metaBy, d)).has(String(ny.id)) || !/^(sent|paid)$/.test(lc(ny.status)) || digits(ny.kt_greidanda) !== kt) continue;
     const hlutfall = (+ny.upphaed_total || 0) / amt;
     if (!(hlutfall >= 0.5 && hlutfall <= 1.5)) continue;
     akkeriTekid.add(String(akkeri.id));
     frataekid.add(String(ny.id));
     out.set(draftKey(d), Object.assign({}, ny, { endurgerdur: { ogiltur: akkeri.tilvisun, kredit: kredit.tilvisun, mismunur: Math.round(amt - (+ny.upphaed_total)) } }));
+  }
+
+  // 4. Lítill munur (bókarinn námundar öðruvísi): aðeins sent drag, einn kostur og enginn keppinautur.
+  const naerri = (d) => {
+    const s = dragStadreyndir(d, resolvePayer);
+    return lausir(d, s, (u) => Math.abs(u - s.amt) <= vikmorkSent(s.amt)).filter((r) => !geymt.has(String(r.id)));
+  };
+  for (const d of sendDrog) {
+    if (out.has(draftKey(d)) || kostir(d).length) continue;
+    const c = naerri(d);
+    if (c.length !== 1 || !eftirSendingu(c[0], metaDrags(metaBy, d))) continue;
+    if (sendDrog.some((x) => x !== d && !out.has(draftKey(x)) && naerri(x).includes(c[0]))) continue;
+    frataekid.add(String(c[0].id));
+    out.set(draftKey(d), Object.assign({}, c[0], { naerri: Math.round((+c[0].upphaed_total) - (+d.total_m_vsk)) }));
+  }
+  return out;
+}
+
+/* TILLÖGUR fyrir sent drög sem parast ekki sjálfkrafa (og drög sem notandinn aftengdi): í mesta lagi þrír Payday-reikningar sem GÆTU
+ * verið reikningurinn. Ekkert parast fyrr en ýtt er á „Þetta er reikningurinn". Tegundir:
+ *   'sama'            sama kt og upphæð (fleiri en einn kemur til greina, eða dagsetningin passar ekki)
+ *   'samanlagt'       einn reikningur = þetta drag + önnur sent drög sama greiðanda (`med`)
+ *   'upphaed'         sama kt, önnur upphæð (50–200 % af dröginu)
+ *   'annar_greidandi' sama upphæð á annarri kt, gjalddagi ekki meira en 14 d fyrir sendingu
+ *   'payday_drog'     reikningurinn er enn drög í Payday — aðeins upplýsing, ekki parað */
+const TEGUND_ROD = { sama: 0, samanlagt: 1, upphaed: 2, annar_greidandi: 3, payday_drog: 4 };
+function porunTillogur({ drafts, invoices, resolvePayer, metaBy, tenging }) {
+  const notad = new Set((drafts || []).filter((d) => d.payday_invoice_id != null).map((d) => String(d.payday_invoice_id)));
+  for (const r of (tenging || new Map()).values()) if (r.id != null) notad.add(String(r.id));
+  const rodur = (invoices || []).filter((r) => lc(r.source) === 'payday' && (+r.upphaed_total || 0) > 0 && !notad.has(String(r.id))
+    && /^(sent|paid|draft|drög|drog)$/.test(lc(r.status)));
+  const markmid = (drafts || []).filter((d) => {
+    if (!gilturDragi(d)) return false;
+    const mt = metaDrags(metaBy, d);
+    return erSentIBokun(d, tenging, mt) || (hafnadir(mt).size > 0 && !mt.done && grunnOsent(d, tenging, mt));
+  });
+  const stad = new Map(markmid.map((d) => [d, dragStadreyndir(d, resolvePayer)]));
+  const listar = new Map(markmid.map((d) => [d, []]));
+  const lysa = (d) => ({ draft: draftKey(d), worksite: d.worksite_name, work_month: d.work_month, amount: +d.total_m_vsk });
+  const stak = (tegund, r, drog, summa) => ({ tegund, invoice_id: r.id, tilvisun: r.tilvisun, status: r.status, amount: +r.upphaed_total,
+    utgafudagur: r.utgafudagur || null, gjalddagi: r.gjalddagi || null, customer: r.customer_name || '', munur: Math.round((+r.upphaed_total) - summa),
+    med: drog.map(lysa) });
+
+  // Sameinaður reikningur: 2–4 drög sama greiðanda sem leggjast upp á krónu, og AÐEINS ein samsetning gerir það.
+  const samanlagt = new Set();   // `drag|reikningur` — sami reikningur er þá ekki líka boðinn stakur
+  for (const r of rodur) {
+    if (!/^(sent|paid)$/.test(lc(r.status))) continue;
+    const hopur = markmid.filter((d) => { const s = stad.get(d); return s.kt && s.kt === digits(r.kt_greidanda) && ekkiFyrirManud(r, s.manudur); }).slice(0, 10);
+    let fundid = null, fjoldi = 0;
+    for (let m = 3; m < (1 << hopur.length) && fjoldi < 2; m++) {
+      const val = hopur.filter((_, i) => m & (1 << i));
+      if (val.length < 2 || val.length > 4) continue;
+      const summa = val.reduce((a, d) => a + stad.get(d).amt, 0);
+      if (stad.get(val[0]).faktorar.some((f) => Math.abs((+r.upphaed_total) - summa * f) <= val.length)) { fundid = val; fjoldi++; }
+    }
+    if (fjoldi !== 1) continue;
+    const summa = fundid.reduce((a, d) => a + stad.get(d).amt, 0);
+    for (const d of fundid) {
+      samanlagt.add(draftKey(d) + '|' + r.id);
+      listar.get(d).push(stak('samanlagt', r, fundid.filter((x) => x !== d), summa));
+    }
+  }
+
+  for (const d of markmid) {
+    const s = stad.get(d), mt = metaDrags(metaBy, d), list = listar.get(d);
+    if (!s.kt) continue;
+    for (const r of rodur) {
+      if (!ekkiFyrirManud(r, s.manudur) || samanlagt.has(draftKey(d) + '|' + r.id)) continue;
+      const u = +r.upphaed_total, sama = digits(r.kt_greidanda) === s.kt;
+      const nakv = s.faktorar.some((f) => Math.abs(u - s.amt * f) <= 1);
+      if (/^(draft|drög|drog)$/.test(lc(r.status))) { if (sama && nakv) list.push(stak('payday_drog', r, [], s.amt)); }
+      else if (sama && nakv) list.push(stak('sama', r, [], s.amt));
+      else if (sama && u >= s.amt * 0.5 && u <= s.amt * 2 && eftirSendingu(r, mt)) list.push(stak('upphaed', r, [], s.amt));
+      else if (!sama && Math.abs(u - s.amt) <= 1 && eftirSendingu(r, mt)) list.push(stak('annar_greidandi', r, [], s.amt));
+    }
+  }
+  const out = new Map();
+  for (const [d, list] of listar) {
+    if (!list.length) continue;
+    list.sort((a, b) => TEGUND_ROD[a.tegund] - TEGUND_ROD[b.tegund] || Math.abs(a.munur) - Math.abs(b.munur));
+    out.set(draftKey(d), list.slice(0, 3));
   }
   return out;
 }
@@ -164,8 +313,8 @@ function sjalfvirkTenging({ drafts, invoices, resolvePayer }) {
  * 16.11.2026 — tvær reglur til viðbótar (úttekt: Mannverk 10.634.769 kr stóð ÞRISVAR sem Payday-drög, falið handvirkt):
  *  (2) SAMA Payday-dragið sótt um tvær innsogsleiðir: sama kt, upphæð innan 1 kr og SAMI gjalddagi → elsta röðin stendur, hinar
  *      teljast ekki. Gjalddaginn verður að vera eins — fastur mánaðarreikningur ber sömu upphæð en annan gjalddaga og sameinast EKKI.
- *  (3) Payday-drag sem afritar ÓSEND gerð-drög okkar (bókarinn stofnar reikninginn í Payday eftir „Senda í bókun" en sendir hann ekki
- *      strax): sama kt og upphæð innan 1 kr → gerð-drögin standa (þau bera Efnislistann), Payday-dragið telst ekki. Eitt á móti einu.
+ *  (3) Payday-drag sem afritar ÓSEND eða send gerð-drög okkar (bókarinn stofnar reikninginn í Payday eftir „Senda í bókun" en sendir
+ *      hann ekki strax): sama kt og upphæð innan 1 kr → gerð-drögin standa (þau bera Efnislistann), Payday-dragið telst ekki. Eitt á móti einu.
  *      Þarf `drafts` (+ `resolvePayer`, `tenging`); án þeirra gildir reglan ekki. Gildið í Map-inu er þá gervi-röð
  *      { source:'gerd-drog', tilvisun:'<verk>|<mánuður>' } — kallendur nota aðeins .has() og tilvísunina. */
 function tvitekinPaydayDrog({ invoices, metaBy, drafts, resolvePayer, tenging }) {
@@ -196,7 +345,7 @@ function tvitekinPaydayDrog({ invoices, metaBy, drafts, resolvePayer, tenging })
   // (3) Payday-drag sem afritar ósend gerð-drög okkar — eitt á móti einu, elstu gerð-drög fyrst.
   if (Array.isArray(drafts) && drafts.length) {
     const okkar = drafts
-      .filter((x) => { const mt = (metaBy && metaBy.get(draftKey(x))) || {}; return erOsent(x, tenging, mt) && iSummu(mt); })
+      .filter((x) => { const mt = (metaBy && metaBy.get(draftKey(x))) || {}; return (erOsent(x, tenging, mt) || erSentIBokun(x, tenging, mt)) && iSummu(mt); })
       .sort((a, b) => String(a.work_month || '').localeCompare(String(b.work_month || '')));
     const tekinD = new Set();
     for (const d of drog) {
@@ -440,4 +589,4 @@ function bankaTenging({ greidd, fratekid, ogreidd, innborganir }) {
   return { greidd: outG, fratekid: outF, ogreidd: outO };
 }
 
-module.exports = { digits, lc, PAID, CREDIT, DRAFT, EKKI_OSENT, ORUKKANLEGT, GATA, invKey, draftKey, greidendur, sjalfvirkTenging, tvitekinPaydayDrog, flokkaReikning, grunnOsent, erOsent, erSentIBokun, iSummu, tvifarar, kreditPor, bankaInnborganir, bankaTenging, samanlagdarGreidslur, kreditadirOpnir };
+module.exports = { digits, lc, PAID, CREDIT, DRAFT, EKKI_OSENT, ORUKKANLEGT, GATA, invKey, draftKey, greidendur, sjalfvirkTenging, porunTillogur, tvitekinPaydayDrog, flokkaReikning, grunnOsent, erOsent, erSentIBokun, iSummu, tvifarar, kreditPor, bankaInnborganir, bankaTenging, samanlagdarGreidslur, kreditadirOpnir };
