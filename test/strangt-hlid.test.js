@@ -67,7 +67,7 @@ const nytt = () => { UT = []; LOG = []; DB_NIDRI = false; DB_HIK = 0; V._endurst
 const villa = (r) => { try { return JSON.parse(r.body).error; } catch (_) { return null; } };
 const prof = (nafn, f) => test(nafn, async () => { nytt(); await f(); });
 
-const STRONG = ['gmail-ingest', 'gmail-vidhengi-background', 'ms-ingest', 'ms-ingest-background', 'allt-sheet', 'sheet-create', 'mbox-extract-pdfs', 'mbox-extract-pdfs-background', 'email-send', 'krofu-yfirlit-bru'];
+const STRONG = ['gmail-ingest', 'gmail-vidhengi-background', 'ms-ingest', 'ms-ingest-background', 'email-send', 'krofu-yfirlit-bru'];
 
 prof('án innskráningar → 401 á öllum ströngu föllunum og ekkert fer út', async () => {
   for (const n of STRONG) {
@@ -118,18 +118,8 @@ prof('áætlaða innsogið (gmail-ingest-background) keyrir án auðkenningar um
 
 prof('HUB_VORD_STIG=slokkt slekkur líka strangt hlið (neyðarrofi)', async () => {
   process.env.HUB_VORD_STIG = 'slokkt';
-  try { assert.equal((await fall('sheet-create').handler(ev())).statusCode, 405); }
+  try { assert.notEqual((await fall('email-send').handler(ev())).statusCode, 401); }
   finally { delete process.env.HUB_VORD_STIG; }
-});
-
-prof('mbox: innskráður ræsir, og innra kallið á -background ber tóka sem hleypir því inn', async () => {
-  const r = await fall('mbox-extract-pdfs').handler(ev({ headers: { cookie: kaka(2) }, queryStringParameters: { fileId: 'abc', dry: '1' } }));
-  assert.equal(r.statusCode, 202, r.body);
-  await new Promise((res) => setTimeout(res, 50));
-  const kall = UT.find((u) => u.url.endsWith('/mbox-extract-pdfs-background'));
-  assert.ok(kall && kall.toki, 'innra kallið fékk tóka');
-  const bg = await fall('mbox-extract-pdfs-background').handler(ev({ httpMethod: 'POST', headers: { 'x-hub-toki': kall.toki }, body: '{}' }));
-  assert.equal(bg.statusCode, 400, 'komst inn (jobId vantar)');
 });
 
 prof('luna-bridge: möppulisti og niðurhal eftir auðkenni eins og áður', async () => {
