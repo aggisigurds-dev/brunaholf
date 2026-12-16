@@ -20,6 +20,7 @@
 
 const vistaMod = require('./payday-reikningur-vista.js');
 const K = require('./_krofu-flokkun.js');
+require('./_vord'); // kallið á krofu-yfirlit-bru fær x-hub-toki sjálfkrafa
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;

@@ -12,6 +12,7 @@ process.env.SUPABASE_URL = 'https://x.test';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
 process.env.HUB_VORD_FRESTUR_MS = '500';
 process.env.DKPLUS_API_KEY = 'gervi';
+process.env.RESEND_API_KEY = 'gervi';   // gervilykill; netið er allt hermt, ekkert er sent
 delete process.env.HUB_STAFF_PASSWORD;
 delete process.env.HUB_VORD_STIG;
 delete process.env.URL;
@@ -22,7 +23,7 @@ const NOTENDUR = {
   1: { id: 1, nafn: 'Prufa Stjóri', notandanafn: 'ps', rola: 'Admin', virkur: true },
   2: { id: 2, nafn: 'Prufa Starfs', notandanafn: 'pst', rola: 'Starfsmaður', virkur: true },
 };
-let UT = [], LOG = [], DB_NIDRI = false;   // UT: allt sem fer til Google eða eigin falla
+let UT = [], LOG = [], DB_NIDRI = false, DB_HIK = 0;   // UT: allt sem fer til Google eða eigin falla
 const ok = (j) => ({ ok: true, status: 200, headers: new Headers(), json: async () => j, text: async () => JSON.stringify(j), arrayBuffer: async () => new ArrayBuffer(0) });
 const nidri = { ok: false, status: 500, json: async () => ({}), text: async () => '' };
 globalThis.fetch = async (input, init = {}) => {
@@ -31,6 +32,7 @@ globalThis.fetch = async (input, init = {}) => {
     const p = url.slice('https://x.test/rest/v1/'.length);
     if (p.startsWith('agent_logs')) { LOG.push(JSON.parse(init.body)); return ok([]); }
     if (DB_NIDRI) return nidri;
+    if (DB_HIK && p.startsWith('hub_adgangar_stilling')) { DB_HIK--; return nidri; }
     if (p.startsWith('hub_adgangar_stilling')) return ok([{ session_secret: LEYND, pw_changed_at: PW }]);
     if (p.startsWith('hub_adgangar?id=eq.')) { const n = NOTENDUR[Number(p.match(/id=eq\.(\d+)/)[1])]; return ok(n ? [n] : []); }
     if (p.startsWith('google_oauth')) return ok([{ id: 1, user_email: 'prufa@eldklar.is', refresh_token: 'r', access_token: 'a', expires_at: new Date(Date.now() + 3600e3).toISOString() }]);
@@ -61,11 +63,11 @@ function toki() {
   return m + '.' + crypto.createHmac('sha256', LEYND).update('hub-api|' + m).digest('hex');
 }
 const ev = (o = {}) => ({ httpMethod: 'GET', headers: {}, queryStringParameters: {}, ...o });
-const nytt = () => { UT = []; LOG = []; DB_NIDRI = false; V._endurstilla(); };
+const nytt = () => { UT = []; LOG = []; DB_NIDRI = false; DB_HIK = 0; V._endurstilla(); };
 const villa = (r) => { try { return JSON.parse(r.body).error; } catch (_) { return null; } };
 const prof = (nafn, f) => test(nafn, async () => { nytt(); await f(); });
 
-const STRONG = ['gmail-ingest', 'gmail-vidhengi-background', 'ms-ingest', 'allt-sheet', 'sheet-create', 'mbox-extract-pdfs', 'mbox-extract-pdfs-background', 'dkplus-customer'];
+const STRONG = ['gmail-ingest', 'gmail-vidhengi-background', 'ms-ingest', 'ms-ingest-background', 'allt-sheet', 'sheet-create', 'mbox-extract-pdfs', 'mbox-extract-pdfs-background', 'dkplus-customer', 'email-send', 'krofu-yfirlit-bru'];
 
 prof('án innskráningar → 401 á öllum ströngu föllunum og ekkert fer út', async () => {
   for (const n of STRONG) {
@@ -171,4 +173,53 @@ prof('_google: Google-slóð með punktalið stöðvast; venjulegar slóðir og 
     assert.equal((await fetch(s)).status, 200, s);
   }
   assert.equal(UT.length, 3);
+});
+
+const resend = () => UT.filter((u) => u.url.startsWith('https://api.resend.com/'));
+const bref = JSON.stringify({ from: 'prufa@example.test', to: 'prufa@example.test', subject: 'próf', html: 'x' });
+
+prof('email-send: óinnskráð beiðni sendir ekkert, líka með lykli í meginmáli', async () => {
+  const r = await fall('email-send').handler(ev({ httpMethod: 'POST', body: JSON.stringify({ ...JSON.parse(bref), apiKey: 'x', attachments: [{ url: 'https://example.test/a.pdf' }] }) }));
+  assert.equal(r.statusCode, 401);
+  assert.equal(UT.length, 0);
+});
+
+prof('email-send: innskráður eða með tóka → eins og áður (Resend er hermt)', async () => {
+  for (const headers of [{ cookie: kaka(2) }, { 'x-hub-toki': toki() }]) {
+    const r = await fall('email-send').handler(ev({ httpMethod: 'POST', headers, body: bref }));
+    assert.equal(r.statusCode, 200, r.body);
+  }
+  assert.equal(resend().length, 2);
+});
+
+prof('krofu-yfirlit-bru: köka eða tóki → eins og áður', async () => {
+  for (const headers of [{ cookie: kaka(2) }, { 'x-hub-toki': toki() }]) {
+    const r = await fall('krofu-yfirlit-bru').handler(ev({ headers }));
+    assert.equal(r.statusCode, 200, r.body.slice(0, 200));
+  }
+});
+
+prof('þjónar á sama vef (fjarmal-yfirlit, payday-reikningur-spegla-background) bera tóka sem krofu-yfirlit-bru tekur', async () => {
+  await fall('fjarmal-yfirlit').handler(ev({ headers: { host: 'brunaholf.netlify.app' } }));
+  await fall('payday-reikningur-spegla-background').handler();
+  const koll = UT.filter((u) => u.url === 'https://brunaholf.netlify.app/api/krofu-yfirlit-bru');
+  assert.equal(koll.length, 2);
+  for (const k of koll) {
+    assert.ok(k.toki, 'tóki á kallinu');
+    assert.equal((await fall('krofu-yfirlit-bru').handler(ev({ headers: { 'x-hub-toki': k.toki } }))).statusCode, 200);
+  }
+});
+
+prof('strangt hlið: eitt hik hjá grunninum fellir ekki innskráðan', async () => {
+  V._gleymaStillingu();
+  DB_HIK = 1;
+  const r = await fall('krofu-yfirlit-bru').handler(ev({ headers: { cookie: kaka(2) } }));
+  assert.equal(r.statusCode, 200, r.body.slice(0, 200));
+  assert.equal(DB_HIK, 0);
+});
+
+prof('ms-ingest-background: vörður á meðan áætlun er óskráð, og aðeins þá', async () => {
+  const toml = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'netlify.toml'), 'utf8');
+  const aaetlad = /^\[functions\."ms-ingest-background"\]/m.test(toml);
+  assert.equal(fall('ms-ingest-background').handler._vord === 'ms-ingest-background', !aaetlad);
 });

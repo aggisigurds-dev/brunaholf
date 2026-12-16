@@ -340,6 +340,7 @@
 # (MS_TENANT_ID/MS_CLIENT_ID/MS_CLIENT_SECRET) eru komin og /api/ms-ingest?dry=1
 # skilar póstum. Þangað til les luna-bridge hólfið áfram (status-stikan óbreytt).
 # Mínúta 45 (rekst ekki á gmail :35 / timavera :15 / payday :00).
+# VIÐ VIRKJUN: taktu líka vörðinn neðst í ms-ingest-background.js af (áætluð köll bera hvorki köku né tóka).
 # [functions."ms-ingest-background"]
 #   schedule = "45 */2 * * *"
 

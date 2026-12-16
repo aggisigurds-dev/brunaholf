@@ -292,13 +292,17 @@ async function hlid(event, { fall, stjornandi = false, opidEf = null, krefst = f
   if (typeof krefst === 'function') {
     try { strangt = !!krefst(event); } catch (_) { strangt = true; }
   }
-  let h;
-  try {
-    // Strangt hlið fær rýmra þak: tímafall þýðir höfnun þar (kaldræsing les tvær raðir).
-    h = await medThaki(hver(event), strangt ? 3 * FRESTUR_MS : FRESTUR_MS);
-  } catch (e) {
-    h = { villa: (e && e.villa) || 502, timi: true };
-  }
+  const spyrja = async () => {
+    try {
+      // Strangt hlið fær rýmra þak: tímafall þýðir höfnun þar (kaldræsing les tvær raðir).
+      return await medThaki(hver(event), strangt ? 3 * FRESTUR_MS : FRESTUR_MS);
+    } catch (e) {
+      return { villa: (e && e.villa) || 502, timi: true };
+    }
+  };
+  let h = await spyrja();
+  // Eitt hik hjá Supabase má ekki fella lögmætan kallara á ströngu hliði: reynt einu sinni aftur.
+  if (strangt && h && h.villa === 502) h = await spyrja();
   let villa = (h && h.villa) || 0;
   if (!villa && stjornandi && !(h && h.stjornandi)) villa = 403;
   if (!villa) {

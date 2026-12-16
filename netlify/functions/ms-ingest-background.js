@@ -58,3 +58,8 @@ exports.handler = async () => {
     `${MAILBOX}: ${(oviss ? '?' : nyirAlls)} nýir · ${total} óbreyttir · ${sundurlidun}` + (villa ? ' · ' + String(villa).slice(0, 160) : ''));
   return { statusCode: 200, body: JSON.stringify({ ok: bad === 0, mailbox: MAILBOX, ran }) };
 };
+
+// ── Vörður: meðan engin áætlun er skráð í netlify.toml er fallið aðeins ræst yfir HTTP → innskráning eða tóki (STRANGT).
+//    ÞEGAR ÁÆTLUNIN ER VIRKJUÐ: taktu þennan vörð af í sömu breytingu (áætluð köll bera hvorki köku né tóka, og Netlify
+//    lokar þá sjálft á HTTP). test/strangt-hlid.test.js fellur ef annað er gert án hins. ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'ms-ingest-background', krefst: true }); }
