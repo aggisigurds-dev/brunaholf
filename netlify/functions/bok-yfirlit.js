@@ -23,6 +23,10 @@ async function allt(path) {
   }
 }
 
+// Hlekkur á reikninginn sjálfan (PDF úr Payday). Spegillinn ber GUID-ið payday_uuid; payday_invoice_id er tómur á öllum röðum.
+const reikningsSlod = (r) => (r.tilvisun ? '/api/payday-invoice-pdf?tilvisun=' + encodeURIComponent(r.tilvisun)
+  + (r.payday_uuid ? '&uuid=' + encodeURIComponent(r.payday_uuid) : '') : null);
+
 exports.handler = async (event) => {
   const hl = await B.krefjastStjornanda(event);
   if (hl.svar) return hl.svar;
@@ -45,7 +49,7 @@ exports.handler = async (event) => {
       allt('solur?select=num,customer_nafn,customer_id,invoiced_at,created_at,upphaed_an_vsk,vsk_upphaed,hidden,credit_of&status=eq.final&or=(invoiced_at.gte.' + fra + ',created_at.gte.' + fra + ')'),
       allt('solur?select=id&status=eq.void'),
       allt('stolpi_reikningar?select=reikn_nr,nafn,dags,upphaed&dags=gte.' + fra + '&dags=lt.' + til),
-      allt('invoices?select=tilvisun,customer_name,payday_invoice_id,utgafudagur,hofudstoll,upphaed_total&source=eq.payday&utgafudagur=gte.' + fra + '&utgafudagur=lt.' + til),
+      allt('invoices?select=tilvisun,customer_name,payday_uuid,utgafudagur,hofudstoll,upphaed_total&source=eq.payday&utgafudagur=gte.' + fra + '&utgafudagur=lt.' + til),
       allt('v_bok_innkaup?select=felag,dags,flokkur,upphaed,upphaed_an_vsk,vsk,vsk_24,vsk_11,seljandi,reikningsnr,stada,innskattur_fradrattarbaer,id&dags=gte.' + fra + '&dags=lt.' + til + '&stada=neq.hunsad&gjaldmidill=eq.ISK'),   // erlendar upphæðir eru ekki krónur — teljast ekki fyrr en gengi er skráð
       allt('redder_invoices?select=invoice_nr,dagsetning,an_vsk,m_vsk&dagsetning=gte.' + fra + '&dagsetning=lt.' + til),
       allt('bok_timabil?select=felag,timabil,stada,tolur&timabil=gte.' + ar + '-01&timabil=lte.' + ar + '-12'),
@@ -60,7 +64,7 @@ exports.handler = async (event) => {
         nr: r.num, nafn: r.customer_nafn, slod: r.customer_id ? 'https://slokkvitaeki.netlify.app/#company/' + r.customer_id : null })),
       stolpi: stolpi.map((r) => ({ d: r.dags, upphaed: r.upphaed, nr: r.reikn_nr, nafn: r.nafn })),
       bh: bh.map((r) => ({ d: r.utgafudagur, an_vsk: r.hofudstoll, vsk: (+r.upphaed_total || 0) - (+r.hofudstoll || 0),
-        nr: r.tilvisun, nafn: r.customer_name, slod: r.payday_invoice_id ? 'https://app.payday.is/is/invoice/' + r.payday_invoice_id + '/' : null })),
+        nr: r.tilvisun, nafn: r.customer_name, slod: reikningsSlod(r) })),
     };
     if (p.utskattur) return B.json(200, Y.utskattsfaerslur(salan, String(p.felag || ''), String(p.utskattur)));
     const yfirlit = Y.safna(ar, {
