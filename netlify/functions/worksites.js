@@ -44,7 +44,7 @@ exports.handler = async (event) => {
   }
 
   try {
-    const [entries, emails, statuses, invoices, ajourCounts, mappings, bankIn, customerInfos] = await Promise.all([
+    const [entries, emails, statuses, invoices, ajourCounts, mappings, bankIn, customerInfos, uppgert] = await Promise.all([
       fetchAllPages(`timavera_entries?select=project,hours,date,employee&date=gte.${dateFrom}&date=lte.${dateTo}&order=date.asc`),
       // folder=neq.SENT — our own sent replies must not count as email mentions
       // Scope email mentions to the same year window as timavera/ajour (was: whole
@@ -57,6 +57,7 @@ exports.handler = async (event) => {
       sb(`customer_worksite_map?select=*`),
       fetchAllPages(`bank_transactions?select=trans_date,amount,text,kt_counterparty&amount=gt.0`),
       tolurMode ? [] : sb(`customer_info?select=*`),
+      lesaUppgert(),
     ]);
     const customerInfoByName = {};
     for (const ci of customerInfos) customerInfoByName[ci.customer_name] = ci;
@@ -161,6 +162,11 @@ exports.handler = async (event) => {
       if (m) (invByMatch[m] = invByMatch[m] || []).push(inv);
     }
 
+    const bakfaerdir = bakfaerdirReikningar(invoices);
+    // Heildartölurnar telja hvern reikning EINU sinni (16.12.2026): reikningur greiðanda hangir á öllum hans
+    // verkstöðum, svo summa verkstaða tvítaldi hann.
+    const rukkadIHeild = new Map();   // id → hofudstoll
+    const ogreittIHeild = new Map();  // id → ógreiddi hlutinn (eftir hald og bankaleiðréttingu)
     const worksites = projectsArr.map(p => {
       // Find invoices for this worksite + retention metadata per customer.
       const invMatches = new Map();
@@ -176,15 +182,17 @@ exports.handler = async (event) => {
       // Unpaid = complement (not paid/draft/cancelled/credit) so English Payday
       // statuses (SENT) count, not just Icelandic ógreidd/ógreitt. „ó/o"-prefix
       // guards against ógreidd matching the paid word.
-      const rawUnpaid = linkedInvoices
+      const opnir = linkedInvoices
         .filter(i => {
           const s = i.status || '';
           if (i.greidsla_date) return false;
+          // Merkt greitt eða falið í Kröfu yfirliti / Skuldunautum — sama regla og í debtors.js.
+          if (uppgert.has(`${i.source}|${i.tilvisun}`) || bakfaerdir.has(i.id)) return false;
           if (!/[óo]grei/i.test(s) && /paid|greitt|greidd/i.test(s)) return false;
           if (/draft|dr[öo]g|cancel|afturk|felld|[óo]gild|credit|kredit/i.test(s)) return false;
           return true;
-        })
-        .reduce((a, i) => a + Number(i.hofudstoll || 0), 0);
+        });
+      const rawUnpaid = opnir.reduce((a, i) => a + Number(i.hofudstoll || 0), 0);
       const expectedRetention = linkedInvoices
         .filter(i => Number(i.hofudstoll || 0) > 0)
         .reduce((a, i) => {
@@ -207,6 +215,12 @@ exports.handler = async (event) => {
       const retentionHeld = Math.min(rawUnpaid, expectedRetention);
       const bankCoveredHidden = Math.min(rawUnpaid - retentionHeld, overpaidVsPayday);
       const ajour = ajourCounts[p.project] || 0;
+      for (const i of linkedInvoices) rukkadIHeild.set(i.id, Number(i.hofudstoll || 0));
+      const hlutfall = rawUnpaid > 0 ? unpaid / rawUnpaid : 0;
+      for (const i of opnir) {
+        const hluti = Number(i.hofudstoll || 0) * hlutfall;
+        ogreittIHeild.set(i.id, Math.min(hluti, ogreittIHeild.has(i.id) ? ogreittIHeild.get(i.id) : hluti));
+      }
 
       return {
         project: p.project,
@@ -257,8 +271,8 @@ exports.handler = async (event) => {
       total_worksites: worksites.length,
       total_hours: round1(worksites.reduce((a, w) => a + w.hours, 0)),
       total_days: new Set(entries.map(r => r.date)).size,
-      total_invoiced: worksites.reduce((a, w) => a + (w.invoice_total || 0), 0),
-      total_unpaid:   worksites.reduce((a, w) => a + (w.invoice_unpaid || 0), 0),
+      total_invoiced: Math.round([...rukkadIHeild.values()].reduce((a, v) => a + v, 0)),
+      total_unpaid:   Math.round([...ogreittIHeild.values()].reduce((a, v) => a + v, 0)),
       total_ajour_registrations: worksites.reduce((a, w) => a + (w.ajour_registrations || 0), 0),
       worksites_with_no_invoice: worksites.filter(w => w.invoice_count === 0 && w.hours > 0 && !/almennt|veikindi|sick|work at home/i.test(w.project)).length,
       by_status: {
@@ -276,6 +290,39 @@ exports.handler = async (event) => {
     return json(500, { error: e.message || String(e) });
   }
 };
+
+// Lyklar reikninga sem skrifstofan hefur merkt greidda eða falið (krofur_yfirlit_meta). Taflan hefur ekkert
+// `id`, svo hún er flett eftir inv_key — ekki gegnum fetchAllPages. Náist hún ekki telst ekkert uppgert.
+async function lesaUppgert() {
+  const ut = new Set();
+  try {
+    for (let offset = 0; ; offset += 1000) {
+      const radir = await sb(`krofur_yfirlit_meta?select=inv_key&or=(paid.is.true,hidden.is.true)&order=inv_key.asc&limit=1000&offset=${offset}`);
+      for (const r of radir) ut.add(String(r.inv_key));
+      if (radir.length < 1000) break;
+    }
+  } catch (e) { console.warn('worksites: krofur_yfirlit_meta', e.message); }
+  return ut;
+}
+
+// Reikningar sem kreditreikningur jafnar út — sama regla og í debtors.js: sama kt, sama upphæð innan
+// max(5.000, 0,5%), og hver kreditreikningur notaður einu sinni.
+function bakfaerdirReikningar(invoices) {
+  const kt = (i) => String(i.kt_greidanda || '').replace(/\D/g, '');
+  const upph = (i) => Number(i.upphaed_total) || Number(i.hofudstoll) || 0;
+  const onotadir = invoices.filter(i => /credit|kredit/i.test(i.status || '') && upph(i) < 0 && kt(i));
+  const ut = new Set();
+  for (const i of invoices) {
+    const st = i.status || '';
+    const lokid = /paid|greitt|greidd|draft|dr[öo]g|cancel|afturk|felld|[óo]gild|credit|kredit/i.test(st) && !/[óo]grei/i.test(st);
+    if (i.greidsla_date || lokid) continue;
+    const a = upph(i);
+    if (a <= 0 || !kt(i)) continue;
+    const j = onotadir.findIndex(c => kt(c) === kt(i) && Math.abs(a + upph(c)) <= Math.max(5000, a * 0.005));
+    if (j >= 0) { onotadir.splice(j, 1); ut.add(i.id); }
+  }
+  return ut;
+}
 
 async function updateStatus(event) {
   let body;
