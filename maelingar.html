@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mælingar húsa · Brunahólf</title>
+<style>
+  :root{--bak:#f6f3ee;--kort:#fff;--texti:#1c1a17;--dauft:#5f5a52;--lina:#ddd6ca;--navy:#1c2b45;--gull:#8a6516;--rautt:#a31616}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bak);color:var(--texti);font:16px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+  header{background:var(--navy);color:#fff;padding:14px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  header h1{margin:0;font-size:19px}
+  header a{color:#fff}
+  main{max-width:900px;margin:0 auto;padding:14px}
+  .kort{background:var(--kort);border:1px solid var(--lina);border-radius:12px;padding:14px;margin-bottom:14px}
+  h2{margin:0 0 4px;font-size:18px}
+  h3{margin:0 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--gull)}
+  .dauft{color:var(--dauft);font-size:14px}
+  button,select,input,.takki{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--lina);background:#fff;color:var(--texti);padding:8px 10px}
+  button{cursor:pointer}
+  .adal{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .hus-val{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .rod{display:grid;grid-template-columns:minmax(0,1fr) 92px 44px;gap:6px;margin-bottom:6px}
+  .rod input{width:100%;min-width:0}
+  .rod input.m2{text-align:right;font-variant-numeric:tabular-nums}
+  .rod .skrad-heiti{align-self:center;font-weight:700}
+  .samtals{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:2px solid var(--navy);padding-top:8px;margin-top:8px;font-weight:700}
+  .flagg{color:var(--rautt);font-weight:700}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th,td{padding:6px 8px;border-bottom:1px solid var(--lina);text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  #stada{min-height:22px;margin-bottom:6px}
+  #prent{display:none}
+  @page{size:A4;margin:14mm}
+  @media print{
+    body{background:#fff;font-size:11pt}
+    header,main{display:none}
+    #prent{display:block}
+    #prent table{margin-bottom:14px;page-break-inside:avoid}
+    #prent h1{font-size:16pt;margin:0 0 4px}
+    #prent h2{font-size:12pt;margin:14px 0 4px}
+  }
+</style>
+</head>
+<body>
+<header><h1>Mælingar húsa</h1><a href="/">Til baka í hubbinn</a></header>
+<main>
+  <div id="stada" class="dauft" role="status">Sæki mælingar…</div>
+  <div id="val" class="hus-val"></div>
+  <div id="hus"></div>
+</main>
+<div id="prent"></div>
+<script>
+(function(){
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const tala = (n) => (n == null ? '—' : (Math.round(n * 100) / 100).toFixed(2).replace('.', ','));
+  const pros = (n) => (n == null ? '—' : n.toFixed(1).replace('.', ',') + ' %');
+  const HAEDIR = { kjallari: 'Kjallari', '1_haed': '1. hæð', '2_haed': '2. hæð', '3_haed': '3. hæð', '4_haed': '4. hæð', '5_haed': '5. hæð', ris: 'Ris', bilskur: 'Bílskúr' };
+  const haedHeiti = (h) => HAEDIR[h] || h;
+  let gogn = [], valid = 0, eydd = null;
+
+  async function kall(body) {
+    const r = await fetch('/api/hus-maelingar', body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : undefined);
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401) throw new Error('Þú þarft að vera innskráður í Brunahólf til að sjá mælingarnar.');
+    if (!r.ok) throw new Error(j.error || ('Villa ' + r.status));
+    return j;
+  }
+  async function saekja() {
+    const j = await kall();
+    gogn = j.hus || [];
+    if (valid >= gogn.length) valid = 0;
+    teikna();
+  }
+  const stada = (t, villa) => { const s = $('stada'); s.innerHTML = t; s.className = villa ? 'flagg' : 'dauft'; };
+
+  function rodHtml(r, skrad) {
+    return '<div class="rod" data-id="' + esc(r.id) + '">'
+      + (skrad ? '<span class="skrad-heiti">Skráð hjá HMS (ytra mál)</span>' : '<input class="nafn" aria-label="Heiti rýmis" value="' + esc(r.rymi) + '">')
+      + '<input class="m2" inputmode="decimal" aria-label="Fermetrar" value="' + (+r.m2 ? tala(+r.m2) : '') + '">'
+      + '<button type="button" class="eyda" aria-label="Eyða línunni" title="Eyða línunni">✕</button></div>'
+      + (r.athugasemd ? '<div class="dauft" style="margin:-2px 0 8px">' + esc(r.athugasemd) + '</div>' : '');
+  }
+  function teikna() {
+    const h = gogn[valid];
+    $('val').innerHTML = gogn.map((x, i) => '<button type="button" data-hus="' + i + '"' + (i === valid ? ' class="adal" aria-pressed="true"' : '') + '>' + esc(x.heimilisfang) + '</button>').join('');
+    if (!h) { $('hus').innerHTML = '<div class="kort">Engar mælingar skráðar enn.</div>'; $('prent').innerHTML = ''; return; }
+    const yfirlit = '<table><thead><tr><th>Hæð</th><th>Skráð m²</th><th>Mælt m²</th><th>Hlutfall</th></tr></thead><tbody>'
+      + h.haedir.map((x) => '<tr><td>' + esc(haedHeiti(x.haed)) + (x.aaetlad ? ' (áætlað)' : '') + '</td><td>' + tala(x.skrad_m2) + '</td><td>' + tala(x.maelt) + '</td><td' + (x.vanskrad ? ' class="flagg"' : '') + '>' + pros(x.hlutfall) + (x.vanskrad ? ' vanskráð' : '') + '</td></tr>').join('')
+      + '</tbody><tfoot><tr><th>Samtals</th><th>' + tala(h.skrad) + '</th><th>' + tala(h.maelt) + '</th><th>' + pros(h.hlutfall) + '</th></tr></tfoot></table>';
+    $('hus').innerHTML = '<div class="kort"><h2>' + esc(h.heimilisfang) + '</h2><div class="dauft" style="margin-bottom:10px">' + (h.landnr ? 'Landnúmer ' + esc(h.landnr) + ' · ' : '')
+      + 'Mælt nýtanlegt á móti skráðu ytra máli. „Vanskráð“ = mælt er stærra en skráð.</div>' + yfirlit
+      + '<div style="margin-top:10px"><button type="button" class="adal" id="prenta">Prenta</button></div></div>'
+      + h.haedir.map((x) => '<div class="kort" data-haed="' + esc(x.haed) + '"><h3>' + esc(haedHeiti(x.haed)) + '</h3>'
+        + x.rymi.map((r) => rodHtml(r, false)).join('')
+        + (!x.rymi.length ? x.samtals_rod.map((r) => rodHtml(r, false)).join('') : '')
+        + x.skrad.map((r) => rodHtml(r, true)).join('')
+        + '<div class="samtals"><span>Mælt ' + tala(x.maelt) + ' m²</span>' + (x.vanskrad ? '<span class="flagg">Vanskráð um ' + tala(x.maelt - x.skrad_m2) + ' m²</span>' : '') + '</div>'
+        + '<button type="button" class="nytt" style="margin-top:8px">+ Bæta við rými</button></div>').join('');
+    // Prentútgáfa: hrein tafla án innsláttarreita.
+    $('prent').innerHTML = '<h1>' + esc(h.heimilisfang) + '</h1><div>' + (h.landnr ? 'Landnúmer ' + esc(h.landnr) + ' · ' : '') + 'Rýmismæling, ' + new Date().toLocaleDateString('de-DE') + '</div>'
+      + '<h2>Samanburður við skráningu</h2>' + yfirlit
+      + h.haedir.map((x) => '<h2>' + esc(haedHeiti(x.haed)) + '</h2><table><thead><tr><th>Rými</th><th>m²</th></tr></thead><tbody>'
+        + (x.rymi.length ? x.rymi : x.samtals_rod).map((r) => '<tr><td>' + esc(x.rymi.length ? r.rymi : 'Hæðin öll') + '</td><td>' + tala(+r.m2) + '</td></tr>').join('')
+        + '</tbody><tfoot><tr><th>Samtals mælt</th><th>' + tala(x.maelt) + '</th></tr></tfoot></table>').join('');
+  }
+
+  async function adgerd(body, skilabod) {
+    stada('Vista…');
+    try { const j = await kall(body); await saekja(); stada(skilabod || 'Vistað.'); return j; }
+    catch (err) { stada(esc(err.message || err), true); return null; }
+  }
+  document.addEventListener('change', (e) => {
+    const rod = e.target.closest('.rod'); if (!rod) return;
+    const body = { action: 'vista', id: rod.dataset.id };
+    if (e.target.classList.contains('m2')) body.m2 = e.target.value; else body.rymi = e.target.value;
+    adgerd(body);
+  });
+  document.addEventListener('click', async (e) => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.hus != null) { valid = +t.dataset.hus; return teikna(); }
+    if (t.id === 'prenta') return window.print();
+    if (t.id === 'afturkalla' && eydd) { const rad = eydd; eydd = null; return adgerd({ action: 'endurheimta', rad }, 'Línan er komin aftur.'); }
+    if (t.classList.contains('eyda')) {
+      const rod = t.closest('.rod');
+      const nafn = rod.querySelector('.nafn');
+      if (!window.confirm('Eyða línunni' + (nafn ? ' „' + nafn.value + '“' : '') + '?')) return;
+      const j = await adgerd({ action: 'eyda', id: rod.dataset.id });
+      if (j && j.rad) { eydd = j.rad; stada('Línunni var eytt. <button type="button" id="afturkalla">Afturkalla</button>'); }
+      return;
+    }
+    if (t.classList.contains('nytt')) {
+      const h = gogn[valid];
+      return adgerd({ action: 'nytt', heimilisfang: h.heimilisfang, landnr: h.landnr, haed: t.closest('[data-haed]').dataset.haed, rymi: '', m2: 0 }, 'Nýrri línu bætt við. Skráðu heiti og fermetra.');
+    }
+  });
+
+  saekja().then(() => stada('')).catch((err) => stada(esc(err.message || err), true));
+})();
+</script>
+</body>
+</html>
