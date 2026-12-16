@@ -1,9 +1,14 @@
 // Próf: óvistuð drög og nótur týnast ekki milli tækja (16.12.2026, Verkefnalisti 8d0cbdfa og 840ed3ce).
 // Keyrsla: node --test test/drog-og-notur.test.js
 //
-// Tvö „tæki" = tvö aðskilin localStorage sem keyra sama js/drog.js gegn sama fall app-state (alvöru kóðinn), með hermdum
-// gagnagrunni sem sameinar eins og hub_state_merge gerir (lykill fyrir lykil í value.ui; mælt með SQL 16.12.2026).
-// Ekkert fer á netið og ekkert í lifandi gögn. VERK_ROT=<slóð> keyrir nótu- og skrifleiðaprófin á annarri útgáfu.
+// „Tæki" = eigið localStorage sem keyrir js/drog.js gegn ALVÖRU falli app-state og alvöru innskráningarathugun
+// (_vord.js, undirrituð kaka), með hermdum gagnagrunni sem sameinar eins og hub_state_merge og endurraðar lyklum eins
+// og jsonb. Ekkert fer á netið og ekkert í lifandi gögn. VERK_ROT=<slóð> keyrir prófin gegn öðru eintaki.
+//
+// Þrír gallar sem yfirlestur fann í fyrstu útgáfu (1d56d3b) og mega aldrei koma aftur:
+//   1. eitt drag per eyðublað fyrir ALLA: „Hreinsa" eins eyddi drags annars og undirskrift fylgdi á milli;
+//   2. eldri drög án samstillingarsögu: tækið sem opnaði fyrst vann og hitt dragið hvarf þar sem ekkert las það;
+//   3. að opna vistað skjal eyddi ókláruðu dragi á þjóni.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -17,20 +22,26 @@ process.env.SUPABASE_URL = 'https://x.test';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
 
 // ── hermdur grunnur ─────────────────────────────────────────────────────────
-const KV = {}, SKRIF = [];
-let ROD = {};
+const LEYND = 'prufuleyndarmal-drog-0123456789';
+const PW = '2026-11-01T00:00:00+00:00';
+const NOTENDUR = { 1: 'Anna Prófun', 2: 'Bjarni Prófun' };
+let KV = {}, SKRIF = [], ROD = {};
+// jsonb geymir ekki röð lykla: hermirinn raðar þeim upp á nýtt.
+const jsonb = (v) => Array.isArray(v) ? v.map(jsonb) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().reverse().map((k) => [k, jsonb(v[k])])) : v;
 const svar = (j, status = 200) => ({ ok: status < 300, status, json: async () => j, text: async () => JSON.stringify(j) });
 globalThis.fetch = async (input, init = {}) => {
   const url = String(input), m = init.method || 'GET';
+  if (url.includes('hub_adgangar_stilling')) return svar([{ session_secret: LEYND, pw_changed_at: PW }]);
+  const nm = /hub_adgangar\?id=eq\.(\d+)/.exec(url);
+  if (nm) return svar(NOTENDUR[nm[1]] ? [{ id: +nm[1], nafn: NOTENDUR[nm[1]], notandanafn: 'p', rola: 'Starfsmaður', virkur: true }] : []);
   if (url.endsWith('/rest/v1/rpc/hub_state_merge')) {
-    const b = JSON.parse(init.body);
-    const cur = KV[b.p_key] || {};
-    cur.ui = Object.assign({}, cur.ui, JSON.parse(JSON.stringify(b.p_ui)));
+    const b = JSON.parse(init.body), cur = KV[b.p_key] || {};
+    cur.ui = Object.assign({}, cur.ui, jsonb(b.p_ui));
     KV[b.p_key] = cur;
     return svar(cur);
   }
   const kv = /app_kv\?key=eq\.([^&]+)/.exec(url);
-  if (kv) { const k = decodeURIComponent(kv[1]); return svar(KV[k] ? [{ value: KV[k], updated_at: 'x' }] : []); }
+  if (kv) { const k = decodeURIComponent(kv[1]); return svar(KV[k] ? [{ value: JSON.parse(JSON.stringify(KV[k])), updated_at: 'x' }] : []); }
   if (/\/rest\/v1\/fyrirtaeki\?|\/rest\/v1\/invoice_drafts\?/.test(url)) {
     if (m === 'PATCH') { const b = JSON.parse(init.body); SKRIF.push(b); Object.assign(ROD, b); return svar([ROD]); }
     return svar([ROD]);
@@ -39,97 +50,243 @@ globalThis.fetch = async (input, init = {}) => {
 };
 
 const AS = require(path.join(ROT, 'netlify', 'functions', 'app-state'));
+const DROG = fs.readFileSync(path.join(ROT, 'js', 'drog.js'), 'utf8');
 
-// Eitt „tæki": eigið localStorage og eigin teljarar, sami þjónn.
-function taeki() {
-  const ls = {}, teljarar = [];
+function kaka(uid) {
+  const gogn = Buffer.from(JSON.stringify({ uid, exp: Math.floor(Date.now() / 1000) + 3600, v: PW })).toString('base64url');
+  return 'hub_user=' + gogn + '.' + crypto.createHmac('sha256', LEYND).update(gogn).digest('base64url');
+}
+const kall = async (uid, method, { q = {}, body, headers = {} } = {}) => {
+  const r = await AS.handler({ httpMethod: method, headers: Object.assign(uid ? { cookie: kaka(uid) } : {}, headers), queryStringParameters: q, body: body && JSON.stringify(body) });
+  return { status: r.statusCode, j: JSON.parse(r.body || '{}') };
+};
+
+// Eitt „tæki": localStorage, teljarar og innskráður notandi. `net: false` = þjónninn næst ekki.
+function taeki(uid = 1, ls = {}) {
+  const teljarar = [];
+  const t = { uid, ls, net: true };
   const ctx = {
-    console, Promise, JSON, Math, Date, String, Object,
+    console, Promise, JSON, Math, Date, String, Number, Object, Array, Error,
     localStorage: { getItem: (k) => (k in ls ? ls[k] : null), setItem: (k, v) => { ls[k] = String(v); }, removeItem: (k) => { delete ls[k]; } },
-    window: { addEventListener() {} }, document: { addEventListener() {}, visibilityState: 'visible' },
+    window: { addEventListener() {}, confirm: () => true }, document: { addEventListener() {}, getElementById: () => null, visibilityState: 'visible' },
     setTimeout: (f) => { teljarar.push(f); return teljarar.length; }, clearTimeout: (i) => { if (i) teljarar[i - 1] = null; },
     fetch: async (url, init = {}) => {
+      if (!t.net) throw new Error('netið niðri');
       const u = new URL(url, 'https://brunaholf.test');
-      const r = await AS._innra({ httpMethod: init.method || 'GET', headers: {}, queryStringParameters: Object.fromEntries(u.searchParams), body: init.body });
-      return { ok: r.statusCode < 300, status: r.statusCode, json: async () => JSON.parse(r.body) };
+      const r = await kall(t.uid, init.method || 'GET', { q: Object.fromEntries(u.searchParams), body: init.body && JSON.parse(init.body) });
+      return { ok: r.status < 300, status: r.status, json: async () => r.j };
     },
   };
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'drog.js'), 'utf8'), ctx);
-  const D = ctx.window.BhDrog;
-  const bida = async () => { for (let i = 0; i < teljarar.length; i++) { const f = teljarar[i]; teljarar[i] = null; if (f) f(); } for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
-  return { D, ls, bida, skrifa: (nafn, lykill, v) => { ls[lykill] = JSON.stringify(v); D.breytt(nafn, lykill); }, lesa: (l) => (l in ls ? JSON.parse(ls[l]) : null) };
+  vm.runInNewContext(DROG, ctx);
+  t.D = ctx.window.BhDrog;
+  t.bida = async () => { for (let i = 0; i < teljarar.length; i++) { const f = teljarar[i]; teljarar[i] = null; if (f) f(); for (let k = 0; k < 40; k++) await new Promise((r) => setImmediate(r)); } };
+  t.skrifa = (nafn, lykill, v) => { ls[lykill] = JSON.stringify(v); t.D.breytt(nafn, lykill); };
+  t.lesa = (l) => (l in ls ? JSON.parse(ls[l]) : null);
+  t.opna = async (nafn, lykill) => { const s = await t.D.samstilla(nafn, lykill); await t.bida(); return s; };
+  t.geymd = (nafn, lykill) => JSON.parse(JSON.stringify(t.D.listi(nafn, lykill).map((x) => x.g)));   // úr vm-heiminum
+  return t;
 }
-const bidaAdeins = () => new Promise((r) => setTimeout(r, 3));
+const nytt = () => { KV = {}; };
+const rod = (uid) => (KV['bh_drog:' + uid] || { ui: {} }).ui;
+const N = 'eydublad:lokun', L = 'bh_eydublad_lokun';
+const drag = (stadur, sig = 'data:undirskrift-' + stadur) => ({ values: { stadur, sig }, autoOn: {}, skjalId: '', utgafa: 0 });
 
-test('byrjað í símanum, opnað í tölvunni: drögin koma með', async () => {
+// ── grunnvirknin ────────────────────────────────────────────────────────────
+test('byrjað í símanum, opnað í tölvunni: drögin koma með og ekkert verður tvítekið', async () => {
+  nytt();
   const simi = taeki(), tolva = taeki();
-  simi.skrifa('eydublad:lokun', 'bh_eydublad_lokun', { values: { stadur: 'Próf 1' } });
+  simi.skrifa(N, L, drag('Prófunargata 1'));
   await simi.bida();
-  assert.equal(await tolva.D.samstilla('eydublad:lokun', 'bh_eydublad_lokun'), true);
-  assert.deepEqual(tolva.lesa('bh_eydublad_lokun'), { values: { stadur: 'Próf 1' } });
-  assert.equal(await tolva.D.samstilla('eydublad:lokun', 'bh_eydublad_lokun'), false, 'ekkert nýtt í annað sinn');
+  assert.equal((await tolva.opna(N, L)).breytt, true);
+  assert.equal(tolva.lesa(L).values.stadur, 'Prófunargata 1');
+  // jsonb endurraðar lyklum: það má ekki líta út eins og breyting
+  assert.equal((await tolva.opna(N, L)).breytt, false);
+  assert.equal((await simi.opna(N, L)).breytt, false);
+  assert.deepEqual(Object.keys(rod(1)), [N]);
+  assert.equal(simi.geymd(N, L).length + tolva.geymd(N, L).length, 0);
 });
 
-test('tvö drög skrifuð samtímis úr sitt hvoru tækinu haldast bæði', async () => {
+test('breytt í tölvunni eftir samstillingu: síminn fær það nýja án geymds afrits', async () => {
+  nytt();
+  const simi = taeki(), tolva = taeki();
+  simi.skrifa(N, L, drag('Gata 1')); await simi.bida();
+  await tolva.opna(N, L);
+  tolva.skrifa(N, L, drag('Gata 2')); await tolva.bida();
+  assert.equal((await simi.opna(N, L)).breytt, true);
+  assert.equal(simi.lesa(L).values.stadur, 'Gata 2');
+  assert.deepEqual(Object.keys(rod(1)), [N]);
+});
+
+// ── galli 1: per notanda ────────────────────────────────────────────────────
+test('galli 1: drög eru per notanda — „Hreinsa" hjá einum snertir ekki drag annars og undirskrift fylgir ekki á milli', async () => {
+  nytt();
+  const anna = taeki(1), bjarni = taeki(2);
+  anna.skrifa(N, L, drag('Önnugata', 'data:undirskrift-Onnu')); await anna.bida();
+  assert.equal((await bjarni.opna(N, L)).breytt, false);
+  assert.equal(bjarni.lesa(L), null, 'Bjarni sér ekki drög Önnu');
+  bjarni.skrifa(N, L, drag('Bjarnavegur', 'data:undirskrift-Bjarna')); await bjarni.bida();
+  bjarni.D.hreinsa(N, L); await bjarni.bida();
+  assert.equal(rod(1)[N].g.values.stadur, 'Önnugata');
+  assert.equal(rod(1)[N].g.values.sig, 'data:undirskrift-Onnu');
+  assert.equal(rod(2)[N].g, null);
+  assert.ok(!JSON.stringify(rod(2)).includes('Onnu'));
+  const annaSimi = taeki(1);
+  await annaSimi.opna(N, L);
+  assert.equal(annaSimi.lesa(L).values.stadur, 'Önnugata');
+});
+
+test('galli 1: þjónninn velur röðina eftir kökunni, ekki eftir beiðninni', async () => {
+  nytt();
+  const anna = taeki(1); anna.skrifa(N, L, drag('Önnugata')); await anna.bida();
+  assert.equal((await kall(2, 'GET', { q: { key: 'bh_drog:1' } })).status, 400);
+  assert.equal((await kall(2, 'POST', { body: { key: 'bh_drog:1', value: {} } })).status, 400);
+  assert.equal((await kall(null, 'GET', { q: { key: 'bh_drog' } })).status, 401);
+  const m = Math.floor(Date.now() / 60000);
+  const toki = m + '.' + crypto.createHmac('sha256', LEYND).update('hub-api|' + m).digest('hex');
+  assert.equal((await kall(null, 'GET', { q: { key: 'bh_drog' }, headers: { 'x-hub-toki': toki } })).status, 403, 'tóki segir ekki hver notandinn er');
+  // síða opnuð fyrir Önnu, Bjarni nú innskráður í vafranum: skrifið fer hvergi
+  const r = await kall(2, 'POST', { body: { key: 'bh_drog', adgerd: 'vista', notandi: 1, nafn: N, g: drag('x'), ts: 5 } });
+  assert.equal(r.status, 409);
+  assert.equal(rod(2)[N], undefined);
+  assert.equal((await kall(1, 'GET', { q: { key: 'hub_state' } })).status === 401, false);
+});
+
+test('galli 1: tveir notendur í sama vafra — drög hins víkja til hliðar og koma aftur til eigandans', async () => {
+  nytt();
+  const ls = {};
+  const anna = taeki(1, ls);
+  await anna.opna(N, L);
+  anna.skrifa(N, L, drag('Önnugata')); await anna.bida();
+  const bjarni = taeki(2, ls);                       // sami vafri, annar innskráður
+  assert.equal((await bjarni.opna(N, L)).breytt, true);
+  assert.equal(bjarni.lesa(L), null);
+  assert.equal(rod(2)[N], undefined, 'drag Önnu fer ekki í röð Bjarna');
+  const anna2 = taeki(1, ls);
+  await anna2.opna(N, L);
+  assert.equal(anna2.lesa(L).values.stadur, 'Önnugata');
+});
+
+// ── galli 2: eldri drög og árekstrar ────────────────────────────────────────
+for (const [fyrst, sidan] of [['tölva', 'sími'], ['sími', 'tölva']]) {
+  test('galli 2: eldri drög á báðum tækjum, ' + fyrst + ' opnar fyrst — hvorugt glatast og bæði sjást', async () => {
+    nytt();
+    const t = { 'tölva': taeki(1, { [L]: JSON.stringify(drag('Gamalt í tölvu')) }), 'sími': taeki(1, { [L]: JSON.stringify(drag('Nýrra í síma')) }) };
+    const a = t[fyrst], b = t[sidan];
+    await a.opna(N, L);
+    await b.opna(N, L);
+    const allt = () => JSON.stringify(rod(1));
+    assert.ok(allt().includes('Gamalt í tölvu') && allt().includes('Nýrra í síma'), 'bæði á þjóni');
+    // tækið sem opnaði síðar heldur sínu og sér hitt
+    assert.equal(b.lesa(L).values.stadur, b === t['sími'] ? 'Nýrra í síma' : 'Gamalt í tölvu');
+    assert.equal(b.geymd(N, L).length, 1);
+    // það sem opnaði fyrst sér líka bæði við næstu opnun
+    await a.opna(N, L);
+    const sed = [a.lesa(L).values.stadur, ...a.geymd(N, L).map((g) => g.values.stadur)].sort();
+    assert.deepEqual(sed, ['Gamalt í tölvu', 'Nýrra í síma']);
+  });
+}
+
+test('galli 2: breytt á báðum tækjum án samstillingar — báðar útgáfur haldast; „Opna" skiptir og „Henda" eitt eyðir', async () => {
+  nytt();
+  const simi = taeki(), tolva = taeki();
+  simi.skrifa(N, L, drag('Byrjun')); await simi.bida();
+  await tolva.opna(N, L);
+  simi.net = false; simi.skrifa(N, L, drag('Skrifað í síma án nets')); await simi.bida();
+  tolva.skrifa(N, L, drag('Skrifað í tölvu')); await tolva.bida();
+  simi.net = true;
+  await simi.opna(N, L);
+  assert.equal(simi.lesa(L).values.stadur, 'Skrifað í síma án nets');
+  assert.deepEqual(simi.geymd(N, L).map((g) => g.values.stadur), ['Skrifað í tölvu']);
+  const id = simi.D.listi(N, L)[0].id;
+  assert.equal(await simi.D.opnaGeymt(N, L, id), true);
+  assert.equal(simi.lesa(L).values.stadur, 'Skrifað í tölvu');
+  assert.deepEqual(simi.geymd(N, L).map((g) => g.values.stadur), ['Skrifað í síma án nets']);
+  await simi.D.henda(N, L, simi.D.listi(N, L)[0].id);
+  assert.equal(simi.geymd(N, L).length, 0);
+});
+
+test('það sem verið er að skrifa víkur aldrei þótt nýrra berist á meðan', async () => {
+  nytt();
   const a = taeki(), b = taeki();
-  a.skrifa('tilbod', 'brunaholf-tilbod-v1', { husfelag: 'Próf A' });
-  b.skrifa('brunakerfi_skodun', 'brunakerfi_skodun_drog_v1', { f: { f_stadur: 'Próf B' } });
-  await Promise.all([a.bida(), b.bida()]);
-  const c = taeki();
-  assert.equal(await c.D.samstilla('tilbod', 'brunaholf-tilbod-v1'), true);
-  assert.equal(await c.D.samstilla('brunakerfi_skodun', 'brunakerfi_skodun_drog_v1'), true);
-  assert.equal(c.lesa('brunaholf-tilbod-v1').husfelag, 'Próf A');
-  assert.equal(c.lesa('brunakerfi_skodun_drog_v1').f.f_stadur, 'Próf B');
+  a.skrifa(N, L, drag('Eitt')); await a.bida(); await b.opna(N, L);
+  a.skrifa(N, L, drag('Tvö')); await a.bida();
+  b.D.snert(L);                                       // notandinn byrjaður að skrifa í B
+  assert.equal((await b.opna(N, L)).breytt, false);
+  assert.equal(b.lesa(L).values.stadur, 'Eitt');
+  b.skrifa(N, L, drag('Eitt og meira')); await b.bida();
+  assert.ok(JSON.stringify(rod(1)).includes('Tvö'), 'hitt geymt, ekki yfirskrifað');
 });
 
-test('nýrra ræður, hitt geymist í _fyrra; það sem verið er að skrifa hér víkur aldrei', async () => {
+test('hreinsað í einu tæki: óbreytt eintak í hinu lifnar ekki við; óséð drag annars tækis eyðist ekki', async () => {
+  nytt();
   const a = taeki(), b = taeki();
-  a.skrifa('eydublad:x', 'lx', { v: 'gamalt' }); await a.bida();
-  await b.D.samstilla('eydublad:x', 'lx');
-  await bidaAdeins();
-  a.skrifa('eydublad:x', 'lx', { v: 'nýtt úr A' }); await a.bida();
-  assert.equal(await b.D.samstilla('eydublad:x', 'lx'), true);
-  assert.equal(b.lesa('lx').v, 'nýtt úr A');
-  assert.equal(b.lesa('lx_fyrra').v, 'gamalt');
-  await bidaAdeins();
-  b.D.snert('lx');                                   // notandinn byrjaður að skrifa í B
-  a.ls.lx__ts = '1';                                 // og þjónninn með eldra eintak
-  assert.equal(await b.D.samstilla('eydublad:x', 'lx'), false);
-  assert.equal(b.lesa('lx').v, 'nýtt úr A');
+  a.skrifa(N, L, drag('Eitt')); await a.bida(); await b.opna(N, L);
+  a.D.hreinsa(N, L); await a.bida();
+  assert.equal((await b.opna(N, L)).breytt, true);
+  assert.equal(b.lesa(L), null);
+  // b skrifar nýtt sem a hefur ekki séð; „Hreinsa" í a má ekki eyða því
+  b.skrifa(N, L, drag('Óséð í a')); await b.bida();
+  a.D.hreinsa(N, L); await a.bida();
+  assert.ok(JSON.stringify(rod(1)).includes('Óséð í a'));
 });
 
-test('hreinsað í einu tæki: gamalt eintak í hinu lifnar ekki við', async () => {
-  const a = taeki(), b = taeki();
-  a.skrifa('eydublad:y', 'ly', { v: 1 }); await a.bida();
-  await b.D.samstilla('eydublad:y', 'ly');
-  await bidaAdeins();
-  a.D.hreinsa('eydublad:y', 'ly'); await a.bida();
-  assert.equal(await b.D.samstilla('eydublad:y', 'ly'), true);
-  assert.equal(b.ls.ly, undefined);
-  await b.bida();
-  assert.equal(await taeki().D.samstilla('eydublad:y', 'ly'), false);
-  assert.equal(KV.bh_drog.ui['eydublad:y'].g, null);
+// ── galli 3: vistað skjal opnað ─────────────────────────────────────────────
+test('galli 3: að opna vistað skjal eyðir ekki ókláruðu dragi — það er á þjóni, sést strax og opnast aftur', async () => {
+  nytt();
+  const simi = taeki();
+  await simi.opna(N, L);
+  simi.skrifa(N, L, drag('Óklárað verk')); await simi.bida();
+  simi.D.vikja(N, L);                                 // eydublod.applySaved
+  assert.deepEqual(simi.geymd(N, L).map((g) => g.values.stadur), ['Óklárað verk'], 'sést strax í stikunni');
+  await simi.bida();
+  assert.ok(Object.values(rod(1)).some((x) => x.g && x.g.values.stadur === 'Óklárað verk'), 'ekki eytt á þjóni');
+  // breytt í opnaða skjalinu: það verður dragið, hið ókláraða stendur í geymslu (einu sinni)
+  simi.skrifa(N, L, drag('Vistaða skjalið, lagað')); await simi.bida();
+  const tolva = taeki();
+  await tolva.opna(N, L);
+  assert.equal(tolva.lesa(L).values.stadur, 'Vistaða skjalið, lagað');
+  assert.deepEqual(tolva.geymd(N, L).map((g) => g.values.stadur), ['Óklárað verk']);
 });
 
-test('drag frá því fyrir breytinguna (án tímastimpils) fer upp; nái þjónninn ekki í það reynir næsta opnun aftur', async () => {
+test('galli 3: skjal opnað án breytinga — ókláraða dragið kemur aftur; án nets geymist það hér og fer upp síðar', async () => {
+  nytt();
   const a = taeki();
-  a.ls.lz = JSON.stringify({ v: 'gamall vafri' });
-  assert.equal(await a.D.samstilla('eydublad:z', 'lz'), false);
-  await a.bida();
-  assert.equal(KV.bh_drog.ui['eydublad:z'].g.v, 'gamall vafri');
+  await a.opna(N, L);
+  a.skrifa(N, L, drag('Óklárað')); await a.bida();
+  a.D.vikja(N, L); await a.bida();
+  await a.opna(N, L);
+  assert.equal(a.lesa(L).values.stadur, 'Óklárað');
+
+  nytt();
+  const b = taeki();
+  b.net = false;
+  b.ls[L] = JSON.stringify(drag('Aðeins í tækinu')); b.D.snert(L);
+  b.D.vikja(N, L); await b.bida();
+  assert.deepEqual(b.geymd(N, L).map((g) => g.values.stadur), ['Aðeins í tækinu']);
+  b.net = true;
+  await b.opna(N, L);
+  assert.ok(JSON.stringify(rod(1)).includes('Aðeins í tækinu'));
 });
 
-test('drögin eru á ströngu hliði: óinnskráð fær 401 á bh_drog, hinir lyklarnir óbreyttir', async () => {
-  const gamli = globalThis.fetch;
-  globalThis.fetch = async (u) => (String(u).includes('hub_adgangar_stilling') ? svar([{ session_secret: crypto.randomBytes(24).toString('hex'), pw_changed_at: 'x' }]) : svar([]));
-  try {
-    const ev = (o) => Object.assign({ httpMethod: 'GET', headers: {}, queryStringParameters: {} }, o);
-    assert.equal((await AS.handler(ev({ queryStringParameters: { key: 'bh_drog' } }))).statusCode, 401);
-    assert.equal((await AS.handler(ev({ httpMethod: 'POST', body: JSON.stringify({ key: 'bh_drog', patch: { ui: {} } }) }))).statusCode, 401);
-    assert.notEqual((await AS.handler(ev({ queryStringParameters: { key: 'hub_state' } }))).statusCode, 401);
-  } finally { globalThis.fetch = gamli; }
+test('galli 3: skjal sem er þegar í safninu verður ekki að „geymdu dragi"', async () => {
+  nytt();
+  const a = taeki();
+  await a.opna(N, L);
+  a.skrifa(N, L, drag('Vistað í safn')); await a.bida();
+  a.D.vikja(N, L, { geyma: false }); await a.bida();
+  a.skrifa(N, L, drag('Næsta skjal')); await a.bida();
+  assert.equal(a.geymd(N, L).length, 0);
+  assert.deepEqual(Object.keys(rod(1)), [N]);
 });
 
+test('galli 3: eydublod.html notar víkja þegar skjal er opnað, aldrei hreinsun', () => {
+  const s = fs.readFileSync(path.join(ROT, 'eydublod.html'), 'utf8');
+  const fall = s.slice(s.indexOf('function applySaved(d){'), s.indexOf('async function eydaSkjali'));
+  assert.match(fall, /vikjaDrog\(form\.id\)/);
+  assert.doesNotMatch(fall, /hreinsaDrog|removeItem/);
+});
+
+// ── nótur og stillingaskjalið ───────────────────────────────────────────────
 test('kúnna-nóta: lína sem annað tæki bætti við hverfur ekki þegar gamall texti er vistaður', async () => {
   const R = require(path.join(ROT, 'netlify', 'functions', 'reikningspunktar'));
   const kalla = async (b) => { SKRIF.length = 0; const r = await R._innra({ httpMethod: 'POST', headers: {}, queryStringParameters: {}, body: JSON.stringify(b) }); return JSON.parse(r.body); };
@@ -138,7 +295,6 @@ test('kúnna-nóta: lína sem annað tæki bætti við hverfur ekki þegar gamal
     const j = await kalla(Object.assign({ action, [reitur]: 'Lykill hjá húsverði\nSkrifað í tölvunni', adur: 'Lykill hjá húsverði' }, auka));
     assert.equal(j[reitur], 'Lykill hjá húsverði\nSkrifað í tölvunni\nBætt við í símanum', action);
     assert.equal(SKRIF[0][reitur], j[reitur]);
-    // ekkert gerðist annars staðar: textinn fer eins og hann er, líka strikun og tæming
     ROD = { [reitur]: 'a\nb' };
     assert.equal((await kalla(Object.assign({ action, [reitur]: 'a', adur: 'a\nb' }, auka)))[reitur], 'a');
     ROD = { [reitur]: 'a' };

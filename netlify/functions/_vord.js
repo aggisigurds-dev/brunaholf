@@ -169,7 +169,7 @@ async function notandi(event) {
     _notendur.set(uid, { n, t: Date.now() });
   }
   if (!n || !n.virkur) return { villa: 401 };
-  return { via: 'kaka', nafn: (String(n.nafn || '').trim().split(/\s+/)[0] || String(n.notandanafn || '') || 'Ónefndur').slice(0, 40), stjornandi: STJORNENDUR.includes(n.rola) };
+  return { via: 'kaka', uid, nafn: (String(n.nafn || '').trim().split(/\s+/)[0] || String(n.notandanafn || '') || 'Ónefndur').slice(0, 40), stjornandi: STJORNENDUR.includes(n.rola) };
 }
 
 // Hver spyr? → { via:'toki'|'kaka', nafn, stjornandi } eða { villa: 401|502|503 }

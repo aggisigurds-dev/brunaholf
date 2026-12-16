@@ -21,14 +21,88 @@ const ALLOWED_KEYS = new Set([
   // röð-læsingu — tvær vélar geta skrifað samtímis án þess að hvor yfirskrifi aðra.
   'maeting_notur',      // 23.09.2026 (Agnar: „texta lína hægra megin … vistist allstaðar")
   'timavera_gogn_syn',  // Tímavera · hrá gögn: tímabil, síur, röðun og sýn — eins á öllum vélum (11.12.2026, regla 15.10.2026)
-  // Óvistuð drög (eyðublöð, brunakerfisskoðun, tilboð) — js/drog.js, eitt drag per value.ui[nafn] (16.12.2026).
-  // Þau bera nöfn, heimilisföng og undirskrift: STRANGT hlið neðst, ólíkt hinum lyklunum.
-  'bh_drog',
+  // 'bh_drog' (óvistuð drög) er EKKI hér: það er aldrei sameiginleg röð, sjá drog() neðar.
 ]);
+
+// ── Óvistuð drög (js/drog.js, 16.12.2026) ─────────────────────────────────────
+// EIN RÖÐ PER INNSKRÁÐAN NOTANDA (app_kv 'bh_drog:<uid>'): drög bera nöfn og undirskrift, og „Hreinsa" hjá einum má
+// aldrei snerta drag annars. Notandinn er lesinn úr undirritaðri köku, aldrei úr beiðninni. Tóki (innfelld síða í
+// appinu) segir ekki hver notandinn er → 403, og drögin eru áfram aðeins í því tæki.
+// Glatað drag er ekki í boði: skrifi tæki yfir útgáfu sem það hefur ekki séð (`thekkt`), geymist hún sem „nafn~ts".
+const DRAGNAFN = /^[a-z0-9:_-]{1,60}$/i;
+const stadlad = (v) => Array.isArray(v) ? '[' + v.map(stadlad).join(',') + ']'
+  : v && typeof v === 'object' ? '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + stadlad(v[k])).join(',') + '}'
+    : JSON.stringify(v === undefined ? null : v);
+const geymdDrog = (ui, nafn) => Object.keys(ui).filter((k) => k.startsWith(nafn + '~') && ui[k] && ui[k].g != null)
+  .map((k) => ({ id: k, g: ui[k].g, ts: ui[k].ts })).sort((a, b) => b.ts - a.ts);
+
+async function drog(event) {
+  const hver = await require('./_vord').hver(event);
+  if (!hver || !hver.uid) return json(403, { error: 'ENGINN_NOTANDI', message: 'Drög fylgja innskráðum notanda.' });
+  const rod = 'bh_drog:' + hver.uid;
+  const H = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' };
+  const lesa = async () => {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/app_kv?key=eq.${encodeURIComponent(rod)}&select=value,updated_at`, { headers: H });
+    if (!r.ok) throw new Error('app_kv ' + r.status);
+    const a = await r.json();
+    return (a[0] && a[0].value && a[0].value.ui) || {};
+  };
+  try {
+    if (event.httpMethod === 'GET') return json(200, { value: { ui: await lesa() }, notandi: hver.uid });
+    if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
+    let b;
+    try { b = JSON.parse(event.body || '{}'); } catch { return json(400, { error: 'Invalid JSON' }); }
+    // Síða sem var opnuð fyrir annan notanda má ekki skrifa hans drög í röð þess sem nú er innskráður.
+    if (b.notandi != null && Number(b.notandi) !== hver.uid) return json(409, { error: 'ANNAR_NOTANDI' });
+    const nafn = String(b.nafn || '');
+    if (!DRAGNAFN.test(nafn)) return json(400, { error: 'nafn vantar' });
+    const ui = await lesa();
+    const nu = Date.now(), ts = Number(b.ts) || nu;
+    const cur = ui[nafn] && ui[nafn].g != null ? ui[nafn] : null;
+    const id = String(b.id || ''), til = id.startsWith(nafn + '~') && ui[id] && ui[id].g != null ? ui[id] : null;
+    const breyting = {};
+    // Sama innihald er aldrei geymt tvisvar.
+    const geyma = (rod) => { const s = stadlad(rod.g); if (!geymdDrog(ui, nafn).some((x) => stadlad(x.g) === s)) breyting[nafn + '~' + rod.ts] = rod; };
+    if (b.adgerd === 'vista' && b.g !== undefined) {
+      const thekkt = Array.isArray(b.thekkt) ? b.thekkt.map(Number) : [];
+      if (cur && !thekkt.includes(Number(cur.ts)) && stadlad(cur.g) !== stadlad(b.g)) geyma(cur);
+      breyting[nafn] = { g: b.g, ts };
+    } else if (b.adgerd === 'geyma' && b.g != null) {
+      geyma({ g: b.g, ts });
+    } else if (b.adgerd === 'opna') {
+      if (!til) return json(404, { error: 'Geymdu drögin fundust ekki' });
+      if (cur && stadlad(cur.g) !== stadlad(til.g)) geyma(cur);
+      breyting[nafn] = { g: til.g, ts: nu };
+      breyting[id] = { g: null, ts: nu };
+    } else if (b.adgerd === 'henda') {
+      if (til) breyting[id] = { g: null, ts: nu };
+    } else return json(400, { error: 'Óþekkt aðgerð' });
+    let eftir = ui;
+    if (Object.keys(breyting).length) {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/hub_state_merge`, { method: 'POST', headers: H,
+        body: JSON.stringify({ p_key: rod, p_ui: breyting, p_top: {}, p_deep: {} }) });
+      if (!r.ok) throw new Error('hub_state_merge ' + r.status);
+      eftir = (await r.json()).ui || {};
+    }
+    const nyja = b.adgerd === 'opna' ? eftir[nafn] : null;
+    return json(200, Object.assign({ ok: true, geymd: geymdDrog(eftir, nafn) }, nyja ? { g: nyja.g, ts: nyja.ts } : {}));
+  } catch (e) {
+    return json(502, { error: String((e && e.message) || e).slice(0, 200) });
+  }
+}
+
+// Er beiðnin um drög? Ólæsilegt meginmál er ekki drög (almenna leiðin svarar 400).
+function erDrog(event) {
+  if (event.httpMethod === 'GET') return (event.queryStringParameters || {}).key === 'bh_drog';
+  if (event.httpMethod !== 'POST') return false;
+  try { return JSON.parse(event.body || '{}').key === 'bh_drog'; } catch (_) { return false; }
+}
 
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return resp(204, '', cors());
   if (!SUPABASE_URL || !SUPABASE_KEY) return json(500, { error: 'Supabase env missing' });
+
+  if (erDrog(event)) return drog(event);
 
   if (event.httpMethod === 'GET') {
     const key = (event.queryStringParameters || {}).key || '';
@@ -91,9 +165,4 @@ function json(statusCode, payload){ return resp(statusCode, JSON.stringify(paylo
 function resp(statusCode, body, headers){ return { statusCode, headers, body }; }
 
 // ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
-const erDrog = (event) => {
-  if (event.httpMethod === 'GET') return (event.queryStringParameters || {}).key === 'bh_drog';
-  const body = event.isBase64Encoded ? Buffer.from(event.body || '', 'base64').toString('utf8') : (event.body || '{}');
-  return JSON.parse(body).key === 'bh_drog';   // ólæsilegt meginmál → vörðurinn lokar (strangt)
-};
 { const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'app-state', krefst: erDrog }); }

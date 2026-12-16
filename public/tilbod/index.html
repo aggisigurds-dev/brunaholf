@@ -485,7 +485,7 @@
 <!-- docx UMD is loaded on "Sækja .docx" click (~147 KB gzip). Putting it here
      on every visit competed with the page's own HTML+logo for first paint. -->
 <script src="/js/hub-bru.js"></script>
-<script src="/js/drog.js?v=20261216a"></script><!-- óvistuð drög fylgja manni milli tækja -->
+<script src="/js/drog.js?v=20261216b"></script><!-- óvistuð drög fylgja manni milli tækja -->
 <script>
 // ============================================================
 // State management
@@ -1719,9 +1719,10 @@ syncFormFromState();
 bindInputs();
 render();
 if (window.BhDrog) {
-  BhDrog.samstilla(DRAG, STORAGE_KEY).then(breytt => {
-    if (!breytt) return;
-    state = { ...defaultState }; loadState(); syncFormFromState(); render();
+  const aftur = () => { state = { ...defaultState }; loadState(); syncFormFromState(); render(); };
+  BhDrog.samstilla(DRAG, STORAGE_KEY).then(s => {
+    if (s.breytt) aftur();
+    BhDrog.syna(DRAG, STORAGE_KEY, { lysa: g => g && (g.husfelag || g.byggAdr), opnad: aftur });
   });
 }
 </script>

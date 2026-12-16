@@ -5,11 +5,12 @@
  *   node tools/prof-tvo-taeki.cjs            prófar þetta eintak
  *   node tools/prof-tvo-taeki.cjs <slóð>     prófar annað eintak af repóinu (t.d. eldra, á þá að falla)
  *
- * Tvö aðskilin vafrasamhengi (tölva og sími) á staðbundnum þjóni. /api/app-state keyrir ALVÖRU fallið gegn hermdum
- * gagnagrunni í minni; allt annað út fyrir localhost er stöðvað. Ekkert snertir lifandi gögn og engin innskráning þarf.
+ * Aðskilin vafrasamhengi (tölva, sími og annar notandi) á staðbundnum þjóni. /api/app-state keyrir ALVÖRU fallið og
+ * alvöru kökuathugun gegn hermdum gagnagrunni í minni (prófnotendur, prófkaka); allt út fyrir localhost er stöðvað.
  */
 'use strict';
 const http = require('http');
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 let chromium;
@@ -21,9 +22,17 @@ process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
 
 // ── hermdur grunnur: hub_state_merge eins og í gagnagrunninum (ui/top per lykil, deep per undirlykil, vidmot eftir ts) ─
 const KV = {};
+const LEYND = 'prufuleyndarmal-tvo-taeki-012345', PW = '2026-11-01T00:00:00+00:00';
+const kaka = (uid) => {
+  const g = Buffer.from(JSON.stringify({ uid, exp: Math.floor(Date.now() / 1000) + 3600, v: PW })).toString('base64url');
+  return g + '.' + crypto.createHmac('sha256', LEYND).update(g).digest('base64url');
+};
 globalThis.fetch = async (input, init = {}) => {
   const url = String(input);
   const svar = (j, status = 200) => ({ ok: status < 300, status, json: async () => j, text: async () => JSON.stringify(j) });
+  if (url.includes('hub_adgangar_stilling')) return svar([{ session_secret: LEYND, pw_changed_at: PW }]);
+  const nm = /hub_adgangar\?id=eq\.(\d+)/.exec(url);
+  if (nm) return svar([{ id: +nm[1], nafn: 'Prófun ' + nm[1], notandanafn: 'p' + nm[1], rola: 'Starfsmaður', virkur: true }]);
   if (url.endsWith('/rest/v1/rpc/hub_state_merge')) {
     const b = JSON.parse(init.body), cur = KV[b.p_key] || {}, ui = Object.assign({}, cur.ui);
     for (const [k, v] of Object.entries(b.p_ui || {})) { if (v === null) delete ui[k]; else ui[k] = v; }
@@ -58,7 +67,7 @@ const thjonn = http.createServer((req, res) => {
       res.writeHead(r.statusCode, r.headers); return res.end(r.body);
     }
     if (u.pathname === '/api/hub-adgangar') return j(200, { ok: true, gate: false, authed: true, user: { id: 10, nafn: 'Prófun', rola: 'Admin' } });
-    if (u.pathname === '/api/eydublod') return j(200, { ok: true, docs: [] });
+    if (u.pathname === '/api/eydublod') return j(200, { ok: true, docs: [{ id: 'd1', skjal_id: 's1', utgafa: 1, form_id: 'yfirlysing-brunalokana', titill: 'Staðfesting', stadur: 'Vistað skjal 9', dagsetning: '2026-12-01', gogn: { stadur: 'Vistað skjal 9' }, created_at: '2026-12-01T10:00:00Z' }] });
     if (/^\/(api|\.netlify)\//.test(u.pathname)) return j(404, { error: 'ekki í prófinu' });
     let p = path.join(ROT, decodeURIComponent(u.pathname));
     if (!p.startsWith(ROT)) return j(403, {});
@@ -76,8 +85,9 @@ const athuga = (heiti, ok, meira) => { if (!ok) fallid++; console.log((ok ? '  �
   await new Promise((r) => thjonn.listen(0, '127.0.0.1', r));
   const BASE = 'http://127.0.0.1:' + thjonn.address().port;
   const browser = await chromium.launch({ headless: true }).catch(() => chromium.launch({ headless: true, channel: 'chrome' }));
-  const taeki = async (viewport) => {
+  const taeki = async (viewport, uid = 1) => {
     const ctx = await browser.newContext({ viewport });
+    await ctx.addCookies([{ name: 'hub_user', value: kaka(uid), url: BASE }]);
     await ctx.route('**/*', (route) => (route.request().url().startsWith(BASE) ? route.continue() : route.abort()));
     const page = await ctx.newPage();
     page.on('dialog', (d) => d.accept().catch(() => {}));
@@ -109,6 +119,30 @@ const athuga = (heiti, ok, meira) => { if (!ok) fallid++; console.log((ok ? '  �
     athuga('helst eftir endurhleðslu', (await gildi(tolva, veljari)) === 'Prófunargata 2', await gildi(tolva, veljari));
   }
 
+  console.log('Vistað skjal opnað meðan drag er óklárað');
+  await opna(tolva, SIDUR[0][1], '#f_stadur');
+  await skrifa(tolva, '#f_stadur', 'Óklárað verk 7');
+  await opna(tolva, '/eydublod.html', '#safnBox');                 // vistuð skjöl eru opnuð af forsíðunni
+  await tolva.getByRole('button', { name: /Breyta/ }).first().click();
+  await tolva.waitForTimeout(2500);
+  athuga('vistaða skjalið opnaðist', (await gildi(tolva, '#f_stadur')) === 'Vistað skjal 9', await gildi(tolva, '#f_stadur'));
+  const stika = tolva.locator('#bhDragStika');
+  athuga('ókláraða dragið sést í stikunni', (await stika.count()) === 1 && /Óklárað verk 7/.test(await stika.innerText()), (await stika.count()) ? await stika.innerText() : 'engin stika');
+  const eyttAThjoni = !JSON.stringify(KV['bh_drog:1']).includes('Óklárað verk 7');
+  athuga('ókláraða dragið er enn á þjóninum', !eyttAThjoni);
+  await stika.getByRole('button', { name: 'Opna' }).first().click();
+  await tolva.waitForTimeout(1900);
+  athuga('„Opna" skilar ókláraða draginu í formið', (await gildi(tolva, '#f_stadur')) === 'Óklárað verk 7', await gildi(tolva, '#f_stadur'));
+
+  console.log('Annar notandi');
+  const annar = await taeki({ width: 1280, height: 900 }, 2);
+  await opna(annar, SIDUR[0][1], '#f_stadur');
+  athuga('sér ekki drög hins', (await gildi(annar, '#f_stadur')) === '', await gildi(annar, '#f_stadur'));
+  await annar.getByRole('button', { name: /Hreinsa allt|Byrja upp á nýtt|Hreinsa form/ }).first().click().catch(async () => { await annar.evaluate(() => window.resetForm()); });
+  await annar.waitForTimeout(1900);
+  await opna(simi, SIDUR[0][1], '#f_stadur');
+  athuga('„Hreinsa" hjá öðrum eyðir ekki mínu dragi', (await gildi(simi, '#f_stadur')) === 'Óklárað verk 7', await gildi(simi, '#f_stadur'));
+
   console.log('Hreinsun á eyðublaði');
   await opna(tolva, SIDUR[0][1], '#f_stadur');
   await tolva.getByRole('button', { name: /Hreinsa allt|Byrja upp á nýtt|Hreinsa form/ }).first().click().catch(async () => { await tolva.evaluate(() => window.resetForm()); });
@@ -130,7 +164,7 @@ const athuga = (heiti, ok, meira) => { if (!ok) fallid++; console.log((ok ? '  �
   athuga('valið í tölvunni gildir líka í símanum', fyrir !== eftir && aSima === eftir, 'fyrir ' + fyrir + ' · tölva ' + eftir + ' · sími ' + aSima);
 
   const villur = [...tolva.villur, ...simi.villur];
-  athuga('engin JS-villa á draga-síðunum', !villur.some((v) => /BhDrog|drog|dragNafn|hreinsaDrog/.test(v)), villur.join(' | ').slice(0, 300));
+  athuga('engin JS-villa á draga-síðunum', !villur.some((v) => /BhDrog|drog|dragNafn|hreinsaDrog|vikjaDrog|synaDrog|saveBid/i.test(v)), villur.join(' | ').slice(0, 300));
   if (villur.length) console.log('  (aðrar síðuvillur, gögn stöðvuð í prófi: ' + [...new Set(villur)].slice(0, 3).join(' | ').slice(0, 240) + ')');
   await browser.close();
   thjonn.close();

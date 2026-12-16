@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="/js/hub-bru.js"></script><!-- lota 13: innfelld síða fær tóka frá appinu (_vord.js) -->
-<script src="/js/drog.js?v=20261216a"></script><!-- óvistuð drög fylgja manni milli tækja -->
+<script src="/js/drog.js?v=20261216b"></script><!-- óvistuð drög fylgja manni milli tækja -->
 <meta name="color-scheme" content="light"/>
 <!-- Chrome Android Force Dark endurlitar síður sjálfkrafa og gerði sumar
      hub-síður ólæsilegar í síma Agnars. `only light` er opt-out Blink.
@@ -392,7 +392,10 @@ restore();
 if(window.BhDrog){
   BhDrog.stada = (nafn, ok) => { if(!ok) $('savedMsg').textContent='⚠ Drögin eru aðeins í þessu tæki'; };
   // Nýrra drag af öðru tæki: síðan hlaðin aftur svo formið og undirskriftin byggist úr því.
-  BhDrog.samstilla(DRAG, LS_KEY).then(breytt => { if(breytt) location.reload(); });
+  BhDrog.samstilla(DRAG, LS_KEY).then(s => {
+    if(s.breytt) return location.reload();
+    BhDrog.syna(DRAG, LS_KEY, { lysa: g => g && g.f && (g.f.f_stadur || g.f.f_vidskiptavinur), opnad: () => location.reload() });
+  });
 }
 </script>
 </body>
