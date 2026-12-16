@@ -187,7 +187,10 @@ bankagreiðsla.
 > `POST {action:'sameina_vidbot', worksite_name, work_month, mode, klst}` vistar það sem notandinn sá (annars 409). Óhreyfður
 > samreikningur fær tímana inn í sig (upprunamánuðurinn og `merged_from` líka, svo „Aftengja" og endurtekning tvítelja ekki).
 > Sé hann í Payday, bókun, reikningsfærður, merktur sendur/greiddur eða á föstu verði er honum EKKI breytt: viðbótin fer í ósent
-> drag `<verkstaður> · viðbót` (`source='vidbot'`, drog-timar snertir það ekki). Mánuðir á samreikningi sjást í Tími eftir
+> drag `<verkstaður> · viðbót` (`source='vidbot'`, drog-timar snertir það ekki).
+> **Þak gegn tvírukkun:** nýir tímar eru samanlagt aldrei meiri en Tímavera allra mánaða samreikningsins − klst hans og
+> viðbótardraga (tímar færast milli mánaða þegar allt tímabilið er sótt á hann). Ritillinn sendir ekki
+> `timavera_klst_vid_vistun` á viðbótardragi. Mánuðir á samreikningi sjást í Tími eftir
 > óháð 3 mánaða glugganum. Próf: `test/vidbot-sameining.test.js`.
 
 > **25.11.2026 — Payday-reikningur speglast á efnislistann (Agnar: „downloada reikningum inn í kerfið til baka og festast á gamla

@@ -316,17 +316,25 @@ async function sameinaVidbot(body, forskodun) {
     const metaBy = new Map(meta.map((m) => [m.inv_key, m]));
     linan = metaBy.get(linuLykill) || null;
     const tenging = K.sjalfvirkTenging({ drafts: allt, invoices, resolvePayer: K.greidendur({ cwmap, pguide: pgRows, invoices }) });
-    // Mánuðurinn SJÁLFUR (from/to): month= á samreikningsmánuði myndi spanna allt tímabil samreikningsins.
-    const [y, m] = manudur.split('-').map(Number);
-    const svar = await (timabok._innra || timabok.handler)({ httpMethod: 'GET', queryStringParameters: {
-      worksite: ws, from: `${manudur}-01`, to: `${manudur}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}` } });
-    const tb = JSON.parse(svar.body || '{}');
-    if (svar.statusCode !== 200) throw new Error('timabok: ' + (tb.error || svar.statusCode));
-    const t = tb.totals || {};
+    // Tímavera ALLRA mánaða samreikningsins (þakið þarf þá alla). Hver mánuður SJÁLFUR (from/to): month= á
+    // samreikningsmánuði myndi spanna allt tímabil samreikningsins.
+    const kd = VB.kedja(drog, ws, manudur);
+    const manudir = [...new Set([manudur].concat(kd.length ? VB.allirManudir(drog, kd[kd.length - 1]) : []))];
+    const timabaekur = Object.fromEntries(await Promise.all(manudir.map(async (man) => {
+      const [y, m] = man.split('-').map(Number);
+      const svar = await (timabok._innra || timabok.handler)({ httpMethod: 'GET', queryStringParameters: {
+        worksite: ws, from: `${man}-01`, to: `${man}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}` } });
+      const tb = JSON.parse(svar.body || '{}');
+      if (svar.statusCode !== 200) throw new Error('timabok: ' + (tb.error || svar.statusCode));
+      return [man, tb];
+    })));
     plan = VB.aetlun({
       ws, manudur, drog, pg: pgRows.find((p) => p.worksite_name === ws) || null,
-      tv: { total: nz(t.hours), net: nz(t.net), ev: nz((tb.split || {}).hours_eftirvinna) },
-      dagar: [...new Set((tb.rows || []).map((r) => r.date).filter(Boolean))].sort(),
+      tv: Object.fromEntries(manudir.map((man) => {
+        const tb = timabaekur[man], t = tb.totals || {};
+        return [man, { total: nz(t.hours), net: nz(t.net), ev: nz((tb.split || {}).hours_eftirvinna) }];
+      })),
+      dagar: [...new Set((timabaekur[manudur].rows || []).map((r) => r.date).filter(Boolean))].sort(),
       merki: (d) => metaBy.get(K.draftKey(d)) || null,
       tengdur: (d) => tenging.has(K.draftKey(d)),
     });

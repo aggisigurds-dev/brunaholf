@@ -1439,7 +1439,7 @@ body[data-tab="reikningatenglar"] #luna-fab{display:none !important}
 <script src="/js/hub-sync-buttons.js?v=20260919a" defer></script>
 <script src="/js/afkost.js?v=20261014b" defer></script>
 <script src="/js/tima-flokkar.js?v=20261213a"></script>
-<script src="/js/vidbot-regla.js?v=20261216a"></script>
+<script src="/js/vidbot-regla.js?v=20261216b"></script>
 <script src="/js/timagreining.js?v=20261213g" defer></script>
 <script src="/js/nlsh-sections.js?v=20261111b" defer></script>
 <script src="/js/nlsh-stada.js?v=20261006b" defer></script>
@@ -14988,7 +14988,8 @@ async function renderGerdReikninga(t){
             source: existing?.source || 'timavera',
             hours_dagvinna: c.dvH, hours_eftirvinna: c.evH,
             // 05.10.2026: Tímaveru-tímar mánaðarins Á VISTUNARSTUNDU — Kröfu yfirlit telur nýja tíma frá þessu marki
-            timavera_klst_vid_vistun: Math.round((Number(monthHours(wObj))||0)*100)/100,
+            // 16.12.2026: viðbótardrag („… · viðbót") á enga Tímaveru undir sínu nafni — 0 hér léti lækkaða tíma koma aftur upp.
+            ...(window.BhVidbot && window.BhVidbot.grunnur(name) ? {} : { timavera_klst_vid_vistun: Math.round((Number(monthHours(wObj))||0)*100)/100 }),
             rate_dagvinna: c.dvR, rate_eftirvinna: c.evR,
             akstur_km: c.km, akstur_ferdir: c.fr, akstur_gjald: c.gj,
             smahlutagjald: c.sma, stadfesting: c.stadf,
@@ -20704,9 +20705,10 @@ async function renderKrofuyfirlit(t){
           if(VB && dr && VB.aSamreikningi(dr) && !(Number(dr.fixed_total)>0)){
             if(!['merged','draft','overdue','invoiced','sent'].includes(String(dr.status||''))) continue;
             const aDr = VB.eiginKlst(dr);
-            const nyirM = Math.round((hours - VB.talid(allDrog, dr))*100)/100;
+            const kd = VB.kedja(allDrog, w.project, month), samr = kd[kd.length-1];
+            // Þak: aldrei meira en Tímavera allra mánaða samreikningsins umfram það sem hann og viðbótardrögin bera.
+            const nyirM = VB.nyirTimar(allDrog, samr, m => ({ total: HOURS[w.project+'|'+m]||0, net: HOURS[w.project+'|'+m]||0 }))[month] || 0;
             if(aDr > 0 && nyirM >= VB.MIN_KLST){
-              const kd = VB.kedja(allDrog, w.project, month), samr = kd[kd.length-1];
               const txM = Number(samr.rate_dagvinna) > 0 ? Number(samr.rate_dagvinna) : r.dv;
               const estM = Math.round(nyirM * txM * (1 + r.vsk/100));   // gróf áætlun eins og aðrar línur; glugginn sýnir nákvæmu töluna
               if(estM > 0) rows.push({ inv_key:`timavera-vidbot|${w.project}|${month}`, id:null, tilvisun:null, source:'tímavera',

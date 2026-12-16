@@ -199,6 +199,45 @@ test('viðbótarlínan sjálf merkt send: forskoðunin varar við', async () => 
   assert.equal(p.linan_merkt, 'Sent í bókun'); assert.equal(p.mode, 'inn');
 });
 
+// Lifandi dæmið með tilbúnum tölum: allt tímabilið var sótt á samreikninginn (40 klst = júlí 12,5 + ágúst 27,5),
+// en júlíröðin stendur enn í 10. Mánaðarsamanburðurinn einn bauð 2,5 klst aftur.
+function faerdir(aug) {
+  const h = heimur(aug);
+  h.entries = h.entries.filter((e) => e.date !== '2026-08-07').concat([faersla('2026-08-07', 3.5)]);   // ágúst 27,5
+  return h;
+}
+test('tímar sem samreikningurinn ber þegar (færðir milli mánaða) eru ekki boðnir aftur — sendur og ósendur', async () => {
+  for (const aug of [{ payday_invoice_id: 555, status: 'invoiced' }, {}]) {
+    const h = faerdir(aug); const skrif = stub(h);
+    for (const m of ['2026-07', '2026-08']) {
+      const { j: p } = await skoda(m);
+      assert.equal(p.mode, 'ekkert', m);
+      assert.equal((await sameina(m, { mode: aug.status ? 'nytt' : 'inn', nyir_klst: 2.5 })).status, 409, m);
+    }
+    assert.equal(skrif.length, 0);
+  }
+});
+
+test('lögmæt viðbót í sama dæmi er boðin, en aðeins upp að þakinu og aðeins einu sinni', async () => {
+  for (const dags of ['2026-07-31', '2026-08-28']) {   // ný færsla í júlí eða í ágúst
+    const h = faerdir({ payday_invoice_id: 555, status: 'invoiced' }); h.entries.push(faersla(dags, 1)); stub(h);
+    const { j: p } = await skoda('2026-07');
+    assert.equal(p.mode, 'nytt', dags); assert.equal(p.nyir_klst, 1, dags);
+    assert.equal((await sameina('2026-07', p)).status, 200);
+    for (const m of ['2026-07', '2026-08']) assert.equal((await skoda(m)).j.mode, 'ekkert', dags + ' ' + m);
+    assert.equal(finna(h, '2026-07', WS + ' · viðbót').hours_dagvinna + finna(h, '2026-08').hours_dagvinna, 41, 'rukkað = Tímavera');
+  }
+});
+
+test('þakið dreifist á mánuðina: samanlagt aldrei meira en Tímavera umfram samreikninginn, viðbótardrög talin', () => {
+  const samr = rod(3, '2026-08', 46, { merged_from: [{ work_month: '2026-06', hours: 6 }, { work_month: '2026-07', hours: 10 }], timavera_klst_vid_vistun: 30 });
+  const jun = rod(1, '2026-06', 6, { status: 'merged', merged_into: '2026-08' }), jul = rod(2, '2026-07', 10, { status: 'merged', merged_into: '2026-08' });
+  const tv = (m) => { const k = { '2026-06': 4.5, '2026-07': 12, '2026-08': 31 }[m]; return { total: k, net: k }; };   // 47,5 á móti 46
+  assert.deepEqual(VB.nyirTimar([jun, jul, samr], samr, tv), { '2026-08': 1, '2026-07': 0.5, '2026-06': 0 });
+  const vb = rod(4, '2026-08', 1, { worksite_name: WS + ' · viðbót', timavera_klst_vid_vistun: 31 });
+  assert.deepEqual(VB.nyirTimar([jun, jul, samr, vb], samr, tv), { '2026-08': 0, '2026-07': 0.5, '2026-06': 0 });
+});
+
 test('úrelt staðfesting (klst eða leið breyttist) → 409 með nýrri áætlun, ekkert skrifað', async () => {
   const h = heimur(); const skrif = stub(h);
   const { j: p } = await skoda('2026-07');

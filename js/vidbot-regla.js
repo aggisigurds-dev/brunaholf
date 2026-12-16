@@ -44,6 +44,36 @@
     return ut;
   }
   const manudirSamr = (s) => [...new Set([...(s.merged_from || []).map((x) => x.work_month), s.work_month])].sort();
+  // Allir mánuðir sem samreikningurinn ber, líka þeir sem runnu fyrst inn í undir-samreikning.
+  function allirManudir(drog, s) {
+    const finna = (m) => (drog || []).find((d) => d.worksite_name === s.worksite_name && d.work_month === m);
+    const ut = new Set(), bid = [s];
+    while (bid.length) {
+      const r = bid.pop();
+      if (ut.has(r.work_month)) continue;
+      ut.add(r.work_month);
+      for (const x of r.merged_from || []) bid.push(finna(x.work_month) || { work_month: x.work_month });
+    }
+    return [...ut].sort();
+  }
+
+  /* Nýir tímar per mánuð samreikningsins: Tímavera mánaðarins − það sem hann hefur tekið, en SAMANLAGT aldrei meira en
+   * Tímavera ALLRA mánaða samreikningsins − klst hans og viðbótardraga hans. Tímar færast milli mánaða innan
+   * samreiknings (allt tímabilið sótt á hann og vistað), og mánaðarsamanburðurinn einn rukkaði þá aftur.
+   * tv(mánuður) → { total, net }. Þakinu er úthlutað nýjasta mánuði fyrst. */
+  function nyirTimar(drog, samr, tv) {
+    const ws = samr.worksite_name, manudir = allirManudir(drog, samr), T = (m) => tv(m) || {};
+    const tekid = klst(samr) + manudir.reduce((a, m) => a + vidbotardrog(drog, ws, m).reduce((b, d) => b + eiginKlst(d), 0), 0);
+    let thak = r2(Math.max(0, manudir.reduce((a, m) => a + num(T(m).net), 0) - tekid));
+    const ut = {};
+    for (const m of manudir.slice().reverse()) {
+      const rod = (drog || []).find((d) => d.worksite_name === ws && d.work_month === m);
+      const per = rod ? r2(num(vidmid(rod) == null ? T(m).net : T(m).total) - talid(drog, rod)) : 0;
+      ut[m] = r2(Math.max(0, Math.min(per, thak)));
+      if (ut[m] >= MIN_KLST) thak = r2(thak - ut[m]);
+    }
+    return ut;
+  }
   const manadaHeiti = (manudir) => {
     const h = manudir.map((m) => MANUDIR[Number(String(m).slice(5)) - 1] || m);
     return (h.length > 1 ? h.slice(0, -1).join(', ') + ' og ' + h[h.length - 1] : h[0] || '') + ' ' + String(manudir[manudir.length - 1] || '').slice(0, 4);
@@ -65,7 +95,7 @@
   }
 
   /* Áætlunin um viðbót eins mánaðar — hreint fall, ekkert lesið og ekkert skrifað (test/vidbot-sameining.test.js).
-   *   drog: invoice_drafts verkstaðarins og viðbótardrög hans · tv: { total, net, ev } Tímavera mánaðarins
+   *   drog: invoice_drafts verkstaðarins og viðbótardrög hans · tv: { 'ÁÁÁÁ-MM': { total, net, ev } } allir mánuðir samreikningsins
    *   pg: Verðskrárröðin · merki(d) → meta-röð dragsins · tengdur(d) → Payday-pörun · dagar: raðaðar dagsetningar mánaðarins
    * Skilar mode 'inn' (bætist í samreikninginn) | 'nytt' (nýtt/opið viðbótardrag) | 'ekkert', ásamt breytingar/ny. */
   function aetlun({ ws, manudur, drog, tv, pg, merki, tengdur, dagar }) {
@@ -73,13 +103,14 @@
     const kd = kedja(drog, ws, manudur);
     const rod = kd[0], samr = kd[kd.length - 1];
     if (!aSamreikningi(rod)) return { mode: 'ekkert', nyir_klst: 0, astaeda: 'Mánuðurinn er ekki á samreikningi.' };
-    const nyir = r2(num(vidmid(rod) == null ? tv.net : tv.total) - talid(drog, rod));
+    const nyir = nyirTimar(drog, samr, (m) => tv[m])[manudur] || 0;
+    const tvM = tv[manudur] || {};
     if (!(nyir >= MIN_KLST)) return { mode: 'ekkert', nyir_klst: Math.max(0, nyir), astaeda: 'Engir nýir tímar — þeir eru þegar taldir.' };
 
     // Yfirvinna aðeins ef samningsbundin eða samreikningurinn ber hana þegar (sama regla og drog-timar).
     const eiginEv = num(rod.hours_eftirvinna) - (drog || []).filter((d) => d.worksite_name === ws && d.merged_into === manudur).reduce((a, d) => a + num(d.hours_eftirvinna), 0);
     const medYfirvinnu = P.yfirvinna_samningur === true || num(samr.hours_eftirvinna) > 0;
-    const ev = medYfirvinnu ? r2(Math.max(0, Math.min(nyir, num(tv.ev) - eiginEv))) : 0;
+    const ev = medYfirvinnu ? r2(Math.max(0, Math.min(nyir, num(tvM.ev) - eiginEv))) : 0;
     const dv = r2(nyir - ev);
     const dvR = num(samr.rate_dagvinna) || num(P.dagvinna_rate) || 9951;
     const evR = num(samr.rate_eftirvinna) || num(P.eftirvinna_rate) || 14927;
@@ -114,7 +145,7 @@
       ut.breytingar = kd.map((d, i) => {
         const eftir = baeta(d);
         if (i === 0) {
-          eftir.timavera_klst_vid_vistun = num(tv.total);
+          eftir.timavera_klst_vid_vistun = num(tvM.total);
           // Viðbót í samreikningsmánuðinum sjálfum fer líka í myndina sem „Aftengja" endurheimtir.
           if (erSamreikningur(d) && d.merge_snapshot) eftir.merge_snapshot = Object.assign({}, d.merge_snapshot, baeta(d.merge_snapshot));
         } else {
@@ -133,7 +164,7 @@
     const vb = vidbotardrog(drog, ws, manudur);
     const opid = vb.find((d) => !laest(d, M(d), T(d)));
     if (opid) {
-      const eftir = Object.assign(baeta(opid), { timavera_klst_vid_vistun: num(tv.total) });
+      const eftir = Object.assign(baeta(opid), { timavera_klst_vid_vistun: num(tvM.total) });
       ut.breytingar = [{ rod: opid, eftir }];
       ut.drag = { worksite_name: opid.worksite_name, work_month: manudur, total_adur: num(opid.total_m_vsk), total_eftir: eftir.total_m_vsk, nytt: false };
       return ut;
@@ -146,12 +177,12 @@
       netfang: samr.netfang || null, tilvisun: samr.tilvisun || null,
       hours_dagvinna: dv, hours_eftirvinna: ev, rate_dagvinna: dvR, rate_eftirvinna: evR,
       akstur_km: 0, akstur_ferdir: 0, akstur_gjald: 0, smahlutagjald: sma, stadfesting: 0, materials_jsonb: [], materials_total: 0,
-      discount_pct: disc, net_an_vsk: net, vsk_amount: vsk, total_m_vsk: net + vsk, timavera_klst_vid_vistun: num(tv.total),
+      discount_pct: disc, net_an_vsk: net, vsk_amount: vsk, total_m_vsk: net + vsk, timavera_klst_vid_vistun: num(tvM.total),
       notes: 'Viðbót við reikning fyrir ' + manadaHeiti(manudir) + ': vinna sem var skráð eftir að hann var gerður.',
     };
     ut.drag = { worksite_name: ut.ny.worksite_name, work_month: manudur, total_adur: 0, total_eftir: net + vsk, nytt: true };
     return ut;
   }
 
-  return { MIN_KLST, nafn, grunnur, erSamreikningur, aSamreikningi, eiginKlst, vidbotardrog, talid, kedja, manudirSamr, manadaHeiti, laest, aetlun };
+  return { MIN_KLST, nafn, grunnur, erSamreikningur, aSamreikningi, eiginKlst, vidbotardrog, talid, kedja, manudirSamr, allirManudir, nyirTimar, manadaHeiti, laest, aetlun };
 });
