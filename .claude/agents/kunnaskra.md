@@ -128,7 +128,7 @@ stimpill í skráarheiti → sá staður (eina sönnunin sem má yfirskrifa fyri
 fyrirtaeki_id), (2) félagið á nákvæmlega EINN lifandi stað, (3) heimilisfang í
 skráarheiti (heild + per „ - " bút) eða PDF-innihaldi passar við nákvæmlega EINN
 lifandi stað (`addrKeyLoose`: götu-forskeyti + húsnúmer; tveir staðir á sama
-lykli → óvíst), **Leiðrétt 03.12.2026:** (4) vegna-/tilvísunarlínan í PDF-texta (`vegnaFrom` + `matchSiteByVegna`,
+lykli → húsbókstafurinn sker úr (`50d`), annars óvíst; 16.12.2026), **Leiðrétt 03.12.2026:** (4) vegna-/tilvísunarlínan í PDF-texta (`vegnaFrom` + `matchSiteByVegna`,
 `via:'vegna'`, síðan 13.08.2026), (5) annars ÓSNERT — aldrei giskað, aldrei núllað; fjölstaða-kt án sönnunar fær aðeins
 `customer_base_id` og `needs_site=true` (hér stóð: „(4) annars ÓSNERT — aldrei giskað, aldrei núllað." — vegna-línuna
 vantaði, sjá Lærdóm 16.10.2026).
