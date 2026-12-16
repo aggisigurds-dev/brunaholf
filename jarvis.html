@@ -1824,12 +1824,21 @@ function tgTalning(t){
   if(t.dagar != null) return t.label + ': ' + (t.dagar === 0 ? 'í dag' : t.dagar + ' daga gamall');
   return '';
 }
+// EIN talningarregla fyrir tengingar (16.12.2026): mælarnir efst og spjaldið sýndu sitt hvora töluna. Persónulega
+// pósthólfið hans Agnars og „ekki útfært" (grátt) eru utan talningar alls staðar.
+// (Agnar: „ekki flækja aggisigurds@gmail.com inn í þetta" — hvorki kort, takki né tala.)
+function tgVirkar(services){
+  return (services || []).filter(s => !/aggisigurds@gmail\.com/i.test((s.id || '') + ' ' + (s.heiti || '')));
+}
+function tgTalid(services){
+  const s = tgVirkar(services), n = st => s.filter(x => x.status === st).length;
+  return { graent: n('graent'), gult: n('gult'), raudt: n('raudt'), gratt: n('graat'), alls: s.length - n('graat') };
+}
 function teiknaTengingar(services){
   const box = document.getElementById('tg-efni');
   if(!box) return;
-  // Persónulega pósthólfið hans Agnars á ekki heima hér (Agnar: „ekki flækja aggisigurds@gmail.com inn í þetta"):
-  // hvorki kortið né „📥 Sækja póst núna"-takkinn, sem myndi soga persónulegan póst inn í email_digest.
-  services = services.filter(s => !/aggisigurds@gmail\.com/i.test((s.id || '') + ' ' + (s.heiti || '')));
+  // Persónulega pósthólfið fær hvorki kort né „📥 Sækja póst núna"-takka, sem myndi soga persónulegan póst inn í email_digest.
+  services = tgVirkar(services);
   const hopar = [], eftir = {};
   services.forEach(s => {
     const k = s.hopur || 'Annað';
@@ -1863,20 +1872,18 @@ function teiknaTengingar(services){
       (takkar ? '<div class="tg-acts">' + takkar + '</div>' : '') +
     '</div>';
   };
-  let iLagi = 0, aths = 0;
   box.innerHTML = hopar.map(k => {
     const listi = eftir[k].slice().sort((a, b) => (TG_ROD[a.status] ?? 2) - (TG_ROD[b.status] ?? 2));
     const ok = listi.filter(s => s.status === 'graent').length;
     const virk = listi.filter(s => s.status !== 'graat').length;   // grátt = ekki útfært, telst ekki í nefnara
     const slaem = listi.filter(s => s.status === 'raudt' || s.status === 'gult').length;
-    iLagi += ok; aths += slaem;
     const hid = 'h:' + k, opin = TG_OPIN[hid] != null ? TG_OPIN[hid] : slaem > 0;
     return '<details class="tg-hop" data-tg="' + esc(hid) + '"' + (opin ? ' open' : '') + '><summary>' + esc(k) +
       '<b>' + ok + '/' + virk + (slaem ? ' · ' + slaem + ' að athuga' : ' í lagi') + (virk < listi.length ? ' · ' + (listi.length - virk) + ' ekki útfært' : '') + '</b></summary>' +
       listi.map(kort).join('') + '</details>';
   }).join('');
-  const gratt = services.filter(s => s.status === 'graat').length;
-  if(u) u.textContent = iLagi + '/' + (services.length - gratt) + ' í lagi' + (aths ? ' · ' + aths + ' að athuga' : '') + (gratt ? ' · ' + gratt + ' ekki útfært' : '');
+  const t = tgTalid(services), aths = t.gult + t.raudt;
+  if(u) u.textContent = t.graent + '/' + t.alls + ' í lagi' + (aths ? ' · ' + aths + ' að athuga' : '') + (t.gratt ? ' · ' + t.gratt + ' ekki útfært' : '');
 }
 async function prufaTengingu(id, btn){
   const adur = btn.textContent;
@@ -1925,13 +1932,10 @@ async function sakja(){
     ]);
 
     // ── vitals
-    if(h && h.counts){
-      const c = h.counts, alls = (c.graent||0)+(c.gult||0)+(c.raudt||0);
-      const teng = (h.services||[]).filter(s => !/ferskleiki/i.test(s.hopur));
-      const raud = teng.filter(s=>s.status==='raudt').length;
-      const gul  = teng.filter(s=>s.status==='gult').length;
+    if(h && h.services){
+      const c = tgTalid(h.services), alls = c.alls, raud = c.raudt, gul = c.gult;
       $('#vitals').innerHTML =
-        stika('Tengingar í lagi', (c.graent||0)+'/'+alls, alls?100*(c.graent||0)/alls:0, raud?'var':'ok') +
+        stika('Tengingar í lagi', c.graent+'/'+alls, alls?100*c.graent/alls:0, raud?'var':'ok') +
         stika('Þarfnast athugunar', String(gul), alls?100*gul/alls:0, gul?'var':'ok') +
         stika('Ótengt', String(raud), alls?100*raud/alls:0, raud?'hae':'ok');
       $('#k-uppf').textContent = new Date().toLocaleTimeString('is-IS',{hour:'2-digit',minute:'2-digit'});
