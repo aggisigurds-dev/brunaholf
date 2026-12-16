@@ -38,32 +38,32 @@ exports.handler = async (event) => {
   const warnings = [];
   try {
     invoices = await fetchAll('invoices',
-      'select=id,tilvisun,kt_greidanda,customer_name,gjalddagi,eindagi,hofudstoll,upphaed_total,status,source,greidsla_date');
+      'select=id,tilvisun,kt_greidanda,customer_name,gjalddagi,eindagi,hofudstoll,upphaed_total,status,source,greidsla_date&order=id.asc');
     // invoice_drafts feed the „Ósendar kröfur" (tier2) totals — a failure hides real drafts.
     drafts = await fetchAll('invoice_drafts',
-      'select=worksite_name,work_month,total_m_vsk,customer_name,kennitala,status,payday_invoice_id,tilvisun,merged_into')
+      'select=worksite_name,work_month,total_m_vsk,customer_name,kennitala,status,payday_invoice_id,tilvisun,merged_into&order=id.asc')
       .catch(() => { warnings.push('invoice_drafts lestur mistókst — ósendar drög gætu vantað í þrep 2'); return []; });
     // meta carries the manual greitt/falið/staðfest flags — without it, hidden or
     // paid krófur reappear and the outstanding totals are wrong.
-    meta = await fetchAll('krofur_yfirlit_meta', 'select=inv_key,hidden,paid,note,confirmed,sent,done,sent_at,confirmed_at,done_at,confirmed_by,sent_by,done_by,wf_state,syna_alltaf')
+    meta = await fetchAll('krofur_yfirlit_meta', 'select=inv_key,hidden,paid,note,confirmed,sent,done,sent_at,confirmed_at,done_at,confirmed_by,sent_by,done_by,wf_state,syna_alltaf&order=inv_key.asc')
       .catch(() => { warnings.push('krofur_yfirlit_meta lestur mistókst — handvirkar merkingar (greitt/falið) vantar, tölur gætu verið rangar'); return []; });
     // Bank cross-ref only flags likely-paid krófur (does not change the total) — still surface a failure.
     bank = await fetchAll('bank_transactions',
-      'select=kt_counterparty,amount,trans_date,text,description&amount=gt.0')
+      'select=kt_counterparty,amount,trans_date,text,description&amount=gt.0&order=id.asc')
       .catch(() => { warnings.push('bank_transactions lestur mistókst — „líklega greitt" bankamátun vantar'); return []; });
     // 05.12.2026: bankafærslur Bókhalds eru aðalheimild bankatengingarinnar (bank_transactions endar 15.06.2026).
     bok = await fetchAll('bok_bankafaerslur',
-      'select=id,bokunardagur,motadili,motadili_kt,skyring,skyring_greidslu,tilvisunarnr,upphaed&felag=eq.brunaholf&upphaed=gt.0')
+      'select=id,bokunardagur,motadili,motadili_kt,skyring,skyring_greidslu,tilvisunarnr,upphaed&felag=eq.brunaholf&upphaed=gt.0&order=id.asc')
       .catch(() => { warnings.push('bok_bankafaerslur lestur mistókst — bankatenging (✓ í banka) vantar fyrir 2026'); return []; });
     // Worksite→payer map only affects grouping (optional) — record but stay resilient.
     cwmap = await fetchAll('customer_worksite_map',
-      'select=customer_name,worksite_name,kt_greidanda,confidence,tilvisun,retention_pct')
+      'select=customer_name,worksite_name,kt_greidanda,confidence,tilvisun,retention_pct&order=id.asc')
       .catch(() => { warnings.push('customer_worksite_map lestur mistókst — greiðanda-hópun gæti verið ónákvæm'); return []; });
     // Verðskráin ber líka greiðanda per verkstað (Viðskiptavinir-flipinn skrifar hann þangað).
     // Án hennar tvístruðust mánuðir sama verkstaðar: sá sem hafði fengið greiðanda í
     // Efnislistanum lenti undir greiðandanum, hinn stóð eftir undir verkstaðarnafninu
     // (Agnar 04.09.2026: Stórhöfði 29 ágúst → Lagnaprýði, september eftir sem Stórhöfði).
-    pguide = await fetchAll('pricing_guide', 'select=customer_name,worksite_name')
+    pguide = await fetchAll('pricing_guide', 'select=customer_name,worksite_name&order=worksite_name.asc')
       .catch(() => { warnings.push('pricing_guide lestur mistókst — greiðanda-hópun gæti verið ónákvæm'); return []; });
   } catch (e) { return json(502, { error: e.message }); }
 
@@ -353,6 +353,7 @@ async function newestTimavera() {
   const rows = await r.json();
   return rows[0] ? rows[0].date : null;
 }
+// Hver lestur HÉR ber einkvæma röðun (&order=…): án hennar getur röð lent á tveimur síðum eða engri.
 async function fetchAll(table, qs) {
   const out = []; let from = 0;
   for (;;) {

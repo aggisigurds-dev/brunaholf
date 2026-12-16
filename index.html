@@ -22459,8 +22459,18 @@ async function renderKrofuyfirlit(t){
           const ps=await bhPosturSenda({ account:'eldklar@eldklar.is', from:'Brunahólf <eldklar@eldklar.is>', to:[to], subject, html, attachments });
           const j=ps.json||{};
           if(!ps.ok) throw new Error((j&&(j.message||j.error))||('HTTP '+ps.status));
-          await fetch('/api/krofur-yfirlit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'save', inv_key:key, sent:true, by})}).catch(()=>{});
-          wfPatchLocal(key, { sent:true, sent_at:new Date().toISOString(), sent_by:by });
+          // Pósturinn er FARINN. Vistist merkið ekki má það ekki hljóma eins og sendingin hafi brugðist (þá yrði sent aftur),
+          // og ekki þegja: án merkisins sér drög-timar ekki að drögin fóru og sein Tímaveru-færsla gæti breytt upphæðinni.
+          for(;;){
+            try{
+              const mr = await fetch('/api/krofur-yfirlit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'save', inv_key:key, sent:true, by})});
+              if(!mr.ok) throw new Error('HTTP '+mr.status);
+              wfPatchLocal(key, { sent:true, sent_at:new Date().toISOString(), sent_by:by });
+              break;
+            }catch(e){
+              if(!confirm('Pósturinn fór til bókarans, en merkið „Sent í bókun“ vistaðist EKKI ('+(e.message||e)+').\n\nEkki senda póstinn aftur. Reyna aftur að vista merkið?')) break;
+            }
+          }
           renderList();
         }catch(err){ alert('Sending mistókst: '+((err&&err.message)||err)+'\n\n(Ath: RESEND_API_KEY þarf að vera stilltur + sendandi á staðfestu eldklar.is léni.)'); restore(); }
         return;

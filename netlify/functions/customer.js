@@ -204,10 +204,11 @@ async function fetchLastContact(base, sites) {
     .map(clean).filter(e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)))];
   if (!emails.length) return null;
   try {
-    const inList = emails.map(e => `"${e}"`).join(',');
+    // Listinn kóðaður í heild: netfang með & eða + braut annars síuna (PostgREST 400, „síðasti póstur" hvarf þegjandi).
+    const inList = encodeURIComponent('(' + emails.map(e => `"${e.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`).join(',') + ')');
     const rows = await sbGet(
       `email_digest?select=sender_email,to_addresses,subject,snippet,received_at,folder` +
-      `&sender_email=in.(${inList})&order=received_at.desc&limit=200`
+      `&sender_email=in.${inList}&order=received_at.desc&limit=200`
     ).then(r => r.ok ? r.json() : []);
     let inbound = null;
     for (const m of rows) {
