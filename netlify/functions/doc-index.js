@@ -10,12 +10,15 @@
 // For each PDF in the folder it: reads the text, REQUIRES the Slökkvitæki
 // issuer kt (600508-0400) so vendor invoices are skipped, takes the customer
 // kt (the non-issuer kt), classifies, matches kt→customers_base, and upserts
-// customer_documents (deduped on drive_file_id). dry=1 reports without writing.
+// customer_documents. dry=1 reports without writing. Dedup: drive_file_id, and for
+// invoices also the invoice number (_tvitak.js) — a second copy of the same invoice
+// in another folder is reported in `duplicates`, never inserted.
 
 const pdf = require('pdf-parse');
 const { freshAccessToken, json, cors } = require('./_google');
 const { sitesByBases, sitesForBase, resolveSite, siteWriteAllowed, vidskiptategundSkjals } = require('./_spine');
 const KV = require('./_ktvorn');
+const { finnaTvitak } = require('./_tvitak');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -75,7 +78,7 @@ exports.handler = async (event) => {
 
   const stats = {
     folder, dry, scanned: 0, indexed: 0, dupSkip: 0,
-    notSlokkvitaeki: 0, noKt: 0, errors: 0, unmatched: [], added: [],
+    notSlokkvitaeki: 0, noKt: 0, errors: 0, unmatched: [], added: [], duplicates: [],
   };
 
   try {
@@ -108,6 +111,13 @@ exports.handler = async (event) => {
         const year = extractYear(norm) || yearFromName(f.name);
         const amount = doc_type === 'reikningur' ? extractAmount(norm) : null;
         const base = await matchBase(kt);
+        const invoice_number = doc_type === 'reikningur' ? invoiceNumber(f.name, norm) : null;
+        // Ný skrá (engin röð enn) fyrir reikning sem þegar er skráður → ekkert sett inn.
+        if (!existing && invoice_number) {
+          const til = await finnaTvitak({ url: SUPABASE_URL, headers: sbHeaders(), invoice_number, baseId: base ? base.id : null, amount,
+            kredit: /kredit/i.test(f.name) || /kredit\s*reikning|kreditreikning/i.test(norm), driveFileId: f.id });
+          if (til) { stats.dupSkip++; stats.duplicates.push({ file: f.name, drive_file_id: f.id, invoice_number, existing_id: til.id }); continue; }
+        }
         const company = companyName(f.name, norm);
         // Tengireglan (_spine): staðurinn AÐEINS með sönnun (stimpill/einn staður/
         // heimilisfang í skráarheiti) — annars fyrirtaeki_id ósnert, aldrei giskað.
@@ -122,6 +132,7 @@ exports.handler = async (event) => {
             customer_base_id: base ? base.id : null,
             fyrirtaeki_id: siteOk ? site.id : null,
             doc_type, year, drive_file_id: f.id, source: 'gdrive', found_by: 'code', amount,
+            ...(invoice_number ? { invoice_number } : {}),
             // vidskiptategund (Pakki 8): stimpluð við innlestur — sala → línur
             // (PDF-textinn) → búðarmappa (mappan sem verið er að skanna) → ovisst.
             vidskiptategund: doc_type === 'reikningur'
@@ -236,6 +247,14 @@ function extractAmount(s) {
   const n = parseInt(m[1].replace(/\./g, ''), 10); return Number.isFinite(n) ? n : null;
 }
 const dash = kt => kt.length === 10 ? kt.slice(0, 6) + '-' + kt.slice(6) : kt;
+
+// Reikningsnúmer: úr skráarheitinu („… - R 108285 - …", „X_reikn_105530_07-2024"), annars „Reikningur nr" í textanum.
+function invoiceNumber(name, text) {
+  const n = String(name || '');
+  const m = n.match(/(?:^|[\s_\-])R[\s_\-]?(\d{5,7})(?!\d)/i) || n.match(/reikn[_\s-]*(\d{5,7})/i)
+    || String(text || '').match(/Reikningur\s*nr\.?\s*:?\s*(\d{5,7})\b/i);
+  return m ? 'R-' + m[1] : null;
+}
 
 // ── Supabase REST ────────────────────────────────────────────────────────────
 function sbHeaders(extra) { return Object.assign({ apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }, extra || {}); }

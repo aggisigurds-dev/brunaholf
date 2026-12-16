@@ -11,12 +11,14 @@
 // content gives the customer kt + heildarupphæð, and fills gaps for unrenamed
 // "Nóta-…" exports. Kreditreikningar are detected and tagged (doc_type
 // 'kreditreikningur' so they don't inflate the reikningur counter). Batched by
-// `offset`; non-dry upserts customer_documents (dedup on drive_file_id).
+// `offset`; non-dry upserts customer_documents. Dedup: drive_file_id, and for a
+// new file also the invoice number (_tvitak.js) — a second copy is not inserted.
 
 const pdf = require('pdf-parse');
 const { freshAccessToken, json, cors } = require('./_google');
 const { sitesForBase, resolveSite, siteWriteAllowed, vidskiptategundSkjals } = require('./_spine');
 const KV = require('./_ktvorn');
+const { finnaTvitak } = require('./_tvitak');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -129,6 +131,11 @@ exports.handler = async (event) => {
 
         if (!dry) {
           if (await alreadyIndexed(f.id)) { stats.dupSkip++; }
+          else {
+            // Ný skrá fyrir reikning sem þegar er skráður undir annarri skrá → ekkert sett inn.
+            const til = await finnaTvitak({ url: SUPABASE_URL, headers: sbHeaders(), invoice_number, baseId: base ? base.id : null, amount: total, kredit, driveFileId: f.id });
+            if (til) { stats.dupSkip++; row.duplicate_of = til.id; continue; }
+          }
           const docRow = {
             customer_base_id: base ? base.id : null,
             doc_type: 'reikningur', year, drive_file_id: f.id,  // CHECK allows samningur/uttektarskyrsla/reikningur only; KREDIT is flagged in notes
