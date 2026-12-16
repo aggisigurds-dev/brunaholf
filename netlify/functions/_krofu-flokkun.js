@@ -338,6 +338,33 @@ function uthluta(por, notad, out) {
     out.set(p.lykill, p.b); notad.add(p.b.ref);
   }
 }
+/* SAMANLAGÐAR GREIÐSLUR (16.12.2026): ein millifærsla fyrir fleiri en einn reikning sama greiðanda fannst aldrei, því hver
+ * reikningur var borinn við eina bankafærslu. REGLAN er ströng, því röng tenging tekur raunverulega skuld úr summum: sama kt,
+ * summa 2–6 reikninga = innborgunin upp á krónu (±1 kr), innborgunin ekki fyrr en 15 d fyrir gjalddaga hvers þeirra (eða
+ * `passar(r, b)`), og AÐEINS ein samsetning gengur upp — tvær mögulegar er ágiskun og tengist ekki. Leitað í 12 elstu.
+ * Innborgun sem þegar er notuð (`notad`) kemur ekki til greina. Skilar Map lykill → innborgun + { samanlogd: fjöldi }. */
+function samanlagdarGreidslur(krofur, innborganir, { notad = new Set(), passar } = {}) {
+  const ok = passar || ((r, b) => !r.gjalddagi || ms(b.date) >= ms(r.gjalddagi) - 15 * DAGUR);
+  const eftirKt = new Map();
+  for (const r of krofur || []) if (r.kt && r.amount > 0) (eftirKt.get(r.kt) || eftirKt.set(r.kt, []).get(r.kt)).push(r);
+  for (const hopur of eftirKt.values()) hopur.sort((a, b) => String(a.gjalddagi || '').localeCompare(String(b.gjalddagi || '')));
+  const ut = new Map();
+  for (const b of innborganir || []) {
+    if (!b.kt || notad.has(b.ref)) continue;
+    const hopur = (eftirKt.get(b.kt) || []).filter((r) => !ut.has(r.lykill) && r.amount < b.amount && ok(r, b)).slice(0, 12);
+    let fundid = null, fjoldi = 0;
+    for (let m = 3; m < (1 << hopur.length) && fjoldi < 2; m++) {
+      const val = hopur.filter((_, i) => m & (1 << i));
+      if (val.length < 2 || val.length > 6) continue;
+      if (Math.abs(val.reduce((a, r) => a + r.amount, 0) - b.amount) <= 1) { fundid = val; fjoldi++; }
+    }
+    if (fjoldi !== 1) continue;
+    for (const r of fundid) ut.set(r.lykill, Object.assign({}, b, { samanlogd: fundid.length }));
+    notad.add(b.ref);
+  }
+  return ut;
+}
+
 /* greidd: [{ lykill, kt, amount, greidsla_date }] · fratekid: [{ lykill, kt, amount, gjalddagi }] · ogreidd: sama snið ·
  * innborganir: bankaInnborganir().
  * fratekid = reikningar sem eru afgreiddir án Payday-greiðsludags (handmerkt ✓ Greitt, falin röð). Þeir taka sína innborgun
@@ -354,6 +381,8 @@ function bankaTenging({ greidd, fratekid, ogreidd, innborganir }) {
       porG.push({ lykill: r.lykill, b, cost: Math.abs(b.amount - r.amount) + Math.abs(ms(b.date) - gd) / DAGUR });
   }
   uthluta(porG, notad, outG);
+  for (const [k, b] of samanlagdarGreidslur((greidd || []).filter((r) => !outG.has(r.lykill) && r.greidsla_date), inn,
+    { notad, passar: (r, b) => Math.abs(ms(b.date) - ms(r.greidsla_date)) <= 10 * DAGUR })) outG.set(k, b);
   const porF = [];
   for (const r of fratekid || []) {
     const gj = ms(r.gjalddagi); if (!r.kt || isNaN(gj)) continue;
@@ -371,6 +400,7 @@ function bankaTenging({ greidd, fratekid, ogreidd, innborganir }) {
       porO.push({ lykill: r.lykill, b, cost: Math.abs(b.amount - r.amount) });
   }
   uthluta(porO, notad, outO);
+  for (const [k, b] of samanlagdarGreidslur((ogreidd || []).filter((r) => !outO.has(r.lykill)), inn, { notad })) outO.set(k, b);
   const porA = [];
   for (const r of ogreidd || []) {
     if (outO.has(r.lykill) || !(r.amount > 0) || Math.round(r.amount) % 1000 === 0) continue;
@@ -384,4 +414,4 @@ function bankaTenging({ greidd, fratekid, ogreidd, innborganir }) {
   return { greidd: outG, fratekid: outF, ogreidd: outO };
 }
 
-module.exports = { digits, lc, PAID, CREDIT, DRAFT, EKKI_OSENT, ORUKKANLEGT, GATA, invKey, draftKey, greidendur, sjalfvirkTenging, tvitekinPaydayDrog, flokkaReikning, grunnOsent, erOsent, erSentIBokun, iSummu, tvifarar, kreditPor, bankaInnborganir, bankaTenging };
+module.exports = { digits, lc, PAID, CREDIT, DRAFT, EKKI_OSENT, ORUKKANLEGT, GATA, invKey, draftKey, greidendur, sjalfvirkTenging, tvitekinPaydayDrog, flokkaReikning, grunnOsent, erOsent, erSentIBokun, iSummu, tvifarar, kreditPor, bankaInnborganir, bankaTenging, samanlagdarGreidslur };

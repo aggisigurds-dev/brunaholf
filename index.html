@@ -11637,7 +11637,7 @@ function renderReikningagerd(t){
       const amt = Number(inv.amount||0);
       out[ym].amount += amt;
       out[ym].count += 1;
-      const paid = /greidd|greitt/i.test(inv.status||'') || inv.greidsla_date;
+      const paid = (/greidd|greitt/i.test(inv.status||'') && !/[óo]grei/i.test(inv.status||'')) || inv.greidsla_date;   // „Ógreidd" inniheldur „greidd"
       if(paid) out[ym].anyPaid = true; else out[ym].allPaid = false;
       if(/ógreidd|ógreitt|vanskil/i.test(inv.status||'')) out[ym].anyOpen = true;
     }
@@ -21227,7 +21227,7 @@ async function renderKrofuyfirlit(t){
     const lp = tier===1 && inv.likely_paid && inv.bank;
     const bankDags = d => d ? String(d).slice(0,10).split('-').reverse().join('/') : '';
     const bankLine = lp
-      ? `<div class="ky-bank" title="${esc('Bankafærsla í Bókhaldi: '+(inv.bank.text||''))}">🏦 ✓ Fannst í banka — ${fmtKr(inv.bank.amount)} · ${esc(bankDags(inv.bank.date))}${inv.bank.annar_greidandi?' · <b>lagt inn af öðrum: '+esc(inv.bank.nafn||'?')+'</b>':''}${inv.bank.extra>0?' (+'+fmtKr(inv.bank.extra)+' vextir/gjöld)':''} — staðfestu með ✓ Greitt</div>`
+      ? `<div class="ky-bank" title="${esc('Bankafærsla í Bókhaldi: '+(inv.bank.text||''))}">🏦 ✓ Fannst í banka — ${fmtKr(inv.bank.amount)} · ${esc(bankDags(inv.bank.date))}${inv.bank.annar_greidandi?' · <b>lagt inn af öðrum: '+esc(inv.bank.nafn||'?')+'</b>':''}${inv.bank.samanlogd?' · <b>ein færsla fyrir '+inv.bank.samanlogd+' reikninga</b>':''}${inv.bank.extra>0?' (+'+fmtKr(inv.bank.extra)+' vextir/gjöld)':''} — staðfestu með ✓ Greitt</div>`
       : '';
     // 01.11.2026: Payday-drög sem afrita þennan ógreidda reikning eru sameinuð hér (teljast ekki aftur sem ósend) — sýnt svo sjáist hvað hvarf.
     const sameinadLine = (tier===1 && inv.sameinad_drog && inv.sameinad_drog.length)
@@ -21280,7 +21280,7 @@ async function renderKrofuyfirlit(t){
       ['Tímabil', esc(monthPeriod(inv.gjalddagi || inv.work_month))],
     ].map(([l,v])=>`<div><div class="kd-l">${l}</div><div class="kd-v">${v}</div></div>`).join('');
     const bankDetail = (inv.bank)
-      ? `<div class="ky-bank" style="margin-top:9px;font-size:11px">🏦 ✓ Tengt bankafærslu í Bókhaldi: ${fmtKr(inv.bank.amount)} · ${esc(String(inv.bank.date||'—').slice(0,10).split('-').reverse().join('/'))}${inv.bank.text?' · '+esc(inv.bank.text):''}${inv.bank.annar_greidandi?' <b>(annar greiðandi en á reikningnum)</b>':''}${inv.bank.extra>0?' <span style="color:var(--warn)">(+'+fmtKr(inv.bank.extra)+' vextir/gjöld)</span>':''}</div>`
+      ? `<div class="ky-bank" style="margin-top:9px;font-size:11px">🏦 ✓ Tengt bankafærslu í Bókhaldi: ${fmtKr(inv.bank.amount)} · ${esc(String(inv.bank.date||'—').slice(0,10).split('-').reverse().join('/'))}${inv.bank.text?' · '+esc(inv.bank.text):''}${inv.bank.annar_greidandi?' <b>(annar greiðandi en á reikningnum)</b>':''}${inv.bank.samanlogd?' <b>(ein færsla fyrir '+inv.bank.samanlogd+' reikninga)</b>':''}${inv.bank.extra>0?' <span style="color:var(--warn)">(+'+fmtKr(inv.bank.extra)+' vextir/gjöld)</span>':''}</div>`
       : '';
     const gj = (tier===1&&inv.gjalddagi) ? `<span class="ky-num">${inv.gjalddagi.split('-').reverse().join('/')}</span> &nbsp;·&nbsp; ` : '';
     return `

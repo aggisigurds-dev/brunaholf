@@ -60,7 +60,7 @@ exports.handler = async (event) => {
         customer_name: x.customer_name || '',
         upphaed_total: Number(x.upphaed_total) || 0,
         greidsla_date: x.greidsla_date,
-        banki: b ? { amount: b.amount, date: b.date, text: b.text } : null,
+        banki: b ? { amount: b.amount, date: b.date, text: b.text, samanlogd: b.samanlogd || 0 } : null,
       };
     });
     return json(200, { rows, n, generated_at: new Date().toISOString() });

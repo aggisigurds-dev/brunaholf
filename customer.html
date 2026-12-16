@@ -393,7 +393,8 @@ function render(d) {
     html += '<div class="card"><h2>💰 Reikningar (Brunahólf / Payday) — ' + invoices.length + '</h2>';
     html += '<table class="inv"><thead><tr><th>Nr</th><th>Dags</th><th class="num">Upphæð</th><th>Staða</th><th>Greitt</th></tr></thead><tbody>';
     for (const i of invoices.slice(0, 50)) {
-      const stCl = /paid|greidd/i.test(i.status || '') ? 'stat-paid' : 'stat-sent';
+      // „Ógreidd" inniheldur „greidd" — neitunin athuguð fyrst
+      const stCl = /paid|greidd/i.test(i.status || '') && !/[óo]grei/i.test(i.status || '') ? 'stat-paid' : 'stat-sent';
       html += `<tr><td>${esc(i.tilvisun || '')}</td>`;
       html += `<td>${esc(fmtDate(i.gjalddagi))}</td>`;
       html += `<td class="num">${fmtKr(i.upphaed_total || i.hofudstoll)} kr</td>`;

@@ -17,6 +17,8 @@
 //
 // Amounts are MEÐ VSK (`upphaed_total`) to match Skuldunautar / Hreyfingaryfirlit.
 
+const K = require('./_krofu-flokkun');
+
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -126,6 +128,25 @@ exports.handler = async (event) => {
   const paydayKeys = new Set();
   for (const r of invoices) { if (r.source === 'payday' && ktd(r.kt_greidanda)) paydayKeys.add(ktd(r.kt_greidanda) + '|' + tnorm(r.tilvisun)); }
 
+  // Greidd staða: „Ógreidd" inniheldur „greidd", svo neitunin (ó/o) er athuguð fyrst — sama regla og í debtors.js.
+  const greiddStada = (r) => {
+    const st = String(r.status || '').toLowerCase();
+    return !!r.greidsla_date || (!/[óo]grei/.test(st) && PAID_HINT.some((p) => st.includes(p)));
+  };
+  // Ein millifærsla fyrir fleiri en einn reikning (K.samanlagdarGreidslur) — aðeins þeir sem engin ein færsla passar við.
+  const opnir = invoices.filter((r) => {
+    const m = metaBy.get(keyOf(r)) || {}, st = String(r.status || '').toLowerCase();
+    const amount = m.amount_override != null ? Number(m.amount_override) : Number(r.upphaed_total) || 0;
+    const tvi = r.source === 'landsbankinn_krafnir' && paydayKeys.has(ktd(r.kt_greidanda) + '|' + tnorm(r.tilvisun));
+    return !tvi && amount > 0 && !greiddStada(r) && !/cancel|afturkoll|afturkall|felld|ógild|ogild|void|credit|kredit/.test(st)
+      && !bankMatch(r.kt_greidanda, amount, r.gjalddagi);
+  }).map((r) => {
+    const m = metaBy.get(keyOf(r)) || {};
+    return { lykill: keyOf(r), kt: digits(r.kt_greidanda), amount: m.amount_override != null ? Number(m.amount_override) : Number(r.upphaed_total) || 0, gjalddagi: r.gjalddagi };
+  });
+  const innb = bank.map((b, i) => ({ ref: i, kt: digits(b.kt_counterparty), amount: +b.amount || 0, date: b.trans_date, text: b.text || b.description || '' }));
+  const saman = K.samanlagdarGreidslur(opnir, innb);
+
   const rows = invoices.map((r) => {
     const k = keyOf(r);
     const m = metaBy.get(k) || {};
@@ -136,11 +157,11 @@ exports.handler = async (event) => {
     // NOT outstanding — exclude them from every total (their paired credit note nets out).
     const cancelled = /cancel|afturkoll|afturkall|felld|ógild|ogild|void/.test(st);
     const dup = r.source === 'landsbankinn_krafnir' && ktd(r.kt_greidanda) && paydayKeys.has(ktd(r.kt_greidanda) + '|' + tnorm(r.tilvisun));
-    const paidStatus = !!r.greidsla_date || PAID_HINT.some((p) => st.includes(p));
+    const paidStatus = greiddStada(r);
     const credit = amount < 0 || st.includes('credit') || st.includes('kredit');
     const excluded = cancelled || credit || dup;
     // Bank hint only matters for krófur not already marked paid in Payday.
-    const bm = (paidStatus || excluded) ? null : bankMatch(r.kt_greidanda, amount, r.gjalddagi);
+    const bm = (paidStatus || excluded) ? null : (bankMatch(r.kt_greidanda, amount, r.gjalddagi) || saman.get(k) || null);
     const paid = paidStatus || !!bm;
     const overdue = !paid && !excluded && r.gjalddagi && r.gjalddagi < today;
     // Cross-check: does a saved Reikningagerð/Vinnubók total for this month match this amount?

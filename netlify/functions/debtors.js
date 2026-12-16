@@ -21,6 +21,8 @@
 // "Útistandandi" (the headline) = open invoices that are NEITHER credited NOR
 // strong-bank-matched. Drafts (Drög) and credit notes are excluded entirely.
 
+const K = require('./_krofu-flokkun');
+
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -78,7 +80,10 @@ exports.handler = async (event) => {
 
   // ---- split invoices ----
   const open = [], credits = [];
+  // Speglar Payday-reikninga úr kröfuskrá Landsbankans (skrá frá maí 2026, stöðnuð): Payday-röðin ræður, spegillinn telst ekki.
+  const tvifarar = K.tvifarar(invoices);
   for (const r of invoices) {
+    if (tvifarar.has(K.invKey(r))) continue;
     const st = lc(r.status);
     const amt = +r.upphaed_total || +r.hofudstoll || 0;
     if (isCreditWord(st) && amt < 0) { credits.push(r); continue; }  // credit note (negative leg)
@@ -131,10 +136,18 @@ exports.handler = async (event) => {
     return { type: 'open' };
   }
 
+  // Kreditfærðu fyrst (hver kreditreikningur notaður einu sinni), svo þeir fari ekki í samlagningu hér að neðan.
+  const kreditad = new Set(open.filter(isCredited));
+  // Ein millifærsla fyrir fleiri en einn reikning (K.samanlagdarGreidslur) — aðeins þeir sem engin ein færsla passar við.
+  const saman = K.samanlagdarGreidslur(
+    open.filter(r => !kreditad.has(r) && bankMatch(r).type !== 'bank').map(r => ({ lykill: r.id, kt: digits(r.kt_greidanda), amount: +r.upphaed_total || +r.hofudstoll || 0, gjalddagi: r.gjalddagi })),
+    bank.map((b, i) => ({ ref: i, kt: digits(b.kt_counterparty), amount: +b.amount || 0, date: b.trans_date, text: b.text || b.description || '' })));
+
   // ---- build rows ----
   const rows = open.map(inv => {
-    const credited = isCredited(inv);
-    const m = credited ? { type: 'credited' } : bankMatch(inv);
+    const credited = kreditad.has(inv);
+    const sm = saman.get(inv.id);
+    const m = credited ? { type: 'credited' } : sm ? { type: 'bank', amount: sm.amount, date: sm.date, text: sm.text } : bankMatch(inv);
     const amt = +inv.upphaed_total || +inv.hofudstoll || 0;
     const dueMs = inv.gjalddagi ? Date.parse(inv.gjalddagi) : null;
     const days_overdue = dueMs != null ? Math.round((todayMs - dueMs) / 864e5) : null;

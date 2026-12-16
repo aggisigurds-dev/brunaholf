@@ -102,3 +102,35 @@ test('frátekt nær ekki lengra en 180 d frá gjalddaga — gamall handmerktur r
   assert.equal(t.fratekid.has('gamall'), false);
   assert.ok(t.ogreidd.has('nov'));
 });
+
+// ── Samanlagðar greiðslur (16.12.2026) ────────────────────────────────────────────────────────────
+const tveir = [
+  { lykill: 'a', kt: '111', amount: 4111111, gjalddagi: '2026-04-10' },
+  { lykill: 'b', kt: '111', amount: 1222222, gjalddagi: '2026-04-12' },
+];
+
+test('ein millifærsla fyrir tvo reikninga sama greiðanda tengir báða og merkir hana samanlagða', () => {
+  const inn = K.bankaInnborganir([bok(1, '111', 5333333, '2026-04-17')], []);
+  const t = K.bankaTenging({ greidd: [], ogreidd: tveir, innborganir: inn });
+  assert.deepEqual([t.ogreidd.get('a').samanlogd, t.ogreidd.get('b').amount], [2, 5333333]);
+});
+test('greiddir reikningar sem voru greiddir í einni færslu fá ✓ báðir', () => {
+  const inn = K.bankaInnborganir([bok(1, '111', 5333333, '2026-04-17')], []);
+  const t = K.bankaTenging({ greidd: tveir.map((r) => ({ ...r, greidsla_date: '2026-04-17' })), ogreidd: [], innborganir: inn });
+  assert.equal(t.greidd.size, 2);
+});
+test('samanlagt tengist EKKI: skakkar um meira en 1 kr, annar greiðandi, of snemmt eða tvær samsetningar mögulegar', () => {
+  const reyna = (upph, kt, dagur, radir = tveir) =>
+    K.bankaTenging({ greidd: [], ogreidd: radir, innborganir: K.bankaInnborganir([bok(1, kt, upph, dagur)], []) }).ogreidd.size;
+  assert.equal(reyna(5333335, '111', '2026-04-17'), 0);
+  assert.equal(reyna(5333333, '222', '2026-04-17'), 0);
+  assert.equal(reyna(5333333, '111', '2026-03-01'), 0);
+  const eins = [1, 2, 3].map((i) => ({ lykill: 'm' + i, kt: '111', amount: 100001, gjalddagi: '2026-04-10' }));
+  assert.equal(reyna(200002, '111', '2026-04-17', eins), 0);
+});
+test('ein færsla sem passar við einn reikning gengur fyrir samlagningu og er aðeins notuð einu sinni', () => {
+  const radir = [{ lykill: 'x', kt: '111', amount: 300000, gjalddagi: '2026-04-10' }, { lykill: 'y', kt: '111', amount: 100000, gjalddagi: '2026-04-10' },
+    { lykill: 'z', kt: '111', amount: 200000, gjalddagi: '2026-04-10' }];
+  const t = K.bankaTenging({ greidd: [], ogreidd: radir, innborganir: K.bankaInnborganir([bok(1, '111', 300000, '2026-04-17')], []) });
+  assert.deepEqual([...t.ogreidd.keys()], ['x']);
+});

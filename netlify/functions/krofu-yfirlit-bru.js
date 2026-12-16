@@ -280,7 +280,7 @@ exports.handler = async (event) => {
     const b = tenging.ogreidd.get(row.inv_key); if (!b) continue;
     row.likely_paid = true;
     row.bank = { amount: b.amount, date: b.date, text: b.text, nafn: b.nafn || null, annar_greidandi: !!b.annar_greidandi,
-      extra: Math.max(0, Math.round(b.amount - row.amount)) };
+      samanlogd: b.samanlogd || 0, extra: b.samanlogd ? 0 : Math.max(0, Math.round(b.amount - row.amount)) };
   }
   for (const row of t1) delete row.dueMs;   // innra hjálparfelt — ekki í svari
   const bankNyjast = innborganir.reduce((m, b) => (!m || b.date > m ? b.date : m), null);
