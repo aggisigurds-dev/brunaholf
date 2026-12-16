@@ -53,3 +53,16 @@ test('medTeya: óþekktur dagur er null (ekki núll); dagur með kortaveltu en e
   const ut = S.medTeya([sala('2026-03-06', 250), sala('2026-03-04', 1000)], velta);
   assert.deepStrictEqual(ut.map((r) => [r.date, r.card, r.n, r.teya]), [['2026-03-06', 250, 1, null], ['2026-03-05', 0, 0, 300], ['2026-03-04', 1000, 1, 1000]]);
 });
+
+test('medTeya: kortasala án nokkurrar posafærslu sýnir 0 innan Teya-tímabilsins, null utan þess', () => {
+  const sala = (date, card) => ({ date, card, cash: 0, reikningur: 0, n: 1 });
+  const posi = [['2026-03-02', 100], ['2026-03-06', 500]].map(([faersludagur, upphaed]) => ({ faersludagur, upphaed, tegund: 'PAYMENT', teya_stada: 'SAMÞYKKT' }));
+  const v = S.dagsvelta([{ manadarleg: false, greitt_dags: '2026-03-10', dagar: [{ dags: '2026-03-09', n: 1, sala: 80 }] }], posi);
+  assert.deepStrictEqual([v.fra, v.til], ['2026-03-02', '2026-03-09']);
+  const ut = S.medTeya([sala('2026-03-10', 900), sala('2026-03-05', 700), sala('2026-03-04', 0), sala('2026-03-01', 300)], v);
+  const af = Object.fromEntries(ut.map((r) => [r.date, [r.teya, r.teya_heimild]]));
+  assert.deepStrictEqual(af['2026-03-05'], [0, 'engin']);
+  assert.deepStrictEqual(af['2026-03-04'], [null, null]);   // hvorki kortasala né posi
+  assert.deepStrictEqual(af['2026-03-10'], [null, null]);   // Teya-gögnin ná ekki þangað enn
+  assert.deepStrictEqual(af['2026-03-01'], [null, null]);   // á undan Teya-gögnunum
+});

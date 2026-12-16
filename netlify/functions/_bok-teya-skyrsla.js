@@ -115,7 +115,7 @@ function bera(skyrslur, posi) {
 
 /* Raunkortavelta hvers söludags fyrir yfirlit (samþykktar greiðslur, án endurgreiðslna, eins og skýrslurnar telja).
  * Færsluskráin ræður á dögum á undan nýjasta degi hennar (þeir eru heilir); annars uppgjörsskýrslan. Dagur sem hvorug
- * nær til er ekki í svarinu: óþekktur, aldrei núll. */
+ * nær til er ekki í svarinu. `.fra`/`.til` er tímabilið sem Teya-gögnin ná yfir. */
 function dagsvelta(skyrslur, posi) {
   const pm = new Map();
   let posiTil = '';
@@ -131,18 +131,21 @@ function dagsvelta(skyrslur, posi) {
     const p = pm.get(k), s = sd.get(k);
     ut.set(k, p && (k < posiTil || !s) ? p : { sala: s.sala, n: s.n, heimild: 'skyrsla' });
   }
+  const dagar = [...ut.keys()].sort();
+  ut.fra = dagar[0] || null; ut.til = dagar[dagar.length - 1] || null;
   return ut;
 }
 
-/* Bætir `teya` (kr eða null) á dagalínur söluyfirlitsins. Dagur með kortaveltu en enga sölu í appinu bætist við
- * innan sama tímabils, svo hann sjáist. Raðað nýjast fyrst. */
+/* Bætir `teya` (kr eða null) á dagalínur söluyfirlitsins. Kortasala á degi innan Teya-tímabilsins án nokkurrar
+ * posafærslu fær 0, svo mismunurinn sjáist; dagur utan tímabilsins er óþekktur (null). Dagur með kortaveltu en enga
+ * sölu í appinu bætist við. Raðað nýjast fyrst. */
 function medTeya(dagar, velta) {
   const elsti = dagar.reduce((m, r) => (!m || r.date < m ? r.date : m), '');
-  const til = new Set(dagar.map((r) => r.date));
-  const aukalega = [...velta.keys()].filter((k) => elsti && k > elsti && !til.has(k))
+  const eru = new Set(dagar.map((r) => r.date));
+  const aukalega = [...velta.keys()].filter((k) => elsti && k > elsti && !eru.has(k))
     .map((k) => ({ date: k, card: 0, cash: 0, reikningur: 0, n: 0 }));
   return [...dagar, ...aukalega].sort((a, b) => b.date.localeCompare(a.date)).map((r) => {
-    const v = velta.get(r.date);
+    const v = velta.get(r.date) || (r.card && velta.fra && r.date >= velta.fra && r.date <= velta.til ? { sala: 0, n: 0, heimild: 'engin' } : null);
     return Object.assign({}, r, { teya: v ? v.sala : null, teya_n: v ? v.n : null, teya_heimild: v ? v.heimild : null });
   });
 }

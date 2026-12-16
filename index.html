@@ -18507,7 +18507,7 @@ async function renderKrofur(t){
       if(r.teya==null) return '<span class="kf-dmut" title="Engin Teya-gögn fyrir þennan dag enn">—</span>';
       const bil = r.teya - r.card;
       const hvadan = r.teya_heimild==='posi' ? 'færsluskýrslu posans' : 'uppgjörsskýrslu Teya';
-      const titill = `${r.teya_n} kortagreiðslur úr ${hvadan}`;
+      const titill = r.teya_heimild==='engin' ? 'Engin posafærsla þennan dag' : `${r.teya_n} kortagreiðslur úr ${hvadan}`;
       if(Math.abs(bil)<=1) return `<span title="${titill}; stemmir við kortasöluna">${kr(r.teya)} ✓</span>`;
       return `<span title="${titill}; mismunur við kortasöluna ${bil>0?'(posinn hærri)':'(salan hærri)'}">${kr(r.teya)} <small style="color:var(--red-dark)">${bil>0?'+':'−'}${kr(Math.abs(bil))}</small></span>`;
     };
