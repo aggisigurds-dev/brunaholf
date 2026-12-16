@@ -23,6 +23,8 @@ exports.handler = async (event) => {
 
   if (event.httpMethod === 'GET') {
     const q = event.queryStringParameters || {};
+    // Forskoðun á viðbótartímum samreiknings (16.12.2026) — GET skrifar ekkert; notandinn staðfestir áður en POST-að er.
+    if (q.vidbot) return sameinaVidbot({ worksite_name: q.worksite, work_month: q.work_month }, true);
     const params = ['select=*', 'order=total_m_vsk.desc.nullslast'];
     if (q.worksite) params.push(`worksite_name=eq.${encodeURIComponent(q.worksite)}`);
     if (q.status)   params.push(`status=in.(${q.status.split(',').map(encodeURIComponent).join(',')})`);
@@ -48,6 +50,7 @@ exports.handler = async (event) => {
     // sjálfum svo tvær vélar geti ekki sent ósamhljóða tölur.
     if (body.action === 'merge') return mergeMonths(body);
     if (body.action === 'unmerge') return unmergeMonths(body);
+    if (body.action === 'sameina_vidbot') return sameinaVidbot(body, false);
     // 16.11.2026: „＋ Stofna drög" / „🔗 Sameina" á Tími eftir-röðum í Kröfu yfirliti — drög úr Tímaveru fyrir verk + mánuði,
     // reiknað server-megin með sömu reglu og sjálfvirka stofnunin (drog-timar.js stofnaHandvirkt). Snertir aldrei drög sem eru til.
     if (body.action === 'stofna_ur_timaveru') {
@@ -282,6 +285,114 @@ async function unmergeMonths(body) {
       { status: 'draft', merged_into: null, updated_at: new Date().toISOString(), updated_by: body.updated_by || 'samreikningur' });
     return json(200, { ok: true, restored: saved[0] || null, months_back: (back || []).map((r) => r.work_month) });
   } catch (e) { return json(502, { error: e.message }); }
+}
+
+/* ── Viðbótartímar samreiknings (16.12.2026, Agnar: „Ef bætist við þá á að vera hægt að sameina það inn líka") ──
+ * Reglan býr í js/vidbot-regla.js (sama og Kröfu yfirlit notar). Óhreyfður samreikningur fær tímana inn í sig; sé hann
+ * farinn (Payday, bókun, reikningsfærður, fast verð) er honum ekki breytt og viðbótin fer í nýtt ósent drag.
+ * Skrif aðeins eftir staðfestingu: kallandinn sendir mode + klst sem notandinn sá; beri þeim ekki saman → 409. */
+async function sameinaVidbot(body, forskodun) {
+  const VB = require('../../js/vidbot-regla.js');
+  const K = require('./_krofu-flokkun');
+  const timabok = require('./timabok');
+  const ws = String(body.worksite_name || '').trim();
+  const manudur = String(body.work_month || '').trim();
+  if (!ws || !/^\d{4}-\d{2}$/.test(manudur)) return json(400, { error: 'worksite_name + work_month þarf' });
+  if (K.GATA.test(ws) || VB.grunnur(ws)) return json(409, { error: 'Aðeins tímaverk á samreikningi fá viðbótartíma sameinaða.' });
+
+  let plan, drog, linan = null;   // meta-röð sjálfrar viðbótarlínunnar í Kröfu yfirliti
+  try {
+    const [allt, pgRows, cwmap, invoices] = await Promise.all([
+      sbAllRows('invoice_drafts?select=*&order=id.asc'),
+      sbRows('pricing_guide?select=*').catch(() => []),
+      sbRows('customer_worksite_map?select=customer_name,worksite_name,kt_greidanda,confidence,tilvisun,retention_pct'),
+      sbAllRows('invoices?select=id,tilvisun,kt_greidanda,customer_name,gjalddagi,upphaed_total,status,source&order=id.asc'),
+    ]);
+    drog = allt.filter((d) => d.worksite_name === ws || VB.grunnur(d.worksite_name) === ws);
+    const linuLykill = `timavera-vidbot|${ws}|${manudur}`;
+    const lyklar = drog.map((d) => K.draftKey(d)).concat(linuLykill);
+    const meta = await sbRows('krofur_yfirlit_meta?select=inv_key,hidden,paid,confirmed,sent,done&inv_key=in.'
+      + encodeURIComponent('(' + lyklar.map((k) => `"${k.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`).join(',') + ')'));
+    const metaBy = new Map(meta.map((m) => [m.inv_key, m]));
+    linan = metaBy.get(linuLykill) || null;
+    const tenging = K.sjalfvirkTenging({ drafts: allt, invoices, resolvePayer: K.greidendur({ cwmap, pguide: pgRows, invoices }) });
+    // Mánuðurinn SJÁLFUR (from/to): month= á samreikningsmánuði myndi spanna allt tímabil samreikningsins.
+    const [y, m] = manudur.split('-').map(Number);
+    const svar = await (timabok._innra || timabok.handler)({ httpMethod: 'GET', queryStringParameters: {
+      worksite: ws, from: `${manudur}-01`, to: `${manudur}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}` } });
+    const tb = JSON.parse(svar.body || '{}');
+    if (svar.statusCode !== 200) throw new Error('timabok: ' + (tb.error || svar.statusCode));
+    const t = tb.totals || {};
+    plan = VB.aetlun({
+      ws, manudur, drog, pg: pgRows.find((p) => p.worksite_name === ws) || null,
+      tv: { total: nz(t.hours), net: nz(t.net), ev: nz((tb.split || {}).hours_eftirvinna) },
+      dagar: [...new Set((tb.rows || []).map((r) => r.date).filter(Boolean))].sort(),
+      merki: (d) => metaBy.get(K.draftKey(d)) || null,
+      tengdur: (d) => tenging.has(K.draftKey(d)),
+    });
+  } catch (e) { return json(502, { error: String(e.message || e) }); }
+
+  const { breytingar = [], ny = null, ...syn } = plan;
+  // Hafi línan sjálf þegar farið í bókun / verið merkt send gæti hún verið rukkuð — glugginn varar við.
+  if (linan && (linan.sent || linan.done)) syn.linan_merkt = linan.done ? 'Krafa send' : 'Sent í bókun';
+  if (forskodun) return json(200, syn);
+  if (plan.mode === 'ekkert') return json(409, { error: plan.astaeda, aetlun: syn });
+  if (plan.mode !== body.mode || !(Math.abs(nz(body.klst) - plan.nyir_klst) <= 0.02)) {
+    return json(409, { error: 'Staðan breyttist eftir forskoðun — yfirfarðu aftur.', breytt: true, aetlun: syn });
+  }
+
+  const stimpill = { updated_at: new Date().toISOString(), updated_by: (body.updated_by ? String(body.updated_by).slice(0, 40) + ' · ' : '')
+    + 'viðbót ' + plan.nyir_klst + ' klst (' + manudur + ')' };
+  const gerdar = [];
+  try {
+    if (ny) {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/invoice_drafts?on_conflict=worksite_name,work_month`, {
+        method: 'POST',
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=representation' },
+        body: JSON.stringify(Object.assign({}, ny, stimpill)),
+      });
+      if (!r.ok) throw new Error((await r.text()).slice(0, 200));
+      const inn = await r.json();
+      if (!inn.length) return json(409, { error: 'Viðbótardragið var stofnað rétt í þessu — yfirfarðu aftur.', breytt: true });
+      return json(200, Object.assign({ ok: true, drag_id: inn[0].id }, syn));
+    }
+    // Mánaðarröðin fyrst. Sían á updated_at er lás: tvísmellur eða önnur vél hittir enga röð og ekkert bætist tvisvar.
+    for (const b of breytingar) {
+      const sia = `id=eq.${encodeURIComponent(b.rod.id)}&updated_at=` + (b.rod.updated_at ? 'eq.' + encodeURIComponent(b.rod.updated_at) : 'is.null');
+      const ut = await sbPatchRows(sia, Object.assign({}, b.eftir, stimpill));
+      if (!ut.length) {
+        await afturkalla(gerdar);
+        return json(409, { error: 'Drögin breyttust á annarri vél — yfirfarðu aftur.', breytt: true });
+      }
+      gerdar.push(b);
+    }
+    return json(200, Object.assign({ ok: true }, syn));
+  } catch (e) {
+    const eftirStandandi = await afturkalla(gerdar);
+    return json(502, { error: String(e.message || e) + (eftirStandandi.length ? ' — ATHUGA drög ' + eftirStandandi.join(', ') + ': viðbótin stendur þar ein.' : '') });
+  }
+
+  // Hálfnuð sameining má ekki standa: fyrri gildi sett til baka. Skilar id-um sem tókst ekki að laga.
+  async function afturkalla(listi) {
+    const eftir = [];
+    for (const b of listi) {
+      const fyrri = { updated_at: new Date().toISOString(), updated_by: b.rod.updated_by || null };
+      for (const k of Object.keys(b.eftir)) fyrri[k] = b.rod[k] === undefined ? null : b.rod[k];
+      try { await sbPatchRows(`id=eq.${encodeURIComponent(b.rod.id)}`, fyrri); } catch (_) { eftir.push(b.rod.id); }
+    }
+    return eftir;
+  }
+}
+
+async function sbAllRows(path) {
+  const ut = [];
+  for (let fra = 0; ; fra += 1000) {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, Range: `${fra}-${fra + 999}`, 'Range-Unit': 'items' } });
+    if (!r.ok) throw new Error((await r.text()).slice(0, 200));
+    const sida = await r.json();
+    ut.push(...sida);
+    if (sida.length < 1000) return ut;
+  }
 }
 
 function cors() {

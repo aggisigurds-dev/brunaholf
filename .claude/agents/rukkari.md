@@ -182,6 +182,14 @@ bankagreiðsla.
 > snert (`til`), gata-/fastverðsverk fá 409. Sameiningin stofnar fyrst og kallar svo `merge`. Drög sem eru þegar
 > samreikningur (`merged_from`) eru ekki boðin í nýja sameiningu. Próf: `test/drog-timar-handvirkt.test.js`.
 
+> **16.12.2026 — viðbótartímar samreiknings (Agnar: „Ef bætist við þá á að vera hægt að sameina það inn líka").** Ein regla:
+> `js/vidbot-regla.js` (Kröfu yfirlit + `/api/invoice-drafts`). Forskoðun `GET ?vidbot=1&worksite=&work_month=` skrifar ekkert;
+> `POST {action:'sameina_vidbot', worksite_name, work_month, mode, klst}` vistar það sem notandinn sá (annars 409). Óhreyfður
+> samreikningur fær tímana inn í sig (upprunamánuðurinn og `merged_from` líka, svo „Aftengja" og endurtekning tvítelja ekki).
+> Sé hann í Payday, bókun, reikningsfærður, merktur sendur/greiddur eða á föstu verði er honum EKKI breytt: viðbótin fer í ósent
+> drag `<verkstaður> · viðbót` (`source='vidbot'`, drog-timar snertir það ekki). Mánuðir á samreikningi sjást í Tími eftir
+> óháð 3 mánaða glugganum. Próf: `test/vidbot-sameining.test.js`.
+
 > **25.11.2026 — Payday-reikningur speglast á efnislistann (Agnar: „downloada reikningum inn í kerfið til baka og festast á gamla
 > efnislistann … sjálfkrafa við pörun").** Þegar kerfið parar Payday-reikning við drög (K.sjalfvirkTenging eða bein
 > payday_invoice_id→invoices.id) speglar bakgrunnsfallið `payday-reikningur-spegla-background` (cron 20 7,15 UTC, job

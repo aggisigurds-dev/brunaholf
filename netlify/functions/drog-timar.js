@@ -43,6 +43,7 @@ const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const timabok = require('./timabok');
 const K = require('./_krofu-flokkun');
 const P = require('./_portal');
+const VB = require('../../js/vidbot-regla.js');   // viðbótartímar samreiknings — sama regla og Kröfu yfirlit
 
 const MINNI = 'drog_timar_stofnud';   // app_kv-lykill: ["<verkstaður>|<YYYY-MM>", …] — drög sem þetta starf hefur stofnað
 
@@ -293,6 +294,8 @@ async function keyra(opts) {
       if (String(d.source || '') !== 'timavera') astaeda = 'ekki Tímaveru-drag (' + d.source + ')';
       else if (Number(d.fixed_total) > 0) astaeda = 'fast verð';
       else if (d.merged_into || (Array.isArray(d.merged_from) && d.merged_from.length)) astaeda = 'samreiknað';
+      // 16.12.2026: hluti mánaðarins er á viðbótardragi (t.d. eftir „Aftengja") — að draga alla Tímaveruna inn tvíteldi hann.
+      else if (VB.vidbotardrog(alltDrog, d.worksite_name, d.work_month).length) astaeda = 'viðbótardrag til';
       else if (/🔒\s*t[ií]mar/i.test(String(d.notes || ''))) astaeda = '🔒tímar í notes';
       else if (mt.sent || mt.done) astaeda = mt.done ? '📨 krafa send' : '📤 sent í bókun';
       else if (tenging.has(K.draftKey(d))) astaeda = 'tengt Payday-reikningi';

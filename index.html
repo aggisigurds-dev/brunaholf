@@ -1439,6 +1439,7 @@ body[data-tab="reikningatenglar"] #luna-fab{display:none !important}
 <script src="/js/hub-sync-buttons.js?v=20260919a" defer></script>
 <script src="/js/afkost.js?v=20261014b" defer></script>
 <script src="/js/tima-flokkar.js?v=20261213a"></script>
+<script src="/js/vidbot-regla.js?v=20261216a"></script>
 <script src="/js/timagreining.js?v=20261213g" defer></script>
 <script src="/js/nlsh-sections.js?v=20261111b" defer></script>
 <script src="/js/nlsh-stada.js?v=20261006b" defer></script>
@@ -20650,6 +20651,7 @@ async function renderKrofuyfirlit(t){
     REDDER = {}; for(const g of (((rd&&rd.summary)||{}).by_worksite_month||[])) REDDER[g.worksite+'|'+g.month] = g.total_m_vsk;
     const draftKeys = new Set((state.data && state.data.draftKeys) || []);
     const rows = [];
+    const VB = window.BhVidbot, allDrog = Object.values(REVIEWS);
     for(const w of (ws.worksites||[])){
       if(NON_BILLABLE.test(w.project) || isGata(w.project)) continue;
       const r = rateFor(w.project);
@@ -20658,7 +20660,10 @@ async function renderKrofuyfirlit(t){
       // Laugavegur ehf.). Fallback á pricing-guide customer_name, svo verkstaðarnafnið.
       // Ef margir mapped_customers → tökum þann fyrsta (engin harðkóðuð tafla).
       const cust = (w.mapped_customers||[])[0] || r.customer || w.project;
-      for(const month of WINDOW){
+      // 16.12.2026: mánuðir á samreikningi fylgja líka þótt þeir séu eldri en glugginn — annars hurfu viðbótartímarnir aftur
+      // eftir 3 mánuði (júlíviðbótin sást ekki frá 1. desember).
+      const eldri = VB ? allDrog.filter(d => d.worksite_name===w.project && VB.aSamreikningi(d) && !WINDOW.includes(d.work_month)).map(d => d.work_month) : [];
+      for(const month of [...WINDOW, ...eldri]){
         const hours = (w.monthly||{})[month] || 0;
         if(hours<=0) continue;
         if(draftKeys.has(`${w.project}|${month}`)){
@@ -20669,18 +20674,21 @@ async function renderKrofuyfirlit(t){
           // að mánuðinum lauk eru frágengin (hádegi/afsláttur dregin frá) → engin viðbót.
           const dr = REVIEWS[`${w.project}|${month}`];
           // 16.11.2026: mánuður sem rann inn í samreikning ('merged') — tímar sem bætast við í Tímaveru EFTIR sameininguna sáust
-          // hvergi (austurströnd júlí: 9,31 klst í samreikningnum, 11,75 í Tímaveru ≈ 30 þús. kr órukkað). Borið saman við tímana á
-          // merged-röðinni sjálfri (ekki timavera_klst_vid_vistun — hún getur verið eldri en síðasta vistun) og sýnt sem viðbót.
-          if(dr && String(dr.status||'')==='merged' && !(Number(dr.fixed_total)>0)){
-            const aDr = (Number(dr.hours_dagvinna)||0) + (Number(dr.hours_eftirvinna)||0);
-            const nyirM = Math.round((hours - aDr)*100)/100;
-            if(aDr > 0 && nyirM >= 0.5){
-              const txM = Number(dr.rate_dagvinna) > 0 ? Number(dr.rate_dagvinna) : r.dv;
-              const estM = Math.round(nyirM * txM * (1 + r.vsk/100));
+          // hvergi. 16.12.2026: líka samreikningsmánuðurinn sjálfur (drog-timar snertir hann aldrei, og sendur sást ekkert), og
+          // línan ber takka sem sameinar viðbótina. Sama regla og þjónninn notar við sameininguna (js/vidbot-regla.js).
+          if(VB && dr && VB.aSamreikningi(dr) && !(Number(dr.fixed_total)>0)){
+            if(!['merged','draft','overdue','invoiced','sent'].includes(String(dr.status||''))) continue;
+            const aDr = VB.eiginKlst(dr);
+            const nyirM = Math.round((hours - VB.talid(allDrog, dr))*100)/100;
+            if(aDr > 0 && nyirM >= VB.MIN_KLST){
+              const kd = VB.kedja(allDrog, w.project, month), samr = kd[kd.length-1];
+              const txM = Number(samr.rate_dagvinna) > 0 ? Number(samr.rate_dagvinna) : r.dv;
+              const estM = Math.round(nyirM * txM * (1 + r.vsk/100));   // gróf áætlun eins og aðrar línur; glugginn sýnir nákvæmu töluna
               if(estM > 0) rows.push({ inv_key:`timavera-vidbot|${w.project}|${month}`, id:null, tilvisun:null, source:'tímavera',
                 kt:'', customer:cust, worksite:w.project, work_month:month, hours:nyirM,
-                amount:estM, gjalddagi:null, days_overdue:null, partial:false,
-                vidbot:true, eftir_sameiningu:String(dr.merged_into||''), vistad_klst:aDr, vistad_dags:String(dr.updated_at||'').slice(0,10) });
+                amount:estM, gjalddagi:null, days_overdue:null, partial: month===CUR_MONTH,
+                vidbot:true, samr_vidbot:samr.work_month, samr_laest:kyLaest(samr), eftir_sameiningu:String(dr.merged_into ? samr.work_month : ''),
+                vistad_klst:aDr, vistad_dags:String(dr.updated_at||'').slice(0,10) });
             }
             continue;
           }
@@ -20696,6 +20704,8 @@ async function renderKrofuyfirlit(t){
           // sjást þeir alltaf og hann felur ef þarf.
           if(tvVid!=null && Number.isFinite(tvVid)) nyir = hours - tvVid;
           else { if(!(saved>0)) continue; nyir = hours - saved; }   // drög án tíma (t.d. punktavirði) eru ekki tímadrög
+          // Viðbótardrög mánaðarins (t.d. eftir „Aftengja") eru þegar tekin — annars sæjust sömu tímar tvisvar.
+          if(VB && VB.vidbotardrog(allDrog, w.project, month).length) nyir = Math.round((hours - VB.talid(allDrog, dr))*100)/100;
           if(nyir < 0.5) continue;
           // 16.11.2026: nýir tímar áætlast á taxta DRAGANNA, ekki sjálfgefnum (Tindasel: 10.951 á drögunum, áætlunin reiknaði 9.951).
           const dvTaxti = Number(dr.rate_dagvinna) > 0 ? Number(dr.rate_dagvinna) : r.dv;
@@ -20844,6 +20854,21 @@ async function renderKrofuyfirlit(t){
   // verkið á tvo eða fleiri. Drögin sem vantar stofnast við sameininguna (/api/invoice-drafts stofna_ur_timaveru).
   // Drög sem eru þegar samreikningur (merged_from) eru ekki boðin aftur — ný sameining myndi týna uppruna-mánuðunum.
   const erTimaRod = i => !!i && String(i.inv_key||'').startsWith('timavera|') && !i.vidbot && !!i.worksite && !!i.work_month;
+  // Viðbótartímar samreiknings (16.12.2026). kyLaest: af hverju samreikningnum verður ekki breytt (null = má) — aðeins til að
+  // merkja takkann rétt; þjónninn metur það aftur við forskoðun og aftur við vistun (/api/invoice-drafts sameina_vidbot).
+  function kyLaest(d){
+    const VB = window.BhVidbot; if(!VB || !d) return null;
+    const dk = 'draftinv|'+d.worksite_name+'|'+d.work_month;
+    let merki = null;
+    for(const bag of [state.data&&state.data.tier1, state.data&&state.data.tier2]) for(const g of ((bag&&bag.debtors)||[])) for(const iv of (g.invoices||[]))
+      if(iv.inv_key===dk) merki = { sent: iv.sent || iv.bidur_porun, done: iv.done };
+    return VB.laest(d, merki, ((state.data&&state.data.sjalfvirk_tenging)||[]).some(x => x.draft===dk));
+  }
+  const kyVidbotTakki = (inv) => ' · <button type="button" class="ky-vidbot-sameina" data-ws="'+esc(inv.worksite)+'" data-m="'+esc(inv.work_month)+'" title="'
+    + esc(inv.samr_laest ? 'Samreikningurinn er '+inv.samr_laest+' — honum er ekki breytt. Viðbótin fer í nýtt ósent drag. Þú staðfestir áður en nokkuð er vistað.'
+      : 'Bæta þessum tímum inn í samreikninginn. Þú sérð upphæðina og staðfestir áður en nokkuð er vistað.')
+    + '" style="border:1px solid var(--gold-600,#b8892e);background:transparent;border-radius:6px;padding:1px 8px;font:inherit;font-size:11.5px;font-weight:600;color:var(--ink);cursor:pointer">'
+    + (inv.samr_laest ? '＋ Nýtt drag fyrir viðbótina' : '⧉ Sameina inn') + '</button>';
   function sameinaBtn(t2inv, t3inv){
     const invs = (t2inv||[]).filter(i => !i._hidden && !i._done && i.source==='gerd-drög' && i.worksite && i.work_month);
     const timar = (t3inv||[]).filter(i => !i._hidden && !i._done && erTimaRod(i));
@@ -20996,6 +21021,8 @@ async function renderKrofuyfirlit(t){
   // → Efnislisti m.vsk. wf-yfirskriftir (handvirkt) ganga framar forfyllingu.
   function wfNums(inv){
     const ws=inv.worksite||'', wm=inv.work_month||'', wf=inv.wf||{};
+    // Viðbótardrag („… · viðbót") á engar Tímaveru-færslur undir sínu nafni — tímarnir standa á drögunum sjálfum.
+    const vbDr = (window.BhVidbot && window.BhVidbot.grunnur(ws)) ? REVIEWS[ws+'|'+wm] : null;
     const pg=PG[ws]||{};
     const rate = Number(pg.dagvinna_rate)||9951;
     const vsk = Number(pg.vsk_pct)||24;
@@ -21017,7 +21044,8 @@ async function renderKrofuyfirlit(t){
     const samr = ((REVIEWS[ws+'|'+wm]||{}).merged_from)||[];
     const samrKlst = samr.reduce((a,x)=>a+(Number(x.hours)||0),0);
     const samrRedder = samr.reduce((a,x)=>a+(Number(REDDER[ws+'|'+(x.work_month||'')])||0),0);
-    const hours = inv.vidbot ? (Number(inv.hours)||0) : wf.hours!=null ? Number(wf.hours) : ((Number(HOURS[ws+'|'+wm])||0) + samrKlst);
+    const hours = inv.vidbot ? (Number(inv.hours)||0) : wf.hours!=null ? Number(wf.hours)
+      : vbDr ? (Number(vbDr.hours_dagvinna)||0) + (Number(vbDr.hours_eftirvinna)||0) : ((Number(HOURS[ws+'|'+wm])||0) + samrKlst);
     const redder = wf.redder!=null ? Number(wf.redder) : ((Number(REDDER[ws+'|'+wm])||0) + samrRedder);
     const dagvinna = hours*rate, smahl = hours*137;
     const net = dagvinna + smahl + redder;
@@ -21143,13 +21171,25 @@ async function renderKrofuyfirlit(t){
         : '';
       sub = esc(monthLbl(inv.work_month)) + (inv.hours!=null ? ' · '+inv.hours.toFixed(inv.eftir_sameiningu?1:0).replace('.',',')+'t' : '') + (inv.partial && state.newest ? ' · til '+esc(dayMon(state.newest)) : '') + stofnaHtml
         + (inv.eftir_sameiningu ? ' · <b title="Þessi mánuður rann inn í samreikning '+esc(monthLbl(inv.eftir_sameiningu))+' með '+(Math.round((Number(inv.vistad_klst)||0)*10)/10).toLocaleString('is-IS')+' klst. Tímarnir hér bættust við í Tímaveru eftir það og eru ekki á reikningnum. Feldu röðina ef þeir eiga ekki að rukkast.">＋ tímar sem bættust við eftir sameiningu í '+esc(monthLbl(inv.eftir_sameiningu))+'</b>' : '')
-        + ((inv.vidbot && !inv.eftir_sameiningu) ?' · <b title="Drögin í Gerð Reikninga voru vistuð '+esc(fmtDate(inv.vistad_dags))+' með '+(Math.round((Number(inv.vistad_klst)||0)*10)/10).toLocaleString('is-IS')+' klst. Þetta eru tímarnir sem hafa bæst við í Tímaveru síðan — þeir eru ekki í drögunum. Meðan mánuðurinn stendur fara þeir sjálfir inn á 2 tíma fresti (drog-timar); eldri mánuði: opnaðu Gerð Reikninga, 📥 sæktu tímana og vistaðu.">＋ nýir tímar síðan drög voru vistuð '+esc(fmtDate(inv.vistad_dags))+'</b>' : '');
+        + (inv.samr_vidbot && !inv.eftir_sameiningu ? ' · <b title="Þessi mánuður er samreikningur. Tímarnir hér bættust við í Tímaveru eftir að hann var vistaður og eru ekki á honum.">＋ tímar sem bættust við á samreikningi</b>' : '')
+        + (inv.samr_laest ? ' · <span style="color:var(--muted)">samreikningurinn er '+esc(inv.samr_laest)+'</span>' : '')
+        + (inv.samr_vidbot ? kyVidbotTakki(inv) : '')
+        + ((inv.vidbot && !inv.samr_vidbot && !inv.eftir_sameiningu) ?' · <b title="Drögin í Gerð Reikninga voru vistuð '+esc(fmtDate(inv.vistad_dags))+' með '+(Math.round((Number(inv.vistad_klst)||0)*10)/10).toLocaleString('is-IS')+' klst. Þetta eru tímarnir sem hafa bæst við í Tímaveru síðan — þeir eru ekki í drögunum. Meðan mánuðurinn stendur fara þeir sjálfir inn á 2 tíma fresti (drog-timar); eldri mánuði: opnaðu Gerð Reikninga, 📥 sæktu tímana og vistaðu.">＋ nýir tímar síðan drög voru vistuð '+esc(fmtDate(inv.vistad_dags))+'</b>' : '');
     } else {
       sub = esc(inv.source||'');
       if(inv.bidur_porun) sub += ' · bíður pörunar við kröfuna';
+      // Viðbótardrag samreiknings: merkt svo það sjáist hvort er hvað (sendi samreikningurinn eða nýja ósenda dragið).
+      const vbGr = window.BhVidbot && inv.source==='gerd-drög' ? window.BhVidbot.grunnur(inv.worksite) : null;
+      if(vbGr){
+        const kd = window.BhVidbot.kedja(Object.values(REVIEWS), vbGr, inv.work_month), s = kd[kd.length-1];
+        const st = s ? kyLaest(s) : null;
+        sub += ' · <b class="ky-vidbot-merki" title="Sérstakt ósent drag með tímum sem bættust við eftir samreikninginn. Samreikningurinn sjálfur er óbreyttur.">＋ Viðbót við samreikning'
+          + (s ? ' '+esc(window.BhVidbot.manudirSamr(s).map(m=>monthLbl(m)).join(' + ')) : '') + (st ? ' (hann er '+esc(st)+')' : '') + '</b>';
+      }
       if(tier===2 && inv.source==='gerd-drög'){
         const vb = vidbotFyrir(inv.worksite, inv.work_month);
-        if(vb) sub += ' · <b title="Tímar sem hafa bæst við í Tímaveru síðan drögin voru vistuð '+esc(fmtDate(vb.vistad_dags))+' — þeir eru EKKI í drögunum enn. Meðan mánuðurinn stendur fara þeir SJÁLFIR inn á 2 tíma fresti (drog-timar, 10 mín eftir Tímaveru-sókn); eldri mánuði: opnaðu Gerð Reikninga, 📥 sæktu tímana og vistaðu. Viltu handstýra tímunum: skrifaðu 🔒tímar í athugasemd dragsins.">＋ '+(Math.round((Number(vb.hours)||0)*10)/10).toLocaleString('is-IS')+' klst nýir síðan vistað '+esc(fmtDate(vb.vistad_dags))+' · ≈ '+fmtNum(vb.amount)+' kr</b>';
+        if(vb && vb.samr_vidbot) sub += ' · <b title="Tímar sem hafa bæst við í Tímaveru eftir að samreikningurinn var vistaður. Samreikningur uppfærist ekki sjálfkrafa.">＋ '+(Math.round((Number(vb.hours)||0)*10)/10).toLocaleString('is-IS')+' klst nýir á samreikningnum · ≈ '+fmtNum(vb.amount)+' kr</b>' + kyVidbotTakki(vb);
+        else if(vb) sub += ' · <b title="Tímar sem hafa bæst við í Tímaveru síðan drögin voru vistuð '+esc(fmtDate(vb.vistad_dags))+' — þeir eru EKKI í drögunum enn. Meðan mánuðurinn stendur fara þeir SJÁLFIR inn á 2 tíma fresti (drog-timar, 10 mín eftir Tímaveru-sókn); eldri mánuði: opnaðu Gerð Reikninga, 📥 sæktu tímana og vistaðu. Viltu handstýra tímunum: skrifaðu 🔒tímar í athugasemd dragsins.">＋ '+(Math.round((Number(vb.hours)||0)*10)/10).toLocaleString('is-IS')+' klst nýir síðan vistað '+esc(fmtDate(vb.vistad_dags))+' · ≈ '+fmtNum(vb.amount)+' kr</b>';
       }
       // Heklureitur (04.12.2026): ósend drög telja sjálf úr Ajour (drog-timar → _gata-drog.js), líka eftir mánaðamót.
       if(tier===2 && inv.source==='gerd-drög' && !inv.sent && !inv.done && /heklu\s*reit/i.test(String(inv.worksite||''))) sub += ' · <b title="Magnið er kláruð göt mánaðarins í Ajour og uppfærist sjálfkrafa á 2 tíma fresti þar til drögin eru send. Handvirk leiðrétting á magni og staðfestingarhakið haldast.">⟳ telur sjálft úr Ajour</b>';
@@ -21604,6 +21644,71 @@ async function renderKrofuyfirlit(t){
     }
   }
 
+  // ── Viðbótartímar samreiknings (16.12.2026, Agnar: „Ef bætist við þá á að vera hægt að sameina það inn líka") ──
+  // Forskoðun er GET (skrifar ekkert); „Sameina inn" / „Stofna nýtt drag" POST-ar það sem notandinn sá.
+  async function kyVidbotSmellur(btn){
+    const ws = btn.dataset.ws, m = btn.dataset.m; if(!ws || !m) return;
+    const old = btn.textContent; btn.disabled = true; btn.textContent = '⏳ Reikna…';
+    try{
+      const r = await fetch('/api/invoice-drafts?vidbot=1&worksite='+encodeURIComponent(ws)+'&work_month='+encodeURIComponent(m), { cache:'no-store' });
+      const p = await r.json().catch(()=>({}));
+      if(!r.ok || !p.mode) throw new Error(p.error || ('HTTP '+r.status));
+      kyVidbotGluggi(p, ws, m);
+    }catch(e){ kyTilkynna('Gat ekki reiknað viðbótina fyrir <b>'+esc(ws)+'</b>: '+esc(String(e.message||e)), true); }
+    finally{ btn.disabled = false; btn.textContent = old; }
+  }
+  function kyVidbotGluggi(p, ws, m, athugaAftur){
+    const gamall = document.getElementById('ky-vidbot-modal'); if(gamall) gamall.remove();
+    const kl = v => (Math.round((Number(v)||0)*100)/100).toLocaleString('is-IS').replace('.', ',') + ' klst';
+    const bg = document.createElement('div'); bg.className = 'mm-bg'; bg.id = 'ky-vidbot-modal';
+    const samr = p.samreikningur ? p.samreikningur.manudir.map(x=>monthLbl(x)).join(' + ') : '';
+    const rod = (a, b, c, feitt) => `<div class="mm-r"><span>${a}</span><span class="ky-num" style="color:var(--muted)">${b}</span><span class="ky-num" style="font-weight:${feitt?'800':'700'}">${c}</span></div>`;
+    let titill, efni, takki = '';
+    if(p.mode === 'ekkert'){
+      titill = 'Ekkert að sameina';
+      efni = `<div class="mm-note" style="margin-top:0">${esc(p.astaeda||'')}</div>`;
+    }else{
+      const inn = p.mode === 'inn';
+      titill = inn ? '⧉ Sameina viðbótina inn í samreikninginn' : '＋ Viðbótin fer í nýtt ósent drag';
+      takki = inn ? '⧉ Sameina inn' : (p.drag.nytt ? '＋ Stofna nýtt drag' : '＋ Bæta við ósenda dragið');
+      const nyLina = rod(`Nýir tímar í ${esc(monthLbl(m))} <small style="color:var(--muted)">· ${fmtKr(p.taxti)}/klst${p.ev>0?' · þar af '+kl(p.ev)+' yfirvinna':''}${p.smahlutir?' · smáhlutagjald '+fmtKr(p.smahlutir):''}${p.afslattur_pct>0?' · afsláttur '+String(p.afslattur_pct).replace('.', ',')+'%':''}</small>`, kl(p.nyir_klst), '+ '+fmtKr(p.vidbot_m_vsk));
+      const skjal = (EFDOCS[ws+'|'+p.samreikningur.work_month]||[]).some(d => d.doc_type !== 'innra' && d.doc_type !== 'payday_reikningur');
+      efni = (inn
+          ? `<div class="mm-list">${rod('Samreikningur '+esc(samr)+' <small style="color:var(--muted)">· ósendur</small>', '', fmtKr(p.drag.total_adur))}${nyLina}</div>
+             <div class="mm-tot"><span>Samreikningurinn verður með vsk</span><b class="ky-num">${fmtKr(p.drag.total_eftir)}</b></div>`
+          : `<div class="mm-note" style="margin:0 0 12px">Samreikningurinn <b>${esc(samr)}</b> (${fmtKr(p.samreikningur.total)}) er <b>${esc(p.astaeda||'farinn')}</b> — honum er <b>ekki breytt</b>.</div>
+             <div class="mm-list">${p.drag.nytt ? '' : rod('Ósent drag „'+esc(p.drag.worksite_name)+'"', '', fmtKr(p.drag.total_adur))}${nyLina}</div>
+             <div class="mm-tot"><span>${p.drag.nytt?'Nýtt ósent drag':'Ósenda dragið verður'} „${esc(p.drag.worksite_name)}" · ${esc(monthLbl(m))}</span><b class="ky-num">${fmtKr(p.drag.total_eftir)}</b></div>`)
+        + (p.linan_merkt ? '<div class="mm-note" style="color:var(--red)"><b>Athugaðu:</b> viðbótarlínan er merkt „'+esc(p.linan_merkt)+'". Sé hún þegar rukkuð, ekki vista.</div>' : '')
+        + (inn && p.falinn ? '<div class="mm-note">Athugaðu: samreikningurinn er falinn í Kröfu yfirliti.</div>' : '')
+        + (inn && p.stadfest ? '<div class="mm-note">Athugaðu: samreikningurinn er merktur ✓ Staðfest — upphæðin breytist.</div>' : '')
+        + (inn && skjal ? '<div class="mm-note">Efnislistinn sem er þegar til uppfærist ekki sjálfkrafa — opnaðu 📄 Efnisl. og vistaðu PDF-ið aftur.</div>' : '');
+    }
+    bg.innerHTML = `<div class="mm"><div class="mm-h"><b>${titill}</b><span>${esc(wsDisp(ws))}</span></div>
+      <div class="mm-b">${athugaAftur?'<div class="mm-note" style="margin:0 0 12px;color:var(--red)"><b>'+esc(athugaAftur)+'</b></div>':''}${efni}</div>
+      <div class="mm-a"><button type="button" class="boss-btn ivory" id="kv-haetta">${takki?'Hætta við':'Loka'}</button>${takki?'<button type="button" class="boss-btn gold" id="kv-ok">'+takki+'</button>':''}</div></div>`;
+    document.body.appendChild(bg);
+    bg.addEventListener('mousedown', e=>{ if(e.target===bg) bg.remove(); });
+    bg.querySelector('#kv-haetta').onclick = () => bg.remove();
+    const ok = bg.querySelector('#kv-ok'); if(!ok) return;
+    ok.onclick = async () => {
+      ok.disabled = true; ok.textContent = '⏳ Vista…';
+      try{
+        const r = await fetch('/api/invoice-drafts', { method:'POST', headers:{'content-type':'application/json'},
+          body: JSON.stringify({ action:'sameina_vidbot', worksite_name: ws, work_month: m, mode: p.mode, klst: p.nyir_klst,
+            updated_by: (typeof bhMe==='function' && bhMe()) || 'kröfuyfirlit' }) });
+        const j = await r.json().catch(()=>({}));
+        if(r.status === 409 && j.aetlun){ kyVidbotGluggi(j.aetlun, ws, m, j.error); return; }
+        if(!r.ok || !j.ok) throw new Error(j.error || ('HTTP '+r.status));
+        bg.remove();
+        kyTilkynna(j.mode === 'inn'
+          ? '⧉ '+kl(j.nyir_klst)+' sameinaðar inn í samreikninginn <b>'+esc(ws)+'</b> — nú <b>'+fmtKr(j.drag.total_eftir)+'</b> m/vsk.'
+          : '＋ '+kl(j.nyir_klst)+' komnar í ósent drag <b>'+esc(j.drag.worksite_name)+'</b> — <b>'+fmtKr(j.drag.total_eftir)+'</b> m/vsk. Samreikningurinn er óbreyttur.');
+        try{ await load(true); }catch(_){}
+      }catch(e){ ok.disabled = false; ok.textContent = takki; kyTilkynna('Vistun mistókst: '+esc(String(e.message||e)), true); }
+    };
+  }
+
   // ➕ Stofna nýtt verk (Agnar 04.09.2026: „þar getur maður sett allt inn handvirkt á
   // alveg nýtt verk"). Býr til invoice_drafts-röð frá grunni — verk sem er hvorki í
   // Tímaveru né Ajour. Röðin birtist í Ósendum (þrepi 2) um leið og upphæð er komin á
@@ -22013,6 +22118,7 @@ async function renderKrofuyfirlit(t){
     listEl.querySelectorAll('.ky-wsm[data-wsm]').forEach(b=>b.addEventListener('click', e=>{ e.stopPropagation(); const card = b.closest('.ky-card'), nm = card && card.querySelector('.ky-name'); openVerkstadur(b.dataset.wsm, String(b.dataset.wsl||'').split('~').filter(Boolean), nm ? nm.textContent.trim() : ''); }));
     listEl.querySelectorAll('.ky-name-lk').forEach(a=>a.addEventListener('click', e=>{ e.preventDefault(); e.stopPropagation(); opnaVidskiptavin(a.dataset.vkNafn, a.dataset.vkKt); }));
     listEl.querySelectorAll('.ky-stofna-drog').forEach(b=>b.addEventListener('click', e=>{ e.stopPropagation(); kyStofnaDrogSmellur(b); }));
+    listEl.querySelectorAll('.ky-vidbot-sameina').forEach(b=>b.addEventListener('click', e=>{ e.stopPropagation(); kyVidbotSmellur(b); }));
     listEl.querySelectorAll('.kyf-sameina-all').forEach(b=>b.addEventListener('click',(e)=>{
       e.stopPropagation();
       const keys=(b.dataset.keys||'').split('~').filter(Boolean);
