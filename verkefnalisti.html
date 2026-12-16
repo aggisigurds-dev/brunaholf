@@ -136,6 +136,16 @@
   .flag-dot[data-flag="3"] { background:var(--red,var(--red)); border-color:var(--red); }
   .empty { padding:18px 0; color:var(--muted); font-size:13px; font-style:italic; text-align:center; }
 
+  .task-search { margin-bottom:10px; }
+  .task-search label { display:block; margin-bottom:5px; font-size:13px; font-weight:700; }
+  .task-search-controls { display:flex; flex-wrap:wrap; gap:8px; }
+  .task-search input { flex:1 1 190px; min-width:0; min-height:44px; padding:8px 12px; border:1px solid var(--muted); border-radius:8px; background:var(--panel); color:var(--fg); font:inherit; font-size:16px; }
+  .task-search button { min-height:44px; }
+  .task-search :focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  #search-status, #load-status { color:var(--muted); font-size:13px; }
+  #search-status:not(:empty), #load-status:not(:empty) { margin-top:6px; }
+  .task[hidden] { display:none; }
+
   /* Category filter chips */
   .cat-bar { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:18px; padding:12px 14px; background:var(--panel); border:1px solid var(--line); border-radius:10px; box-shadow:0 1px 2px rgba(15,23,42,.03); }
   .cat-chip { display:inline-flex; align-items:center; gap:5px; padding:5px 11px; border:1px solid var(--line); border-radius:99px; font-size:12px; font-weight:600; color:var(--muted); background:#fff; cursor:pointer; user-select:none; transition:all .12s; }
@@ -223,9 +233,9 @@
 
 <div class="add-card">
   <h2>➕ Ný beidni</h2>
-  <label>Stutt fyrirsögn</label>
-  <input id="add-title" placeholder="t.d. „Laga reikningalistann á customer.html"" />
-  <label>Flokkur</label>
+  <label for="add-title">Stutt fyrirsögn</label>
+  <input id="add-title" placeholder="t.d. Laga reikningalistann" />
+  <label for="add-cat">Flokkur</label>
   <select id="add-cat" style="width:100%;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px">
     <option value="allt">📋 Almennt</option>
     <option value="utlit">🎨 Útlit</option>
@@ -239,14 +249,14 @@
   </select>
   <!-- Vefur: birtist aðeins þegar dálkurinn `vefur` er til (sql/2026-10-29_verkefnalisti_vefur.sql). -->
   <div id="add-vefur-wrap" hidden>
-    <label>Vefur</label>
+    <label for="add-vefur">Vefur</label>
     <select id="add-vefur" style="width:100%;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px">
       <option value="sameiginlegt">Sameiginlegt</option>
       <option value="brunaholf">Brunahólf</option>
       <option value="slokkvitaeki">Slökkvitæki</option>
     </select>
   </div>
-  <label>Lýsing (valkv.)</label>
+  <label for="add-desc">Lýsing (valkv.)</label>
   <textarea id="add-desc" placeholder="Hvar gerist þetta? Hvað á að breytast? Hvaða viðmið er notað?"></textarea>
   <label>Skjámynd (valkv. — Ctrl/Cmd-V hér eða smelltu)</label>
   <div id="paste-zone" class="paste-zone" tabindex="0" role="button" aria-label="Líma skjámynd hér">📎 Límdu skjámynd með Ctrl/Cmd-V — eða smelltu til að velja mynd úr albúmi</div>
@@ -268,6 +278,16 @@
 </div>
 
 <div id="vefur-bar" class="cat-bar vefur-bar" role="tablist" aria-label="Vefur" hidden></div>
+
+<div class="task-search">
+  <label for="task-search">Leita í verkefnum</label>
+  <div class="task-search-controls">
+    <input id="task-search" type="search" placeholder="Fyrirsögn, lýsing eða verknúmer" autocomplete="off">
+    <button id="clear-search" type="button" class="btn ghost" hidden>Hreinsa leit</button>
+  </div>
+  <div id="search-status" role="status"></div>
+  <div id="load-status" role="status">Sæki verkefni…</div>
+</div>
 
 <div id="cat-bar" class="cat-bar"></div>
 
@@ -485,10 +505,10 @@ function renderTask(t) {
     ? t.request_image_urls
     : (t.request_image_url ? [t.request_image_url] : []);
   reqUrls.forEach((u, i) => {
-    imgs.push('<div class="img-box"><div class="img-label">Beiðni' + (reqUrls.length > 1 ? ' ' + (i + 1) : '') + '</div><a href="' + esc(u) + '" target="_blank"><img src="' + esc(u) + '" alt="beiðni"></a></div>');
+    imgs.push('<div class="img-box"><div class="img-label">Beiðni' + (reqUrls.length > 1 ? ' ' + (i + 1) : '') + '</div><a href="' + esc(u) + '" target="_blank"><img src="' + esc(u) + '" alt="beiðni" loading="lazy"></a></div>');
   });
   if (t.result_image_url) {
-    imgs.push('<div class="img-box"><div class="img-label">Niðurstaða</div><a href="' + esc(t.result_image_url) + '" target="_blank"><img src="' + esc(t.result_image_url) + '" alt="niðurstaða"></a></div>');
+    imgs.push('<div class="img-box"><div class="img-label">Niðurstaða</div><a href="' + esc(t.result_image_url) + '" target="_blank"><img src="' + esc(t.result_image_url) + '" alt="niðurstaða" loading="lazy"></a></div>');
   }
 
   const notes = t.claude_notes ? '<div class="desc" style="color:var(--blue-deep);margin-top:6px;background:var(--blue-bg);padding:6px 9px;border-radius:6px"><b>Claude:</b> ' + esc(t.claude_notes) + '</div>' : '';
@@ -627,14 +647,67 @@ function setSort(s) {
 }
 
 // Teiknun skrifar EKKERT — skrifið er í smellinum á flísina (renderCatBar), ekki hér.
+const normalizeSearch = (value) => String(value ?? '').toLocaleLowerCase('is-IS')
+  .normalize('NFD').replace(/\p{M}/gu, '').replace(/þ/g, 'th').replace(/ð/g, 'd').replace(/æ/g, 'ae');
+
+let completedTasks = [];
+const visibleGroups = [
+  ['beidni', 'beidni', 'Engin beiðni virk núna.'],
+  ['vinnu', 'i_vinnu', 'Ekkert í vinnu.'],
+  ['yfirferd', 'i_yfirferd', 'Ekkert í yfirferð.'],
+  ['klarad', 'klarad', 'Ekkert klárað ennþá.'],
+];
+function matchesTask(t, terms) {
+  const matchesSite = !HAS_VEFUR || activeVefur === 'allt' || vefurOf(t) === activeVefur;
+  if (!matchesSite || (activeCat !== 'allt' && (t.category || 'allt') !== activeCat)) return false;
+  if (!terms.length) return true;
+  const haystack = normalizeSearch([t.title, t.description, t.id].join(' '));
+  return terms.every(term => haystack.includes(term));
+}
+
 function applyCatFilter() {
-  document.querySelectorAll('.task').forEach(t => {
-    const c = t.dataset.category || 'allt';
-    const vOk = !HAS_VEFUR || activeVefur === 'allt' || t.dataset.vefur === activeVefur;
-    t.style.display = (vOk && (activeCat === 'allt' || c === activeCat)) ? '' : 'none';
-  });
-  document.querySelectorAll('.cat-chip').forEach(ch => {
-    ch.classList.toggle('active', ch.dataset.cat === activeCat);
+  const terms = normalizeSearch($('task-search').value).trim().split(/\s+/)
+    .map(term => term.replace(/^#/, '')).filter(Boolean);
+  const completed = completedTasks.filter(t => matchesTask(t, terms));
+  const shownCompleted = terms.length ? completed : completed.slice(0, 20);
+  const completedList = $('list-klarad');
+  const completedIds = shownCompleted.map(t => t.id).join(',');
+  if (completedList.dataset.visibleIds !== completedIds) {
+    completedList.innerHTML = shownCompleted.map(renderTask).join('');
+    completedList.dataset.visibleIds = completedIds;
+  }
+
+  const filtered = terms.length > 0 || activeCat !== 'allt' || (HAS_VEFUR && activeVefur !== 'allt');
+  let total = 0;
+  for (const [key, group, emptyText] of visibleGroups) {
+    const list = $('list-' + key);
+    let count = 0;
+    for (const row of list.querySelectorAll('.task')) {
+      row.hidden = key !== 'klarad' && !matchesTask(TASKS[row.dataset.id], terms);
+      if (!row.hidden) count++;
+    }
+    const matching = group === 'klarad' ? completed.length : count;
+    $('c-' + key).textContent = matching;
+    $('cnt-' + key).textContent = matching ? '(' + matching + ')' : '';
+    total += matching;
+    let message = list.querySelector('.filter-message');
+    if (!message) {
+      message = document.createElement('div');
+      message.className = 'empty filter-message';
+      list.appendChild(message);
+    }
+    message.hidden = count > 0 && matching === count;
+    message.textContent = count > 0
+      ? 'Sýni ' + count + ' af ' + matching + ' kláruðum. Notaðu leit til að finna eldri verk.'
+      : (filtered ? 'Engin verk passa við leit eða síur.' : emptyText);
+  }
+  $('clear-search').hidden = !$('task-search').value;
+  $('search-status').textContent = filtered ? (total === 1 ? '1 verk fannst' : total + ' verk fundust') : '';
+
+  document.querySelectorAll('.cat-chip[data-cat]').forEach(ch => {
+    const on = ch.dataset.cat === activeCat;
+    ch.classList.toggle('active', on);
+    ch.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
   document.querySelectorAll('.vefur-tab').forEach(b => {
     const on = b.dataset.vefur === activeVefur;
@@ -642,6 +715,14 @@ function applyCatFilter() {
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
 }
+
+$('task-search').addEventListener('input', applyCatFilter);
+$('clear-search').addEventListener('click', () => {
+  $('task-search').value = '';
+  applyCatFilter();
+  $('task-search').focus();
+});
+
 // Þjónsgildið (annarrar vélar) tekur við þegar vidmot hefur hlaðist.
 if (window.Vidmot) Vidmot.hlada().then(() => {
   const c = Vidmot.lesa('vl-cat', activeCat), s = Vidmot.lesa('vl-sort', activeSort);
@@ -688,7 +769,8 @@ async function load() {
   try {
     const r = await fetch('/api/verkefnalisti');
     const data = await r.json();
-    if (!r.ok || !data.tasks) throw new Error(data.error || 'kunni ekki að hlaða');
+    if (!r.ok || !Array.isArray(data.tasks)) throw new Error(data.error || 'kunni ekki að hlaða');
+    $('load-status').textContent = '';
 
     // Ritill eða athugasemdabox opið? Ekki teikna yfir það — næsta 15s-tif nær breytingunum.
     if (document.querySelector('.edit-form') || document.querySelector('.fb-box') || document.querySelector('.vl-velja')) { TASKS = Object.fromEntries(data.tasks.map(t => [t.id, t])); return; }
@@ -704,20 +786,11 @@ async function load() {
       for (const k of Object.keys(groups)) groups[k].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
     }
 
-    $('c-beidni').textContent = groups.beidni.length;
-    $('c-vinnu').textContent = groups.i_vinnu.length;
-    $('c-yfirferd').textContent = groups.i_yfirferd.length;
-    $('c-klarad').textContent = groups.klarad.length;
-
-    $('cnt-beidni').textContent = groups.beidni.length ? '(' + groups.beidni.length + ')' : '';
-    $('cnt-vinnu').textContent = groups.i_vinnu.length ? '(' + groups.i_vinnu.length + ')' : '';
-    $('cnt-yfirferd').textContent = groups.i_yfirferd.length ? '(' + groups.i_yfirferd.length + ')' : '';
-    $('cnt-klarad').textContent = groups.klarad.length ? '(' + groups.klarad.length + ')' : '';
-
-    $('list-beidni').innerHTML = groups.beidni.length ? groups.beidni.map(renderTask).join('') : '<div class="empty">Engin beidni virk núna.</div>';
-    $('list-vinnu').innerHTML = groups.i_vinnu.length ? groups.i_vinnu.map(renderTask).join('') : '<div class="empty">Ekkert í vinnu.</div>';
-    $('list-yfirferd').innerHTML = groups.i_yfirferd.length ? groups.i_yfirferd.map(renderTask).join('') : '<div class="empty">Ekkert í yfirferð.</div>';
-    $('list-klarad').innerHTML = groups.klarad.length ? groups.klarad.slice(0, 20).map(renderTask).join('') : '<div class="empty">Ekkert klárað ennþá.</div>';
+    completedTasks = groups.klarad;
+    delete $('list-klarad').dataset.visibleIds;
+    for (const [key, group] of visibleGroups) {
+      if (group !== 'klarad') $('list-' + key).innerHTML = groups[group].map(renderTask).join('');
+    }
 
     renderVefurBar(data.tasks);
     renderCatBar(data.tasks);
@@ -725,6 +798,7 @@ async function load() {
     wireDragDrop($('list-beidni'));
     wireDragDrop($('list-vinnu'));
   } catch (e) {
+    $('load-status').textContent = 'Ekki tókst að sækja verkefni. Endurhladdu síðunni til að reyna aftur.';
     console.error(e);
   }
 }
