@@ -81,6 +81,12 @@ exports.handler = async (event) => {
     if (!wantFresh && cached && cached.payload && cacheAge < CACHE_TTL) {
       return json(200, { ...cached.payload, cached: true, cache_age_s: Math.round(cacheAge / 1000) });
     }
+    // 16.12.2026 (verk 80e8e089): sjálfgefni listinn er hitaður af company-mail-upphitun-background á 15 mín.
+    // fresti á daginn, svo notandi bíður aldrei eftir reikningnum. Eldra en STALE_MAX (nóttin er styttri) =
+    // upphitunin er dottin niður og þá er reiknað hér eins og áður.
+    if (!wantFresh && days === UPPHITADIR_DAGAR && cached && cached.payload && cacheAge < STALE_MAX) {
+      return json(200, { ...cached.payload, cached: true, stale: true, cache_age_s: Math.round(cacheAge / 1000) });
+    }
     if (!wantFresh && cached && cached.payload) {
       let lock = null;
       try { lock = await kvGet(LOCK_KEY); } catch (_) { lock = null; }
@@ -500,6 +506,8 @@ exports.handler = async (event) => {
 // ── app_kv (key text, value jsonb) — sama mynstur og payday-föllin ─────────────────
 const CACHE_TTL = 15 * 60 * 1000;   // lista-svarið reiknað í mesta lagi einu sinni á korteri
 const LOCK_TTL = 60 * 1000;         // stampede-lás: aðrir fá gamla svarið meðan einn reiknar
+const STALE_MAX = 10 * 60 * 60 * 1000;   // upphitaða svarið má mest verða þetta gamalt (næturhlé áætlunarinnar er 7 klst)
+const UPPHITADIR_DAGAR = 365;            // glugginn sem appið biður um (295) og upphitunin reiknar
 async function kvGet(key) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/app_kv?key=eq.${encodeURIComponent(key)}&select=value`, {
     headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },

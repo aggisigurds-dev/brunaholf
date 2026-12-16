@@ -345,6 +345,12 @@
 [functions."gmail-ingest-background"]
   schedule = "35 */2 * * *"
 
+# Póstmerkin á „Fyrirtæki í þjónustu" reiknuð fyrirfram (16.12.2026, verk 80e8e089): company-mail tekur 5–6 s
+# og fyrsta kallið eftir 15 mín skyndiminni beið eftir því. Á daginn (06–22 UTC = íslenskur tími) á 15 mín fresti;
+# utan þess skilar /api/company-mail síðasta svari (mest 10 klst gamalt).
+[functions."company-mail-upphitun-background"]
+  schedule = "*/15 6-22 * * *"
+
 # ms-ingest-background (2026-12-09): slokkvitaeki@brunaholf.is beint úr Microsoft
 # Graph (app-only Mail.Read). ⏸ ÁÆTLUN BÍÐUR — kveikt þegar Azure-appið + env
 # (MS_TENANT_ID/MS_CLIENT_ID/MS_CLIENT_SECRET) eru komin og /api/ms-ingest?dry=1
