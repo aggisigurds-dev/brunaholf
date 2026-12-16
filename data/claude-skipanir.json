@@ -61,6 +61,65 @@
       ]
     },
     {
+      "heiti": "Á hinni tölvunni (PowerShell)",
+      "lysing": "Skipanir í PowerShell á tölvunni sjálfri, ekki í Claude-lotu. Ein lína í einu. Gerðu þær í þessari röð á nýrri tölvu. Eru repóin í C:\\projects en ekki heimamöppunni? Skiptu þá $env:USERPROFILE út fyrir C:\\projects.",
+      "skipanir": [
+        {
+          "skipun": "node \"$env:USERPROFILE\\OneDrive\\ClaudeMods\\setja-upp.cjs\"",
+          "hvad": "Setur upp eða uppfærir öll modin: Árekstrarvörn, /lotur, græna ljósið, /samthykkja og /verkefni. Lokaðu Claude-appinu og opnaðu það aftur á eftir.",
+          "hvar": "PowerShell",
+          "daemi": [
+            ["node \"$env:USERPROFILE\\OneDrive\\ClaudeMods\\setja-upp.cjs\" --thurrt", "sýnir hvað yrði gert, skrifar ekkert"],
+            ["Unregister-ScheduledTask LotuYfirlit -Confirm:$false", "afturkallar tímasetta lotuyfirlitið"]
+          ]
+        },
+        {
+          "skipun": "node \"$env:USERPROFILE\\OneDrive\\ClaudeMods\\pakka.cjs\"",
+          "hvad": "Aðeins á skrifstofutölvunni, eftir breytingu á modi: setur nýjustu útgáfuna í OneDrive. Hin tölvan sækir hana svo með setja-upp.",
+          "hvar": "PowerShell"
+        },
+        {
+          "skipun": "foreach ($r in 'slokkvitaeki','brunaholf','kjarni') { git -C \"$env:USERPROFILE\\$r\" pull }",
+          "hvad": "Sækir nýjasta kóðann í öll þrjú repóin: agentar, skills og tól fylgja með.",
+          "hvar": "PowerShell"
+        },
+        {
+          "skipun": "node \"$env:USERPROFILE\\slokkvitaeki\\tools\\agenta-bendlar.cjs\" --sync",
+          "hvad": "Gerir alla agenta og skills aðgengileg úr hvaða möppu sem er, líka /landsspitalinn, /krofuyfirlit og /ajour. Keyrir líka sjálft við upphaf lotu.",
+          "hvar": "PowerShell",
+          "daemi": [["node \"$env:USERPROFILE\\slokkvitaeki\\tools\\agenta-bendlar.cjs\"", "staðan: hvað vantar, skrifar ekkert"]]
+        },
+        {
+          "skipun": "npx -y skills@latest add shadcn/improve -g -a claude-code --skill improve --copy -y",
+          "hvad": "Setur upp /improve.",
+          "hvar": "PowerShell"
+        },
+        {
+          "skipun": "claude plugin marketplace add HKUDS/CLI-Anything; claude plugin install cli-anything@cli-anything",
+          "hvad": "Setur upp /cli-anything.",
+          "hvar": "PowerShell"
+        },
+        {
+          "skipun": "claude plugin list",
+          "hvad": "Sýnir hvaða plugins eru uppsett og hvort þau eru virk.",
+          "hvar": "PowerShell",
+          "daemi": [["npx -y skills@latest ls -g", "skills sem eru uppsett fyrir allar lotur"]]
+        },
+        {
+          "skipun": "node \"$env:USERPROFILE\\.claude\\mods-tol\\lotur-yfirlit.cjs\"",
+          "hvad": "Uppfærir /lotur-gluggann strax á hinni tölvunni. Annars uppfærist hann sjálfur á 10 mínútna fresti.",
+          "hvar": "PowerShell",
+          "daemi": [["node \"$env:USERPROFILE\\brunaholf\\tools\\lotur-yfirlit.cjs\"", "sama á skrifstofutölvunni"]]
+        },
+        {
+          "skipun": "node \"$env:USERPROFILE\\slokkvitaeki\\tools\\minni.cjs\"",
+          "hvad": "Les minnisbókina (Charlize) án nets.",
+          "hvar": "PowerShell",
+          "daemi": [["node \"$env:USERPROFILE\\slokkvitaeki\\tools\\minni.cjs\" --leit \"payday krafa\"", "leitar í öllu minninu í einu"]]
+        }
+      ]
+    },
+    {
       "heiti": "Orð sem ræsa verk",
       "lysing": "Engin skástrik: skrifaðu orðin í lotu og rétti sérfræðingurinn tekur við.",
       "skipanir": [
@@ -180,14 +239,6 @@
           "daemi": [["/loop 10m kíktu á Verkefnalistann", "á 10 mínútna fresti"]]
         },
         { "skipun": "/schedule", "hvad": "Tímasett verk í skýinu, einu sinni eða reglulega.", "hvar": "alls staðar" }
-      ]
-    },
-    {
-      "heiti": "Setja upp á hinni tölvunni",
-      "lysing": "Skipanir í PowerShell, ekki í lotu. Ein lína í einu.",
-      "skipanir": [
-        { "skipun": "npx -y skills@latest add shadcn/improve -g -a claude-code --skill improve --copy -y", "hvad": "Setur upp /improve.", "hvar": "PowerShell" },
-        { "skipun": "claude plugin marketplace add HKUDS/CLI-Anything; claude plugin install cli-anything@cli-anything", "hvad": "Setur upp /cli-anything.", "hvar": "PowerShell" }
       ]
     }
   ]
