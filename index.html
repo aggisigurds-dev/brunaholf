@@ -62,6 +62,7 @@
 <meta charset="utf-8">
 <script src="/js/hub-bru.js"></script><!-- lota 13: innfelld síða fær tóka frá appinu (_vord.js) -->
 <script src="/js/sb-starfstok.js?v=20261206a"></script><!-- 23.11.2026: starfsmannatákn á bein Supabase-köll (anon fær 401 síðan 09:36) -->
+<script src="/js/vistun-taekja.js?v=20261217a"></script><!-- 17.12.2026: PDF-sniðmát og logo reiknings fylgja manni milli tækja -->
 <script src="/js/gr-materials.js?v=20261015m"></script>
 <script src="/js/ds-karfa.js?v=20260906p" defer></script>
 <meta name="color-scheme" content="light"/>
@@ -9628,6 +9629,7 @@ async function renderGerdReikninga(t){
 
   const LOGO_KEY = 'brunaholfReikningurLogo';
   const getLogo = () => { try { return localStorage.getItem(LOGO_KEY) || '/public/reikningur/brunaholf-logo.png'; } catch { return '/public/reikningur/brunaholf-logo.png'; } };
+  if(window.BhVistun) BhVistun.sameiginlegt.hladaTilLs('logo_reiknings', LOGO_KEY, 0);   // 17.12.2026: logo af þjóninum í skyndiminnið (næsta PDF les það)
 
   const MNAMES = ['jan.','feb.','mars','apríl','maí','júní','júlí','ágúst','sept.','okt.','nóv.','des.'];
   const monthLabel = ym => { const [y,m]=ym.split('-'); return `${MNAMES[+m-1]} ${y}`; };
@@ -10170,7 +10172,15 @@ async function renderGerdReikninga(t){
   document.getElementById('gr-logo-file').onchange = (e) => {
     const f = e.target.files && e.target.files[0]; if(!f) return;
     const r = new FileReader();
-    r.onload = () => { try { localStorage.setItem(LOGO_KEY, r.result); alert('Logo vistað (í þessum vafra).'); } catch { alert('Of stór mynd fyrir vistun.'); } };
+    r.onload = async () => {
+      let stadbundid = false;
+      try { localStorage.setItem(LOGO_KEY, r.result); stadbundid = true; } catch {}
+      // 17.12.2026 (verk 840ed3ce): logoið fylgir reikningunum í ÖLL tæki — líka á þjóninn (var „vistað í þessum vafra").
+      const komst = window.BhVistun ? await BhVistun.sameiginlegt.setja('logo_reiknings', r.result) : false;
+      if(komst) alert('Logo vistað — sést á reikningum í öllum tækjum.');
+      else if(stadbundid) alert('Logo vistað í þessum vafra en komst ekki á þjóninn — hin tækin sjá það ekki enn.');
+      else alert('Of stór mynd fyrir vistun.');
+    };
     r.readAsDataURL(f);
   };
 
@@ -24581,7 +24591,42 @@ function loadPdfJs(){
 
 const TEMPLATE_KEY = 'brunaholf-pdf-templates';
 function loadTemplates(){ try{return JSON.parse(localStorage.getItem(TEMPLATE_KEY)||'{}')}catch(e){return{}} }
-function saveTemplates(t){ localStorage.setItem(TEMPLATE_KEY, JSON.stringify(t)) }
+// 17.12.2026 (verk 840ed3ce): sniðmát seljenda (nafn → reitir) bjuggu AÐEINS í localStorage — vistað í einni tölvu, ekki til í hinni. Nú er
+// hvert sniðmát röð á þjóninum (app-state 'bh_sameiginlegt', nafn 'pdf:<seljandi>', { ts, t }; eyðing er t:null) og localStorage er skyndiminnið
+// sem allt hér les samstundis. Aðeins það sem breyttist í þessari saveTemplates-hrinu fer upp; nýjasti ts ræður.
+const _tmplBreytt = {};   // nöfn sem breyttust hér og bíða þess að komast á þjóninn: svar þjónsins yfirskrifar þau ekki
+function saveTemplates(t){
+  const adur = loadTemplates();
+  localStorage.setItem(TEMPLATE_KEY, JSON.stringify(t));
+  if(!window.BhVistun) return;
+  // _tmplBreytt: nafn bíður þar til vistunin er komin á þjóninn — þá ræður þjónninn aftur (breyting úr öðru tæki sést)
+  const senda = (n, g)=>{ _tmplBreytt[n]=1; BhVistun.sameiginlegt.setja('pdf:'+n, g).then(ok=>{ if(ok) delete _tmplBreytt[n]; }); };
+  Object.keys(t).forEach(n=>{ if(JSON.stringify(adur[n]) !== JSON.stringify(t[n])) senda(n, t[n]); });
+  Object.keys(adur).forEach(n=>{ if(!(n in t)) senda(n, null); });
+}
+// Sækja sniðmát af þjóninum og sameina í skyndiminnið: þjónninn ræður (líka eyðingar) nema nafn sem var breytt hér; staðbundin sniðmát sem
+// þjónninn þekkir ekki fara upp (gömul sniðmát flytjast þannig einu sinni).
+let _tmplSott = 0;
+async function hladaSnidmat(ferskt){
+  if(!window.BhVistun) return false;
+  if(!ferskt && Date.now() - _tmplSott < 30000) return false;
+  const ui = await BhVistun.sameiginlegt.hrar(true);
+  if(!ui) return false;           // þjónninn næst ekki: ekkert er breytt (tómt svar er ekki staðreynd)
+  _tmplSott = Date.now();
+  const L = loadTemplates(); let breytt = false;
+  Object.keys(ui).forEach(k=>{
+    if(k.indexOf('pdf:') !== 0) return;
+    const n = k.slice(4), e = ui[k] || {}, t = e.t;
+    if(_tmplBreytt[n]) return;
+    if(t === null){ if(n in L){ delete L[n]; breytt = true; } return; }
+    if(t && typeof t === 'object' && JSON.stringify(L[n]) !== JSON.stringify(t)){ L[n] = t; breytt = true; }
+  });
+  if(breytt) localStorage.setItem(TEMPLATE_KEY, JSON.stringify(L));
+  Object.keys(L).forEach(n=>{ if(!(('pdf:'+n) in ui) && !_tmplBreytt[n]) BhVistun.sameiginlegt.setja('pdf:'+n, L[n]); });
+  if(breytt && document.getElementById('kv-tmpls')) renderTemplates();
+  return breytt;
+}
+setTimeout(()=>{ hladaSnidmat(true); }, 2500);
 
 /* ====================== jsPDF (vector PDF generation + Drive save) ====================== */
 let _jspdfLoading = null;
@@ -25930,6 +25975,7 @@ function autoGuess(lines){
 }
 
 function renderTemplates(){
+  try{ hladaSnidmat(); }catch(_){}   // sækir af þjóninum (mest á 30 s fresti) og teiknar aftur ef eitthvað breyttist
   const tmpls = loadTemplates();
   const holder = document.getElementById('kv-tmpls');
   if(!holder) return;

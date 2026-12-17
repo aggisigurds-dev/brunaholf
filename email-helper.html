@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <script src="/js/hub-bru.js"></script><!-- lota 13: innfelld síða fær tóka frá appinu (_vord.js) -->
+<script src="/js/sb-starfstok.js"></script><!-- innfelld síða: starfsmannatákn notandans (drög) -->
+<script src="/js/drog.js?v=20261216inn"></script><!-- óvistuð drög fylgja manni milli tækja -->
 <meta name="color-scheme" content="light"/>
 <!-- Chrome Android Force Dark endurlitar síður sjálfkrafa og gerði sumar
      hub-síður ólæsilegar í síma Agnars. `only light` er opt-out Blink.
@@ -162,8 +164,25 @@ function esc(s){ return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>
 function fmtWhen(s){ try{ const d=new Date(s); return d.toLocaleDateString('is-IS',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('is-IS',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
 
 // restore the note (not the picked email)
-try { const s=JSON.parse(localStorage.getItem('brunaholf_svarhjalp')||'{}'); if(s.rough)$('rough').value=s.rough; }catch(e){}
-$('rough').addEventListener('input',()=>{ try{ localStorage.setItem('brunaholf_svarhjalp', JSON.stringify({rough:$('rough').value})); }catch(e){} renderDoc(); });
+// 17.12.2026 (verk 840ed3ce): athugasemdin („uppkastið") sem notandi skrifar fylgir honum milli tækja — sama drög-leið og eyðublöð (js/drog.js):
+// localStorage er áfram skyndiminnið, þjónninn geymir eina röð per innskráðan notanda og ekkert hverfur þegjandi (annað innihald → „geymt drag").
+const DRAG='svarhjalp', LS_SH='brunaholf_svarhjalp';
+let rotTikkad=false;   // notandinn hefur skrifað í reitinn á ÞESSARI síðu — þá er honum ekkert skipt út
+const lesaRough=()=>{ try { const s=JSON.parse(localStorage.getItem(LS_SH)||'{}'); return (s&&s.rough)||''; }catch(e){ return ''; } };
+{ const r=lesaRough(); if(r)$('rough').value=r; }
+$('rough').addEventListener('input',()=>{
+  rotTikkad=true;
+  if(window.BhDrog) BhDrog.snert(LS_SH);
+  try{ localStorage.setItem(LS_SH, JSON.stringify({rough:$('rough').value})); if(window.BhDrog) BhDrog.breytt(DRAG, LS_SH); }catch(e){}
+  renderDoc();
+});
+if(window.BhDrog){
+  // Nýrra drag af öðru tæki: reiturinn fylltur úr því ef notandinn hefur ekki þegar byrjað að skrifa hér; geymd drög í stikunni.
+  BhDrog.samstilla(DRAG, LS_SH).then(s=>{
+    if(s.breytt && !rotTikkad){ const r=lesaRough(); $('rough').value=r; renderDoc(); }
+    BhDrog.syna(DRAG, LS_SH, { lysa: g=>g&&g.rough, opnad: ()=>{ $('rough').value=lesaRough(); renderDoc(); } });
+  });
+}
 
 // ---- Innhólf (inbox) ----
 const INBOX = (location.hostname.endsWith('brunaholf.netlify.app')||/^(localhost|127.0.0.1)$/.test(location.hostname))   // 04.11.2026: staðbundinn prófunarþjónn (tools/local-proxy-serve.cjs) áframsendir /api/

@@ -7,6 +7,9 @@
  *
  * Aðskilin vafrasamhengi (tölva, sími og annar notandi) á staðbundnum þjóni. /api/app-state keyrir ALVÖRU fallið og
  * alvöru kökuathugun gegn hermdum gagnagrunni í minni (prófnotendur, prófkaka); allt út fyrir localhost er stöðvað.
+ *
+ * 17.12.2026 (verk 840ed3ce) bættist við: svarhjálp (uppkast), sjálfgefin undirskrift (per notandi — annar notandi sér hana aldrei),
+ * PDF-sniðmát seljenda og logo reiknings. Bættu nýjum stað við neðst þegar hann fær samstillingu.
  */
 'use strict';
 const http = require('http');
@@ -101,7 +104,8 @@ const athuga = (heiti, ok, meira) => { if (!ok) fallid++; console.log((ok ? '  �
   };
   const tolva = await taeki({ width: 1280, height: 900 });
   const simi = await taeki({ width: 390, height: 844 });
-  const opna = async (page, slod, veljari) => { await page.goto(BASE + slod, { waitUntil: 'load' }); await page.locator(veljari).first().waitFor({ timeout: 20000 }); await page.waitForTimeout(700); };
+  // Sama slóð með sama #-hluta er ekki ný hleðsla (Playwright: sama skjal) — þá yrði engin ræsisókn. Fyrst autt, svo slóðin.
+  const opna = async (page, slod, veljari) => { if (page.url() === BASE + slod) await page.goto('about:blank'); await page.goto(BASE + slod, { waitUntil: 'load' }); await page.locator(veljari).first().waitFor({ timeout: 20000 }); await page.waitForTimeout(700); };
   const gildi = (page, veljari) => page.locator(veljari).first().inputValue();
   const skrifa = async (page, veljari, texti) => { await page.locator(veljari).first().fill(texti); await page.waitForTimeout(1900); };
 
@@ -169,6 +173,63 @@ const athuga = (heiti, ok, meira) => { if (!ok) fallid++; console.log((ok ? '  �
   await opnaKeepit(simi);
   athuga('eytt í tölvunni hverfur í símanum', !(await spjold(simi)).includes('Spjald úr símanum'), (await spjold(simi)).slice(0, 120));
   athuga('engin JS-villa í Keepit', ![...tolva.villur, ...simi.villur].some((v) => /keepit|KeepitSync|eyttSpjold/i.test(v)), [...tolva.villur, ...simi.villur].join(' | ').slice(0, 200));
+
+  console.log('Svarhjálp (uppkastið í email-helper.html)');
+  await opna(simi, '/email-helper.html', '#rough');
+  await skrifa(simi, '#rough', 'Já, reikningur sendur í dag');
+  await opna(tolva, '/email-helper.html', '#rough');
+  athuga('uppkast úr símanum sést í tölvunni', (await gildi(tolva, '#rough')) === 'Já, reikningur sendur í dag', await gildi(tolva, '#rough'));
+  await skrifa(tolva, '#rough', 'Já, reikningur sendur í dag — og skýrsla');
+  await opna(simi, '/email-helper.html', '#rough');
+  athuga('breyting í tölvunni sést í símanum', (await gildi(simi, '#rough')) === 'Já, reikningur sendur í dag — og skýrsla', await gildi(simi, '#rough'));
+  await opna(annar, '/email-helper.html', '#rough');
+  athuga('annar notandi sér ekki uppkastið', (await gildi(annar, '#rough')) === '', await gildi(annar, '#rough'));
+
+  console.log('Sjálfgefin undirskrift (eyðublað) — per notandi');
+  const teikna = async (page) => {
+    await page.locator('#sigCanvas').scrollIntoViewIfNeeded();
+    const bb = await page.locator('#sigCanvas').boundingBox();
+    await page.mouse.move(bb.x + 20, bb.y + 20); await page.mouse.down();
+    for (let i = 1; i <= 10; i++) await page.mouse.move(bb.x + 20 + i * 12, bb.y + 20 + (i % 2) * 25);
+    await page.mouse.up();
+    await page.waitForTimeout(500);
+  };
+  const SIGSLOD = '/eydublod.html?form=yfirlysing-brunalokana';
+  await opna(simi, SIGSLOD, '#sigCanvas');
+  await teikna(simi);
+  await simi.getByRole('button', { name: 'Vista sjálfgefna' }).click();
+  await simi.waitForTimeout(1500);
+  const vistad = await simi.evaluate(() => localStorage.getItem('bh_undirskrift_sjalfgefin'));
+  athuga('undirskriftin er teiknuð og vistuð í símanum', /^data:image\/png/.test(vistad || ''), String(vistad).slice(0, 40));
+  await opna(tolva, SIGSLOD, '#sigCanvas');
+  await tolva.waitForTimeout(1200);
+  const itolvu = await tolva.evaluate(() => ({ ls: localStorage.getItem('bh_undirskrift_sjalfgefin'), sig: typeof values !== 'undefined' ? values.sig : null }));
+  athuga('sama undirskrift er komin í tölvuna (án þess að teikna aftur)', itolvu.ls === vistad, String(itolvu.ls).slice(0, 40));
+  athuga('og er á nýju eyðublaði þar, ekki fyrirtækisundirskriftin', itolvu.sig === vistad, String(itolvu.sig).slice(0, 50));
+  await opna(annar, SIGSLOD, '#sigCanvas');
+  await annar.waitForTimeout(1200);
+  const hjaAnnar = await annar.evaluate(() => ({ ls: localStorage.getItem('bh_undirskrift_sjalfgefin'), sig: typeof values !== 'undefined' ? values.sig : null }));
+  athuga('annar notandi fær hana aldrei', !hjaAnnar.ls && /undirskrift-annthor/.test(hjaAnnar.sig || ''), JSON.stringify({ ls: String(hjaAnnar.ls).slice(0, 30), sig: String(hjaAnnar.sig).slice(0, 50) }));
+
+  console.log('PDF-sniðmát seljenda og logo reiknings (hubbinn)');
+  await opna(tolva, '/index.html#dagurinn', '#tabs');
+  await tolva.waitForFunction(() => typeof window.saveTemplates === 'function' && window.BhVistun, null, { timeout: 15000 });
+  await tolva.evaluate(() => window.saveTemplates({ 'Prófseljandi ehf': { seljandi: 'Prófseljandi ehf', reikningur: 'Reikn. nr' } }));
+  await tolva.waitForTimeout(1200);
+  await opna(simi, '/index.html#dagurinn', '#tabs');
+  await simi.waitForFunction(() => typeof window.hladaSnidmat === 'function', null, { timeout: 15000 });
+  await simi.evaluate(() => window.hladaSnidmat(true));
+  const sniðmát = await simi.evaluate(() => Object.keys(window.loadTemplates()));
+  athuga('sniðmát sem var vistað í tölvunni er komið í símann', sniðmát.includes('Prófseljandi ehf'), JSON.stringify(sniðmát));
+  await simi.evaluate(() => { const t = window.loadTemplates(); delete t['Prófseljandi ehf']; window.saveTemplates(t); });
+  await simi.waitForTimeout(1200);
+  await tolva.evaluate(() => window.hladaSnidmat(true));
+  const sniðmátEftir = await tolva.evaluate(() => Object.keys(window.loadTemplates()));
+  athuga('eyðing í símanum fylgir í tölvuna', !sniðmátEftir.includes('Prófseljandi ehf'), JSON.stringify(sniðmátEftir));
+  await tolva.evaluate(() => window.BhVistun.sameiginlegt.setja('logo_reiknings', 'data:image/png;base64,TESTLOGO'));
+  await opna(simi, '/index.html#dagurinn', '#tabs');
+  await simi.evaluate(() => window.BhVistun.sameiginlegt.hladaTilLs('logo_reiknings', 'brunaholfReikningurLogo', 1500));
+  athuga('logo reiknings úr tölvunni er komið í símann', (await simi.evaluate(() => localStorage.getItem('brunaholfReikningurLogo'))) === 'data:image/png;base64,TESTLOGO');
 
   console.log('Hubbinn (útlitsvalið Boss / Brunahólf í hausnum)');
   const utlit = (page) => page.evaluate(() => document.body.getAttribute('data-skin') || 'boss');

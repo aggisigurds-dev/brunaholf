@@ -274,6 +274,7 @@
 <script src="/js/vidmot.js?v=1"></script>
 <script src="/js/sb-starfstok.js"></script><!-- innfelld síða: starfsmannatákn notandans (drög) -->
 <script src="/js/drog.js?v=20261216inn"></script><!-- óvistuð drög fylgja manni milli tækja -->
+<script src="/js/vistun-taekja.js?v=20261217a"></script><!-- sjálfgefin undirskrift fylgir notandanum milli tækja -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -1193,6 +1194,9 @@ function flash(id, txt){
 
 /* ── Ritill ────────────────────────────────────────────────────────── */
 async function openForm(){
+  // 17.12.2026 (verk 840ed3ce): sjálfgefna undirskriftin fylgir notandanum — sótt af þjóninum (hám. 1,5 s) ÁÐUR en eyðublaðið fær hana,
+  // svo fyrsta eyðublað á nýju tæki beri hans undirskrift en ekki fyrirtækisins. Næst ekki í þjóninn stendur staðbundna gildið.
+  if(window.BhVistun) await BhVistun.notandi.hladaTilLs('undirskrift_sjalfgefin', 'bh_undirskrift_sjalfgefin', 1500);
   loadValues();
 
   // Skjal sem var opnað af forsíðunni (annað eyðublað) — sækjum það inn.
@@ -1532,12 +1536,15 @@ function useDefaultSig(){
   values.sig = eigin || SIG_SJALFGEFIN;
   showSigOnPad(values.sig); renderDoc(); saveDraft();
 }
-function saveSigDefault(){
+async function saveSigDefault(){
   if(!values.sig){ alert('Teiknaðu undirskrift fyrst.'); return; }
-  try{
-    localStorage.setItem('bh_undirskrift_sjalfgefin', values.sig);
-    alert('Undirskriftin er vistuð og birtist sjálfkrafa á næsta eyðublaði.');
-  }catch(e){ alert('Tókst ekki að vista undirskriftina í þessum vafra.'); }
+  let stadbundid = false;
+  try{ localStorage.setItem('bh_undirskrift_sjalfgefin', values.sig); stadbundid = true; }catch(e){}
+  // 17.12.2026 (verk 840ed3ce): líka á þjóninn (aðeins fyrir innskráðan notanda) — fylgir honum í önnur tæki.
+  const komst = window.BhVistun ? await BhVistun.notandi.setja('undirskrift_sjalfgefin', values.sig) : false;
+  if(komst) alert('Undirskriftin er vistuð og birtist sjálfkrafa á næsta eyðublaði — líka í öðrum tækjum þegar þú ert innskráð(ur).');
+  else if(stadbundid) alert('Undirskriftin er vistuð í þessu tæki en komst ekki á þjóninn (ertu innskráð(ur)?) — hún fylgir þér því ekki í önnur tæki enn.');
+  else alert('Tókst ekki að vista undirskriftina.');
 }
 
 /* ═════════════════ PDF (vektor, jsPDF + Carlito) ═════════════════ */

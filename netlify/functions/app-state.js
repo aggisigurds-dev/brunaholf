@@ -21,6 +21,8 @@ const ALLOWED_KEYS = new Set([
   // röð-læsingu — tvær vélar geta skrifað samtímis án þess að hvor yfirskrifi aðra.
   'maeting_notur',      // 23.09.2026 (Agnar: „texta lína hægra megin … vistist allstaðar")
   'timavera_gogn_syn',  // Tímavera · hrá gögn: tímabil, síur, röðun og sýn — eins á öllum vélum (11.12.2026, regla 15.10.2026)
+  'bh_sameiginlegt',    // Lítil gögn sem notandi vistar og ALLIR nota: PDF-sniðmát seljenda og logo reiknings (17.12.2026, verk 840ed3ce). value.ui = { <nafn>: { ts, t } } — `patch.ui` sameinar eina færslu í einu
+  // 'bh_notandi' (stillingar eins notanda) er EKKI hér: það er aldrei sameiginleg röð, sjá notandi() neðar.
   // 'bh_drog' (óvistuð drög) er EKKI hér: það er aldrei sameiginleg röð, sjá drog() neðar.
 ]);
 
@@ -120,6 +122,50 @@ async function drog(event) {
   }
 }
 
+// ── Stillingar eins notanda (js/vistun-taekja.js, 17.12.2026, verk 840ed3ce) ───────────────────────────────────────────────
+// Lítil gögn sem notandinn vistar og eiga að fylgja HONUM milli tækja án þess að vera sameiginleg — sjálfgefna undirskriftin hans (mynd).
+// EIN RÖÐ PER INNSKRÁÐAN NOTANDA (app_kv 'bh_notandi:<uid>'), sama innskráningarkrafa og drögin: notandinn er lesinn úr undirritaðri köku eða
+// starfsmannatákni, aldrei úr meginmáli eða slóð, svo enginn les eða skrifar undirskrift annars. Nýjasti ts ræður per nafn (eldra tæki
+// yfirskrifar aldrei nýrra); stærðarþak svo röðin geti ekki bólgnað.
+const STILLINGANAFN = /^[a-z0-9_]{1,40}$/i, STILLING_MAX = 200000;
+async function notandi(event) {
+  let hver = await require('./_vord').hver(event);
+  if (!hver || !hver.uid) {
+    const uid = await uidUrStarfstoki(event).catch(() => null);
+    hver = uid ? { uid } : null;
+  }
+  if (!hver) return json(403, { error: 'ENGINN_NOTANDI', message: 'Stillingar fylgja innskráðum notanda.' });
+  const rod = 'bh_notandi:' + hver.uid;
+  const H = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' };
+  const lesa = async () => {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/app_kv?key=eq.${encodeURIComponent(rod)}&select=value,updated_at`, { headers: H });
+    if (!r.ok) throw new Error('app_kv ' + r.status);
+    const a = await r.json();
+    return (a[0] && a[0].value && a[0].value.ui) || {};
+  };
+  try {
+    if (event.httpMethod === 'GET') return json(200, { value: { ui: await lesa() }, notandi: hver.uid });
+    if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
+    let b;
+    try { b = JSON.parse(event.body || '{}'); } catch { return json(400, { error: 'Invalid JSON' }); }
+    if (b.notandi != null && Number(b.notandi) !== hver.uid) return json(409, { error: 'ANNAR_NOTANDI' });
+    const nafn = String(b.nafn || '');
+    if (!STILLINGANAFN.test(nafn)) return json(400, { error: 'nafn vantar' });
+    if (b.v === undefined) return json(400, { error: 'Missing v' });
+    const gildi = b.v === null ? null : b.v;
+    if (JSON.stringify(gildi).length > STILLING_MAX) return json(413, { error: 'Of stórt gildi' });
+    const ts = Number(b.ts) || Date.now();
+    const ui = await lesa();
+    if (ui[nafn] && Number(ui[nafn].ts) > ts) return json(200, { ok: true, eldra: true, gildandi: ui[nafn] });   // nýrra gildi þegar á þjóninum: ekki yfirskrifað
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/hub_state_merge`, { method: 'POST', headers: H,
+      body: JSON.stringify({ p_key: rod, p_ui: { [nafn]: { v: gildi, ts } }, p_top: {}, p_deep: {} }) });
+    if (!r.ok) throw new Error('hub_state_merge ' + r.status);
+    return json(200, { ok: true, ts });
+  } catch (e) {
+    return json(502, { error: String((e && e.message) || e).slice(0, 200) });
+  }
+}
+
 // Er beiðnin um tiltekinn lykil? Ólæsilegt meginmál er það ekki (almenna leiðin svarar 400).
 function erLykill(event, lykill) {
   if (event.httpMethod === 'GET') return (event.queryStringParameters || {}).key === lykill;
@@ -127,6 +173,7 @@ function erLykill(event, lykill) {
   try { return JSON.parse(event.body || '{}').key === lykill; } catch (_) { return false; }
 }
 const erDrog = (event) => erLykill(event, 'bh_drog');
+const erNotandi = (event) => erLykill(event, 'bh_notandi');
 // Keepit-spjöld (_keepit.js): ein röð per spjald og notanda, sama innskráningarkrafa og drögin.
 const erKeepit = (event) => erLykill(event, 'bh_keepit');
 async function keepit(event) {
@@ -139,6 +186,7 @@ exports.handler = async (event) => {
   if (!SUPABASE_URL || !SUPABASE_KEY) return json(500, { error: 'Supabase env missing' });
 
   if (erDrog(event)) return drog(event);
+  if (erNotandi(event)) return notandi(event);
   if (erKeepit(event)) return keepit(event);
 
   if (event.httpMethod === 'GET') {
@@ -202,4 +250,4 @@ function json(statusCode, payload){ return resp(statusCode, JSON.stringify(paylo
 function resp(statusCode, body, headers){ return { statusCode, headers, body }; }
 
 // ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
-{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'app-state', krefst: (e) => erDrog(e) || erKeepit(e) }); }
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'app-state', krefst: (e) => erDrog(e) || erKeepit(e) || erNotandi(e) }); }
