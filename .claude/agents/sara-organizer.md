@@ -286,7 +286,8 @@ Afrit: `backup_20260809_document_pairs`. Sama lexía og annars staðar í skjali
 - **Drög eru ekki reikningur:** `solur.status='drog'` telst ekki og eydd drög (`void`) ekki heldur. Síðan 03.12.2026 fá önnur þjónustukerfi (úðakerfi, stigleiðsla) spjald í „Staða eftir ári“ á Skjöl-spjaldinu (199, `KERFI_NY`). [C#3110]
 
 ## Nýtt úr Charlize og lotum (17.12.2026)
-- **Kreditfærður frumreikningur sést ekki á `reikningslestur.kredit`** (hann er false). Athugaðu `stolpi_reikningar.stada='kreditfaert'` og `solur.status='void'` / `kredit_a` áður en reikningur er notaður í pörun eða tækjaskrá. [C#3738]
+- **Kreditfærður app-reikningur stendur áfram `status='final'` með `kredit_a` tómt:** kreditlínan vísar á hann með `solur.credit_of`. Athugaðu `credit_of` og `stolpi_reikningar.stada='kreditfaert'` áður en reikningur er paraður; CANCELLED og CREDIT í Payday með nýrri SENT eða PAID undir sama númeri er endurútgáfa. (leiðrétt 17.12.2026: hér stóð að `solur.status=void` / `kredit_a` dygði) [C#3779]
+- `v_bundle_coverage` les ekki Stólpa, `v_stadur_stada` og sjálfvirka pörunin sía ekki kredit: gloppa eða grænt þaðan er ekki sönnun. [C#3781] [C#3782] [C#3783]
 - `stolpi_reikningar` skilar 0 röðum með starfsmannatákni: skrifta sem útilokar kreditfærða reikninga þarf númeralistann úr SQL. [C#3741]
 - Skýrslur og reikningar liggja stundum aðeins í `app_settings.company_attachments`: leitaðu þar áður en þú segir að skýrslu vanti, og lestu haus skýrslunnar því sum eintök hanga á röngu félagi. [C#3740]
 - Áður en skýrsla er talin órukkuð: sama skráin getur legið líka á öðru félagi (sama eTag og stærð) og verið rukkuð þar. [C#3754]
