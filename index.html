@@ -15126,6 +15126,7 @@ async function renderKrofur(t){
     else if(r.credit) badges.push('<span class="kf-badge kf-b-credit">Kreditfært</span>');
     else if(r.bank_paid) badges.push('<span class="kf-badge kf-b-bank">Greitt í banka</span>');
     else if(r.paid_status) badges.push('<span class="kf-badge kf-b-paid">Greitt</span>');
+    else if(r.paid_manual) badges.push('<span class="kf-badge kf-b-paid">Greitt (handmerkt)</span>');
     else if(r.overdue) badges.push('<span class="kf-badge kf-b-overdue">Útrunnið</span>');
     else badges.push('<span class="kf-badge kf-b-open">Útistandandi</span>');
     if(r.flagged) badges.unshift('<span class="kf-badge kf-b-flag">⚠️ Tvíkanna</span>');
