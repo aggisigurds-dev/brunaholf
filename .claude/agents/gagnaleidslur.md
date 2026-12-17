@@ -188,6 +188,16 @@ for several Supabase tables this app reads:
   færslur → sleppt, `stodvad` í svarinu). Skema og afturköllun: `sql/2026-12-11_timavera_hratt.sql`. Próf:
   `test/timavera-hratt.test.js`. Gamla hrátaflan `timavera_worklogs` (júlí 2026, hrá JSON með símanúmerum) er ekki
   notuð; opna lesreglan á henni var tekin af sama dag.
+  **Gangurinn — hrá Tímavera vs rukkað (17.12.2026, Agnar: „analyser úr hráu Tímaveru-innsoginu fyrir allt 2026, sjá hvort eitthvað
+  sé órukkað" og „sjá ganginn hjá Brunahólfi").** `GET /api/verkkaupar?timavera_orukkad=1&ar=` (opið eins og `timavera_master`, svo
+  Öpp-iframe virki) les `timavera_hratt` (ekki stóru töfluna) og ber per verk og mánuð saman við `invoice_drafts` og Payday-reikninga.
+  Reiknireglan er HREIN í `netlify/functions/_timavera-orukkad.js` (`greina`, próf `test/timavera-orukkad.test.js`); `verkkaupar.js` sækir
+  aðeins gögnin. Hugtök (klst): rukkað · ósend drög · samreiknað (merged_from eða umfram í síðari mánuði tekur með eldri sleppta) ·
+  órukkað · í gangi · umfram. Úrskurður per verk: `allt_rukkad | i_drogum | igangi | thar_athugun | orukkad`; **`thar_athugun`** = klst vantar
+  á drög en rukkað virði á verkið nær virði unninna tíma (fast verð, efni) — aldrei kallað órukkað. Tímareitur drags er ekki alltaf réttur
+  (0 á reikningsfærðum, uppblásinn á gömlum), því telst virði reikningsfærðra drag án tíma sem klst á taxta og er merkt í athugasemd.
+  Mælt 17.12.2026: 6.667 reikningshæfar klst; 613 klst vantar á drög, þar af 1 verk (Sómi 11,3 klst) án nokkurs rukkaðs virðis, 11 verk
+  `thar_athugun`. Síðan: `timagangur.html` (V3, mobile-fyrst, innfelld í Fjármál-appið sem `br-timagangur`, slokkvitaeki patch 261).
   Columns matched fuzzily by header substring (`dagsetning`/`date`,
   `inn`, `út`/`ut`/`out`, `tímar`/`hours`, `starfsma…`/`employee`,
   `verkefn…`/`project`).
