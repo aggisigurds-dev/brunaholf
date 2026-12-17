@@ -17,6 +17,7 @@ const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const ANTHROPIC    = process.env.ANTHROPIC_API_KEY;
 const SELF         = process.env.URL || 'https://brunaholf.netlify.app';
 const { thekja }   = require('./_thekja');
+const P            = require('./_portal');
 
 /* ── sviðin ───────────────────────────────────────────────────────────────── */
 const SVID = {
@@ -422,7 +423,7 @@ exports.handler = async (event) => {
   text = text || einfold(lykill, tolur);
   const generated_at = new Date().toISOString();
   await writeCache(lykill, notandi, { text, tolur, generated_at }).catch(() => {});
-  await P.log({ agent: 'jarvis:' + lykill, action: 'samantekt', target: notandi, output: { tolur, text: String(text).slice(0, 400) } });
+  await P.log({ agent: 'jarvis:' + lykill, action: 'samantekt', target: notandi, output: { tolur, text: String(text).slice(0, 400) } }).catch(() => {});
 
   return json(200, { ok: true, svid: lykill, name: s.name, emoji: s.emoji, rodd: s.rodd,
     voice_id: s.voice_id, agent: s.agent, text, tolur, generated_at, cached: false });
