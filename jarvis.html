@@ -389,6 +389,56 @@
 .vkort .dlt.good{color:var(--ok)} .vkort .dlt.bad{color:var(--hae)} .vkort .dlt.zero{color:var(--ink3)}
 .vkort .base{font-size:11px;color:var(--ink3);margin-top:3px;line-height:1.35}
 
+/* ── Skotmarkalistar (17.12.2026, Agnar: „opnaðu þau svo ég sjái hvað er verið að tala um") ──────────────────────────
+   Fimm kort á Meginmarkmiði (Skoðuð en engin skýrsla · Rukkuð án skýrslu · Gleymd félög · Skýrsla án reiknings ·
+   Reikningur án skýrslu) opna yfirlag með félögunum/stöðunum á bak við töluna. Raðirnar og ástæðutextinn koma úr
+   /js/veidi-listar.js. Stærðir viljandi stærri en annars staðar á síðunni: síðan er oft í 65 % síðuzoomi í appinu. */
+.vkort.klikk{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:rgba(79,224,255,.2)}
+.vkort.klikk:hover{border-color:var(--cy)}
+.vkort.klikk:focus-visible{outline:2px solid var(--cy-hi);outline-offset:2px}
+.vkort .opna{margin-top:5px;font-size:12px;letter-spacing:.04em;color:var(--cy);font-weight:700}
+.vl-bak{position:fixed;inset:0;z-index:100060;display:flex;justify-content:center;background:rgba(0,3,8,.92)}
+.vl-bak[hidden]{display:none}
+.vl{--vl-bg:#030d19;--vl-rod:#071a2e;--vl-lina:#2f7099;width:100%;max-width:780px;height:100%;min-height:0;display:flex;flex-direction:column;
+  background:var(--vl-bg);color:var(--ink);border-left:1px solid var(--vl-lina);border-right:1px solid var(--vl-lina);
+  padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+.vl-haus{flex:none;display:flex;align-items:flex-start;gap:10px;padding:12px 12px 10px;border-bottom:1px solid var(--vl-lina)}
+.vl-tit{flex:1;min-width:0}
+.vl-tit h2{margin:0;font-size:19px;line-height:1.25;letter-spacing:.02em;font-weight:700;color:#fff;text-transform:none;overflow-wrap:anywhere}
+.vl-undir{margin-top:4px;font-size:14px;line-height:1.4;color:var(--ink2)}
+.vl-undir b{color:var(--cy-hi);font-variant-numeric:tabular-nums;font-size:16px}
+.vl-loka{flex:none;width:52px;height:52px;padding:0;border:1px solid var(--vl-lina);background:var(--vl-rod);color:var(--ink);
+  font-size:24px;line-height:1;border-radius:10px;cursor:pointer;touch-action:manipulation}
+.vl-loka:hover,.vl-loka:focus-visible{border-color:var(--cy);outline:none}
+.vl-skyring{flex:none;margin:0;padding:8px 12px 4px;font-size:14px;line-height:1.45;color:var(--ink2)}
+.vl-ath{flex:none;margin:6px 12px 2px;padding:8px 10px;border:1px solid rgba(255,179,64,.55);background:rgba(255,179,64,.09);
+  color:var(--var);font-size:14px;line-height:1.45}
+.vl-efni{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 12px 32px}
+.vl-listi{list-style:none;margin:0;padding:0}
+.vl-rod{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;min-height:76px;padding:10px 0;
+  border-top:1px solid rgba(79,216,255,.18)}
+.vl-rod:first-child{border-top:0}
+.vl-rod.an-tengils{grid-template-columns:minmax(0,1fr)}
+.vl-txt{min-width:0}
+.vl-nafn{font-size:17px;font-weight:700;line-height:1.3;color:#fff;overflow-wrap:anywhere}
+.vl-kt{display:inline-block;margin-left:4px;font-family:var(--mono);font-size:14px;font-weight:500;color:var(--ink2);white-space:nowrap}
+.vl-astaeda{margin-top:3px;font-size:15.5px;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+.vl-auka{margin-top:2px;font-size:14px;line-height:1.4;color:var(--ink3);overflow-wrap:anywhere}
+.vl-opna,.vl-takki{display:inline-flex;align-items:center;justify-content:center;min-width:76px;min-height:48px;padding:0 14px;
+  border:1px solid var(--cy-dim);background:rgba(79,216,255,.1);color:var(--cy);font-weight:700;font-size:14px;line-height:1.2;font-family:inherit;
+  text-decoration:none;border-radius:10px;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.vl-opna:hover,.vl-opna:focus-visible,.vl-takki:hover,.vl-takki:focus-visible{border-color:var(--cy);color:var(--cy-hi);outline:none}
+.vl-stada{padding:22px 4px;font-size:16px;line-height:1.5;color:var(--ink)}
+.vl-stada.villa{color:var(--var)}
+.vl-stada p{margin:0 0 12px}
+html.vl-opid,html.vl-opid body{overflow:hidden}
+body:has(.vl-bak:not([hidden])) #jvt-launch,body:has(.vl-bak:not([hidden])) #jvt-panel{display:none!important}
+html[data-thema="ragnarok"] .vl{--vl-bg:#0a0a0a;--vl-rod:#141414;--vl-lina:rgba(201,160,74,.5)}
+html[data-thema="ragnarok"] .vl-tit h2,html[data-thema="ragnarok"] .vl-nafn{color:#fff3cf}
+html[data-thema="ragnarok"] .vl-rod{border-top-color:rgba(201,160,74,.25)}
+html[data-thema="ragnarok"] .vl-opna,html[data-thema="ragnarok"] .vl-takki{background:rgba(246,220,149,.08);border-color:rgba(201,160,74,.5)}
+html[data-thema="ragnarok"] .vkort .opna{color:#f6dc95}
+
 .sfr-rod.sfr-cw{border-left:2px solid #3ecf8e;padding-left:5px;margin-left:-7px}
 
 /* -- Öryggisnet: 36 verðir. Rautt á að vera ÓÞÆGILEGT að horfa á. ------- */
@@ -1066,6 +1116,7 @@ html.embedded[data-thema="ragnarok"] .klukka .t{font-size:28px}
   </div>
 </div>
 
+<script src="/js/veidi-listar.js?v=20261217a"></script><!-- skotmarkalistarnir (raðir + ástæður), sjá „Skotmarkalistar" hér neðar -->
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1777,15 +1828,27 @@ var HUNT = [
 ];
 var VEIDI_FULL = null;    // fulla svarið, sótt í mesta lagi einu sinni per hleðslu
 var VEIDI_SOKN = null;    // sókn í gangi — fimm smellir í röð mega ekki gefa fimm köll
-async function hladaHunt(){
-  if(!VEIDI_FULL){
-    if(!VEIDI_SOKN){
-      VEIDI_SOKN = fetch('/api/veidin', {cache:'no-store'})
-        .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
-    }
-    VEIDI_FULL = await VEIDI_SOKN;
-    VEIDI_SOKN = null;
+var VEIDI_FULL_T = 0;     // hvenær VEIDI_FULL var sótt (skotmarkalistarnir endurnýja eftir 2 mín)
+var VEIDI_VILLA = '';     // hvers vegna síðasta sókn brást ('' = engin villa)
+// EIN sókn á /api/veidin fyrir hunt-listana OG skotmarkalistana. Skilar svarinu eða null (þá segir VEIDI_VILLA hvað brást).
+// thvinga=true sækir upp á nýtt þótt til sé eldra eintak; misheppnuð sókn skilar null og skilur VEIDI_FULL eftir óbreytt.
+async function veidiFullSaekja(thvinga){
+  if(VEIDI_FULL && !thvinga) return VEIDI_FULL;
+  if(!VEIDI_SOKN){
+    VEIDI_SOKN = fetch('/api/veidin', {cache:'no-store'}).then(async function(r){
+      var j = null; try{ j = await r.json(); }catch(_){}
+      if(!r.ok){ VEIDI_VILLA = (j && (j.error || j.villa)) ? String(j.error || j.villa) : 'HTTP ' + r.status; return null; }
+      if(!j || typeof j !== 'object'){ VEIDI_VILLA = 'svarið var ekki JSON'; return null; }
+      VEIDI_VILLA = ''; return j;
+    }).catch(function(e){ VEIDI_VILLA = (e && e.message) || 'netvilla'; return null; });
   }
+  var j = await VEIDI_SOKN;
+  VEIDI_SOKN = null;
+  if(j){ VEIDI_FULL = j; VEIDI_FULL_T = Date.now(); }
+  return j;
+}
+async function hladaHunt(){
+  if(!VEIDI_FULL) await veidiFullSaekja(false);
   var L = (VEIDI_FULL && VEIDI_FULL.listar) || {};
   HUNT.forEach(function(c){
     var ul = document.querySelector('[data-hunt-ul="'+c.k+'"]');
@@ -1801,6 +1864,158 @@ async function hladaHunt(){
 document.addEventListener('toggle', function(ev){
   var d = ev.target;
   if(d && d.tagName === 'DETAILS' && d.hasAttribute('data-hunt') && d.open) hladaHunt();
+}, true);
+
+/* ── Skotmarkalistar: smellur á kort opnar lista (17.12.2026) ──────────────────────────────────────────────
+ * Agnar (úr síma): „opnaðu þau svo ég sjái hvað er verið að tala um". Fimm kort á Meginmarkmiði eru smellanleg
+ * (VeidiListar.KORT í /js/veidi-listar.js). Talan kemur eftir sem áður úr ?tolur=1; LISTINN er sóttur þegar smellt er
+ * (veidiFullSaekja, sama sókn og hunt-listarnir), og endurnýjaður ef eintakið er eldra en 2 mín. Yfirlagið er inni í
+ * síðunni (ekki nýr flipi), lokast með ✕, Esc og snertingu utan við það, og segir hreint út ef sóknin brást eða
+ * listinn er aðeins fyrir innskráða — aldrei tómur listi sem „0". Rökin um hvað er sýnt: VeidiListar.uppgjor().
+ * Raðir tengja á Kúnna-yfirlit (customer.html?base=<félag>) eða fyrirtækjaprófíl Slökkvitækis (staðir) — innan appsins
+ * opnast prófíllinn þar gegnum sömu skilaboð og index.html (slokk-open-company), annars í nýjum flipa. */
+var VL_FERSKT_MS = 120000;     // lista-eintak yngra en þetta er endurnotað
+var VL_NU = 0;                 // teljari: sein svör fyrir lokað yfirlag eða annað kort eru hunsuð
+var VL_SIDAST = null;          // {lykill,titill,tala} — „Reyna aftur" og fókusinn sem fer til baka
+function vlBua(){
+  var bak = document.getElementById('vl-bak');
+  if(!bak){
+    bak = document.createElement('div');
+    bak.id = 'vl-bak'; bak.className = 'vl-bak'; bak.hidden = true;
+    bak.innerHTML =
+      '<section class="vl" role="dialog" aria-modal="true" aria-labelledby="vl-titill">'+
+        '<header class="vl-haus"><div class="vl-tit"><h2 id="vl-titill"></h2><div class="vl-undir" id="vl-undir"></div></div>'+
+          '<button type="button" class="vl-loka" id="vl-loka" aria-label="Loka listanum">✕</button></header>'+
+        '<p class="vl-skyring" id="vl-skyring"></p>'+
+        '<div class="vl-ath" id="vl-ath" hidden></div>'+
+        '<div class="vl-efni" id="vl-efni" aria-live="polite"></div>'+
+      '</section>';
+    document.body.appendChild(bak);
+  }
+  return { bak:bak, titill:bak.querySelector('#vl-titill'), undir:bak.querySelector('#vl-undir'), skyring:bak.querySelector('#vl-skyring'),
+           ath:bak.querySelector('#vl-ath'), efni:bak.querySelector('#vl-efni'), loka:bak.querySelector('#vl-loka') };
+}
+function VL_EIN(tala, k){ return tala == null ? k.eining : VeidiListar.einingTexti(tala, k); }
+function vlOpid(){ var b = document.getElementById('vl-bak'); return !!(b && !b.hidden); }
+function vlRodHtml(r){
+  var t = r.tengill;
+  var tengill = t ? '<a class="vl-opna" href="'+esc(t.url)+'" target="_blank" rel="noopener"'+(t.tegund === 'stadur' ? ' data-stadur="'+esc(t.id)+'"' : '')+
+    ' title="'+esc(t.lysing)+'" aria-label="'+esc(t.lysing+': '+r.nafn)+'">'+esc(t.texti)+' ›</a>' : '';
+  return '<li class="vl-rod'+(t ? '' : ' an-tengils')+'"><div class="vl-txt"><div class="vl-nafn">'+esc(r.nafn)+
+    (r.kt ? ' <span class="vl-kt">'+esc(r.kt)+'</span>' : '')+'</div><div class="vl-astaeda">'+esc(r.astaeda)+'</div>'+
+    (r.auka ? '<div class="vl-auka">'+esc(r.auka)+'</div>' : '')+'</div>'+tengill+'</li>';
+}
+function vlStada(el, klassi, html){ el.efni.innerHTML = '<div class="vl-stada'+(klassi ? ' '+klassi : '')+'" role="'+(klassi === 'villa' ? 'alert' : 'status')+'">'+html+'</div>'; }
+function vlTeikna(el, k, u, tala){
+  el.ath.hidden = true; el.ath.textContent = '';
+  if(u.stada === 'innskraning'){
+    el.undir.innerHTML = '<b>'+esc(tala == null ? '—' : tala)+'</b> '+esc(VL_EIN(tala, k));
+    vlStada(el, '', '<p><b>Innskráning þarf.</b> Þessi listi sýnir nöfn og kennitölur félaga og er aðeins sendur innskráðum starfsmönnum.</p>'+
+      '<p>Opnaðu J.A.R.V.I.S. innan úr Slökkvitæki-appinu eða skráðu þig inn á Brunahólf.</p>'+
+      '<a class="vl-takki" href="/adgangar.html" target="_blank" rel="noopener">Innskráning ›</a>');
+    return;
+  }
+  if(u.stada !== 'ok'){
+    el.undir.innerHTML = '<b>'+esc(tala == null ? '—' : tala)+'</b> '+esc(VL_EIN(tala, k))+' · listinn kom ekki';
+    vlStada(el, 'villa', '<p><b>Næ ekki í listann.</b> '+esc(u.texti || '')+'</p>'+
+      '<button type="button" class="vl-takki vl-reyna">Reyna aftur</button>');
+    return;
+  }
+  el.undir.innerHTML = '<b>'+u.radir.length+'</b> '+esc(u.eining)+(u.samantekt ? ' · '+esc(u.samantekt) : '');
+  if(u.athugasemd){ el.ath.textContent = u.athugasemd; el.ath.hidden = false; }
+  if(!u.radir.length){
+    // Tómur listi: kortið segir töluna, listinn kom tómur — fyrirsögnin má ekki segja „0 …" nema kortið segi það líka.
+    el.undir.innerHTML = '<b>'+esc(tala == null ? '—' : tala)+'</b> '+esc(VL_EIN(tala, k))+(/^Ekkert/.test(u.tomt || '') ? '' : ' · listinn kom tómur');
+    vlStada(el, u.tomt && /^Ekkert/.test(u.tomt) ? '' : 'villa', '<p>'+esc(u.tomt || 'Listinn er tómur.')+'</p>'+
+      (/^Ekkert/.test(u.tomt || '') ? '' : '<button type="button" class="vl-takki vl-reyna">Reyna aftur</button>'));
+    return;
+  }
+  el.efni.innerHTML = '<ol class="vl-listi">'+u.radir.map(vlRodHtml).join('')+'</ol>';
+  el.efni.scrollTop = 0;
+}
+async function opnaVeidiLista(lykill, titill, tala, thvinga){
+  var VL = window.VeidiListar, k = VL && VL.KORT[lykill];
+  if(!k) return;
+  var nr = ++VL_NU, el = vlBua();
+  VL_SIDAST = { lykill:lykill, titill:titill, tala:tala };
+  el.titill.textContent = titill || '';
+  el.skyring.textContent = k.skyring;
+  el.ath.hidden = true;
+  el.undir.innerHTML = '<b>'+esc(tala == null ? '—' : tala)+'</b> '+esc(VL_EIN(tala, k));
+  vlStada(el, '', 'Sæki lista…');
+  el.bak.hidden = false;
+  document.documentElement.classList.add('vl-opid');
+  try{ el.loka.focus({ preventScroll:true }); }catch(_){}
+  var svar = VEIDI_FULL;
+  var gamalt = !svar || (Date.now() - VEIDI_FULL_T) > VL_FERSKT_MS;
+  // „Innskráning þarf" er ekki látið standa í skyndiminni: notandinn kann að hafa skráð sig inn síðan (eða tókinn kom seint).
+  var anInnskr = !!(k.krefstInnskraningar && svar && svar.adgangur && svar.adgangur.starfsmadur === false);
+  if(gamalt || anInnskr || thvinga) svar = await veidiFullSaekja(true);
+  if(nr !== VL_NU) return;                       // lokað eða annað kort opnað á meðan sótt var
+  if(!svar){
+    el.undir.innerHTML = '<b>'+esc(tala == null ? '—' : tala)+'</b> '+esc(VL_EIN(tala, k))+' · listinn kom ekki';
+    vlStada(el, 'villa', '<p><b>Næ ekki í listann.</b> /api/veidin svaraði ekki: '+esc(VEIDI_VILLA || 'óþekkt villa')+'.</p>'+
+      '<button type="button" class="vl-takki vl-reyna">Reyna aftur</button>');
+    return;
+  }
+  vlTeikna(el, k, VL.uppgjor(lykill, svar, tala), tala);
+}
+function lokaVeidiLista(){
+  var b = document.getElementById('vl-bak');
+  if(!b || b.hidden) return;
+  b.hidden = true; VL_NU++;                      // ógilda sókn sem er í gangi
+  document.documentElement.classList.remove('vl-opid');
+  // Kortin eru teiknuð upp á nýtt á 2 mín fresti — leita að kortinu aftur í stað þess að muna hnútinn.
+  var s = VL_SIDAST, kort = s && document.querySelector('.vkort.klikk[data-veidi="'+s.lykill+'"]');
+  if(kort){ try{ kort.focus({ preventScroll:true }); }catch(_){} }
+}
+// Innan appsins: opna prófíl staðarins þar (sömu skilaboð og slOpnaProfil í index.html); svari appið ekki → nýr flipi.
+function opnaStadarProfil(id, url){
+  var APP = (window.VeidiListar && VeidiListar.PROFIL_APP) || 'https://slokkvitaeki.netlify.app';
+  if(window.parent && window.parent !== window){
+    var ok = false;
+    var onAck = function(e){
+      var d = e.data || {};
+      if(e.origin === APP && d.type === 'slokk-open-company-ack' && String(d.id) === String(id)){ ok = true; removeEventListener('message', onAck); }
+    };
+    addEventListener('message', onAck);
+    try{ window.parent.postMessage({ type:'slokk-open-company', id:Number(id) }, APP); }catch(_){}
+    setTimeout(function(){ removeEventListener('message', onAck); if(!ok) window.open(url, '_blank', 'noopener'); }, 900);
+    return;
+  }
+  window.open(url, '_blank', 'noopener');
+}
+document.addEventListener('click', function(ev){
+  var t = ev.target; if(!t || !t.closest) return;
+  var kort = t.closest('.vkort.klikk[data-veidi]');
+  if(kort){
+    var tl = kort.getAttribute('data-tala');
+    opnaVeidiLista(kort.getAttribute('data-veidi'), kort.getAttribute('data-titill'), tl === '' || tl == null ? null : Number(tl));
+    return;
+  }
+  if(!vlOpid()) return;
+  var stadur = t.closest('.vl-opna[data-stadur]');
+  if(stadur){ ev.preventDefault(); opnaStadarProfil(stadur.getAttribute('data-stadur'), stadur.href); return; }
+  if(t.closest('.vl-reyna') && VL_SIDAST){ opnaVeidiLista(VL_SIDAST.lykill, VL_SIDAST.titill, VL_SIDAST.tala, true); return; }
+  if(t.closest('#vl-loka') || t.id === 'vl-bak') lokaVeidiLista();
+});
+document.addEventListener('keydown', function(ev){
+  if(vlOpid()){
+    if(ev.key === 'Escape'){ ev.preventDefault(); ev.stopPropagation(); lokaVeidiLista(); return; }
+    if(ev.key === 'Tab'){                         // fókus helst inni í yfirlaginu
+      var f = Array.prototype.slice.call(document.getElementById('vl-bak').querySelectorAll('a[href],button')).filter(function(x){ return x.offsetParent !== null; });
+      if(!f.length) return;
+      var fyrst = f[0], sidast = f[f.length-1];
+      if(ev.shiftKey && (document.activeElement === fyrst || !document.getElementById('vl-bak').contains(document.activeElement))){ ev.preventDefault(); sidast.focus(); }
+      else if(!ev.shiftKey && document.activeElement === sidast){ ev.preventDefault(); fyrst.focus(); }
+    }
+    return;
+  }
+  if((ev.key === 'Enter' || ev.key === ' ') && ev.target && ev.target.classList && ev.target.classList.contains('klikk') && ev.target.hasAttribute('data-veidi')){
+    ev.preventDefault();
+    var k = ev.target, tl = k.getAttribute('data-tala');
+    opnaVeidiLista(k.getAttribute('data-veidi'), k.getAttribute('data-titill'), tl === '' || tl == null ? null : Number(tl));
+  }
 }, true);
 
 /* ── Tengingar (úr Golden Jarvis MkII, 11.09.2026) ─────────────────────────
@@ -2019,8 +2234,11 @@ async function sakja(){
           extra += (extra?' · ':'')+'doc '+skjolL[0].doc_id;
         // Engin grunnlína (pörin: talningarreglan breyttist 17.12.2026) → hvorki „undefined" né „±0".
         var base = grunn == null ? 'engin grunnlína' : 'grunnlína '+(b.dags||GRUNN_DAGS)+' (staða um mánuði síðan): '+esc(grunn);
-        return '<div class="vkort'+(jakt?' jakt':'')+'"><h3>'+esc(c.t)+'</h3><div class="big"><span class="tala">'+esc(nu == null ? '—' : nu)+'</span>'+(grunn == null ? '' : ' <span class="dlt '+cls+'">'+dlt+'</span>')+'</div>'+
-          '<div class="base">'+base+(extra?('<br>'+esc(extra)):'')+'</div></div>';
+        // Fimm kortanna opnast á lista (VeidiListar.KORT, sjá „Skotmarkalistar" ofar). Vanti js/veidi-listar.js verða þau venjuleg kort.
+        const klikk = !!(window.VeidiListar && VeidiListar.KORT[c.k]);
+        const klikkEig = klikk ? ' role="button" tabindex="0" data-veidi="'+esc(c.k)+'" data-titill="'+esc(c.t)+'" data-tala="'+esc(nu == null ? '' : nu)+'" aria-label="'+esc(c.t+': '+(nu == null ? 'tala vantar' : nu)+'. Opna lista.')+'"' : '';
+        return '<div class="vkort'+(jakt?' jakt':'')+(klikk?' klikk':'')+'"'+klikkEig+'><h3>'+esc(c.t)+'</h3><div class="big"><span class="tala">'+esc(nu == null ? '—' : nu)+'</span>'+(grunn == null ? '' : ' <span class="dlt '+cls+'">'+dlt+'</span>')+'</div>'+
+          '<div class="base">'+base+(extra?('<br>'+esc(extra)):'')+'</div>'+(klikk?'<div class="opna">Sjá lista ›</div>':'')+'</div>';
       }
       function huntKortHtml(c){
         const nu = n[c.k];

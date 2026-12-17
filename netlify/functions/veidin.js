@@ -9,6 +9,13 @@
 //     Talningin er reiknuð Í SQL (count=exact + HEAD), engar raðir sóttar.
 //     Notað af Jarvis og hubbinum, sem sýna FJÖLDA en aldrei listana sjálfa.
 //
+// 17.12.2026 — `listar.gleymd` (raðirnar á bak við „Gleymd félög", úr v_service_gaps: nafn, kennitala, ástæða) fylgir
+//   fulla svarinu AÐEINS þegar kallarinn er innskráður starfsmaður (_vord.hver: hub_user-kaka eða gildur tóki).
+//   Repóið er opið og /api/veidin er annars læsilegt án innskráningar, svo listinn sem sýnir nöfn og kennitölur
+//   félaga er ekki sendur óinnskráðum. Svarið ber þá `adgangur:{starfsmadur:false}` svo síðan geti sagt „Innskráning
+//   þarf"; bregðist lesturinn fyrir innskráðan kemur `villur:{gleymd:…}` (aldrei tómur listi sem „0").
+//   ?tolur=1 snertir ekkert af þessu: engin innskráningarathugun, engin aukafyrirspurn.
+//
 // „nuna" les lifandi úr v_veidin_tolur · amber · engin_skyrsla · rukkud +
 // hunt-sýnunum (sql/2026-08-31_v_veidin_hunt.sql). „baseline" er FÖST
 // veiði-grunnlínan 2026-07-30 — staða um mánuði síðan, EKKI dagsins tala.
@@ -17,6 +24,7 @@
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const { thekja } = require('./_thekja');
+const VL = require('../../js/veidi-listar.js');   // listar.gleymd: sama ástæðutexta og Jarvis-yfirlagið (UMD)
 
 // Veiði-grunnlínan, tekin 2026-07-30 fyrir veiðina (STAÐREYNDIR §2).
 // FAST — staða um mánuði síðan. Aldrei færa dags yfir á í dag; ný kort bætast við, grunnlínan stendur.
@@ -40,7 +48,7 @@ const BASELINE = {
 };
 
 function cors(){ return { 'Access-Control-Allow-Origin':'*', 'Access-Control-Allow-Headers':'Content-Type', 'Access-Control-Allow-Methods':'GET,OPTIONS' }; }
-function json(code, body){ return { statusCode:code, headers:Object.assign({'Content-Type':'application/json'},cors()), body:JSON.stringify(body) }; }
+function json(code, body, haus){ return { statusCode:code, headers:Object.assign({'Content-Type':'application/json'},cors(),haus||{}), body:JSON.stringify(body) }; }
 function sbHeaders(extra){ return Object.assign({ apikey:SUPABASE_KEY, Authorization:`Bearer ${SUPABASE_KEY}` }, extra||{}); }
 async function sbGet(path){
   const out=[];
@@ -58,6 +66,22 @@ async function thekjuSaekja(path){
   const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: sbHeaders() });
   if(!r.ok) throw new Error('thekja '+r.status+' '+(await r.text()).slice(0,140));
   return r.json();
+}
+
+// Er kallarinn INNSKRÁÐUR starfsmaður? (hub_user-kaka eða gildur tóki — sama sannprófun og vörðurinn í _vord.js.)
+// _vord.hver kastar aldrei; villa: 401 = ekki innskráður, 502/503 = tókst ekki að staðfesta (innskráningarþjónusta hæg
+// eða ekki sett upp). Þak svo hægur Supabase haldi ekki svarinu. Sleppt úr ?tolur=1.
+// ATH: vörðurinn fjarlægir `_hubtoki` úr slóðinni áður en hingað er komið; tókinn í HAUSNUM (x-hub-toki, sem
+// hub-bru.js setur fyrir innfelldar síður) og kakan sjást áfram. Óþekkt = ekki innskráður (lokað þegar vafi).
+const INNSKRANING_THAK_MS = 4000;
+async function starfsmadur(event){
+  let teljari;
+  const thak = new Promise(res => { teljari = setTimeout(() => res({ villa: 502 }), INNSKRANING_THAK_MS); });
+  try{
+    const h = await Promise.race([ require('./_vord').hver(event), thak ]);
+    return h && !h.villa ? { starfsmadur: true } : { starfsmadur: false, villa: (h && h.villa) || 401 };
+  }catch(_){ return { starfsmadur: false, villa: 502 }; }
+  finally{ clearTimeout(teljari); }
 }
 
 // Talning REIKNUÐ Í SQL — `Prefer: count=exact` + HEAD skilar aðeins hausnum
@@ -178,12 +202,22 @@ exports.handler = async (event) => {
   try {
     if ((event.queryStringParameters || {}).tolur) return await tolurHamur();
     const curYear = new Date().getFullYear();
-    const [tolur, amber, enginSk, rukkud, bundle] = await Promise.all([
+    // 17.12.2026: „Gleymd félög" — listinn sýnir nöfn og kennitölur, svo hann er sóttur AÐEINS ef kallarinn er innskráður
+    // starfsmaður. Innskráningarathugunin og lesturinn fara samhliða hinum fyrirspurnunum (engin aukabið).
+    const adgP = starfsmadur(event);
+    const gleymdP = adgP.then(async (a) => {
+      if (!a.starfsmadur) return null;
+      try { return { rows: VL.gleymd(await sbGet('v_service_gaps?select=*')) }; }
+      catch (e) { console.error('veidin: v_service_gaps', e && e.message); return { villa: 'lestur á v_service_gaps mistókst' }; }
+    });
+    const [tolur, amber, enginSk, rukkud, bundle, adg, gleymdSvar] = await Promise.all([
       sbGet('v_veidin_tolur?select=*'),
       sbGet('v_veidin_amber?select=*&order=taeki_skodud.desc'),
       sbGet('v_veidin_engin_skyrsla?select=*&order=felag.asc.nullslast'),
       sbGet('v_veidin_rukkud_an_skyrslu?select=*&order=felag.asc.nullslast'),
       thekja(thekjuSaekja, curYear),
+      adgP,
+      gleymdP,
     ]);
     const t = tolur[0] || {};
     // Hunt-listar: einangrað svo gamla veiðin brotni ekki ef sýn vantar.
@@ -259,13 +293,20 @@ exports.handler = async (event) => {
       if (k === 'dags') continue;
       if (typeof nuna[k] === 'number') delta[k] = nuna[k] - BASELINE[k];
     }
+    const gleymdListi = gleymdSvar && gleymdSvar.rows ? gleymdSvar.rows : null;
+    const adgangur = adg.starfsmadur ? { starfsmadur: true } : { starfsmadur: false, villa: adg.villa };
+    const villur = gleymdSvar && gleymdSvar.villa ? { gleymd: gleymdSvar.villa } : null;
     return json(200, { baseline: BASELINE, nuna, delta,
       listar: {
         amber, engin_skyrsla: enginSk, rukkud_an_skyrslu: rukkud, bundle_gloppur: bundleGloppur,
         systkini_kt: systkini, blob_graen: blobGraen, hud_buid_gloppa: hudGloppa,
         drive_tvitok: driveTv, skjol_an_ars: skjolAnArs,
         ...peningaListar,
-      } });
+        ...(gleymdListi ? { gleymd: gleymdListi } : {}),   // aðeins innskráðum
+      },
+      adgangur,
+      ...(villur ? { villur } : {}),
+    }, gleymdListi ? { 'Cache-Control': 'private, no-store' } : null);
   } catch (e) {
     return json(500, { error: String(e.message || e) });
   }
