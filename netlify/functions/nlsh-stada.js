@@ -38,6 +38,7 @@ const { VERK, NLSH_NAMES, studull } = require('./nlsh-uppgjor.js');
 // (raufMetrar), metraskráin og reglan „staðan núna − síðasti efnislisti" (04.12.2026) eru í _nlsh-model.js.
 const M = require('./_nlsh-model.js');
 const { raufMetrar } = M;
+const O = require('./_nlsh-oryggisfe.js');
 // Sama tengiregla drög ↔ Payday og í Kröfu yfirliti (16.12.2026): sendur mánuður frystist líka þegar bókarinn
 // bjó reikninginn til í Payday og drögin bera ekkert payday_invoice_id.
 const K = require('./_krofu-flokkun.js');
@@ -161,8 +162,36 @@ exports.handler = async (event) => {
 };
 
 async function stada(month) {
-  try { return json(200, await reikna(month)); }
-  catch (e) { return json(502, { error: e.message }); }
+  try {
+    const P = await reikna(month);
+    P.oryggisfe = await saekjaOryggisfe();   // á eftir reikna: sjálfvirk frysting þar telst með
+    return json(200, P);
+  } catch (e) { return json(502, { error: e.message }); }
+}
+
+// Uppsafnað öryggisfé yfir ALLA senda mánuði (óháð völdum mánuði) — sjá _nlsh-oryggisfe.js. Aðeins lestur.
+// Bregðist lestur kemur { villa } — aldrei 0 úr hálfum gögnum.
+async function saekjaOryggisfe() {
+  try {
+    const [lokRows, drafts, invoices] = await Promise.all([
+      allar('nlsh_manadarlok?select=month,verk_nr,upphaed_man,fryst_at&fryst_at=not.is.null&order=month,verk_nr'),
+      allar('invoice_drafts?worksite_name=ilike.*landssp*&select=id,work_month,status,payday_invoice_id,total_m_vsk,kennitala,merged_into&order=id'),
+      allar('invoices?source=eq.payday&select=id,tilvisun,kt_greidanda,customer_name,gjalddagi,utgafudagur,upphaed_total,status,source&order=id'),
+    ]);
+    return O.oryggisfe({ lokRows, drafts, invoices, fyrsti: FYRSTI_MANUDUR });
+  } catch (e) { return { villa: String((e && e.message) || e).slice(0, 200) }; }
+}
+
+// PostgREST klippir við 1000 raðir — lesið síðu fyrir síðu.
+async function allar(slod) {
+  const radir = [];
+  for (let offset = 0; ; offset += 1000) {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${slod}&limit=1000&offset=${offset}`, { headers: H() });
+    if (!r.ok) throw new Error(`${slod.split('?')[0]}: ${r.status}`);
+    const sida = await r.json();
+    radir.push(...sida);
+    if (sida.length < 1000) return radir;
+  }
 }
 
 // Festir mánuðinn eins og hann stendur (handvirkt — t.d. reikningur sendur úr eldra flæði).
@@ -450,16 +479,6 @@ async function paydayTengingar(nlshDrog, lokRows) {
   const frosnir = new Set(lokRows.filter(r => r.fryst_at).map(r => r.month));
   const bida = nlshDrog.filter(d => !d.payday_invoice_id && d.status !== 'invoiced' && !frosnir.has(d.work_month));
   if (!bida.length) return ut;
-  const allar = async (slod) => {
-    const radir = [];
-    for (let offset = 0; ; offset += 1000) {
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/${slod}&limit=1000&offset=${offset}`, { headers: H() });
-      if (!r.ok) throw new Error(`${slod.split('?')[0]}: ${r.status}`);
-      const sida = await r.json();
-      radir.push(...sida);
-      if (sida.length < 1000) return radir;
-    }
-  };
   try {
     const [drafts, invoices, cwmap, pguide] = await Promise.all([
       allar('invoice_drafts?select=id,worksite_name,work_month,total_m_vsk,customer_name,kennitala,status,payday_invoice_id&order=id'),

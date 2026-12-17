@@ -1442,7 +1442,7 @@ body[data-tab="reikningatenglar"] #luna-fab{display:none !important}
 <script src="/js/vidbot-regla.js?v=20261216b"></script>
 <script src="/js/timagreining.js?v=20261213g" defer></script>
 <script src="/js/nlsh-sections.js?v=20261111b" defer></script>
-<script src="/js/nlsh-stada.js?v=20261006b" defer></script>
+<script src="/js/nlsh-stada.js?v=20261217a" defer></script>
 <script src="/js/viewmode.js?v=20261213h" defer></script>
 <!-- 16.11.2026: útgáfuvakt — gylltur borði þegar ný útgáfa er komin í loftið (opinn flipi keyrði gamlan kóða allan daginn) -->
 <script src="/js/utgafuvakt.js?v=20261116a" defer></script>
@@ -21664,6 +21664,8 @@ async function renderNLSH(t){
   document.getElementById('nl-refresh').onclick=()=>{ load(); if(window.__nlStadaReload) window.__nlStadaReload(); };
   // Mánaðarlokaskýrslan — sameiginleg eining (js/nlsh-stada.js), sama og á /nlsh.html.
   if(typeof window.mountNlshStada==='function') window.mountNlshStada();
+  // Beint á #nlsh: render keyrir áður en defer-skriftan er komin — án þessa vantaði skýrsluna og öryggisféð.
+  else document.addEventListener('DOMContentLoaded', ()=>{ if(window.mountNlshStada) window.mountNlshStada(); }, {once:true});
   document.querySelectorAll('.nl-range-btn').forEach(b=>{ b.onclick=()=>{ nlDayRange=b.dataset.range; load(); }; });
   // 🔄 Uppfæra gögn úr Drive: finna nýjustu Ajour-skrána → background-innlestur
   // → polla stöðuna → endurhlaða talnaefnið þegar state=done.

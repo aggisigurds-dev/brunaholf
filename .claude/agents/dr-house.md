@@ -58,6 +58,8 @@ Verkið er talið á TVO vegu. Ruglaðu þeim aldrei saman og segðu alltaf hvor
   sjálfkrafa: hækka þarf lokatölu í næsta opna mánuði með hendi (bokari). Mælt 20.11.2026: 14 mánuðir, 2025-09 til 2026-10, allir frosnir,
   samtals 96.819.069 kr m. vsk í `upphaed_man` (FYRIR 5 % geymslufé).
 - **5 % geymslufé** dregst frá í Payday, ALDREI í drögum: reikningur = Efnislisti × 0,95.
+  Uppsafnað öryggisfé stendur efst í Mánaðarlokaskýrslunni (`netlify/functions/_nlsh-oryggisfe.js`: sendur efnislisti −
+  paraður Payday-reikningur per mánuð; mánuður sem parast ekki er ómældur, aldrei 0).
 - **Efnislisti NLSH** = sama glugginn og PDF-ið sem fer til ÞG (skill `gata-manadarlok`).
 
 ### B. Stöðuskýrslan (framvinda, Kjarni `/kjarni/skraning/skyrsla`)

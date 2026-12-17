@@ -16,7 +16,7 @@
   const MON = ['jan','feb','mar','apr','maí','jún','júl','ágú','sep','okt','nóv','des'];
   const mLabel = ym => { const [y,m]=String(ym||'').split('-'); return (MON[(+m)-1]||'')+'. '+y; };
   function fmtTs(s){ const t=new Date(s); if(isNaN(t)) return ''; return t.toLocaleString('is-IS',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }
-  const CSS = ".nl-stada-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px;font-size:13px}\n.nl-skyrsla-h{padding:8px 4px 6px;font-size:13.5px}\n.nl-lok{width:84px;padding:5px 7px;border:1px solid var(--border,#d6dae0);border-radius:7px;font:inherit;font-size:13px;text-align:right;background:var(--card-bg,#fff)}\n.nl-skyrsla .c-stada{background:rgba(10,132,255,.06)} .nl-skyrsla th.c-stada{background:rgba(10,132,255,.12)}\n.nl-skyrsla .c-man{color:var(--text-dim,#5b6673);font-size:12px} .nl-skyrsla .c-lok{color:var(--text,#14181f);font-weight:600}\ntr.nl-diff td{background:rgba(200,48,47,.07)} tr.nl-diff .nl-lok{border-color:#c8302f;font-weight:700}\n.nl-stada-bar select{padding:6px 8px;border:1px solid var(--border,#d6dae0);border-radius:7px;font:inherit;font-size:13px;margin-left:4px}";
+  const CSS = ".nl-stada-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px;font-size:13px}\n.nl-skyrsla-h{padding:8px 4px 6px;font-size:13.5px}\n.nl-lok{width:84px;padding:5px 7px;border:1px solid var(--border,#d6dae0);border-radius:7px;font:inherit;font-size:13px;text-align:right;background:var(--card-bg,#fff)}\n.nl-skyrsla .c-stada{background:rgba(10,132,255,.06)} .nl-skyrsla th.c-stada{background:rgba(10,132,255,.12)}\n.nl-skyrsla .c-man{color:var(--text-dim,#5b6673);font-size:12px} .nl-skyrsla .c-lok{color:var(--text,#14181f);font-weight:600}\ntr.nl-diff td{background:rgba(200,48,47,.07)} tr.nl-diff .nl-lok{border-color:#c8302f;font-weight:700}\n.nl-stada-bar select{padding:6px 8px;border:1px solid var(--border,#d6dae0);border-radius:7px;font:inherit;font-size:13px;margin-left:4px}\n.nl-of{margin:2px 0 10px;padding:9px 12px;border:1px solid var(--border,#d6dae0);border-radius:8px;background:var(--card-bg,#fff);font-size:13.5px;line-height:1.5}\n.nl-of-s{font-size:16px;white-space:nowrap}\n.nl-of summary{cursor:pointer;min-height:32px;line-height:32px;font-size:12.5px;font-weight:600}\n.nl-of-w{overflow-x:auto}\n.nl-of-w .nl-t th,.nl-of-w .nl-t td{padding:6px 7px}\n.nl-of-w .nl-t td.nl-of-om{white-space:normal;text-align:left;min-width:120px}\ntr.nl-of-fr td{background:rgba(201,165,74,.14)}";
   function css(){ if(document.getElementById('nl-stada-css')) return; const st=document.createElement('style'); st.id='nl-stada-css'; st.textContent=CSS; document.head.appendChild(st); }
 
   // ── Staða í lok mánaðar — STAFRÆN ÚTGÁFA SKÝRSLUNNAR til Landsspítalans ─────
@@ -102,6 +102,28 @@
       const ok=document.execCommand('copy'); ta.remove(); return !!ok;
     }catch(_){ return false; }
   }
+  // ── Öryggisfé (verk fa03327c): það sem verktakinn heldur eftir, uppsafnað yfir ALLA senda mánuði ──
+  // Reiknað á þjóninum (_nlsh-oryggisfe.js): uppgjör mánaðar − Payday-reikningur. Ómældur mánuður er aldrei sýndur sem 0.
+  const pros=x=>(+x).toLocaleString('is-IS',{maximumFractionDigits:1})+' %';
+  function oryggisfeHtml(o){
+    if(!o) return '';
+    const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    if(o.villa || o.samtals==null) return `<div class="nl-of" id="nl-oryggisfe">🔒 <b>Öryggisfé haldið eftir: ómælt</b> — ${esc(o.villa||'enginn sendur mánuður parast við Payday-reikning')}</div>`;
+    const maeld=o.maeldir, fravik=o.manudir.filter(l=>l.fravik);
+    // „Haldið eftir" stendur næst mánuðinum svo talan sjáist á síma án hliðarskruns.
+    const linur=o.manudir.map(l=>{
+      const reikn=l.reikningar.map(r=>'R-'+esc(r)).join(', ');
+      const hald = l.haldid==null
+        ? `<td colspan="2" class="nl-of-om"><b>ómælt</b> <span class="nl-note">${esc(l.astaeda)}</span></td>`
+        : `<td><b>${kr(l.haldid)}</b></td><td>${pros(l.hlutfall)}${l.fravik?' ⚠'+(l.drog.length?' <span class="nl-note">drög #'+l.drog.map(esc).join(', #')+'</span>':''):''}</td>`;
+      return `<tr${l.fravik?' class="nl-of-fr"':''}><td>${esc(mLabel(l.month))}</td>${hald}<td>${l.uppgjor==null?'—':kr(l.uppgjor)}</td><td>${l.rukkad==null?'—':kr(l.rukkad)+' <span class="nl-note">'+reikn+'</span>'}</td></tr>`;
+    }).join('');
+    return `<div class="nl-of" id="nl-oryggisfe">
+      <div>🔒 <b>Öryggisfé haldið eftir, uppsafnað: <span class="nl-of-s">${kr(o.samtals)}</span></b> m. vsk <span class="nl-note">(uppgjör − reikningar í Payday)</span></div>
+      <div class="nl-note">${maeld.length} ${maeld.length===1?'mánuður mældur':'mánuðir mældir'}: ${esc(mLabel(maeld[0]))} – ${esc(mLabel(maeld[maeld.length-1]))}${o.omaeldir.length?' · <b>ómælt (ekki með í tölunni): '+o.omaeldir.map(m=>esc(mLabel(m))).join(', ')+'</b>':''}${fravik.length?' · ⚠ munurinn er hvorki 0 né 5 %: '+fravik.map(l=>esc(mLabel(l.month))+' ('+pros(l.hlutfall)+')').join(', '):''}${o.oparadir.length?' · reikningar á greiðandann sem parast ekki við mánuð: '+o.oparadir.map(r=>'R-'+esc(r)).join(', '):''}</div>
+      <details><summary>Sundurliðun per mánuð</summary><div class="nl-of-w"><table class="nl-t"><thead><tr><th>Mánuður</th><th>Haldið eftir</th><th>Hlutfall</th><th>Uppgjör</th><th>Rukkað</th></tr></thead><tbody>${linur}</tbody></table></div></details>
+    </div>`;
+  }
   function stadaTeikna(d){
     stadaGogn=d;
     const t=document.getElementById('nl-stada-t'); if(!t) return;
@@ -117,6 +139,7 @@
         <td class="c-stada"><input class="nl-lok" inputmode="decimal"${l.fryst?' disabled':''} data-verk="${esc(l.verk_nr)}" data-ajour="${l.tillaga!=null?l.tillaga:l.ajour_cum}" value="${l.lokatala==null?'':l.lokatala}" placeholder="${nf1(l.tillaga!=null?l.tillaga:l.ajour_cum)}" title="Tillaga ${nf1(l.tillaga!=null?l.tillaga:l.ajour_cum)} = staða fyrri mánaðar + ${nf1(l.ny_ajour||0)} nýjar í Ajour (Ajour alls: ${nf1(l.ajour_cum)}) — auður reitur = tillagan gildir"></td>
         <td class="c-delta"></td><td class="c-heilar"></td><td class="c-upphaed"></td><td class="c-um"></td></tr>`; }).join('');
     t.innerHTML=`<div class="nl-skyrsla-h"><b>Landsspítalinn 5.–6. hæð — staða í lok ${esc(mLabel(d.month))}</b> <span class="nl-note">· ${valinn.fryst?'🔒 sendur og læstur — leiðréttingar fara í lokastöðu næsta mánaðar og mismunurinn rukkast þar':d.vistad_at?'lokatölur vistaðar '+esc(fmtTs(d.vistad_at)):'engar lokatölur vistaðar fyrir þennan mánuð — Ajour-tölur sýndar'}</span></div>
+      ${oryggisfeHtml(d.oryggisfe)}
       <table class="nl-t nl-skyrsla" id="nl-stada-tafla">
       <thead><tr><th>Verk</th><th>Verkliður</th><th>Fjöldi</th><th>Verð/heild</th>${hdrMan}<th class="c-stada">Staða ${esc(mStutt(d.month))}</th><th>Δ ${esc(mStutt(d.month))}</th><th>Heilar</th><th>Upphæð heild</th><th>Upphæð í ${esc(mStutt(d.month))}</th></tr></thead>
       <tbody>${rows}</tbody>
