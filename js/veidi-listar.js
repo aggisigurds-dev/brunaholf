@@ -30,19 +30,19 @@
   const KORT = {
     amber_felog: {
       listi: 'amber', eining: 'félög', einingEt: 'félag',
-      skyring: 'Félög þar sem tæki voru skoðuð 2026 en engin úttektarskýrsla 2026 er á skrá — skýrslan er eftir.',
+      skyring: 'Félög þar sem tæki voru skoðuð 2026 en engin úttektarskýrsla 2026 er á skrá. Talan telur líka skoðanir fyrir yfirtökuna 04.05.2026 (þær tilheyra fyrri eigendum), félög með aðeins ónýt tæki og skoðanir í nóvember–desember þar sem skýrslan er ekki komin enn.',
     },
     rukkud_an_skyrslu: {
       listi: 'rukkud_an_skyrslu', eining: 'staðir', einingEt: 'staður',
-      skyring: 'Þjónustustaðir sem eiga reikning 2026 á skrá en enga skýrslu 2026.',
+      skyring: 'Þjónustustaðir sem eiga reikning 2026 á skrá en enga skýrslu 2026. Talan telur líka reikninga fyrri eigenda (Stólpi fyrir yfirtöku), búðarsölu og brunakerfisreikninga sem hafa sína eigin skýrslu; raunveruleg gloppa er aðeins lítill hluti.',
     },
     gleymd_felog: {
       listi: 'gleymd', eining: 'félög', einingEt: 'félag', krefstInnskraningar: true,
-      skyring: 'Félög sem eiga skýrslur eða samninga á skrá en enginn staður þeirra er merktur „í þjónustu“.',
+      skyring: 'Félög sem eiga skýrslur eða samninga á skrá en enginn staður þeirra er merktur „í þjónustu“. Flest eiga aðeins gömul skjöl og enga virkni 2026.',
     },
     bundle_reikn_vantar: {
       listi: 'bundle_gloppur', filt: 'vantar_reikning', eining: 'pör', einingEt: 'par',
-      skyring: 'Skýrsla 2026 er til en enginn reikningur — órukkuð vinna.',
+      skyring: 'Skýrsla 2026 er til en enginn reikningur — órukkuð vinna, nema þegar búið er að ákveða að rukka ekki (skoðun fyrir yfirtöku, kreditfærður reikningur).',
     },
     bundle_skyrsla_vantar: {
       listi: 'bundle_gloppur', filt: 'vantar_skyrslu', eining: 'pör', einingEt: 'par',
