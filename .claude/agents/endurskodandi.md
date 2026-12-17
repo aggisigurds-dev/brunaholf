@@ -185,6 +185,15 @@ lýsingu er notað R-númer eða `fyrirtaeki.id`.
   ÓLEYST, gögn sem Agnar og sala-reikningar ákveða: faldar sölur með greiddan Payday-reikning (R-000017/R-000527/R-000528),
   4 greiddir Payday-reikningar sem appið hefur ógilt eða kreditfært (172.287), 8 lokaðar sölur sem eru CANCELLED/CREDIT í Payday
   (244.169), 4 sölur með aðra upphæð en útgefinn reikningur. Mánuðir í Tekjuliðum (unnið) ≠ mánuðir í árstöflu (söludagur): báðar réttar.
+- **17.12.2026 — Rekstrar- og efnahagsreikningur smíðaður (verk a6b632f1).** `/api/rekstrarreikningur?ar=` + hub-flipinn Rekstrarreikningur
+  (`rekstrarreikningur.html`), aðeins lestur og aðeins Admin; reglurnar eru í `netlify/functions/_rekstrarreikningur.js` (hrein föll, próf í
+  `test/rekstrarreikningur.test.js`). Notar tekjufallið úr `_rekstur.js` óbreytt; Brunahólf = Payday PAID+SENT án vsk (EKKI `solur`, sem er Slökkvitækis).
+  Reglur sem má ekki brjóta: ómælt er null með ástæðu, aldrei 0; kostnaðarverð með `kostnadarverd_aaetlun` (eða verð án heimildar) merkt áætlað (~);
+  sölulínur utan vöruskrár gera vörunotkun að lægri mörkum (↓) og framlegð að efri mörkum (↑); `lager`-innkaup Slökkvitækis eru í birgðum, ekki
+  kostnaði; Brunahólf hefur enga talda birgðaskrá (`bh_vorur`) svo lagerinnkaup eru gjaldfærð; handbært fé úr `bok_bankafaerslur.stada` (ekki
+  `bank_transactions`, sem endar í maí/júní); kröfur Slökkvitækis úr Payday-speglinum (SENT, ekki kreditfærð/ógild sala; CANCELLED með nýrri SENT/PAID undir
+  sama reference er endurútgáfa) og Brunahólfs úr Kröfu yfirliti (tier 1). Laun, afskriftir, viðskiptaskuldir, VSK-skuld og eigið fé: ómælt — engin
+  gögn til; þegar Agnar vill slá laun inn þarf nýjan geymslustað á þjóni (ekkert slíkt er til í þessu repói).
 - **13.12.2026 — Birgðavirði + drög að rekstrar-/efnahagsreikningi Slökkvitækis (Agnar #89).** Mælt, ekki
   giskað — sjá `tekjutengingar-kort-2026.md`, kaflinn „Birgðir, kostnaður og staðan …“: birgðavirði
   5.247.349 kr er LÁGMARK (aðeins 30/142 vörur verðlagðar). Tekjur 2026 til dags 47.655.514 kr, mælt

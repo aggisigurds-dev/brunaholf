@@ -178,3 +178,16 @@ reitnum núllstillir BÁÐA dálkana (innsláttur án tilvísunar er ekki "stað
 ágiskun). Ný flís **„Giskuð kaupverð N"** við hliðina á „Þarf að panta" — fjöldi vara með
 `kostnadarverd_aaetlun` skráð; smellt síar listann á bara þær, svo það sést í einu lagi hvað er eftir
 að vinna niður (73 af 103 fýsískum vörum í dag, 13.12.2026).
+
+## Rekstrar- og efnahagsreikningur — SMÍÐAÐ 17.12.2026 (verk a6b632f1)
+
+Uppfærsla á köflunum hér að ofan: efnahagsreikningurinn er nú smíðaður úr því sem MÆLIST, og allt annað er sýnt ómælt með ástæðu.
+Slóð `/api/rekstrarreikningur` (aðeins Admin, aðeins lestur), hub-flipi „Rekstrarreikningur“; reglur í `_rekstrarreikningur.js`.
+- **Handbært fé:** `bok_bankafaerslur.stada` (Bókhald → Banki) nær fram í desember; `bank_transactions` (sem kaflinn hér að ofan nefnir) endar enn í maí/júní og er
+  aðeins notuð til að sýna hvenær hún endar. Kortareikningar hafa enga stöðu (ómælt). Neikvæð staða = yfirdráttur í skuldum.
+- **Birgðir:** Slökkvitæki `vorur.birgdir × kostnadarverd` (áþreifanlegar vörur; Þjónusta, Vinna og akstur, Leiga eru ekki birgðir), áætlað/óskráð/skráð verð sundurliðað.
+  Brunahólf: `bh_vorur` er ótalin (`talid_at` tómt) → ómælt, ekki 0.
+- **Viðskiptaskuldir:** ómælt. Pörun innkaupareikninga við bankagreiðslu (`bok_paranir`, `bank_tx_id`) nær nánast engu; þekjan er reiknuð og birt í ástæðunni.
+- **VSK til greiðslu:** ómælt hér; uppgjörið (reiknað, skilað, greitt) er í Bókhaldi → VSK-tímabil (`bok-yfirlit`).
+- **Laun og afskriftir:** engin gögn → ómælt; hagnaður ómældur. Aðeins „mæld afkoma fyrir laun og afskriftir“ er sýnd, með ↑ (efri mörk).
+- **Vörunotkun:** núverandi `kostnadarverd` × seld sölulína (engin verðsaga). Línur sem ná ekki í `vorur` (þjónusta eða óskráðar vörur) eru taldar og sýndar; talan er lægri mörk.
