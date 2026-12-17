@@ -16,6 +16,7 @@
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const { thekja } = require('./_thekja');
 
 // Veiði-grunnlínan, tekin 2026-07-30 fyrir veiðina (STAÐREYNDIR §2).
 // FAST — staða um mánuði síðan. Aldrei færa dags yfir á í dag; ný kort bætast við, grunnlínan stendur.
@@ -34,12 +35,8 @@ const BASELINE = {
   skyrslur_2026: 294,
   skyrslur_2026_reviewed: 14,
   gleymd_felog: 56,
-  // 📦 Bundle-pör (skýrsla + reikningur per ári) — grunnlína tekin 2026-07-31 við
-  // stofnun skotmarksins úr v_bundle_coverage (yr=2026). Reglan sjálf-matchar áfram
-  // eftir því sem skýrslur (customer_documents) og reikningar (solur.source) verða til.
-  bundle_por: 69,               // 2026 pör KLÁRUÐ (skýrsla + app-reikningur bæði til)
-  bundle_reikn_vantar: 153,     // 2026 skýrslur með ENGAN reikning (hvorki app né Payday)
-  bundle_skyrsla_vantar: 7,     // 2026 app-reikningar með enga skýrslu á skrá
+  // 📦 Bundle-pör eiga enga grunnlínu lengur: talningarreglan breyttist 17.12.2026 (_thekja.js telur reikninga á skrá),
+  // svo gamla talan (69 / 153 / 7 úr sýninni einni) og ný tala eru ekki sama mælingin.
 };
 
 function cors(){ return { 'Access-Control-Allow-Origin':'*', 'Access-Control-Allow-Headers':'Content-Type', 'Access-Control-Allow-Methods':'GET,OPTIONS' }; }
@@ -54,6 +51,13 @@ async function sbGet(path){
     if(rows.length<1000) break;
   }
   return out;
+}
+
+// _thekja flettir sjálft með limit/offset, svo engin Range-haus hér.
+async function thekjuSaekja(path){
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: sbHeaders() });
+  if(!r.ok) throw new Error('thekja '+r.status+' '+(await r.text()).slice(0,140));
+  return r.json();
 }
 
 // Talning REIKNUÐ Í SQL — `Prefer: count=exact` + HEAD skilar aðeins hausnum
@@ -108,21 +112,24 @@ async function tolurHamur(){
   //    heitir öðru nafni í sýninni (v_veidin_amber á `nafn`, ekki `felag`) — og
   //    sbCount kyngir því sem null. HEAD sækir engar raðir hvort eð er, svo `*`
   //    kostar ekkert og getur ekki brotnað á dálkanafni.
-  const bundleN = (stada) => sbCount('v_bundle_coverage?yr=eq.' + curYear + '&stada=eq.' + stada + '&select=*');
-  const [tolur, huntRows, amberN, enginSkN, rukkudN, porN, reiknN, skyrslaN,
-         systkiniN, blobN, hudN, driveN, allsN] = await Promise.all([
+  // Pörin eru leiðrétt (_thekja.js): talið úr sýninni einni sagði hún 144 órukkaða þar sem 17 voru.
+  const pörin = thekja(thekjuSaekja, curYear).catch(() => null);
+  const [tolur, huntRows, amberN, enginSkN, rukkudN, radir,
+         systkiniN, blobN, hudN, driveN] = await Promise.all([
     sbGet('v_veidin_tolur?select=*'),
     sbGet('v_veidin_hunt_tolur?select=*').catch(() => []),
     sbCount('v_veidin_amber?select=*'),
     sbCount('v_veidin_engin_skyrsla?select=*'),
     sbCount('v_veidin_rukkud_an_skyrslu?select=*'),
-    bundleN('klarad'), bundleN('vantar_reikning'), bundleN('vantar_skyrslu'),
+    pörin,
     sbCount('v_veidin_systkini_kt?select=*'),
     sbCount('v_veidin_blob_graen?select=*'),
     sbCount('v_veidin_hud_buid_gloppa?select=*'),
     sbCount('v_veidin_drive_tvitok?select=*'),
-    sbCount('v_bundle_coverage?yr=eq.' + curYear + '&select=*'),   // nefnari „Pör kláruð"
   ]);
+  const talan = (stada) => radir ? radir.filter(r => r.stada === stada).length : null;
+  const porN = talan('klarad'), reiknN = talan('vantar_reikning'), skyrslaN = talan('vantar_skyrslu');
+  const allsN = radir ? radir.length : null;                       // nefnari „Pör kláruð"
   // 💰 Peningasýnirnar (07.11.2026) — mælingar úr rannsóknarlotunum sem fundu um 1,5 m.kr.
   // Þær eru EINANGRAÐAR: `Promise.all` að ofan má ekki brotna þótt sýn vanti, og sbCount
   // skilar null í stað þess að birta 0 sem staðreynd. Engin grunnlína — nýtt skotmark.
@@ -176,7 +183,7 @@ exports.handler = async (event) => {
       sbGet('v_veidin_amber?select=*&order=taeki_skodud.desc'),
       sbGet('v_veidin_engin_skyrsla?select=*&order=felag.asc.nullslast'),
       sbGet('v_veidin_rukkud_an_skyrslu?select=*&order=felag.asc.nullslast'),
-      sbGet('v_bundle_coverage?yr=eq.' + curYear + '&select=*'),
+      thekja(thekjuSaekja, curYear),
     ]);
     const t = tolur[0] || {};
     // Hunt-listar: einangrað svo gamla veiðin brotni ekki ef sýn vantar.

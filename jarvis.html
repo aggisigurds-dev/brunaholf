@@ -1664,13 +1664,15 @@ var SFR_ROD = ['jarvis','bokari','sara-coworker','sara-organizer','kunnaskra','s
   'hradi','tengingar','kerfisheilsa','rambo','hype','rukkari','oryggi','prentun','kort','elon-musk','natalie','joker',
   'eldklar-postur','samthykktir'];
 var SFR_TAKN = { 'netvordur':'🛡️', 'adstod':'🆘', 'bord-flettur':'📋', 'sala-reikningar':'🧾', 'thema':'🎨', 'framendi':'🖥️', 'villuleit':'🔍' };
-var SFR_MERKI_KLASI = { '🔴':'sfr-raud', '🟡':'sfr-gul', '⚪':'sfr-hvit', '🟢':'' };
+var SFR_MERKI_KLASI = { '🔴':'sfr-raud', '🟡':'sfr-gul', '⚪':'sfr-hvit', '▫':'sfr-hvit', '🟢':'' };
+// 17.12.2026: grænt þýðir „mælt og uppfært". Agent sem vísar í enga kóðaskrá er ómældur, ekki grænn (16 slíkir sýndust „uppfærður").
+function sfrMerki(a){ var m = a.merki || '🟢'; return (m === '🟢' && a.gaetir === 0) ? '▫' : m; }
 
 function sfrDags(iso){ return iso ? iso.slice(8,10)+'.'+iso.slice(5,7)+'.'+iso.slice(0,4) : '—'; }
 function sfrEsc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
 function sfrRod(a, nafn, emoji, auka){
-  var merki = a.merki || '🟢';
+  var merki = sfrMerki(a);
   // Lýsingin úr skránni er langur frontmatter-texti — ein setning (eða 72 stafir) dugar í röðina, restin í title.
   var hlut = SFR_HLUTVERK[a.nafn] || ((a.lysing || '').split(/(?<=[.!?])\s|\s[—–-]\s/)[0] || '').slice(0, 72).replace(/[\s,;:]+$/, '') ;
   if(!SFR_HLUTVERK[a.nafn] && (a.lysing || '').length > hlut.length) hlut += '…';
@@ -1680,7 +1682,7 @@ function sfrRod(a, nafn, emoji, auka){
     '\n' + a.slod + ' (' + a.heim + ')';
   var skyr = merki === '🔴' ? (a.daudir && a.daudir.length ? 'dauður vísir' : a.breytt + ' á eftir')
            : merki === '🟡' ? a.breytt + ' á eftir'
-           : merki === '⚪' ? 'ósnertur 30+ d' : 'uppfærður';
+           : merki === '⚪' ? 'ósnertur 30+ d' : merki === '▫' ? 'engar skrár að mæla' : 'uppfærður';
   return '<div class="sfr-rod ' + (auka || '') + ' ' + (SFR_MERKI_KLASI[merki] || '') + '" title="' + sfrEsc(title) + '">' +
     '<span class="sfr-e">' + (emoji || '•') + '</span>' +
     '<span class="sfr-n">' + sfrEsc(nafn) + '</span>' +
@@ -1714,7 +1716,7 @@ function teiknaSerfraedinga(j){
   var lenRadir = len.map(function(a){ return sfrRod(a, a.nafn, SFR_TAKN[a.nafn] || '▫', 'sfr-dim'); });
   var skRadir  = skills.map(function(a){ return sfrRod(a, a.nafn, SFR_TAKN[a.nafn] || '◦', a.nafn === 'villuleit' ? 'sfr-vl' : 'sfr-dim'); });
 
-  var teljari = {}; allt.forEach(function(a){ teljari[a.merki] = (teljari[a.merki] || 0) + 1; });
+  var teljari = {}; allt.forEach(function(a){ var m = sfrMerki(a); teljari[m] = (teljari[m] || 0) + 1; });
   // 16.12.2026: sami agentinn býr í báðum repóum og var talinn tvisvar. Haus og hópar telja nöfn; skrárnar í sviga.
   var einstakir = function(l){ var s = {}; l.forEach(function(a){ s[a.nafn] = 1; }); return Object.keys(s).length; };
   var talid = function(l){ var n = einstakir(l); return n + (n !== l.length ? ' (' + l.length + ' skrár)' : ''); };
@@ -1734,8 +1736,8 @@ function teiknaSerfraedinga(j){
     (vilt ? ' <span class="sfr-vilt">· ' + vilt + ' þarf athygli</span>' : '');
   var fot = document.getElementById('sfr-fot');
   if(fot) fot.innerHTML = 'Staða úr git til ' + sfrDags(j.nyjast) + ' · ' +
-    ['🟢','🟡','🔴','⚪'].map(function(m){ return m + (teljari[m] || 0); }).join(' ') +
-    ' · 🟢 uppfærður · 🟡 1–5 skrár á eftir · 🔴 6+ eða dauður vísir · ⚪ ósnertur 30+ daga';
+    ['🟢','🟡','🔴','⚪','▫'].map(function(m){ return m + (teljari[m] || 0); }).join(' ') +
+    ' · 🟢 uppfærður · 🟡 1–5 skrár á eftir · 🔴 6+ eða dauður vísir · ⚪ ósnertur 30+ daga · ▫ engar skrár að mæla';
   return true;
 }
 
@@ -2015,8 +2017,10 @@ async function sakja(){
         const skjolL = ((VEIDI_FULL||{}).listar||{}).skjol_an_ars;
         if (c.k==='skjol_an_ars' && nu===1 && skjolL && skjolL[0])
           extra += (extra?' · ':'')+'doc '+skjolL[0].doc_id;
-        return '<div class="vkort'+(jakt?' jakt':'')+'"><h3>'+esc(c.t)+'</h3><div class="big"><span class="tala">'+esc(nu)+'</span> <span class="dlt '+cls+'">'+dlt+'</span></div>'+
-          '<div class="base">grunnlína '+(b.dags||GRUNN_DAGS)+' (staða um mánuði síðan): '+esc(grunn)+(extra?('<br>'+esc(extra)):'')+'</div></div>';
+        // Engin grunnlína (pörin: talningarreglan breyttist 17.12.2026) → hvorki „undefined" né „±0".
+        var base = grunn == null ? 'engin grunnlína' : 'grunnlína '+(b.dags||GRUNN_DAGS)+' (staða um mánuði síðan): '+esc(grunn);
+        return '<div class="vkort'+(jakt?' jakt':'')+'"><h3>'+esc(c.t)+'</h3><div class="big"><span class="tala">'+esc(nu == null ? '—' : nu)+'</span>'+(grunn == null ? '' : ' <span class="dlt '+cls+'">'+dlt+'</span>')+'</div>'+
+          '<div class="base">'+base+(extra?('<br>'+esc(extra)):'')+'</div></div>';
       }
       function huntKortHtml(c){
         const nu = n[c.k];

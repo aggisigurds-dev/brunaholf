@@ -279,7 +279,23 @@ const list = [...entries.values()].map(e => {
 }).sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name, 'is'));
 
 const kortin = [['brunaholf', BH], ['slokkvitaeki', SL], ['kjarni', KJ]].map(([r, d]) => readSidukort(r, d)).filter(Boolean);
-const pages = kortin.flatMap(k => k.sidur);
+
+/* 17.12.2026: þekjan taldi aðeins það sem hafði verið skráð á kortið — „105/105 með eiganda" þótt síður vantaði á það.
+   Síða sem kóðinn á en kortið ekki telst nú án eiganda. API-leiðir eru ekki síður og bætast ekki við. */
+function utanKorts(k) {
+  let drog;
+  try { drog = JSON.parse(cp.execFileSync(process.execPath, [path.join(__dirname, 'sidukort-fraedi.cjs'), '--repo', k.dir], { encoding: 'utf8', maxBuffer: 32e6 })).sidur; }
+  catch (e) { console.warn(`  ! ${k.repo}: gat ekki lesið síður úr kóðanum (${e.message.slice(0, 80)})`); return []; }
+  const til = new Set();
+  for (const p of k.sidur) {
+    til.add(p.id); if (p.leid) til.add(p.leid);
+    for (const f of p.skilgreind) if (/\.html$/.test(f) && f !== 'index.html') til.add(f);
+  }
+  return drog.filter(p => p.tegund !== 'api' && !til.has(p.id) && !til.has(p.leid) && !p.skilgreind.some(f => til.has(f)))
+    .map(p => ({ vefur: k.vefur, repo: k.repo, id: String(p.id), titill: p.titill || String(p.id), tegund: p.tegund, leid: p.leid,
+      skilgreind: arr(p.skilgreind), yfir: null, eigandi: null, undiragentar: [], kveikjuord: [], merki: 'ekki á korti' }));
+}
+const pages = kortin.flatMap(k => k.sidur.concat(utanKorts(k)));
 const thekja = computeCoverage(pages, list, kortin);
 
 /* ── EKKI TAPA ÞVÍ SEM BÝR Á ANNARRI VÉL (07.11.2026) ────────────────────────────────────────

@@ -48,3 +48,21 @@ test('vélar: skýjalotur (Linux-mappa) teljast ekki, Windows-vél úr lotu tels
   const d = JSON.parse((await VH.handler({ httpMethod: 'GET', headers: {} })).body);
   assert.deepEqual(d.velar.map((v) => v.vel).sort(), ['A', 'B']);
 });
+
+// Vélarrými (17.12.2026): Slökkvitæki-mælarnir sýndu allir forsíðuna; nú miðgildi hverrar síðu úr notkun.
+const VR = require('../netlify/functions/velarrymi.js');
+test('vélarrými: hver mælir á sína síðu, engin mæling er n=0 og grunnlína þarf þrjár eldri', () => {
+  const t = Date.parse('2026-12-17T12:00:00Z');
+  const rod = (syn, dogum, ms) => ({ syn, at: new Date(t - dogum * 864e5).toISOString(), rest_sidast_ms: ms });
+  const s = VR.samantekt([
+    rod('bord', 1, 800), rod('verkbord', 2, 1000),                  // samheiti sömu síðu leggjast saman
+    rod('sala', 3, 500), rod('sala', 40, 900), rod('sala', 41, 700), rod('sala', 50, 800),
+    rod('arsskodun', 40, 4000),
+  ], t);
+  assert.deepEqual([s.verkbord.n, s.verkbord.ms, s.verkbord.grunnur], [2, 900, null]);
+  assert.deepEqual([s.sala.n, s.sala.ms, s.sala.gn, s.sala.grunnur], [1, 500, 3, 800]);
+  assert.deepEqual([s.arsskodun.n, s.arsskodun.ms, s.arsskodun.grunnur], [0, null, null]);
+  assert.equal(s.geymsla.n, 0);
+  const vant = require('fs').readFileSync(require('path').join(__dirname, '..', 'afkastavakt.html'), 'utf8');
+  for (const lykill of Object.keys(VR.SIDUR)) assert.ok(vant.includes("['" + lykill + "',"), 'mæli vantar í Vélarrými: ' + lykill);
+});

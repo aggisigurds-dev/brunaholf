@@ -16,6 +16,7 @@ const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const ANTHROPIC    = process.env.ANTHROPIC_API_KEY;
 const SELF         = process.env.URL || 'https://brunaholf.netlify.app';
+const { thekja }   = require('./_thekja');
 
 /* ── sviðin ───────────────────────────────────────────────────────────────── */
 const SVID = {
@@ -119,7 +120,7 @@ function avarp(notandi, kyn) {
 
 async function safnaPor() {
   const ar = new Date().getFullYear();
-  const raðir = await sb(`v_bundle_coverage?yr=eq.${ar}&select=kind,stada`);
+  const raðir = await thekja(sb, ar);
   const t = {};
   (raðir || []).forEach(r => {
     const k = `${r.kind}/${r.stada}`;
@@ -132,6 +133,7 @@ async function safnaPor() {
     vantar_reikning: summa('vantar_reikning'),
     vantar_skyrslu:  summa('vantar_skyrslu'),
     reikn_payday:    summa('reikn_payday'),
+    reikningur_a_skra: (raðir || []).filter(r => r.reikningur_a_skra).length,   // þar af klárað með reikningi úr Stólpa/Drive
     sundurlidad: t,
   };
 }
@@ -210,8 +212,9 @@ async function safnaGogn() {
 async function safnaSkjol() {
   const j = await apiGet('/api/service-gaps');
   const c = j.counts || {};
-  return { tengd_skjol: c.linked_total || 0, med_stad: c.med_stad || 0,
-    an_stadar: c.an_stadar || 0, otengd: c.unlinked || 0 };
+  // linked_total/med_stad/an_stadar telja FÉLÖG (ekki skjöl); aðeins unlinked telur skjöl.
+  return { felog_med_skjol_utan_thjonustu: c.linked_total || 0, thar_af_med_stad: c.med_stad || 0,
+    thar_af_an_stadar: c.an_stadar || 0, otengd_skjol: c.unlinked || 0 };
 }
 // ── 💥 Hraði (Willis) — mælir 2 lykil-endapunkta raðbundið (engin sprengja) ─
 async function safnaHradi() {
@@ -281,7 +284,7 @@ async function safnaJarvis() {
     q(sbCount('verkefnalisti?status=eq.i_vinnu'), null),
     q(apiGet('/api/kerfisheilsa'), { counts: {}, services: [] }),
     q(apiGet('/api/debtors'), { totals: {} }),
-    q(sbCount(`v_bundle_coverage?yr=eq.${ar}&stada=eq.vantar_reikning`), null),
+    q(thekja(sb, ar).then(r => r.filter(x => x.stada === 'vantar_reikning').length), null),
     q(sb('v_veidin_hunt_tolur?select=*').then(r => (r && r[0]) || {}), {}),
   ]);
   const hc = heilsa.counts || {};

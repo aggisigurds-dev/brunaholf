@@ -1,6 +1,6 @@
 {
  "utgafa": 1,
- "nyjast": "2026-12-08",
+ "nyjast": "2026-12-17",
  "throskuldur": 6,
  "osnert_dagar": 30,
  "uppspretta": "slokkvitaeki/tools/audit-agentar.cjs --json",
@@ -15,10 +15,25 @@
    "sidast": "2026-12-03",
    "skrif": 8,
    "gaetir": 5,
-   "breytt": 1,
+   "breytt": 4,
    "daudir": [],
    "merki": "🟡",
    "lysing": "AI-aðstoðarmaðurinn í Slökkvitæki-appinu — Customer brief (237), 🤖 banner-spjald (238), Aðstoðarmiðstöð (239) og forsíðu-aðstoðarmaðurinn (344). Notaðu þegar u"
+  },
+  {
+   "nafn": "anastasia",
+   "tegund": "agent",
+   "heim": "slokkvitaeki",
+   "slod": ".claude/agents/anastasia.md",
+   "hud": "Anastasia",
+   "emoji": "✉️",
+   "sidast": "2026-12-13",
+   "skrif": 2,
+   "gaetir": 3,
+   "breytt": 3,
+   "daudir": [],
+   "merki": "🟡",
+   "lysing": "Anastasia ✉️ — póstsvör til VIÐSKIPTAVINA Slökkvitækis ehf úr hólfunum þremur (eldklar@, bokhald@eldklar, slokkvitaeki@brunaholf). Þekkir hvað liggur á að svara"
   },
   {
    "nafn": "arnold",
@@ -27,8 +42,8 @@
    "slod": ".claude/agents/arnold.md",
    "hud": null,
    "emoji": null,
-   "sidast": "2026-12-03",
-   "skrif": 2,
+   "sidast": "2026-12-15",
+   "skrif": 10,
    "gaetir": 0,
    "breytt": 0,
    "daudir": [],
@@ -45,9 +60,9 @@
    "sidast": "2026-12-03",
    "skrif": 6,
    "gaetir": 8,
-   "breytt": 0,
+   "breytt": 5,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Indiana Jones 🤠 — les innkaupareikning eða póst og úrskurðar hvort kaupin eru (a) KOSTNAÐUR, (b) ENDURSÖLUVARA á lager → vorur/birgdir/innkaupapantanir, eða (c"
   },
   {
@@ -72,12 +87,12 @@
    "slod": ".claude/agents/bord-flettur.md",
    "hud": null,
    "emoji": null,
-   "sidast": "2026-12-07",
-   "skrif": 81,
+   "sidast": "2026-12-16",
+   "skrif": 84,
    "gaetir": 60,
-   "breytt": 3,
+   "breytt": 15,
    "daudir": [],
-   "merki": "🟡",
+   "merki": "🔴",
    "lysing": "Flettur, borð og navigation í Slökkvitæki-appinu — Þjónustuborð (368) og undirborð, Bakendi, Bílstjóri, Aksturslisti, URL-routing (218), bakk (3 lög) og app-síð"
   },
   {
@@ -102,12 +117,12 @@
    "slod": ".claude/agents/center-hotel.md",
    "hud": "Center Hótel-agentinn (kúnna-agent, engin rödd)",
    "emoji": "🏨",
-   "sidast": "2026-12-07",
-   "skrif": 8,
+   "sidast": "2026-12-16",
+   "skrif": 17,
    "gaetir": 2,
-   "breytt": 1,
+   "breytt": 0,
    "daudir": [],
-   "merki": "🟡",
+   "merki": "🟢",
    "lysing": "Center Hótel-agentinn 🏨 — ber alla söguna um Center Hotels (Miðbæjarhótel/Centerhotels ehf., kt 450905-1430, 11 hótel, Melissa) svo hún sé aldrei rannsökuð aft"
   },
   {
@@ -117,9 +132,9 @@
    "slod": ".claude/agents/dolph-lundgren.md",
    "hud": null,
    "emoji": null,
-   "sidast": "2026-12-03",
-   "skrif": 2,
-   "gaetir": 0,
+   "sidast": "2026-12-16",
+   "skrif": 3,
+   "gaetir": 1,
    "breytt": 0,
    "daudir": [],
    "merki": "🟢",
@@ -132,10 +147,10 @@
    "slod": ".claude/agents/elon-musk.md",
    "hud": "Elon Musk",
    "emoji": "⚡",
-   "sidast": "2026-12-03",
-   "skrif": 19,
-   "gaetir": 11,
-   "breytt": 2,
+   "sidast": "2026-12-16",
+   "skrif": 20,
+   "gaetir": 12,
+   "breytt": 3,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Elon Musk — byggingarstjóri rafkerfisins. As-built yfir tengingar á staðnum: útreikningar (verð, VSK, afsláttur, KPI, TÆKI, FULLBÚIÐ), skjala-lyklar (fyrirtaeki"
@@ -150,7 +165,7 @@
    "sidast": "2026-12-03",
    "skrif": 14,
    "gaetir": 12,
-   "breytt": 2,
+   "breytt": 5,
    "daudir": [],
    "merki": "🟡",
    "lysing": "M (Judi Dench) 🕴️ — stjóri fyrirtækja í þjónustu. Opnar hvert mál um eitt fyrirtæki á charlize_yfirlit(kt) og kúnnaminni, vísar á sérfræðing (kunnaskra: kt/rek"
@@ -177,12 +192,12 @@
    "slod": ".claude/agents/heimaleiga.md",
    "hud": "Heimaleigu-agentinn (kúnna-agent, engin rödd)",
    "emoji": "🏘️",
-   "sidast": "2026-12-03",
-   "skrif": 16,
+   "sidast": "2026-12-10",
+   "skrif": 20,
    "gaetir": 1,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Heimaleigu-agentinn 🏘️ — ber alla söguna um Heimaleigu-hópinn (11 kennitölur, 19 eignir, Dimka og Eva) svo hún sé aldrei rannsökuð aftur: hver greiðir fyrir hv"
   },
   {
@@ -195,9 +210,9 @@
    "sidast": "2026-12-03",
    "skrif": 5,
    "gaetir": 7,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Rain Man 🔢 — les ALLA innkomna reikninga og kvittanir: viðhengi úr eldklar@-póstinum (tafla kostnadur) og myndir og skrár sem Agnar setur í Vasann. Les seljand"
   },
   {
@@ -207,10 +222,10 @@
    "slod": ".claude/agents/joker.md",
    "hud": "Joker",
    "emoji": "🃏",
-   "sidast": "2026-12-03",
-   "skrif": 32,
-   "gaetir": 27,
-   "breytt": 6,
+   "sidast": "2026-12-11",
+   "skrif": 34,
+   "gaetir": 28,
+   "breytt": 8,
    "daudir": [],
    "merki": "🔴",
    "lysing": "Hönnuðurinn — lagar útlit, farsímaskjái (mobile view) og hannar skjái/app-view í Slökkvitæki-appinu. Notaðu þegar síða eða flipi lítur illa út, brotnar eða er þ"
@@ -225,9 +240,9 @@
    "sidast": "2026-12-03",
    "skrif": 5,
    "gaetir": 7,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Kerfisrýnirinn (Stephen Hawking) — fer yfir breytingu á ÖLLU kerfinu í einu, tölvu, síma og öppum, á þremur vefjum (Slökkvitæki-appið, Brunahólfs-hubbinn, Kjarn"
   },
   {
@@ -240,7 +255,7 @@
    "sidast": "2026-12-03",
    "skrif": 10,
    "gaetir": 25,
-   "breytt": 7,
+   "breytt": 15,
    "daudir": [],
    "merki": "🔴",
    "lysing": "Kóðafræðingurinn (Lisbeth Salander) — gætir þess að RÉTTA aðferðin sé notuð í kóðavinnu í Slökkvitæki-appinu: patch-mynstrið (IIFE, wrap, ?v= cache-bump), engin"
@@ -255,9 +270,9 @@
    "sidast": "2026-12-03",
    "skrif": 8,
    "gaetir": 7,
-   "breytt": 0,
+   "breytt": 4,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Kortin og geocode-kerfið — Leaflet, mapfix-merkin, Nominatim-proxyið, Staðfangaskrá HMS, geocode_cache lögin þrjú og kill-dots sagan. Notaðu þegar pinnar vantar"
   },
   {
@@ -267,12 +282,12 @@
    "slod": ".claude/agents/kunnaskra.md",
    "hud": "Charlize",
    "emoji": "❄️",
-   "sidast": "2026-12-03",
-   "skrif": 18,
+   "sidast": "2026-12-17",
+   "skrif": 19,
    "gaetir": 18,
-   "breytt": 1,
+   "breytt": 0,
    "daudir": [],
-   "merki": "🟡",
+   "merki": "🟢",
    "lysing": "Viðskiptavina-líkanið (customers_base/fyrirtaeki/uttaeki/vidskiptavinir), DB-skema, base-sameining og póst-merki/póstnúmer á fyrirtækjum. Notaðu fyrir kúnna, ke"
   },
   {
@@ -285,7 +300,7 @@
    "sidast": "2026-12-03",
    "skrif": 5,
    "gaetir": 4,
-   "breytt": 1,
+   "breytt": 2,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Elle Woods ⚖️ — lög og reglugerðir sem snerta Slökkvitæki og Brunahólf: brunavarnalög og -reglugerðir (75/2000, 112/2012, 723/2017, 1067/2011, 1068/2011), starf"
@@ -300,9 +315,9 @@
    "sidast": "2026-12-03",
    "skrif": 12,
    "gaetir": 7,
-   "breytt": 0,
+   "breytt": 2,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Natalie 🌸 — staðreyndayfirferð: ber saman það sem kerfið SEGIR og það sem er RAUNVERULEGA í gögnunum og skrifar niðurstöðuna á factcheck_bord. Kallaðu á hana s"
   },
   {
@@ -312,12 +327,12 @@
    "slod": ".claude/agents/netvordur.md",
    "hud": null,
    "emoji": null,
-   "sidast": "2026-12-03",
-   "skrif": 19,
-   "gaetir": 18,
-   "breytt": 4,
+   "sidast": "2026-12-15",
+   "skrif": 20,
+   "gaetir": 19,
+   "breytt": 9,
    "daudir": [],
-   "merki": "🟡",
+   "merki": "🔴",
    "lysing": "Netvörður — gætir öryggisnetsins: kallaðu á hann ÁÐUR og EFTIR breytingu á vörðum leiðum (reikninga-OUT 10/233/254, kennitala 121/pos.js, payday-push, tilbúið 1"
   },
   {
@@ -330,9 +345,9 @@
    "sidast": "2026-12-03",
    "skrif": 10,
    "gaetir": 3,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Óðinn 👁️ — UMSJÓNARMAÐUR SAMÞYKKTA OG VERKEFNALISTANS, ráðinn af Agnari 16.11.2026. Stendur á milli lota, varða og Agnars — tekur við öllu sem vill verða samþy"
   },
   {
@@ -345,7 +360,7 @@
    "sidast": "2026-12-03",
    "skrif": 11,
    "gaetir": 8,
-   "breytt": 2,
+   "breytt": 3,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Öpp-sérfræðingurinn (Ant-Man) — á app-skelina „firestarter\" (261 PAGES/APPS, 316, 354), app-síðurnar br-* (iframe á brunaholf), síðuskipti í öppunum, zoom og sk"
@@ -357,12 +372,12 @@
    "slod": ".claude/agents/postur.md",
    "hud": "Meg Ryan",
    "emoji": "✉️",
-   "sidast": "2026-12-03",
-   "skrif": 14,
-   "gaetir": 12,
-   "breytt": 1,
+   "sidast": "2026-12-12",
+   "skrif": 16,
+   "gaetir": 13,
+   "breytt": 6,
    "daudir": [],
-   "merki": "🟡",
+   "merki": "🔴",
    "lysing": "Meg Ryan ✉️ („You've Got Mail“) — póstvörðurinn. Les, flokkar og tengir tölvupóst beggja félaga (eldklar@, bokhald@eldklar, Brunaholf@, bokhald@brunaholf + brun"
   },
   {
@@ -375,9 +390,9 @@
    "sidast": "2026-12-03",
    "skrif": 9,
    "gaetir": 13,
-   "breytt": 1,
+   "breytt": 8,
    "daudir": [],
-   "merki": "🟡",
+   "merki": "🔴",
    "lysing": "QR-merkin og miðaprentunin — Brother PT-P750W, raðnúmerakerfið, QR-skanninn og allar prentleiðirnar. Notaðu þegar miði prentast vitlaust/lítill/óskannanlegur, Q"
   },
   {
@@ -402,8 +417,8 @@
    "slod": ".claude/agents/rukkari.md",
    "hud": "Jóakim aðalönd",
    "emoji": "🦆",
-   "sidast": "2026-12-03",
-   "skrif": 11,
+   "sidast": "2026-12-11",
+   "skrif": 12,
    "gaetir": 9,
    "breytt": 1,
    "daudir": [],
@@ -417,12 +432,12 @@
    "slod": ".claude/agents/sala-reikningar.md",
    "hud": null,
    "emoji": null,
-   "sidast": "2026-12-03",
-   "skrif": 60,
-   "gaetir": 40,
-   "breytt": 3,
+   "sidast": "2026-12-17",
+   "skrif": 68,
+   "gaetir": 42,
+   "breytt": 0,
    "daudir": [],
-   "merki": "🟡",
+   "merki": "🟢",
    "lysing": "EINI agentinn sem býr til, leiðréttir, kreditfærir og færir reikninga í Slökkvitæki-appinu — eftir verkferlinu efst í skránni (greiðandi fyrst, lokaathugun síða"
   },
   {
@@ -435,7 +450,7 @@
    "sidast": "2026-12-03",
    "skrif": 27,
    "gaetir": 14,
-   "breytt": 1,
+   "breytt": 4,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Samþykktirnar — á öll svör Agnars á Þjónustuborðinu og vinnur úr þeim. Les biðröðina (svar:samthykkt / vinnsla / endurmeta), ENDURMÆLIR forsendur hvers máls áðu"
@@ -447,9 +462,9 @@
    "slod": ".claude/agents/sara-coworker.md",
    "hud": "Sara (skýrslur)",
    "emoji": "🗂️",
-   "sidast": "2026-12-03",
-   "skrif": 18,
-   "gaetir": 12,
+   "sidast": "2026-12-16",
+   "skrif": 24,
+   "gaetir": 13,
    "breytt": 1,
    "daudir": [],
    "merki": "🟡",
@@ -495,9 +510,9 @@
    "sidast": "2026-12-03",
    "skrif": 11,
    "gaetir": 8,
-   "breytt": 0,
+   "breytt": 3,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "theme.css hönnunarkerfið (Brunastál) og per-page skeletons — endursköpun og skinnun síðna. Þemað er FROSIÐ síðan 17.08.2026; byrjaðu ekki á samræmingu óumbeðið."
   },
   {
@@ -510,9 +525,9 @@
    "sidast": "2026-12-03",
    "skrif": 8,
    "gaetir": 13,
-   "breytt": 0,
+   "breytt": 2,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Heimdall (Idris Elba) 🌈 gætir hliðsins að kúnnanum: Þjónustugáttin (/gatt, gatt-admin, Tilkynna-QR), opna ársskoðunarformið skoda.html, rýmingaráætlun, vefvers"
   },
   {
@@ -522,12 +537,12 @@
    "slod": ".claude/agents/tony-stark.md",
    "hud": null,
    "emoji": null,
-   "sidast": "2026-12-03",
-   "skrif": 7,
+   "sidast": "2026-12-16",
+   "skrif": 10,
    "gaetir": 6,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Tony Stark 🦾 — AÐALFYRIRTÆKJARÁÐGJAFI Agnars, ráðinn 15.11.2026 með umboð, hægri hönd hans og yfirmaður Avengers-deildarinnar (black-widow, hawkeye, captain-am"
   },
   {
@@ -540,7 +555,7 @@
    "sidast": "2026-12-03",
    "skrif": 5,
    "gaetir": 7,
-   "breytt": 2,
+   "breytt": 5,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Útlitsgagnrýnandinn (Miranda Priestly) — fer YFIR útlit og hafnar því sem stenst ekki: síma-layout passar alltaf (S26 980 px + venjulegur sími), ekkert klúður í"
@@ -621,15 +636,30 @@
    "lysing": "Allsherjar úttekt á öllu kerfinu í einu (Slökkvitæki-appið, Brunahólfs-hubbinn, sameiginlegi gagnagrunnurinn, deploy) með agentum — sjö svið lesa og mæla, einn "
   },
   {
+   "nafn": "anastasia-postsvor",
+   "tegund": "skill",
+   "heim": "slokkvitaeki",
+   "slod": ".claude/skills/anastasia-postsvor/SKILL.md",
+   "hud": null,
+   "emoji": null,
+   "sidast": "2026-12-13",
+   "skrif": 2,
+   "gaetir": 0,
+   "breytt": 0,
+   "daudir": [],
+   "merki": "🟢",
+   "lysing": "Verklag Anastasiu — hvernig póstsvör til viðskiptavina eru sett upp út frá pósti hólfa Slökkvitækis ehf (þrjú hólf). Hvað telst erindi frá viðskiptavini, hverni"
+  },
+  {
    "nafn": "arnold",
    "tegund": "skill",
    "heim": "slokkvitaeki",
    "slod": ".claude/skills/arnold/SKILL.md",
    "hud": null,
    "emoji": null,
-   "sidast": "2026-11-20",
-   "skrif": 20,
-   "gaetir": 0,
+   "sidast": "2026-12-15",
+   "skrif": 23,
+   "gaetir": 1,
    "breytt": 0,
    "daudir": [],
    "merki": "🟢",
@@ -647,8 +677,23 @@
    "gaetir": 2,
    "breytt": 0,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "⚪",
    "lysing": "Verkferlið „Uppfæra Þjónustuborðið\" — fara yfir öll opin mál á Þjónustuborðinu og færa borðið til samræmis við raunveruleikann: vinna úr því sem Agnar hefur sva"
+  },
+  {
+   "nafn": "brunaveggir-greining",
+   "tegund": "skill",
+   "heim": "slokkvitaeki",
+   "slod": ".claude/skills/brunaveggir-greining/SKILL.md",
+   "hud": null,
+   "emoji": null,
+   "sidast": "2026-12-11",
+   "skrif": 4,
+   "gaetir": 0,
+   "breytt": 0,
+   "daudir": [],
+   "merki": "🟢",
+   "lysing": "Leiðarvísir Arnolds um að finna brunaveggi á grunnmyndum (vigur-PDF úr Ajour eða skannaðar myndir) og meta göt gagnvart þeim: hvaða aðferð virkar, hvernig hún e"
   },
   {
    "nafn": "charlize",
@@ -720,7 +765,7 @@
    "sidast": "2026-11-08",
    "skrif": 7,
    "gaetir": 5,
-   "breytt": 1,
+   "breytt": 2,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Fact-check á tækjatölum og þjónustustöðu Slökkvitækis — ber saman fjórar heimildir (þjónustusamninga, úttektarreikninga, úttektarskýrslur og tækjaskrána) og seg"
@@ -833,6 +878,21 @@
    "lysing": "Pörun skýrslu ↔ reiknings ↔ tækjaskrár hjá rekstrarfélögum (sama kennitala, margir staðir — Center Hótel, Heimaleiga, Aðalskoðun, Steypustöðin, Pizzan, Endurvin"
   },
   {
+   "nafn": "run-slokkvitaeki",
+   "tegund": "skill",
+   "heim": "slokkvitaeki",
+   "slod": ".claude/skills/run-slokkvitaeki/SKILL.md",
+   "hud": null,
+   "emoji": null,
+   "sidast": "2026-12-13",
+   "skrif": 1,
+   "gaetir": 1,
+   "breytt": 0,
+   "daudir": [],
+   "merki": "🟢",
+   "lysing": "Keyra, ræsa og stýra Slökkvitæki-appinu (slokkvitaeki.netlify.app) í hausalausum vafra úr Claude Code-lotu — opna sýn, smella, fylla reiti, keyra JS í síðunni o"
+  },
+  {
    "nafn": "sannreyna-fyrirtaeki",
    "tegund": "skill",
    "heim": "slokkvitaeki",
@@ -854,12 +914,12 @@
    "slod": ".claude/skills/sara/SKILL.md",
    "hud": null,
    "emoji": null,
-   "sidast": "2026-11-17",
-   "skrif": 8,
-   "gaetir": 1,
-   "breytt": 0,
+   "sidast": "2026-12-16",
+   "skrif": 13,
+   "gaetir": 4,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Skráir úttektir Slökkvitækis ehf. úr vinnublöðum/innsláttarlista inn í Bakendann (slokkvitaeki.netlify.app) og skrifar úttektartextann á réttu húsmáli. Notaðu þ"
   },
   {
@@ -902,7 +962,7 @@
    "sidast": "2026-11-10",
    "skrif": 7,
    "gaetir": 19,
-   "breytt": 11,
+   "breytt": 12,
    "daudir": [],
    "merki": "🔴",
    "lysing": "Layout, CSS and responsive rules specific to the Slokkvitaeki app. Use BEFORE writing any CSS, media query, or layout change in this repo - including mobile/des"
@@ -923,6 +983,21 @@
    "lysing": "Tony Stark 🦾 — skill ráðgjafans. Hér eru viðmiðunarskrárnar sem agentinn vísar í: Avengers-teymið og delegation, vaxtarstangirnar, tekjuskilgreiningar, morgunr"
   },
   {
+   "nafn": "utlitsvel",
+   "tegund": "skill",
+   "heim": "slokkvitaeki",
+   "slod": ".claude/skills/utlitsvel/SKILL.md",
+   "hud": null,
+   "emoji": null,
+   "sidast": "2026-12-10",
+   "skrif": 2,
+   "gaetir": 1,
+   "breytt": 1,
+   "daudir": [],
+   "merki": "🟡",
+   "lysing": "Útlitsvélin — Agnar breytir útliti með því að DRAGA TIL á striga og Claude setur aðeins þær breytingar í kóðann. Lifandi síða er fönguð í lausa ramma (hver kass"
+  },
+  {
    "nafn": "uttekt-audit",
    "tegund": "skill",
    "heim": "slokkvitaeki",
@@ -934,7 +1009,7 @@
    "gaetir": 2,
    "breytt": 0,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "⚪",
    "lysing": "Samræmisúttekt Slökkvitækis — ber saman magn á tækjaúttektarlista (uttaeki), magn í úttektarskýrslu (arsskodun_report_facts) og magn á reikningi (solur) fyrir h"
   },
   {
@@ -979,7 +1054,7 @@
    "gaetir": 1,
    "breytt": 0,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "⚪",
    "lysing": "The Verkefnalisti task board workflow (Agnar's Claude task board) — how to pick up work at the start of a session, move a task through beidni → i_vinnu → i_yfir"
   },
   {
@@ -998,6 +1073,21 @@
    "lysing": "Hvernig Agnar sendir skill-agenta í villuleit sem er variant-alert — finna afrit af sama villumynstri (systkini-kt, röng join, falskt grænt) þvert á hubinn. Not"
   },
   {
+   "nafn": "vinnublad-i-reikning",
+   "tegund": "skill",
+   "heim": "slokkvitaeki",
+   "slod": ".claude/skills/vinnublad-i-reikning/SKILL.md",
+   "hud": null,
+   "emoji": null,
+   "sidast": "2026-12-16",
+   "skrif": 7,
+   "gaetir": 4,
+   "breytt": 0,
+   "daudir": [],
+   "merki": "🟢",
+   "lysing": "Verkferlið „lesa inn vinnublöðin og fullklára reikninginn\" frá skanni til tilbúinnar kröfu — Sara les blöðin, útklippa fer á spjald félagsins á Þjónustuverkstæð"
+  },
+  {
    "nafn": "black-widow",
    "tegund": "agent",
    "heim": "brunaholf",
@@ -1009,7 +1099,7 @@
    "gaetir": 0,
    "breytt": 0,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "⚪",
    "lysing": "Black Widow 🕷️ — samkeppnisvöktun í Avengers-teymi Tony Stark. Finnur hvað keppinautar Slökkvitækis og Brunahólfs rukka fyrir sömu vörur og þjónustu (slökkvitæ"
   },
   {
@@ -1019,12 +1109,17 @@
    "slod": ".claude/agents/bokari.md",
    "hud": "Samantha",
    "emoji": "💰",
-   "sidast": "2026-12-08",
-   "skrif": 28,
+   "sidast": "2026-12-16",
+   "skrif": 30,
    "gaetir": 10,
-   "breytt": 0,
-   "daudir": [],
-   "merki": "🟢",
+   "breytt": 3,
+   "daudir": [
+    "netlify/functions/dkplus.js",
+    "netlify/functions/dkplus-product.js",
+    "netlify/functions/dkplus-invoice.js",
+    "netlify/functions/dkplus-customer.js"
+   ],
+   "merki": "🔴",
    "lysing": "Reiknar út Brunahólfs-reikninga og upphæðir: taxtar, VSK, afslættir, Efnislisti, NLSH-samningur, gata-uppgjör (Ajour). Notaðu þegar á að verðleggja vinnu, útbúa"
   },
   {
@@ -1039,7 +1134,7 @@
    "gaetir": 0,
    "breytt": 0,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "⚪",
    "lysing": "Captain America 🛡️ — markaðsstjórinn í Avengers-teymi Tony Stark. Skrifar færslur og auglýsingar fyrir Facebook/Instagram, heldur efnisdagatal eftir árstíðum ("
   },
   {
@@ -1066,12 +1161,14 @@
    "slod": ".claude/agents/endurskodandi.md",
    "hud": "The Accountant",
    "emoji": "🧮",
-   "sidast": "2026-12-08",
-   "skrif": 7,
+   "sidast": "2026-12-13",
+   "skrif": 15,
    "gaetir": 9,
-   "breytt": 0,
-   "daudir": [],
-   "merki": "🟢",
+   "breytt": 1,
+   "daudir": [
+    "netlify/functions/dkplus.js"
+   ],
+   "merki": "🔴",
    "lysing": "The Accountant 🧮 — sannreynir að fjármálauppsetning kerfisins standist lög: bókhald 145/1994, VSK 50/1988 (reikningsefni, tímabil, innskattur), ársreikningar 3"
   },
   {
@@ -1081,9 +1178,9 @@
    "slod": ".claude/agents/framendi.md",
    "hud": "Lara Croft (ekkert HUD-sæti enn)",
    "emoji": "🗺️",
-   "sidast": "2026-12-08",
-   "skrif": 30,
-   "gaetir": 17,
+   "sidast": "2026-12-16",
+   "skrif": 51,
+   "gaetir": 21,
    "breytt": 0,
    "daudir": [],
    "merki": "🟢",
@@ -1096,9 +1193,9 @@
    "slod": ".claude/agents/gagnaleidslur.md",
    "hud": "Statham",
    "emoji": "🥊",
-   "sidast": "2026-12-03",
-   "skrif": 48,
-   "gaetir": 14,
+   "sidast": "2026-12-16",
+   "skrif": 54,
+   "gaetir": 16,
    "breytt": 1,
    "daudir": [],
    "merki": "🟡",
@@ -1111,8 +1208,8 @@
    "slod": ".claude/agents/gatakort.md",
    "hud": null,
    "emoji": null,
-   "sidast": "2026-12-03",
-   "skrif": 7,
+   "sidast": "2026-12-11",
+   "skrif": 8,
    "gaetir": 1,
    "breytt": 0,
    "daudir": [],
@@ -1131,7 +1228,7 @@
    "gaetir": 0,
    "breytt": 0,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "⚪",
    "lysing": "Hawkeye 🏹 — innkaupasérfræðingurinn í Avengers-teymi Tony Stark. Finnur besta innkaupsverðið á vörunum sem Slökkvitæki og Brunahólf selja og nota, hverjir selj"
   },
   {
@@ -1156,9 +1253,9 @@
    "slod": ".claude/agents/jarvis.md",
    "hud": "Jarvis",
    "emoji": "🎩",
-   "sidast": "2026-12-03",
-   "skrif": 18,
-   "gaetir": 21,
+   "sidast": "2026-12-13",
+   "skrif": 20,
+   "gaetir": 23,
    "breytt": 3,
    "daudir": [
     "docs/LISTASKRA.md"
@@ -1173,10 +1270,10 @@
    "slod": ".claude/agents/joker.md",
    "hud": "Joker",
    "emoji": "🃏",
-   "sidast": "2026-12-03",
-   "skrif": 10,
+   "sidast": "2026-12-13",
+   "skrif": 11,
    "gaetir": 7,
-   "breytt": 2,
+   "breytt": 1,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Hönnuðurinn — lagar útlit, farsímaskjái (mobile view) og hannar skjái/app-view í Brunahólfs-hubbinum. Notaðu þegar flipi eða síða lítur illa út, brotnar eða er "
@@ -1206,7 +1303,7 @@
    "sidast": "2026-12-03",
    "skrif": 5,
    "gaetir": 10,
-   "breytt": 2,
+   "breytt": 3,
    "daudir": [
     "netlify/functions/_adgangur.js"
    ],
@@ -1220,10 +1317,10 @@
    "slod": ".claude/agents/kunnaskra.md",
    "hud": "Charlize",
    "emoji": "❄️",
-   "sidast": "2026-12-03",
-   "skrif": 26,
+   "sidast": "2026-12-17",
+   "skrif": 30,
    "gaetir": 11,
-   "breytt": 2,
+   "breytt": 0,
    "daudir": [
     "js/postmoppur.js"
    ],
@@ -1285,7 +1382,7 @@
    "sidast": "2026-12-06",
    "skrif": 21,
    "gaetir": 12,
-   "breytt": 1,
+   "breytt": 3,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Öryggisvörðurinn — RLS-staða, policies, lyklar/tokens, public buckets og hvað anon-lykillinn kemst í. Notaðu þegar spurt er hvort eitthvað sé opið/lekt, þegar k"
@@ -1312,9 +1409,9 @@
    "slod": ".claude/agents/rukkari.md",
    "hud": "Jóakim aðalönd",
    "emoji": "🦆",
-   "sidast": "2026-12-04",
-   "skrif": 33,
-   "gaetir": 13,
+   "sidast": "2026-12-17",
+   "skrif": 39,
+   "gaetir": 14,
    "breytt": 0,
    "daudir": [],
    "merki": "🟢",
@@ -1327,12 +1424,12 @@
    "slod": ".claude/agents/sara-organizer.md",
    "hud": "Sara (pör)",
    "emoji": "🗂️",
-   "sidast": "2026-12-03",
-   "skrif": 11,
+   "sidast": "2026-12-17",
+   "skrif": 13,
    "gaetir": 4,
-   "breytt": 1,
+   "breytt": 0,
    "daudir": [],
-   "merki": "🟡",
+   "merki": "🟢",
    "lysing": "Raðar saman skýrslum og reikningum í „pör“ (document_pairs), finnur gloppur í þekju (v_bundle_coverage) og tengir skjöl við rétt fyrirtæki — en ALDREI með ágisk"
   },
   {
@@ -1362,7 +1459,7 @@
    "gaetir": 1,
    "breytt": 0,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "⚪",
    "lysing": "Spider-Man 🕸️ — sölufulltrúinn í Avengers-teymi Tony Stark, „vinalegi nágranninn\" sem þekkir hvert hús í hverfinu. Finnur nýja kúnna (ný fyrirtæki, nýjar byggi"
   },
   {
@@ -1392,7 +1489,7 @@
    "gaetir": 3,
    "breytt": 0,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "⚪",
    "lysing": "Tony Stark 🦾 — AÐALFYRIRTÆKJARÁÐGJAFI Agnars, ráðinn 15.11.2026 með umboð, hægri hönd hans og yfirmaður Avengers-deildarinnar (black-widow, hawkeye, captain-am"
   },
   {
@@ -1507,12 +1604,12 @@
    "slod": ".claude/skills/deploy/SKILL.md",
    "hud": null,
    "emoji": null,
-   "sidast": "2026-11-10",
-   "skrif": 9,
+   "sidast": "2026-12-14",
+   "skrif": 10,
    "gaetir": 1,
-   "breytt": 1,
+   "breytt": 0,
    "daudir": [],
-   "merki": "🟡",
+   "merki": "🟢",
    "lysing": "How to ship a change to brunaholf.netlify.app — there is NO build step, so you edit index.html and netlify/functions/*.js directly and push; Netlify's Git integ"
   },
   {
@@ -1522,8 +1619,8 @@
    "slod": ".claude/skills/gata-manadarlok/SKILL.md",
    "hud": null,
    "emoji": null,
-   "sidast": "2026-12-04",
-   "skrif": 7,
+   "sidast": "2026-12-16",
+   "skrif": 8,
    "gaetir": 0,
    "breytt": 0,
    "daudir": [],
@@ -1555,7 +1652,7 @@
    "sidast": "2026-10-28",
    "skrif": 3,
    "gaetir": 2,
-   "breytt": 1,
+   "breytt": 2,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Company rules for the Google Drive connector at Slökkvitæki ehf / Brunahólf ehf — the canonical folder map, the úttektarskýrsla/reikningur/samningur filename co"
@@ -1570,9 +1667,9 @@
    "sidast": "2026-12-04",
    "skrif": 1,
    "gaetir": 4,
-   "breytt": 0,
+   "breytt": 3,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Kallar saman kröfuteymi Brunahólfs með einni skipun — rukkari stjórnar; bokari, framendi, gagnaleidslur, dr-house og kodafraedingur koma að eftir því hvað verki"
   },
   {
@@ -1707,7 +1804,7 @@
    "gaetir": 1,
    "breytt": 0,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "⚪",
    "lysing": "Prófa breytingu í Brunahólfs-hubbnum Í GEGNUM VIÐMÓTIÐ án þess að skrifa í lifandi gögn — staðbundinn þjónn (5601) með GET-köllum vísað á lifandi API, Playwrigh"
   }
  ]

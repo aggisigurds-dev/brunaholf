@@ -73,6 +73,15 @@ function brunaholf() {
     const p = sida({ id, titill, tegund: 'sida', leid: '/' + f, skilgreind: [f] });
     sed.set(id, p); sidur.push(p);
   }
+  // 17.12.2026: undirmöppusíður voru aldrei lesnar (vefur/, skjalaheiti/, public/*) þótt þær birtist eins og rótin.
+  const undir = ['vefur', 'skjalaheiti'];
+  try { for (const d of fs.readdirSync(path.join(repo, 'public'), { withFileTypes: true })) if (d.isDirectory()) undir.push('public/' + d.name); } catch (_) {}
+  for (const m of undir) {
+    const f = m + '/index.html', t = les(f);
+    if (t == null || sed.has(m)) continue;
+    const p = sida({ id: m, titill: hreinsa((t.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1]) || m, tegund: 'sida', leid: '/' + m + '/', skilgreind: [f] });
+    sed.set(m, p); sidur.push(p);
+  }
   return { vefur: 'brunaholf', sidur };
 }
 
