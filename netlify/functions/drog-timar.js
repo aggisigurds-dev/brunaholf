@@ -13,8 +13,10 @@
 //   net / vsk / samtals = sama formúla og compute() í Gerð Reikninga
 //   timavera_klst_vid_vistun = Tímaveru-klst mánaðarins NÚNA (svo Kröfu yfirlit telji nýja tíma frá þessu marki)
 //
-// Hvenær er EKKI snert: fast verð (fixed_total > 0), Ajour/gata-drög, send drög, samreiknuð drög, og drög með
+// Hvenær er EKKI snert: fast verð (fixed_total > 0), Ajour/gata-drög, send drög, og drög með
 // „🔒tímar" í notes (Agnar vill handstýra tímunum). Breytist ekkert í Tímaveru (|Δ| < 0,05 klst) er ekkert vistað.
+// SAMREIKNINGAR (17.12.2026) fá nýju tímana inn í ÁFANGA 2 (samreikningarInn, VB.aetlun) — áfangi 1 sleppir þeim enn.
+// Allt er opið og sýgur inn þar til Agnar ýtir á 📌 Staðfesta (eða drögin fara: send/krafa send/Payday/falin).
 // Lækki tímar í Tímaveru (leiðrétting, nætur-speglun) fylgir dragið líka niður — það speglar Tímaveru, hvora leið sem er.
 //
 //   GET  /api/drog-timar         → áætlunin, ekkert vistað — ALLTAF, með eða án ?dry=1 (15.11.2026: GET framkvæmir aldrei
@@ -97,6 +99,17 @@ async function sbPatch(id, payload) {
   });
   if (!r.ok) throw new Error(`invoice_drafts PATCH ${id}: ${r.status} ${(await r.text()).slice(0, 200)}`);
   return (await r.json())[0];
+}
+
+// PATCH með síu (t.d. updated_at-lás) — skilar öllum röðum sem hittust; tómt = enginn hitti (önnur vél var á undan).
+async function sbPatchSia(sia, payload) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/invoice_drafts?${sia}`, {
+    method: 'PATCH',
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+    body: JSON.stringify(payload),
+  });
+  if (!r.ok) throw new Error(`invoice_drafts PATCH ${sia.split('&')[0]}: ${r.status} ${(await r.text()).slice(0, 200)}`);
+  return r.json();
 }
 
 async function sbUpsertKv(key, value) {
@@ -363,7 +376,95 @@ async function keyra(opts) {
       ut.villur++; ut.linur.push({ ...lina, villa: String(e.message || e) });
     }
   }
+
+  // ÁFANGI 2 — samreikningar (17.12.2026). Áfangi 1 sleppir þeim ('samreiknað'), svo viðbótartímar biðu þar til manneskja ýtti á „Sameina
+  // viðbót". Nú sogast þeir inn sjálfir, með SÖMU reglu (js/vidbot-regla.js) og sama læsi og hnappurinn, þar til 📌 Staðfesta.
+  try { await samreikningarInn({ dry, drog, PG, tenging, ut }); }
+  catch (e) { ut.villur++; ut.linur.push({ villa: 'samreikningar: ' + String(e.message || e) }); }
   return ut;
+}
+
+/* ── Samreikningar sjúga inn nýja tíma (17.12.2026, Agnar: „Öll drög/efnislistar eiga að vera opin og sjúga inn alveg þangað til ég ýti á
+ * staðfesta") ── Samreikningur er drag sem hefur tekið inn aðra mánuði (merged_from). Áfangi 1 snertir hann ekki (einn mánuður í einu), og
+ * viðbótin var handvirk. Hér er farið yfir hvern ósendan samreikning síðustu 6 mánaða og nýjum Tímaveru-tímum bætt í hann (og upprunamánuðinn)
+ * með VB.aetlun — sama reglan og „Sameina viðbót" í Kröfu yfirliti, svo talan verður alltaf sú sama og eftir smell.
+ * Aðeins mode 'inn': sé samreikningurinn farinn (Payday, bókun, Krafa send, greiddur, reikningsfærður, fast verð) fæst mode 'nytt' og hér er EKKERT
+ * gert — nýtt viðbótardrag stofnar manneskja. Læst eins og áfangi 1: 📌 staðfest, falið, „🔒tímar" í notes, tengt Payday. Skrif með updated_at-lás og
+ * afturköllun ef seinna skrifið bregst (eins og invoice-drafts sameinaVidbot). dry → ekkert skrifað en áætlunin reiknuð á staðbundnu eintaki. */
+async function samreikningarInn({ dry, drog, PG, tenging, ut }) {
+  const kandidatar = (drog || []).filter((d) => String(d.source || '') === 'timavera' && !d.merged_into
+    && Array.isArray(d.merged_from) && d.merged_from.length && !K.GATA.test(d.worksite_name) && !VB.grunnur(d.worksite_name));
+  const yfirlit = { skodud: kandidatar.length, uppfaerd: 0, sleppt: 0 };
+  ut.samreikningar = yfirlit;
+  if (!kandidatar.length) return;
+  const allt = await sbAll('invoice_drafts?select=*&order=id.asc');
+  const nz = (v) => Number(v) || 0;
+  for (const samr of kandidatar) {
+    const ws = samr.worksite_name;
+    const lina = { ws, m: samr.work_month, samreikningur: true };
+    try {
+      const wsDrog = allt.filter((d) => d.worksite_name === ws || VB.grunnur(d.worksite_name) === ws);
+      const meta = await sbInn('krofur_yfirlit_meta?select=inv_key,sent,done,hidden,paid,confirmed,wf_state', 'inv_key', wsDrog.map((d) => K.draftKey(d)));
+      const metaBy = new Map(meta.map((m) => [m.inv_key, m]));
+      const merki = (d) => metaBy.get(K.draftKey(d)) || null;
+      const manudir = VB.allirManudir(wsDrog, wsDrog.find((d) => d.id === samr.id) || samr);
+      const keda = wsDrog.filter((d) => manudir.includes(d.work_month) && VB.grunnur(d.worksite_name) === null);
+      let astaeda = null;
+      if (/🔒\s*t[ií]mar/i.test(String(samr.notes || ''))) astaeda = '🔒tímar í notes';
+      else if (keda.some((d) => { const mt = merki(d) || {}; return mt.confirmed || (mt.wf_state && mt.wf_state.confirmed); })) astaeda = '📌 staðfest';
+      else if (keda.some((d) => (merki(d) || {}).hidden)) astaeda = 'falið í Kröfu yfirliti';
+      if (astaeda) { yfirlit.sleppt++; ut.sleppt++; ut.linur.push({ ...lina, sleppt: astaeda }); continue; }
+
+      // Tímavera hvers mánaðar samreikningsins SJÁLFS (from/to — month= á samreikningsmánuði spannar allt tímabilið).
+      const tb = {};
+      for (const man of manudir) {
+        const [y, m] = man.split('-').map(Number);
+        const svar = await (timabok._innra || timabok.handler)({ httpMethod: 'GET', queryStringParameters: {
+          worksite: ws, from: `${man}-01`, to: `${man}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}` } });
+        const b = JSON.parse(svar.body || '{}');
+        if (svar.statusCode !== 200) throw new Error('timabok ' + man + ': ' + (b.error || svar.statusCode));
+        tb[man] = b;
+      }
+      const tv = Object.fromEntries(manudir.map((man) => {
+        const t = tb[man].totals || {};
+        return [man, { total: nz(t.hours), net: nz(t.net), ev: nz((tb[man].split || {}).hours_eftirvinna) }];
+      }));
+      let baett = 0; const adur = nz(samr.total_m_vsk); let eftir = adur;
+      // Nýjasti mánuður fyrst: VB.nyirTimar úthlutar þakinu þannig. Hver viðbót er sett á staðbundna eintakið áður en næsti mánuður er reiknaður.
+      for (const man of manudir.slice().reverse()) {
+        const plan = VB.aetlun({
+          ws, manudur: man, drog: wsDrog, pg: PG[ws] || null, tv,
+          dagar: [...new Set((tb[man].rows || []).map((r) => r.date).filter(Boolean))].sort(),
+          merki, tengdur: (d) => tenging.has(K.draftKey(d)),
+        });
+        if (plan.mode === 'ekkert') continue;
+        if (plan.mode !== 'inn') { yfirlit.sleppt++; ut.sleppt++; ut.linur.push({ ...lina, manudur: man, sleppt: 'samreikningurinn er ' + plan.astaeda + ' — viðbót ' + plan.nyir_klst + ' klst bíður (nýtt viðbótardrag er manneskju)' }); continue; }
+        const stimpill = { updated_at: new Date().toISOString(), updated_by: 'drog-timar (viðbót ' + plan.nyir_klst + ' klst, sjálfvirkt)' };
+        const fyrri = plan.breytingar.map((b) => ({ id: b.rod.id, upd: b.rod.updated_at,
+          vals: Object.fromEntries(Object.keys(b.eftir).concat(['updated_at', 'updated_by']).map((k) => [k, b.rod[k] === undefined ? null : b.rod[k]])) }));
+        if (!dry) {
+          const gerdar = [];
+          try {
+            for (let i = 0; i < plan.breytingar.length; i++) {
+              const sia = `id=eq.${encodeURIComponent(fyrri[i].id)}&updated_at=` + (fyrri[i].upd ? 'eq.' + encodeURIComponent(fyrri[i].upd) : 'is.null');
+              const rader = await sbPatchSia(sia, Object.assign({}, plan.breytingar[i].eftir, stimpill));
+              if (!rader.length) throw new Error('drögin breyttust á annarri vél');
+              gerdar.push(i);
+            }
+          } catch (e) {
+            for (const i of gerdar) { try { await sbPatchSia(`id=eq.${encodeURIComponent(fyrri[i].id)}`, fyrri[i].vals); } catch (_) { /* næsta keyrsla sér muninn */ } }
+            throw e;
+          }
+        }
+        plan.breytingar.forEach((b) => Object.assign(b.rod, b.eftir, stimpill));   // staðbundið eintak — næsti mánuður sér viðbótina
+        baett++; eftir = nz((plan.drag || {}).total_eftir) || eftir;
+        ut.linur.push({ ...lina, manudur: man, nyir_klst: plan.nyir_klst, dv: plan.dv, ev: plan.ev, total_adur: adur, total: eftir });
+      }
+      if (baett) { yfirlit.uppfaerd++; ut.uppfaerd++; } else ut.obreytt++;
+    } catch (e) {
+      ut.villur++; ut.linur.push({ ...lina, villa: String(e.message || e) });
+    }
+  }
 }
 
 /* HANDVIRK STOFNUN úr Kröfu yfirliti (16.11.2026, Agnar: „ég vill ekki þurfa að fara inn í gerð reikninga, vill geta klárað
