@@ -426,6 +426,9 @@ Ekki stofna nýja kúnnaröð fyrir Landspítalann, COWI eða Nýjan Landspítal
 - Heimilisfang breytt á hvaða leið sem er (SQL, agent, innflutningur) → pinninn fylgir sjálfkrafa á 1–2 mín. (`trg_zz_pinni_bidrod` → `pinni_bidrod` → pg_cron → `geocode_cache`). Staða í `pinni_bidrod`, rofi `app_kv pinni_sjalfvirkt`; nær EKKI til INSERT nýrra fyrirtækja. [C#2858]
 - Tvítak með ÓLÍKA kt og sölur á tvítakinu: `tools/sameina-stad.cjs` (slokkvitaeki) neitar og `merge_customers` má EKKI nota (fellir greiðendur saman). `kt_breyting_faera` fellur hljóðlega á `fyrirtaeki_virkni` (PK = `customer_base_id`) ef nýi greiðandinn á þegar röð. [C#2884]
 
+## Sameining færslna — varúð (17.12.2026)
+- `merge_customers` flytur **allt** á base-i dauðu færslunnar sé það annað en base þeirrar sem lifir. Aldrei nota það á einn stað sem deilir base með öðrum; öll reglan er í slokkvitaeki `kunnaskra`. [C#3752]
+
 ## Grunnreglur allra agenta (04.11.2026)
 1. Enginn ber of mikið: ef verk snertir annað svið → kallaðu á forráðamann þess (sjá Tengsl), ekki giska.
 2. Veiddu úr þínum töflum (gagnakortið í docs/AGENTASKRA.md) og skráðu reglur sem bíta í charlize_knowledge (topic = þitt heiti).

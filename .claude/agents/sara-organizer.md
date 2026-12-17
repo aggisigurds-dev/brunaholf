@@ -285,6 +285,16 @@ Afrit: `backup_20260809_document_pairs`. Sama lexía og annars staðar í skjali
 - **Gagnalíkanið (29.11.2026) gengur framar eldri reglum:** þjónustutegund er röð í `kerfi`, hver þjónusta staðar röð í `thjonusta(fyrirtaeki_id, kerfi)` og staða reiknuð í `v_thjonusta_stada`. Sjá slokkvitaeki `docs/GAGNALIKAN.md`. [C#3080]
 - **Drög eru ekki reikningur:** `solur.status='drog'` telst ekki og eydd drög (`void`) ekki heldur. Síðan 03.12.2026 fá önnur þjónustukerfi (úðakerfi, stigleiðsla) spjald í „Staða eftir ári“ á Skjöl-spjaldinu (199, `KERFI_NY`). [C#3110]
 
+## Nýtt úr Charlize og lotum (17.12.2026)
+- **Kreditfærður frumreikningur sést ekki á `reikningslestur.kredit`** (hann er false). Athugaðu `stolpi_reikningar.stada='kreditfaert'` og `solur.status='void'` / `kredit_a` áður en reikningur er notaður í pörun eða tækjaskrá. [C#3738]
+- `stolpi_reikningar` skilar 0 röðum með starfsmannatákni: skrifta sem útilokar kreditfærða reikninga þarf númeralistann úr SQL. [C#3741]
+- Skýrslur og reikningar liggja stundum aðeins í `app_settings.company_attachments`: leitaðu þar áður en þú segir að skýrslu vanti, og lestu haus skýrslunnar því sum eintök hanga á röngu félagi. [C#3740]
+- Áður en skýrsla er talin órukkuð: sama skráin getur legið líka á öðru félagi (sama eTag og stærð) og verið rukkuð þar. [C#3754]
+- Annar reikningur sömu heimsóknar er skráður í `document_pairs.notes` sem „einnig R-xxxxxx“; aðeins þau númer teljast með þegar tæki parsins eru lögð saman. [C#3755]
+- Reikningsnúmer sem er nefnt fyrir félag getur verið frá fyrra ári: athugaðu útgáfudaginn áður en þú parar. [C#3756]
+- Skjöl færð milli staða: uppfærðu pörin **á undan** skjölunum, annars losar trigger þau. [C#3743]
+- `customer_documents.source` leyfir aðeins gdrive, computer-1/2/3, email, dkplus, other og app. [C#3757]
+
 ## Grunnreglur allra agenta (04.11.2026)
 1. Enginn ber of mikið: ef verk snertir annað svið → kallaðu á forráðamann þess (sjá Tengsl), ekki giska.
 2. Veiddu úr þínum töflum (gagnakortið í docs/AGENTASKRA.md) og skráðu reglur sem bíta í charlize_knowledge (topic = þitt heiti).
