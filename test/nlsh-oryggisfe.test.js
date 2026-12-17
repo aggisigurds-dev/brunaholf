@@ -49,7 +49,8 @@ test('haldið eftir = uppgjör − rukkað, lagt saman yfir mælda mánuði', ()
   const o = reikna(gogn());
   assert.deepEqual(o.manudir.map((l) => [l.month, l.haldid]), [['2030-01', null], ['2030-02', 0], ['2030-03', 600000], ['2030-04', 150000],
     ['2030-05', 55000], ['2030-06', 200030], ['2030-07', null], ['2030-08', 40000]]);
-  assert.equal(o.samtals, 1045030);
+  assert.equal(o.samtals, 390030);
+  assert.equal(o.fravik_samtals, 655000);   // óskýrður munur er sýndur sér, ekki talinn sem öryggisfé
   assert.deepEqual(o.maeldir, ['2030-02', '2030-03', '2030-04', '2030-05', '2030-06', '2030-08']);
 });
 
@@ -74,7 +75,8 @@ test('drög sem hanga á ógiltum reikningi telja hann ekki', () => {
   const g = gogn(); g.inv.mars.status = 'CANCELLED';
   const o = reikna(g);
   assert.equal(man(o, '2030-03').haldid, null);
-  assert.equal(o.samtals, 445030);
+  assert.equal(o.samtals, 390030);
+  assert.equal(o.fravik_samtals, 55000);
 });
 
 test('sami reikningur á tveimur mánuðum → hvorugur reiknaður', () => {
@@ -111,7 +113,7 @@ test('GET skilar öryggisfénu með skýrslunni og skrifar ekkert', async () => 
   const skrif = stub(gogn());
   const { status, d } = await get();
   assert.equal(status, 200);
-  assert.equal(d.oryggisfe.samtals, 1045030);
+  assert.equal(d.oryggisfe.samtals, 390030);
   assert.ok(!skrif.includes('invoices') && !skrif.includes('invoice_drafts'));
 });
 

@@ -109,7 +109,7 @@
     if(!o) return '';
     const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     if(o.villa || o.samtals==null) return `<div class="nl-of" id="nl-oryggisfe">🔒 <b>Öryggisfé haldið eftir: ómælt</b> — ${esc(o.villa||'enginn sendur mánuður parast við Payday-reikning')}</div>`;
-    const maeld=o.maeldir, fravik=o.manudir.filter(l=>l.fravik);
+    const fravik=o.manudir.filter(l=>l.fravik), maeld=o.maeldir.filter(m=>!fravik.some(l=>l.month===m));
     // „Haldið eftir" stendur næst mánuðinum svo talan sjáist á síma án hliðarskruns.
     const linur=o.manudir.map(l=>{
       const reikn=l.reikningar.map(r=>'R-'+esc(r)).join(', ');
@@ -119,8 +119,8 @@
       return `<tr${l.fravik?' class="nl-of-fr"':''}><td>${esc(mLabel(l.month))}</td>${hald}<td>${l.uppgjor==null?'—':kr(l.uppgjor)}</td><td>${l.rukkad==null?'—':kr(l.rukkad)+' <span class="nl-note">'+reikn+'</span>'}</td></tr>`;
     }).join('');
     return `<div class="nl-of" id="nl-oryggisfe">
-      <div>🔒 <b>Öryggisfé haldið eftir, uppsafnað: <span class="nl-of-s">${kr(o.samtals)}</span></b> m. vsk <span class="nl-note">(uppgjör − reikningar í Payday)</span></div>
-      <div class="nl-note">${maeld.length} ${maeld.length===1?'mánuður mældur':'mánuðir mældir'}: ${esc(mLabel(maeld[0]))} – ${esc(mLabel(maeld[maeld.length-1]))}${o.omaeldir.length?' · <b>ómælt (ekki með í tölunni): '+o.omaeldir.map(m=>esc(mLabel(m))).join(', ')+'</b>':''}${fravik.length?' · ⚠ munurinn er hvorki 0 né 5 %: '+fravik.map(l=>esc(mLabel(l.month))+' ('+pros(l.hlutfall)+')').join(', '):''}${o.oparadir.length?' · reikningar á greiðandann sem parast ekki við mánuð: '+o.oparadir.map(r=>'R-'+esc(r)).join(', '):''}</div>
+      <div>🔒 <b>Öryggisfé haldið eftir (hreinir 5 % mánuðir): <span class="nl-of-s">${kr(o.samtals)}</span></b> m. vsk <span class="nl-note">(uppgjör − reikningar í Payday)</span></div>
+      <div class="nl-note">${maeld.length} ${maeld.length===1?'mánuður talinn':'mánuðir taldir'}: ${esc(mLabel(maeld[0]))} – ${esc(mLabel(maeld[maeld.length-1]))}${o.omaeldir.length?' · <b>ómælt (ekki með í tölunni): '+o.omaeldir.map(m=>esc(mLabel(m))).join(', ')+'</b>':''}${fravik.length?' · ⚠ <b>óskýrður munur, ekki með í tölunni</b>: '+fravik.map(l=>esc(mLabel(l.month))+' '+kr(l.haldid)+' ('+pros(l.hlutfall)+')').join(', '):''}${o.oparadir.length?' · reikningar á greiðandann sem parast ekki við mánuð: '+o.oparadir.map(r=>'R-'+esc(r)).join(', '):''}</div>
       <details><summary>Sundurliðun per mánuð</summary><div class="nl-of-w"><table class="nl-t"><thead><tr><th>Mánuður</th><th>Haldið eftir</th><th>Hlutfall</th><th>Uppgjör</th><th>Rukkað</th></tr></thead><tbody>${linur}</tbody></table></div></details>
     </div>`;
   }

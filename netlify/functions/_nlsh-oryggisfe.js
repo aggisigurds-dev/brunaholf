@@ -103,7 +103,10 @@ function oryggisfe({ lokRows, drafts, invoices, fyrsti }) {
     .filter((r) => kts.has(K.digits(r.kt_greidanda)) && !notad.has(String(r.id)) && dagsetning(r) >= fyrsti)
     .map((r) => String(r.tilvisun || r.id)).sort();
   return {
-    samtals: maeldir.length ? maeldir.reduce((a, l) => a + l.haldid, 0) : null,
+    // Aðeins mánuðir þar sem munurinn er slétt 0 eða 5 % teljast öryggisfé. Annar munur er óskýrður (t.d. janúar 2026:
+    // um 61 %) og má aldrei leggjast í töluna sem Agnar gæti vitnað í við verktakann; hann er sýndur sér.
+    samtals: maeldir.some((l) => !l.fravik) ? maeldir.filter((l) => !l.fravik).reduce((a, l) => a + l.haldid, 0) : null,
+    fravik_samtals: maeldir.filter((l) => l.fravik).reduce((a, l) => a + l.haldid, 0),
     maeldir: maeldir.map((l) => l.month),
     omaeldir: linur.filter((l) => l.haldid == null).map((l) => l.month),
     oparadir,
