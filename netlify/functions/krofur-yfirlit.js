@@ -48,18 +48,23 @@ exports.handler = async (event) => {
   // `draft_match` á hverri röð, sem er ekki skilað.
   const tolurMode = !!q.tolur;
 
-  let invoices, meta, bank, drafts, wsmap;
+  let invoices, meta, bank, bok, drafts, wsmap;
   // Non-fatal read failures are recorded here and returned so the frontend can
   // warn the user that a total may be wrong (instead of silently dropping data).
   const warnings = [];
   try {
     invoices = await fetchAll('invoices',
       `select=id,tilvisun,kt_greidanda,customer_name,gjalddagi,eindagi,hofudstoll,upphaed_total,status,greidsla_date,source&gjalddagi=gte.${from}&gjalddagi=lt.${to}`);
-    meta = await fetchAll('krofur_yfirlit_meta', 'select=inv_key,hidden,amount_override,note,flagged');
+    meta = await fetchAll('krofur_yfirlit_meta', 'select=inv_key,hidden,amount_override,note,flagged,paid');
     // Bank cross-ref removes krófur that were paid straight to the bank from the
     // outstanding total — if it fails, those krófur wrongly stay "ógreitt".
     bank = await fetchAll('bank_transactions', 'select=kt_counterparty,amount,trans_date,text,description&amount=gt.0')
       .catch(() => { warnings.push('bank_transactions lestur mistókst — bankagreiðslur ekki krossaðar, greiddar kröfur gætu talist ógreiddar'); return []; });
+    // 17.12.2026 (verk fe301f4a, liður 5): bank_transactions var síðast fyllt 15.06.2026. Bókhaldið (bok_bankafaerslur) er lifandi
+    // heimildin — sama og Kröfu yfirlit, Skuldunautar og Hreyfingar nota (K.bankaInnborganir). Án þess teldust kröfur sem
+    // voru greiddar eftir 15.06 en standa SENT í Payday ógreiddar hér og í öllu sem les þetta fall (Jarvis, Afkastavakt, Fjármál).
+    bok = await fetchAll('bok_bankafaerslur', 'select=id,bokunardagur,motadili,motadili_kt,skyring,skyring_greidslu,tilvisunarnr,upphaed&felag=eq.brunaholf&upphaed=gt.0&order=id.asc')
+      .catch(() => { warnings.push('bok_bankafaerslur lestur mistókst — bankagreiðslur eftir 15.06.2026 ekki krossaðar, greiddar kröfur gætu talist ógreiddar'); return []; });
     // What the office tracked in Vinnubók / Reikningagerð (saved efnislisti totals).
     drafts = tolurMode ? [] : await fetchAll('invoice_drafts', 'select=worksite_name,work_month,total_m_vsk,customer_name,payday_invoice_id')
       .catch(() => { warnings.push('invoice_drafts lestur mistókst — Reikningagerðar-samanburður vantar'); return []; });
@@ -101,10 +106,13 @@ exports.handler = async (event) => {
   // ── Bank cross-reference (the old CSV statement) ──────────────────────────
   // Index inflows by payer kt; a krófa is "likely paid by bank" when an inflow
   // matches its kt + amount (within max(5.000, 1%)) and lands on/after gjalddagi−15d.
+  // Innborganir: Bókhald (bok_bankafaerslur) er aðalheimildin, gamla bank_transactions aðeins fyrir dagsetningar á undan
+  // elstu Bókhalds-færslunni (K.bankaInnborganir) — sama regla og Kröfu yfirlit, Skuldunautar og Hreyfingar.
+  const innb = K.bankaInnborganir(bok, bank);
   const inflowByKt = new Map();
-  for (const b of bank) {
-    const kt = digits(b.kt_counterparty); if (!kt) continue;
-    (inflowByKt.get(kt) || inflowByKt.set(kt, []).get(kt)).push({ amount: +b.amount || 0, date: b.trans_date, text: b.text || b.description || '' });
+  for (const b of innb) {
+    if (!b.kt) continue;
+    (inflowByKt.get(b.kt) || inflowByKt.set(b.kt, []).get(b.kt)).push({ amount: b.amount, date: b.date, text: b.text });
   }
   function bankMatch(kt, amount, gjalddagi) {
     const list = inflowByKt.get(digits(kt)); if (!list || !amount) return null;
@@ -140,13 +148,12 @@ exports.handler = async (event) => {
     const m = metaBy.get(keyOf(r)) || {}, st = String(r.status || '').toLowerCase();
     const amount = m.amount_override != null ? Number(m.amount_override) : Number(r.upphaed_total) || 0;
     const tvi = r.source === 'landsbankinn_krafnir' && paydayKeys.has(ktd(r.kt_greidanda) + '|' + tnorm(r.tilvisun));
-    return !tvi && amount > 0 && !greiddStada(r) && !/cancel|afturkoll|afturkall|felld|ógild|ogild|void|credit|kredit/.test(st)
+    return !tvi && !m.paid && amount > 0 && !greiddStada(r) && !/cancel|afturkoll|afturkall|felld|ógild|ogild|void|credit|kredit/.test(st)
       && !bankMatch(r.kt_greidanda, amount, r.gjalddagi);
   }).map((r) => {
     const m = metaBy.get(keyOf(r)) || {};
     return { lykill: keyOf(r), kt: digits(r.kt_greidanda), amount: m.amount_override != null ? Number(m.amount_override) : Number(r.upphaed_total) || 0, gjalddagi: r.gjalddagi };
   });
-  const innb = bank.map((b, i) => ({ ref: i, kt: digits(b.kt_counterparty), amount: +b.amount || 0, date: b.trans_date, text: b.text || b.description || '' }));
   const saman = K.samanlagdarGreidslur(opnir, innb);
 
   const rows = invoices.map((r) => {
@@ -164,7 +171,8 @@ exports.handler = async (event) => {
     const excluded = cancelled || credit || dup;
     // Bank hint only matters for krófur not already marked paid in Payday.
     const bm = (paidStatus || excluded) ? null : (bankMatch(r.kt_greidanda, amount, r.gjalddagi) || saman.get(k) || null);
-    const paid = paidStatus || !!bm;
+    // Handvirkt „merkt greitt“ (krofur_yfirlit_meta.paid, ✓ Greitt í Kröfu yfirliti) telst greitt hér líka — Skuldunautar gera það þegar.
+    const paid = paidStatus || !!bm || !!m.paid;
     const overdue = !paid && !excluded && r.gjalddagi && r.gjalddagi < today;
     // Cross-check: does a saved Reikningagerð/Vinnubók total for this month match this amount?
     const mo = (r.gjalddagi || '').slice(0, 7);
@@ -177,7 +185,7 @@ exports.handler = async (event) => {
       status: r.status, amount, base_amount: base,
       amount_override: m.amount_override != null ? Number(m.amount_override) : null,
       hidden: !!m.hidden, flagged: !!m.flagged, note: m.note || null,
-      paid, paid_status: paidStatus, credit, cancelled, dup, excluded, overdue,
+      paid, paid_status: paidStatus, paid_manual: !!m.paid, credit, cancelled, dup, excluded, overdue,
       bank_paid: !!bm, bank_text: bm ? bm.text : null, bank_date: bm ? bm.date : null,
       draft_match: draftHit ? { worksite: draftHit.worksite, total: draftHit.total } : null,
       month: mo,
