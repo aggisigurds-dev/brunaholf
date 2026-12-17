@@ -10,7 +10,7 @@
 const B = require('./_bok');
 const R = require('./_bok-birgdir');
 
-const SKJAL = 'id,felag,tegund,stada,tvitak_af,gjaldmidill,seljandi,seljandi_kt,reikningsnr,dags,upphaed,upphaed_an_vsk,linur,uppfaerir_birgdir';
+const SKJAL = 'id,felag,tegund,stada,tvitak_af,gjaldmidill,seljandi,seljandi_kt,reikningsnr,dags,upphaed,upphaed_an_vsk,linur,uppfaerir_birgdir,flokkur,undirflokkur,tilvisun,verkbeidni_id';
 const heilt = (v) => (/^\d{1,12}$/.test(String(v)) ? Number(v) : 0);
 const post = (path, body, prefer) => B.sb(path, { method: 'POST', headers: prefer ? { Prefer: prefer } : {}, body: JSON.stringify(body) });
 const patch = (path, body) => B.sb(path, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(body) });
@@ -20,16 +20,18 @@ async function safna(id) {
   if (!f) return null;
   const kt = /^\d{10}$/.test(String(f.seljandi_kt || '')) ? f.seljandi_kt : null;
   const bh = f.felag === 'brunaholf', dalkur = bh ? 'bh_vara_id' : 'vara_id';
-  const [vistadar, vorur, birgir, munad, kort] = await Promise.all([
+  const [vistadar, vorur, birgir, munad, kort, saga] = await Promise.all([
     B.sb('bok_birgdalinur?kostnadur_id=eq.' + id + '&select=*&order=lina_nr&limit=500'),
     bh ? B.sb('bh_vorur?select=id,nafn,birgdir,kostnadarverd,virkt,vorunr,birgi_kt&order=nafn&limit=2000')
-      : f.felag === 'slokkvitaeki' ? B.sb('vorur?select=id,nafn,birgdir,kostnadarverd,virkt,dk_vorunr&order=nafn&limit=1000') : [],
+      : f.felag === 'slokkvitaeki' ? B.sb('vorur?select=id,nafn,birgdir,kostnadarverd,virkt,dk_vorunr,flokkur&order=nafn&limit=1000') : [],
     kt ? B.sb('bok_birgjar?kt=eq.' + kt + '&select=kt,uppfaerir_birgdir') : [],
     kt ? B.sb('bok_birgdalinur?seljandi_kt=eq.' + kt + '&' + dalkur + '=not.is.null&select=vorunr,lysing,' + dalkur + '&order=updated_at.desc&limit=500') : [],
     (bh && kt) ? B.sb('bok_birgja_vara?seljandi_kt=eq.' + kt + '&virkt=is.true&select=vorunr,flokkun,bh_vara_id,undirflokkur,studull') : [],
+    // Fyrri úrskurðir sama seljanda á ÖÐRUM skjölum — grunnur tillögunnar (aðeins lesið).
+    kt ? B.sb('bok_birgdalinur?seljandi_kt=eq.' + kt + '&kostnadur_id=neq.' + id + '&flokkun=not.is.null&select=vorunr,lysing,flokkun&order=updated_at.desc&limit=500') : [],
   ]);
   const b = (birgir || [])[0] || null;
-  return { f, kt, vistadar: vistadar || [], vorur: vorur || [], birgir: b, kort: kort || [], munad: (munad || []).map((m) => ({ vorunr: m.vorunr, lysing: m.lysing, vara_id: m[dalkur] })) };
+  return { f, kt, vistadar: vistadar || [], vorur: vorur || [], birgir: b, kort: kort || [], saga: saga || [], munad: (munad || []).map((m) => ({ vorunr: m.vorunr, lysing: m.lysing, vara_id: m[dalkur] })) };
 }
 
 function svar(g) {
@@ -40,7 +42,7 @@ function svar(g) {
     id: f.id, felag: f.felag, kveikt: f.uppfaerir_birgdir === null || f.uppfaerir_birgdir === undefined ? birgir : !!f.uppfaerir_birgdir,
     kveikt_skjal: f.uppfaerir_birgdir, kveikt_birgir: birgir, hefur_kt: !!g.kt,
     grunnur: R.vskGrunnur(f), upphaed_an_vsk: f.upphaed_an_vsk, astaeda,
-    linur: R.linuListi(f, g.vistadar, g.munad, g.vorur, g.kort),
+    linur: R.tillogur(f, R.linuListi(f, g.vistadar, g.munad, g.vorur, g.kort), g.vorur, g.saga),
     vorur: g.vorur,
   };
 }

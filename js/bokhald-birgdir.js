@@ -23,6 +23,7 @@
       '.bk-bl-v{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:6px}@media(max-width:560px){.bk-bl-v{grid-template-columns:minmax(0,1fr)}}',
       '.bk-bl-nyr{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:6px}',
       '.bk-bg .bk-takkar{margin-top:8px}.bk-bg .bk-ath{margin:6px 0;color:var(--muted)}.bk-bg .bk-ath.bk-vid{color:#8f6a1c}.bk-bg .bk-fært{color:#2f6b1f}',
+      '.bk-till{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-left:3px solid var(--line,var(--border));padding:2px 0 2px 8px;overflow-wrap:anywhere}.bk-till>span{flex:1 1 180px;min-width:0}',
     ].join('\n');
     document.head.appendChild(s);
   }
@@ -38,6 +39,26 @@
   }
 
   const tilbuin = (l) => !l.faert_at && l.flokkun === 'lager' && !!(l.vara_id || l.ny_vara || l.sjalfvirk);
+
+  /* Tillaga þjónsins (flokkun og vara). Ekkert er valið fyrr en smellt er á „Nota", og ekkert vistast fyrr en
+   * „Vista flokkun" eða „Færa í birgðir". */
+  const nyttIFlokkun = (l) => !!(l.tillaga && l.tillaga.flokkun && !l.flokkun);
+  const nyttIVoru = (l) => !!(l.tillaga && l.tillaga.vara_id && !l.vara_id && !l.ny_vara && (l.flokkun || l.tillaga.flokkun) === 'lager');
+  const hefurTillogu = (l) => !l.faert_at && (nyttIFlokkun(l) || nyttIVoru(l));
+  function notaTillogu(l) {
+    if (!hefurTillogu(l)) return false;
+    if (nyttIFlokkun(l)) l.flokkun = l.tillaga.flokkun;
+    if (nyttIVoru(l)) l.vara_id = l.tillaga.vara_id;
+    return true;
+  }
+  const orugg = (l) => hefurTillogu(l) && (!nyttIFlokkun(l) || l.tillaga.vissa === 'há');
+  function tillagaHtml(g, l) {
+    if (!hefurTillogu(l)) return '';
+    const t = l.tillaga, hlutar = [];
+    if (nyttIFlokkun(l)) hlutar.push('<b>' + esc(HEITI[t.flokkun]) + '</b>' + (t.vissa === 'há' ? '' : ' (óviss)') + ' — ' + esc(t.astaeda));
+    if (nyttIVoru(l)) hlutar.push('vara <b>' + esc((g.vorur.find((v) => v.id === t.vara_id) || {}).nafn || '') + '</b> — ' + esc(t.vara_astaeda));
+    return '<div class="bk-till"><span>Tillaga: ' + hlutar.join(' · ') + '</span><button class="rg-tool" data-bg="tillaga">Nota</button></div>';
+  }
   function linaHtml(g, l) {
     const verd = talan(l.magn) + ' stk × ' + verdEin(l.einingaverd) + ' = ' + kr(l.upphaed_an_vsk) + ' kr. án VSK';
     const haus = '<div class="bk-bl-h">' + esc(l.lysing || 'Lína') + (l.vorunr ? ' <span class="rg-sub">' + esc(l.vorunr) + '</span>' : '') + (l.handbaett ? ' <span class="bk-m">handbætt</span>' : '') + (l.ur_korti ? ' <span class="bk-m" title="Forflokkað eftir vörunúmeri úr efniskorti birgja">úr korti</span>' : '') + '</div><div class="rg-sub">' + verd + '</div>';
@@ -59,7 +80,7 @@
       if (!l.vara_id && !l.ny_vara && l.munad) auka += '<div class="rg-sub">Síðast tengt við: ' + esc((g.vorur.find((v) => v.id === l.munad) || {}).nafn || '') + ' <button class="rg-tool" data-bg="munad">Nota</button></div>';
     }
     return '<div class="bk-bl" data-nr="' + l.nr + '">' + haus + '<div class="bk-bl-v"><select data-bg-f="flokkun" aria-label="Flokkun línu"><option value="">Óflokkað</option>'
-      + Object.keys(HEITI).map((k) => '<option value="' + k + '"' + (l.flokkun === k ? ' selected' : '') + '>' + HEITI[k] + '</option>').join('') + '</select>' + (val || '<span></span>') + '</div>' + auka + '</div>';
+      + Object.keys(HEITI).map((k) => '<option value="' + k + '"' + (l.flokkun === k ? ' selected' : '') + '>' + HEITI[k] + '</option>').join('') + '</select>' + (val || '<span></span>') + '</div>' + tillagaHtml(g, l) + auka + '</div>';
   }
 
   function teikna(el) {
@@ -68,6 +89,10 @@
     const g = s.g;
     let h = '<label class="bk-hak"><input type="checkbox" data-bg-f="rofi"' + (g.kveikt ? ' checked' : '') + '> <b>Uppfærir birgðastöðu</b> (brjóta niður í línur)</label>'
       + (g.hefur_kt ? '<label class="bk-hak"><input type="checkbox" data-bg-f="birgir"' + (g.kveikt_birgir ? ' checked' : '') + '> Alltaf á reikningum frá þessum birgi</label>' : '');
+    if (!g.kveikt) {
+      const n = g.linur.filter((l) => !l.faert_at && (l.flokkun || (l.tillaga && l.tillaga.flokkun)) === 'lager').length;
+      if (n) h += '<div class="bk-ath">Tillaga: ' + n + (n === 1 ? ' lína lítur' : ' línur líta') + ' út eins og lagervara. Hakaðu við til að skoða.</div>';
+    }
     if (g.kveikt) {
       const gr = g.grunnur.grunnur;
       if (g.astaeda) h += '<div class="bk-ath bk-vid">' + esc(g.astaeda) + '</div>';
@@ -77,6 +102,8 @@
       if (gr === 'engar') h += '<div class="bk-ath">Engar vörulínur voru lesnar af skjalinu. Bættu þeim við hér fyrir neðan.</div>';
       const opnar = g.linur.filter((l) => !l.faert_at);
       if (opnar.length > 1) h += '<div class="bk-takkar"><span class="rg-sub" style="align-self:center">Merkja allar:</span><button class="rg-tool" data-bg="allar" data-fl="lager">Lager</button><button class="rg-tool" data-bg="allar" data-fl="kostnadur">Kostnaður</button><button class="rg-tool" data-bg="allar" data-fl="verk">Verk</button></div>';
+      const oruggar = g.linur.filter(orugg).length;
+      if (oruggar > 1) h += '<div class="bk-takkar"><button class="rg-tool" data-bg="tillogur">Nota öruggar tillögur (' + oruggar + ')</button></div>';
       h += g.linur.map((l) => linaHtml(g, l)).join('');
       h += s.ny.map((n, i) => '<div class="bk-bl" data-ny="' + i + '"><div class="bk-bl-nyr"><input type="text" data-bg-n="lysing" placeholder="Lýsing" aria-label="Lýsing" value="' + esc(n.lysing) + '"><input type="number" data-bg-n="magn" placeholder="Magn" aria-label="Magn" step="any" min="0" value="' + esc(n.magn) + '"><input type="number" data-bg-n="upphaed_an_vsk" placeholder="Kr. án VSK" aria-label="Upphæð án VSK" step="any" min="0" value="' + esc(n.upphaed_an_vsk) + '"></div></div>').join('');
       const bida = g.linur.filter(tilbuin).length;
@@ -115,6 +142,8 @@
     const a = t.dataset.bg;
     if (a === 'nylina') { s.ny.push({ lysing: '', magn: '', upphaed_an_vsk: '' }); return teikna(el); }
     if (a === 'allar') { s.g.linur.forEach((l) => { if (!l.faert_at) l.flokkun = t.dataset.fl; }); s.oviss = true; return teikna(el); }
+    if (a === 'tillaga') { if (notaTillogu(s.g.linur.find((x) => x.nr === +t.closest('[data-nr]').dataset.nr))) s.oviss = true; return teikna(el); }
+    if (a === 'tillogur') { s.g.linur.filter(orugg).forEach(notaTillogu); s.oviss = true; return teikna(el); }
     if (a === 'munad') { const l = s.g.linur.find((x) => x.nr === +t.closest('[data-nr]').dataset.nr); l.vara_id = l.munad; l.ny_vara = false; s.oviss = true; return teikna(el); }
     if (a === 'vista') return adgerd(id, async () => { await vistaLinur(id, s); return '<span class="bk-ok">Vistað</span>'; });
     if (a === 'faera') {
