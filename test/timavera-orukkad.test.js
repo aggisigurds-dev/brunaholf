@@ -68,14 +68,31 @@ test('samreikningur á sendum reikningi → nóvember samreiknaður', () => {
   assert.match(v.manudir['2026-11'].athugasemd, /samreikningi fyrir desember/);
 });
 
-test('tímar vantar á drög en virðið nær → thar_athugun (aldrei órukkað)', () => {
-  // 100 klst unnar, drög reikningsfærð með 0 klst en 1 m.kr. án vsk (fast verð)
-  const d = draft('Verk A', '2026-04', 'invoiced', 0, { net_an_vsk: 1000000, fixed_total: 1000000 });
+test('reikningsfærð drög án tíma: virðið á taxta telst sem klst og er merkt í athugasemd', () => {
+  // 100 klst unnar, drög reikningsfærð með 0 klst en 1,1 m.kr. án vsk (≈110 klst á taxta 9.951)
+  const d = draft('Verk A', '2026-04', 'invoiced', 0, { net_an_vsk: 1100000, fixed_total: 1100000 });
   const r = greina(base({ rawRows: [raw('Verk A', '2026-04-08', 100)], drafts: [d] }));
   const v = verkAf(r, 'Verk A');
-  assert.equal(v.urskurdur, 'thar_athugun'); assert.equal(v.fast_verd, 1000000);
-  assert.match(v.manudir['2026-04'].athugasemd, /tímareitur þeirra er 0/);
+  assert.equal(v.urskurdur, 'allt_rukkad'); assert.equal(v.fast_verd, 1100000); assert.equal(v.orukkad, 0);
+  assert.match(v.manudir['2026-04'].athugasemd, /reikningsfærð án tíma; virði þeirra \(1\.100\.000 kr/);
+  assert.equal(v.umfram, 0, 'afleiddir tímar mynda ekki umfram');
+});
+
+test('reikningsfærð drög án tíma og lítið virði → órukkað að hluta, ekki allt_rukkad', () => {
+  const d = draft('Verk A', '2026-04', 'invoiced', 0, { net_an_vsk: 199020 });   // ≈ 20 klst
+  const r = greina(base({ rawRows: [raw('Verk A', '2026-04-08', 100)], drafts: [d] }));
+  const v = verkAf(r, 'Verk A');
+  assert.equal(v.urskurdur, 'orukkad'); assert.equal(v.rukkad, 20); assert.equal(v.orukkad, 80);
+});
+
+test('tímar vantar á drög en reikningar á verkið ná virðinu → thar_athugun (aldrei órukkað)', () => {
+  const byWs = { 'Verk A': [{ id: 1, nr: '300', dags: '2026-04-30', upphaed: 1240000, greitt: true }] };   // 1,0 m.kr. án vsk ≈ virði 100 klst
+  const r = greina(base({ rawRows: [raw('Verk A', '2026-04-08', 100)], drafts: [draft('Verk A', '2026-04', 'invoiced', 20)], byWs }));
+  const v = verkAf(r, 'Verk A');
+  assert.equal(v.urskurdur, 'thar_athugun'); assert.equal(v.orukkad, 80);
   assert.equal(r.heild.virdi_orukkad_net, 0); assert.ok(r.heild.virdi_athugun_net > 0);
+  assert.equal(v.reikningar.length, 1);
+  assert.ok(v.athugasemdir.some((t) => /staðfestir ekki/.test(t)));
 });
 
 test('rukkað meira en Tímavera sýnir → umfram (ekki órukkað)', () => {

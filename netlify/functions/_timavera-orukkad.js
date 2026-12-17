@@ -82,8 +82,9 @@ function greina(o) {
   const verk = [];
   for (const [ws, info] of verkRaw) {
     const dr = drogBy.get(ws) || [];
+    const taxti = Number(rate[ws]) > 0 ? Number(rate[ws]) : TF.SJALFGEFINN_TAXTI;
     const cov = {};
-    for (const m of manudir) cov[m] = { ruk: 0, dr: 0, sam: 0, sleppt: 0, fjoldi: 0, utanTima: false, foreldri: null };
+    for (const m of manudir) cov[m] = { ruk: 0, dr: 0, sam: 0, sleppt: 0, fjoldi: 0, utanTima: false, afleitt: 0, afleittKr: 0, foreldri: null };
     let invDrogNet = 0, osentNet = 0, fastVerd = null;
     for (const d of dr) {
       const m = String(d.work_month), c = cov[m];
@@ -96,8 +97,13 @@ function greina(o) {
       const onInv = erReikningsfaert(d, notadirDrog, tengdarLykl);
       const mf = Array.isArray(d.merged_from) ? d.merged_from : [];
       const barnaTimar = mf.reduce((a, x) => a + (Number(x && x.hours) || 0), 0);
-      const eigin = Math.max(0, h - barnaTimar);
-      if (onInv) { c.ruk += eigin; if (!(h > 0)) c.utanTima = true; invDrogNet += Number(d.net_an_vsk) || 0; }
+      let eigin = Math.max(0, h - barnaTimar);
+      if (onInv) {
+        // Reikningsfærð drög án tíma (tímareiturinn er 0): virði þeirra á taxta svarar til klst — talið, merkt í athugasemd.
+        if (!(h > 0) && Number(d.net_an_vsk) > 0) { const af = Number(d.net_an_vsk) / taxti; eigin = af; c.afleitt += af; c.afleittKr += Number(d.net_an_vsk); }
+        if (!(h > 0)) c.utanTima = true;
+        c.ruk += eigin; invDrogNet += Number(d.net_an_vsk) || 0;
+      }
       else { c.dr += eigin; osentNet += Number(d.net_an_vsk) || 0; }
       for (const x of mf) {
         const cm = x && cov[x.work_month]; if (!cm) continue;
@@ -126,8 +132,9 @@ function greina(o) {
           cell[k] += rem; rem = 0;
         } else pending.push({ m, h: rem, cell });
       }
-      if (covered - r > tol) {
-        let s = covered - r;
+      const raunCov = covered - c.afleitt;   // umfram telst aðeins úr raunverulegum tímum, ekki afleiddum úr virði
+      if (raunCov - r > tol) {
+        let s = raunCov - r;
         while (s > 0.05 && pending.length) {
           const p = pending[0], take = Math.min(s, p.h);
           p.cell.samreiknad += take; p.h -= take; s -= take;
@@ -152,9 +159,9 @@ function greina(o) {
       const cell = cells[m], c = cell._cov;
       delete cell._cov;
       const nt = [];
-      if (cell.orukkad > 0.05 && !c.fjoldi) nt.push('Engin drög til fyrir mánuðinn.');
+      if ((cell.orukkad > 0.05 || cell.igangi > 0.05) && !c.fjoldi) nt.push(cell.igangi > 0.05 ? 'Engin drög til enn.' : 'Engin drög til fyrir mánuðinn.');
       if (c.sleppt > 0 || (cell.klst > 0 && dr.some((d) => d.work_month === m && ['skipped', 'void'].indexOf(String(d.status)) >= 0))) nt.push('Drög mánaðarins eru merkt „sleppt“.');
-      if (c.utanTima) nt.push('Drög merkt reikningsfærð en tímareitur þeirra er 0.');
+      if (c.utanTima) nt.push(c.afleitt > 0 ? 'Drög reikningsfærð án tíma; virði þeirra (' + krona(c.afleittKr) + ' kr án vsk, getur innifalið efni) svarar til ' + isl(c.afleitt) + ' klst á taxta.' : 'Drög merkt reikningsfærð en tímareitur þeirra er 0.');
       if (c.foreldri && cell.samreiknad > 0.05) nt.push('Tekið með í samreikningi fyrir ' + manNafn(c.foreldri) + '.');
       if (cell.umfram > 0.05) nt.push('Rukkað er ' + isl(cell.umfram) + ' klst meira en Tímavera 2026 sýnir í mánuðinum.');
       if (tekid[m] && tekid[m].length) nt.push('Tók með ' + tekid[m].map((x) => manNafn(x.m)).join(' og ') + ' (' + isl(tekid[m].reduce((a, x) => a + x.h, 0)) + ' klst).');
@@ -168,7 +175,7 @@ function greina(o) {
               : 'blanda';
       if (cell.klst > 0) out[m] = cell;
       if (cell.orukkad > 0.05) athugasemdir.push(manNafn(m) + ': ' + isl(cell.orukkad) + ' klst eru hvorki á drögum né reikningi.' + (cell.athugasemd ? ' ' + cell.athugasemd : ''));
-      else if (cell.igangi > 0.05) athugasemdir.push(manNafn(m) + ' er í gangi: ' + isl(cell.igangi) + ' klst eru ekki á drögum enn.');
+      else if (cell.igangi > 0.05) athugasemdir.push(manNafn(m) + ' er í gangi: ' + isl(cell.igangi) + ' klst eru ekki á drögum enn.' + (cell.athugasemd && /Engin drög til enn/.test(cell.athugasemd) ? ' Engin drög til.' : ''));
       if (cell.umfram > 0.05 && cell.klst > 0) mansDagar[m] = cell.umfram;
     }
     for (const m of Object.keys(tekid)) {
@@ -178,7 +185,6 @@ function greina(o) {
 
     const sum = (k) => r1(Object.values(out).reduce((a, x) => a + x[k], 0));
     const klst = sum('klst'), rukkad = sum('rukkad'), drog = sum('drog'), samreiknad = sum('samreiknad'), orukkad = sum('orukkad'), igangi = sum('igangi');
-    const taxti = Number(rate[ws]) > 0 ? Number(rate[ws]) : TF.SJALFGEFINN_TAXTI;
     const unnidNet = Math.round(klst * taxti);
     const rein = byWs[ws] || [];
     const invNet = Math.round(rein.reduce((a, x) => a + (Number(x.upphaed) || 0), 0) / 1.24);
@@ -192,7 +198,7 @@ function greina(o) {
     else if (igangi > totTol) urskurdur = 'igangi';
     else if (drog > 0.5) urskurdur = 'i_drogum';
     else urskurdur = 'allt_rukkad';
-    if (urskurdur === 'thar_athugun') athugasemdir.push('Tímar vantar á drög (' + isl(orukkad) + ' klst) en rukkað virði er ' + Math.round(hlutfall * 100) + ' % af virði unninna tíma (' + krona(rukkadNet + drogNet) + ' af ' + krona(unnidNet) + ' kr án vsk).');
+    if (urskurdur === 'thar_athugun') athugasemdir.push('Tímar vantar á drög (' + isl(orukkad) + ' klst) en rukkað virði er ' + Math.round(hlutfall * 100) + ' % af virði unninna tíma (' + krona(rukkadNet + drogNet) + ' af ' + krona(unnidNet) + ' kr án vsk). Reikningar geta innifalið efni og eldri tíma, svo þetta staðfestir ekki að tímarnir séu rukkaðir.');
     if (urskurdur === 'orukkad' && hlutfall != null) athugasemdir.push('Rukkað og í drögum samtals ' + krona(rukkadNet + drogNet) + ' kr án vsk á móti ' + krona(unnidNet) + ' kr virði unninna tíma (' + Math.round(hlutfall * 100) + ' %).');
     if (fastVerd) athugasemdir.push('Föst upphæð er á drögum: ' + krona(fastVerd) + ' kr.');
 
