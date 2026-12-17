@@ -21,7 +21,7 @@ const ALLOWED_KEYS = new Set([
   // röð-læsingu — tvær vélar geta skrifað samtímis án þess að hvor yfirskrifi aðra.
   'maeting_notur',      // 23.09.2026 (Agnar: „texta lína hægra megin … vistist allstaðar")
   'timavera_gogn_syn',  // Tímavera · hrá gögn: tímabil, síur, röðun og sýn — eins á öllum vélum (11.12.2026, regla 15.10.2026)
-  'bh_sameiginlegt',    // Lítil gögn sem notandi vistar og ALLIR nota: PDF-sniðmát seljenda og logo reiknings (17.12.2026, verk 840ed3ce). value.ui = { <nafn>: { ts, t } } — `patch.ui` sameinar eina færslu í einu
+  'bh_sameiginlegt',    // Lítil gögn sem notandi vistar og ALLIR nota: PDF-sniðmát seljenda og logo reiknings (17.12.2026, verk 840ed3ce). value.ui = { <nafn>: { ts, t } } — `patch.ui` sameinar eina færslu í einu. STRANGT hlið (innskráning/tóki) og aðeins nefndar færslur með stærðarþaki: sjá sameiginlegtSkrifa() neðar
   // 'bh_notandi' (stillingar eins notanda) er EKKI hér: það er aldrei sameiginleg röð, sjá notandi() neðar.
   // 'bh_drog' (óvistuð drög) er EKKI hér: það er aldrei sameiginleg röð, sjá drog() neðar.
 ]);
@@ -127,7 +127,13 @@ async function drog(event) {
 // EIN RÖÐ PER INNSKRÁÐAN NOTANDA (app_kv 'bh_notandi:<uid>'), sama innskráningarkrafa og drögin: notandinn er lesinn úr undirritaðri köku eða
 // starfsmannatákni, aldrei úr meginmáli eða slóð, svo enginn les eða skrifar undirskrift annars. Nýjasti ts ræður per nafn (eldra tæki
 // yfirskrifar aldrei nýrra); stærðarþak svo röðin geti ekki bólgnað.
-const STILLINGANAFN = /^[a-z0-9_]{1,40}$/i, STILLING_MAX = 200000;
+// Þök (óháð rýni 17.12.2026): gildi ≤ STILLING_MAX, nöfn per notanda ≤ STILLING_MAX_NOFN, röðin öll ≤ STILLING_RAD_MAX. `updated_at` er
+// fráteknað (hub_state_merge skrifar það sjálft í ui) og telst ekki með.
+// Tímastimpill: klukka tækis sem er á undan má ekki læsa nafninu. ts er aldrei geymdur framar en klukka ÞJÓNSINS (klemmdur við „núna"), svo
+// tæki sem sendir ts eftir 10 daga setur aðeins „núna" og næsta lögmæta vistun kemst að. Röng/neikvæð/ótalin gildi → „núna".
+const STILLINGANAFN = /^[a-z0-9_]{1,40}$/i, STILLING_MAX = 200000, STILLING_MAX_NOFN = 30, STILLING_RAD_MAX = 1000000, FRATEKID_NAFN = 'updated_at';
+const tsKlemmt = (x, nu) => { const n = Number(x); return Number.isFinite(n) && n > 0 ? Math.min(n, nu) : nu; };
+const nofnIRod = (ui) => Object.keys(ui).filter((k) => k !== FRATEKID_NAFN);
 async function notandi(event) {
   let hver = await require('./_vord').hver(event);
   if (!hver || !hver.uid) {
@@ -150,17 +156,91 @@ async function notandi(event) {
     try { b = JSON.parse(event.body || '{}'); } catch { return json(400, { error: 'Invalid JSON' }); }
     if (b.notandi != null && Number(b.notandi) !== hver.uid) return json(409, { error: 'ANNAR_NOTANDI' });
     const nafn = String(b.nafn || '');
-    if (!STILLINGANAFN.test(nafn)) return json(400, { error: 'nafn vantar' });
+    if (!STILLINGANAFN.test(nafn) || nafn === FRATEKID_NAFN) return json(400, { error: 'nafn vantar' });
     if (b.v === undefined) return json(400, { error: 'Missing v' });
     const gildi = b.v === null ? null : b.v;
-    if (JSON.stringify(gildi).length > STILLING_MAX) return json(413, { error: 'Of stórt gildi' });
-    const ts = Number(b.ts) || Date.now();
+    const gildisLengd = JSON.stringify(gildi).length;
+    if (gildisLengd > STILLING_MAX) return json(413, { error: 'Of stórt gildi' });
+    const nu = Date.now(), ts = tsKlemmt(b.ts, nu);
     const ui = await lesa();
     if (ui[nafn] && Number(ui[nafn].ts) > ts) return json(200, { ok: true, eldra: true, gildandi: ui[nafn] });   // nýrra gildi þegar á þjóninum: ekki yfirskrifað
+    if (!(nafn in ui) && nofnIRod(ui).length >= STILLING_MAX_NOFN) return json(413, { error: 'Of mörg nöfn' });
+    const afgangur = Object.assign({}, ui); delete afgangur[nafn];   // röðin án færslunnar sem er að koma í staðinn
+    if (JSON.stringify(afgangur).length + gildisLengd > STILLING_RAD_MAX) return json(413, { error: 'Röðin er full' });
     const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/hub_state_merge`, { method: 'POST', headers: H,
       body: JSON.stringify({ p_key: rod, p_ui: { [nafn]: { v: gildi, ts } }, p_top: {}, p_deep: {} }) });
     if (!r.ok) throw new Error('hub_state_merge ' + r.status);
     return json(200, { ok: true, ts });
+  } catch (e) {
+    return json(502, { error: String((e && e.message) || e).slice(0, 200) });
+  }
+}
+
+// ── Sameiginleg gögn: PDF-sniðmát og logo reiknings (bh_sameiginlegt; óháð rýni 17.12.2026) ───────────────────────────────────
+// Röðin er sameiginleg ÖLLUM og logoið fer á reikninga viðskiptavina, svo hún er STRÖNG (krefst í _vord-hliðinu neðst: óauðkennd beiðni → 401)
+// og skrif eru aðeins nefndar færslur — aldrei heil röð:
+//   · aðeins { key, patch:{ ui:{ <nafn>:{ ts, t } } } }; `value`, patch.top, patch.deep og allt annað → 400 (heil-röð-skrif og p_top/p_deep gætu
+//     yfirskrifað allt eða bætt við efstu lyklum í röðinni);
+//   · nafn: `pdf:<seljandi>` (1–100 stafir, engir stýristafir) eða `logo_reiknings`; eyðing er `t:null` (eyðingarmerki), ekki `null` færsla;
+//   · gildi: pdf = hlutur (ekki fylki) ≤ SAM_PDF_MAX stafir; logo = `data:image/(png|jpeg|webp|gif);base64,…` ≤ SAM_LOGO_MAX stafir;
+//   · þök: ≤ SAM_BEIDNI_NOFN nöfn í beiðni, ≤ SAM_MAX_NOFN nöfn í röðinni, röðin öll ≤ SAM_RAD_MAX, beiðnin ≤ SAM_BEIDNI_MAX;
+//   · nýjasti ts ræður PER FÆRSLU: tæki með eldri breytingu (ts < þess sem þjónninn á) yfirskrifar aldrei nýrra — færslan er sleppt og svarið
+//     segir `eldra:[nöfn]` með `gildandi`; ts er klemmdur við klukku þjónsins (sjá tsKlemmt).
+// Lestur og samanburður eru ekki ein færsla í gagnagrunni (hub_state_merge læsir aðeins sameininguna): tvær VISTANIR á sömu færslu í sömu millisekúndu
+// geta enn skarast, en það er sama staða og hjá bh_notandi/bh_drog og skaðinn takmarkast við þá einu færslu.
+const SAM_NAFN = /^(?:pdf:[^\u0000-\u001f\u007f]{1,100}|logo_reiknings)$/;
+const SAM_LOGO = /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+const SAM_PDF_MAX = 20000, SAM_LOGO_MAX = 600000, SAM_BEIDNI_NOFN = 20, SAM_MAX_NOFN = 200, SAM_RAD_MAX = 1500000, SAM_BEIDNI_MAX = 1000000;
+const erHlutur = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+function samGildiVilla(nafn, t) {
+  if (t === null) return null;                                   // eyðingarmerki
+  if (nafn === 'logo_reiknings') {
+    if (typeof t !== 'string' || !SAM_LOGO.test(t)) return [400, 'logo þarf að vera mynd (data:image/png|jpeg|webp|gif;base64)'];
+    return t.length > SAM_LOGO_MAX ? [413, 'Of stór mynd'] : null;
+  }
+  if (!erHlutur(t)) return [400, 'sniðmát þarf að vera hlutur'];
+  return JSON.stringify(t).length > SAM_PDF_MAX ? [413, 'Of stórt sniðmát'] : null;
+}
+async function sameiginlegtSkrifa(event) {
+  const raun = String(event.body || '');
+  if (raun.length > SAM_BEIDNI_MAX) return json(413, { error: 'Of stór beiðni' });
+  let b;
+  try { b = JSON.parse(raun || '{}'); } catch { return json(400, { error: 'Invalid JSON' }); }
+  if (!erHlutur(b)) return json(400, { error: 'Invalid JSON' });
+  if (b.value !== undefined) return json(400, { error: 'HEIL_RODIN_BONNUD', message: 'Aðeins nefndar færslur (patch.ui) má skrifa.' });
+  const p = b.patch;
+  if (!erHlutur(p) || Object.keys(p).some((k) => k !== 'ui') || !erHlutur(p.ui)) return json(400, { error: 'Aðeins patch.ui er leyft' });
+  const nofn = Object.keys(p.ui);
+  if (!nofn.length || nofn.length > SAM_BEIDNI_NOFN) return json(400, { error: 'Fjöldi nafna í beiðni er ólöglegur' });
+  const nu = Date.now(), inn = {};
+  for (const n of nofn) {
+    const e = p.ui[n];
+    if (!SAM_NAFN.test(n)) return json(400, { error: 'Ólöglegt nafn: ' + n.slice(0, 40) });
+    if (!erHlutur(e) || e.t === undefined) return json(400, { error: 'Færsla þarf { ts, t }: ' + n.slice(0, 40) });
+    const v = samGildiVilla(n, e.t);
+    if (v) return json(v[0], { error: v[1] });
+    inn[n] = { ts: tsKlemmt(e.ts, nu), t: e.t };                 // ný færsla smíðuð frá grunni: engir aukalyklar komast með
+  }
+  const H = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' };
+  try {
+    const rl = await fetch(`${SUPABASE_URL}/rest/v1/app_kv?key=eq.bh_sameiginlegt&select=value`, { headers: H });
+    if (!rl.ok) throw new Error('app_kv ' + rl.status);
+    const a = await rl.json();
+    const ui = (a[0] && a[0].value && a[0].value.ui) || {};
+    const taka = {}, eldra = [], gildandi = {};
+    for (const n of Object.keys(inn)) {
+      const g = ui[n];
+      if (erHlutur(g) && Number(g.ts) > inn[n].ts) { eldra.push(n); gildandi[n] = g; } else taka[n] = inn[n];   // nýrra til á þjóninum: ekki yfirskrifað
+    }
+    const tekin = Object.keys(taka);
+    if (!tekin.length) return json(200, { ok: true, merged: false, eldra, gildandi });
+    if (nofnIRod(ui).length + tekin.filter((n) => !(n in ui)).length > SAM_MAX_NOFN) return json(413, { error: 'Of margar færslur' });
+    if (JSON.stringify(Object.assign({}, ui, taka)).length > SAM_RAD_MAX) return json(413, { error: 'Röðin er full' });
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/hub_state_merge`, { method: 'POST', headers: H,
+      body: JSON.stringify({ p_key: 'bh_sameiginlegt', p_ui: taka, p_top: {}, p_deep: {} }) });
+    if (!r.ok) return json(r.status, { error: (await r.text()).slice(0, 300) });
+    const ts = {}; tekin.forEach((n) => { ts[n] = taka[n].ts; });
+    return json(200, Object.assign({ ok: true, merged: true, ts, updated_at: new Date().toISOString() }, eldra.length ? { eldra, gildandi } : {}));
   } catch (e) {
     return json(502, { error: String((e && e.message) || e).slice(0, 200) });
   }
@@ -174,6 +254,7 @@ function erLykill(event, lykill) {
 }
 const erDrog = (event) => erLykill(event, 'bh_drog');
 const erNotandi = (event) => erLykill(event, 'bh_notandi');
+const erSameiginlegt = (event) => erLykill(event, 'bh_sameiginlegt');
 // Keepit-spjöld (_keepit.js): ein röð per spjald og notanda, sama innskráningarkrafa og drögin.
 const erKeepit = (event) => erLykill(event, 'bh_keepit');
 async function keepit(event) {
@@ -188,6 +269,7 @@ exports.handler = async (event) => {
   if (erDrog(event)) return drog(event);
   if (erNotandi(event)) return notandi(event);
   if (erKeepit(event)) return keepit(event);
+  if (erSameiginlegt(event) && event.httpMethod === 'POST') return sameiginlegtSkrifa(event);   // lestur fer um almennu leiðina (hliðið krefst innskráningar)
 
   if (event.httpMethod === 'GET') {
     const key = (event.queryStringParameters || {}).key || '';
@@ -205,6 +287,7 @@ exports.handler = async (event) => {
     let body;
     try { body = JSON.parse(event.body || '{}'); }
     catch { return json(400, { error: 'Invalid JSON' }); }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return json(400, { error: 'Invalid JSON' });   // 'null' og fylki: áður TypeError → 502
     const { key, value, patch } = body;
     if (!ALLOWED_KEYS.has(key)) return json(400, { error: 'Unknown key' });
     // Samstilling per lykil (05.09.2026): { key, patch:{ ui:{k:v|null}, top:{tabs:[…]} } } → RPC hub_state_merge
@@ -250,4 +333,4 @@ function json(statusCode, payload){ return resp(statusCode, JSON.stringify(paylo
 function resp(statusCode, body, headers){ return { statusCode, headers, body }; }
 
 // ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
-{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'app-state', krefst: (e) => erDrog(e) || erKeepit(e) || erNotandi(e) }); }
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'app-state', krefst: (e) => erDrog(e) || erKeepit(e) || erNotandi(e) || erSameiginlegt(e) }); }

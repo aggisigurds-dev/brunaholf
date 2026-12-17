@@ -62,7 +62,7 @@
 <meta charset="utf-8">
 <script src="/js/hub-bru.js"></script><!-- lota 13: innfelld síða fær tóka frá appinu (_vord.js) -->
 <script src="/js/sb-starfstok.js?v=20261206a"></script><!-- 23.11.2026: starfsmannatákn á bein Supabase-köll (anon fær 401 síðan 09:36) -->
-<script src="/js/vistun-taekja.js?v=20261217a"></script><!-- 17.12.2026: PDF-sniðmát og logo reiknings fylgja manni milli tækja -->
+<script src="/js/vistun-taekja.js?v=20261217b"></script><!-- 17.12.2026: PDF-sniðmát og logo reiknings fylgja manni milli tækja -->
 <script src="/js/gr-materials.js?v=20261015m"></script>
 <script src="/js/ds-karfa.js?v=20260906p" defer></script>
 <meta name="color-scheme" content="light"/>
@@ -10176,9 +10176,10 @@ async function renderGerdReikninga(t){
       let stadbundid = false;
       try { localStorage.setItem(LOGO_KEY, r.result); stadbundid = true; } catch {}
       // 17.12.2026 (verk 840ed3ce): logoið fylgir reikningunum í ÖLL tæki — líka á þjóninn (var „vistað í þessum vafra").
-      const komst = window.BhVistun ? await BhVistun.sameiginlegt.setja('logo_reiknings', r.result) : false;
-      if(komst) alert('Logo vistað — sést á reikningum í öllum tækjum.');
-      else if(stadbundid) alert('Logo vistað í þessum vafra en komst ekki á þjóninn — hin tækin sjá það ekki enn.');
+      // Óháð rýni 17.12.2026: setjaNanar merkir logoið óvistað þar til þjónninn tók við (hladaTilLs yfirskrifar það þá ekki við næstu hleðslu) og segir af hverju það mistókst.
+      const sv = window.BhVistun ? await BhVistun.sameiginlegt.setjaNanar('logo_reiknings', r.result, !stadbundid) : { ok:false, astaeda:'net' };
+      if(sv.ok) alert('Logo vistað — sést á reikningum í öllum tækjum.');
+      else if(stadbundid) alert('Logo vistað í þessum vafra en komst EKKI á þjóninn'+({ stort:' (myndin er of stór — notaðu minni mynd, hám. ~450 KB)', innskraning:' (þú ert ekki innskráð(ur))', eldra:' (nýrra logo er til í öðru tæki)', hafnad:' (þjónninn hafnaði myndinni — notaðu PNG, JPEG, WebP eða GIF)' }[sv.astaeda]||'')+' — hin tækin sjá það ekki enn.');
       else alert('Of stór mynd fyrir vistun.');
     };
     r.readAsDataURL(f);
@@ -24594,37 +24595,65 @@ function loadTemplates(){ try{return JSON.parse(localStorage.getItem(TEMPLATE_KE
 // 17.12.2026 (verk 840ed3ce): sniðmát seljenda (nafn → reitir) bjuggu AÐEINS í localStorage — vistað í einni tölvu, ekki til í hinni. Nú er
 // hvert sniðmát röð á þjóninum (app-state 'bh_sameiginlegt', nafn 'pdf:<seljandi>', { ts, t }; eyðing er t:null) og localStorage er skyndiminnið
 // sem allt hér les samstundis. Aðeins það sem breyttist í þessari saveTemplates-hrinu fer upp; nýjasti ts ræður.
-const _tmplBreytt = {};   // nöfn sem breyttust hér og bíða þess að komast á þjóninn: svar þjónsins yfirskrifar þau ekki
+// Óháð rýni 17.12.2026: misheppnuð vistun má aldrei glatast. Hver vistun er merkt óvistuð í localStorage (js/vistun-taekja.js: ohreint/flutta) þar til
+// þjónninn tók við; á meðan yfirskrifar þjónninn aldrei staðbundna sniðmátið (áður gerði hann það við næstu hleðslu), misheppnuð vistun er send aftur með
+// veldisbakslagi (ekki á hverri síðuhleðslu) og notandinn fær villu — saveTemplates skilar loforði (true = þjónninn tók við öllu).
+function snidmatVilla(txt){ try{ if(typeof stikuBordi==='function') stikuBordi(txt, true); else alert(txt); }catch(_){ try{ alert(txt); }catch(__){} } }
+const SNIDMAT_VILLUR = {
+  eldra: 'Sniðmátið er nýrra í öðru tæki — breytingin þín var EKKI tekin gild. Opnaðu síðuna aftur til að sjá nýjustu útgáfuna.',
+  innskraning: 'Sniðmátið vistaðist EKKI á þjóninum — þú ert ekki innskráð(ur). Það er aðeins í þessum vafra og verður sent þegar þú ert innskráð(ur).',
+  stort: 'Sniðmátið vistaðist EKKI á þjóninum — það er of stórt. Það er aðeins í þessum vafra.',
+  hafnad: 'Sniðmátið vistaðist EKKI á þjóninum — hann hafnaði því. Það er aðeins í þessum vafra.',
+  net: 'Sniðmátið vistaðist EKKI á þjóninum — er netið niðri? Það er aðeins í þessum vafra og fylgir þér ekki í önnur tæki enn; reynt er aftur síðar.'
+};
 function saveTemplates(t){
   const adur = loadTemplates();
-  localStorage.setItem(TEMPLATE_KEY, JSON.stringify(t));
-  if(!window.BhVistun) return;
-  // _tmplBreytt: nafn bíður þar til vistunin er komin á þjóninn — þá ræður þjónninn aftur (breyting úr öðru tæki sést)
-  const senda = (n, g)=>{ _tmplBreytt[n]=1; BhVistun.sameiginlegt.setja('pdf:'+n, g).then(ok=>{ if(ok) delete _tmplBreytt[n]; }); };
+  try{ localStorage.setItem(TEMPLATE_KEY, JSON.stringify(t)); }
+  catch(e){ snidmatVilla('Sniðmátið vistaðist EKKI — geymsla vafrans er full eða lokuð.'); return Promise.resolve(false); }
+  if(!window.BhVistun) return Promise.resolve(true);
+  const verk = [];
+  const senda = (n, g)=>{ verk.push(BhVistun.sameiginlegt.setjaNanar('pdf:'+n, g)); };   // merkt óvistað á meðan beðið er (sjá vistun-taekja.js)
   Object.keys(t).forEach(n=>{ if(JSON.stringify(adur[n]) !== JSON.stringify(t[n])) senda(n, t[n]); });
   Object.keys(adur).forEach(n=>{ if(!(n in t)) senda(n, null); });
-}
-// Sækja sniðmát af þjóninum og sameina í skyndiminnið: þjónninn ræður (líka eyðingar) nema nafn sem var breytt hér; staðbundin sniðmát sem
-// þjónninn þekkir ekki fara upp (gömul sniðmát flytjast þannig einu sinni).
-let _tmplSott = 0;
-async function hladaSnidmat(ferskt){
-  if(!window.BhVistun) return false;
-  if(!ferskt && Date.now() - _tmplSott < 30000) return false;
-  const ui = await BhVistun.sameiginlegt.hrar(true);
-  if(!ui) return false;           // þjónninn næst ekki: ekkert er breytt (tómt svar er ekki staðreynd)
-  _tmplSott = Date.now();
-  const L = loadTemplates(); let breytt = false;
-  Object.keys(ui).forEach(k=>{
-    if(k.indexOf('pdf:') !== 0) return;
-    const n = k.slice(4), e = ui[k] || {}, t = e.t;
-    if(_tmplBreytt[n]) return;
-    if(t === null){ if(n in L){ delete L[n]; breytt = true; } return; }
-    if(t && typeof t === 'object' && JSON.stringify(L[n]) !== JSON.stringify(t)){ L[n] = t; breytt = true; }
+  return Promise.all(verk).then(rs=>{
+    const slaem = rs.filter(r=>!r.ok);
+    if(slaem.length) snidmatVilla(SNIDMAT_VILLUR[slaem[0].astaeda] || SNIDMAT_VILLUR.net);
+    return slaem.length === 0;
   });
-  if(breytt) localStorage.setItem(TEMPLATE_KEY, JSON.stringify(L));
-  Object.keys(L).forEach(n=>{ if(!(('pdf:'+n) in ui) && !_tmplBreytt[n]) BhVistun.sameiginlegt.setja('pdf:'+n, L[n]); });
-  if(breytt && document.getElementById('kv-tmpls')) renderTemplates();
-  return breytt;
+}
+// Sækja sniðmát af þjóninum og sameina í skyndiminnið: þjónninn ræður (líka eyðingar) nema nafn með óvistaða breytingu hér; staðbundin sniðmát sem
+// þjónninn þekkir ekki fara upp (gömul sniðmát flytjast þannig einu sinni — misheppnist það er það merkt óvistað og reynt með bakslagi).
+let _tmplSott = 0, _tmplBusy = false;
+async function hladaSnidmat(ferskt){
+  if(!window.BhVistun || _tmplBusy) return false;
+  if(!ferskt && Date.now() - _tmplSott < 30000) return false;
+  _tmplBusy = true;
+  _tmplSott = Date.now();   // líka þegar sóknin mistekst: ekki á hverri teikningu síðunnar meðan þjónninn er niðri (ferskt=true sleppir þessu)
+  try{
+    const V = BhVistun.sameiginlegt;
+    // 1) óvistaðar/misheppnaðar breytingar fyrst (bakslagið er í V.flutta): komist þær upp er þjónninn jafn staðbundna; segi þjónninn að hann eigi nýrra
+    //    gildi er breytingin úrelt og þjónninn ræður aftur; annars stendur staðbundna sniðmátið og þjónninn yfirskrifar það ekki (skref 2).
+    for(const k of Object.keys(V.ohreint())){
+      if(k.indexOf('pdf:') !== 0) continue;
+      const n = k.slice(4);
+      await V.flutta(k, ()=>{ const M = loadTemplates(); return (n in M) ? M[n] : null; });
+    }
+    const ui = await V.hrar(true);
+    if(!ui) return false;           // þjónninn næst ekki: ekkert er breytt (tómt svar er ekki staðreynd)
+    const L = loadTemplates(); let breytt = false;
+    Object.keys(ui).forEach(k=>{
+      if(k.indexOf('pdf:') !== 0) return;
+      const n = k.slice(4), e = ui[k] || {}, t = e.t;
+      if(V.varid(k, e.ts)) return;   // óvistuð (eða nýlega vistuð hér) breyting stendur — þjónninn yfirskrifar hana ekki
+      if(t === null){ if(n in L){ delete L[n]; breytt = true; } return; }
+      if(t && typeof t === 'object' && JSON.stringify(L[n]) !== JSON.stringify(t)){ L[n] = t; breytt = true; }
+    });
+    if(breytt){ try{ localStorage.setItem(TEMPLATE_KEY, JSON.stringify(L)); }catch(_){ breytt = false; } }
+    Object.keys(L).forEach(n=>{ if(!(('pdf:'+n) in ui) && !V.varid('pdf:'+n)) V.setja('pdf:'+n, L[n]); });
+    if(breytt && document.getElementById('kv-tmpls')) renderTemplates();
+    return breytt;
+  }catch(_){ return false; }
+  finally{ _tmplBusy = false; }
 }
 setTimeout(()=>{ hladaSnidmat(true); }, 2500);
 
@@ -25938,9 +25967,9 @@ function showPdfFields(filename, lines){
     const obj = {};
     PDF_FIELDS.forEach(f=>{ obj[f.key] = area.querySelector(`[data-fk="${f.key}"]`).value.trim(); });
     tmpls[vendor] = obj;
-    saveTemplates(tmpls);
+    const vistad = saveTemplates(tmpls);
     renderTemplates();
-    alert('Sniðmát vistað fyrir "'+vendor+'"');
+    vistad.then(ok=>{ if(ok) alert('Sniðmát vistað fyrir "'+vendor+'"'); });   // villa er sýnd af saveTemplates sjálfri — „vistað" er aldrei sagt fyrr en þjónninn tók við
   };
   document.getElementById('pdf-send').onclick = async ()=>{
     const ep = state.ui.appsScriptUrl;
