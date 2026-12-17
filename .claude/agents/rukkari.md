@@ -198,6 +198,11 @@ bankagreiðsla.
 > viðbótardraga (tímar færast milli mánaða þegar allt tímabilið er sótt á hann). Ritillinn sendir ekki
 > `timavera_klst_vid_vistun` á viðbótardragi. Mánuðir á samreikningi sjást í Tími eftir
 > óháð 3 mánaða glugganum. Próf: `test/vidbot-sameining.test.js`.
+> **17.12.2026 — samreikningar sjúga inn sjálfir (Agnar: „Öll drög/efnislistar eiga að vera opin og sjúga inn alveg þangað til ég ýti á
+> staðfesta").** `drog-timar` áfangi 2 (`samreikningarInn`) gerir „Sameina viðbót" fyrir hvern ósendan samreikning síðustu 6 mánaða á
+> 2 klst fresti, með sömu reglu (`VB.aetlun`, mode `inn`), svo talan er sú sama og eftir smell. Læst: 📌 Staðfesta (líka á upprunamánuði),
+> falið, „🔒tímar" í notes. Sé samreikningurinn farinn (Payday, bókun, Krafa send, greiddur, reikningsfærður, fast verð) er EKKERT gert —
+> nýtt viðbótardrag stofnar manneskja. Efni (Redder/lager) og akstur sogast EKKI inn sjálfkrafa, aðeins Tímaveru-tímar. Próf: sömu skrá.
 
 > **25.11.2026 — Payday-reikningur speglast á efnislistann (Agnar: „downloada reikningum inn í kerfið til baka og festast á gamla
 > efnislistann … sjálfkrafa við pörun").** Þegar kerfið parar Payday-reikning við drög (K.sjalfvirkTenging eða bein

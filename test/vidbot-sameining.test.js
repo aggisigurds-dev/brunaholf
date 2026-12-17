@@ -312,3 +312,97 @@ test('reglan: nöfn, talning og viðmið viðbótardraga þótt tímunum þar s�
   assert.equal(VB.talid([jul, samr, Object.assign({}, vb, { status: 'void' })], jul), 10, 'ógilt viðbótardrag tekur ekkert');
   assert.equal(VB.manadaHeiti(['2026-07', '2026-08']), 'júlí og ágúst 2026');
 });
+
+// ── 17.12.2026 (Agnar: „Öll drög/efnislistar eiga að vera opin og sjúga inn alveg þangað til ég ýti á staðfesta") ──
+// drog-timar áfangi 2: ósendur samreikningur tekur nýja Tímaveru-tíma inn SJÁLFUR, með sömu reglu og „Sameina viðbót".
+const KF = require('../netlify/functions/_krofu-flokkun');
+const NU = new Date('2026-08-20T12:00:00Z');
+const REITIR = ['hours_dagvinna', 'hours_eftirvinna', 'smahlutagjald', 'net_an_vsk', 'vsk_amount', 'total_m_vsk', 'timavera_klst_vid_vistun'];
+
+test('drog-timar: nýir tímar sogast inn í samreikning — nákvæmlega sama útkoma og „Sameina viðbót"', async () => {
+  const h = heimur(); const skrif = stub(h);
+  const ut = await D.keyra({ dry: false, now: NU });
+  assert.equal(ut.villur, 0, JSON.stringify(ut.linur));
+  assert.equal(ut.samreikningar.skodud, 1); assert.equal(ut.samreikningar.uppfaerd, 1);
+  const lina = ut.linur.find((l) => l.samreikningur);
+  assert.equal(lina.nyir_klst, 2.5); assert.equal(lina.manudur, '2026-07');
+  assert.equal(finna(h, '2026-08').hours_dagvinna, 42.5);
+  assert.match(finna(h, '2026-08').updated_by, /drog-timar \(viðbót 2.5 klst, sjálfvirkt\)/);
+  const h2 = heimur(); stub(h2);
+  await sameina('2026-07', (await skoda('2026-07')).j);
+  for (const m of ['2026-07', '2026-08']) for (const k of REITIR) assert.equal(finna(h, m)[k], finna(h2, m)[k], m + ' ' + k);
+  assert.deepEqual(finna(h, '2026-08').merged_from, finna(h2, '2026-08').merged_from);
+  assert.deepEqual(finna(h, '2026-08').merge_snapshot, finna(h2, '2026-08').merge_snapshot);
+  assert.equal(finna(h, '2026-07').status, 'merged');
+  assert.ok(skrif.every((s) => s.method === 'PATCH'), 'engin ný drög stofnuð');
+});
+
+test('drog-timar: önnur keyrsla breytir engu (tímarnir teljast einu sinni) og „Aftengja" heldur öllum tímunum', async () => {
+  const h = heimur(); const skrif = stub(h);
+  await D.keyra({ dry: false, now: NU });
+  const n = skrif.length;
+  const ut2 = await D.keyra({ dry: false, now: NU });
+  assert.equal(skrif.length, n, 'engin skrif í annarri keyrslu'); assert.equal(ut2.samreikningar.uppfaerd, 0);
+  assert.equal(klstAlls(h), 42.5);
+  await kalla('POST', {}, { action: 'unmerge', worksite_name: WS, work_month: '2026-08' });
+  assert.equal(finna(h, '2026-07').hours_dagvinna, 12.5); assert.equal(finna(h, '2026-08').hours_dagvinna, 30);
+});
+
+test('drog-timar: viðbót í tveimur mánuðum samreiknings — samanlagt nákvæmlega Tímavera, hvor einu sinni', async () => {
+  const h = heimur(); h.entries.push(faersla('2026-08-10', 4));   // júlí +2,5 og ágúst +4
+  const skrif = stub(h);
+  const ut = await D.keyra({ dry: false, now: NU });
+  assert.equal(ut.villur, 0, JSON.stringify(ut.linur));
+  assert.equal(klstAlls(h), 46.5, 'Tímavera júlí 12,5 + ágúst 34');
+  assert.equal(finna(h, '2026-08').hours_dagvinna, 46.5); assert.equal(finna(h, '2026-07').hours_dagvinna, 12.5);
+  const n = skrif.length;
+  await D.keyra({ dry: false, now: NU });
+  assert.equal(skrif.length, n);
+});
+
+test('drog-timar dry-run: áætlun án skrifa', async () => {
+  const h = heimur(); const skrif = stub(h);
+  const adur = structuredClone(h.drog);
+  const ut = await D.keyra({ dry: true, now: NU });
+  assert.equal(skrif.length, 0); assert.deepEqual(h.drog, adur);
+  assert.equal(ut.linur.find((l) => l.samreikningur).nyir_klst, 2.5);
+});
+
+test('drog-timar: samreikningur sem Agnar hefur læst er ósnertur (📌 staðfest, falið, 🔒tímar)', async () => {
+  const lasar = {
+    'wf_state.confirmed': (h) => h.meta.push({ inv_key: KF.draftKey(finna(h, '2026-08')), wf_state: { confirmed: true } }),
+    'confirmed': (h) => h.meta.push({ inv_key: KF.draftKey(finna(h, '2026-08')), confirmed: true }),
+    'falið': (h) => h.meta.push({ inv_key: KF.draftKey(finna(h, '2026-08')), hidden: true }),
+    'upprunamánuður staðfestur': (h) => h.meta.push({ inv_key: KF.draftKey(finna(h, '2026-07')), confirmed: true }),
+    '🔒tímar': (h) => { finna(h, '2026-08').notes = '🔒tímar'; },
+  };
+  for (const [nafn, laesa] of Object.entries(lasar)) {
+    const h = heimur(); laesa(h); const skrif = stub(h);
+    const ut = await D.keyra({ dry: false, now: NU });
+    assert.equal(skrif.length, 0, nafn + ': ekkert skrifað'); assert.equal(ut.samreikningar.uppfaerd, 0, nafn);
+    assert.ok(ut.linur.some((l) => l.samreikningur && l.sleppt), nafn + ': ástæða skráð');
+  }
+});
+
+test('drog-timar: samreikningur sem er farinn (sendur, Krafa send, Payday, fast verð) fær ENGA sjálfvirka viðbót né nýtt drag', async () => {
+  const farnir = {
+    'sent í bókun': (h) => h.meta.push({ inv_key: KF.draftKey(finna(h, '2026-08')), sent: true }),
+    'Krafa send': (h) => h.meta.push({ inv_key: KF.draftKey(finna(h, '2026-08')), done: true }),
+    'Payday': (h) => { finna(h, '2026-08').payday_invoice_id = 7; },
+    'fast verð': (h) => { finna(h, '2026-08').fixed_total = 500000; },
+  };
+  for (const [nafn, fara] of Object.entries(farnir)) {
+    const h = heimur(); fara(h); const skrif = stub(h); const fjoldi = h.drog.length;
+    const ut = await D.keyra({ dry: false, now: NU });
+    assert.equal(skrif.length, 0, nafn + ': ekkert skrifað'); assert.equal(h.drog.length, fjoldi, nafn + ': engin ný drög');
+    assert.equal(ut.samreikningar.uppfaerd, 0, nafn);
+  }
+});
+
+test('drog-timar: bregðist seinna skrifið er fyrra skrifið sett til baka og villan skráð', async () => {
+  const h = heimur(); h.bilun = (m, u) => m === 'PATCH' && u.searchParams.get('id') === 'eq.2' && u.searchParams.has('updated_at'); stub(h);
+  const upphaf = structuredClone(h.drog);
+  const ut = await D.keyra({ dry: false, now: NU });
+  assert.equal(ut.villur, 1); assert.equal(ut.samreikningar.uppfaerd, 0);
+  for (const m of ['2026-07', '2026-08']) for (const k of REITIR) assert.equal(finna(h, m)[k], finna({ drog: upphaf }, m)[k], m + ' ' + k);
+});
