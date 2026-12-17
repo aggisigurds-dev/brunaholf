@@ -219,6 +219,19 @@
     if (takki) takki.hidden = !video || bilad;
     stilla();
   }
+  /* 17.12.2026 (verk cc44fd5a, hraðamæling): myndskeiðið er 14,7 MB í fullri upplausn og sótt líka í síma (mælt: 15,4 MB á hverja
+     heimsókn úr síma). Á mjóum skjá (≤ 700 px) er 960 px útgáfan (1,5 MB, data-hetja-simi) lögð í stað frumskrárinnar — það
+     kviknar samt sjálfkrafa eins og Agnar bað um 16.11., aðeins skráin er minni. Tölvur og breið tæki fá frumskrárnar óbreyttar. */
+  if (videoOk) {
+    try {
+      var litid = v.getAttribute('data-hetja-simi');
+      if (litid && window.matchMedia && window.matchMedia('(max-width: 700px)').matches) {
+        while (v.firstChild) v.removeChild(v.firstChild);
+        var ks = d.createElement('source'); ks.src = litid; ks.type = 'video/mp4'; v.appendChild(ks);
+        v.load();
+      }
+    } catch (e) {}
+  }
   if (videoOk) {
     v.addEventListener('play', merkja);
     v.addEventListener('pause', merkja);
