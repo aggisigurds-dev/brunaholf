@@ -24,6 +24,10 @@ Ein röð per **(customer_base_id, ár, tegund)** þar sem tegund ∈ `uttekt` |
 Undirliggjandi: `customer_documents` (skýrslur) · `solur` (app-reikningar, `status='final'`)
 · `payday_invoices_slokk` (Payday-spegill) · `customers_base` (kt-hryggurinn).
 
+**17.12.2026: sýnin ein ofmetur „vantar reikning" (144 í stað 17).** Hún sér ekki reikninga í `customer_documents`,
+skýrslur án `customer_base_id` né kreditfærslur. Jarvis og Veiðin telja um `netlify/functions/_thekja.js` — notaðu
+sömu reglu (reikningur á skrá með Akstri/Skýrslugerð telur, búðarsala og kreditfært ekki) áður en þú nefnir tölu.
+
 ## 🔴 Það sem þú VEIST og aðrir gleyma
 
 **`customer_documents` hefur ENGAN kennitölu-dálk.** Dálkarnir eru:

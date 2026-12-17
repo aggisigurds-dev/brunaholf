@@ -24,6 +24,10 @@ done
 ```
 **Viðmið:** <0,5 s gott · 0,5–1,5 s í lagi · **>2 s = vandamál** · >5 s = bilun.
 
+**Vélarrými (`afkastavakt.html`, 17.12.2026):** Brunahólfs-mælarnir sækja það sem hver flipi sækir (listinn er í
+síðunni; bættu slóð við þegar flipi fær nýtt kall). Slökkvitæki-mælarnir eru miðgildi úr `hradamaelingar` (patch 387)
+um `/api/velarrymi` — raunveruleg notkun, ÓMÆLT þar sem engin er. Grunnlínur búa á þjóni (vidmot).
+
 ### 2 · Hvað hleður vafrinn (bundle-stærðir)
 ```bash
 B=https://slokkvitaeki.netlify.app
