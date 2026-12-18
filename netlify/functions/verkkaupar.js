@@ -290,7 +290,7 @@ async function timaveraOrukkad(ar) {
     sb('project_aliases?select=canonical_name,alias'),
     sb('pricing_guide?select=worksite_name,dagvinna_rate,customer_name,kennitala'),
     sbAll('customer_worksite_map?select=worksite_name,customer_name,kt_greidanda'),
-    sbAll('invoice_drafts?select=id,worksite_name,work_month,status,hours_dagvinna,hours_eftirvinna,total_m_vsk,net_an_vsk,fixed_total,payday_invoice_id,kennitala,customer_name,merged_into,merged_from&order=id'),
+    sbAll('invoice_drafts?select=id,worksite_name,work_month,status,hours_dagvinna,hours_eftirvinna,total_m_vsk,net_an_vsk,fixed_total,payday_invoice_id,kennitala,customer_name,merged_into,merged_from,notes,materials_total,akstur_gjald,smahlutagjald,stadfesting&order=id'),
     sbAll(`invoices?select=id,tilvisun,customer_name,kt_greidanda,upphaed_total,status,utgafudagur,gjalddagi,greidsla_date,worksite_match&source=eq.payday&status=in.(PAID,SENT)&utgafudagur=gte.${fra}&utgafudagur=lt.${til}`),
     sbAll('invoices?select=id,source,customer_name,kt_greidanda,upphaed_total,hofudstoll,status,utgafudagur,gjalddagi,tilvisun&source=eq.payday').catch(() => []),
     // Peningahliðin (reikningsfært/greitt/ógreitt úr Payday + banka) kemur úr Master-yfirlitinu; bregðist það er hún null — ekki giskað.

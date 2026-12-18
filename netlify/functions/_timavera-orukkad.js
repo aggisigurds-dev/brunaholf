@@ -33,6 +33,18 @@ function erReikningsfaert(d, notadirDrog, tengdarLykl) {
     || (notadirDrog && notadirDrog.has(d)) || (tengdarLykl && tengdarLykl.has(K.draftKey(d)));
 }
 const drogTimar = (d) => (Number(d.hours_dagvinna) || 0) + (Number(d.hours_eftirvinna) || 0);
+// Sleppt drög sem athugasemd segir vera rukkuð á tilteknum reikningi („sleppt. Janúartímar stemma í fylgiskjali R-362 (PAID …)“,
+// „tvítak af drögum 121 … reikningsfært R-291. Ekki rukkað aftur“) — yfirferð 16.–17.12.2026. Skilar reikningsnúmerinu eða null.
+function dekktAfNotu(notes) {
+  const s = String(notes || '');
+  const m = s.match(/R-\d{3,}/);
+  return m && /(rukk|reikningsfært|stemm|innan tíma|PAID|greitt)/i.test(s) ? m[0] : null;
+}
+// Launavirði reikningsfærðra draga án efnis, aksturs og gjalda (kr án vsk) — svarar til klst á taxta þegar tímareiturinn er rangur.
+function launaVirdi(d) {
+  const n = (v) => Number(v) || 0;
+  return Math.max(0, n(d.net_an_vsk) - n(d.materials_total) - n(d.akstur_gjald) - n(d.smahlutagjald) - n(d.stadfesting));
+}
 
 function greina(o) {
   const ar = Number(o.ar);
@@ -84,14 +96,14 @@ function greina(o) {
     const dr = drogBy.get(ws) || [];
     const taxti = Number(rate[ws]) > 0 ? Number(rate[ws]) : TF.SJALFGEFINN_TAXTI;
     const cov = {};
-    for (const m of manudir) cov[m] = { ruk: 0, dr: 0, sam: 0, sleppt: 0, fjoldi: 0, utanTima: false, afleitt: 0, afleittKr: 0, foreldri: null };
+    for (const m of manudir) cov[m] = { ruk: 0, dr: 0, sam: 0, sleppt: 0, fjoldi: 0, utanTima: false, afleitt: 0, afleittKr: 0, foreldri: null, skra: null, virdiKlst: 0, virdiKr: 0 };
     let invDrogNet = 0, osentNet = 0, fastVerd = null;
     for (const d of dr) {
       const m = String(d.work_month), c = cov[m];
       if (!c) continue;
       const st = String(d.status || ''), h = drogTimar(d);
       if (Number(d.fixed_total) > 0) fastVerd = Math.max(fastVerd || 0, Number(d.fixed_total));
-      if (st === 'void' || st === 'skipped') { c.sleppt += h; c.fjoldi++; continue; }
+      if (st === 'void' || st === 'skipped') { c.sleppt += h; c.fjoldi++; if (!c.skra) c.skra = dekktAfNotu(d.notes); continue; }
       if (d.merged_into || st === 'merged') { c.fjoldi++; continue; }   // barn samreiknings: tímarnir eru á móðurdrögunum
       c.fjoldi++;
       const onInv = erReikningsfaert(d, notadirDrog, tengdarLykl);
@@ -103,6 +115,7 @@ function greina(o) {
         if (!(h > 0) && Number(d.net_an_vsk) > 0) { const af = Number(d.net_an_vsk) / taxti; eigin = af; c.afleitt += af; c.afleittKr += Number(d.net_an_vsk); }
         if (!(h > 0)) c.utanTima = true;
         c.ruk += eigin; invDrogNet += Number(d.net_an_vsk) || 0;
+        const lv = launaVirdi(d); c.virdiKr += lv; c.virdiKlst += lv / taxti;
       }
       else { c.dr += eigin; osentNet += Number(d.net_an_vsk) || 0; }
       for (const x of mf) {
@@ -125,6 +138,10 @@ function greina(o) {
       const t1 = Math.min(rem, c.ruk); cell.rukkad = t1; rem -= t1;
       const t2 = Math.min(rem, c.sam); cell.samreiknad = t2; rem -= t2;
       const t3 = Math.min(rem, c.dr); cell.drog = t3; rem -= t3;
+      // Tímar sem eru ekki á drögum en: (a) sleppt drög segja þá rukkaða á tilteknum reikningi, eða (b) launavirði reikningsfærðra draga nær
+      // virði unninna tíma (tímareiturinn er rangur, virðið rétt) — talið rukkað, með skýringu í athugasemd.
+      if (r > 0 && rem > 0.05 && c.skra) { cell.samreiknad += rem; rem = 0; cell._skra = c.skra; }
+      else if (r > 0 && rem > 0.05 && c.virdiKlst >= 0.9 * r) { cell.rukkad += rem; rem = 0; cell._virdi = true; }
       if (r > 0 && rem > 0) {
         if (covered > 0 && rem <= tol) {
           // innan vikmarka: bæta við stærsta hlutann svo mánuðurinn stemmi
@@ -133,15 +150,17 @@ function greina(o) {
         } else pending.push({ m, h: rem, cell });
       }
       const raunCov = covered - c.afleitt;   // umfram telst aðeins úr raunverulegum tímum, ekki afleiddum úr virði
-      if (raunCov - r > tol) {
-        let s = raunCov - r;
+      const yfirRaun = Math.max(0, raunCov - r), yfirVirdi = Math.max(0, c.virdiKlst - r);   // virðisumframið (t.d. fast verð) tekur líka með eldri mánuði en telst ekki „umfram tímar“
+      if (Math.max(yfirRaun, yfirVirdi) > tol) {
+        let s = Math.max(yfirRaun, yfirVirdi);
         while (s > 0.05 && pending.length) {
           const p = pending[0], take = Math.min(s, p.h);
           p.cell.samreiknad += take; p.h -= take; s -= take;
           (tekid[m] = tekid[m] || []).push({ m: p.m, h: take });
           if (p.h <= 0.05) pending.shift();
         }
-        cell.umfram = s; umframAlls += s;
+        const afgangur = yfirRaun > tol ? Math.min(s, yfirRaun) : 0;
+        cell.umfram = afgangur; umframAlls += afgangur;
       }
       cell._cov = c;
       cells[m] = cell;
@@ -160,7 +179,10 @@ function greina(o) {
       delete cell._cov;
       const nt = [];
       if ((cell.orukkad > 0.05 || cell.igangi > 0.05) && !c.fjoldi) nt.push(cell.igangi > 0.05 ? 'Engin drög til enn.' : 'Engin drög til fyrir mánuðinn.');
-      if (c.sleppt > 0 || (cell.klst > 0 && dr.some((d) => d.work_month === m && ['skipped', 'void'].indexOf(String(d.status)) >= 0))) nt.push('Drög mánaðarins eru merkt „sleppt“.');
+      if (cell._skra) nt.push('Drög mánaðarins eru merkt „sleppt“ og athugasemd á þeim segir tímana rukkaða á reikningi ' + cell._skra + '.');
+      else if (c.sleppt > 0 || (cell.klst > 0 && dr.some((d) => d.work_month === m && ['skipped', 'void'].indexOf(String(d.status)) >= 0))) nt.push('Drög mánaðarins eru merkt „sleppt“.');
+      if (cell._virdi) nt.push('Reikningsfærð drög: launavirði þeirra (' + krona(c.virdiKr) + ' kr án vsk) svarar til ' + isl(c.virdiKlst) + ' klst á taxta, tímareiturinn sýnir færri.');
+      delete cell._skra; delete cell._virdi;
       if (c.utanTima) nt.push(c.afleitt > 0 ? 'Drög reikningsfærð án tíma; virði þeirra (' + krona(c.afleittKr) + ' kr án vsk, getur innifalið efni) svarar til ' + isl(c.afleitt) + ' klst á taxta.' : 'Drög merkt reikningsfærð en tímareitur þeirra er 0.');
       if (c.foreldri && cell.samreiknad > 0.05) nt.push('Tekið með í samreikningi fyrir ' + manNafn(c.foreldri) + '.');
       if (cell.umfram > 0.05) nt.push('Rukkað er ' + isl(cell.umfram) + ' klst meira en Tímavera 2026 sýnir í mánuðinum.');

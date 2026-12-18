@@ -125,6 +125,34 @@ test('alias sameinar verknöfn, mánaðarsamtölur stemma við verkin', () => {
   assert.equal(r.manudir.length, 12);
 });
 
+test('sleppt drög með athugasemd um rukkun á R-reikningi telst rukkað (Sómi/Eimskip/Hnjúkamói), án athugasemdar áfram opið', () => {
+  const sleppt = (m, h, notes) => draft('Verk A', m, 'skipped', h, { notes });
+  const r = greina(base({
+    rawRows: [raw('Verk A', '2026-02-10', 11.3), raw('Verk A', '2026-03-10', 20), raw('Verk A', '2026-04-10', 8)],
+    drafts: [sleppt('2026-02', 11.3, 'tvítak af drögum 121 (sama verk og mánuður, reikningsfært R-291). Ekki rukkað aftur.'),
+      sleppt('2026-03', 0, '17.12.2026 (verk 11b9abce): sleppt. Janúartímar stemma í fylgiskjali R-362 (PAID 25.09.2026).'),
+      sleppt('2026-04', 8, 'Handvirkt skráð í Vinnubók')],
+  }));
+  const v = verkAf(r, 'Verk A');
+  assert.equal(v.manudir['2026-02'].stada, 'samreiknad'); assert.match(v.manudir['2026-02'].athugasemd, /rukkaða á reikningi R-291/);
+  assert.equal(v.manudir['2026-03'].stada, 'samreiknad'); assert.match(v.manudir['2026-03'].athugasemd, /R-362/);
+  assert.equal(v.manudir['2026-04'].stada, 'orukkad', 'sleppt án skýringar um reikning er áfram opið');
+  assert.equal(v.orukkad, 8);
+});
+
+test('reikningsfærð drög sem rangt tímasvið en launavirðið nær virði unninna tíma → rukkað og tekur eldri sleppta mánuði með (fast verð)', () => {
+  const d = (m, st, h, extra) => draft('Verk A', m, st, h, extra);
+  const r = greina(base({
+    rawRows: [raw('Verk A', '2026-05-10', 70), raw('Verk A', '2026-06-10', 14), raw('Verk A', '2026-07-10', 37)],
+    drafts: [d('2026-05', 'skipped', 82), d('2026-06', 'skipped', 14), d('2026-07', 'invoiced', 1, { net_an_vsk: 1270000, materials_total: 0, fixed_total: 1250000 })],
+  }));
+  const v = verkAf(r, 'Verk A');
+  assert.equal(v.orukkad, 0); assert.equal(v.urskurdur, 'allt_rukkad');
+  assert.equal(v.manudir['2026-07'].stada, 'rukkad');
+  assert.equal(v.manudir['2026-05'].stada, 'samreiknad'); assert.equal(v.manudir['2026-06'].stada, 'samreiknad');
+  assert.equal(v.umfram, 0, 'virðisumfram er ekki umfram tímar');
+});
+
 test('röðun: órukkað fyrst, allt rukkað síðast', () => {
   const r = greina(base({ rawRows: [raw('Verk A', '2026-01-10', 10), raw('Verk B', '2026-01-10', 10), raw('Verk C', '2026-01-10', 10)], drafts: [draft('Verk A', '2026-01', 'invoiced', 10), draft('Verk C', '2026-01', 'draft', 10)] }));
   assert.deepEqual(r.verk.map((x) => x.urskurdur), ['orukkad', 'i_drogum', 'allt_rukkad']);
