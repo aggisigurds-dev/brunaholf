@@ -233,13 +233,16 @@ async function timaveraMaster(ar) {
     const o = verk(ws), m = String(e.date || '').slice(0, 7), emp = e.employee || '—';
     o.klst += h; o.faerslur++; o.manudir[m] = (o.manudir[m] || 0) + h; o.starfsmenn[emp] = (o.starfsmenn[emp] || 0) + h;
   }
-  // Drög ársins per verkstaður/mánuð
+  // Drög ársins per verkstaður/mánuð. payday_nr (18.12.2026): reikningsnúmer Payday-reikningsins sem drögin eru tengd (payday_invoice_id) —
+  // aðeins til birtingar í Tímagreiningu („á reikningi R-369"); breytir hvorki a_reikningi né ósendum drögum.
+  const nrById = new Map(allirReikn.map((x) => [Number(x.id), String(x.tilvisun || '').replace(/\.0+$/, '')]));
   const drogBy = {};
   for (const d of drafts) {
     if (!d.worksite_name || !String(d.work_month || '').startsWith(String(ar))) continue;
     const c = canon(d.worksite_name);
     (drogBy[c] = drogBy[c] || []).push({ manudur: d.work_month, stada: d.status, upphaed: Math.round(Number(d.total_m_vsk) || 0),
-      klst: r1((Number(d.hours_dagvinna) || 0) + (Number(d.hours_eftirvinna) || 0)), sameinad: !!d.merged_into, a_reikningi: notadirDrog.has(d) || tengdarLykl.has(K.draftKey(d)) });
+      klst: r1((Number(d.hours_dagvinna) || 0) + (Number(d.hours_eftirvinna) || 0)), sameinad: !!d.merged_into, a_reikningi: notadirDrog.has(d) || tengdarLykl.has(K.draftKey(d)),
+      payday_nr: d.payday_invoice_id != null ? (nrById.get(Number(d.payday_invoice_id)) || null) : null });
   }
   for (const ws of [...Object.keys(byWs), ...Object.keys(drogBy)]) verk(ws);
   const listi = Object.values(V).map((o) => {

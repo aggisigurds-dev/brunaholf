@@ -609,7 +609,7 @@
       for (const m of mans) {
         const cell = G1 && G1.manudir ? G1.manudir[m] : null, st = stadaManadar(cell, G1 && G1.urskurdur), lv = r1(lifandi[m] || 0), dr = drogM[m] || [];
         const efn = dr.length
-          ? dr.map(d => klst(d.klst) + ' klst · ' + kr(d.upphaed) + ' kr · ' + esc(d.sameinad ? 'sameinað' : (d.a_reikningi || d.stada === 'invoiced') ? 'á reikningi' : (DROG_STADA[d.stada] || d.stada || ''))).join('<br>')
+          ? dr.map(d => klst(d.klst) + ' klst · ' + kr(d.upphaed) + ' kr · ' + esc(d.sameinad ? 'sameinað' : (d.a_reikningi || d.stada === 'invoiced' || d.payday_nr) ? 'á reikningi' + (d.payday_nr ? ' R-' + d.payday_nr : '') : (DROG_STADA[d.stada] || d.stada || ''))).join('<br>')
           : (gang === undefined ? '…' : 'enginn efnislisti');
         h += '<div class="tg-vf-mrow"><div class="hd"><span>' + esc(manNafn(m)) + '</span><span>' + klst(lv) + ' klst</span></div>'
           + (annad && !dr.length ? '' : '<div class="tg-vf-efn"><span class="tg-muted">Efnislisti:</span> ' + efn
