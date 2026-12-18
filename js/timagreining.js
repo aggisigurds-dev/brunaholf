@@ -181,6 +181,7 @@
     .tg-fy-lykill{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:var(--muted);margin:8px 0 0}
     .tg-fy-lykill span{display:inline-flex;align-items:center;gap:5px}
     .tg-fy-lykill i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--line,#d8d2c4)}
+    @media(max-width:700px){.tg-fy{font-size:12px}.tg-fy th,.tg-fy td{padding:4px 5px}.tg-fy th:first-child,.tg-fy td:first-child{min-width:100px;max-width:112px}.tg-fy td:first-child small{font-size:10.5px}.tg-fy .tg-vf-verk{font-size:12.5px;line-height:1.25}}
     @media(prefers-reduced-motion:reduce){.tg-dash-bar>div{transition:none}}
     @media(max-width:700px){.tg-dash-n{font-size:26px}.tg-dash-top{gap:14px}.tg-dash-badge{margin-left:0}}
     @media(max-width:900px){.tg-yf-grid{grid-template-columns:1fr}.tg-yf-list{max-height:260px}}
@@ -721,17 +722,19 @@
       else if (!gang || !gang.or) efni = '<div class="tg-muted">Tölur Gangverksins náðust ekki (/api/verkkaupar?timavera_orukkad=1).</div>';
       else {
         const F = fylkiHtml(gang.or, { hamur: fyHamur, frav: fyFrav });
-        haus = F.alls + ' verkstaðir · ' + F.fravN + ' með frávik · allt árið';
-        efni = '<div class="tg-muted">Hver lína er verkstaður (greiðandi undir nafninu), hver dálkur mánuður. <b>Efri tala = Tímavera</b>, <b>neðri tala = rukkaðir tímar</b> (<small>+x</small> = rukkað með öðrum mánuði). Smelltu á verkstað til að sjá færslur hans í Vinnufærslum; bendill á reit (eða snerting) sýnir sundurliðun hans. Aðeins reikningshæf tímavinna — föst verk, veikindi, yfirbygging og Slökkvitæki-vinna eru ekki hér.</div>'
+        haus = F.alls + ' verk · ' + F.fravN + ' með frávik';
+        efni = '<div class="tg-muted"><b>Efri tala = Tímavera, neðri tala = rukkaðir tímar</b> (<small>+x</small> = rukkað með öðrum mánuði). Smelltu á verkstað til að sjá færslur hans; haltu á reit til að sjá sundurliðun.</div>'
           + '<div class="tg-yf-chips" role="group" aria-label="Hvað á að sýna">'
           + FY_HAMIR.map(k => '<button type="button" class="tg-yf-chip' + (fyHamur === k ? ' on' : '') + '" data-tgf-hamur="' + k + '" aria-pressed="' + (fyHamur === k) + '">' + FY_HEITI[k] + '</button>').join('')
           + '<button type="button" class="tg-yf-chip tv' + (fyFrav ? ' on' : '') + '" data-tgf-frav aria-pressed="' + fyFrav + '">Aðeins verk með frávik (' + F.fravN + ')</button></div>'
+          + '<div class="tg-scroll-hint">↔ skrunaðu til hliðar til að sjá alla mánuðina</div>'
           + F.html
+          + '<div class="tg-muted" style="margin:8px 0 0">Aðeins reikningshæf tímavinna. Föst verk (Landspítali o.fl.), veikindi, yfirbygging og Slökkvitæki-vinna eru ekki hér.</div>'
           + '<div class="tg-fy-lykill"><span><i style="background:var(--red-bg,#fdf1ea)"></i>⚠ órukkað</span><span><i style="background:var(--warn-bg,#fff8e6)"></i>✎ drög á efnislista, ósend</span>'
           + '<span><i style="box-shadow:inset 0 0 0 2px var(--blue-deep,#465b80)"></i>＋ rukkað meira en Tímavera sýnir</span><span><i style="background:var(--blue-bg,#eef2f8)"></i>↔ rukkað með öðrum mánuði</span><span><i style="background:#f0eee9"></i>◔ í gangi</span></div>';
       }
       const w0 = fylkiEl.querySelector('.tg-fy-wrap'), sl = w0 ? w0.scrollLeft : 0, st = w0 ? w0.scrollTop : 0;   // skrunstaðan lifir endurteikningu (stöðugt viðmót)
-      fylkiEl.innerHTML = panel('FM', 'Fyrirtæki × mánuðir — Tímavera og rukkaðir tímar', haus, efni, 'tg-panel-primary');
+      fylkiEl.innerHTML = panel('FM', 'Fyrirtæki × mánuðir', haus, efni, 'tg-panel-primary');
       const w1 = fylkiEl.querySelector('.tg-fy-wrap'); if (w1) { w1.scrollLeft = sl; w1.scrollTop = st; }
       if (!fylkiEl.__tgf) {
         fylkiEl.__tgf = true;
