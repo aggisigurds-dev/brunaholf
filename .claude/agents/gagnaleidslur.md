@@ -197,7 +197,12 @@ for several Supabase tables this app reads:
   á drög en rukkað virði á verkið nær virði unninna tíma (fast verð, efni) — aldrei kallað órukkað. Tímareitur drags er ekki alltaf réttur
   (0 á reikningsfærðum, uppblásinn á gömlum), því telst virði reikningsfærðra drag án tíma sem klst á taxta og er merkt í athugasemd.
   Mælt 17.12.2026: 6.667 reikningshæfar klst; 613 klst vantar á drög, þar af 1 verk (Sómi 11,3 klst) án nokkurs rukkaðs virðis, 11 verk
-  `thar_athugun`. Síðan: `timagangur.html` (V3, mobile-fyrst, innfelld í Fjármál-appið sem `br-timagangur`, slokkvitaeki patch 261).
+  `thar_athugun`. Síðan: `timagangur.html` + `js/timagangur.js` + `js/timagangur-gleymt.js` + `css/timagangur.css` (V3, mobile-fyrst, innfelld í
+  Fjármál-appið sem `br-timagangur`, slokkvitaeki patch 261). **„Mögulega gleymt“** (18.12.2026): ábendingar búnar til á biðlaranum úr hólfum
+  (órukkað · þarf að skoða · ósend drög eldri en síðasti mánuður · núverandi mánuður án draga); lykill `verk|ÁÁÁÁ-MM|flokkur`.
+  Merkin lifa í töflunni `timagangur_merki` (RLS á, aðeins fallið `/api/timagangur-merki` les og skrifar; `sql/2026-12-18_timagangur_merki.sql`):
+  „Merkja yfirfarið“ eða „Senda í Drög-stöð“ (býr til punkt í `reikningspunktar`, `client_id` `gangurinn|<lykill>`, status `nytt` — aldrei krafa eða drög).
+  Afturköllun eyðir punktinum aðeins ef hann er enn `nytt`. Próf: `test/timagangur-merki.test.js`.
   Columns matched fuzzily by header substring (`dagsetning`/`date`,
   `inn`, `út`/`ut`/`out`, `tímar`/`hours`, `starfsma…`/`employee`,
   `verkefn…`/`project`).

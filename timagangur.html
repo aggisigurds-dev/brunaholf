@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<script src="/js/hub-bru.js"></script><!-- innfelld í Slökkvitæki-appinu (?embed=1) fær tóka frá appinu (_vord.js) -->
+<meta name="color-scheme" content="light">
+<style>html{color-scheme:light}html,body{color-scheme:only light}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gangurinn — Tímavera og reikningar</title>
+<script>/* ?embed=1 (Öpp-skelin): engin eigin titill, aðeins efnið og stýringarnar — sett strax svo ekkert blikkar */
+try{if(/[?&]embed=1(&|$)/.test(location.search))document.documentElement.classList.add('embed');}catch(_){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/timagangur.css?v=20261218b">
+</head>
+<body>
+
+<!-- Táknin: ein skrá, stroke = currentColor. Staðan er alltaf tákn + texti, aldrei litur einn. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 5"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 16 16"><path d="M4 2h5.5L13 5.5V14H4z"/><path d="M9.5 2v3.5H13"/><path d="M6.2 9h4.6M6.2 11.4h3"/></symbol>
+    <symbol id="i-merge" viewBox="0 0 16 16"><path d="M3 3.5l5 5V13"/><path d="M13 3.5l-5 5"/></symbol>
+    <symbol id="i-ask" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M6.3 6.4a1.8 1.8 0 113.2 1.1c0 1.1-1.5 1.3-1.5 2.4"/><path d="M8 11.9v.1"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 4.8v4"/><path d="M8 11.3v.1"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 4.8V8l2.3 1.4"/></symbol>
+    <symbol id="i-mix" viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="9" rx="1.5"/><path d="M8 3.5v9"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 16 16"><path d="M13 3.5V7H9.5"/><path d="M13 7a5 5 0 10-1.2 4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 16 16"><path d="M6 3.5l4.5 4.5L6 12.5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></symbol>
+    <symbol id="i-swipe" viewBox="0 0 16 16"><path d="M2 8h12M5 5L2 8l3 3M11 5l3 3-3 3"/></symbol>
+    <symbol id="i-down" viewBox="0 0 16 16"><path d="M3.5 6l4.5 4.5L12.5 6"/></symbol>
+  </defs>
+</svg>
+
+<div class="page" id="page">
+
+  <header class="pg-head" id="pg-head">
+    <div class="pg-titles">
+      <h1 class="pg-title">Gangurinn</h1>
+      <p class="pg-sub" id="pg-sub">Sæki gögn …</p>
+    </div>
+    <div class="pg-tools" id="pg-tools" role="group" aria-label="Stýringar">
+      <span id="yr-slot"></span>
+      <button type="button" class="btn ghost" id="btn-refresh"><svg class="ic" aria-hidden="true" viewBox="0 0 16 16"><use href="#i-refresh"/></svg><span>Endurhlaða</span></button>
+    </div>
+  </header>
+
+  <div id="notice" class="notice-wrap" aria-live="polite"></div>
+
+  <noscript><section class="card msg"><h2>Síðan þarf JavaScript</h2><p>Kveiktu á JavaScript í vafranum til að sjá ganginn.</p></section></noscript>
+
+  <main id="app" aria-busy="true">
+    <section class="card load" id="loading"><p>Sæki ganginn …</p></section>
+  </main>
+
+  <!-- Skýringar: kyrrstæður texti, engar tölur og engir kúnnar. js/timagangur.js fyllir aðeins #fot-meta. -->
+  <footer class="card foot" id="fotur" aria-labelledby="h-fot" hidden>
+    <h2 class="sec-h" id="h-fot">Litir og stöður</h2>
+    <ul class="keys">
+      <li><span class="sw fill-rukkad" aria-hidden="true"></span><div><b>Rukkað</b><span>Á drögum sem eru á sendum reikningi.</span></div></li>
+      <li><span class="sw fill-drog" aria-hidden="true"></span><div><b>Ósend drög</b><span>Á drögum sem hafa ekki verið send.</span></div></li>
+      <li><span class="sw fill-samreiknad" aria-hidden="true"></span><div><b>Samreiknað</b><span>Mánuður sem síðari reikningur tók með. Telst rukkaður, ekki órukkaður.</span></div></li>
+      <li><span class="sw fill-athugun" aria-hidden="true"></span><div><b>Þarf að skoða</b><span>Tímar vantar á drög, en rukkað virði nær virði unninna tíma (t.d. fast verð eða eldri tímar). Aldrei talið órukkað hér.</span></div></li>
+      <li><span class="sw fill-orukkad" aria-hidden="true"></span><div><b>Órukkað</b><span>Unnið en hvorki á drögum né reikningi. Aðeins verk með úrskurðinn órukkað teljast hér.</span></div></li>
+      <li><span class="sw fill-igangi" aria-hidden="true"></span><div><b>Í gangi</b><span>Núverandi mánuður sem enn má bæta við.</span></div></li>
+    </ul>
+    <details class="dt">
+      <summary><svg class="ic" aria-hidden="true" viewBox="0 0 16 16"><use href="#i-chev"/></svg>Hvernig er þetta reiknað</summary>
+      <p>Tímarnir koma óbreyttir úr Tímaveru (taflan timavera_hratt). Drög og reikningar koma úr Payday-speglinum í kerfinu. Hver reikningshæf klukkustund er á einum stað: rukkuð, á ósendum drögum, samreiknuð, órukkuð eða í gangi. Samtala þeirra er „Reikningshæfar klst“.</p>
+      <ul>
+        <li>Samreikningur er tekinn með: mánuður sem síðari reikningur tók með telst rukkaður.</li>
+        <li>Úrskurður verks segir til um hvort órukkaðar klst eru raunverulega órukkaðar eða „þarf að skoða“. Hólf í verki sem þarf að skoða eru aldrei merkt órukkuð.</li>
+        <li>Umfram er það sem er rukkað umfram það sem Tímavera sýnir í mánuðinum. Sú tala er utan randarinnar.</li>
+        <li>Reikningar á verki geta náð yfir efni og eldri tíma, svo upphæð þeirra er ekki borin saman við virði unninna tíma í aðaltölunum.</li>
+        <li>Greitt, ógreitt og ósend drög í kr koma úr peningayfirlitinu. Það nær yfir alla Payday-reikninga ársins, líka föst verk, ekki bara Tímavera-verkin, og er með vsk. Virði unninna tíma og tíma sem vantar á drög er án vsk.</li>
+        <li>„Mögulega gleymt“ er búið til hér úr mánaðarhólfunum: órukkað, þarf að skoða, ósend drög frá mánuðum eldri en síðasta mánuði og núverandi mánuður þar sem engin drög eru til. Virði er klst × taxti, án vsk. „Yfirfarið“ og „Sent í Drög-stöð“ vistast á þjóninum og er eins á öllum vélum. Ekkert er sent út og engin krafa búin til héðan.</li>
+        <li>Opnar stimplanir eru færslur án útstimplunar. Horfnar færslur eru færslur sem Tímavera skilar ekki lengur.</li>
+      </ul>
+    </details>
+    <p class="meta" id="fot-meta"></p>
+  </footer>
+
+</div>
+
+<!-- Tooltip (einn, deilt af súlum og röndinni) -->
+<div id="tip" class="tip" role="tooltip" hidden></div>
+
+<!-- Skúffa: bottom-sheet á síma, hliðarspjald á tölvu -->
+<div id="drawer" class="drawer" hidden>
+  <div class="drawer-bd" data-close></div>
+  <aside class="drawer-pn" id="drawer-pn" role="dialog" aria-modal="true" aria-labelledby="dr-title" tabindex="-1">
+    <div class="drawer-grip" aria-hidden="true"></div>
+    <div class="drawer-top">
+      <div class="drawer-ttl">
+        <h2 id="dr-title"></h2>
+        <p id="dr-sub"></p>
+      </div>
+      <button type="button" class="btn ghost icon" id="dr-close" aria-label="Loka"><svg class="ic" aria-hidden="true" viewBox="0 0 16 16"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="drawer-body" id="dr-body"></div>
+  </aside>
+</div>
+
+<script src="/js/timagangur.js?v=20261218b"></script>
+<script src="/js/timagangur-gleymt.js?v=20261218b"></script>
+</body>
+</html>
