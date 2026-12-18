@@ -531,10 +531,10 @@
       + '<button type="button" class="tg-btn" data-tg-hreinsa>Hreinsa</button><span class="tg-muted" data-tg-siad style="margin:0"></span></div>';
 
     // 18.12.2026: hráa færslutaflan (100 raðir í einni bunu) vék fyrir „Vinnufærslum" efst — mánuður → dagur → færslur, eins og Tímavera.
-    box.innerHTML = '<div data-tg-dash></div>' + sia + '<div data-tg-vinna></div>' + '<div data-tg-kpis></div>'
+    // 18.12.2026: „Fyrirtæki × mánuðir“ efst (Agnar bað um það; það sat ~4.000 px niðri á síma) — fyrirtæki í línum, mánuðir í dálkum.
+    box.innerHTML = '<div data-tg-dash></div>' + '<div data-tg-fylki></div>' + sia + '<div data-tg-vinna></div>' + '<div data-tg-kpis></div>'
       + '<div data-tg-yfirlit id="tg-yfirferd-anchor"></div>'
       + '<div data-tg-nyting></div>'
-      + '<div data-tg-fylki></div>'
       + '<div data-tg-cmp></div>'
       + panel('06', 'Dagafrávik', 'síurnar gilda', '<details class="tg-det"><summary>Sýna daga yfir ' + DAGTHAK + ' klst á mann</summary><div data-tg-fravik></div></details>');
 
