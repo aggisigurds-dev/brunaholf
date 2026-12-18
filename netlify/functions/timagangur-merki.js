@@ -23,6 +23,7 @@ const LYKILL = /^(.{1,160})\|(\d{4})-(0[1-9]|1[0-2])\|(orukkad|athugun|drog|engi
 const punktar = (s) => String(s).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const klstTxt = (n) => { const t = (Math.round(Number(n) * 10) / 10).toFixed(1); const [a, b] = t.split('.'); return punktar(a) + (b === '0' ? '' : ',' + b); };
 const num = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0 && n < 100000 ? n : null; };
+const upphaed = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0 && n < 1e10 ? n : null; };   // kr án vsk (klst nota num() með þaki 100.000)
 const texti = (v, max) => { const s = String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, max); return s || null; };
 
 function parsaLykil(l) {
@@ -97,7 +98,7 @@ exports.handler = async (event) => {
       }
       if (!id) {
         const r = await P.sbPost('reikningspunktar', {
-          raw: punktTexti(p, klst, num(b.virdi_net) || 0, texti(b.athugasemd, 300)),
+          raw: punktTexti(p, klst, upphaed(b.virdi_net) || 0, texti(b.athugasemd, 300)),
           felag: 'brunaholf', source: 'hub', author: 'Gangurinn', client_id: clientId, attachments: [],
           status: 'nytt', worksite_name: p.verk.slice(0, 200), work_month: p.manudur,
         });

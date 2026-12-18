@@ -68,6 +68,7 @@ test('punktur: býr til einn punkt í Drög-stöðinni, sami lykill aftur → du
   assert.equal(b1.punktur.duplicate, false); assert.equal(b1.merki.stada, 'punktur'); assert.equal(b1.merki.punktur_id, b1.punktur.id);
   assert.equal(punktar.length, 1);
   const p = punktar[0];
+  assert.match(p.raw, /um 112\.446 kr án vsk á taxta/, 'upphæð yfir 100.000 kr fylgir punktinum (lagað 18.12.2026: þak á klst hafnaði henni)');
   assert.equal(p.status, 'nytt'); assert.equal(p.felag, 'brunaholf'); assert.equal(p.worksite_name, 'Verk Alfa 1'); assert.equal(p.work_month, '2026-03'); assert.equal(p.client_id, 'gangurinn|' + L);
   const r2 = await kalla('POST', { action: 'punktur', lykill: L, klst: 11.3 });
   assert.equal(lesaBody(r2).punktur.duplicate, true); assert.equal(punktar.length, 1);
