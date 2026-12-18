@@ -598,4 +598,19 @@ function greidsluAr(r, mt, ar) {
   return String((mt && mt.paid_at) || gj).slice(0, 10);
 }
 
-module.exports = { greidsluAr, digits, lc, PAID, CREDIT, DRAFT, EKKI_OSENT, ORUKKANLEGT, GATA, invKey, draftKey, greidendur, sjalfvirkTenging, porunTillogur, tvitekinPaydayDrog, flokkaReikning, grunnOsent, erOsent, erSentIBokun, iSummu, tvifarar, kreditPor, bankaInnborganir, bankaTenging, samanlagdarGreidslur, kreditadirOpnir };
+/* Handvirkar merkingar í Kröfu yfirliti á reikningsröðum master-yfirlits Tímaveru (18.12.2026, Agnar: „uppfæra allt með stöðu
+ * viðskiptavina Brunahólfs“). Master taldi reikning ógreiddan sem Kröfu yfirlit hafði merkt greiddan (Deluxe R-364: greitt 28.10 á
+ * kt Slökkvitækis og áframsent, ekki í banka Brunahólfs) og taldi falda reikninga með (314, 360) — Viðskiptavinalistinn sýndi 9,4 m.
+ * ógreitt, master 14,5 m. Sama regla og iSummu: merkt greitt = greitt; falið eða „Krafa send“ = utan summa (`falid`).
+ * Breytir aðeins röðunum í minni, skrifar ekkert. `metaBy`: Map(inv_key → röð úr krofur_yfirlit_meta). */
+function beitaHandvirkum(rows, metaBy) {
+  for (const r of rows || []) {
+    const mt = metaBy && metaBy.get(`payday|${r.nr}`);
+    if (!mt || r.greitt) continue;
+    if (mt.paid) { r.greitt = true; r.merkt_greitt = String(mt.paid_at || '').slice(0, 10) || true; }
+    else if (mt.hidden || mt.done) r.falid = true;
+  }
+  return rows || [];
+}
+
+module.exports = { beitaHandvirkum, greidsluAr, digits, lc, PAID, CREDIT, DRAFT, EKKI_OSENT, ORUKKANLEGT, GATA, invKey, draftKey, greidendur, sjalfvirkTenging, porunTillogur, tvitekinPaydayDrog, flokkaReikning, grunnOsent, erOsent, erSentIBokun, iSummu, tvifarar, kreditPor, bankaInnborganir, bankaTenging, samanlagdarGreidslur, kreditadirOpnir };

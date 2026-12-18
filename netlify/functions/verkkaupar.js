@@ -224,6 +224,11 @@ async function timaveraMaster(ar) {
   };
   for (const w of Object.keys(byWs)) byWs[w].forEach(merkjaBanka);
   opadir.forEach(merkjaBanka);
+  // 18.12.2026: handvirkar merkingar Kröfu yfirlits (greitt / falið) — sjá K.beitaHandvirkum. Bregðist lesturinn gildir áður reiknuð staða.
+  const metaRodir = await sbAll('krofur_yfirlit_meta?select=inv_key,hidden,paid,paid_at,done').catch(() => []);
+  const metaBy = new Map(metaRodir.map((m) => [m.inv_key, m]));
+  for (const w of Object.keys(byWs)) K.beitaHandvirkum(byWs[w], metaBy);
+  K.beitaHandvirkum(opadir, metaBy);
   // Tímavera per verkstaður
   const V = {};
   const verk = (ws) => (V[ws] = V[ws] || { verk: ws, klst: 0, faerslur: 0, manudir: {}, starfsmenn: {} });
@@ -264,7 +269,8 @@ async function timaveraMaster(ar) {
       drog: dr, osent_drog: ose.reduce((a, x) => a + x.upphaed, 0),
       reikningar: inv, reikningsfaert: inv.reduce((a, x) => a + x.upphaed, 0),
       greitt: inv.filter((x) => x.greitt).reduce((a, x) => a + x.upphaed, 0),
-      ogreitt: inv.filter((x) => !x.greitt).reduce((a, x) => a + x.upphaed, 0),
+      ogreitt: inv.filter((x) => !x.greitt && !x.falid).reduce((a, x) => a + x.upphaed, 0),
+      ogreitt_falid: inv.filter((x) => !x.greitt && x.falid).reduce((a, x) => a + x.upphaed, 0),   // falið/„Krafa send“ í Kröfu yfirliti — ekki í ógreitt
     };
   }).sort((a, b) => b.klst - a.klst || b.reikningsfaert - a.reikningsfaert);
   const sum = (f, flt) => listi.filter(flt || (() => true)).reduce((a, x) => a + (f(x) || 0), 0);
@@ -275,7 +281,8 @@ async function timaveraMaster(ar) {
       virdi_timavinna: sum((x) => x.virdi, (x) => x.tegund === 'timavinna'),
       reikningsfaert: sum((x) => x.reikningsfaert) + opadir.reduce((a, x) => a + x.upphaed, 0),
       greitt: sum((x) => x.greitt) + opadir.filter((x) => x.greitt).reduce((a, x) => a + x.upphaed, 0),
-      ogreitt: sum((x) => x.ogreitt) + opadir.filter((x) => !x.greitt).reduce((a, x) => a + x.upphaed, 0),
+      ogreitt: sum((x) => x.ogreitt) + opadir.filter((x) => !x.greitt && !x.falid).reduce((a, x) => a + x.upphaed, 0),
+      ogreitt_falid: sum((x) => x.ogreitt_falid) + opadir.filter((x) => !x.greitt && x.falid).reduce((a, x) => a + x.upphaed, 0),
       osent_drog: sum((x) => x.osent_drog), verk_n: listi.length, opadir_n: opadir.length,
       klst_flokkar: TF.ROD.reduce((o, k) => { o[k] = r1(sum((x) => x.klst, (x) => x.flokkur === k)); return o; }, {}),
       banki_til: bank.length ? String(bank.reduce((m, b) => (String(b.bokunardagur) > m ? String(b.bokunardagur) : m), '')).slice(0, 10) : null,
