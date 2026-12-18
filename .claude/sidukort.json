@@ -85,6 +85,26 @@
    ]
   },
   {
+   "id": "safnid",
+   "titill": "Safnið · allt sem hefur verið smíðað",
+   "tegund": "sida",
+   "leid": "/safnid.html",
+   "skilgreind": [
+    "safnid.html"
+   ],
+   "yfir": "jarvis",
+   "eigandi": "jarvis",
+   "undiragentar": [
+    "framendi"
+   ],
+   "kveikjuord": [
+    "Safnið",
+    "allt sem hefur verið smíðað",
+    "týnd vinna",
+    "hvað höfum við smíðað"
+   ]
+  },
+  {
    "id": "turbopaint",
    "titill": "TurboPaint",
    "tegund": "flipi",

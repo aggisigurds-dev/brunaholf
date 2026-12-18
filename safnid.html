@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<script src="/js/hub-bru.js"></script><!-- innfelld síða fær tóka frá appinu (_vord.js) -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Safnið — allt sem hefur verið smíðað · Brunahólf</title>
+<!-- 18.12.2026 (verk 6055937e; Agnar 16.11.2026: „Mikið af allskonar artifacts, listum, vinnu, vefsíður smíðaðar týndar mér").
+     Safnið var smíðað í Kjarna 16.12 en aldrei birt: Kjarni á Vercel hefur enga innskráningu starfsfólks. Hér er sama síða á
+     Netlify: gögnin eru EKKI í repóinu heldur í app_kv['safnid'] (tools/safnid-byggja.cjs --senda) og koma úr /api/safnid, sem
+     er lokað án innskráningar (401). Lesaðeins — „komið inn“, „gamalt“ og „tvítak“ eru tillögur sem Agnar ákveður; engu er eytt. -->
+<style>
+  :root{--bg:#07090c;--pa:#0d1117;--pb:#111823;--ink:#dfe7f1;--muted:#8a97a8;--acc:#d4a53a;--acc-hi:#f0c35c;--line:rgba(212,165,58,.22);--cy:#4fd8ff;--ok:#3fbf7f;--bad:#e05a4e;--warn:#e0a13a;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--mono);min-height:100vh}
+  a{color:var(--cy)}
+  header{padding:14px 16px;border-bottom:1px solid var(--line);background:linear-gradient(160deg,var(--pa),var(--pb))}
+  header .bak{display:inline-block;color:var(--muted);font-size:12px;text-decoration:none;margin-bottom:8px;padding:6px 0}
+  header .bak:hover{color:var(--acc-hi)}
+  h1{margin:0;font-size:18px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc-hi);font-weight:700}
+  header p{margin:6px 0 0;max-width:860px;color:var(--muted);font-size:12.5px}
+  main{max-width:1000px;margin:0 auto;padding:12px 14px 70px}
+  .rod{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0 0}
+  .rod-h{flex:0 0 100%;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .chip{font:inherit;font-size:12px;letter-spacing:.04em;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--pa);color:var(--ink);cursor:pointer;border-radius:3px}
+  .chip:hover{border-color:var(--acc)}
+  .chip[aria-pressed="true"]{border-color:var(--acc-hi);background:rgba(212,165,58,.14);color:#fff}
+  #leit{width:100%;min-height:48px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);background:var(--pa);border:1px solid var(--line);border-radius:3px}
+  #leit::placeholder{color:var(--muted)}
+  #leit:focus{outline:none;border-color:var(--acc-hi)}
+  .fjoldi{margin:16px 0 6px;color:var(--muted);font-size:12px}
+  ul{list-style:none;margin:0;padding:0}
+  li{margin:0 0 6px}
+  li a{display:block;min-height:48px;padding:9px 12px;color:inherit;text-decoration:none;background:var(--pa);border:1px solid var(--line);border-radius:4px}
+  li a:hover{border-color:var(--acc)}
+  .heiti{display:block;font-size:14px;color:#fff;font-weight:600;overflow-wrap:anywhere}
+  .um{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:3px;color:var(--muted);font-size:12px}
+  .st{padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(138,151,168,.18);color:var(--ink)}
+  .st[data-s="í notkun"]{background:rgba(63,191,127,.18);color:var(--ok)}
+  .st[data-s="hálfklárað"]{background:rgba(224,161,58,.18);color:var(--warn)}
+  .st[data-s="gamalt"],.st[data-s="tvítak"]{background:rgba(224,90,78,.18);color:var(--bad)}
+  .meira{width:100%;min-height:48px;margin-top:8px;font:inherit;font-size:13px;font-weight:700;color:var(--acc-hi);background:var(--pa);border:1px solid var(--acc);border-radius:4px;cursor:pointer}
+  .tomt,.villa{padding:18px 4px;color:var(--muted)}
+  .villa{color:var(--bad)}
+  .villa a{color:var(--cy)}
+  footer{max-width:1000px;margin:0 auto;padding:0 14px 40px;color:var(--muted);font-size:12px}
+  @media (max-width:560px){h1{font-size:16px}}
+</style>
+</head>
+<body>
+<header>
+  <a class="bak" href="/jarvis.html#agentanet">← J.A.R.V.I.S. · Agentanetið</a>
+  <h1>Safnið</h1>
+  <p id="inngangur">Sæki listann…</p>
+</header>
+<main>
+  <input id="leit" type="search" placeholder="Leita að heiti eða slóð…" aria-label="Leita í Safninu">
+  <div class="rod" id="r-tegund" role="group" aria-label="Tegund"></div>
+  <div class="rod" id="r-efni" role="group" aria-label="Málefni"></div>
+  <div class="rod" id="r-stada" role="group" aria-label="Staða"></div>
+  <p class="fjoldi" id="fjoldi" aria-live="polite"></p>
+  <div id="listi"><p class="tomt">Sæki…</p></div>
+</main>
+<footer>Gögnin eru ekki í opna repóinu: þau eru vistuð í gagnagrunninum og birt aðeins innskráðum starfsmanni. Síður og greinar eru lesnar úr git (síður Kjarna, HTML-síður beggja appanna og allar greinar á GitHub). Artifacts og lotur á claude.ai eru ekki talin hér — þau eru á tenglunum efst í listanum.</footer>
+<script>
+(function () {
+  'use strict';
+  var TEGUNDIR = [['sidur', 'Síður og skjöl'], ['grein', 'Greinar'], ['allt', 'Allt']];
+  var EFNI = [['allt', 'Allt'], ['Slökkvitæki', 'Slökkvitæki'], ['Brunahólf', 'Brunahólf'], ['Kjarni', 'Kjarni'], ['3dwork', '3dwork'], ['Persónulegt', 'Persónulegt']];
+  var STADA = [['virkt', 'Allt sem er opið'], ['í notkun', 'Í notkun'], ['hálfklárað', 'Hálfklárað'], ['gamalt', 'Gamalt'], ['tvítak', 'Tvítak'], ['próf', 'Próf'], ['komið inn', 'Komið inn']];
+  var S = { leit: '', tegund: 'sidur', efni: 'allt', stada: 'virkt' };
+  var MORK = 100;
+  var mork = MORK;
+  var faerslur = [];
+  var listi = document.getElementById('listi');
+
+  function einfalda(s) {
+    return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ð/g, 'd').replace(/þ/g, 'th').replace(/æ/g, 'ae');
+  }
+  function dagur(d) { return String(d || '').split('-').reverse().join('.'); }
+  function sia() {
+    var ord = einfalda(S.leit).split(/\s+/).filter(Boolean);
+    return faerslur.filter(function (f) {
+      if (S.tegund === 'sidur' ? f.tegund === 'grein' : S.tegund !== 'allt' && f.tegund !== S.tegund) return false;
+      if (S.efni !== 'allt' && f.efni !== S.efni) return false;
+      if (S.stada === 'virkt' ? f.stada === 'komið inn' : S.stada !== 'allt' && f.stada !== S.stada) return false;
+      var t = einfalda(f.heiti + ' ' + f.slod);
+      return ord.every(function (o) { return t.indexOf(o) !== -1; });
+    });
+  }
+  function rod(id, lykill, kostir) {
+    var el = document.getElementById(id);
+    el.innerHTML = '';
+    var h = document.createElement('span'); h.className = 'rod-h'; h.textContent = el.getAttribute('aria-label'); el.appendChild(h);
+    kostir.forEach(function (k) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = k[1];
+      b.setAttribute('aria-pressed', S[lykill] === k[0] ? 'true' : 'false');
+      b.addEventListener('click', function () { S[lykill] = k[0]; mork = MORK; teikna(); });
+      el.appendChild(b);
+    });
+  }
+  function teikna() {
+    rod('r-tegund', 'tegund', TEGUNDIR);
+    rod('r-efni', 'efni', EFNI);
+    rod('r-stada', 'stada', STADA);
+    var l = sia();
+    document.getElementById('fjoldi').textContent = l.length + ' af ' + faerslur.length;
+    listi.innerHTML = '';
+    if (!l.length) {
+      var p = document.createElement('p'); p.className = 'tomt'; p.textContent = 'Ekkert fannst. Prófaðu „Allt“ í Tegund og Staða.'; listi.appendChild(p); return;
+    }
+    var ul = document.createElement('ul');
+    l.slice(0, mork).forEach(function (f) {
+      var li = document.createElement('li'), a = document.createElement('a');
+      a.href = f.slod; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      var h = document.createElement('span'); h.className = 'heiti'; h.textContent = f.heiti;
+      var um = document.createElement('span'); um.className = 'um';
+      um.appendChild(document.createTextNode(f.tegund + ' · ' + f.efni + ' · ' + dagur(f.dags) + ' '));
+      var st = document.createElement('b'); st.className = 'st'; st.setAttribute('data-s', f.stada); st.textContent = f.stada; um.appendChild(st);
+      a.appendChild(h); a.appendChild(um); li.appendChild(a); ul.appendChild(li);
+    });
+    listi.appendChild(ul);
+    if (l.length > mork) {
+      var m = document.createElement('button'); m.type = 'button'; m.className = 'meira'; m.textContent = 'Sýna fleiri (' + (l.length - mork) + ')';
+      m.addEventListener('click', function () { mork += 200; teikna(); });
+      listi.appendChild(m);
+    }
+  }
+  function villa(html) {
+    document.getElementById('inngangur').textContent = '';
+    listi.innerHTML = '<p class="villa">' + html + '</p>';
+  }
+  document.getElementById('leit').addEventListener('input', function (e) { S.leit = e.target.value; mork = MORK; teikna(); });
+
+  fetch('/api/safnid', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) {
+    if (r.status === 401) { villa('Safnið er aðeins fyrir innskráða starfsmenn. <a href="/">Skráðu þig inn í Brunahólfs-hubbinn</a> og komdu svo aftur hingað.'); return null; }
+    if (r.status === 404) { villa('Safnið hefur ekki verið byggt enn.'); return null; }
+    if (!r.ok) { villa('Gögn Safnisins náðust ekki (' + r.status + ').'); return null; }
+    return r.json();
+  }).then(function (g) {
+    if (!g) return;
+    faerslur = g.faerslur || [];
+    document.getElementById('inngangur').textContent = 'Allt sem hefur verið smíðað — síður, greinar og listar. Uppfært ' + dagur(g.byggt) + '. Engu er eytt hér: „komið inn“, „gamalt“ og „tvítak“ eru tillögur sem þú ákveður.';
+    teikna();
+  }).catch(function () { villa('Gögn Safnisins náðust ekki.'); });
+})();
+</script>
+</body>
+</html>
