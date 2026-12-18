@@ -74,6 +74,26 @@ Verkið er talið á TVO vegu. Ruglaðu þeim aldrei saman og segðu alltaf hvor
 - **Faldar skráningar** (`eytt = true`) teljast hvergi: skráningar án teikningar (466, þar af 22 done 20.11) og milliloft skráð OFAN FRÁ á 6H S2 (31, `OFAN_FRA`).
 - Tónn skýrslunnar út á við: engir fyrirvarar, ekkert „við vitum ekki", varfærin prósenta (minni `feedback_skyrsla_ut_a_vid_enginn_fyrirvari.md`).
 
+### C. Framvindukort ÞG (verkfundir, mælt 18.12.2026 á fundi 86 frá 15.12.2026)
+ÞG verk gefa út fundargerð með „Framvindukorti MFK“ (35 bls., verkfundur á þriðjudögum kl. 09:00): ein síða á verkþátt (1.0 Múrverk … 10.0 Brunaþéttingar), hæðakort
+(6. og 5. hæð) með Norður / Miðja / Suður (LBS), og blokk á svæði (6H-S1, 6H-S2, 6H-S4, 6H-S5, 5H-S1, S2, S4, S5, auk 5H-M3 án gagna) með Aðaláætlun (dagsetningar og
+virkir dagar skv. verkáætlun v.3), Raun, Áætl., Frávik og þrjár línur: **10.1 Brunaþétting í göngum, 10.2 í herbergjum, 10.3 með raflögnum**, auk athugasemdar fundarins
+og þess síðasta. Þetta er ÞÆR tölur sem verkkaupi sér um Brunahólf (15.12.2026: 10.0 = **57 %**, áætlað 93 %, frávik −36 %).
+- **Það er ekki sama mæling og stöðuskýrslan.** ÞG gefur prósentu per svæði og línu; við teljum stök verk. Samanburður 18.12.2026 (okkar tölur úr stöðuskýrslunni, sjá B): okkar 80 %
+  (79 % á 6H+5H) á móti 57 %. **Munurinn er nær allur vigtun, ekki vinna.** Svæðisprósenta ÞG virðist vega 10.3 (rafmagn) um 35 % (6H-S4: 100/100/0 → 65; 6H-S2: 100/100/80 → 93);
+  í stökum verkum er rafmagn um 10 % (1.281 af 12.701). Líkamlega verkið (10.1–10.2) stemmir: ÞG 92 % / 91 % að meðaltali á svæðunum; okkar 84 % með álaginu og 92 % án 10 % álagsins
+  í áætluninni (álagið gerir tölu okkar varfærna: „lokið“ nær aldrei 100 %).
+- **10.3 er 0 % hjá báðum** á 6H-S4, 6H-S5, 5H-S1, 5H-S4 og 5H-S5 (leyfi rafvirkja vantar, sjá athugasemd ÞG á 6H-S1). Ósammála: 6H-S1 (ÞG 65 %, okkar 87 %), 6H-S2 (80 % á móti 87 %) og
+  **5H-S2 (ÞG 50 %, okkar 5 % klárað + 60 opin skráð í Ajour)**: líklega talið sem hafið; kanna hvort 60 opnar færslur eru unnar en ekki merktar kláraðar.
+- **57 % verður ekki endurreiknað** úr svæðistölunum: einfalt meðaltal svæða 67 %, allra 24 línanna 69 %, með 5H-M3 sem 0 % um 60 %, vegið eftir virkum dögum 61–71 %. Spyrja ÞG hvaða vog er notuð
+  ef talan skiptir máli (hún stjórnar því hvað þeim finnst vera eftir).
+- **Okkar blað:** „Fundarblað (ÞG)“ í stöðuskýrslunni (`/kjarni/skraning/skyrsla?fundarblad=1`, `Fundarblad.tsx`) býr til sama snið úr okkar talningu: hæðakort, blokk á svæði, 10.3 = Rafmagn,
+  **10.1–10.2 í einni línu** (Ajour skráir ekki hvort gat er í gangi eða herbergi; til að skipta þarf gögn, t.d. gangasvæði á gatakortinu). Aðaláætlun, Áætl., tölur ÞG til samanburðar og athugasemdir
+  eru breytanlegar og vistast í `skr_skyrslur.gogn.fundarblad`; sjálfgefin gildi eru úr fundi 86. Setja inn nýjar tölur ÞG og athugasemdir eftir hvern fund.
+- **Gögnin eru jafngömul og síðasti innflutningur.** Stöðuskýrslan (`skr_skraningar`) var síðast uppfærð 08.12.2026 (nýjasta klárað 07.12.) þegar `ajour_registrations` í hubbnum hafði 210 fleiri kláraðar
+  færslur til 17.12. (10.914 á móti 10.704; um 1,6 stig). Fundarblaðið varar við ef nýjasta klárað verk er eldra en 4 daga. Nýr innflutningur: sjá gatakort.md, „Halda kortinu við Ajour“ (aðeins skrifstofuvélin
+  hefur Ajour-innskráninguna).
+
 ### Keðjan sem tengir þær (mæld 20.11.2026 eftir innflutning úr Ajour, notaðu hana sem fyrirmynd, ekki sem gildandi tölur)
 ```
 Ajour, skráningar í NLSH 5-6. hæð ........ 11.257   (Done 10.571, opnar 686)

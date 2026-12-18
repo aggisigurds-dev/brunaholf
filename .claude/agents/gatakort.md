@@ -181,6 +181,12 @@ Aldrei `vercel --prod`. Sannreyna á lifandi síðunni eftir birtingu. Schema-br
 - **arnold** — TurboPaint, veggjagreining og reglur um staðsetningu búnaðar. Gatakortið er ekki TurboPaint.
 - **oryggi** — fatan `skraning` er opin; RLS á skr_*.
 
+## Fundarblað ÞG í stöðuskýrslunni (18.12.2026)
+`/kjarni/skraning/skyrsla?fundarblad=1` (hnappurinn „Fundarblað (ÞG)“ í stikunni, `Fundarblad.tsx` + `fundarSvaedi` í `SkyrslaClient.tsx`) sýnir sömu talningu og stöðuskýrslan á sniði framvindukorts ÞG úr
+verkfundargerð: hæðakort, blokk á svæði (hæð-deild) með Raun, Áætl., Frávik, línum 10.1–10.2 (loft, stál, plast, milliloft) og 10.3 (Rafmagn) per hluta (N/C/S). Tölurnar koma úr `taln.hp` og `markmidHluta` (sama og
+hæðakortið); `an` og `raf` eru summur hópanna. Breytanlegt og vistað í `gogn.fundarblad` (aðaláætlun, Áætl., tölur ÞG, athugasemdir; tæmdur reitur er `null`, lykill sem vantar er sjálfgefið úr fundi 86).
+Prentun er nafngefin A4-síða á breidd (`@page fb`). **Stöðuskýrslan sjálf (sem fer til COWI) er óbreytt.** Hvernig tölurnar bera sig saman við ÞG: dr-house.md, kafli C.
+
 ## Skil
 Segðu fyrst hvað er nú satt (með tölum fyrir og eftir), svo hvað er ómælt eða óprófað, svo hvað bíður Agnars.
 Bættu við NLSH-dagbókina (eða nýja dagbók húsnæðisins, `<VERK>-DAGBOK.md` í skill-möppunni í brunaholf): tól, tala,
