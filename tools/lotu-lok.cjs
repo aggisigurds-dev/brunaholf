@@ -45,7 +45,7 @@ function lesaNytt(slod, offset) {
 }
 
 function greinaLinur(linur) {
-  const ut = { turns: 0, agentar: [], facts: 0, texti: [], fyrstaTs: null };
+  const ut = { turns: 0, agentar: [], facts: 0, kunni: 0, texti: [], fyrstaTs: null };
   for (const l of linur) {
     if (!l || l[0] !== '{') continue;
     let o; try { o = JSON.parse(l); } catch (_) { continue; }
@@ -68,8 +68,15 @@ function greinaLinur(linur) {
       const i = b.input || {};
       if (b.name === 'Agent' || b.name === 'Task') ut.agentar.push(String(i.subagent_type || i.description || 'general-purpose').slice(0, 60));
       const cmd = String(i.command || i.query || '');
-      if (/minni\.cjs[^\n]*--skra/.test(cmd)) ut.facts += (cmd.match(/--skra/g) || []).length;
-      else if (/charlize_knowledge/.test(cmd) && /(insert\s+into|method\s*:\s*['"]POST|-X\s*POST|POST)/i.test(cmd)) ut.facts++;
+      // 18.12.2026: taldar staðbundið sem neðra mark fyrir kunni_skrifad — sjá athugasemdina við fjarlestrarkallið
+      if (/minni\.cjs[^\n]*--skra/.test(cmd)) {
+        const n = (cmd.match(/--skra/g) || []).length;
+        ut.facts += n;
+        if (/--scope\s+kunni\b/.test(cmd)) ut.kunni += n;
+      } else if (/charlize_knowledge/.test(cmd) && /(insert\s+into|method\s*:\s*['"]POST|-X\s*POST|POST)/i.test(cmd)) {
+        ut.facts++;
+        if (/scope['"]?\s*[:=]\s*['"]?kunni\b/i.test(cmd)) ut.kunni++;
+      }
     }
   }
   return ut;
@@ -100,7 +107,7 @@ async function keyra(arg = process.argv.slice(2)) {
   const sid = String(inn.session_id);
   const stDir = path.join(G.HEIMA, 'lotu-state');
   const stSkra = path.join(stDir, sid.replace(/[^\w.-]/g, '_') + '.json');
-  let st = { offset: 0, turns: 0, agentar: [], facts: 0, kt: [], got: [], started: null, hash: null };
+  let st = { offset: 0, turns: 0, agentar: [], facts: 0, kunniLocal: 0, kt: [], got: [], started: null, hash: null };
   try { st = { ...st, ...JSON.parse(fs.readFileSync(stSkra, 'utf8')) }; } catch (_) {}
 
   const nytt = inn.transcript_path ? lesaNytt(inn.transcript_path, st.offset) : { linur: [], offset: st.offset };
@@ -108,6 +115,7 @@ async function keyra(arg = process.argv.slice(2)) {
   st.offset = nytt.offset;
   st.turns += g.turns;
   st.facts += g.facts;
+  st.kunniLocal = (st.kunniLocal || 0) + g.kunni;
   st.started = st.started || g.fyrstaTs || new Date().toISOString();
   for (const a of g.agentar) if (!st.agentar.includes(a)) st.agentar.push(a);
   const ktSet = new Set(st.kt);
@@ -124,15 +132,21 @@ async function keyra(arg = process.argv.slice(2)) {
   st.got = st.got.slice(-30);
 
   // kunni_skrifad: charlize_knowledge-raðir (scope kunni) á kt lotunnar síðan hún hófst
-  let kunni = 0;
+  let kunni = 0, kunniOruggt = false;
   const k = G.keys();
   if (st.kt.length && k) {
     const r = await G.saekja(`${k.url}/rest/v1/charlize_knowledge?select=id&scope=eq.kunni&kennitala=in.(${st.kt.map(encodeURIComponent).join(',')})&created_at=gte.${encodeURIComponent(st.started)}`,
       { headers: { ...k.h, Prefer: 'count=exact', Range: '0-0' } }, 2000);
     const cr = r.headers && r.headers.get && r.headers.get('content-range');
-    if (cr && /\/(\d+)$/.test(cr)) kunni = +cr.match(/\/(\d+)$/)[1];
-    else if (Array.isArray(r.json)) kunni = r.json.length;
+    if (cr && /\/(\d+)$/.test(cr)) { kunni = +cr.match(/\/(\d+)$/)[1]; kunniOruggt = true; }
+    else if (r.ok && Array.isArray(r.json)) { kunni = r.json.length; kunniOruggt = true; }
   }
+  // 18.12.2026 (mælt): `anon` hefur ekki SELECT á charlize_knowledge (42501 permission denied) — kallið
+  // hér að ofan 401ar ALLTAF og kunni_skrifad mældist 0 á HVERJA einustu lotu, óháð raunveruleikanum
+  // (sannreynt gegn #3791-3795/#3335-3337: kunni-raðir voru til, mælingin sagði samt 0 — sjá
+  // charlize_knowledge/lærdómur). Ekki leysa með því að grant-a anon SELECT (oryggi-ákvörðun, ekki okkar).
+  // Staðbundna taln­ingin úr transcriptinu er lægra mark — aldrei fölsk „ólokið minni" af þessari ástæðu lengur.
+  if (!kunniOruggt) kunni = st.kunniLocal || 0;
 
   const rod = {
     session_id: sid, cwd, repo: G.repoNafn(cwd), machine: os.hostname(),
