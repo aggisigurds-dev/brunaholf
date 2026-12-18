@@ -843,13 +843,21 @@ html.innfellt .hetja { padding-top: 22px; }
     sec.hidden = false;
     if (!d) return;
     var heild = d.heild != null ? d.heild : d.samtals;
-    el('tl-undir').textContent = 'Úr hverju tekjurnar eru gerðar · með vsk · mánuður = þegar verkið var unnið (skoðunarmánuður, klart_at; kredit á dag frumsölu). Árstaflan neðar raðar sömu sölum eftir söludegi, svo mánuðirnir eru ekki eins en árið er það sama · smelltu á flokk til að sjá stærstu línurnar';
+    el('tl-undir').textContent = 'Úr hverju tekjurnar eru gerðar · með vsk · mánuður = þegar verkið var unnið (skoðunarmánuður, klart_at; kredit á dag frumsölu). Árstaflan neðar raðar sömu sölum eftir söludegi, svo mánuðirnir eru ekki eins en árið er það sama · smelltu á flokk til að sjá stærstu línurnar. Taflan nær yfir ALLA mánuði sem eiga skráða sölu eða Stólpa-reikning — ekki bara eitt ár: dálkur með ártali (t.d. „JAN 23“) er úr því ári, dálkur án ártals er sama ár og í dag — sjá „Eftir ári“ fyrir neðan til samanburðar við árskortin að ofan.';
     var pilla = el('tl-pilla'); pilla.hidden = false;
     pilla.className = 'pilla ' + (d.stemmir ? 'ok' : 'warn');
     pilla.innerHTML = '<span class="p" style="background:currentColor"></span>' + (d.stemmir ? 'Heildin stemmir við lokaðar sölur' : 'Heildin STEMMIR EKKI við lokaðar sölur');
     var hlutf = d.hopar.map(function (h) { var hs = (h.samtals || 0) + (h.i_vinnslu || 0) + (h.fyrir_yfirtoku || 0); return '<span>' + esc(h.heiti) + ': <b>' + (heild ? (Math.round(hs / heild * 1000) / 10).toString().replace('.', ',') : '–') + ' %</b></span>'; }).join('');
+    var manArKr = {};
+    (d.manudir || []).forEach(function (m) { var ar = m.slice(0, 4); manArKr[ar] = (manArKr[ar] || 0) + ((d.samtals_man && d.samtals_man[m]) || 0); });
+    var arList = Object.keys(manArKr).sort();
+    // 18.12.2026 (úttekt — Agnar: „þetta er í algjöru bulli"): taflan nær núna yfir ÖLL ár með Stólpa-gögnum (widening
+    // 13.12.2026), ekki bara valið ár — „JAN 23" er alvöru janúar 2023, ekki rangt merktur 2026. Þessi lína gefur
+    // beinan ársamanburð svo enginn þurfi að leggja saman tugi dálka sjálfur eða halda að taflan sé biluð.
+    var arHtml = arList.length > 1 ? ('<div class="tl-linur" style="margin-top:-4px"><span class="tl-dauft">Eftir ári (sama tafla, lagt saman):</span>' +
+      arList.map(function (a) { return '<span>' + esc(a) + ': <b>' + tal(manArKr[a]) + ' kr.</b></span>'; }).join('') + '</div>') : '';
     el('tl-efni').innerHTML = '<div class="tl-linur"><span>Heildin: <b>' + tal(heild) + ' kr.</b> = lokaðar sölur í kerfinu (' + tal(d.heild_solur) + ' kr.)' + (d.stemmir ? ' ✓' : ' ✗') + '</span>' +
-      (d.kredit_an_frumsolu ? '<span>' + esc(d.kredit_an_frumsolu) + ' kreditnóta án frumsölu (talin á eigin degi)</span>' : '') + '</div>' +
+      (d.kredit_an_frumsolu ? '<span>' + esc(d.kredit_an_frumsolu) + ' kreditnóta án frumsölu (talin á eigin degi)</span>' : '') + '</div>' + arHtml +
       '<div class="tl-linur">' + hlutf + '</div>' + toflu(d) + solutegundir(d) +
       '<div class="tl-dauft">Sótt ' + esc(String(d.maelt_at || '').slice(8, 10) + '.' + String(d.maelt_at || '').slice(5, 7) + '. kl. ' + String(d.maelt_at || '').slice(11, 16)) + ' · reikningar sem eru gerðir beint í Payday eru ekki með · CO₂-talan er hylki/stykki, ekki tæki</div>';
     // hver smellur endurteiknar innihaldið: halda lárétta skruninu og fókusnum (sími: notandinn er ekki hent aftur til vinstri)
