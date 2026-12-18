@@ -613,7 +613,7 @@
           : (gang === undefined ? '…' : 'enginn efnislisti');
         h += '<div class="tg-vf-mrow"><div class="hd"><span>' + esc(manNafn(m)) + '</span><span>' + klst(lv) + ' klst</span></div>'
           + (annad && !dr.length ? '' : '<div class="tg-vf-efn"><span class="tg-muted">Efnislisti:</span> ' + efn
-            + (dr.length ? ' <button type="button" class="tg-vf-efnb" data-tgv-efn="' + m + '" title="Opna efnislista ' + esc(vfSel) + ' fyrir ' + esc(manNafn(m)) + '">📝 Opna</button>' : '') + '</div>')
+            + (dr.length ? ' <button type="button" class="tg-vf-efnb" data-tgv-efn="' + m + '" data-tgv-efnws="' + esc(((dr.find(d => ['skipped', 'void'].indexOf(d.stada) < 0) || dr[0]).ws) || vfSel) + '" title="Opna efnislista ' + esc(vfSel) + ' fyrir ' + esc(manNafn(m)) + '">📝 Opna</button>' : '') + '</div>')
           + (st ? '<span class="tg-vf-st ' + st.cls + '">' + esc(st.txt) + '</span>' + (st.sub ? '<div class="tg-vf-sub">' + esc(st.sub) + '</div>' : '')
             : annad ? '' : (gang && lv > 0 ? '<span class="tg-vf-st grat">Ekki í Gangverkinu</span>' : ''))
           + (cell && Math.abs(cell.klst - lv) > 0.1 ? '<div class="tg-vf-sub">Úrskurðurinn miðar við ' + klst(cell.klst) + ' klst úr Tímaveru-innsoginu (listinn sýnir lifandi Tímaveru).</div>' : '')
@@ -653,7 +653,7 @@
       }
       if (e.target.closest('[data-tgv-loka]')) { vfSel = null; teiknaVinnu(); return; }
       const ef = e.target.closest('[data-tgv-efn]');
-      if (ef && vfSel && typeof window.grOpenWorksite === 'function') window.grOpenWorksite(vfSel, ef.dataset.tgvEfn);
+      if (ef && vfSel && typeof window.grOpenWorksite === 'function') window.grOpenWorksite(ef.dataset.tgvEfnws || vfSel, ef.dataset.tgvEfn);
     });
 
     const teikna = () => {
