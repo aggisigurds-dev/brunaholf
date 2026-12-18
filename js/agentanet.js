@@ -138,11 +138,13 @@
       });
       var an = (j.sidur || []).filter(function (p) { return p.stada === '❌'; });
       h += '<div class="an-h">Án eiganda <span>' + an.length + '</span></div>';
+      // 18.12.2026 (Agnar: „setja þær upp á einhverri aukasíðu svona til geymslu og svo ég geti séð hvað þetta er"): öll listinn á eigin síðu.
+      if (an.length) h += '<a class="an-open" href="/sidur-an-eiganda.html" target="_blank" rel="noopener">' + SVG.inbox + '<span>Geymsla — allar ' + an.length + ' síðurnar, hvað hver er</span></a>';
       if (!an.length) h += '<div class="an-tom">Allar síður eiga eiganda.</div>';
       an.slice(0, 8).forEach(function (p, i) {
         h += '<div class="an-rod"><span class="n">' + esc(p.titill) + '<i>' + esc(VEFIR[p.vefur] || p.vefur) + ' · ' + esc(p.leid || '') + '</i></span><button type="button" class="an-btn" data-tillaga="' + i + '">Leggja til</button></div>';
       });
-      if (an.length > 8) h += '<div class="an-tom">+ ' + (an.length - 8) + ' til viðbótar í Agentanetinu.</div>';
+      if (an.length > 8) h += '<div class="an-tom">+ ' + (an.length - 8) + ' til viðbótar í Geymslunni.</div>';
       if (j.villa) h += '<div class="an-villa">Síðukortið náðist ekki (' + esc(j.villa) + ') — sýni þekju úr agents-registry.</div>';
       h += '<button type="button" class="an-open" id="an-opna">' + SVG.net + '<span>Agentanetið — stjóri → sérfræðingar → síður</span></button>';
       box.innerHTML = h;

@@ -66,6 +66,25 @@
    ]
   },
   {
+   "id": "sidur-an-eiganda",
+   "titill": "Síður án eiganda · geymsla",
+   "tegund": "sida",
+   "leid": "/sidur-an-eiganda.html",
+   "skilgreind": [
+    "sidur-an-eiganda.html"
+   ],
+   "yfir": "jarvis",
+   "eigandi": "jarvis",
+   "undiragentar": [
+    "framendi"
+   ],
+   "kveikjuord": [
+    "Síður án eiganda",
+    "Geymsla síðna",
+    "síður sem vantar eiganda"
+   ]
+  },
+  {
    "id": "turbopaint",
    "titill": "TurboPaint",
    "tegund": "flipi",

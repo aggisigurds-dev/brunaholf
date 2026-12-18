@@ -214,6 +214,7 @@ body.an-lock #jvt-launch,body.an-lock #jvt-panel{display:none!important}
 .an-btn:disabled{opacity:.45;cursor:default}
 .an-open{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 2px;padding:10px 12px;background:rgba(79,216,255,.08);border:1px solid var(--cy-dim);color:var(--cy);font:inherit;font-size:11px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;text-align:left}
 .an-open:hover{background:rgba(79,216,255,.18);color:#fff}
+a.an-open{text-decoration:none;min-height:44px}
 .an-open svg{width:14px;height:14px;flex:0 0 14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .an-h{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 3px;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--cy2);font-weight:700}
 .an-h span{color:var(--ink3);letter-spacing:.06em;font-weight:400}

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<script src="/js/hub-bru.js"></script><!-- innfelld síða fær tóka frá appinu (_vord.js) -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Síður án eiganda — geymsla · Brunahólf</title>
+<!-- 18.12.2026 (Agnar: „þessar síður án eiganda, er kanski hægt að setja þær upp á einhverri aukasíðu svona til geymslu og svo ég
+     geti séð hvað þetta er"). Geymsla yfir allar síður sem standa ❌ á síðukortinu: lifandi úr data/sidukort.json (byggjarinn
+     tools/build-agents-registry.cjs skrifar hana), svo listinn og talan haldast eins og í Jarvis. Lýsingarnar eru í LYSING hér
+     fyrir neðan — hver er lesin úr síðunni sjálfri (title/metadata/haus-athugasemd), ekki ágiskuð; síða sem vantar í LYSING sýnir
+     „Lýsing ekki skráð“ í stað ágiskunar. Lesaðeins nema „Leggja til eiganda“ (agent_notes, sama leið og í Agentanetinu). -->
+<style>
+  :root{--bg:#07090c;--pa:#0d1117;--pb:#111823;--ink:#dfe7f1;--muted:#8a97a8;--acc:#d4a53a;--acc-hi:#f0c35c;--line:rgba(212,165,58,.22);--cy:#4fd8ff;--ok:#3fbf7f;--bad:#e05a4e;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--mono);min-height:100vh}
+  a{color:var(--cy)}
+  header{padding:14px 16px;border-bottom:1px solid var(--line);background:linear-gradient(160deg,var(--pa),var(--pb))}
+  header .bak{display:inline-block;color:var(--muted);font-size:12px;text-decoration:none;margin-bottom:8px;padding:6px 0}
+  header .bak:hover{color:var(--acc-hi)}
+  h1{margin:0;font-size:18px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc-hi);font-weight:700}
+  header p{margin:6px 0 0;max-width:860px;color:var(--muted);font-size:12.5px}
+  main{max-width:1180px;margin:0 auto;padding:12px 14px 70px}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 10px}
+  .chip{font:inherit;font-size:12px;letter-spacing:.06em;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--pa);color:var(--ink);cursor:pointer;border-radius:3px}
+  .chip b{color:var(--acc-hi);margin-left:4px}
+  .chip:hover{border-color:var(--acc)}
+  .chip[aria-pressed="true"]{border-color:var(--acc-hi);background:rgba(212,165,58,.14);color:#fff}
+  #leit{flex:1 1 200px;min-height:44px;padding:0 12px;font:inherit;font-size:13px;color:var(--ink);background:var(--pa);border:1px solid var(--line);border-radius:3px}
+  #leit::placeholder{color:var(--muted)}
+  #leit:focus{outline:none;border-color:var(--acc-hi)}
+  h2{margin:22px 0 4px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--cy);font-weight:700;display:flex;gap:8px;align-items:baseline}
+  h2 span{color:var(--muted);letter-spacing:0;font-weight:400;font-size:12px}
+  h3{margin:14px 0 6px;font-size:12px;letter-spacing:.08em;color:var(--acc);font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+  .k{background:var(--pa);border:1px solid var(--line);border-radius:4px;padding:11px 12px;display:flex;flex-direction:column;gap:6px}
+  .k-h{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+  .k-h b{font-size:14px;color:#fff;font-weight:600;overflow-wrap:anywhere}
+  .tg{flex:0 0 auto;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc-hi);border:1px solid var(--line);padding:2px 7px;border-radius:3px}
+  .k-l{margin:0;color:var(--ink);font-size:13px}
+  .k-l.ekki{color:var(--muted);font-style:italic}
+  .k-s{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+  .k-f{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+  .b{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;font:inherit;font-size:12px;letter-spacing:.06em;text-decoration:none;color:var(--ink);background:var(--pb);border:1px solid var(--line);border-radius:3px;cursor:pointer}
+  .b:hover{border-color:var(--acc);color:var(--acc-hi)}
+  .b.opna{color:var(--cy);border-color:rgba(79,216,255,.4)}
+  .b.ok{color:var(--ok);border-color:var(--ok)}
+  .b:disabled{opacity:.7;cursor:default}
+  .tomt,.villa{padding:18px 4px;color:var(--muted)}
+  .villa{color:var(--bad)}
+  footer{max-width:1180px;margin:0 auto;padding:0 14px 40px;color:var(--muted);font-size:12px}
+  @media (max-width:560px){.grid{grid-template-columns:1fr}.b{flex:1 1 auto}}
+</style>
+</head>
+<body>
+<header>
+  <a class="bak" href="/jarvis.html#agentanet">← J.A.R.V.I.S. · Agentanetið</a>
+  <h1>Síður án eiganda · geymsla</h1>
+  <p id="inngangur">Sæki listann…</p>
+</header>
+<main>
+  <div class="bar" id="siur" role="group" aria-label="Sía eftir vef"></div>
+  <div class="bar"><input id="leit" type="search" placeholder="Leita í heiti, lýsingu eða slóð" aria-label="Leita"></div>
+  <div id="listi"><p class="tomt">Sæki…</p></div>
+</main>
+<footer id="fot"></footer>
+<script>
+(function () {
+  'use strict';
+  var VEFIR = { brunaholf: 'Brunahólf', slokkvitaeki: 'Slökkvitæki', kjarni: 'Kjarni' };
+  var VEF_ROD = ['brunaholf', 'slokkvitaeki', 'kjarni'];
+  var UPPRUNI = { brunaholf: location.origin, slokkvitaeki: 'https://slokkvitaeki.netlify.app', kjarni: 'https://kjarni.vercel.app' };
+  var TEGUND = { flipi: 'flipi', sida: 'síða', view: 'síða í appi', app: 'símaapp', 'iframe-kjarni': 'innfelld síða' };
+
+  /* Hvað hver síða er. Hver lína er lesin úr síðunni sjálfri (18.12.2026): <title>/metadata, haus-athugasemd eða app-skilgreiningin
+   * í js/patches/261-app-profiles.js. Engin ágiskun — vanti síðu hér stendur „Lýsing ekki skráð“. */
+  var LYSING = {
+    /* Brunahólf */
+    'gagnagrunnur': 'Flipi í Brunahólfs-hubbinum: Excel ↔ kerfi, stemming per ár.',
+    'timaveragogn': 'Flipi í Brunahólfs-hubbinum: hrá gögn úr Tímaveru (vinnufærslur).',
+    'bokari': 'Fylgiskjöl fyrir bókara: skjölin sem fara til bókarans, með samtölum; skjöl án dagsetningar og í erlendri mynt merkt.',
+    'maelingar': 'Mælingar húsa: heimilisföng með mælingum, lesið úr hus-maelingar.',
+    'spyrja': '„Spyrja agent“: spurt er agentinn sem á síðuna; svarið kemur með agent-skránni, samhengi síðunnar og kúnnaminni. Opnast úr Síðukortinu.',
+    'timavera-gogn': 'Tímavera · hrá gögn: allar vinnufærslur úr Tímaveru með síum og leit.',
+    'vefur': 'Tillaga að nýrri brunaholf.is: kyrrstæður opinber vefur (V2 er aðalsíðan, V1 og V3 til hliðar) með ritli og vefverslun.',
+    'skjalaheiti': 'Skjalaheiti: dregur PDF-úttektarskýrslur inn, les þær í vafranum og leggur til nýtt heiti (Fyrirtæki - Heimilisfang - Kennitala - Ár - Mánuður).',
+    'public/reikningur': 'Reikningagerð (Efnislisti): sjálfstæð síða Brunahólfs fyrir efnislista og reikning.',
+    'public/tilbod': 'Tilboðsgerð fyrir brunavarnir í sameign: sjálfstæði tilboðsgerðarinn.',
+    /* Slökkvitæki */
+    'tilbuin-verk': 'Tilbúin verk: forunnu verkin (Afgreiðslan) afgreidd í símanum, eitt spjald á verk. Sama röð og á Þjónustuborðinu.',
+    'gera-rukkun': 'Gera reikning: fljótleg reikningsdrög úr síma — velja flokk (úttekt, búðarsala, útkall …) og vörur eða þjónustu af lista.',
+    'kerfisskodun': 'Kerfisskoðun: læst skoðunarapp fyrir brunaviðvörunar-, úða-, stigleiðslu- og slökkvikerfi.',
+    'anastasia': 'Anastasia: póstsvör til viðskiptavina úr pósthólfum Slökkvitækis. Semur drög, sendir aldrei.',
+    'kerfi-vatnsudakerfi': 'Úðakerfisþjónusta: þjónusta vatnsúðakerfa á stöðunum (hluti af Binna-appinu).',
+    'kerfi-stigleidsla': 'Stigleiðsluþjónusta: þjónusta stigleiðslukerfa á stöðunum (hluti af Binna-appinu).',
+    'apex-starfsmenn': 'Apex: starfsmannahamur á síma, eins og Ajour-appið — verk, teikningar, punktar, myndir, gátlisti og staða. Kjarna-síða innfelld í appið.',
+    'app:slokkvitaeki': 'Aðalapp Slökkvitækja: Þjónustuborð, Sala, Fyrirtæki í þjónustu, Verkstæði, Kröfur og Brunakerfi.',
+    'app:jarvis': 'J.A.R.V.I.S. í símanum: Agentanetið, Biðstofa Charlize, Kerfi og Fjármál á fullum skjá.',
+    'app:binni': 'Binni Firestarter: þjónusta á staðnum — ársskoðun, brunakerfi, slökkvikerfi, úðakerfi, stigleiðsla og reikningur á staðnum.',
+    'app:kerfisskodun': 'Kerfisskoðun sem sjálfstætt app á heimaskjá: brunaviðvörunar-, úða-, stigleiðslu- og slökkvikerfi.',
+    /* Kjarni */
+    'slokkvitaeki:/kjarni/artcraft/andlitsfegrun': 'Náttúrulegt portrett-retouch: jöfn húð, blettir burt, hvítari tennur, í vafranum.',
+    'slokkvitaeki:/kjarni/artcraft/artlinks': 'Heimaskjár fyrir forrit og flýtileiðir í ArtCraft.',
+    'slokkvitaeki:/kjarni/artcraft/diffbir': 'DiffBIR: blind myndviðgerð á allri myndinni — húð á búk og bakgrunnur, ekki bara andlitið.',
+    'slokkvitaeki:/kjarni/artcraft/fjarlaegjahlut': 'Málað yfir óæskilegan hlut í mynd; gervigreind fjarlægir hann og endurgerir bakgrunninn.',
+    'slokkvitaeki:/kjarni/artcraft/heilmynd': 'SeedVR2: lagar alla myndina — húð, fatnað, bakgrunn og texta. Tekur líka myndband.',
+    'slokkvitaeki:/kjarni/artcraft/himinn': 'Málað yfir himininn og nýjum lýst; gervigreind setur hann inn, restin helst óbreytt.',
+    'slokkvitaeki:/kjarni/artcraft/likami': 'Líkamsmótun: mitti, mjaðmir, axlir, fótleggir og höfuð með sleðum, í vafranum.',
+    'slokkvitaeki:/kjarni/artcraft/minipaint': 'miniPaint: heill myndritill með lögum og líkamsmótun fyrir valið myndlag.',
+    'slokkvitaeki:/kjarni/artcraft/myndritlar': 'Myndritlar: FaceStudio og Pikado opnuð með upprunalegu viðmóti.',
+    'slokkvitaeki:/kjarni/artcraft/pusla': 'Púsla: hreint borð fyrir bakgrunn, PNG-hluti og klipptar persónur, með lögum. Út sem PNG í fullri stærð.',
+    'slokkvitaeki:/kjarni/artcraft/skyjahreyfi-v2': 'Skýjahreyfi V2: mynd → myndband með Wan 2.2 A14B.',
+    'slokkvitaeki:/kjarni/artcraft/svidsmynd': 'Sviðsmynd: vara sett í nýtt umhverfi með gervigreind; varan sjálf helst óbreytt.',
+    'slokkvitaeki:/kjarni/myndvinnsla/andlitaskipti': 'Andlitaskipti: andlit úr einni ljósmynd sett á aðra, í vafranum.',
+    'slokkvitaeki:/kjarni/myndvinnsla': 'Myndvinnsla: mótaðu andlit og líkama í myndum, í vafranum.',
+    'slokkvitaeki:/kjarni/simi': 'Sími → tölva: stjórna tölvunni úr símanum (Claude + Desktop Commander fyrir skipanir, RustDesk fyrir skjáinn).',
+    'slokkvitaeki:/kjarni/skraning/starfsmadur': 'Apex Ajour — starfsmenn: starfsmannahamur á síma, eins og Ajour-appið (verk, teikningar, punktar, myndir, gátlisti, staða).',
+    'slokkvitaeki:/tonklippa': 'Gömul slóð: vísar áfram á appið THE COACH (/coach).'
+  };
+
+  function flokkur(p) {
+    var id = String(p.id || '');
+    if (p.vefur === 'brunaholf') return p.tegund === 'flipi' ? 'Flipar í Brunahólfs-hubbinum' : 'Stakar síður';
+    if (p.vefur === 'slokkvitaeki') return p.tegund === 'app' ? 'Símaöpp á heimaskjá' : p.tegund === 'iframe-kjarni' ? 'Kjarna-síða innfelld í appinu' : 'Síður í Slökkvitæki-appinu';
+    if (id.indexOf('/kjarni/artcraft/') !== -1) return 'ArtCraft — mynd- og myndbandstól';
+    if (id.indexOf('/kjarni/myndvinnsla') !== -1) return 'Myndvinnsla';
+    return 'Annað í Kjarna';
+  }
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var norm = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
+  function slod(p) { var l = p.leid || ''; return /^https?:/.test(l) ? l : (UPPRUNI[p.vefur] || '') + l; }
+  function getAuthor() { try { return localStorage.getItem('bh_me') || ''; } catch (_) { return ''; } }
+  function fmtD(iso) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(iso || ''); return m ? m[3] + '.' + m[2] + '.' + m[1] : '—'; }
+
+  var D = { sidur: [], generated: '' }, sia = 'allt';
+
+  function teikna() {
+    var q = norm(document.getElementById('leit').value);
+    var sj = D.sidur.filter(function (p) {
+      if (sia !== 'allt' && p.vefur !== sia) return false;
+      if (!q) return true;
+      return norm([p.titill, p.leid, p.id, LYSING[p.id] || ''].join(' ')).indexOf(q) !== -1;
+    });
+    var h = '';
+    VEF_ROD.forEach(function (v) {
+      var hluti = sj.filter(function (p) { return p.vefur === v; });
+      if (!hluti.length) return;
+      h += '<h2>' + esc(VEFIR[v]) + ' <span>' + hluti.length + ' síður</span></h2>';
+      var fl = [];
+      hluti.forEach(function (p) { var f = flokkur(p); if (fl.indexOf(f) === -1) fl.push(f); });
+      fl.forEach(function (f) {
+        h += '<h3>' + esc(f) + '</h3><div class="grid">';
+        hluti.filter(function (p) { return flokkur(p) === f; }).forEach(function (p) {
+          var ly = LYSING[p.id];
+          h += '<article class="k"><div class="k-h"><b>' + esc(p.titill) + '</b><span class="tg">' + esc(TEGUND[p.tegund] || p.tegund || '') + '</span></div>' +
+            '<p class="k-l' + (ly ? '' : ' ekki') + '">' + esc(ly || 'Lýsing ekki skráð — opnaðu síðuna til að sjá hvað hún er.') + '</p>' +
+            '<div class="k-s">' + esc(p.leid || p.id) + (p.skilgreind && p.skilgreind[0] ? ' · ' + esc(p.skilgreind[0]) : '') + '</div>' +
+            '<div class="k-f"><a class="b opna" href="' + esc(slod(p)) + '" target="_blank" rel="noopener">Opna síðuna ›</a>' +
+            '<button type="button" class="b" data-id="' + esc(p.id) + '">Leggja til eiganda</button></div></article>';
+        });
+        h += '</div>';
+      });
+    });
+    document.getElementById('listi').innerHTML = h || '<p class="tomt">' + (D.sidur.length ? 'Engin síða passar við leitina.' : 'Allar síður eiga eiganda.') + '</p>';
+  }
+
+  function sjalfar() {
+    var tel = { allt: D.sidur.length };
+    VEF_ROD.forEach(function (v) { tel[v] = D.sidur.filter(function (p) { return p.vefur === v; }).length; });
+    var h = '<button type="button" class="chip" data-v="allt" aria-pressed="' + (sia === 'allt') + '">Allt<b>' + tel.allt + '</b></button>';
+    VEF_ROD.forEach(function (v) { h += '<button type="button" class="chip" data-v="' + v + '" aria-pressed="' + (sia === v) + '">' + esc(VEFIR[v]) + '<b>' + tel[v] + '</b></button>'; });
+    document.getElementById('siur').innerHTML = h;
+  }
+
+  function leggjaTil(p, b) {
+    var hver = prompt('Tillaga vistast í agent_notes (status „nýtt“) og lota vinnur hana inn.\n\nSíðukort: „' + p.titill + '“ vantar eiganda\n\nHver á að eiga þetta? (agent-nafn, t.d. bord-flettur)');
+    if (hver == null) return;
+    hver = hver.trim();
+    var note = 'Síðukort: „' + p.titill + '“ (' + (VEFIR[p.vefur] || p.vefur) + ', ' + (p.leid || p.id) + ') vantar eiganda' + (hver ? ' → eigandi: ' + hver : '');
+    b.disabled = true;
+    fetch('/api/agent-notes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ agent: 'almennt', note: note, author: getAuthor() }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); }); })
+      .then(function () { b.textContent = 'Sent'; b.classList.add('ok'); })
+      .catch(function (e) { b.disabled = false; alert('Tókst ekki: ' + e.message); });
+  }
+
+  document.getElementById('siur').addEventListener('click', function (ev) {
+    var c = ev.target.closest('[data-v]'); if (!c) return;
+    sia = c.getAttribute('data-v'); sjalfar(); teikna();
+  });
+  document.getElementById('leit').addEventListener('input', teikna);
+  document.getElementById('listi').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-id]'); if (!b) return;
+    var id = b.getAttribute('data-id');
+    var p = D.sidur.filter(function (x) { return x.id === id; })[0];
+    if (p) leggjaTil(p, b);
+  });
+
+  fetch('/data/sidukort.json', { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (j) {
+      D.generated = j.generated || '';
+      D.sidur = (j.sidur || []).filter(function (p) { return p.stada === '❌'; });
+      document.getElementById('inngangur').textContent = D.sidur.length + ' síður eru til í kóðanum en standa ekki á síðukortinu, svo enginn agent er skráður eigandi þeirra. ' +
+        'Hér sérðu hvað hver þeirra er og getur opnað hana. Listinn er lifandi úr síðukortinu (byggt ' + fmtD(D.generated) + ') — sama tala og „Síður án eiganda“ í Jarvis.';
+      document.getElementById('fot').textContent = 'Þetta eru síður sem vantar eiganda á síðukortið. „Leggja til eiganda“ vistar tillögu í agent_notes; ekkert annað breytist.';
+      sjalfar(); teikna();
+    })
+    .catch(function (e) {
+      document.getElementById('inngangur').textContent = 'Listinn náðist ekki.';
+      document.getElementById('listi').innerHTML = '<p class="villa">Síðukortið náðist ekki (' + esc(e.message) + '). Prófaðu að endurhlaða.</p>';
+    });
+})();
+</script>
+</body>
+</html>
