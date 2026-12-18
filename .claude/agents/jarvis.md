@@ -324,6 +324,23 @@ Agnar biður um íslensku; upplesturinn á jarvis.html er alltaf enska.
 - Yfirsýnarröndin í Slökkvitæki-appinu (523, `yfirsyn.cjs`) ber kröfutölur saman við CG-gildi Kröfu yfirlits BH og SL („Samræmi N/N“); SL-kröfur reiknast eftir reglu 166 `loadAll`, ekki `v_krafa_ogreidd` (aðeins kröfur sendar í banka). [C#2879]
 - `tools/minni.cjs` (slokkvitaeki) hrundi 03.12.2026 á skrifstofuvélinni („Assertion failed … UV_HANDLE_CLOSING“) í `--skra` og `--uppfaera` og ekkert skráðist. Varaleið: insert beint í `charlize_knowledge` um Supabase-tólið. [C#3115]
 
+## Lærdómur — kunni_skrifad mæligalli (18.12.2026)
+
+12 lotur mældust „ólokið minni" á Jarvis-spjaldinu 18.12.2026 (öll kt-lotur síðustu 7 daga —
+`tolur.olokid === tolur.med_kt`, alltaf). Orsök: `tools/lotu-lok.cjs` spyr `charlize_knowledge` með
+anon-lyklinum til að telja kunni-raðir, en `anon` hefur ekki SELECT þar (42501 permission denied —
+grant-taflan hefur aðeins `authenticated/postgres/service_role/stjori_lesari`). Kallið 401ar ALLTAF og
+`kunni_skrifad` datt á 0 óháð raunveruleikanum: 10 af 12 höfðu þegar 1–47 kunni-færslur hver
+(staðfest með beinni SQL-talningu, sbr. #3791-3795/#3335-3337 sem voru til en mældust samt sem „ekki
+skrifað"). Fixað sama dag: hookurinn notar nú staðbundna talningu úr transcript-inu (sama mynstur og
+`facts_written`) sem lágmark þegar fjarlesturinn bregst, svo núll mælist ekki lengur falskt. Allar 12
+gömlu raðirnar voru leiðréttar og lokaðar handvirkt (`minni_lokad_at`/`_nota` í `charlize_sessions`);
+2 af þeim 12 áttu í alvöru enga kúnnasértæka staðreynd (kt kom aðeins við sögu í óskyldu almennu
+verki) — það var ekki mæligalli, aðeins þessi 2 og lokunartextinn segir hvort er hvort.
+**Grant á `anon` er EKKI leyst** — það er öryggisákvörðun (`oryggi`-agent), ekki tekin hér. Treystu
+ekki `kunni_skrifad` á lotu FYRIR 18.12.2026 án þess að endurreikna hana sjálf(ur) beint úr
+`charlize_knowledge` (scope='kunni', kennitala í kennitolur-fylkinu, created_at ≥ started_at).
+
 ## Grunnreglur allra agenta (04.11.2026)
 1. Enginn ber of mikið: ef verk snertir annað svið → kallaðu á forráðamann þess (sjá Tengsl), ekki giska.
 2. Veiddu úr þínum töflum (gagnakortið í docs/AGENTASKRA.md) og skráðu reglur sem bíta í charlize_knowledge (topic = þitt heiti).
