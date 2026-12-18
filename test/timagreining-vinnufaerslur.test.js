@@ -115,7 +115,7 @@ const gamlaG = [
   { ws: 'Verk C', m: '2026-09', h: 9.5, kr: 95000, seinna: null, utan: false, hvad: 'drög sleppt (skipped)' },   // gamla reglan flaggar, Gangverkið: samreiknað
   { ws: 'Verk A', m: '2026-06', h: 20, kr: 200000, seinna: null, utan: false, hvad: 'engin drög gerð' },        // sami lykill og Gangverkið — ekki tvítalið
 ];
-const gamlaC = [{ ws: 'Verk C', tv: 100, rk: 90, dr: 0, vantar: 9.5, utan: false }];
+const gamlaC = [{ ws: 'Verk C', tv: 100, rk: 90, dr: 0, vantar: 9.5, utan: false }, { ws: 'Verk D', tv: 8, rk: 0, dr: 0, vantar: 8, utan: true }];
 
 test('Gleymt að rukka: órukkað, tvísýnt og í gangi í sínum hópi, sami lykill og áður', () => {
   const L = J(T.flokkaGleymt(OR, gamlaG, gamlaC, 2026));
@@ -142,6 +142,8 @@ test('Gleymt að rukka: gamla reglan ein og sér verður tvísýn með úrskurð
   assert.strictEqual(cC[0].hopur, 'tvisynt');
   assert.strictEqual(L.find((x) => x.lykill === '2026|c|Verk A').hopur, 'orukkad');
   assert.strictEqual(L.find((x) => x.lykill === '2026|c|Verk B').hopur, 'tvisynt');
+  // verk sem er í gangi skv. Gangverkinu fer í „Í gangi", ekki í Tvísýnt, þótt gamla ársheildin flaggi það
+  assert.strictEqual(L.find((x) => x.lykill === '2026|c|Verk D').hopur, 'igangi');
 });
 
 test('Gleymt að rukka: verk sem Gangverkið þekkir ekki fellur samt í tvísýnt, aldrei í órukkað', () => {

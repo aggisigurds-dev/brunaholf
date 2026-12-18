@@ -270,7 +270,7 @@
     for (const r of gamlaC || []) {
       const lykill = ar + '|c|' + r.ws; if (lyklar.has(lykill)) continue;
       const v = gv.get(r.ws);
-      ut.push({ tegund: 'c', lykill, ws: r.ws, m: null, klst: r1(r.vantar), kr: null, hopur: 'tvisynt', gamla: true, utan: !!r.utan, tv: r.tv, rk: r.rk, dr: r.dr, nanar: '',
+      ut.push({ tegund: 'c', lykill, ws: r.ws, m: null, klst: r1(r.vantar), kr: null, hopur: v && v.urskurdur === 'igangi' ? 'igangi' : 'tvisynt', gamla: true, utan: !!r.utan, tv: r.tv, rk: r.rk, dr: r.dr, nanar: '',
         hvad: 'Gamla reglan: ' + klst(r.vantar) + ' klst í mánuðum án draga — Gangverkið: ' + (v ? (URSK[v.urskurdur] || ['', v.urskurdur])[1].replace(/^[✓⚠?◔] /, '') : 'ekki í Gangverkinu') });
     }
     const rod = { orukkad: 0, tvisynt: 1, igangi: 2 };
