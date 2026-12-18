@@ -421,7 +421,7 @@ afrit reikninga, Tímaveru-tíma, rukkaða tíma, rukkað efni og Redder-kostna�
   worksite_match → payday_invoice_id → upphæð ±0,5 % → kúnni með einn verkstað. Annars sýnist rukkaður mánuður ósendur.
 - **„Óparaðir" reikningar** eru stakir Payday-reikningar á kúnna án verkstaðar og draga — ekki villa.
 
-**Hvað er eftir (opinn listi með upphæðum):** `C:\Users\Slokkvitaeki\_vinnuskjol\BRUNAHOLF-UPPGJOR-OPID-20261211.md`
+**Hvað er eftir (opinn listi með upphæðum):** `C:\Users\Slokkvitaeki\_vinnuskjol\BRUNAHOLF-UPPGJOR-OPID-20261218.md`
 (utan repós — kúnnagögn) og Charlize #3254–#3266 (`scope='kunni', topic='greidslur'` per kt). Flokkarnir:
 1. Gjaldfallnir Payday-reikningar án greiðslu í banka (elsti frá júní) — innheimta er ákvörðun Agnars.
 2. Reikningar sem standa SENT í Payday en eru greiddir í banka — merkja greidda í Payday (Agnar).
