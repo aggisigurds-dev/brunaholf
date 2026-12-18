@@ -53,6 +53,7 @@ test('dagur yfir 13 klst á mann er merktur frávik', () => {
 test('staða mánaðar: dekkar ekki þegar Gangverkið segir órukkað', () => {
   const s = T.stadaManadar({ klst: 40, rukkad: 0, drog: 0, samreiknad: 0, orukkad: 40, igangi: 0, umfram: 0, athugasemd: 'Engin drög til fyrir mánuðinn.' });
   assert.strictEqual(s.cls, 'vantar');
+  assert.strictEqual(s.hopur, 'orukkad');
   assert.match(s.txt, /Dekkar ekki — 40 klst vantar á efnislista/);
   assert.strictEqual(s.sub, 'Engin drög til fyrir mánuðinn.');
 });
@@ -60,18 +61,32 @@ test('staða mánaðar: dekkar ekki þegar Gangverkið segir órukkað', () => {
 test('staða mánaðar: verk sem Gangverkið segir „þarf athugun" er gult, ekki rautt', () => {
   const s = T.stadaManadar({ klst: 30, rukkad: 0, drog: 0, samreiknad: 0, orukkad: 30, igangi: 0, umfram: 0, athugasemd: null }, 'thar_athugun');
   assert.strictEqual(s.cls, 'igangi');
+  assert.strictEqual(s.hopur, 'tvisynt');
   assert.match(s.txt, /^\? Þarf athugun — 30 klst ekki á efnislista/);
+});
+
+test('staða mánaðar: órukkaðir tímar innan vikmarka (verkið „allt rukkað") eru tvísýnir, ekki rauðir', () => {
+  const c = { klst: 50, rukkad: 49.3, drog: 0, samreiknad: 0, orukkad: 0.7, igangi: 0, umfram: 0, athugasemd: null };
+  for (const u of ['allt_rukkad', 'i_drogum', 'igangi']) {
+    const s = T.stadaManadar(c, u);
+    assert.strictEqual(s.cls, 'igangi', u);
+    assert.strictEqual(s.hopur, 'tvisynt', u);
+    assert.match(s.txt, /^\? Tvísýnt — 0,7 klst ekki á efnislista, en innan vikmarka verksins/);
+  }
+  assert.strictEqual(T.stadaManadar(c, 'orukkad').hopur, 'orukkad');
 });
 
 test('staða mánaðar: í gangi er ekki „dekkar ekki"', () => {
   const s = T.stadaManadar({ klst: 12.5, rukkad: 0, drog: 0, samreiknad: 0, orukkad: 0, igangi: 12.5, umfram: 0, athugasemd: null });
   assert.strictEqual(s.cls, 'igangi');
+  assert.strictEqual(s.hopur, 'igangi');
   assert.match(s.txt, /Í gangi — 12,5 klst/);
 });
 
 test('staða mánaðar: dekkar, með sundurliðun og umfram', () => {
   const s = T.stadaManadar({ klst: 60, rukkad: 50, drog: 0, samreiknad: 10, orukkad: 0, igangi: 0, umfram: 2.5, athugasemd: null });
   assert.strictEqual(s.cls, 'ok');
+  assert.strictEqual(s.hopur, 'ok');
   assert.strictEqual(s.txt, '✓ Dekkar — rukkað 50 klst · samreiknað 10 klst · 2,5 klst umfram');
   assert.strictEqual(T.stadaManadar({ klst: 8, rukkad: 0, drog: 8, samreiknad: 0, orukkad: 0, igangi: 0, umfram: 0 }).txt, '✓ Dekkar — á efnislista, ósent 8 klst');
   assert.strictEqual(T.stadaManadar(null), null);
@@ -82,4 +97,57 @@ test('heiti mánaða, daga og klukka', () => {
   assert.strictEqual(T.dagTxt('2026-12-17'), 'fim. 17.12.');
   assert.strictEqual(T.hm('2026-12-17T08:05:00.000000Z'), '08:05');
   assert.strictEqual(T.hm(null), '');
+});
+
+// „Gleymt að rukka?" á reglu Gangverksins — hver liður í EINUM hópi; tvísýnt og í gangi aldrei með órukkuðu.
+const cell = (o) => Object.assign({ klst: 0, rukkad: 0, drog: 0, samreiknad: 0, orukkad: 0, igangi: 0, umfram: 0, athugasemd: null }, o);
+const OR = { verk: [
+  { verk: 'Verk A', flokkur: 'timavinna', taxti: 10000, urskurdur: 'orukkad', klst: 30, rukkad: 10, drog: 0, samreiknad: 0, orukkad: 20, igangi: 0,
+    virdi: { hlutfall: 0.33 }, manudir: { '2026-05': cell({ klst: 10, rukkad: 10 }), '2026-06': cell({ klst: 20, orukkad: 20, athugasemd: 'Engin drög.' }) } },
+  { verk: 'Verk B', flokkur: 'timavinna', taxti: 10000, urskurdur: 'thar_athugun', klst: 40, rukkad: 0, drog: 0, samreiknad: 0, orukkad: 40, igangi: 0,
+    virdi: { hlutfall: 1.5 }, manudir: { '2026-02': cell({ klst: 40, orukkad: 40 }) } },
+  { verk: 'Verk C', flokkur: 'timavinna', taxti: 10000, urskurdur: 'allt_rukkad', klst: 100, rukkad: 90, drog: 0, samreiknad: 9.5, orukkad: 0.5, igangi: 0,
+    virdi: { hlutfall: 1 }, manudir: { '2026-08': cell({ klst: 90, rukkad: 90 }), '2026-09': cell({ klst: 9.5, samreiknad: 9.5 }), '2026-10': cell({ klst: 0.5, orukkad: 0.5 }) } },
+  { verk: 'Verk D', flokkur: 'utan_verdskrar', taxti: 9000, urskurdur: 'igangi', klst: 8, rukkad: 0, drog: 0, samreiknad: 0, orukkad: 0, igangi: 8,
+    virdi: { hlutfall: 0 }, manudir: { '2026-12': cell({ klst: 8, igangi: 8 }) } },
+] };
+const gamlaG = [
+  { ws: 'Verk C', m: '2026-09', h: 9.5, kr: 95000, seinna: null, utan: false, hvad: 'drög sleppt (skipped)' },   // gamla reglan flaggar, Gangverkið: samreiknað
+  { ws: 'Verk A', m: '2026-06', h: 20, kr: 200000, seinna: null, utan: false, hvad: 'engin drög gerð' },        // sami lykill og Gangverkið — ekki tvítalið
+];
+const gamlaC = [{ ws: 'Verk C', tv: 100, rk: 90, dr: 0, vantar: 9.5, utan: false }];
+
+test('Gleymt að rukka: órukkað, tvísýnt og í gangi í sínum hópi, sami lykill og áður', () => {
+  const L = J(T.flokkaGleymt(OR, gamlaG, gamlaC, 2026));
+  const g = (h) => L.filter((x) => x.tegund === 'g' && x.hopur === h).map((x) => x.ws + ' ' + x.m);
+  assert.deepStrictEqual(g('orukkad'), ['Verk A 2026-06']);
+  assert.deepStrictEqual(g('tvisynt').sort(), ['Verk B 2026-02', 'Verk C 2026-09', 'Verk C 2026-10']);
+  assert.deepStrictEqual(g('igangi'), ['Verk D 2026-12']);
+  const a = L.find((x) => x.lykill === '2026|g|Verk A|2026-06');
+  assert.strictEqual(a.kr, 200000);
+  assert.strictEqual(a.klst, 20);
+  assert.strictEqual(L.filter((x) => x.lykill === '2026|g|Verk A|2026-06').length, 1);
+  assert.strictEqual(L.find((x) => x.lykill === '2026|g|Verk D|2026-12').kr, 72000);
+});
+
+test('Gleymt að rukka: gamla reglan ein og sér verður tvísýn með úrskurði Gangverksins', () => {
+  const L = J(T.flokkaGleymt(OR, gamlaG, gamlaC, 2026));
+  const c9 = L.find((x) => x.lykill === '2026|g|Verk C|2026-09');
+  assert.strictEqual(c9.hopur, 'tvisynt');
+  assert.strictEqual(c9.gamla, true);
+  assert.match(c9.hvad, /^Gamla reglan: drög mánaðarins sleppt — Gangverkið: Dekkar — samreiknað 9,5 klst/);
+  // ársheildin: Gangverkið á c-lið Verks C (0,5 klst innan vikmarka) — gamla c-liðurinn tvítelst ekki
+  const cC = L.filter((x) => x.lykill === '2026|c|Verk C');
+  assert.strictEqual(cC.length, 1);
+  assert.strictEqual(cC[0].hopur, 'tvisynt');
+  assert.strictEqual(L.find((x) => x.lykill === '2026|c|Verk A').hopur, 'orukkad');
+  assert.strictEqual(L.find((x) => x.lykill === '2026|c|Verk B').hopur, 'tvisynt');
+});
+
+test('Gleymt að rukka: verk sem Gangverkið þekkir ekki fellur samt í tvísýnt, aldrei í órukkað', () => {
+  const L = J(T.flokkaGleymt(OR, [{ ws: 'Óþekkt verk', m: '2026-03', h: 5, kr: 50000, hvad: 'engin drög gerð' }], [], 2026));
+  const x = L.find((i) => i.ws === 'Óþekkt verk');
+  assert.strictEqual(x.hopur, 'tvisynt');
+  assert.match(x.hvad, /ekki í Gangverkinu$/);
+  assert.deepStrictEqual(J(T.flokkaGleymt(null, [], [], 2026)), []);
 });

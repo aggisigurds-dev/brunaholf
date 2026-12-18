@@ -99,13 +99,16 @@
     .tg-dash-l{font-family:var(--font-mono,ui-monospace,monospace);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:3px}
     .tg-dash-hero.warn .tg-dash-n{color:var(--red,#b5522a)}.tg-dash-hero.ok .tg-dash-n{color:var(--green,#2f7a4a)}
     .tg-dash-badge{margin-left:auto;font-size:13px;font-weight:700;padding:7px 16px;border-radius:999px;white-space:nowrap}
-    .tg-dash-badge.warn{background:var(--red-bg,#fdf1ea);color:var(--red,#b5522a)}.tg-dash-badge.ok{background:var(--green-bg,#e7f4ec);color:var(--green,#2f7a4a)}
+    .tg-dash-badge{background:var(--paper-2,#f3f0e8);color:var(--muted,#5b6270)}.tg-dash-badge.warn{background:var(--red-bg,#fdf1ea);color:var(--red,#b5522a)}.tg-dash-badge.ok{background:var(--green-bg,#e7f4ec);color:var(--green,#2f7a4a)}
     .tg-dash-bar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:#eee;margin-bottom:8px}
     .tg-dash-bar>div{transition:flex-basis .2s}
     .tg-dash-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:11px;color:var(--muted);margin-bottom:12px}
     .tg-dash-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
     .tg-dash-opin{font-size:13px;display:flex;flex-wrap:wrap;gap:7px;align-items:center}
     .tg-dash-opin b{margin-right:2px}
+    .tg-dash-hopar{margin-top:8px}.tg-dash-hopar .tg-yf-chip{border-color:color-mix(in srgb,#b47f1e 50%,#fff);color:#7a5410}
+    .tg-yf-chip.tv{border-style:dashed}.tg-yf-chip.tv.on{background:#7a5410;border-color:#7a5410;border-style:solid;color:#fff}
+    .tg-hopsk{font-size:11.5px;color:var(--muted,#5b6270);display:block;margin-top:2px}
     .tg-dash-opin .tg-yf-chip{border-color:color-mix(in srgb,var(--red,#b5522a) 45%,#fff);color:var(--red,#b5522a)}
     .tg-det{margin:0}
     .tg-det>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ink-2,#4a463f);padding:4px 0;list-style:revert}
@@ -207,19 +210,73 @@
   // (/api/verkkaupar?timavera_orukkad=1, _timavera-orukkad.js) — EIN regla; hér er aðeins orðalagið. Tímareitur draga er
   // ekki borinn beint saman við Tímaveru (hann er 0 á reikningsfærðum drögum og uppblásinn á gömlum — sjá _timavera-orukkad.js).
   // urskurdur = úrskurður Gangverksins fyrir VERKIÐ: „thar_athugun" (vantar tíma á drög en rukkað virði nær virði tímanna) → gult, ekki rautt.
+  // Einn flokkari fyrir verk-spjaldið OG „Gleymt að rukka?" (18.12.2026): hopur = orukkad | tvisynt | igangi | ok.
+  // Rautt („Dekkar ekki") AÐEINS þegar Gangverkið úrskurðar verkið órukkað. Ef verkið er „þarf athugun" eða tímarnir eru innan
+  // vikmarka Gangverksins (mest 1 klst eða 2 % af tímum verksins) er mánuðurinn tvísýnn, gulur.
   function stadaManadar(cell, urskurdur) {
     if (!cell) return null;
     const k = n => klst(n) + ' klst';
     const umfram = cell.umfram > 0.05 ? ' · ' + k(cell.umfram) + ' umfram' : '';
-    if (cell.orukkad > 0.05 && urskurdur === 'thar_athugun') return { cls: 'igangi', txt: '? Þarf athugun — ' + k(cell.orukkad) + ' ekki á efnislista, en rukkað virði verksins nær tímunum', sub: cell.athugasemd || '' };
-    if (cell.orukkad > 0.05) return { cls: 'vantar', txt: '⚠ Dekkar ekki — ' + k(cell.orukkad) + ' vantar á efnislista', sub: cell.athugasemd || '' };
-    if (cell.igangi > 0.05) return { cls: 'igangi', txt: '◔ Í gangi — ' + k(cell.igangi) + ' ekki á efnislista enn', sub: cell.athugasemd || '' };
+    const sub = cell.athugasemd || '';
+    if (cell.orukkad > 0.05 && urskurdur === 'thar_athugun') return { cls: 'igangi', hopur: 'tvisynt', txt: '? Þarf athugun — ' + k(cell.orukkad) + ' ekki á efnislista, en rukkað virði verksins nær tímunum', sub };
+    if (cell.orukkad > 0.05 && urskurdur && urskurdur !== 'orukkad') return { cls: 'igangi', hopur: 'tvisynt', txt: '? Tvísýnt — ' + k(cell.orukkad) + ' ekki á efnislista, en innan vikmarka verksins', sub };
+    if (cell.orukkad > 0.05) return { cls: 'vantar', hopur: 'orukkad', txt: '⚠ Dekkar ekki — ' + k(cell.orukkad) + ' vantar á efnislista', sub };
+    if (cell.igangi > 0.05) return { cls: 'igangi', hopur: 'igangi', txt: '◔ Í gangi — ' + k(cell.igangi) + ' ekki á efnislista enn', sub };
     const p = [];
     if (cell.rukkad > 0.05) p.push('rukkað ' + k(cell.rukkad));
     if (cell.samreiknad > 0.05) p.push('samreiknað ' + k(cell.samreiknad));
     if (cell.drog > 0.05) p.push('á efnislista, ósent ' + k(cell.drog));
-    return { cls: 'ok', txt: '✓ Dekkar' + (p.length ? ' — ' + p.join(' · ') : '') + umfram, sub: cell.athugasemd || '' };
+    return { cls: 'ok', hopur: 'ok', txt: '✓ Dekkar' + (p.length ? ' — ' + p.join(' · ') : '') + umfram, sub };
   }
+  // „Gleymt að rukka?" á reglu Gangverksins (18.12.2026). Agnar: „mátt hafa allt svona tvísýnt í sér filter. Sést ekki með hinum
+  // filternum. Þarf að ýta sér". Hver liður lendir í EINUM hópi, sama og verk-spjaldið sýnir (stadaManadar):
+  //   orukkad — Gangverkið úrskurðar verkið órukkað (aðallistinn; aðeins hann telst í „opin verk")
+  //   tvisynt — „þarf athugun", innan vikmarka, EÐA gamla reglan (mánuður án virkra draga) flaggar en Gangverkið telur dekkað
+  //   igangi  — núverandi mánuður, ekki á efnislista enn
+  // or = /api/verkkaupar?timavera_orukkad=1 · gamlaG = rukkunarGreining().gleymt · gamlaC = .cmp síað með CMP_VIDMID.
+  // Lyklar eru þeir sömu og Yfirferðin hefur alltaf notað (ar|g|verk|mán. og ar|c|verk), svo „í lagi" og athugasemdir haldast.
+  function flokkaGleymt(or, gamlaG, gamlaC, ar) {
+    const ut = [], lyklar = new Set();
+    const verkin = (or && Array.isArray(or.verk)) ? or.verk : [];
+    const gv = new Map(verkin.map(v => [v.verk, v]));
+    const pct = v => (v.virdi && v.virdi.hlutfall != null ? Math.round(v.virdi.hlutfall * 100) + ' %' : null);
+    for (const v of verkin) {
+      const taxti = Number(v.taxti) || 0, utan = v.flokkur === 'utan_verdskrar';
+      for (const m of Object.keys(v.manudir || {}).sort()) {
+        const c = v.manudir[m], st = stadaManadar(c, v.urskurdur);
+        if (!st || st.hopur === 'ok') continue;
+        const h = st.hopur === 'igangi' ? c.igangi : c.orukkad, lykill = ar + '|g|' + v.verk + '|' + m;
+        lyklar.add(lykill);
+        ut.push({ tegund: 'g', lykill, ws: v.verk, m, klst: r1(h), kr: Math.round(h * taxti), hopur: st.hopur, hvad: st.txt, nanar: st.sub, utan, gamla: false });
+      }
+      if (v.orukkad > 0.05) {
+        const lykill = ar + '|c|' + v.verk; lyklar.add(lykill);
+        const hopur = v.urskurdur === 'orukkad' ? 'orukkad' : 'tvisynt';
+        const hvad = v.urskurdur === 'orukkad' ? 'Órukkað — ' + klst(v.orukkad) + ' klst hvorki á efnislista né reikningi'
+          : v.urskurdur === 'thar_athugun' ? 'Þarf athugun — ' + klst(v.orukkad) + ' klst ekki á efnislista, en rukkað virði verksins er ' + (pct(v) || 'nálægt') + ' af virði unninna tíma'
+          : 'Innan vikmarka — ' + klst(v.orukkad) + ' klst af ' + klst(v.klst) + ' ekki á efnislista';
+        ut.push({ tegund: 'c', lykill, ws: v.verk, m: null, klst: r1(v.orukkad), kr: Math.round(v.orukkad * taxti), hopur, hvad, nanar: '', utan, gamla: false,
+          tv: v.klst, rk: r1((Number(v.rukkad) || 0) + (Number(v.samreiknad) || 0)), dr: Number(v.drog) || 0 });
+      }
+    }
+    for (const x of gamlaG || []) {
+      const lykill = ar + '|g|' + x.ws + '|' + x.m; if (lyklar.has(lykill)) continue;
+      const v = gv.get(x.ws), c = v && v.manudir ? v.manudir[x.m] : null, st = c ? stadaManadar(c, v.urskurdur) : null;
+      const seinna = x.seinna ? ' · rukkað síðar? reikn. ' + String(x.seinna.nr || '') : '';
+      ut.push({ tegund: 'g', lykill, ws: x.ws, m: x.m, klst: r1(x.h), kr: Math.round(Number(x.kr) || 0), hopur: 'tvisynt', gamla: true, utan: !!x.utan,
+        hvad: 'Gamla reglan: ' + (/sleppt/.test(String(x.hvad)) ? 'drög mánaðarins sleppt' : 'engin drög í mánuðinum') + seinna
+          + (st ? ' — Gangverkið: ' + st.txt.replace(/^✓ /, '') : ' — ekki í Gangverkinu'), nanar: (c && c.athugasemd) || '' });
+    }
+    for (const r of gamlaC || []) {
+      const lykill = ar + '|c|' + r.ws; if (lyklar.has(lykill)) continue;
+      const v = gv.get(r.ws);
+      ut.push({ tegund: 'c', lykill, ws: r.ws, m: null, klst: r1(r.vantar), kr: null, hopur: 'tvisynt', gamla: true, utan: !!r.utan, tv: r.tv, rk: r.rk, dr: r.dr, nanar: '',
+        hvad: 'Gamla reglan: ' + klst(r.vantar) + ' klst í mánuðum án draga — Gangverkið: ' + (v ? (URSK[v.urskurdur] || ['', v.urskurdur])[1].replace(/^[✓⚠?◔] /, '') : 'ekki í Gangverkinu') });
+    }
+    const rod = { orukkad: 0, tvisynt: 1, igangi: 2 };
+    return ut.sort((a, b) => (rod[a.hopur] - rod[b.hopur]) || ((a.tegund === 'c') - (b.tegund === 'c')) || ((b.kr || 0) - (a.kr || 0)) || (b.klst - a.klst));
+  }
+  const HOPAR = { orukkad: 'Órukkað', tvisynt: 'Tvísýnt', igangi: 'Í gangi' };
   const URSK = { orukkad: ['vantar', '⚠ órukkað'], thar_athugun: ['igangi', '? þarf athugun'], igangi: ['igangi', '◔ í gangi'], i_drogum: ['ok', '✓ í drögum'], allt_rukkad: ['ok', '✓ rukkað'] };
   const DROG_STADA = { invoiced: 'á reikningi', draft: 'drög, ósent', overdue: 'drög, ósent', sent: 'sent', skipped: 'sleppt', void: 'ógilt', merged: 'sameinað' };
 
@@ -338,18 +395,15 @@
     // ---- Yfirferð: metaMap (Supabase, timagreining_meta) + sameinaður listi úr „Gleymt" og „Rukkað vs Tímavera" ----
     const metaMap = new Map(metaRows.map(r => [r.lykill, r]));
     const metaOf = lykill => metaMap.get(lykill) || { stada: 'i_vinnslu', nota: '', by: null, at: null };
+    let gang;   // Gangverkið + Master: undefined = sæki, null = náðist ekki
+    // 18.12.2026: listinn kemur úr Gangverkinu (flokkaGleymt). null = enn að sækja, false = náðist ekki — ALDREI fallið aftur á gömlu regluna.
     function byggjaYfirferd() {
-      const gItems = G ? G.gleymt.map(x => {
-        const lykill = ar + '|g|' + x.ws + '|' + x.m, mt = metaOf(lykill);
-        return { tegund: 'g', lykill, ws: x.ws, m: x.m, titill: x.ws + ' · ' + manTxt(x.m), klst: x.h, kr: x.kr,
-          seinna: x.seinna, utan: x.utan, hvad: x.hvad, stada: mt.stada, nota: mt.nota || '', by: mt.by, at: mt.at };
-      }) : [];
-      const cItems = G ? G.cmp.filter(CMP_VIDMID).map(r => {
-        const lykill = ar + '|c|' + r.ws, mt = metaOf(lykill);
-        return { tegund: 'c', lykill, ws: r.ws, m: null, titill: r.ws + ' · allt árið (samtals)', klst: r.vantar, kr: null,
-          tv: r.tv, rk: r.rk, dr: r.dr, utan: r.utan, stada: mt.stada, nota: mt.nota || '', by: mt.by, at: mt.at };
-      }) : [];
-      return [...gItems, ...cItems];
+      if (gang === undefined) return null;
+      if (!gang || !gang.or) return false;
+      return flokkaGleymt(gang.or, G ? G.gleymt : [], G ? G.cmp.filter(CMP_VIDMID) : [], ar).map(it => {
+        const mt = metaOf(it.lykill);
+        return Object.assign(it, { titill: it.ws + ' · ' + (it.m ? manTxt(it.m) : 'allt árið (samtals)'), stada: mt.stada, nota: mt.nota || '', by: mt.by, at: mt.at });
+      });
     }
     async function setMeta(lykill, patch) {
       const cur = metaOf(lykill);
@@ -393,7 +447,7 @@
     const dashEl = box.querySelector('[data-tg-dash]'), kpiEl = box.querySelector('[data-tg-kpis]'), yfirlitEl = box.querySelector('[data-tg-yfirlit]'), nyEl = box.querySelector('[data-tg-nyting]'), cmpEl = box.querySelector('[data-tg-cmp]');
     const fravikEl = box.querySelector('[data-tg-fravik]'), siadEl = box.querySelector('[data-tg-siad]'), vinnaEl = box.querySelector('[data-tg-vinna]');
     const flDalkar = TF.ROD.filter(k => flN[k]);
-    const GSTATE = { opinLen: 0, klst: 0, kr: 0 };
+    const GSTATE = { opinLen: null, klst: 0, kr: 0 };   // null = sæki, -1 = náðist ekki
 
     // ===== 🎯 Staða ársins — samantektarborð efst, óháð síunum (13.12.2026, kvöld #2) =====
     const SALL = TF.samantekt(rows, { known, aliasMap });   // allt árið, aldrei síað — dashboard sýnir heildarmyndina
@@ -408,76 +462,97 @@
       const barHtml = DASH_SEGS.filter(s => F[s.k] > 0).map(s => '<div style="flex:' + F[s.k] + ' 0 0;background:' + s.c + '" title="' + esc(s.l) + ' — ' + klst(F[s.k]) + ' klst (' + pctOf(s.k) + ' %)"></div>').join('');
       const legend = DASH_SEGS.filter(s => F[s.k] > 0).map(s => '<span><i style="background:' + s.c + '"></i>' + esc(s.l) + ' · ' + klst(F[s.k]) + ' klst (' + pctOf(s.k) + ' %)</span>').join('');
 
-      // Opin verk (óháð árstíð/mánuði) — grúppað eftir verkstað, aðeins í_vinnslu og ekki „rukkað síðar".
-      // ATH: c-liðurinn ER summa g-liðanna sama verkstaðar (ársheild) — leggja þau EKKI saman (tvítalning).
-      // Á verkstað með c-lið ræður hann klst (ársheildin); kr kemur úr g-liðunum (c ber enga kr).
+      // Opin verk = ÓRUKKAÐ samkvæmt Gangverkinu (18.12.2026), grúppað eftir verkstað, ekki merkt í lagi. Tvísýnt og Í gangi
+      // teljast EKKI með — þau sjást aðeins þegar ýtt er á þeirra hnapp. c-liðurinn er ársheild sama verks og g-liðirnir: tvítelja ekki.
       const YF = byggjaYfirferd();
-      const opin = YF.filter(it => (it.tegund !== 'g' || !it.seinna) && it.stada !== 'i_lagi');
+      const hlada = YF === null, villa = YF === false, L = YF || [];
+      const opin = L.filter(it => it.hopur === 'orukkad' && it.stada !== 'i_lagi');
       const cByWs = new Map(opin.filter(it => it.tegund === 'c').map(it => [it.ws, it]));
       const gByWs = new Map();
       for (const it of opin) { if (it.tegund !== 'g') continue; const o = gByWs.get(it.ws) || { klst: 0, kr: 0, lykill: it.lykill }; o.klst += it.klst; o.kr += (it.kr || 0); gByWs.set(it.ws, o); }
       const byWs = new Map();
-      for (const [ws, c] of cByWs) byWs.set(ws, { ws, klst: c.klst, kr: (gByWs.get(ws) || {}).kr || 0, lykill: c.lykill });
+      for (const [ws, c] of cByWs) byWs.set(ws, { ws, klst: c.klst, kr: (gByWs.get(ws) || {}).kr || c.kr || 0, lykill: c.lykill });
       for (const [ws, g] of gByWs) if (!byWs.has(ws)) byWs.set(ws, { ws, klst: g.klst, kr: g.kr, lykill: g.lykill });
       const opnirWs = [...byWs.values()].sort((a, b) => b.klst - a.klst);
       const samtalsKr = opnirWs.reduce((a, x) => a + x.kr, 0);
-      const stada = opnirWs.length
-        ? '<div class="tg-dash-badge warn" title="Verkstaðir með unna tíma sem hvorki eiga drög né eru merktir í lagi — sjá „Þarf athygli" hér fyrir neðan.">⚠ ' + opnirWs.length + ' verk þarfnast athygli</div>'
-        : '<div class="tg-dash-badge ok" title="Allir unnir mánuðir eiga drög eða eru merktir í lagi.">✓ Allt stemmir</div>';
-
+      const hopVerk = h => { const ws = new Set(), o = { n: 0, klst: 0 }; for (const it of L) if (it.hopur === h && it.tegund === 'g') { ws.add(it.ws); o.klst += it.klst; } o.n = ws.size; o.klst = r1(o.klst); return o; };
+      const TV = hopVerk('tvisynt'), IG = hopVerk('igangi');
+      const hopTakki = (h, o) => o.n ? '<button type="button" class="tg-yf-chip tg-dash-hop" data-tgd-hop="' + h + '" title="Opna í Yfirferð hér fyrir neðan — sést ekki með órukkuðu">' + HOPAR[h] + ' (' + o.n + ' verk · ' + klst(o.klst) + ' klst) →</button>' : '';
+      const stada = hlada ? '<div class="tg-dash-badge">Sæki Gangverkið…</div>'
+        : villa ? '<div class="tg-dash-badge warn" title="/api/verkkaupar?timavera_orukkad=1 svaraði ekki.">Gangverkið náðist ekki</div>'
+        : opnirWs.length
+          ? '<div class="tg-dash-badge warn" title="Verk sem Gangverkið úrskurðar órukkuð og eru ekki merkt í lagi — sjá „Þarf athygli" hér fyrir neðan.">⚠ ' + opnirWs.length + ' verk órukkuð</div>'
+          : '<div class="tg-dash-badge ok" title="Gangverkið finnur engin órukkuð verk. Tvísýnt og Í gangi eru sér — ýttu á hnappana til að sjá þau.">✓ Ekkert órukkað</div>';
+      const opinN = hlada ? '…' : villa ? '—' : String(opnirWs.length);
       dashEl.innerHTML = '<section class="boss-panel tg-panel tg-dash"><div class="tg-body">'
         + '<div class="tg-h" style="margin-bottom:10px">Staða ársins ' + ar + '<span class="tg-dash-tag" title="Þetta svæði sýnir alltaf allt árið, óháð síunum hér fyrir neðan.">Árið í heild · ósíað</span></div>'
         + '<div class="tg-dash-top">'
         + '<div class="tg-dash-hero"><div class="tg-dash-n">' + klst(alls) + '</div><div class="tg-dash-l">klst skráð í ár</div></div>'
         + '<div class="tg-dash-hero' + (H.reikningshaeft_pct < VIDMID_REIKNINGSHAEFT ? ' warn' : ' ok') + '"><div class="tg-dash-n">' + H.reikningshaeft_pct + ' %</div><div class="tg-dash-l">reikningshæft</div></div>'
-        + '<div class="tg-dash-hero' + (opnirWs.length ? ' warn' : ' ok') + '"><div class="tg-dash-n">' + opnirWs.length + '</div><div class="tg-dash-l">opin verk' + (opnirWs.length ? ' · ' + klst(opnirWs.reduce((a, x) => a + x.klst, 0)) + ' klst' : '') + '</div></div>'
+        + '<div class="tg-dash-hero' + (hlada || villa ? '' : opnirWs.length ? ' warn' : ' ok') + '" title="Órukkuð verk samkvæmt Gangverkinu. Tvísýnt og Í gangi teljast ekki með."><div class="tg-dash-n">' + opinN + '</div><div class="tg-dash-l">opin verk' + (opnirWs.length ? ' · ' + klst(opnirWs.reduce((a, x) => a + x.klst, 0)) + ' klst' : '') + '</div></div>'
         + stada + '</div>'
         + '<div class="tg-dash-bar">' + barHtml + '</div>'
         + '<div class="tg-dash-legend">' + legend + '</div>'
-        + (opnirWs.length ? '<div class="tg-dash-opin"><b>Þarf athygli:</b>' + opnirWs.map(o => '<button type="button" class="tg-yf-chip" data-tgd-goto="' + esc(o.lykill) + '" title="Opna í Yfirferð hér fyrir neðan">' + esc(o.ws) + ' · ' + klst(o.klst) + ' klst' + (o.kr ? ' · ≈ ' + kr(o.kr) + ' kr' : '') + ' →</button>').join('') + (samtalsKr ? '<span class="tg-muted">≈ ' + kr(samtalsKr) + ' kr samtals</span>' : '') + '</div>'
-          : '<div class="tg-ok">✓ Ekkert opið verk — allt ýmist reikningsfært, í drögum eða merkt í lagi.</div>')
+        + (hlada ? '<div class="tg-muted">Sæki úrskurð Gangverksins…</div>'
+          : villa ? '<div class="tg-muted">Úrskurður Gangverksins náðist ekki — opin verk eru ekki talin. Endurhlaðið síðuna.</div>'
+          : opnirWs.length ? '<div class="tg-dash-opin"><b>Þarf athygli:</b>' + opnirWs.map(o => '<button type="button" class="tg-yf-chip" data-tgd-goto="' + esc(o.lykill) + '" title="Opna í Yfirferð hér fyrir neðan">' + esc(o.ws) + ' · ' + klst(o.klst) + ' klst' + (o.kr ? ' · ≈ ' + kr(o.kr) + ' kr' : '') + ' →</button>').join('') + (samtalsKr ? '<span class="tg-muted">≈ ' + kr(samtalsKr) + ' kr samtals</span>' : '') + '</div>'
+          : '<div class="tg-ok">✓ Ekkert órukkað samkvæmt Gangverkinu — allt ýmist á reikningi, í drögum eða merkt í lagi.</div>')
+        + (TV.n || IG.n ? '<div class="tg-dash-opin tg-dash-hopar"><span class="tg-muted">Sér, ýttu til að sjá:</span>' + hopTakki('tvisynt', TV) + hopTakki('igangi', IG) + '</div>' : '')
         + '</div></section>';
       if (!dashEl.__tgd) {
         dashEl.__tgd = true;
         dashEl.addEventListener('click', e => {
-          const b = e.target.closest('[data-tgd-goto]'); if (!b) return;
-          yfVal = b.dataset.tgdGoto; yfSia = 'ov'; renderYfirlit();
+          const h = e.target.closest('[data-tgd-hop]'), b = e.target.closest('[data-tgd-goto]'); if (!b && !h) return;
+          if (h) { yfSia = h.dataset.tgdHop === 'igangi' ? 'ig' : 'tv'; gSia = yfSia; yfVal = null; } else { yfVal = b.dataset.tgdGoto; yfSia = 'ov'; }
+          renderYfirlit();
           const anchor = document.getElementById('tg-yfirferd-anchor'); if (anchor) anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
       }
     }
 
     // ===== Panill 01 (Gleymt) + 02 (Yfirferð) — meta-háð, óháð síunum =====
-    let yfVal = null, yfSia = 'ov';   // ov = í vinnslu, lg = í lagi, allt
-    const badge = st => st === 'i_lagi' ? '<span class="tg-status tg-status-lagi" title="Staðfest í lagi — skýring liggur fyrir eða rukkað með öðrum hætti. Tekið úr „opið"-tölunni en sést áfram hér.">✓ í lagi</span>' : '<span class="tg-status tg-status-ov" title="Óstaðfest frávik — bíður yfirferðar og telst með í „opið"-tölunni.">í vinnslu</span>';
+    let yfVal = null, yfSia = 'ov';   // ov = í vinnslu, lg = í lagi, allt (öll ÓRUKKUÐ) · tv = tvísýnt · ig = í gangi — tv/ig sjást AÐEINS sér
+    let gSia = 'ov';                   // panill 01: ov = órukkað · tv = tvísýnt · ig = í gangi. Hvorugt vistað.
+    const badge = st => st === 'i_lagi' ? '<span class="tg-status tg-status-lagi" title="Staðfest í lagi — skýring liggur fyrir eða rukkað með öðrum hætti. Tekið úr „opið"-tölunni en sést áfram hér.">✓ í lagi</span>' : '<span class="tg-status tg-status-ov" title="Óstaðfest frávik — bíður yfirferðar.">í vinnslu</span>';
     const toggleBtn = (it, cls) => '<button type="button" class="' + (cls || 'tg-btn') + '" data-tgm-toggle="' + esc(it.lykill) + '" data-tgm-stada="' + (it.stada === 'i_lagi' ? 'i_vinnslu' : 'i_lagi') + '">'
       + (it.stada === 'i_lagi' ? '↺ Aftur í vinnslu' : '✓ Merkja í lagi') + '</button>';
+    const HOP_SIA = { tv: 'tvisynt', ig: 'igangi' };
 
     function renderYfirlit() {
       const YF = byggjaYfirferd();
-      const opin = YF.filter(it => it.tegund === 'g' && !it.seinna && it.stada !== 'i_lagi');
-      GSTATE.opinLen = opin.length; GSTATE.klst = r1(opin.reduce((a, x) => a + x.klst, 0)); GSTATE.kr = opin.reduce((a, x) => a + (x.kr || 0), 0);
-      const lagiN = YF.filter(it => it.stada === 'i_lagi').length;
-
-      // -- Panill 01: Gleymt að rukka? (taflan óbreytt + Staða-dálkur) --
-      const gItems = YF.filter(it => it.tegund === 'g');
-      let gHtml;
-      if (!G) gHtml = '<div class="tg-muted">Samanburður við rukkaða tíma náðist ekki (/api/verkkaupar?rukkad_timar=1).</div>';
-      else {
-        gHtml = '<div class="tg-muted">Mánuðir þar sem unnið var (Tímavera) en ENGIN drög eru til. Mánuður sem á drög telst kominn í reikningagerð. ≈ Virði = tímar × dagvinnutaxti (án vsk); verk utan verðskrár reiknast á sjálfgefnum taxta ' + kr(TF.SJALFGEFINN_TAXTI) + ' kr/klst. Föst verk, veikindi, yfirbygging og vinna fyrir Slökkvitæki ehf undanskilin. „Merkja í lagi" tekur röðina úr tölunni hér fyrir ofan en hún sést áfram, grámáluð — leiðréttu og fletta í „Yfirferð" hér fyrir neðan.</div>'
-          + (gItems.length ? '<div class="tg-scroll"><table class="tg-tbl"><thead><tr><th>Verkstaður</th><th>Mánuður</th><th class="n">Klst</th><th class="n">≈ Virði</th><th>Hvað gerðist</th><th>Staða</th></tr></thead><tbody>'
-            + gItems.map(x => '<tr class="' + (x.stada === 'i_lagi' ? 'i-lagi' : x.seinna ? 'yfir' : 'vantar') + '"><td>' + esc(x.ws) + (x.utan ? ' <span class="tg-merki" title="Verk án skráðs verðs í verðskránni — reiknað á sjálfgefnum taxta ' + kr(TF.SJALFGEFINN_TAXTI) + ' kr/klst.">utan verðskrár</span>' : '') + '</td><td>' + manTxt(x.m) + '</td><td class="n">' + klst(x.klst) + '</td><td class="n">' + kr(x.kr) + ' kr</td><td>'
-              + (x.seinna ? '✓ rukkað síðar? reikn. ' + esc(x.seinna.nr) + ' (' + dags(x.seinna.dags) + ', ' + kr(x.seinna.upphaed) + ' kr, ' + (x.seinna.greitt ? 'greitt' : 'ógreitt') + ') · ' + x.hvad : '⚠ ' + x.hvad) + '</td><td>' + badge(x.stada) + ' ' + toggleBtn(x) + '</td></tr>').join('')
-            + '</tbody></table></div>' : '<div class="tg-ok">✓ Allir unnir mánuðir eiga drög.</div>');
+      if (!YF) {
+        GSTATE.opinLen = YF === null ? null : -1; GSTATE.klst = 0; GSTATE.kr = 0;
+        const t = YF === null ? '<div class="tg-muted">Sæki úrskurð Gangverksins…</div>' : '<div class="tg-muted">Úrskurður Gangverksins náðist ekki (/api/verkkaupar?timavera_orukkad=1). Ekkert er sýnt frekar en að sýna gömlu regluna — endurhlaðið síðuna.</div>';
+        yfirlitEl.innerHTML = panel('01', 'Gleymt að rukka?', '', t) + panel('02', 'Yfirferð — fletta milli frávika', '', t, 'tg-panel-primary');
+        return;
       }
+      const meginn = YF.filter(it => it.hopur === 'orukkad');
+      const opin = meginn.filter(it => it.tegund === 'g' && it.stada !== 'i_lagi');
+      GSTATE.opinLen = opin.length; GSTATE.klst = r1(opin.reduce((a, x) => a + x.klst, 0)); GSTATE.kr = opin.reduce((a, x) => a + (x.kr || 0), 0);
+      const lagiN = meginn.filter(it => it.stada === 'i_lagi').length;
+      const hopN = h => YF.filter(it => it.hopur === h).length;
+      const gN = h => YF.filter(it => it.hopur === h && it.tegund === 'g').length;
 
-      // -- Panill 02: Yfirferð — fletta milli frávika --
-      const sidudYF = (yfSia === 'allt' ? YF : YF.filter(it => it.stada === (yfSia === 'lg' ? 'i_lagi' : 'i_vinnslu')))
-        .slice().sort((a, b) => (a.stada === 'i_lagi') - (b.stada === 'i_lagi') || (b.klst || 0) - (a.klst || 0));
+      // -- Panill 01: Gleymt að rukka? — Gangverkið ræður; tvísýnt og í gangi aðeins þegar ýtt er á þeirra hnapp --
+      const gHop = gSia === 'ov' ? 'orukkad' : HOP_SIA[gSia];
+      const gItems = YF.filter(it => it.tegund === 'g' && it.hopur === gHop);
+      const gChip = (val, l, n, cls) => '<button type="button" class="tg-yf-chip' + (cls ? ' ' + cls : '') + (gSia === val ? ' on' : '') + '" data-tgg-sia="' + val + '">' + l + ' (' + n + ')</button>';
+      const tom = { orukkad: '✓ Ekkert órukkað — Gangverkið finnur enga mánuði þar sem tímar eru hvorki á efnislista né reikningi.', tvisynt: '✓ Ekkert tvísýnt.', igangi: '✓ Ekkert í gangi.' };
+      const gHtml = '<div class="tg-muted">Sama regla og verk-spjaldið í Vinnufærslum (Gangverkið): mánuður er <b>órukkaður</b> þegar tímarnir eru hvorki á efnislista (drögum) né reikningi. <b>Tvísýnt</b> = vantar á efnislista en rukkað virði verksins nær tímunum („þarf athugun"), innan vikmarka verksins (mest 1 klst eða 2 % af tímum þess), eða gamla reglan (mánuður án draga) flaggar en Gangverkið telur mánuðinn dekkaðan. <b>Í gangi</b> = núverandi mánuður. ≈ Virði = tímar × taxti verksins (án vsk). „Merkja í lagi" tekur röðina úr tölunni en hún sést áfram.</div>'
+        + '<div class="tg-yf-chips">' + gChip('ov', 'Órukkað', gN('orukkad')) + gChip('tv', 'Tvísýnt', gN('tvisynt'), 'tv') + gChip('ig', 'Í gangi', gN('igangi'), 'tv') + '</div>'
+        + (gItems.length ? '<div class="tg-scroll"><table class="tg-tbl"><thead><tr><th>Verkstaður</th><th>Mánuður</th><th class="n">Klst</th><th class="n">≈ Virði</th><th>Hvað segir Gangverkið</th><th>Staða</th></tr></thead><tbody>'
+            + gItems.map(x => '<tr class="' + (x.stada === 'i_lagi' ? 'i-lagi' : x.hopur === 'orukkad' ? 'vantar' : 'yfir') + '"><td>' + esc(x.ws) + (x.utan ? ' <span class="tg-merki" title="Verk án skráðs verðs í verðskránni.">utan verðskrár</span>' : '') + '</td><td>' + manTxt(x.m) + '</td><td class="n">' + klst(x.klst) + '</td><td class="n">' + (x.kr ? kr(x.kr) + ' kr' : '—') + '</td><td>'
+              + esc(x.hvad) + (x.nanar ? '<span class="tg-hopsk">' + esc(x.nanar) + '</span>' : '') + '</td><td>' + badge(x.stada) + ' ' + toggleBtn(x) + '</td></tr>').join('')
+            + '</tbody></table></div>' : '<div class="tg-ok">' + tom[gHop] + '</div>');
+
+      // -- Panill 02: Yfirferð — fletta milli frávika; Tvísýnt / Í gangi eru sér síur, aldrei í „Öll" --
+      const hopYF = HOP_SIA[yfSia] ? YF.filter(it => it.hopur === HOP_SIA[yfSia])
+        : (yfSia === 'allt' ? meginn : meginn.filter(it => it.stada === (yfSia === 'lg' ? 'i_lagi' : 'i_vinnslu')));
+      const sidudYF = hopYF.slice().sort((a, b) => (a.stada === 'i_lagi') - (b.stada === 'i_lagi') || (b.klst || 0) - (a.klst || 0));
       if (!sidudYF.some(it => it.lykill === yfVal)) yfVal = sidudYF.length ? sidudYF[0].lykill : null;
       const it = sidudYF.find(x => x.lykill === yfVal) || null;
       const i = it ? sidudYF.indexOf(it) : -1;
-      const chip = (val, l, n) => '<button type="button" class="tg-yf-chip' + (yfSia === val ? ' on' : '') + '" data-tgy-sia="' + val + '">' + l + ' (' + n + ')</button>';
+      const chip = (val, l, n, cls) => '<button type="button" class="tg-yf-chip' + (cls ? ' ' + cls : '') + (yfSia === val ? ' on' : '') + '" data-tgy-sia="' + val + '">' + l + ' (' + n + ')</button>';
       const listRows = sidudYF.map(x => '<div class="tg-yf-row' + (x.lykill === yfVal ? ' on' : '') + '" data-tgy-v="' + esc(x.lykill) + '"><b>' + esc(x.titill) + '</b>' + badge(x.stada) + '<small>' + klst(x.klst) + ' klst' + (x.kr ? ' · ≈ ' + kr(x.kr) + ' kr' : '') + '</small></div>').join('')
         || '<div class="tg-muted" style="padding:12px">Ekkert í þessum flokki.</div>';
       let det = '<div class="tg-muted">Veldu frávik til vinstri.</div>';
@@ -485,22 +560,25 @@
         det = '<div class="tg-yf-dh"><button type="button" class="tg-yf-nav" data-tgy-nav="-1"' + (i <= 0 ? ' disabled' : '') + '>◀</button>'
           + '<button type="button" class="tg-yf-nav" data-tgy-nav="1"' + (i >= sidudYF.length - 1 ? ' disabled' : '') + '>▶</button>'
           + '<h3>' + esc(it.titill) + '</h3><span class="tg-muted">' + (i + 1) + ' / ' + sidudYF.length + '</span></div>'
-          + '<div class="tg-yf-meta">' + (it.tegund === 'g' ? (it.utan ? 'utan verðskrár · ' : '') + klst(it.klst) + ' klst · ≈ ' + kr(it.kr) + ' kr · ' + esc(it.hvad) + (it.seinna ? ' · ✓ rukkað síðar? reikn. ' + esc(it.seinna.nr) : '')
-            : 'Rukkað vs Tímavera — samtals árið: Tímavera ' + klst(it.tv) + ' · Rukkað ' + klst(it.rk) + ' · Drög ' + klst(it.dr) + ' · Vantar ' + klst(it.klst) + ' klst' + (it.utan ? ' · utan verðskrár' : '')) + '</div>'
+          + '<div class="tg-yf-meta">' + (it.utan ? 'utan verðskrár · ' : '') + klst(it.klst) + ' klst' + (it.kr ? ' · ≈ ' + kr(it.kr) + ' kr' : '') + ' · ' + esc(it.hvad)
+            + (it.tegund === 'c' && it.tv != null ? ' · samtals árið: Tímavera ' + klst(it.tv) + ' · Rukkað ' + klst(it.rk) + ' · Drög ' + klst(it.dr) : '')
+            + (it.nanar ? '<span class="tg-hopsk">' + esc(it.nanar) + '</span>' : '') + '</div>'
           + '<div>' + badge(it.stada) + (it.by ? ' <span class="tg-muted">· síðast ' + esc(it.by) + (it.at ? ' ' + dags(it.at) : '') + '</span>' : '') + '</div>'
           + '<label class="tg-muted" style="display:block;margin-top:8px">Leiðrétting / athugasemd</label>'
           + '<textarea class="tg-yf-note" data-tgy-note placeholder="Hvað var gert, af hverju stemmir þetta ekki, hvað vantar…">' + esc(it.nota) + '</textarea>'
           + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="tg-btn" data-tgy-vista="' + esc(it.lykill) + '">Vista athugasemd</button>' + toggleBtn(it, 'tg-btn ok') + '</div>';
       }
-      const yfirferdHtml = '<div class="tg-yf-chips">' + chip('ov', 'Í vinnslu', YF.length - lagiN) + chip('lg', 'Í lagi', lagiN) + chip('allt', 'Öll', YF.length) + '</div>'
+      const yfirferdHtml = '<div class="tg-yf-chips">' + chip('ov', 'Í vinnslu', meginn.length - lagiN) + chip('lg', 'Í lagi', lagiN) + chip('allt', 'Öll', meginn.length)
+        + chip('tv', 'Tvísýnt', hopN('tvisynt'), 'tv') + chip('ig', 'Í gangi', hopN('igangi'), 'tv') + '</div>'
         + '<div class="tg-yf-grid"><div class="tg-yf-list">' + listRows + '</div><div>' + det + '</div></div>';
 
-      yfirlitEl.innerHTML = panel('01', 'Gleymt að rukka?', G ? (GSTATE.opinLen ? GSTATE.opinLen + ' opnir · ' + klst(GSTATE.klst) + ' klst · allt árið' : 'ekkert opið · allt árið') : '', gHtml)
-        + panel('02', 'Yfirferð — fletta milli frávika', YF.length + ' alls · ' + lagiN + ' í lagi', '<div class="tg-muted">Sami listi og „Gleymt að rukka?" og „Rukkað vs Tímavera" (dálkurinn „Vantar"), eitt í einu. Merktu „í lagi" þegar skýring liggur fyrir eða það er rukkað með öðrum hætti — röðin hverfur úr „opið"-tölunni en sést áfram hér.</div>' + yfirferdHtml, 'tg-panel-primary');
+      yfirlitEl.innerHTML = panel('01', 'Gleymt að rukka?', GSTATE.opinLen ? GSTATE.opinLen + ' órukkaðir mánuðir · ' + klst(GSTATE.klst) + ' klst · allt árið' : 'ekkert órukkað · allt árið', gHtml)
+        + panel('02', 'Yfirferð — fletta milli frávika', meginn.length + ' órukkuð · ' + lagiN + ' í lagi · ' + hopN('tvisynt') + ' tvísýn', '<div class="tg-muted">Sami listi og „Gleymt að rukka?", eitt í einu (mánuðir og ársheild hvers verks). Í vinnslu / Í lagi / Öll ná aðeins yfir órukkað; Tvísýnt og Í gangi eru sér síur. Merktu „í lagi" þegar skýring liggur fyrir eða það er rukkað með öðrum hætti.</div>' + yfirferdHtml, 'tg-panel-primary');
 
       if (!yfirlitEl.__tgy) {
         yfirlitEl.__tgy = true;
         yfirlitEl.addEventListener('click', e => {
+          const gs = e.target.closest('[data-tgg-sia]'); if (gs) { gSia = gs.dataset.tggSia; renderYfirlit(); return; }
           const c = e.target.closest('[data-tgy-sia]'); if (c) { yfSia = c.dataset.tgySia; renderYfirlit(); teikna(); return; }
           const v = e.target.closest('[data-tgy-v]'); if (v) { yfVal = v.dataset.tgyV; renderYfirlit(); teikna(); return; }
           const n = e.target.closest('[data-tgy-nav]'); if (n) { const ks = [...yfirlitEl.querySelectorAll('[data-tgy-v]')].map(x => x.dataset.tgyV); const idx = ks.indexOf(yfVal) + Number(n.dataset.tgyNav); if (ks[idx]) { yfVal = ks[idx]; renderYfirlit(); teikna(); const on = yfirlitEl.querySelector('.tg-yf-row.on'); if (on) on.scrollIntoView({ block: 'nearest' }); } return; }
@@ -511,18 +589,25 @@
     }
 
     // ===== Panill 05: Rukkað vs Tímavera per verkstað — meta-háð (staða-dálkur), óháð síunum =====
+    // ===== Panill 05: Rukkað vs Tímavera per verkstað — tölur Gangverksins (18.12.2026), óháð síunum =====
     function renderCmp() {
-      let cHtml;
-      if (!G) cHtml = '<div class="tg-muted">Samanburður við rukkaða tíma náðist ekki (/api/verkkaupar?rukkad_timar=1).</div>';
+      const YF = byggjaYfirferd();
+      let cHtml, haus = '';
+      if (YF === null) cHtml = '<div class="tg-muted">Sæki úrskurð Gangverksins…</div>';
+      else if (YF === false) cHtml = '<div class="tg-muted">Úrskurður Gangverksins náðist ekki (/api/verkkaupar?timavera_orukkad=1).</div>';
       else {
-        const stadaByWs = new Map(byggjaYfirferd().filter(it => it.tegund === 'c').map(it => [it.ws, it]));
-        cHtml = '<div class="tg-muted">Tímavera = unnir tímar · Rukkað = reikningsfært · Drög = ósent · Vantar = tímar í mánuðum án draga (aðeins tímavinna). Staða/leiðrétting: sjá „Yfirferð" hér fyrir ofan.</div>'
-          + '<div class="tg-scroll"><table class="tg-tbl"><thead><tr><th>Verkstaður</th><th class="n">Tímavera</th><th class="n">Rukkað</th><th class="n">Drög</th><th class="n">Vantar</th><th>Staða</th></tr></thead><tbody>'
-          + G.cmp.map(r => { const it = stadaByWs.get(r.ws); const flagga = CMP_VIDMID(r);
-            return '<tr' + (flagga ? (it && it.stada === 'i_lagi' ? ' class="i-lagi"' : ' class="vantar"') : '') + '><td>' + esc(r.ws) + (r.utan ? ' <span class="tg-merki" title="Verk án skráðs verðs í verðskránni — reiknað á sjálfgefnum taxta ' + kr(TF.SJALFGEFINN_TAXTI) + ' kr/klst.">utan verðskrár</span>' : '') + '</td><td class="n">' + klst(r.tv) + '</td><td class="n">' + klst(r.rk) + '</td><td class="n">' + klst(r.dr) + '</td><td class="n">' + (r.vantar > 0 ? klst(r.vantar) : '—') + '</td><td>' + (it ? badge(it.stada) + ' ' + toggleBtn(it) : '—') + '</td></tr>'; }).join('')
+        const cByWs = new Map(YF.filter(it => it.tegund === 'c').map(it => [it.ws, it]));
+        const verkin = gang.or.verk.slice().sort((x, y) => (Number(y.orukkad) || 0) - (Number(x.orukkad) || 0) || (Number(y.klst) || 0) - (Number(x.klst) || 0));
+        haus = verkin.length + ' verkstaðir · allt árið';
+        const tala = n => (Number(n) || 0) > 0.05 ? klst(n) : '—';
+        cHtml = '<div class="tg-muted">Tölur Gangverksins, sama og verk-spjaldið og „Gleymt að rukka?": Tímavera = unnir tímar · Rukkað = á reikningi · Samreiknað = rukkað með öðrum mánuði · Drög = á efnislista, ósent · Í gangi = núverandi mánuður · Órukkað = hvorki á efnislista né reikningi. Rautt aðeins þegar Gangverkið úrskurðar verkið órukkað; tvísýn verk sjást undir „Tvísýnt" í Yfirferð.</div>'
+          + '<div class="tg-scroll"><table class="tg-tbl"><thead><tr><th>Verkstaður</th><th class="n">Tímavera</th><th class="n">Rukkað</th><th class="n">Samreiknað</th><th class="n">Drög</th><th class="n">Í gangi</th><th class="n">Órukkað</th><th>Úrskurður</th><th>Staða</th></tr></thead><tbody>'
+          + verkin.map(v => { const c0 = cByWs.get(v.verk), it = c0 && c0.hopur === 'orukkad' ? c0 : null, u = URSK[v.urskurdur] || ['', v.urskurdur || ''];   // tvísýnt litast ekki hér — það sést aðeins undir „Tvísýnt"
+            const cls = it ? (it.stada === 'i_lagi' ? 'i-lagi' : 'vantar') : '';
+            return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + esc(v.verk) + (v.flokkur === 'utan_verdskrar' ? ' <span class="tg-merki" title="Verk án skráðs verðs í verðskránni.">utan verðskrár</span>' : '') + '</td><td class="n">' + klst(v.klst) + '</td><td class="n">' + tala(v.rukkad) + '</td><td class="n">' + tala(v.samreiknad) + '</td><td class="n">' + tala(v.drog) + '</td><td class="n">' + tala(v.igangi) + '</td><td class="n">' + tala(v.orukkad) + '</td><td><span class="tg-vf-st ' + u[0] + '">' + esc(u[1]) + '</span></td><td>' + (it ? badge(it.stada) + ' ' + toggleBtn(it) : '—') + '</td></tr>'; }).join('')
           + '</tbody></table></div>';
       }
-      cmpEl.innerHTML = panel('05', 'Rukkað vs Tímavera per verkstað', G ? G.cmp.length + ' verkstaðir · allt árið' : '', cHtml);
+      cmpEl.innerHTML = panel('05', 'Rukkað vs Tímavera per verkstað', haus, cHtml);
       if (!cmpEl.__tgc) { cmpEl.__tgc = true; cmpEl.addEventListener('click', e => { const tg = e.target.closest('[data-tgm-toggle]'); if (tg) setMeta(tg.dataset.tgmToggle, { stada: tg.dataset.tgmStada }); }); }
     }
 
@@ -545,7 +630,7 @@
     const opnar = (data.opnar || []).map(r => Object.assign({}, r, { flokkur: fl(r.verk) }));
     const ANNAD = ['fastur', 'veikindi', 'yfirbygging', 'slokkvitaeki'];
     const opnirMan = new Set(), opnirDag = new Set();
-    let vfHopar = [], vfSel = null, vfInit = false, vfHaus = '', gang;   // gang: undefined = sæki, null = náðist ekki
+    let vfHopar = [], vfSel = null, vfInit = false, vfHaus = '';
     const breitt = () => (window.matchMedia ? window.matchMedia('(min-width: 901px)').matches : true);
     const selHra = faerslur => faerslur.reduce((a, x) => a + (!x.opin && canon(x.verk) === vfSel ? x.hours : 0), 0);
     const selKlst = faerslur => r1(selHra(faerslur));
@@ -683,7 +768,7 @@
           + kpi('', TF.HEITI.yfirbygging, klst(F.yfirbygging) + ' klst', hlut('yfirbygging') + ' % · almennt, heimavinna')
           + kpi('', TF.HEITI.slokkvitaeki, klst(F.slokkvitaeki) + ' klst', hlut('slokkvitaeki') + ' % af tímum'))
         + grp('Þarf athygli',
-          (G ? kpi(GSTATE.opinLen ? 'warn' : 'ok', 'Gleymt að rukka?', GSTATE.opinLen ? '≈ ' + kr(GSTATE.kr) + ' kr' : '✓ ekkert', GSTATE.opinLen ? GSTATE.opinLen + ' verkstaður·mánuður · ' + klst(GSTATE.klst) + ' klst · allt árið' : 'allir unnir mánuðir eiga drög eða eru merktir í lagi') : kpi('', 'Gleymt að rukka?', '—', 'samanburður náðist ekki'))
+          (GSTATE.opinLen === null ? kpi('', 'Gleymt að rukka?', '…', 'sæki úrskurð Gangverksins') : GSTATE.opinLen < 0 ? kpi('', 'Gleymt að rukka?', '—', 'Gangverkið náðist ekki') : kpi(GSTATE.opinLen ? 'warn' : 'ok', 'Gleymt að rukka?', GSTATE.opinLen ? '≈ ' + kr(GSTATE.kr) + ' kr' : '✓ ekkert', GSTATE.opinLen ? GSTATE.opinLen + ' órukkaðir mánuðir · ' + klst(GSTATE.klst) + ' klst · allt árið' : 'ekkert órukkað samkvæmt Gangverkinu · tvísýnt er sér'))
           + kpi(langir.length ? 'warn' : 'ok', 'Frávik', String(langir.length), 'dagar yfir ' + DAGTHAK + ' klst á mann'));
 
       // 03 Nýting per starfsmann + 04 Per mánuð
@@ -719,8 +804,8 @@
     });
     renderAlt();
     // Staða efnislista (Gangverkið + Master) í bakgrunni — síðan bíður ekki eftir henni.
-    saekjaGang(ar).then(g => { gang = g || null; const s = vinnaEl.querySelector('[data-tgv-side]'); if (s && box.isConnected) s.innerHTML = hlidHtml(); });
+    saekjaGang(ar).then(g => { gang = g || null; if (box.isConnected) renderAlt(); });
   }
 
-  window.BhTimagreining = { render, _: { hopaFaerslur, stadaManadar, manNafn, dagTxt, hm } };
+  window.BhTimagreining = { render, _: { hopaFaerslur, stadaManadar, flokkaGleymt, manNafn, dagTxt, hm } };
 })();
