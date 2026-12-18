@@ -159,6 +159,28 @@
     .tg-vf-verk:focus-visible,.tg-vf-vrow:focus-visible,.tg-vf-efnb:focus-visible,.tg-vf-m>summary:focus-visible,.tg-vf-d>summary:focus-visible{outline:2px solid var(--gold-deep,#8f6a1c);outline-offset:2px}
     @media(max-width:900px){.tg-vf-grid{grid-template-columns:1fr}.tg-vf-side{order:-1;position:static;max-height:none}}
     @media(max-width:700px){.tg-vf-d>summary,.tg-vf-d [data-tgv-rows]{padding-left:12px}.tg-vf-m>summary{font-size:14px}}
+    .tg-fy-wrap{overflow:auto;max-height:620px;position:relative;border:1px solid var(--line,#e6e1d6);border-radius:8px;background:var(--card,#fff)}
+    .tg-fy{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:100%}
+    .tg-fy th,.tg-fy td{padding:4px 7px;border-bottom:1px solid var(--line,#ece7dc);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;vertical-align:top;background:var(--card,#fff)}
+    .tg-fy th{position:sticky;top:0;z-index:2;font-family:var(--font-mono,ui-monospace,monospace);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+    .tg-fy th:first-child,.tg-fy td:first-child{position:sticky;left:0;z-index:1;text-align:left;white-space:normal;min-width:148px;max-width:190px;box-shadow:1px 0 0 var(--line,#e6e1d6)}
+    .tg-fy th:first-child{z-index:3}
+    .tg-fy td:first-child small{display:block;font-size:11px;color:var(--muted);line-height:1.3}
+    .tg-fy td .f-tv{display:block;font-weight:700}
+    .tg-fy td .f-rk{display:block;font-size:11.5px;color:var(--ink-2,#4a463f)}
+    .tg-fy td small{font-size:10.5px;color:var(--muted);margin-left:3px}
+    .tg-fy td .f-mk{font-style:normal;font-size:10px;margin-right:3px}
+    .tg-fy td.f-tomt{color:#8a8576;text-align:center}
+    .tg-fy td.f-vantar{background:var(--red-bg,#fdf1ea);color:#8a3a18}
+    .tg-fy td.f-drog{background:var(--warn-bg,#fff8e6);color:#5e3f00}
+    .tg-fy td.f-sam{background:var(--blue-bg,#eef2f8)}
+    .tg-fy td.f-igangi{background:#f0eee9}
+    .tg-fy td.f-umfram{box-shadow:inset 0 0 0 2px var(--blue-deep,#465b80)}
+    .tg-fy tr.samtals td{font-weight:700;border-bottom:2px solid var(--line,#d8d2c4)}
+    .tg-fy td.f-sum,.tg-fy th.f-sum{border-left:2px solid var(--line,#d8d2c4)}
+    .tg-fy-lykill{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:var(--muted);margin:8px 0 0}
+    .tg-fy-lykill span{display:inline-flex;align-items:center;gap:5px}
+    .tg-fy-lykill i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--line,#d8d2c4)}
     @media(prefers-reduced-motion:reduce){.tg-dash-bar>div{transition:none}}
     @media(max-width:700px){.tg-dash-n{font-size:26px}.tg-dash-top{gap:14px}.tg-dash-badge{margin-left:0}}
     @media(max-width:900px){.tg-yf-grid{grid-template-columns:1fr}.tg-yf-list{max-height:260px}}
@@ -364,6 +386,82 @@
     return [...pd.values()].filter(o => o.hours > DAGTHAK).sort((a, b) => b.hours - a.hours);
   }
 
+  // ===== Fyrirtæki × mánuðir (18.12.2026, Agnar: „raða 2026 fyrirtækjunum upp … fyrirtækin í row. Tímavera per mánuð og rukkaðir tímar
+  // per mánuð … til að finna misræmið“). Hrein föll: tölurnar eru þær sömu og í Gangverkinu (/api/verkkaupar?timavera_orukkad=1) —
+  // mánaðarreitur: klst (Tímavera), rukkad, samreiknad (rukkað með öðrum mánuði), drog (á efnislista, ósent), igangi, orukkad, umfram
+  // (rukkað meira en Tímavera sýnir). Ekkert er reiknað upp á nýtt hér og ekkert skrifað. Frávik = órukkað, drög ósend eða rukkað umfram.
+  const FY_MAN = ['jan', 'feb', 'mar', 'apr', 'maí', 'jún', 'júl', 'ágú', 'sep', 'okt', 'nóv', 'des'];
+  const FY_HAMIR = ['bad', 'tv', 'rk', 'frav'];
+  const FY_M = 0.05;
+  function fylkiReitur(c) {
+    if (!c) return null;
+    const n = x => Number(x) || 0;
+    const f = { tv: n(c.klst), rk: n(c.rukkad), sam: n(c.samreiknad), dr: n(c.drog), ig: n(c.igangi), ork: n(c.orukkad), umf: n(c.umfram), cls: '', mk: '' };
+    if (f.ork > FY_M) { f.cls = 'f-vantar'; f.mk = '⚠'; }
+    else if (f.dr > FY_M) { f.cls = 'f-drog'; f.mk = '✎'; }
+    else if (f.umf > FY_M) { f.cls = 'f-umfram'; f.mk = '＋'; }
+    else if (f.ig > FY_M) { f.cls = 'f-igangi'; f.mk = '◔'; }
+    else if (f.sam > FY_M) { f.cls = 'f-sam'; f.mk = '↔'; }
+    f.frav = f.cls === 'f-vantar' || f.cls === 'f-drog' || f.cls === 'f-umfram';
+    const p = ['Tímavera ' + klst(f.tv) + ' klst', 'rukkað ' + klst(f.rk)];
+    if (f.sam > FY_M) p.push('samreiknað ' + klst(f.sam) + ' (rukkað með öðrum mánuði)');
+    if (f.dr > FY_M) p.push('drög ' + klst(f.dr) + ' (á efnislista, ósent)');
+    if (f.ig > FY_M) p.push('í gangi ' + klst(f.ig));
+    if (f.ork > FY_M) p.push('órukkað ' + klst(f.ork));
+    if (f.umf > FY_M) p.push('rukkað umfram Tímaveru ' + klst(f.umf));
+    f.titill = p.join(' · ') + (c.athugasemd ? ' — ' + c.athugasemd : '');
+    return f;
+  }
+  function fylkiRodir(or) {
+    const mans = Array.isArray(or && or.manudir) ? or.manudir.slice() : [];
+    const rodir = ((or && or.verk) || []).map(v => {
+      const cells = {}; let frav = false, ork = 0;
+      for (const m of mans) { const f = fylkiReitur(v.manudir && v.manudir[m]); if (f) { cells[m] = f; if (f.frav) frav = true; ork += f.ork; } }
+      if (v.urskurdur === 'orukkad' || v.urskurdur === 'thar_athugun') frav = true;
+      return { verk: v.verk || '(ekkert verk)', kunni: v.kunni || '', urskurdur: v.urskurdur || '', tv: Number(v.klst) || 0, rk: Number(v.rukkad) || 0, sam: Number(v.samreiknad) || 0, ork: Math.max(Number(v.orukkad) || 0, ork), frav, cells };
+    });
+    rodir.sort((a, b) => b.ork - a.ork || (b.frav - a.frav) || b.tv - a.tv);
+    return { mans, rodir };
+  }
+  function fylkiHtml(or, o) {
+    o = o || {};
+    const hamur = FY_HAMIR.indexOf(o.hamur) >= 0 ? o.hamur : 'bad';
+    const { mans, rodir } = fylkiRodir(or);
+    const fravN = rodir.filter(r => r.frav).length;
+    const sjaRodir = o.frav ? rodir.filter(r => r.frav) : rodir;
+    const reitur = (f, sum) => {
+      if (!f) return '<td class="f-tomt">·</td>';
+      const tv = klst(f.tv), rk = klst(f.rk) + (f.sam > FY_M ? '<small>+' + klst(f.sam) + '</small>' : '');
+      const cls = (hamur === 'frav' && !f.frav ? '' : f.cls) + (sum ? ' f-sum' : '');
+      let inn;
+      if (hamur === 'tv') inn = tv;
+      else if (hamur === 'rk') inn = rk;
+      else if (hamur === 'frav') inn = f.ork > FY_M ? '−' + klst(f.ork) : f.dr > FY_M ? 'drög ' + klst(f.dr) : f.umf > FY_M ? '+' + klst(f.umf) : '·';
+      else inn = '<span class="f-tv">' + tv + '</span><span class="f-rk">' + rk + '</span>';
+      const mk = f.mk && hamur !== 'frav' && !sum ? '<i class="f-mk" aria-hidden="true">' + f.mk + '</i>' : '';
+      return '<td class="' + cls.trim() + '"' + (f.titill ? ' title="' + esc(f.titill) + '"' : '') + '>' + mk + inn + '</td>';
+    };
+    const lagt = rs => {   // samtölur í sama sniði og reitur
+      const t = { tv: 0, rk: 0, sam: 0, dr: 0, ig: 0, ork: 0, umf: 0, cls: '', mk: '', frav: true, titill: '' };
+      for (const r of rs) for (const k of ['tv', 'rk', 'sam', 'dr', 'ig', 'ork', 'umf']) t[k] += r[k];
+      return t;
+    };
+    const mHaus = mans.map(m => '<th title="' + esc(m) + '">' + FY_MAN[Number(String(m).slice(5, 7)) - 1] + '</th>').join('');
+    const tot = mans.map(m => lagt(sjaRodir.map(r => r.cells[m]).filter(Boolean)));
+    const allt = lagt(tot);
+    const samtals = '<tr class="samtals"><td>Samtals' + (o.frav ? ' (síað)' : '') + '</td>' + tot.map(f => reitur(f)).join('') + reitur(allt, true) + '</tr>';
+    const lina = r => {
+      const heild = lagt(Object.keys(r.cells).map(m => r.cells[m]));   // sama summa og í reitunum, svo línan og samtalan stemmi
+      const u = URSK[r.urskurdur];
+      return '<tr><td><button type="button" class="tg-vf-verk" data-tgv-verk="' + esc(r.verk) + '" title="Sjá færslur ' + esc(r.verk) + ' í Vinnufærslum">' + esc(r.verk) + '</button>'
+        + '<small>' + esc(r.kunni || '—') + (u && r.frav ? ' · ' + esc(u[1]) : '') + '</small></td>'
+        + mans.map(m => reitur(r.cells[m])).join('') + reitur(heild, true) + '</tr>';
+    };
+    const html = '<div class="tg-fy-wrap" tabindex="0" role="region" aria-label="Tímavera og rukkaðir tímar per verkstað og mánuð"><table class="tg-fy"><thead><tr><th>Fyrirtæki / verkstaður</th>' + mHaus + '<th class="f-sum">Allt árið</th></tr></thead><tbody>'
+      + samtals + sjaRodir.map(lina).join('') + '</tbody></table></div>';
+    return { html, n: sjaRodir.length, alls: rodir.length, fravN };
+  }
+
   function panel(nr, titill, undir, efni, cls) {
     return '<section class="boss-panel tg-panel' + (cls ? ' ' + cls : '') + '"><div class="boss-panel-head"><span class="boss-plate">' + nr + '</span><h2 class="tg-h">' + titill + (undir ? '<small>' + undir + '</small>' : '') + '</h2></div><div class="tg-body">' + efni + '</div></section>';
   }
@@ -435,6 +533,7 @@
     box.innerHTML = '<div data-tg-dash></div>' + sia + '<div data-tg-vinna></div>' + '<div data-tg-kpis></div>'
       + '<div data-tg-yfirlit id="tg-yfirferd-anchor"></div>'
       + '<div data-tg-nyting></div>'
+      + '<div data-tg-fylki></div>'
       + '<div data-tg-cmp></div>'
       + panel('06', 'Dagafrávik', 'síurnar gilda', '<details class="tg-det"><summary>Sýna daga yfir ' + DAGTHAK + ' klst á mann</summary><div data-tg-fravik></div></details>');
 
@@ -445,6 +544,7 @@
     const selV = box.querySelector('[data-tg="verk"]'), selE = box.querySelector('[data-tg="emp"]'), selM = box.querySelector('[data-tg="month"]');
     selV.value = fVerk; selE.value = fEmp; selM.value = fMon;
     const dashEl = box.querySelector('[data-tg-dash]'), kpiEl = box.querySelector('[data-tg-kpis]'), yfirlitEl = box.querySelector('[data-tg-yfirlit]'), nyEl = box.querySelector('[data-tg-nyting]'), cmpEl = box.querySelector('[data-tg-cmp]');
+    const fylkiEl = box.querySelector('[data-tg-fylki]');
     const fravikEl = box.querySelector('[data-tg-fravik]'), siadEl = box.querySelector('[data-tg-siad]'), vinnaEl = box.querySelector('[data-tg-vinna]');
     const flDalkar = TF.ROD.filter(k => flN[k]);
     const GSTATE = { opinLen: null, klst: 0, kr: 0 };   // null = sæki, -1 = náðist ekki
@@ -609,6 +709,40 @@
       }
       cmpEl.innerHTML = panel('05', 'Rukkað vs Tímavera per verkstað', haus, cHtml);
       if (!cmpEl.__tgc) { cmpEl.__tgc = true; cmpEl.addEventListener('click', e => { const tg = e.target.closest('[data-tgm-toggle]'); if (tg) setMeta(tg.dataset.tgmToggle, { stada: tg.dataset.tgmStada }); }); }
+    }
+
+    // ===== Fyrirtæki × mánuðir (18.12.2026) — Tímavera og rukkaðir tímar í fylki, óháð síunum; val vistast á þjón (regla 15.10.2026) =====
+    const fyFyrri = u.timagreining_fylki || {};
+    let fyHamur = FY_HAMIR.indexOf(fyFyrri.hamur) >= 0 ? fyFyrri.hamur : 'bad', fyFrav = !!fyFyrri.frav;
+    const FY_HEITI = { bad: 'Tímavera + rukkað', tv: 'Aðeins Tímavera', rk: 'Aðeins rukkað', frav: 'Aðeins frávik' };
+    function renderFylki() {
+      let efni, haus = '';
+      if (gang === undefined) efni = '<div class="tg-muted">Sæki tölur Gangverksins…</div>';
+      else if (!gang || !gang.or) efni = '<div class="tg-muted">Tölur Gangverksins náðust ekki (/api/verkkaupar?timavera_orukkad=1).</div>';
+      else {
+        const F = fylkiHtml(gang.or, { hamur: fyHamur, frav: fyFrav });
+        haus = F.alls + ' verkstaðir · ' + F.fravN + ' með frávik · allt árið';
+        efni = '<div class="tg-muted">Hver lína er verkstaður (greiðandi undir nafninu), hver dálkur mánuður. <b>Efri tala = Tímavera</b>, <b>neðri tala = rukkaðir tímar</b> (<small>+x</small> = rukkað með öðrum mánuði). Smelltu á verkstað til að sjá færslur hans í Vinnufærslum; bendill á reit (eða snerting) sýnir sundurliðun hans. Aðeins reikningshæf tímavinna — föst verk, veikindi, yfirbygging og Slökkvitæki-vinna eru ekki hér.</div>'
+          + '<div class="tg-yf-chips" role="group" aria-label="Hvað á að sýna">'
+          + FY_HAMIR.map(k => '<button type="button" class="tg-yf-chip' + (fyHamur === k ? ' on' : '') + '" data-tgf-hamur="' + k + '" aria-pressed="' + (fyHamur === k) + '">' + FY_HEITI[k] + '</button>').join('')
+          + '<button type="button" class="tg-yf-chip tv' + (fyFrav ? ' on' : '') + '" data-tgf-frav aria-pressed="' + fyFrav + '">Aðeins verk með frávik (' + F.fravN + ')</button></div>'
+          + F.html
+          + '<div class="tg-fy-lykill"><span><i style="background:var(--red-bg,#fdf1ea)"></i>⚠ órukkað</span><span><i style="background:var(--warn-bg,#fff8e6)"></i>✎ drög á efnislista, ósend</span>'
+          + '<span><i style="box-shadow:inset 0 0 0 2px var(--blue-deep,#465b80)"></i>＋ rukkað meira en Tímavera sýnir</span><span><i style="background:var(--blue-bg,#eef2f8)"></i>↔ rukkað með öðrum mánuði</span><span><i style="background:#f0eee9"></i>◔ í gangi</span></div>';
+      }
+      const w0 = fylkiEl.querySelector('.tg-fy-wrap'), sl = w0 ? w0.scrollLeft : 0, st = w0 ? w0.scrollTop : 0;   // skrunstaðan lifir endurteikningu (stöðugt viðmót)
+      fylkiEl.innerHTML = panel('FM', 'Fyrirtæki × mánuðir — Tímavera og rukkaðir tímar', haus, efni, 'tg-panel-primary');
+      const w1 = fylkiEl.querySelector('.tg-fy-wrap'); if (w1) { w1.scrollLeft = sl; w1.scrollTop = st; }
+      if (!fylkiEl.__tgf) {
+        fylkiEl.__tgf = true;
+        fylkiEl.addEventListener('click', e => {
+          const h = e.target.closest('[data-tgf-hamur]');
+          if (h) { fyHamur = h.dataset.tgfHamur; vista('timagreining_fylki', { hamur: fyHamur, frav: fyFrav }); renderFylki(); return; }
+          if (e.target.closest('[data-tgf-frav]')) { fyFrav = !fyFrav; vista('timagreining_fylki', { hamur: fyHamur, frav: fyFrav }); renderFylki(); return; }
+          const v = e.target.closest('[data-tgv-verk]');
+          if (v) { vfSel = v.dataset.tgvVerk; teiknaVinnu(); vinnaEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        });
+      }
     }
 
     // ===== Panill 03 (Nýting) + 04 (Per mánuð) + 06 (Færslur/frávik) — síu-háð =====
@@ -793,7 +927,7 @@
         : '<div class="tg-ok" style="margin:0 0 10px">✓ Enginn dagur yfir ' + DAGTHAK + ' klst á mann í þessu úrvali.</div>';
     };
 
-    function renderAlt() { renderYfirlit(); renderDashboard(); renderCmp(); teikna(); }
+    function renderAlt() { renderYfirlit(); renderDashboard(); try { renderFylki(); } catch (e) { if (window.console) console.error('Fyrirtæki × mánuðir:', e); } renderCmp(); teikna(); }
 
     const geyma = () => vista('timagreining_sia', { verk: fVerk, emp: fEmp, man: fMon });
     selV.addEventListener('change', e => { fVerk = e.target.value; geyma(); teikna(); });
@@ -807,5 +941,5 @@
     saekjaGang(ar).then(g => { gang = g || null; if (box.isConnected) renderAlt(); });
   }
 
-  window.BhTimagreining = { render, _: { hopaFaerslur, stadaManadar, flokkaGleymt, manNafn, dagTxt, hm } };
+  window.BhTimagreining = { render, _: { hopaFaerslur, stadaManadar, flokkaGleymt, manNafn, dagTxt, hm, fylkiHtml, fylkiReitur, fylkiRodir } };
 })();
