@@ -178,8 +178,11 @@ for several Supabase tables this app reads:
   `timavera_entries`; niðurstaðan stendur í svarinu (`hratt`) og í `automation_runs`. **Bakfylling eldri mánaða:**
   `POST /api/timavera-pull {action:'hratt', from, to}` (aðeins stjórnandi, mest 100 dagar í kalli) skrifar AÐEINS í
   `timavera_hratt` og snertir ekki `timavera_entries`. **Lestur:** `/api/timavera-gogn?fra&til` (`timavera-gogn.js`,
-  aðeins innskráður stjórnandi) → síðan `/timavera-gogn.html` (flipinn „Tímavera · hrá gögn"). Taflan er lokuð (RLS á,
-  engar reglur, engin réttindi hjá anon). **Næsta skref þegar Agnar ákveður:** viewið `v_timavera_faerslur` hefur sömu
+  aðeins innskráður stjórnandi) → síðan `/timavera-gogn.html` (flipinn „Tímavera · hrá gögn"). **Taflan var lokuð til 18.12.2026; Agnar opnaði hana þann dag („Já, opna hana"):**
+  nú les anon/authenticated hana beint (SELECT, regla „anon read timavera_hratt", `sql/2026-12-18_timavera_hratt_opin.sql`
+  með afturköllun); skrif eru áfram lokuð (RLS á, mælt: PATCH/DELETE 401). Stjórnanda-hliðið á `/api/timavera-gogn` ver því ekki lengur
+  gögnin. Lota getur lesið hana með opinbera lyklinum eða köku uid 10; agent sem nær ekki í Supabase-tólið á samt að lesa hana beint
+  í stað þess að segja „læst". **Næsta skref þegar Agnar ákveður:** viewið `v_timavera_faerslur` hefur sömu
   dálka og `timavera_entries` (án horfinna og opinna færslna) svo lesarar (Mæting, tímabók, drög, Kröfu yfirlit) geti
   færst yfir; enginn les það enn. Viewið ber EINA röð per `entry_key` eins og gamla taflan. **Mælt 11.12.2026** (5.595
   færslur, nóv. 2023 til des. 2026): viewið og `timavera_entries` eru eins í 34 af 38 mánuðum; í fjórum geymir gamla
