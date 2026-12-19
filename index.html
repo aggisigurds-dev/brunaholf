@@ -87,7 +87,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://osfdzskyvisifcwyjkuk.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=IBM+Plex+Mono:wght@500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/theme.css?v=20261219pakki">
+<link rel="stylesheet" href="/css/theme.css?v=20261219pakki2">
 <script src="/js/verkstadur.js?v=20261216a"></script>
 <style>
 *{box-sizing:border-box}
@@ -17274,6 +17274,8 @@ async function renderKrofuyfirlit(t){
         <button class="kyf-t2-combine-btn boss-btn gold sm" type="button">🔗 Sameina valdar →</button>
         <button class="kyf-t2-clear-btn boss-btn header sm" type="button">✗ Hreinsa</button>
       </div>
+      <div class="kyf-list"></div>
+      <!-- 19.12.2026: stikan er EFTIR listanum — sticky bottom heldur aðeins við neðri brún þegar hún er fyrir neðan sjónsviðið; fyrir ofan listann hvarf hún um leið og skrunað var framhjá henni. -->
       <div class="kyf-pk-bar" role="region" aria-label="PDF-pakki til yfirferðar">
         <span class="kyf-pk-lbl"></span>
         <button class="kyf-pk-go boss-btn gold sm" type="button">📑 Sækja PDF-pakka</button>
@@ -17281,7 +17283,6 @@ async function renderKrofuyfirlit(t){
         <button class="kyf-pk-clear boss-btn header sm" type="button">✗ Hreinsa</button>
         <div class="kyf-pk-msg" aria-live="polite"></div>
       </div>
-      <div class="kyf-list"></div>
     </div>`;
 
   // Group flat tier-3 rows into debtor-cards { customer, kt, invoices, outstanding_kr, oldest_due }.

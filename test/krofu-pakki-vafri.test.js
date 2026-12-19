@@ -84,3 +84,9 @@ test('index.html: pakkiFinna leitar í ÖLLUM þrepum — líka tier1, þar sem 
   const f = idx.slice(i, i + 500);
   for (const bag of ['state.data.tier1', 'state.data.tier2', 'state.tier3']) assert.ok(f.includes(bag), 'vantar ' + bag);
 });
+
+test('index.html: stikan er EFTIR listanum í skelinni (sticky bottom hverfur ef hún er ofan við listann)', () => {
+  const lista = idx.indexOf('<div class="kyf-list"></div>');
+  const stika = idx.indexOf('<div class="kyf-pk-bar"');
+  assert.ok(lista > 0 && stika > lista, 'stikan á að koma á eftir kyf-list');
+});

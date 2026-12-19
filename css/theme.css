@@ -934,6 +934,7 @@ textarea.ky-note{display:block;resize:none;overflow-x:hidden;overflow-y:auto;max
 .kyf-pk-hak{display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:34px;flex-shrink:0;cursor:pointer;margin-right:2px;align-self:center}
 .kyf-pk-hak .kyf-pk-chk,.kyf-pk-hak .kyf-pk-co{width:18px;height:18px;margin:0;cursor:pointer;accent-color:var(--gold-600,#a8801f)}
 .kyf-pk-hak-co{margin-right:4px}
+@media(max-width:700px){.kyf-pk-hak{min-width:40px;min-height:40px}.kyf-pk-bar{padding-right:76px}}   /* 76px: fljótandi takkarnir (myndavél, +) liggja yfir hægri brúninni á símum */
 /* Viðvaranir / borðar */
 .kyf-warnbox{display:flex;flex-direction:column;gap:6px;padding:11px 15px;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:var(--radius-sm);color:#7a5a12;font-size:12.5px;line-height:1.5}
 .kyf-lpbox{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--green);padding:11px 15px;background:var(--green-bg);border:1px solid var(--green-line);border-radius:var(--radius-sm);line-height:1.5}
