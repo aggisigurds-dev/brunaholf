@@ -1,0 +1,92 @@
+// bok-hragogn.js — hrátölur Bókhaldsins, eina töflu í einu (19.12.2026). AÐEINS LESTUR, aðeins stjórnandi.
+//
+//   GET /api/bok-hragogn?tafla=solur&ar=2026        sölur appsins (Slökkvitæki) + „telst í tekjum?“ + mánuðir + brú frá Hreyfingarlista
+//   GET /api/bok-hragogn?tafla=stolpi&ar=2026       sölureikningar eldra kerfisins Stólpa (Slökkvitæki)
+//   GET /api/bok-hragogn?tafla=teya&ar=2026         posafærslur Teya (Slökkvitæki)
+//   GET /api/bok-hragogn?tafla=banki&ar=2026&felag=slokkvitaeki|brunaholf
+//   GET /api/bok-hragogn?tafla=reikningar&ar=2026   sölureikningar Brunahólfs (Payday + afrit úr Landsbankanum)
+//
+// Reglurnar búa í _bok-hragogn.js og eru SÖMU og í Rekstrarskýrslunni (sölur) og VSK-árinu (Brunahólf). Lesið er í síðum
+// (1000 raðir hver) og fjöldinn borinn við count=exact: vanti raðir er svarið 502, aldrei þögul of lág tala.
+'use strict';
+const B = require('./_bok');
+const H = require('./_bok-hragogn');
+
+const URL_ = () => process.env.SUPABASE_URL;
+async function allt(tafla, qs) {
+  const ut = [];
+  let n = null;
+  for (let fra = 0; ; fra += 1000) {
+    const r = await fetch(URL_() + '/rest/v1/' + tafla + '?' + qs, { headers: B.sbH({ Range: fra + '-' + (fra + 999), 'Range-Unit': 'items', Prefer: 'count=exact' }) });
+    if (!r.ok) throw new Error(tafla + ': ' + r.status + ' ' + (await r.text()).slice(0, 160));
+    const cr = r.headers && r.headers.get ? r.headers.get('content-range') : '';
+    const m = /\/(\d+)$/.exec(String(cr || ''));
+    if (m) n = Number(m[1]);
+    const sida = await r.json();
+    ut.push(...sida);
+    if (sida.length < 1000) break;
+  }
+  if (n != null && ut.length !== n) throw new Error(tafla + ': ' + ut.length + ' raðir lesnar af ' + n);
+  return ut;
+}
+
+async function solur(ar) {
+  const fraTs = ar + '-01-01T00:00:00Z', tilTs = (ar + 1) + '-01-01T00:00:00Z';
+  // stofnaðar á árinu + kreditnótur síðar (teljast í mánuði frumsölunnar) — sama gluggi og rekstrarskyrsla.js saekjaAr
+  const cols = 'select=id,num,status,is_credit,credit_of,hidden,customer_nafn,customer_kt,vidskiptategund,greitt_med,upphaed_an_vsk,vsk_upphaed,samtals,created_at,paid_at,krafa_sent_at';
+  const [rodin, voidRadir] = await Promise.all([
+    allt('solur', cols + '&created_at=gte.' + fraTs + '&order=id.asc'),
+    allt('solur', 'select=id&status=eq.void&order=id.asc'),
+  ]);
+  const hef = new Set(rodin.map((r) => Number(r.id)));
+  const vantar = [...new Set(rodin.filter((r) => r.credit_of != null).map((r) => Number(r.credit_of)).filter((id) => Number.isInteger(id) && id > 0 && !hef.has(id)))];
+  const frum = [];
+  for (let i = 0; i < vantar.length; i += 150) frum.push(...await allt('solur', 'select=id,num,created_at&id=in.(' + vantar.slice(i, i + 150).join(',') + ')&order=id.asc'));
+  const ut = H.solurAr(ar, rodin.filter((r) => String(r.created_at) < tilTs || r.credit_of != null), voidRadir.map((r) => r.id), frum);
+  return Object.assign(ut, { felag: 'slokkvitaeki' });
+}
+
+async function stolpi(ar) {
+  const q = 'dags=gte.' + ar + '-01-01&dags=lte.' + ar + '-12-31&order=dags.asc,reikn_nr.asc,upphaed.asc';
+  const [rodin, tg] = await Promise.all([
+    allt('stolpi_reikningar', 'select=reikn_nr,tegund,dags,nafn,kt,upphaed,stada,greitt_dags&' + q),
+    allt('v_stolpi_tegund', 'select=reikn_nr,dags,upphaed,tegund_solu&' + q).catch(() => []),
+  ]);
+  const k = (r) => r.reikn_nr + '|' + r.dags + '|' + Number(r.upphaed);
+  const tgKort = new Map(tg.map((r) => [k(r), r.tegund_solu]));
+  return Object.assign(H.stolpiAr(rodin.map((r) => Object.assign({}, r, { tegund_solu: tgKort.get(k(r)) || '' }))), { felag: 'slokkvitaeki' });
+}
+
+exports.handler = async (event) => {
+  const hl = await B.krefjastStjornanda(event);
+  if (hl.svar) return hl.svar;
+  if (event.httpMethod !== 'GET') return B.json(405, { error: 'Aðferð ekki leyfð' });
+  const q = event.queryStringParameters || {};
+  const nu = new Date().getFullYear();
+  const ar = Number(q.ar || nu);
+  if (!Number.isInteger(ar) || ar < 2025 || ar > nu) return B.json(400, { error: 'Ár verður að vera 2025–' + nu });
+  const fra = ar + '-01-01', til = ar + '-12-31';
+  try {
+    if (q.tafla === 'solur') return B.json(200, Object.assign({ tafla: 'solur', ar }, await solur(ar)));
+    if (q.tafla === 'stolpi') return B.json(200, Object.assign({ tafla: 'stolpi', ar }, await stolpi(ar)));
+    if (q.tafla === 'teya') {
+      const r = await allt('bok_posafaerslur', 'select=faersludagur,timi,tegund,greidslumati,nafn_posa,upphaed,matched_ref,stada,teya_stada,nota,starfs_nota&faersludagur=gte.' + fra + '&faersludagur=lte.' + til + '&order=faersludagur.asc,timi.asc,id.asc');
+      return B.json(200, { tafla: 'teya', ar, felag: 'slokkvitaeki', radir: H.teyaAr(r) });
+    }
+    if (q.tafla === 'banki') {
+      if (q.felag !== 'slokkvitaeki' && q.felag !== 'brunaholf') return B.json(400, { error: 'Veldu félag' });
+      const r = await allt('bok_bankafaerslur', 'select=bokunardagur,reikningur,motadili,motadili_kt,skyring,skyring_greidslu,tilvisun,tilvisunarnr,upphaed,stada&felag=eq.' + q.felag + '&bokunardagur=gte.' + fra + '&bokunardagur=lte.' + til + '&order=bokunardagur.asc,id.asc');
+      return B.json(200, { tafla: 'banki', ar, felag: q.felag, radir: H.bankiAr(r) });
+    }
+    if (q.tafla === 'reikningar') {
+      const r = await allt('invoices', 'select=tilvisun,customer_name,kt_greidanda,utgafudagur,gjalddagi,hofudstoll,upphaed_total,status,greidsla_date,source&or=(utgafudagur.gte.' + fra + ',and(utgafudagur.is.null,gjalddagi.gte.' + fra + '))&or=(utgafudagur.lte.' + til + ',and(utgafudagur.is.null,gjalddagi.lte.' + (ar + 1) + '-01-31))&order=id.asc');
+      return B.json(200, Object.assign({ tafla: 'reikningar', ar, felag: 'brunaholf' }, H.reikningarAr(ar, r)));
+    }
+    return B.json(400, { error: 'Óþekkt tafla' });
+  } catch (e) {
+    return B.json(502, { error: 'Hrátölurnar náðust ekki: ' + String((e && e.message) || e).slice(0, 200) });
+  }
+};
+
+// ── Vörður: skráning/tóki — sjá _vord.js. Aðgangsstýringin sjálf er í krefjastStjornanda hér að ofan. ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'bok-hragogn', stjornandi: true }); }

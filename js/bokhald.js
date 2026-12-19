@@ -245,12 +245,12 @@
       + (window.bokInnholf ? window.bokInnholf.takki() : '') + (window.bokDeiling ? window.bokDeiling.takki() : '') + (window.bokTekjur ? window.bokTekjur.html(ar.felag) : '') + '</div>'; };
   const teiknaRofa = () => { const e = view && view.querySelector('#bk-rofi'); if (e) e.outerHTML = rofi(ar.syn); };
   const veljaFelag = (f) => { if (!ROFI.some((x) => x[0] === f)) return; ar.felag = f; ar.bod = {}; fs.felag = null; fs.seljandi = ''; fs.valin = null; fs.skjal = null; };
-  const endurhlada = () => { ar.gogn = null; ar.bod = {}; fs.gogn = null; if (window.bokBanki) window.bokBanki.hreinsa(); if (window.bokTeya) window.bokTeya.hreinsa(); if (view && view.querySelector('#bk-rofi')) window.renderBokhald({ id: 'bokhald' }, view); };
+  const endurhlada = () => { ar.gogn = null; ar.bod = {}; fs.gogn = null; if (window.bokBanki) window.bokBanki.hreinsa(); if (window.bokTeya) window.bokTeya.hreinsa(); if (window.bokHragogn) window.bokHragogn.hreinsa(); if (view && view.querySelector('#bk-rofi')) window.renderBokhald({ id: 'bokhald' }, view); };
   window.bokFelag = { get: () => ar.felag, set: veljaFelag, endurhlada };
   const skilabod = (virkur, texti, takki) => { view.innerHTML = '<div class="rg-wrap">' + flipar(virkur) + '<div class="bk-kort" style="padding:18px"><div style="margin-bottom:12px">' + texti + '</div>' + takki + '</div></div>'; };
 
   const flipar = (virkur) => rofi(virkur) + '<div class="rg-controls" style="margin-bottom:12px" role="tablist">'
-    + [['stada', 'Staða'], ['arid', 'Árið'], ['faerslur', 'Færslur'], ['banki', 'Banki'], ['posi', 'Posi (Teya)'], ['birgdir', 'Efnisbirgðir'], ['reglur', 'Reglur'], ['lyklar', 'Bókhaldslyklar']].map((f) => '<button class="rg-tool' + (f[0] === virkur ? ' bk-virkt' : '') + '" role="tab" aria-selected="' + (f[0] === virkur) + '" data-syn="' + f[0] + '">' + f[1] + '</button>').join('') + '</div>';
+    + [['stada', 'Staða'], ['tekjur', 'Tekjur'], ['hragogn', 'Hrágögn'], ['arid', 'VSK-árið'], ['faerslur', 'Fylgiskjöl'], ['banki', 'Banki'], ['posi', 'Posi (Teya)'], ['birgdir', 'Efnisbirgðir'], ['reglur', 'Reglur'], ['lyklar', 'Bókhaldslyklar']].map((f) => '<button class="rg-tool' + (f[0] === virkur ? ' bk-virkt' : '') + '" role="tab" aria-selected="' + (f[0] === virkur) + '" data-syn="' + f[0] + '">' + f[1] + '</button>').join('') + '</div>';
 
   function arsTafla() {
     const f = ar.gogn.felog[ar.felag], nu = new Date(), M = f.manudir;
@@ -767,6 +767,12 @@
       if (window.bokStada) return window.bokStada.syna(view, flipar('stada'), ar.ar, { ar: (y) => { ar.ar = y; ar.gogn = null; ar.bod = {}; }, banki: (o) => { if (window.bokBanki) window.bokBanki.opna(o); ar.syn = 'banki'; window.renderBokhald(t, view); } });
       view.innerHTML = '<div class="rg-wrap">' + flipar('stada') + '<div class="bk-tomt">Stöðusýnin hlóðst ekki. Endurhlaðaðu síðuna.</div></div>'; return;
     }
+    // Tekjur + Hrágögn (19.12.2026): sömu tölur og Rekstrarskýrslan og hver röð úr frumheimildinni (bokhald-hragogn.js)
+    if (ar.syn === 'tekjur' || ar.syn === 'hragogn') {
+      stilar();
+      if (window.bokHragogn) return window.bokHragogn[ar.syn](view, flipar(ar.syn), ar.felag);
+      view.innerHTML = '<div class="rg-wrap">' + flipar(ar.syn) + '<div class="bk-tomt">Sýnin hlóðst ekki. Endurhlaðaðu síðuna.</div></div>'; return;
+    }
     if (ar.syn === 'birgdir') {
       stilar();
       if (ar.felag !== 'brunaholf') return skilabod('birgdir', 'Þetta er birgðaskrá <b>Brunahólfs</b>. Vörur og birgðir Slökkvitækja eru í Slökkvitæki-appinu.', '<button class="rg-tool" data-bkfelag="brunaholf">Skipta yfir á Brunahólf</button>');
@@ -791,6 +797,6 @@
   // (/#bokhald eða síðast opni flipinn) stóð biðtextinn „Bókhald hleðst…“ fastur, því ekkert teiknaði aftur.
   try {
     const v = document.getElementById('view');
-    if (v && /Bókhald hleðst/.test(v.textContent || '') && !v.querySelector('#bk-bh-host,#bk-st-host,#bk-ar-host,#bk-listi,#bk-fs-listi,#bk-rg-listi,#bk-ty')) window.renderBokhald({ id: 'bokhald' }, v);
+    if (v && /Bókhald hleðst/.test(v.textContent || '') && !v.querySelector('#bk-bh-host,#bk-st-host,#bk-ar-host,#bk-listi,#bk-fs-listi,#bk-rg-listi,#bk-ty,#bk-hg')) window.renderBokhald({ id: 'bokhald' }, v);
   } catch (_) {}
 })();
