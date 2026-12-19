@@ -41,7 +41,7 @@ async function solur(ar) {
   const hef = new Set(rodin.map((r) => Number(r.id)));
   const vantar = [...new Set(rodin.filter((r) => r.credit_of != null).map((r) => Number(r.credit_of)).filter((id) => Number.isInteger(id) && id > 0 && !hef.has(id)))];
   const frum = [];
-  for (let i = 0; i < vantar.length; i += 150) frum.push(...await allt('solur', 'select=id,num,created_at&id=in.(' + vantar.slice(i, i + 150).join(',') + ')&order=id.asc'));
+  for (let i = 0; i < vantar.length; i += 150) frum.push(...await allt('solur', 'select=id,num,created_at,vidskiptategund&id=in.(' + vantar.slice(i, i + 150).join(',') + ')&order=id.asc'));
   const ut = H.solurAr(ar, rodin.filter((r) => String(r.created_at) < tilTs || r.credit_of != null), voidRadir.map((r) => r.id), frum);
   return Object.assign(ut, { felag: 'slokkvitaeki' });
 }

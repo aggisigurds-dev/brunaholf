@@ -56,7 +56,8 @@ function solurAr(ar, solur, voidIdsInn, frumsolur) {
     const telstIAri = k.telst && k.dagTekna && k.dagTekna.slice(0, 4) === ars;
     if (telstIAri) manudir[+k.dagTekna.slice(5, 7) - 1] += an;
     radir.push({ id: s.id, num: s.num || '', dags: stofnud, dags_tekna: k.dagTekna, vidskiptavinur: s.customer_nafn || '', kt: s.customer_kt || '',
-      tegund: s.vidskiptategund || '', greitt_med: s.greitt_med || '', stada: s.status || '', kredit: k.kredit, kredit_af: fs ? (fs.num || String(fs.id)) : (s.credit_of != null ? String(s.credit_of) : ''),
+      tegund: (fs && fs.vidskiptategund != null ? fs.vidskiptategund : s.vidskiptategund) || '',   // kreditnóta fylgir tegund frumsölu, eins og í Rekstrarskýrslunni
+      greitt_med: s.greitt_med || '', stada: s.status || '', kredit: k.kredit, kredit_af: fs ? (fs.num || String(fs.id)) : (s.credit_of != null ? String(s.credit_of) : ''),
       an_vsk: r2(an), vsk: r2(s.vsk_upphaed), samtals: r2(mvsk), greitt: dagur(s.paid_at) || '', krafa_send: dagur(s.krafa_sent_at) || '',
       falin: s.hidden === true, telst: !!telstIAri, astaeda: telstIAri ? '' : (k.telst ? 'Telst í ' + (k.dagTekna || '').slice(0, 4) + ' (mánuði frumsölu)' : k.astaeda) });
   }

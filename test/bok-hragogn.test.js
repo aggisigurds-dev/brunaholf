@@ -52,3 +52,15 @@ test('Brunahólf: Landsbanka-afrit telst aldrei', () => {
   assert.strictEqual(r.tekjur, 100);
   assert.strictEqual(r.radir.filter((x) => x.telst).length, 1);
 });
+
+test('sölutegund hverrar raðar leggst upp í tegundir Rekstrarskýrslunnar', () => {
+  const S = [s(1, { vidskiptategund: 'uttekt' }), s(2, { vidskiptategund: 'bud', upphaed_an_vsk: 700 }), s(3, { vidskiptategund: 'brunakerfi', upphaed_an_vsk: 300 }),
+    s(4, { is_credit: true, credit_of: 1, vidskiptategund: 'bud', upphaed_an_vsk: -200, created_at: '2026-07-01T10:00:00Z' })];
+  const h = H.solurAr(2026, S, [], []);
+  const g = { solur: S, voidIds: [], frumsolur: [], timavera: [], pricing: [], ajour: [], holeRates: [], stolpi: [], vorur: [], verkbeidnir: [], verklidur: [], uttektir: [], paydaySl: [], sentMeta: [], drog: [], paydayBh: [] };
+  const a = R.arid(2026, '2026-12-31', g);
+  for (const k of ['uttekt', 'kerfi', 'bud']) {
+    const sum = h.radir.filter((r) => r.telst && R.solutegund(r.tegund) === k).reduce((x, r) => x + r.an_vsk, 0);
+    assert.strictEqual(sum, a.sl.tegundir[k][12], k);
+  }
+});

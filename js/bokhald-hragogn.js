@@ -14,7 +14,12 @@
   const MAN = ['jan', 'feb', 'mar', 'apr', 'maí', 'jún', 'júl', 'ágú', 'sep', 'okt', 'nóv', 'des'];
   const MANL = ['janúar', 'febrúar', 'mars', 'apríl', 'maí', 'júní', 'júlí', 'ágúst', 'september', 'október', 'nóvember', 'desember'];
   const nuAr = new Date().getFullYear();
-  const s = { ar: nuAr, rs: {}, hg: {}, tafla: { slokkvitaeki: 'solur', brunaholf: 'reikningar' }, man: '', leit: '', sia: 'allt', synd: 300, bod: '' };
+  const s = { ar: nuAr, rs: {}, hg: {}, tafla: { slokkvitaeki: 'solur', brunaholf: 'reikningar' }, man: '', leit: '', sia: 'allt', synd: 300, bod: '', teg: '' };
+  // sölutegundir (sama skipting og Rekstrarskýrslan: _rekstur.js solutegund) — 19.12.2026, Agnar: „hvað það er stór hluti í
+  // úttektir slökkvitækja, úttektir brunakerfis, búðarsala … filter takka“
+  const TEG = [['uttekt', 'Úttektir slökkvitækja'], ['kerfi', 'Úttektir kerfa', 'brunakerfi, úðakerfi, slökkvikerfi'], ['bud', 'Búðarsala', 'söluborð og sölur án úttektar'], ['oflokkad', 'Óflokkað', 'tegund ekki skráð']];
+  const tegundAf = (vt) => { const v = String(vt || ''); if (v === 'uttekt' || v === 'bud' || v === 'kerfi') return v; if (v === 'brunakerfi' || v === 'vatnsudakerfi' || v === 'slokkvikerfi') return 'kerfi'; return 'oflokkad'; };
+  const pr = (a, b) => (b ? (Math.round(a / b * 1000) / 10).toFixed(1).replace('.', ',') : '0') + ' %';
   let view = null, hausar = '', felag = 'slokkvitaeki', ham = 'tekjur';
 
   async function saekja(url) {
@@ -50,6 +55,9 @@
       '.hg-stik select,.hg-stik input{min-height:44px;font-size:15px;padding:4px 8px;border:1px solid #bbb;border-radius:8px;font-family:inherit}',
       '.hg-kort{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}',
       '.hg-kort>div{flex:1 1 150px;background:#fff;border:1px solid var(--line,#ddd);border-radius:8px;padding:8px 12px}',
+      '.hg-teg{flex:1 1 150px;text-align:left;background:#fff;border:2px solid var(--line,#ddd);border-radius:8px;padding:8px 12px;cursor:pointer;font-family:inherit;min-height:64px}',
+      '.hg-teg[aria-pressed="true"]{border-color:#9b1c1c;background:#fdf2f2}',
+      '.hg-teg b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.hg-teg span{display:block;font-size:12px;color:#555}',
       '.hg-kort b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.hg-kort span{font-size:12px;color:#555}',
     ].join('');
     document.head.appendChild(e);
@@ -83,15 +91,26 @@
       + '<div class="hg-kort"><div><span>Slökkvitæki ' + g.ar + ' alls, án vsk</span><b>' + m(iAr) + '</b><span>' + kr(iAr) + ' kr.</span></div>'
       + '<div><span>Úr appinu (frá 04.05.2026)</span><b>' + m(app) + '</b><span>' + kr(app) + ' kr.</span></div>'
       + (st ? '<div><span>Úr Stólpa (eldra kerfið)</span><b>' + m(st) + '</b><span>' + kr(st) + ' kr. · áætlað án vsk</span></div>' : '') + '</div>'
-      + mTafla(g, [
+      + '<div class="hg-kafli" style="font-weight:800;margin:12px 0 2px">Skipting tekna ' + g.ar + ' · smelltu til að sía</div>'
+      + '<div class="hg-kort" role="group" aria-label="Sía eftir tegund">'
+      + '<button type="button" class="hg-teg" data-hg-teg="" aria-pressed="' + (!s.teg) + '"><span>Allt</span><b>' + m(iAr) + '</b><span>100 %</span></button>'
+      + TEG.filter((x) => x[0] !== 'oflokkad' || (T.oflokkad && T.oflokkad[A])).map((x) => { const v = (T[x[0]] || [])[A] || 0;
+        return '<button type="button" class="hg-teg" data-hg-teg="' + x[0] + '" aria-pressed="' + (s.teg === x[0]) + '" title="' + esc(x[2] || x[1]) + '"><span>' + x[1] + '</span><b>' + pr(v, iAr) + '</b><span>' + kr(v) + ' kr.</span></button>'; }).join('') + '</div>'
+      + (s.teg ? (() => { const x = TEG.find((y) => y[0] === s.teg) || TEG[0], a = T[s.teg] || [];
+          return mTafla(g, [
+            { heiti: x[1] + ' (án vsk)', a: a, kl: 'hg-alls' },
+            { heiti: 'hlutfall af tekjum mánaðarins', a: a.map((v, i) => (sl.samtals[i] ? v / sl.samtals[i] : 0)), snid: (v) => pr(v, 1), kl: 'hg-undir' },
+            { heiti: 'Allar tekjur til samanburðar', a: sl.samtals, kl: 'hg-undir' },
+          ]) + '<div style="font-size:13px;color:#555;margin-top:4px">' + esc(x[2] ? x[1] + ': ' + x[2] + '. ' : '') + 'Stólpi er flokkaður eftir línum reikningsins (Akstur eða Skýrslugerð = úttekt). <button class="rg-tool" data-hg="tegund-hragogn">Sjá sölurnar →</button></div>'; })()
+        : mTafla(g, [
         { heiti: 'Stólpi (áætlað án vsk)', a: sl.stolpi },
         { heiti: 'Appið', a: sl.tekjur },
         { heiti: 'Samtals án vsk', a: sl.samtals, kl: 'hg-alls' },
-        { heiti: 'þar af úttektir', a: T.uttekt, kl: 'hg-undir' },
-        { heiti: 'þar af kerfi', a: T.kerfi, kl: 'hg-undir' },
-        { heiti: 'þar af búð / söluborð', a: T.bud, kl: 'hg-undir' },
+        { heiti: 'þar af úttektir slökkvitækja', a: T.uttekt, kl: 'hg-undir' },
+        { heiti: 'þar af úttektir kerfa', a: T.kerfi, kl: 'hg-undir' },
+        { heiti: 'þar af búðarsala', a: T.bud, kl: 'hg-undir' },
         { heiti: 'þar af óflokkað', a: T.oflokkad, kl: 'hg-undir' },
-      ]);
+      ]));
     if (sol) html += bru(sol, app);
     html += '<div class="hg-box"><b>Hvaða tala er hvað?</b><br>'
       + '• <b>Þessi tafla</b> = Rekstrarskýrslan, upp á krónu: lokaðar sölur án vsk, dagsettar á söludegi. Kreditnóta fylgir mánuði sölunnar sem hún leiðréttir, svo liðnir mánuðir geta breyst.<br>'
@@ -166,6 +185,7 @@
       if (s.man && String(dagsRadar(r) || '').slice(5, 7) !== s.man) return false;
       if (HAFA_TELST[tafla] && s.sia === 'ja' && !r.telst) return false;
       if (HAFA_TELST[tafla] && s.sia === 'nei' && r.telst) return false;
+      if (s.teg && (tafla === 'solur' || tafla === 'stolpi') && tegundAf(tafla === 'solur' ? r.tegund : r.tegund_solu) !== s.teg) return false;
       if (tafla === 'teya' && s.sia === 'oparad' && r.stada !== 'Óparað') return false;
       if (tafla === 'banki' && s.sia === 'inn' && !(r.upphaed > 0)) return false;
       if (tafla === 'banki' && s.sia === 'ut' && !(r.upphaed < 0)) return false;
@@ -183,6 +203,7 @@
     const stik = '<div class="hg-stik">' + arVal()
       + '<label>Mánuður <select id="hg-man"><option value="">Allt árið</option>' + MANL.map((n, i) => { const v = String(i + 1).padStart(2, '0'); return '<option value="' + v + '"' + (s.man === v ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>'
       + (siur.length > 1 ? '<label>Sýna <select id="hg-sia">' + siur.map((x) => '<option value="' + x[0] + '"' + (s.sia === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' : '')
+      + (tafla === 'solur' || tafla === 'stolpi' ? '<label>Tegund <select id="hg-teg"><option value="">Allar</option>' + TEG.map((x) => '<option value="' + x[0] + '"' + (s.teg === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' : '')
       + '<input id="hg-leit" type="search" placeholder="Leita (nafn, kt, nr, upphæð)" value="' + esc(s.leit) + '" style="flex:1 1 200px">'
       + '<button class="rg-tool" data-hg="csv">⬇ Excel (CSV)</button></div>';
     const skyr = tafla === 'solur' ? 'Hver sala í appinu sem var stofnuð á árinu eða leiðréttir sölu ársins. „Í tekjum“ fylgir reglu Rekstrarskýrslunnar; summan er aðeins af raðum sem teljast.'
@@ -224,11 +245,13 @@
     if (view._hgTengt) return; view._hgTengt = true;
     view.addEventListener('click', (e) => {
       if (!view.querySelector('#bk-hg')) return;
-      const t = e.target.closest('[data-hg],[data-hg-tafla]'); if (!t) return;
+      const t = e.target.closest('[data-hg],[data-hg-tafla],[data-hg-teg]'); if (!t) return;
+      if (t.dataset.hgTeg != null) { s.teg = t.dataset.hgTeg; return synaTekjur(); }
       if (t.dataset.hgTafla) { s.tafla[felag] = t.dataset.hgTafla; s.sia = 'allt'; s.synd = 300; return synaHragogn(); }
       const k = t.dataset.hg;
       if (k === 'aftur') return ham === 'tekjur' ? synaTekjur() : synaHragogn();
       if (k === 'csv') return csv();
+      if (k === 'tegund-hragogn') { s.tafla[felag] = 'solur'; s.sia = 'ja'; const sv = view.querySelector('[data-syn="hragogn"]'); if (sv) sv.click(); return; }
       if (k === 'fleiri') { s.synd += 500; return teiknaHragogn(); }
       if (k === 'hragogn' && window.bokFelag) { const sv = view.querySelector('[data-syn="hragogn"]'); if (sv) sv.click(); }
     });
@@ -236,6 +259,7 @@
       if (!view.querySelector('#bk-hg')) return;
       if (e.target.id === 'hg-ar') { s.ar = +e.target.value; s.synd = 300; return ham === 'tekjur' ? synaTekjur() : synaHragogn(); }
       if (e.target.id === 'hg-man') { s.man = e.target.value; s.synd = 300; return teiknaHragogn(); }
+      if (e.target.id === 'hg-teg') { s.teg = e.target.value; s.synd = 300; return teiknaHragogn(); }
       if (e.target.id === 'hg-sia') { s.sia = e.target.value; s.synd = 300; return teiknaHragogn(); }
     });
     let bid = 0;
