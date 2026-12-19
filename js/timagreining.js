@@ -463,6 +463,28 @@
     return { html, n: sjaRodir.length, alls: rodir.length, fravN };
   }
 
+  // Hrá Tímavera-gögn (19.12.2026, Agnar: „tengdu hráa tímaveru linkinn inn á Tímagreiningu“). Síðan timavera-gogn.html er hub-flipinn
+  // „timaveragogn“; hún les val úr slóðinni (t, fra, til, vk) og slóðin vinnur gegn vistuðu vali. Hrein fyrirspurn, prófuð í test/timagreining-hra-hlekkur.test.js.
+  // verk = heiti eins og Tímavera skráir þau (r.verk), ekki samræmda heitið — síðan ber saman við hráu heitin.
+  function hraSlod(ar, nuAr, verk) {
+    const q = [];
+    if (Number(ar) === Number(nuAr)) q.push('t=arid');
+    else q.push('t=val', 'fra=' + ar + '-01-01', 'til=' + ar + '-12-31');
+    const vk = [...new Set((verk || []).filter(v => typeof v === 'string' && v && v !== '(ekkert verk)'))].map(v => v.replace(/\|/g, ' '));
+    if (vk.length) q.push('vk=' + vk.map(encodeURIComponent).join('%7C'));
+    return q.join('&');
+  }
+  function opnaHra(slod) {
+    try {
+      const u = ui(); if (!u) return false;
+      window.__tvgSlod = slod || '';              // renderTimaveraGogn (index.html) les hana einu sinni
+      u.activeTab = 'timaveragogn';
+      if (typeof save === 'function') save();
+      if (typeof window.render === 'function') window.render();
+      return true;
+    } catch (_) { return false; }
+  }
+
   function panel(nr, titill, undir, efni, cls) {
     return '<section class="boss-panel tg-panel' + (cls ? ' ' + cls : '') + '"><div class="boss-panel-head"><span class="boss-plate">' + nr + '</span><h2 class="tg-h">' + titill + (undir ? '<small>' + undir + '</small>' : '') + '</h2></div><div class="tg-body">' + efni + '</div></section>';
   }
@@ -477,10 +499,12 @@
     const u = ui() || {};
     let ar = Number(u.timagreining_ar) || nuAr; if (ar > nuAr || ar < nuAr - 2) ar = nuAr;
     const arVal = '<select data-tg-ar aria-label="Ár">' + [nuAr, nuAr - 1, nuAr - 2].map(y => '<option value="' + y + '"' + (y === ar ? ' selected' : '') + '>' + y + '</option>').join('') + '</select>';
-    el.innerHTML = '<div class="tg-wrap"><div class="tg-top"><h1 class="boss-h1">Tímagreining ' + ar + '</h1>' + arVal + '</div>'
+    el.innerHTML = '<div class="tg-wrap"><div class="tg-top"><h1 class="boss-h1">Tímagreining ' + ar + '</h1>' + arVal
+      + '<button type="button" class="tg-btn tg-hra" data-tg-hra title="Allar færslur ársins úr Tímaveru, hráar: stimplanir, breytingasaga og athugasemdir">🗃 Hrá Tímavera-gögn</button></div>'
       + '<div class="tg-sub">Öll Tímavera ársins — allir starfsmenn, öll verk — flokkuð og borin saman við það sem var rukkað. Tímar einstaks greiðanda: Viðskiptavinir → greiðandi → Tímar.</div>'
       + '<div id="tg-efni"><div class="tg-muted">Sæki alla Tímaveru ' + ar + ', rukkaða tíma og yfirferð…</div></div></div>';
     el.querySelector('[data-tg-ar]').addEventListener('change', e => { vista('timagreining_ar', Number(e.target.value) || nuAr); render(el); });
+    el.querySelector('[data-tg-hra]').addEventListener('click', () => opnaHra(hraSlod(ar, nuAr, [])));
     const box = el.querySelector('#tg-efni');
     const [data, rk, metaRows] = await Promise.all([saekjaTimaveru(ar), saekjaRukkad(ar), saekjaMeta(ar)]);
     if (!box.isConnected) return;
@@ -821,7 +845,8 @@
       const f = fl(vfSel), annad = !G1 && ANNAD.indexOf(f) >= 0;
       const kunni = (G1 && G1.kunni) || (M1 && M1.kunni) || '';
       let h = '<div class="tg-vf-sh"><div><h3>' + esc(vfSel) + '</h3>' + (kunni ? '<div class="tg-muted" style="margin:2px 0 0">' + esc(kunni) + '</div>' : '') + '</div>'
-        + '<button type="button" class="tg-yf-nav" data-tgv-loka aria-label="Loka verkinu" title="Aftur í lista verka">✕</button></div>';
+        + '<span style="display:flex;gap:6px;flex-shrink:0"><button type="button" class="tg-yf-nav" data-tgv-hra title="Hráar færslur þessa verks ' + ar + ' úr Tímaveru (stimplanir, breytingasaga, athugasemdir)">🗃 Hrá gögn</button>'
+        + '<button type="button" class="tg-yf-nav" data-tgv-loka aria-label="Loka verkinu" title="Aftur í lista verka">✕</button></span></div>';
       if (G1) h += '<div class="tg-vf-sum">' + (URSK[G1.urskurdur] ? '<span class="tg-vf-st ' + URSK[G1.urskurdur][0] + '">' + URSK[G1.urskurdur][1] + '</span> ' : '')
         + '<b>' + klst(G1.klst) + '</b> klst í Tímaveru ' + ar + ' · rukkað ' + klst(G1.rukkad + G1.samreiknad) + ' · á efnislista, ósent ' + klst(G1.drog)
         + (G1.orukkad > 0.05 ? ' · <b class="tg-vf-rautt">vantar ' + klst(G1.orukkad) + '</b>' : '') + (G1.igangi > 0.05 ? ' · í gangi ' + klst(G1.igangi) : '') + '</div>';
@@ -872,6 +897,11 @@
         vfSel = v.dataset.tgvVerk; teiknaVinnu();
         if (!breitt()) { const s = vinnaEl.querySelector('[data-tgv-side]'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
         return;
+      }
+      if (e.target.closest('[data-tgv-hra]') && vfSel) {
+        // Hráa síðan ber saman við heitin eins og Tímavera skráir þau, ekki samræmda heitið — safna öllum hráum heitum verksins.
+        const hrar = [...new Set(rows.filter(r => canon(r.verk) === vfSel).map(r => r.verk))];
+        opnaHra(hraSlod(ar, nuAr, hrar.length ? hrar : [vfSel])); return;
       }
       if (e.target.closest('[data-tgv-loka]')) { vfSel = null; teiknaVinnu(); return; }
       const ef = e.target.closest('[data-tgv-efn]');
@@ -944,5 +974,5 @@
     saekjaGang(ar).then(g => { gang = g || null; if (box.isConnected) renderAlt(); });
   }
 
-  window.BhTimagreining = { render, _: { hopaFaerslur, stadaManadar, flokkaGleymt, manNafn, dagTxt, hm, fylkiHtml, fylkiReitur, fylkiRodir } };
+  window.BhTimagreining = { render, _: { hopaFaerslur, stadaManadar, flokkaGleymt, manNafn, dagTxt, hm, fylkiHtml, fylkiReitur, fylkiRodir, hraSlod } };
 })();

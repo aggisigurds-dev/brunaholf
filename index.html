@@ -1442,7 +1442,7 @@ body[data-tab="reikningatenglar"] #luna-fab{display:none !important}
 <script src="/js/afkost.js?v=20261014b" defer></script>
 <script src="/js/tima-flokkar.js?v=20261213a"></script>
 <script src="/js/vidbot-regla.js?v=20261216b"></script>
-<script src="/js/timagreining.js?v=20261218i" defer></script>
+<script src="/js/timagreining.js?v=20261219a" defer></script>
 <script src="/js/nlsh-sections.js?v=20261111b" defer></script>
 <script src="/js/nlsh-stada.js?v=20261217a" defer></script>
 <script src="/js/viewmode.js?v=20261213h" defer></script>
@@ -3419,7 +3419,9 @@ function renderTimagreining(t){
   if (window.BhTimagreining) keyra(); else setTimeout(keyra, 600);
 }
 function renderTimaveraGogn(t){
-  $view.innerHTML = '<iframe id="tvg-embed" src="/timavera-gogn.html?v=' + Date.now() + '" title="Tímavera · hrá gögn" style="width:100%;border:0;display:block;background:var(--bg)"></iframe>';
+  // Tímagreining (js/timagreining.js) getur opnað flipann með vali í slóðinni (t, fra, til, vk) — window.__tvgSlod, lesið einu sinni (19.12.2026).
+  const tvgSlod = (typeof window.__tvgSlod === 'string' && window.__tvgSlod) ? '&' + window.__tvgSlod : ''; window.__tvgSlod = '';
+  $view.innerHTML = '<iframe id="tvg-embed" src="/timavera-gogn.html?v=' + Date.now() + tvgSlod + '" title="Tímavera · hrá gögn" style="width:100%;border:0;display:block;background:var(--bg)"></iframe>';
   const fit = () => { const f = document.getElementById('tvg-embed'); if(!f) return; const top = f.getBoundingClientRect().top; f.style.height = Math.max(460, window.innerHeight - top) + 'px'; };
   fit();
   if(!window.__tvgFitBound){ window.__tvgFitBound = true; window.addEventListener('resize', () => { if(document.getElementById('tvg-embed')) fit(); }); }
