@@ -66,10 +66,35 @@ test('index.html: skriftan er hlaðin, stikan er í skelinni og hakreitir eru b�
   assert.ok(idx.indexOf('${pakkiHak(') > 0 && idx.indexOf('${pakkiHak(') < idx.indexOf("${t2chk||''}<span class=\"ky-caret2\">"));
 });
 
-test('index.html: aðeins raðir með verkstað og mánuð (og ekki viðbótardrög eða falin) fá hakreit', () => {
+test('index.html: HVER röð fær hakreit (Agnar 19.12: „leyfðu mér að haka við hvað sem er“) — líka Payday-kröfur og kröfur án verkstaðar/mánaðar', () => {
   const m = /function pakkiHaegt\(inv\)\{([^}]*)\}/.exec(idx);
   assert.ok(m, 'pakkiHaegt vantar');
-  assert.match(m[1], /inv\.worksite/); assert.match(m[1], /inv\.work_month/); assert.match(m[1], /inv\.vidbot/); assert.match(m[1], /inv\._hidden/);
+  assert.match(m[1], /inv\.inv_key/);
+  for (const bann of ['inv.worksite', 'inv.work_month', 'inv.vidbot', 'inv._hidden']) assert.ok(!m[1].includes(bann), 'pakkiHaegt má ekki útiloka á ' + bann);
+  // pakkiHak má ekki lengur sía á þrep (áður aðeins 2 og 3 — Payday-kröfur þrepsins 1 fengu engan reit)
+  const i = idx.indexOf('function pakkiHak(inv, tier){');
+  assert.ok(i > 0); assert.ok(!/tier===2/.test(idx.slice(i, i + 200)), 'pakkiHak síar enn á þrep');
+  // fyrirtækjahakið tekur þrep 1 með
+  assert.match(idx, /\$\{pakkiCoHak\(\[\.\.\.\(\(c\.t\[1\]\|\|\{\}\)\.invoices\|\|\[\]\)/);
+});
+
+test('index.html: Payday-krafa fær verkstað+mánuð úr dröginu sem hangir á henni (pakki_skjol); án þess fer hún með sem „VANTAR“', () => {
+  const i = idx.indexOf('function pakkiSkjol(iv)');
+  assert.ok(i > 0);
+  const f = idx.slice(i, i + 600);
+  assert.match(f, /iv\.worksite && iv\.work_month/); assert.match(f, /iv\.pakki_skjol/);
+  assert.match(idx, /items\.push\(\{ ws:p\.ws, wm:p\.wm,/);
+  const bru = fs.readFileSync(path.join(__dirname, '..', 'netlify', 'functions', 'krofu-yfirlit-bru.js'), 'utf8');
+  assert.match(bru, /pakki_skjol: skjolEftirPayday\.get\(String\(r\.id\)\)/);
+  assert.match(bru, /baetaSkjol\(hit\.id, d\.worksite_name, d\.work_month\)/);
+});
+
+test('samantekt: krafa án verkstaðar/mánaðar nefnist á R-númeri eða kúnna í „Vantar“-listanum', () => {
+  assert.strictEqual(K.krafaTxt({ nr: 'R-404', ws: '', wm: '', kunni: 'Jáverk' }), 'Krafa R-404');
+  assert.strictEqual(K.krafaTxt({ ws: '', wm: '', kunni: 'Jáverk' }), 'Jáverk');
+  assert.strictEqual(K.krafaTxt({ ws: 'Nesvellir 4', wm: '2026-09' }), 'Nesvellir 4 · september 2026');
+  const s = K.samantekt({ pageCount: 0, krofur: [{ nr: 'R-404', ws: '', wm: '', bls_fra: 0, vantar: ['Krafan er ekki tengd verkstað og mánuði'] }] });
+  assert.deepStrictEqual(s.vantar, [{ krafa: 'Krafa R-404', hvad: 'Krafan er ekki tengd verkstað og mánuði' }]);
 });
 
 test('theme.css: stikan er sýnileg aðeins þegar hakað er og fylgir sameina-stikunni í útliti', () => {

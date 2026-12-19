@@ -94,10 +94,18 @@ exports.handler = async (event) => {
   const wsEftirKt = einnAf(cwmap, (r) => tolur(r.kt_greidanda));
   const wsEftirNafni = einnAf(cwmap.concat(pguide), (r) => nafnLykill(r.customer_name));
   const wsEftirPayday = new Map();
-  for (const d of drafts) if (d.payday_invoice_id != null && d.worksite_name) wsEftirPayday.set(String(d.payday_invoice_id), d.worksite_name);
+  // 19.12.2026 (📑 PDF-pakki, Agnar: „leyfðu mér að haka við hvað sem er"): Payday-röð fær líka verkstað + vinnumánuð draganna sem hanga á
+  // henni (`pakki_skjol`), svo Efnislisti og Tímaskýrsla finnist fyrir kröfu sem er þegar send. Samreikningur á fleiri mánuði gefur fleiri pör.
+  const skjolEftirPayday = new Map();
+  const baetaSkjol = (id, ws, wm) => {
+    if (id == null || !ws || !wm) return;
+    const k = String(id), a = skjolEftirPayday.get(k) || skjolEftirPayday.set(k, []).get(k);
+    if (!a.some((x) => x.ws === ws && x.wm === String(wm))) a.push({ ws, wm: String(wm) });
+  };
+  for (const d of drafts) if (d.payday_invoice_id != null && d.worksite_name) { wsEftirPayday.set(String(d.payday_invoice_id), d.worksite_name); baetaSkjol(d.payday_invoice_id, d.worksite_name, d.work_month); }
   const finnaVerkstad = (r) => {
     const dragid = wsEftirPayday.get(String(r.id));
-    if (dragid) return { worksite: dragid, worksite_src: 'drag' };
+    if (dragid) return { worksite: dragid, worksite_src: 'drag', pakki_skjol: skjolEftirPayday.get(String(r.id)) || null };
     const ktw = wsEftirKt.get(tolur(r.kt_greidanda));
     if (ktw) return { worksite: ktw, worksite_src: 'kt' };
     const nw = wsEftirNafni.get(nafnLykill(r.customer_name));
@@ -128,7 +136,7 @@ exports.handler = async (event) => {
   const tillogur = K.porunTillogur({ drafts, invoices, resolvePayer, metaBy, tenging: sjalfvirkTenging });
   for (const d of drafts) {                    // Payday-röðin fær verkstaðinn úr drögunum
     const hit = sjalfvirkTenging.get(K.draftKey(d));
-    if (hit && !wsEftirPayday.has(String(hit.id))) wsEftirPayday.set(String(hit.id), d.worksite_name);
+    if (hit && !wsEftirPayday.has(String(hit.id))) { wsEftirPayday.set(String(hit.id), d.worksite_name); baetaSkjol(hit.id, d.worksite_name, d.work_month); }
   }
 
   // ---- tvítekin Payday-drög (01.11.2026): drög á sömu kt og upphæð og ÓGREIDDUR Payday-reikningur teljast ekki aftur sem ósend ----

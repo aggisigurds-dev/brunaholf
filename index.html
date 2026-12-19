@@ -1451,7 +1451,7 @@ body[data-tab="reikningatenglar"] #luna-fab{display:none !important}
 <!-- 16.12.2026: hvaða skjöl „Senda í bókun" býður og hakar (Payday-reikningur aldrei viðhengi, ein útgáfa Efnislista, rétt ending) -->
 <script src="/js/bokun-skjol.js?v=20261216a" defer></script>
 <!-- 19.12.2026: „📑 PDF-pakki til yfirferðar“ í Kröfu yfirliti (haka við kröfur → Efnislisti + Tímaskýrsla hverrar í eitt PDF) -->
-<script src="/js/krofu-pakki.js?v=20261219b" defer></script>
+<script src="/js/krofu-pakki.js?v=20261219c" defer></script>
 <script src="/js/adgangur-hub.js?v=20261103a" defer></script>
 <!-- 02.12.2026: Bókhald — lyklastýring (flipinn „Bókhald“); renderBokhald(t, $view) -->
 <script src="/js/bokhald-innholf.js?v=20261205c" defer></script>
@@ -18035,11 +18035,19 @@ async function renderKrofuyfirlit(t){
       ? `<input type="checkbox" class="kyf-t2-chk" data-key="${esc(inv.inv_key)}" ${t2Selected.has(inv.inv_key)?'checked':''} onclick="event.stopPropagation()" style="width:15px;height:15px;cursor:pointer;flex-shrink:0;accent-color:var(--gold-600);margin-right:2px">`
       : '';
   }
-  // 📑 PDF-pakki til yfirferðar (19.12.2026): röð er hæf ef hún á verkstað og mánuð — þá á hún Efnislista/Tímaskýrslu í
-  // efnislisti_documents. Viðbótardrög (vidbot: tímarnir eru inni í drögunum sjálfum) og falin röð fá engan hakreit.
-  function pakkiHaegt(inv){ return !!(inv && inv.worksite && inv.work_month && !inv.vidbot && !inv._hidden); }
+  // 📑 PDF-pakki til yfirferðar (19.12.2026): HVER röð má haka við (Agnar: „leyfðu mér að haka við hvað sem er“) — líka kröfur sem eru
+  // þegar í Payday og kröfur án verkstaðar/mánaðar. Efnislisti/Tímaskýrsla finnast í efnislisti_documents eftir verkstað + mánuði;
+  // vanti þau stendur það á forsíðu PDF-sins („VANTAR“) í stað þess að reiturinn vanti.
+  function pakkiHaegt(inv){ return !!(inv && inv.inv_key); }
+  // Verkstaður + mánuður sem skjölin eru geymd undir. Drög bera hvort tveggja; Payday-krafa fær það úr dröginu sem hangir á henni
+  // (pakki_skjol, getur verið fleiri en einn mánuður ef samreikningur); annars tómt → „VANTAR“ á forsíðunni.
+  function pakkiSkjol(iv){
+    if(iv.worksite && iv.work_month) return [{ ws: iv.worksite, wm: iv.work_month }];
+    if(Array.isArray(iv.pakki_skjol) && iv.pakki_skjol.length) return iv.pakki_skjol.map(x=>({ ws: x.ws, wm: x.wm }));
+    return [{ ws: iv.worksite || '', wm: '' }];
+  }
   function pakkiHak(inv, tier){
-    if(!(tier===2 || tier===3) || !pakkiHaegt(inv)) return '';
+    if(!pakkiHaegt(inv)) return '';
     return `<label class="kyf-pk-hak" title="Haka við til að setja Efnislista og Tímaskýrslu þessarar kröfu í PDF-pakka til yfirferðar"><input type="checkbox" class="kyf-pk-chk" data-key="${esc(inv.inv_key)}" ${pakkiVal.has(inv.inv_key)?'checked':''} aria-label="Velja kröfuna í PDF-pakka"></label>`;
   }
   // Hakreitur á fyrirtækjaspjaldinu: velur/afvelur allar hæfar kröfur þess (hálfhakað þegar aðeins sumar eru valdar).
@@ -18129,7 +18137,7 @@ async function renderKrofuyfirlit(t){
       <div class="ky-card ${cardAcc(c)}">
         <div class="ky-card-head" role="button" tabindex="0" title="Smelltu til að opna/loka">
           <span class="ky-caret">▾</span>
-          ${pakkiCoHak([...((c.t[2]||{}).invoices||[]), ...((c.t['3o']||{}).invoices||[]), ...((c.t['2c']||{}).invoices||[]), ...((c.t[3]||{}).invoices||[])])}
+          ${pakkiCoHak([...((c.t[1]||{}).invoices||[]), ...((c.t[2]||{}).invoices||[]), ...((c.t['3o']||{}).invoices||[]), ...((c.t['2c']||{}).invoices||[]), ...((c.t[3]||{}).invoices||[])])}
           ${bannerMynd([...((c.t[1]||{}).invoices||[]), ...((c.t[2]||{}).invoices||[]), ...((c.t['3o']||{}).invoices||[]), ...((c.t['2c']||{}).invoices||[]), ...((c.t[3]||{}).invoices||[])])}
           <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
             <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">${nafnTengill(c.customer, c.kt, wsDisp(c.customer)||'(óþekkt)')}${c.kt?`<span class="ky-kt">kt ${esc(ktFmt(c.kt))}</span>`:''}${greidHaus([...((c.t[2]||{}).invoices||[]), ...((c.t['3o']||{}).invoices||[]), ...((c.t['2c']||{}).invoices||[]), ...((c.t[3]||{}).invoices||[])], c.customer, c.kt)}</div>
@@ -19573,7 +19581,11 @@ async function renderKrofuyfirlit(t){
     const items = [];
     for(const key of pakkiVal.keys()){
       const f = pakkiFinna(key); if(!f) continue;
-      items.push({ ws:f.iv.worksite, wm:f.iv.work_month, kunni:f.d.customer||'', upphaed:f.iv.amount, klst:wfNums(f.iv).hours });
+      const nr = f.iv.tilvisun ? 'R-'+f.iv.tilvisun : '';
+      // Samreikningur á fleiri mánuði → ein lína á mánuð; upphæð og klst aðeins á fyrstu línunni svo samtalan tvítelst ekki.
+      pakkiSkjol(f.iv).forEach((p, j)=>{
+        items.push({ ws:p.ws, wm:p.wm, kunni:f.d.customer||'', nr, upphaed: j===0 ? f.iv.amount : null, klst: (j===0 && f.iv.work_month) ? wfNums(f.iv).hours : null });
+      });
     }
     pakkiHreinsaNidurstodu(); pakkiBusy = true; updatePakkiBar();
     let res; try{ res = await PK.saekja(items); }catch(e){ res = { ok:false, villa:String((e&&e.message)||e), krofur:[] }; }

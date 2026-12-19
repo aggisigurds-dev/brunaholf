@@ -52,11 +52,18 @@ function hreinsaKrofur(hrattIn) {
   const sed = new Set(), ut = [];
   for (const k of hrattIn) {
     const ws = String((k && k.ws) || '').trim(), wm = String((k && k.wm) || '').trim();
-    if (!ws || ws.length > 120 || !/^\d{4}-(0[1-9]|1[0-2])$/.test(wm)) return { villa: 'Krafa án verkstaðar eða mánaðar (' + ws.slice(0, 40) + ' ' + wm.slice(0, 10) + ').' };
-    if (sed.has(ws + '|' + wm)) continue;             // sama verk og mánuður tvisvar → einu sinni
-    sed.add(ws + '|' + wm);
+    const kunni = String((k && k.kunni) || '').trim().slice(0, 80), nr = String((k && k.nr) || '').trim().slice(0, 24);
+    // 19.12.2026: hvaða krafa sem er má vera með. Krafa sem á hvorki verkstað né vinnumánuð (t.d. Payday-krafa án drags) fær enga
+    // skjalaleit — hún stendur á forsíðunni með „VANTAR“ — en verður að bera eitthvað til að þekkja hana á (nafn eða R-númer).
+    if (ws.length > 120 || (wm && !/^\d{4}-(0[1-9]|1[0-2])$/.test(wm))) return { villa: 'Ógild krafa (' + ws.slice(0, 40) + ' ' + wm.slice(0, 10) + ').' };
+    if (!ws && !wm && !kunni && !nr) return { villa: 'Krafa án nafns, verkstaðar og mánaðar.' };
+    const gilt = !!(ws && wm);
+    if (gilt) {
+      if (sed.has(ws + '|' + wm)) continue;           // sama verk og mánuður tvisvar → einu sinni
+      sed.add(ws + '|' + wm);
+    }
     const tala = (v) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : null);
-    ut.push({ ws, wm, kunni: String((k && k.kunni) || '').trim().slice(0, 80), upphaed: tala(k && k.upphaed), klst: tala(k && k.klst) });
+    ut.push({ ws, wm, kunni, nr, upphaed: tala(k && k.upphaed), klst: tala(k && k.klst) });
   }
   return { krofur: ut };
 }
@@ -126,6 +133,12 @@ function styttaTil(font, s, stærd, breidd) {
   return t.replace(/\s+$/, '') + '...';
 }
 
+// Önnur lína kröfunnar á forsíðunni: R-númer · verkstaður · mánuður — aðeins það sem er til (krafa án drags hefur kannski bara R-númerið).
+function undirtexti(l) {
+  const hlutar = [l.nr ? 'Krafa ' + l.nr : null, l.ws || null, l.wm ? manudurTxt(l.wm) : null].filter(Boolean);
+  return hlutar.join(' · ') || '(engar upplýsingar um verk)';
+}
+
 async function teiknaForsidu(out, linur, ctx) {
   const f = await out.embedFont(StandardFonts.Helvetica), fb = await out.embedFont(StandardFonts.HelveticaBold);
   const sida = out.insertPage(0, [595.28, 841.89]);
@@ -151,8 +164,8 @@ async function teiknaForsidu(out, linur, ctx) {
   linur.forEach((l, i) => {
     sida.drawLine({ start: { x: M, y: y + 10 }, end: { x: W - M, y: y + 10 }, thickness: 0.5, color: lina });
     t(String(i + 1), X.nr, y - 4, { stærd: 10, litur: grar });
-    t(styttaTil(fb, l.kunni || l.ws, 10.5, X.klst - X.nafn - 8), X.nafn, y - 4, { feitt: true, stærd: 10.5 });
-    t(styttaTil(f, l.ws + ' · ' + manudurTxt(l.wm), 9, X.klst - X.nafn - 8), X.nafn, y - 16, { stærd: 9, litur: grar });
+    t(styttaTil(fb, l.kunni || l.ws || l.nr, 10.5, X.klst - X.nafn - 8), X.nafn, y - 4, { feitt: true, stærd: 10.5 });
+    t(styttaTil(f, undirtexti(l), 9, X.klst - X.nafn - 8), X.nafn, y - 16, { stærd: 9, litur: grar });
     const fylgir = [l.efnislisti ? 'Efnislisti' : null, l.timaskyrsla ? 'Tímaskýrsla' : null, l.timaIEfn ? 'Tímaskýrsla (í sama skjali)' : null].filter(Boolean).join(' + ');
     t(styttaTil(f, l.vantar.length ? 'VANTAR: ' + l.vantar.join('; ') : 'Fylgir: ' + fylgir, 8, X.klst - X.nafn - 8), X.nafn, y - 27, { stærd: 8, litur: l.vantar.length ? rgb(0.72, 0.16, 0.12) : grar, feitt: !!l.vantar.length });
     if (l.klst != null) t(klstTxt(l.klst), X.klst, y - 4, { stærd: 10 });
@@ -181,6 +194,10 @@ async function byggjaPakka(krofur, deps, nu) {
   const linur = [];
   // Allt sótt samhliða; samsetningin sjálf í röð.
   const sott = await Promise.all(krofur.map(async (k) => {
+    // Engin skjalaleit án verkstaðar OG mánaðar (Efnislisti og Tímaskýrsla eru geymd undir þeim).
+    if (!k.ws || !k.wm) {
+      return { k, v: { efn: null, tima: null, timaIEfn: false, vantar: [k.ws ? 'Enginn vinnumánuður tengdur við kröfuna — Efnislisti og Tímaskýrsla finnast ekki' : 'Krafan er ekki tengd verkstað og mánuði — Efnislisti og Tímaskýrsla finnast ekki'] } };
+    }
     try {
       const docs = await deps.lesaSkjol(k.ws, k.wm);
       const v = veljaSkjol(docs);
@@ -194,7 +211,7 @@ async function byggjaPakka(krofur, deps, nu) {
 
   let bls = 2;                                          // blaðsíða 1 er forsíðan
   for (const s of sott) {
-    const lina = { ws: s.k.ws, wm: s.k.wm, kunni: s.k.kunni, upphaed: s.k.upphaed, klst: s.k.klst, vantar: [].concat(s.v.vantar), efnislisti: null, timaskyrsla: null, timaIEfn: false, bls_fra: 0, bls_til: 0 };
+    const lina = { ws: s.k.ws, wm: s.k.wm, kunni: s.k.kunni, nr: s.k.nr || '', upphaed: s.k.upphaed, klst: s.k.klst, vantar: [].concat(s.v.vantar), efnislisti: null, timaskyrsla: null, timaIEfn: false, bls_fra: 0, bls_til: 0 };
     if (s.villa) lina.vantar.push('Gat ekki lesið skjöl: ' + s.villa.slice(0, 80));
     const baeta = async (bytes, nafn, lykill) => {
       if (!bytes) return;
@@ -237,7 +254,7 @@ exports.handler = async (event) => {
   try {
     const nu = new Date();
     const r = await byggjaPakka(h.krofur, { lesaSkjol, saekjaBaeti }, nu);
-    const yfirlit = (r.linur || []).map((l) => ({ ws: l.ws, wm: l.wm, bls_fra: l.bls_fra, bls_til: l.bls_til, efnislisti: l.efnislisti, timaskyrsla: l.timaskyrsla || l.timaIEfn, vantar: l.vantar }));
+    const yfirlit = (r.linur || []).map((l) => ({ ws: l.ws, wm: l.wm, nr: l.nr || '', kunni: l.kunni || '', bls_fra: l.bls_fra, bls_til: l.bls_til, efnislisti: l.efnislisti, timaskyrsla: l.timaskyrsla || l.timaIEfn, vantar: l.vantar }));
     if (r.tomt) return svar(422, { ok: false, error: 'Ekkert skjal fannst á völdum kröfum (Efnislisti eða Tímaskýrsla sem PDF).', krofur: yfirlit });
     if (r.bytes.length > MEST_PAKKI) return svar(413, { ok: false, error: 'Pakkinn er ' + (Math.round(r.bytes.length / 1048576 * 10) / 10) + ' MB — of stór til að sækja í einu. Veldu færri kröfur.', krofur: yfirlit });
     return svar(200, {
@@ -249,4 +266,4 @@ exports.handler = async (event) => {
   }
 };
 
-exports._ = { hreinsaKrofur, veljaSkjol, byggjaPakka, manudurTxt, kr, MEST_KROFUR };
+exports._ = { hreinsaKrofur, veljaSkjol, byggjaPakka, manudurTxt, undirtexti, kr, MEST_KROFUR };

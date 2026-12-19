@@ -32,10 +32,14 @@ T('hreinsaKrofur: tómt, of margt, ógildur mánuður, tvítök og tölur', () =
   assert.ok(P._.hreinsaKrofur(undefined).villa);
   assert.ok(P._.hreinsaKrofur(Array.from({ length: P._.MEST_KROFUR + 1 }, (_, i) => ({ ws: 'V' + i, wm: '2026-11' }))).villa);
   assert.ok(P._.hreinsaKrofur([{ ws: 'A', wm: '2026-13' }]).villa);
-  assert.ok(P._.hreinsaKrofur([{ ws: '', wm: '2026-11' }]).villa);
+  assert.ok(P._.hreinsaKrofur([{ ws: '', wm: '', kunni: '', nr: '' }]).villa);            // ekkert til að þekkja kröfuna á
+  // „hvað sem er“ (19.12.2026): krafa án verkstaðar/mánaðar kemst með ef hún ber nafn eða R-númer; tvær slíkar eru ekki tvítak
+  const h2 = P._.hreinsaKrofur([{ nr: 'R-404', kunni: 'Jáverk ehf.' }, { nr: 'R-405', kunni: 'Jáverk ehf.' }, { ws: 'Nesvellir 4', wm: '', nr: 'R-406' }]);
+  assert.ok(!h2.villa); assert.strictEqual(h2.krofur.length, 3);
+  assert.deepStrictEqual([h2.krofur[0].ws, h2.krofur[0].wm, h2.krofur[0].nr], ['', '', 'R-404']);
   const r = P._.hreinsaKrofur([{ ws: ' Nesvellir 4 ', wm: '2026-09', kunni: 'Reitir', upphaed: '198269', klst: 15.85 }, { ws: 'Nesvellir 4', wm: '2026-09' }, { ws: 'B', wm: '2026-10', upphaed: 'abc' }]);
   assert.strictEqual(r.krofur.length, 2);                                   // sama verk og mánuður tvisvar → einu sinni
-  assert.deepStrictEqual(r.krofur[0], { ws: 'Nesvellir 4', wm: '2026-09', kunni: 'Reitir', upphaed: 198269, klst: 15.85 });
+  assert.deepStrictEqual(r.krofur[0], { ws: 'Nesvellir 4', wm: '2026-09', kunni: 'Reitir', nr: '', upphaed: 198269, klst: 15.85 });
   assert.strictEqual(r.krofur[1].upphaed, null);                            // ekki tala → ekkert prentað
 });
 
@@ -120,6 +124,29 @@ T('byggjaPakka: forsíðan ber nöfn, upphæðir, „VANTAR“ og staðfestingu 
   const r2 = await P._.byggjaPakka([{ ws: 'A', wm: '2026-10', upphaed: 1000 }, { ws: 'Hnjúkamói 9', wm: '2026-10' }], { lesaSkjol: async (ws) => (ws === 'A' ? [] : [doc({ doc_type: 'efnislisti_timabok_pdf' })]), saekjaBaeti: async () => pdfMed(1) }, new Date());
   assert.ok((await forsidaTexti(r2.bytes)).includes('VANTAR'));
   assert.strictEqual((await P._.byggjaPakka([{ ws: 'A', wm: '2026-10' }], tomt, new Date())).tomt, true);
+});
+
+T('byggjaPakka: krafa án verkstaðar/mánaðar (t.d. Payday-krafa án drags) er með á forsíðunni sem „VANTAR“ — engin skjalaleit, hinar kröfurnar halda áfram', async () => {
+  const leit = [];
+  const deps = { lesaSkjol: async (ws, wm) => { leit.push(ws + '|' + wm); return [doc({ doc_type: 'efnislisti_timabok_pdf' })]; }, saekjaBaeti: async () => pdfMed(2) };
+  const r = await P._.byggjaPakka([
+    { ws: '', wm: '', kunni: 'Jáverk ehf.', nr: 'R-404', upphaed: 500000 },
+    { ws: 'Nesvellir 4', wm: '', kunni: 'Reitir ehf.', nr: 'R-406', upphaed: 1000 },
+    { ws: 'Nesvellir 4', wm: '2026-09', kunni: 'Reitir ehf.', nr: 'R-407', upphaed: 198269 },
+  ], deps, new Date('2026-12-19T12:00:00Z'));
+  assert.deepStrictEqual(leit, ['Nesvellir 4|2026-09']);                                     // aðeins sú sem á bæði verkstað og mánuð var flett upp
+  assert.strictEqual(r.pageCount, 1 + 2);
+  assert.match(r.linur[0].vantar.join(' '), /ekki tengd verkstað og mánuði/);
+  assert.match(r.linur[1].vantar.join(' '), /Enginn vinnumánuður/);
+  assert.strictEqual(r.linur[2].vantar.length, 0);
+  const txt = await forsidaTexti(r.bytes);
+  for (const s of ['Jáverk ehf.', 'Krafa R-404', 'Krafa R-406', 'VANTAR', '3 kröfur'])
+    assert.ok(txt.includes(s), 'forsíðan vantar: ' + s + '\n' + txt);
+  // allar kröfurnar án skjala → ekkert PDF (þjónninn svarar 422), forsíðan ein og sér er ekki pakki
+  const bara = await P._.byggjaPakka([{ nr: 'R-404', kunni: 'Jáverk ehf.' }], deps, new Date());
+  assert.strictEqual(bara.tomt, true);
+  assert.strictEqual(P._.undirtexti({ nr: 'R-404', ws: '', wm: '' }), 'Krafa R-404');
+  assert.strictEqual(P._.undirtexti({ nr: '', ws: 'Nesvellir 4', wm: '2026-09' }), 'Nesvellir 4 · September 2026');
 });
 
 T('byggjaPakka: skjal sem næst ekki eða er ekki PDF dettur út og kemur fram sem „vantar“ — hinar kröfurnar halda áfram', async () => {

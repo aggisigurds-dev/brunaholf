@@ -17,16 +17,21 @@
   function mb(bytes) { return bytes < 1048576 ? Math.max(1, Math.round(bytes / 1024)) + ' KB' : (Math.round(bytes / 104857.6) / 10).toString().replace('.', ',') + ' MB'; }
 
   /** Svar þjónsins → { yfirskrift, vantar:[{krafa, hvad}] } — textinn sem sést í stikunni eftir niðurhal. */
+  /** Heiti kröfu í „Vantar“-listanum: R-númer · verkstaður · mánuður — aðeins það sem er til (krafa án drags hefur kannski bara kúnnann). */
+  function krafaTxt(x) {
+    var h = [x.nr ? 'Krafa ' + x.nr : null, x.ws || null, x.wm ? manudur(x.wm) : null].filter(Boolean);
+    return h.join(' · ') || x.kunni || 'Krafa';
+  }
   function samantekt(res) {
     var k = (res && res.krofur) || [];
     var med = k.filter(function (x) { return x.bls_fra; }).length;
     var vantar = [];
-    k.forEach(function (x) { (x.vantar || []).forEach(function (v) { vantar.push({ krafa: x.ws + ' · ' + manudur(x.wm), hvad: v }); }); });
+    k.forEach(function (x) { (x.vantar || []).forEach(function (v) { vantar.push({ krafa: krafaTxt(x), hvad: v }); }); });
     var y = med + (med === 1 ? ' krafa' : ' kröfur') + ' · ' + (res.pageCount || 0) + ' blaðsíður' + (res.bytes ? ' · ' + mb(res.bytes) : '');
     return { yfirskrift: y, vantar: vantar };
   }
 
-  /** items: [{ ws, wm, kunni, upphaed, klst }] í þeirri röð sem hakað var. → { ok, blob, filename, pageCount, bytes, krofur } | { ok:false, villa, krofur } */
+  /** items: [{ ws, wm, kunni, nr, upphaed, klst }] (ws/wm mega vanta) í þeirri röð sem hakað var. → { ok, blob, filename, pageCount, bytes, krofur } | { ok:false, villa, krofur } */
   async function saekja(items) {
     var r;
     try {
@@ -60,7 +65,7 @@
     catch (e) { return !!(e && e.name === 'AbortError'); }   // hætt við = ekki villa
   }
 
-  var api = { samantekt: samantekt, manudur: manudur, saekja: saekja, nidurhal: nidurhal, geturDeilt: geturDeilt, deila: deila };
+  var api = { samantekt: samantekt, krafaTxt: krafaTxt, manudur: manudur, saekja: saekja, nidurhal: nidurhal, geturDeilt: geturDeilt, deila: deila };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.bhKrofuPakki = api;
 })();
