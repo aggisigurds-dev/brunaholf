@@ -19,6 +19,7 @@ test('samantekt: fjöldi krafna sem fengu síður, blaðsíður, stærð — og 
     { krafa: 'Fjarðagata 13-15 · febrúar 2026', hvad: 'Engin Tímaskýrsla vistuð' },
   ]);
   assert.strictEqual(K.samantekt({ pageCount: 3, krofur: [{ ws: 'A', wm: '2026-01', bls_fra: 2, bls_til: 3, vantar: [] }] }).yfirskrift, '1 krafa · 3 blaðsíður');
+  assert.strictEqual(K.samantekt({ pageCount: 4, bytes: 40646, krofur: [{ ws: 'A', wm: '2026-01', bls_fra: 2, bls_til: 4, vantar: [] }] }).yfirskrift, '1 krafa · 4 blaðsíður · 40 KB');   // ekki „0 MB“
 });
 
 test('saekja: sendir kröfurnar í réttri röð, skilar Blob úr base64 og lætur villur þjónsins ná til notandans', async () => {

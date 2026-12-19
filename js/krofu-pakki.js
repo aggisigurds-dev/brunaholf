@@ -14,7 +14,7 @@
     if (!m || +m[2] < 1 || +m[2] > 12) return String(wm || '');
     return MAN[+m[2] - 1] + ' ' + m[1];
   }
-  function mb(bytes) { return (Math.round(bytes / 104857.6) / 10).toString().replace('.', ',') + ' MB'; }
+  function mb(bytes) { return bytes < 1048576 ? Math.max(1, Math.round(bytes / 1024)) + ' KB' : (Math.round(bytes / 104857.6) / 10).toString().replace('.', ',') + ' MB'; }
 
   /** Svar þjónsins → { yfirskrift, vantar:[{krafa, hvad}] } — textinn sem sést í stikunni eftir niðurhal. */
   function samantekt(res) {
