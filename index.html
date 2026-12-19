@@ -87,7 +87,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://osfdzskyvisifcwyjkuk.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=IBM+Plex+Mono:wght@500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/theme.css?v=20261216porun">
+<link rel="stylesheet" href="/css/theme.css?v=20261219pakki">
 <script src="/js/verkstadur.js?v=20261216a"></script>
 <style>
 *{box-sizing:border-box}
@@ -1450,6 +1450,8 @@ body[data-tab="reikningatenglar"] #luna-fab{display:none !important}
 <script src="/js/utgafuvakt.js?v=20261116a" defer></script>
 <!-- 16.12.2026: hvaða skjöl „Senda í bókun" býður og hakar (Payday-reikningur aldrei viðhengi, ein útgáfa Efnislista, rétt ending) -->
 <script src="/js/bokun-skjol.js?v=20261216a" defer></script>
+<!-- 19.12.2026: „📑 PDF-pakki til yfirferðar“ í Kröfu yfirliti (haka við kröfur → Efnislisti + Tímaskýrsla hverrar í eitt PDF) -->
+<script src="/js/krofu-pakki.js?v=20261219a" defer></script>
 <script src="/js/adgangur-hub.js?v=20261103a" defer></script>
 <!-- 02.12.2026: Bókhald — lyklastýring (flipinn „Bókhald“); renderBokhald(t, $view) -->
 <script src="/js/bokhald-innholf.js?v=20261205c" defer></script>
@@ -17170,6 +17172,11 @@ async function renderKrofuyfirlit(t){
   // ── Sameina drög (tier 2): valstaða ──────────────────────────────────────
   let t2SelectMode = false;
   const t2Selected = new Map();  // inv_key → invoice object (tier-2 gerd-drög only)
+  // ── 📑 PDF-pakki til yfirferðar (19.12.2026, Agnar: „hakað við nokkrar kröfur svo efnislistinn og tímablaðið komi fyrir hvert í eitt
+  // pdf skjal … svo ég geti sent það til yfirmanns“). Hakið er vinnuval stundarinnar (eins og t2Selected), ekki staða gagna — ekkert
+  // vistast. Röðin í Map er röðin sem hakað var; hún er röðin í PDF-inu. Smíðin: js/krofu-pakki.js + /api/krofu-pakki.
+  const pakkiVal = new Map();    // inv_key → true
+  let pakkiBusy = false, pakkiNidurst = null;
   // Efnislisti/Tímaskjal Drive-tenglar per „<verkstaður>|<mánuður>" (fyllt í load()).
   let EFDOCS = {};
   // invoice_drafts-raðir per „<verkstaður>|<mánuður>" — yfirferðar-staða (👔):
@@ -17266,6 +17273,13 @@ async function renderKrofuyfirlit(t){
         <span class="kyf-t2-bar-lbl"></span>
         <button class="kyf-t2-combine-btn boss-btn gold sm" type="button">🔗 Sameina valdar →</button>
         <button class="kyf-t2-clear-btn boss-btn header sm" type="button">✗ Hreinsa</button>
+      </div>
+      <div class="kyf-pk-bar" role="region" aria-label="PDF-pakki til yfirferðar">
+        <span class="kyf-pk-lbl"></span>
+        <button class="kyf-pk-go boss-btn gold sm" type="button">📑 Sækja PDF-pakka</button>
+        <button class="kyf-pk-share boss-btn ivory sm" type="button" style="display:none">📤 Deila</button>
+        <button class="kyf-pk-clear boss-btn header sm" type="button">✗ Hreinsa</button>
+        <div class="kyf-pk-msg" aria-live="polite"></div>
       </div>
       <div class="kyf-list"></div>
     </div>`;
@@ -17981,7 +17995,7 @@ async function renderKrofuyfirlit(t){
     return `
       <div class="ky-invrow${tier===2?' ky-t2':''}">
         <div class="ky-row${lp?' ky-likely':''}" data-key="${esc(inv.inv_key)}"${(inv._hidden||inv._done)?' style="opacity:.5"':''}>
-          ${t2chk||''}<span class="ky-caret2">▸</span>${kyStadaPilla(kyStada(inv, tier))}
+          ${pakkiHak(inv, inv.bidur_porun?2:tier)}${t2chk||''}<span class="ky-caret2">▸</span>${kyStadaPilla(kyStada(inv, tier))}
           <div class="ky-main">
             <div class="ky-ws"><span class="n">${rnum}</span>${mtagHtml}${perHtml}${tier===1?agingPill(inv.days_overdue):(tier===2&&inv.gamalt?aldursPilla(inv.work_month):'')}</div>
             <div class="ky-sub">${gj}${sub}</div>
@@ -18019,6 +18033,20 @@ async function renderKrofuyfirlit(t){
     return (tier===2 && t2SelectMode && inv.source==='gerd-drög' && inv.worksite && inv.work_month)
       ? `<input type="checkbox" class="kyf-t2-chk" data-key="${esc(inv.inv_key)}" ${t2Selected.has(inv.inv_key)?'checked':''} onclick="event.stopPropagation()" style="width:15px;height:15px;cursor:pointer;flex-shrink:0;accent-color:var(--gold-600);margin-right:2px">`
       : '';
+  }
+  // 📑 PDF-pakki til yfirferðar (19.12.2026): röð er hæf ef hún á verkstað og mánuð — þá á hún Efnislista/Tímaskýrslu í
+  // efnislisti_documents. Viðbótardrög (vidbot: tímarnir eru inni í drögunum sjálfum) og falin röð fá engan hakreit.
+  function pakkiHaegt(inv){ return !!(inv && inv.worksite && inv.work_month && !inv.vidbot && !inv._hidden); }
+  function pakkiHak(inv, tier){
+    if(!(tier===2 || tier===3) || !pakkiHaegt(inv)) return '';
+    return `<label class="kyf-pk-hak" title="Haka við til að setja Efnislista og Tímaskýrslu þessarar kröfu í PDF-pakka til yfirferðar"><input type="checkbox" class="kyf-pk-chk" data-key="${esc(inv.inv_key)}" ${pakkiVal.has(inv.inv_key)?'checked':''} aria-label="Velja kröfuna í PDF-pakka"></label>`;
+  }
+  // Hakreitur á fyrirtækjaspjaldinu: velur/afvelur allar hæfar kröfur þess (hálfhakað þegar aðeins sumar eru valdar).
+  function pakkiCoHak(invs){
+    const keys = (invs||[]).filter(pakkiHaegt).map(i=>i.inv_key);
+    if(!keys.length) return '';
+    const n = keys.filter(k=>pakkiVal.has(k)).length;
+    return `<label class="kyf-pk-hak kyf-pk-hak-co" title="Haka við allar kröfur fyrirtækisins (${keys.length}) í PDF-pakka til yfirferðar"><input type="checkbox" class="kyf-pk-co" data-keys="${esc(JSON.stringify(keys))}" ${n===keys.length?'checked':''} ${(n>0&&n<keys.length)?'data-hluti="1"':''} aria-label="Velja allar kröfur fyrirtækisins í PDF-pakka"></label>`;
   }
   function buildInvoiceRows(invoices, tier){
     return (invoices||[]).map(inv=>invRow(inv, tier, t2Hak(inv, tier))).join('');
@@ -18100,6 +18128,7 @@ async function renderKrofuyfirlit(t){
       <div class="ky-card ${cardAcc(c)}">
         <div class="ky-card-head" role="button" tabindex="0" title="Smelltu til að opna/loka">
           <span class="ky-caret">▾</span>
+          ${pakkiCoHak([...((c.t[2]||{}).invoices||[]), ...((c.t['3o']||{}).invoices||[]), ...((c.t['2c']||{}).invoices||[]), ...((c.t[3]||{}).invoices||[])])}
           ${bannerMynd([...((c.t[1]||{}).invoices||[]), ...((c.t[2]||{}).invoices||[]), ...((c.t['3o']||{}).invoices||[]), ...((c.t['2c']||{}).invoices||[]), ...((c.t[3]||{}).invoices||[])])}
           <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
             <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">${nafnTengill(c.customer, c.kt, wsDisp(c.customer)||'(óþekkt)')}${c.kt?`<span class="ky-kt">kt ${esc(ktFmt(c.kt))}</span>`:''}${greidHaus([...((c.t[2]||{}).invoices||[]), ...((c.t['3o']||{}).invoices||[]), ...((c.t['2c']||{}).invoices||[]), ...((c.t[3]||{}).invoices||[])], c.customer, c.kt)}</div>
@@ -18226,6 +18255,44 @@ async function renderKrofuyfirlit(t){
     const lbl = bar.querySelector('.kyf-t2-bar-lbl');
     const total = [...t2Selected.values()].reduce((a,iv)=>a+(Number(iv.amount)||0),0);
     if(lbl) lbl.textContent = t2Selected.size+' drög valin · samtals '+fmtKr(total);
+  }
+
+  // ── 📑 PDF-pakki til yfirferðar: stikan, uppflettingin og hakreitirnir (19.12.2026) ─────────────────────────────────────────
+  // Leitar í ÖLLUM þrepum (eins og findInv hér að neðan) og skilar röðinni ásamt greiðandanum, svo forsíða PDF-sins geti nefnt hann.
+  function pakkiFinna(key){
+    for(const bag of [state.data&&state.data.tier2, state.tier3])
+      for(const d of ((bag||{}).debtors||[])) for(const iv of (d.invoices||[])) if(iv.inv_key===key) return { iv, d };
+    return null;
+  }
+  // Fyrirtækjahakið fylgir röðunum: allt hakað = hakað, sumt = hálft.
+  function pakkiSamstilla(root){
+    root.querySelectorAll('.kyf-pk-co').forEach(co=>{
+      let keys = []; try{ keys = JSON.parse(co.dataset.keys||'[]'); }catch(_){}
+      const n = keys.filter(k=>pakkiVal.has(k)).length;
+      co.checked = keys.length>0 && n===keys.length; co.indeterminate = n>0 && n<keys.length;
+    });
+  }
+  function pakkiHreinsaNidurstodu(){ if(pakkiNidurst && pakkiNidurst.url){ try{ URL.revokeObjectURL(pakkiNidurst.url); }catch(_){} } pakkiNidurst = null; }
+  function updatePakkiBar(){
+    const bar = $view.querySelector('.kyf-pk-bar'); if(!bar) return;
+    for(const k of [...pakkiVal.keys()]) if(!pakkiFinna(k)) pakkiVal.delete(k);     // krafa sem hvarf úr listanum fer úr valinu
+    const n = pakkiVal.size;
+    bar.style.display = (n>0 || pakkiNidurst || pakkiBusy) ? 'flex' : 'none';
+    const total = [...pakkiVal.keys()].reduce((a,k)=>{ const f=pakkiFinna(k); return a+(f?(Number(f.iv.amount)||0):0); },0);
+    bar.querySelector('.kyf-pk-lbl').textContent = n ? (n+(n===1?' krafa valin':' kröfur valdar')+' · samtals '+fmtKr(total)) : '';
+    const go = bar.querySelector('.kyf-pk-go');
+    go.disabled = pakkiBusy || !n;
+    go.textContent = pakkiBusy ? '⏳ Bý til PDF…' : '📑 Sækja PDF-pakka';
+    go.title = n>12 ? 'Mest 12 kröfur í einum pakka' : 'Efnislisti og Tímaskýrsla hverrar valinnar kröfu í EITT PDF með forsíðu fyrir staðfestingu yfirmanns';
+    const sh = bar.querySelector('.kyf-pk-share');
+    sh.style.display = (pakkiNidurst && pakkiNidurst.ok && window.bhKrofuPakki && window.bhKrofuPakki.geturDeilt(pakkiNidurst.blob, pakkiNidurst.filename)) ? '' : 'none';
+    const msg = bar.querySelector('.kyf-pk-msg');
+    if(!pakkiNidurst){ msg.innerHTML = ''; return; }
+    const vantar = (pakkiNidurst.vantar||[]).map(v=>'<div class="kyf-pk-vantar">⚠ <b>'+esc(v.krafa)+'</b>: '+esc(v.hvad)+'</div>').join('');
+    msg.innerHTML = pakkiNidurst.ok
+      ? '<div>✓ PDF-ið er sótt — '+esc(pakkiNidurst.yfirskrift)+' · <a href="'+esc(pakkiNidurst.url)+'" target="_blank" rel="noopener">Opna</a></div>'
+        + (vantar ? '<div class="kyf-pk-vantar-h">Vantar í pakkann (stendur líka á forsíðunni):</div>'+vantar : '')
+      : '<div class="kyf-pk-villa">✗ '+esc(pakkiNidurst.villa||'Tókst ekki')+'</div>'+vantar;
   }
 
   // Staðfestingar-gluggi: sýnir valin drög + samtölu, lætur notanda breyta heiti/
@@ -18914,6 +18981,27 @@ async function renderKrofuyfirlit(t){
       });
     });
     updateCombineBar();
+    // ── 📑 PDF-pakki til yfirferðar: hakreitir á röðum og fyrirtækjaspjöldum (19.12.2026) ──
+    // Merkimiðinn (label) stöðvar smell og lyklaborð svo röðin opnist ekki og spjaldið lokist ekki þegar hakað er.
+    const pkStop = e=>e.stopPropagation();
+    listEl.querySelectorAll('.kyf-pk-hak').forEach(l=>{ for(const ev of ['click','mousedown','keydown']) l.addEventListener(ev, pkStop); });
+    listEl.querySelectorAll('.kyf-pk-chk').forEach(chk=>chk.addEventListener('change', ()=>{
+      const key = chk.dataset.key; if(!key) return;
+      if(chk.checked) pakkiVal.set(key, true); else pakkiVal.delete(key);
+      pakkiHreinsaNidurstodu();
+      pakkiSamstilla(listEl); updatePakkiBar();
+    }));
+    listEl.querySelectorAll('.kyf-pk-co').forEach(co=>{
+      if(co.dataset.hluti) co.indeterminate = true;
+      co.addEventListener('change', ()=>{
+        let keys = []; try{ keys = JSON.parse(co.dataset.keys||'[]'); }catch(_){}
+        for(const k of keys){ if(co.checked) pakkiVal.set(k, true); else pakkiVal.delete(k); }
+        listEl.querySelectorAll('.kyf-pk-chk').forEach(c=>{ if(keys.includes(c.dataset.key)) c.checked = co.checked; });
+        pakkiHreinsaNidurstodu();
+        pakkiSamstilla(listEl); updatePakkiBar();
+      });
+    });
+    updatePakkiBar();
     // 2026-07-08: .ky-act + .ky-bx fara gegnum EINN delegated listener á
     // listEl (festur einu sinni, lifir öll innerHTML-re-render af) — á síma
     // Agnars gerðu takkarnir stundum ekkert, sem bendir til að per-takka
@@ -19473,6 +19561,33 @@ async function renderKrofuyfirlit(t){
   });
   const t2ClearBtn = $view.querySelector('.kyf-t2-clear-btn');
   if(t2ClearBtn) t2ClearBtn.addEventListener('click', ()=>{ t2Selected.clear(); renderList(); });
+  // 📑 PDF-pakki til yfirferðar — stikan (fastur hluti af $view, lifir renderList()-endurteikningu af).
+  const pkGo = $view.querySelector('.kyf-pk-go');
+  if(pkGo) pkGo.addEventListener('click', async ()=>{
+    if(pakkiBusy || !pakkiVal.size) return;
+    const PK = window.bhKrofuPakki;
+    if(!PK){ pakkiNidurst = { ok:false, villa:'Pakkasmíðin hleðst ekki (js/krofu-pakki.js) — endurhlaðið síðuna.', vantar:[] }; updatePakkiBar(); return; }
+    // Röðin í PDF-inu er röðin sem hakað var (Map man innsetningarröð).
+    const items = [];
+    for(const key of pakkiVal.keys()){
+      const f = pakkiFinna(key); if(!f) continue;
+      items.push({ ws:f.iv.worksite, wm:f.iv.work_month, kunni:f.d.customer||'', upphaed:f.iv.amount, klst:wfNums(f.iv).hours });
+    }
+    pakkiHreinsaNidurstodu(); pakkiBusy = true; updatePakkiBar();
+    let res; try{ res = await PK.saekja(items); }catch(e){ res = { ok:false, villa:String((e&&e.message)||e), krofur:[] }; }
+    pakkiBusy = false;
+    if(res.ok){
+      PK.nidurhal(res.blob, res.filename);
+      pakkiNidurst = Object.assign({ ok:true, filename:res.filename, blob:res.blob, url:URL.createObjectURL(res.blob) }, PK.samantekt(res));
+    } else {
+      pakkiNidurst = { ok:false, villa:res.villa, vantar:PK.samantekt(res).vantar };
+    }
+    updatePakkiBar();
+  });
+  const pkShare = $view.querySelector('.kyf-pk-share');
+  if(pkShare) pkShare.addEventListener('click', ()=>{ if(pakkiNidurst && pakkiNidurst.ok && window.bhKrofuPakki) window.bhKrofuPakki.deila(pakkiNidurst.blob, pakkiNidurst.filename); });
+  const pkClear = $view.querySelector('.kyf-pk-clear');
+  if(pkClear) pkClear.addEventListener('click', ()=>{ pakkiVal.clear(); pakkiHreinsaNidurstodu(); renderList(); updatePakkiBar(); });
   // „👤 Ég" — hver notandinn er (skráð á vinnuflæði-skref). Smellur → breyta.
   const meBtn = $view.querySelector('.kyf-me');
   const KY_TEAM = ['Annþór','Agnar','Andri','Hákon','Elías'];

@@ -407,6 +407,13 @@ client_id:'mail:'+message_id}`.
 - **Vikuyfirlit fyrir Agnar** fer á Aðalmál (Slökkvitæki patch 492): nýtt mál í hverri viku með merkinu `adalmal`, ekki `samthykki`
   (Charlize #2286). Síðast #1587 (10.11.2026).
 
+## 📑 PDF-pakki til yfirferðar úr Kröfu yfirliti (19.12.2026)
+Agnar: haka við kröfur → Efnislisti og Tímaskýrsla hverrar í EITT PDF sem hann sendir yfirmanni til staðfestingar. Hakreitur er á hverri ósendri röð
+(þrep 2 og 3 með verkstað og mánuð) og á fyrirtækjaspjaldinu (velur allar kröfur þess); stikan neðst sýnir „📑 Sækja PDF-pakka“ (og „📤 Deila“ á símum).
+Vafra-hliðin: `js/krofu-pakki.js`; smíðin: `POST /api/krofu-pakki` (`netlify/functions/krofu-pakki.js`, innskráður starfsmaður, aðeins lestur, mest 12 kröfur, 4,3 MB).
+Skjölin velur `js/bokun-skjol.js` (sömu reglur og Senda í bókun: ein útgáfa Efnislistans, aldrei Payday-reikningur). Forsíðan segir hvað fylgir, hvað VANTAR
+(t.d. Efnislisti sem er xlsx) og ber „Samþykkt“-reit við hverja kröfu og línu fyrir staðfestingu yfirmanns. Hakið er vinnuval, ekkert vistast; ekkert er sent út.
+
 ## Uppgjör Brunahólfs-kúnna — hvar staðan er og hvað er eftir (11.12.2026)
 
 Agnar bað 09.–11.12.2026 um að fara yfir ALLA Brunahólfs-reikninga 2026 og skrá per fyrirtæki: hreyfingarlista,
