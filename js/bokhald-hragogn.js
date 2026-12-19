@@ -150,7 +150,7 @@
         { heiti: 'Heklureitur · virði', a: b.hekV },
         { heiti: 'Áunnið virði', a: b.virdi, kl: 'hg-alls' },
       ])
-      + '<div class="hg-box">Sama tafla og Brunahólfs-hlutinn í Rekstrarskýrslunni: unnin vinna metin á taxta, með vsk. Útgefnir reikningar (Payday) eru í <b>Hrágögn → Reikningar</b> og VSK-grunnurinn í <b>Árið</b>.</div>';
+      + '<div class="hg-box">Sama tafla og Brunahólfs-hlutinn í Rekstrarskýrslunni: unnin vinna metin á taxta, með vsk. Útgefnir reikningar (Payday) eru í <b>Hrágögn → Reikningar</b>, tímarnir sjálfir í <a href="/#timaveragogn">Tímavera (hrágögn)</a> og VSK-grunnurinn í <b>VSK-árið</b>.</div>';
   }
 
   // ── HRÁGÖGN ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -199,7 +199,7 @@
     const siur = HAFA_TELST[tafla] ? [['allt', 'Allar raðir'], ['ja', 'Telst í tekjum'], ['nei', 'Telst ekki (með ástæðu)']]
       : tafla === 'teya' ? [['allt', 'Allar færslur'], ['oparad', 'Óparaðar']] : tafla === 'banki' ? [['allt', 'Allar færslur'], ['inn', 'Inn'], ['ut', 'Út']] : [['allt', 'Allar raðir']];
     if (!siur.some((x) => x[0] === s.sia)) s.sia = 'allt';
-    const valTafla = '<div class="rg-controls" role="tablist" aria-label="Tafla" style="margin:6px 0">' + TOFLUR[felag].map((t) => '<button class="rg-tool' + (t[0] === tafla ? ' bk-virkt' : '') + '" role="tab" aria-selected="' + (t[0] === tafla) + '" data-hg-tafla="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>';
+    const valTafla = '<div class="rg-controls" role="tablist" aria-label="Tafla" style="margin:6px 0">' + TOFLUR[felag].map((t) => '<button class="rg-tool' + (t[0] === tafla ? ' bk-virkt' : '') + '" role="tab" aria-selected="' + (t[0] === tafla) + '" data-hg-tafla="' + t[0] + '">' + t[1] + '</button>').join('') + (felag === 'brunaholf' ? '<a class="rg-tool" href="/#timaveragogn">Tímavera (hrágögn) →</a>' : '') + '</div>';
     const stik = '<div class="hg-stik">' + arVal()
       + '<label>Mánuður <select id="hg-man"><option value="">Allt árið</option>' + MANL.map((n, i) => { const v = String(i + 1).padStart(2, '0'); return '<option value="' + v + '"' + (s.man === v ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>'
       + (siur.length > 1 ? '<label>Sýna <select id="hg-sia">' + siur.map((x) => '<option value="' + x[0] + '"' + (s.sia === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' : '')
