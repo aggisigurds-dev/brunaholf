@@ -174,7 +174,8 @@
   }
   function teiknaHragogn() {
     const tafla = s.tafla[felag], D = DALKAR[tafla], radir = sigtad(), sk = SUMMA[tafla];
-    const sum = radir.reduce((a, r) => a + (HAFA_TELST[tafla] ? (r.telst ? r[sk] : 0) : r[sk]) , 0);
+    const aTelst = HAFA_TELST[tafla] && s.sia !== 'nei';
+    const sum = Math.round(radir.reduce((a, r) => a + (aTelst && !r.telst ? 0 : (r[sk] || 0)), 0));
     const siur = HAFA_TELST[tafla] ? [['allt', 'Allar raðir'], ['ja', 'Telst í tekjum'], ['nei', 'Telst ekki (með ástæðu)']]
       : tafla === 'teya' ? [['allt', 'Allar færslur'], ['oparad', 'Óparaðar']] : tafla === 'banki' ? [['allt', 'Allar færslur'], ['inn', 'Inn'], ['ut', 'Út']] : [['allt', 'Allar raðir']];
     if (!siur.some((x) => x[0] === s.sia)) s.sia = 'allt';
@@ -201,7 +202,7 @@
     const kl = (r) => (HAFA_TELST[tafla] && !r.telst) || (tafla === 'teya' && r.fyrir_yfirtoku) ? ' class="hg-nei"' : '';
     const summuLina = '<tr class="hg-alls">' + D.map((d, i) => i === 0 ? '<td class="hg-v">Samtals (' + radir.length + ')</td>' : d[0] === sk ? '<td>' + kr(sum) + '</td>' : '<td></td>').join('') + '</tr>';
     ramma(valTafla + stik + '<div style="font-size:13px;color:#555;margin:4px 0 8px">' + skyr + '</div>'
-      + '<div class="hg-kort"><div><span>Raðir</span><b>' + radir.length + '</b><span>af ' + (gogn.radir || []).length + ' á árinu</span></div><div><span>' + (HAFA_TELST[tafla] ? 'Summa sem telst í tekjum' : 'Summa') + '</span><b>' + kr(sum) + ' kr.</b><span>' + (D.find((d) => d[0] === sk) || [, ''])[1] + '</span></div></div>'
+      + '<div class="hg-kort"><div><span>Raðir</span><b>' + radir.length + '</b><span>af ' + (gogn.radir || []).length + ' á árinu</span></div><div><span>' + (aTelst ? 'Summa sem telst í tekjum' : HAFA_TELST[tafla] ? 'Summa raða sem teljast ekki' : 'Summa') + '</span><b>' + kr(sum) + ' kr.</b><span>' + (D.find((d) => d[0] === sk) || [, ''])[1] + '</span></div></div>'
       + '<div class="hg-skrun" style="max-height:70vh"><table class="hg-t"><thead><tr>' + D.map((d) => '<th scope="col">' + d[1] + '</th>').join('') + '</tr></thead><tbody>'
       + summuLina + synilegar.map((r) => '<tr' + kl(r) + '>' + D.map((d) => reitur(r, d)).join('') + '</tr>').join('') + '</tbody></table></div>'
       + (radir.length > s.synd ? '<button class="rg-tool" data-hg="fleiri" style="margin-top:8px">Sýna fleiri (' + (radir.length - s.synd) + ' eftir)</button>' : ''));

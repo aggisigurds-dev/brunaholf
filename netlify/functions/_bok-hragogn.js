@@ -9,7 +9,9 @@
 const VSK = 1.24;
 const dagur = (v) => (v ? String(v).slice(0, 10) : null);
 const tala = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
-const APP_FRA = '2026-05-04';   // fyrsta lokaða sala í appinu (yfirtaka) — sama og rekstrarskyrsla.js
+const APP_FRA = '2026-05-04';
+// raðir bera aurana óbreytta (2 aukastafir) svo summa hrátöflunnar = Rekstrarskýrslan upp á krónu; skjárinn rúnnar
+const r2 = (x) => Math.round(tala(x) * 100) / 100;   // fyrsta lokaða sala í appinu (yfirtaka) — sama og rekstrarskyrsla.js
 
 // Ein röð úr `solur` → telst hún í tekjum, á hvaða dag, og af hverju ekki. frum: Map id → frumsala.
 function flokkaSolu(s, frum, voidIds) {
@@ -55,7 +57,7 @@ function solurAr(ar, solur, voidIdsInn, frumsolur) {
     if (telstIAri) manudir[+k.dagTekna.slice(5, 7) - 1] += an;
     radir.push({ id: s.id, num: s.num || '', dags: stofnud, dags_tekna: k.dagTekna, vidskiptavinur: s.customer_nafn || '', kt: s.customer_kt || '',
       tegund: s.vidskiptategund || '', greitt_med: s.greitt_med || '', stada: s.status || '', kredit: k.kredit, kredit_af: fs ? (fs.num || String(fs.id)) : (s.credit_of != null ? String(s.credit_of) : ''),
-      an_vsk: Math.round(an), vsk: Math.round(tala(s.vsk_upphaed)), samtals: Math.round(mvsk), greitt: dagur(s.paid_at) || '', krafa_send: dagur(s.krafa_sent_at) || '',
+      an_vsk: r2(an), vsk: r2(s.vsk_upphaed), samtals: r2(mvsk), greitt: dagur(s.paid_at) || '', krafa_send: dagur(s.krafa_sent_at) || '',
       falin: s.hidden === true, telst: !!telstIAri, astaeda: telstIAri ? '' : (k.telst ? 'Telst í ' + (k.dagTekna || '').slice(0, 4) + ' (mánuði frumsölu)' : k.astaeda) });
   }
   radir.sort((a, b) => String(b.dags).localeCompare(String(a.dags)) || (b.id - a.id));
@@ -69,6 +71,8 @@ function solurAr(ar, solur, voidIdsInn, frumsolur) {
   };
   // það sem brúin skýrir ekki (á að vera 0 — sýnt sem „annað“ svo enginn munur hverfi þegjandi)
   brua.oskyrt = brua.tekjur - (brua.netto_an + brua.ogild_kredit_an + brua.kredit_a_ogilda_an + brua.annad_ar_an);
+  // krónurúnun hvers liðar (±2 kr.) fer í vsk-línuna, svo brúin leggist upp; stærri munur stendur sem „Óskýrt“
+  if (brua.oskyrt && Math.abs(brua.oskyrt) <= 2) { brua.netto_an += brua.oskyrt; brua.vsk -= brua.oskyrt; brua.oskyrt = 0; }
   return { radir, manudir: manudir.map((x) => Math.round(x)), tekjur, bru: brua };
 }
 
@@ -79,7 +83,7 @@ function stolpiAr(radirInn) {
     const d = dagur(r.dags);
     if (d) manudir[+d.slice(5, 7) - 1] += an;
     return { reikn_nr: r.reikn_nr || '', tegund: r.tegund || '', dags: d, eftir_skipti: !!(d && d >= APP_FRA), nafn: r.nafn || '', kt: r.kt || '', tegund_solu: r.tegund_solu || '',
-      samtals: Math.round(tala(r.upphaed)), an_vsk_aaetlad: Math.round(an), stada: r.stada || '', greitt: dagur(r.greitt_dags) || '', telst: true, astaeda: '' };
+      samtals: r2(r.upphaed), an_vsk_aaetlad: r2(an), stada: r.stada || '', greitt: dagur(r.greitt_dags) || '', telst: true, astaeda: '' };
   }).sort((a, b) => String(b.dags).localeCompare(String(a.dags)) || String(b.reikn_nr).localeCompare(String(a.reikn_nr)));
   return { radir, manudir: manudir.map((x) => Math.round(x)), tekjur: Math.round(manudir.reduce((a, b) => a + b, 0)) };
 }
@@ -89,14 +93,14 @@ function teyaAr(radirInn) {
     const endurgr = String(r.tegund || '').toUpperCase() === 'REFUND';
     const u = Math.abs(tala(r.upphaed)) * (endurgr ? -1 : 1);
     return { dags: dagur(r.faersludagur), timi: r.timi ? String(r.timi).slice(0, 5) : '', tegund: endurgr ? 'Endurgreiðsla' : 'Greiðsla', greidslumati: r.greidslumati || '',
-      posi: r.nafn_posa || '', upphaed: Math.round(u), parad_vid: r.matched_ref || '', stada: { parad: 'Parað við sölu', tillaga: 'Tillaga', nytt: 'Óparað' }[r.stada] || (r.stada || ''),
+      posi: r.nafn_posa || '', upphaed: r2(u), parad_vid: r.matched_ref || '', stada: { parad: 'Parað við sölu', tillaga: 'Tillaga', nytt: 'Óparað' }[r.stada] || (r.stada || ''),
       fyrir_yfirtoku: !!(r.faersludagur && dagur(r.faersludagur) < APP_FRA), teya_stada: r.teya_stada || '', nota: r.starfs_nota || r.nota || '' };
   }).sort((a, b) => String(b.dags + b.timi).localeCompare(String(a.dags + a.timi)));
 }
 
 function bankiAr(radirInn) {
   return (radirInn || []).map((r) => ({ dags: dagur(r.bokunardagur), reikningur: r.reikningur || '', motadili: r.motadili || '', kt: r.motadili_kt || '',
-    skyring: [r.skyring, r.skyring_greidslu].filter(Boolean).join(' · '), tilvisun: r.tilvisun || r.tilvisunarnr || '', upphaed: Math.round(tala(r.upphaed)), stada: Math.round(tala(r.stada)) }))
+    skyring: [r.skyring, r.skyring_greidslu].filter(Boolean).join(' · '), tilvisun: r.tilvisun || r.tilvisunarnr || '', upphaed: r2(r.upphaed), stada: r2(r.stada) }))
     .sort((a, b) => String(b.dags).localeCompare(String(a.dags)));
 }
 
@@ -109,7 +113,7 @@ function reikningarAr(ar, radirInn) {
     const telst = r.source === 'payday' && d.slice(0, 4) === ars;
     if (telst) manudir[+d.slice(5, 7) - 1] += tala(r.hofudstoll);
     return { dags: d, gjalddagi: dagur(r.gjalddagi) || '', tilvisun: r.tilvisun || '', vidskiptavinur: r.customer_name || '', kt: r.kt_greidanda || '',
-      an_vsk: Math.round(tala(r.hofudstoll)), samtals: Math.round(tala(r.upphaed_total)), stada: r.status || '', greitt: dagur(r.greidsla_date) || '', uppruni: r.source || '', telst,
+      an_vsk: r2(r.hofudstoll), samtals: r2(r.upphaed_total), stada: r.status || '', greitt: dagur(r.greidsla_date) || '', uppruni: r.source || '', telst,
       astaeda: telst ? '' : r.source !== 'payday' ? 'Afrit kröfu úr Landsbankanum — sami reikningur er í Payday' : !d ? 'Enginn útgáfudagur (drög)' : 'Annað ár' };
   }).sort((a, b) => String(b.dags).localeCompare(String(a.dags)));
   return { radir, manudir: manudir.map((x) => Math.round(x)), tekjur: Math.round(manudir.reduce((a, b) => a + b, 0)) };
