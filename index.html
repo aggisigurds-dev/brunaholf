@@ -18260,7 +18260,8 @@ async function renderKrofuyfirlit(t){
   // ── 📑 PDF-pakki til yfirferðar: stikan, uppflettingin og hakreitirnir (19.12.2026) ─────────────────────────────────────────
   // Leitar í ÖLLUM þrepum (eins og findInv hér að neðan) og skilar röðinni ásamt greiðandanum, svo forsíða PDF-sins geti nefnt hann.
   function pakkiFinna(key){
-    for(const bag of [state.data&&state.data.tier2, state.tier3])
+    // tier1 líka: drög sem bíða pörunar við Payday-kröfu (bidur_porun) búa þar, undir greiðandanum.
+    for(const bag of [state.data&&state.data.tier1, state.data&&state.data.tier2, state.tier3])
       for(const d of ((bag||{}).debtors||[])) for(const iv of (d.invoices||[])) if(iv.inv_key===key) return { iv, d };
     return null;
   }

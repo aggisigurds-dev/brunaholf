@@ -76,3 +76,10 @@ test('theme.css: stikan er sýnileg aðeins þegar hakað er og fylgir sameina-s
   assert.match(css, /\.kyf-pk-bar\{display:none;position:sticky;bottom:12px/);
   assert.match(css, /\.kyf-pk-chk/);
 });
+
+test('index.html: pakkiFinna leitar í ÖLLUM þrepum — líka tier1, þar sem drög sem bíða pörunar við Payday-kröfu (bidur_porun) búa', () => {
+  const i = idx.indexOf('function pakkiFinna(key)');
+  assert.ok(i > 0);
+  const f = idx.slice(i, i + 500);
+  for (const bag of ['state.data.tier1', 'state.data.tier2', 'state.tier3']) assert.ok(f.includes(bag), 'vantar ' + bag);
+});
