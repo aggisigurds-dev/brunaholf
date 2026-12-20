@@ -205,3 +205,5 @@ section{display:flex;flex-direction:column;gap:10px}
 @media (max-width:560px){
   .fyl-tbl td small{display:block;margin:1px 0 0;text-align:right}
 }
+.fyl-bilun{border-top-color:#8f5500}
+.fyl-bilun .fyl-v{color:#51607d;font-style:italic;font-size:20px}

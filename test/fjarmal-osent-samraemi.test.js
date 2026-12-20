@@ -92,3 +92,34 @@ test('leidinni: vanti CG-03 er Áunnið ómælt og heildin merkt ófullkomin (al
   assert.strictEqual(gamalt.bh.aunnid, 900000); assert.strictEqual(gamalt.bh.aunnid_gamalt, true, 'meira en sólarhrings gömul tala er merkt, ekki falin');
   assert.strictEqual(gamalt.ofullkomid, false);
 });
+
+test('leidinni: brást lestur (t.d. krofur_yfirlit_meta undir álagi) → villur og ófullkomið, svo síðan sýnir „ómælt“ en ekki ranga tölu (20.12.2026: 63,9 m)', async () => {
+  const rett = global.fetch; const g = gervifetch([{ id: 'CG-02', value: '770000', updated_at: new Date().toISOString() }]);
+  global.fetch = async (url, o) => String(url).includes('/rest/v1/krofur_yfirlit_meta') ? { ok: false, status: 500, json: async () => ({}), text: async () => 'Internal Server Error' } : g(url, o);
+  try {
+    const r = await handler({ httpMethod: 'GET', headers: { host: 'x.invalid' }, queryStringParameters: { month: '2026-12' } });
+    const d = JSON.parse(r.body);
+    assert.ok(d.leidinni.villur.includes('krofur_yfirlit_meta')); assert.strictEqual(d.leidinni.ofullkomid, true);
+    assert.ok(d.warnings.some((w) => /krofur_yfirlit_meta/.test(w)), 'sést líka á viðvörunarborðanum, ekki þögult');
+  } finally { global.fetch = rett; }
+  const heilt = (await keyra([{ id: 'CG-02', value: '770000', updated_at: new Date().toISOString() }, { id: 'CG-03', value: '1', updated_at: new Date().toISOString() }])).leidinni;
+  assert.deepStrictEqual(heilt.villur, []); assert.strictEqual(heilt.ofullkomid, false);
+});
+
+test('leidinni: munur_bord_kr = vinna án draga í CG-02 (Þjónustuborðið telur aðeins drög liðinna mánaða); námundun (≤ 1 kr) er enginn munur', async () => {
+  const nu = new Date().toISOString();
+  const mun = (await keyra([{ id: 'CG-02', value: '770000', updated_at: nu }, { id: 'CG-03', value: '9', updated_at: nu }])).leidinni;
+  assert.strictEqual(mun.munur_bord_kr, 420000, 'CG-02 770.000 − drög liðinna mánaða 350.000');
+  const nanast = (await keyra([{ id: 'CG-02', value: '350001', updated_at: nu }, { id: 'CG-03', value: '9', updated_at: nu }])).leidinni;
+  assert.strictEqual(nanast.munur_bord_kr, 0);
+});
+
+test('leidinni: cg04.munur = Brunahólfs-talan hér − CG-04 úr Kröfu yfirliti; sama tala → 0, vikið → munurinn (síðan hættir að segja „sama tala“)', async () => {
+  const nu = new Date().toISOString();
+  const eins = (await keyra([{ id: 'CG-02', value: '770000', updated_at: nu }, { id: 'CG-03', value: '9', updated_at: nu }, { id: 'CG-04', value: String(Math.round(770000 + 9)), updated_at: nu }])).leidinni;
+  assert.strictEqual(eins.cg04.munur, eins.bh.samtals - 770009);
+  const vikid = (await keyra([{ id: 'CG-02', value: '770000', updated_at: nu }, { id: 'CG-03', value: '9', updated_at: nu }, { id: 'CG-04', value: '1000', updated_at: nu }])).leidinni;
+  assert.strictEqual(vikid.cg04.munur, vikid.bh.samtals - 1000); assert.ok(Math.abs(vikid.cg04.munur) > 1);
+  const enginn = (await keyra([{ id: 'CG-02', value: '770000', updated_at: nu }, { id: 'CG-03', value: '9', updated_at: nu }])).leidinni;
+  assert.strictEqual(enginn.cg04, null);
+});

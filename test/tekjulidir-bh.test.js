@@ -159,7 +159,7 @@ test('síðurnar: Tekjuliðir Brunahólfs lesið úr /api/tekjulidir-bh; Fjárm�
   // aftur — EKKI sem gamla platan (engin heildar-pípa, enginn dökkur flötur): ein ljós tafla með félögunum og heildinni úr d.leidinni.
   assert.match(fj, /leidinniHtml\(d\.leidinni\)/, 'samantektin efst'); assert.match(fj, /class="fyl-tbl"/);
   assert.ok(fj.indexOf('leidinniHtml(d.leidinni)') < fj.indexOf("sh('🧯 Slökkvitæki — kröfur'"), 'samantektin stendur fyrir ofan kaflana');
-  assert.match(fj, /css\/fjarmalyfirlit\.css\?v=12/); assert.match(fj, /📊 Tekjuliðir/, 'hnappurinn í haus stendur');
+  assert.match(fj, /css\/fjarmalyfirlit\.css\?v=13/); assert.match(fj, /📊 Tekjuliðir/, 'hnappurinn í haus stendur');
   assert.match(fj, /href="\/rekstur#tekjulidir"/, 'leið á Tekjuliði stendur (í rekstrarkaflanum)');
   assert.match(fj, /ómælt/, 'ómælt með ástæðu, aldrei 0');
 });

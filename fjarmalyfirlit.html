@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=IBM+Plex+Mono:wght@500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/theme.css?v=20261213k">
-<link rel="stylesheet" href="/css/fjarmalyfirlit.css?v=12">
+<link rel="stylesheet" href="/css/fjarmalyfirlit.css?v=13">
   <script src="/js/dags-snid.js?v=20260918b"></script>
 <style>
   /* Tekjur eftir ári — söguleg reikninguð tekjusamantekt, bæði félög */
@@ -145,7 +145,11 @@
   function dm(t){ var d=new Date(t); return d.getDate()+'.'+(d.getMonth()+1); }
   function leidinniHtml(L){
     if(!L || !L.sl || !L.bh || !L.osott) return '';
+    // Brást lestur sem talan byggir á (mælt 20.12.2026: undir álagi sýndi heildin 63,9 m) er hún ÓMÆLD með ástæðu — aldrei röng tala sem lítur út eins og rétt.
+    if(L.villur && L.villur.length) return '<section class="fyl fyl-bilun" aria-labelledby="fyl-h"><div class="fyl-haus"><span class="fyl-t" id="fyl-h">Á leiðinni inn</span><span class="fyl-v fyl-om">ómælt</span>'+
+      '<span class="fyl-s">⚠ Lestur brást núna ('+esc(L.villur.join(', '))+') — talan væri röng. Ýttu á ↻ uppfæra.</span></div></section>';
     var sl=L.sl, bh=L.bh, os=L.osott, vant = bh.aunnid==null;
+    var munur = +L.munur_bord_kr > 0 ? +L.munur_bord_kr : 0;
     var nil = '<td class="fyl-nil" aria-label="ekkert">–</td>';
     var t = bh.aunnid_updated_at ? Date.parse(bh.aunnid_updated_at) : null;
     var aunnid = vant
@@ -157,7 +161,10 @@
     var heild = '<span class="fyl-v" title="'+esc(num(L.alls)+' kr m. vsk'+(L.ofullkomid?' — án Áunnið (vantar)':''))+'">'+mM(L.alls)+'</span>';
     return '<section class="fyl" aria-labelledby="fyl-h">' +
       '<div class="fyl-haus"><span class="fyl-t" id="fyl-h">Á leiðinni inn</span>'+heild+
-        '<span class="fyl-s">'+(L.ofullkomid ? '⚠ án Áunnið (vantar úr Kröfu yfirliti) · ekki sama tala og á Þjónustuborðinu' : 'm. vsk · sama tala og „Á leiðinni inn“ á Þjónustuborðinu')+'</span></div>' +
+        '<span class="fyl-s">'+(L.ofullkomid ? '⚠ án Áunnið (vantar úr Kröfu yfirliti) · ekki sama tala og á Þjónustuborðinu'
+        : (L.cg04 && Math.abs(L.cg04.munur) > 1) ? '⚠ Brunahólf víkur '+mM(Math.abs(L.cg04.munur))+' frá Kröfu yfirliti (CG-04) — ýttu á ↻ uppfæra, annars gæti þetta ekki verið sama tala og á Þjónustuborðinu'
+        : munur ? 'm. vsk · Þjónustuborðið sýnir '+mM(L.alls-munur)+': vinna án draga ('+mM(munur)+') er í Ósent hér en ekki þar'
+        : 'm. vsk · sama tala og „Á leiðinni inn“ á Þjónustuborðinu')+'</span></div>' +
       '<div class="fyl-tw"><table class="fyl-tbl"><thead><tr><th scope="col"><span class="fyl-sr">Félag</span></th><th scope="col" title="Sent og óborgað">Ógreitt</th><th scope="col" title="Ekki enn sent">Ósent</th><th scope="col" title="Áunnið í mánuðinum hjá Brunahólfi (Kröfu yfirlit)">Áunnið</th><th scope="col">Samtals</th></tr></thead><tbody>' +
         '<tr><th scope="row">Slökkvitæki</th>'+
           '<td title="'+esc(sl.ogreitt_n+' kröfur ógreiddar')+'">'+num(sl.ogreitt)+'</td><td title="'+esc(sl.osent_n+' kröfur ósendar')+'">'+num(sl.osent)+'</td>'+nil+'<td class="fyl-sum">'+num(sl.samtals)+'</td></tr>' +
