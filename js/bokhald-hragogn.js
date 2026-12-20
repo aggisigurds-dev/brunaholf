@@ -44,6 +44,8 @@
       '.hg-t tr.hg-undir th{font-weight:400;padding-left:20px;color:#555}',
       '.hg-t tr.hg-nei td{color:#8a8a8a}',
       '.hg-t td.hg-tx{text-align:left;white-space:normal;min-width:160px}',
+      '.hg-t td.hg-skjol{text-align:left;white-space:normal;min-width:90px}',
+      '.hg-t td.hg-skjol a{margin-right:6px}',
       '.hg-merki{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11.5px;font-weight:700}',
       '.hg-ja{background:#e3f1dc;color:#2f6b1f}.hg-neim{background:#f3e6e6;color:#8a2020}',
       '.hg-box{background:#fff;border:1px solid var(--line,#ddd);border-radius:8px;padding:12px 14px;margin:10px 0;line-height:1.55;font-size:14px}',
@@ -161,11 +163,13 @@
   // dálkar: [lykill, heiti, gerð]  gerð: kr | d (dagur) | tx (langur texti) | telst
   const DALKAR = {
     solur: [['num', 'Nr.'], ['dags', 'Dags.', 'd'], ['dags_tekna', 'Telst á dag', 'd'], ['vidskiptavinur', 'Viðskiptavinur', 'tx'], ['kt', 'Kt.'], ['tegund', 'Tegund'], ['greitt_med', 'Greitt með'],
-      ['stada', 'Staða'], ['kredit_af', 'Kredit á'], ['an_vsk', 'Án vsk', 'kr'], ['vsk', 'Vsk', 'kr'], ['samtals', 'Með vsk', 'kr'], ['greitt', 'Greitt', 'd'], ['krafa_send', 'Krafa send', 'd'], ['telst', 'Í tekjum', 'telst']],
+      ['stada', 'Staða'], ['kredit_af', 'Kredit á'], ['an_vsk', 'Án vsk', 'kr'], ['vsk', 'Vsk', 'kr'], ['samtals', 'Með vsk', 'kr'], ['greitt', 'Greitt', 'd'], ['krafa_send', 'Krafa send', 'd'],
+      ['pdf_url', 'Reikningur', 'skjol'], ['fylgiskjol', 'Fylgiskjal', 'skjol'], ['telst', 'Í tekjum', 'telst']],
     stolpi: [['reikn_nr', 'Nr.'], ['dags', 'Dags.', 'd'], ['nafn', 'Viðskiptavinur', 'tx'], ['kt', 'Kt.'], ['tegund', 'Tegund'], ['tegund_solu', 'Sölutegund'], ['samtals', 'Með vsk', 'kr'], ['an_vsk_aaetlad', 'Án vsk (áætlað)', 'kr'], ['stada', 'Staða'], ['greitt', 'Greitt', 'd']],
     teya: [['dags', 'Dags.', 'd'], ['timi', 'Kl.'], ['tegund', 'Tegund'], ['greidslumati', 'Kort'], ['posi', 'Posi'], ['upphaed', 'Upphæð', 'kr'], ['stada', 'Pörun'], ['parad_vid', 'Sala'], ['nota', 'Athugasemd', 'tx']],
     banki: [['dags', 'Bókað', 'd'], ['reikningur', 'Reikningur'], ['motadili', 'Mótaðili', 'tx'], ['kt', 'Kt.'], ['skyring', 'Skýring', 'tx'], ['tilvisun', 'Tilvísun'], ['upphaed', 'Upphæð', 'kr'], ['stada', 'Staða reiknings', 'kr']],
-    reikningar: [['tilvisun', 'Tilvísun'], ['dags', 'Útgefinn', 'd'], ['gjalddagi', 'Gjalddagi', 'd'], ['vidskiptavinur', 'Viðskiptavinur', 'tx'], ['kt', 'Kt.'], ['an_vsk', 'Án vsk', 'kr'], ['samtals', 'Með vsk', 'kr'], ['stada', 'Staða'], ['greitt', 'Greitt', 'd'], ['uppruni', 'Uppruni'], ['telst', 'Í tekjum', 'telst']],
+    reikningar: [['tilvisun', 'Tilvísun'], ['dags', 'Útgefinn', 'd'], ['gjalddagi', 'Gjalddagi', 'd'], ['vidskiptavinur', 'Viðskiptavinur', 'tx'], ['kt', 'Kt.'], ['an_vsk', 'Án vsk', 'kr'], ['samtals', 'Með vsk', 'kr'], ['stada', 'Staða'], ['greitt', 'Greitt', 'd'], ['uppruni', 'Uppruni'],
+      ['pdf_url', 'Reikningur', 'skjol'], ['fylgiskjol', 'Fylgiskjal', 'skjol'], ['telst', 'Í tekjum', 'telst']],
   };
   const SUMMA = { solur: 'an_vsk', stolpi: 'an_vsk_aaetlad', teya: 'upphaed', banki: 'upphaed', reikningar: 'an_vsk' };
   const HAFA_TELST = { solur: 1, reikningar: 1 };
@@ -189,7 +193,7 @@
       if (tafla === 'teya' && s.sia === 'oparad' && r.stada !== 'Óparað') return false;
       if (tafla === 'banki' && s.sia === 'inn' && !(r.upphaed > 0)) return false;
       if (tafla === 'banki' && s.sia === 'ut' && !(r.upphaed < 0)) return false;
-      return !q || Object.values(r).join(' ').toLowerCase().indexOf(q) >= 0;
+      return !q || JSON.stringify(r).toLowerCase().indexOf(q) >= 0;
     });
   }
   function teiknaHragogn() {
@@ -213,12 +217,19 @@
       : tafla === 'reikningar' && felag === 'slokkvitaeki' ? 'Sölureikningar Slökkvitækja úr Payday-speglinum payday_invoices_slokk. Speglinum er ekki treyst einum; tekjur félagsins eru í „Sölur úr appinu“.'
       : 'Sölureikningar Brunahólfs. Aðeins Payday-reikningar teljast; afrit krafna úr Landsbankanum eru sömu reikningar og teljast ekki aftur.';
     const synilegar = radir.slice(0, s.synd);
+    const oruggSlod = (u) => { const s = String(u || ''); return /^(https?:\/\/|\/)/.test(s) ? s : ''; };
+    const hlekkur = (url, texti) => { const s = oruggSlod(url); return s ? '<a href="' + esc(s) + '" target="_blank" rel="noopener">' + esc(texti) + '</a>' : ''; };
     const reitur = (r, d) => {
       const v = r[d[0]];
       if (d[2] === 'kr') return '<td>' + (v == null || v === '' ? '' : kr(v)) + '</td>';
       if (d[2] === 'd') return '<td>' + dagur(v) + '</td>';
       if (d[2] === 'telst') return '<td class="hg-tx">' + (r.telst ? '<span class="hg-merki hg-ja">Já</span>' : '<span class="hg-merki hg-neim">Nei</span> ' + esc(r.astaeda)) + '</td>';
       if (d[2] === 'tx') return '<td class="hg-tx">' + esc(v) + '</td>';
+      if (d[2] === 'skjol') {
+        if (d[0] === 'pdf_url') return '<td class="hg-skjol">' + (hlekkur(v, 'PDF') || '—') + '</td>';
+        const listi = Array.isArray(v) ? v : [];
+        return '<td class="hg-skjol">' + (listi.map((x) => hlekkur(x && x.url, (x && x.nafn) || 'Fylgiskjal')).filter(Boolean).join(' ') || '—') + '</td>';
+      }
       return '<td class="hg-v">' + esc(v === true ? 'já' : v === false ? '' : v) + '</td>';
     };
     const kl = (r) => (HAFA_TELST[tafla] && !r.telst) || (tafla === 'teya' && r.fyrir_yfirtoku) ? ' class="hg-nei"' : '';
@@ -233,8 +244,9 @@
   function csv() {
     const tafla = s.tafla[felag], D = DALKAR[tafla], radir = sigtad();
     const reitur = (v) => { const t = v == null ? '' : typeof v === 'boolean' ? (v ? 'já' : 'nei') : String(v); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    const skjalTexti = (d, r) => d[0] === 'pdf_url' ? (r.pdf_url ? 'Já' : 'Nei') : ((r.fylgiskjol || []).map((x) => x && x.nafn).filter(Boolean).join(', ') || 'Nei');
     const dalkar = D.concat(HAFA_TELST[tafla] ? [['astaeda', 'Ástæða']] : []);
-    const linur = [dalkar.map((d) => d[1]).join(';')].concat(radir.map((r) => dalkar.map((d) => reitur(d[2] === 'telst' ? r.telst : r[d[0]])).join(';')));
+    const linur = [dalkar.map((d) => d[1]).join(';')].concat(radir.map((r) => dalkar.map((d) => reitur(d[2] === 'telst' ? r.telst : d[2] === 'skjol' ? skjalTexti(d, r) : r[d[0]])).join(';')));
     const blob = new Blob(['\ufeff' + linur.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = (felag === 'brunaholf' ? 'brunaholf' : 'slokkvitaeki') + '_' + tafla + '_' + s.ar + (s.man ? '-' + s.man : '') + '.csv';
