@@ -51,7 +51,7 @@ Greinanúmer sem eru ekki í þessum skrám → lestu lögin á althingi.is eða
 | Hvað | Hvar (Supabase `osfdzskyvisifcwyjkuk` nema annað sé tekið fram) |
 |---|---|
 | Sölur og reikningar | `solur` (`status` drog/final/void, `credit_of`, `upphaed_an_vsk`, `vsk_upphaed`, `afslattur`) |
-| Payday-spegill | `payday_invoices_slokk` (466 raðir). **Ekki trú spegilmynd** — notaðu útflutning eða API |
+| Payday-spegill | `payday_invoices_slokk` (466 raðir). **Ekki trú spegilmynd** — notaðu útflutning eða API. Hrágögn → Reikningar (Payday) sýnir spegilinn sem hrátöflu, ekki sem tekjuheimild |
 | Payday-spegill Brunahólfs | `invoices` (`source = 'payday'`; `tilvisun`, `upphaed_total`, `status`, `gjalddagi`, `greidsla_date`). Speglarnir eru TVEIR og reikningsnúmerin SKARAST: ákveddu félagið fyrst. Aldur spegils = `max(imported_at)`, ekki `max(utgafudagur)` [C#2864] |
 | dkPlus | brunaholf `netlify/functions/dkplus.js`, `dkplus-invoice.js`. ATH: `solur.dk_invoice_id` ber **Payday**-id; dkPlus-lotan er í bið |
 | Innkaup og kostnaður | `kostnadur` (265 raðir, póstviðhengi eldklar@: `upphaed` m. VSK, `vsk`, `seljandi_kt` án bandstriks, `stada` nytt/yfirfarid/hunsad) |

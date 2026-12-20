@@ -155,7 +155,7 @@
 
   // ── HRÁGÖGN ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
   const TOFLUR = {
-    slokkvitaeki: [['solur', 'Sölur úr appinu'], ['stolpi', 'Stólpi (eldra kerfið)'], ['teya', 'Teya posafærslur'], ['banki', 'Bankafærslur']],
+    slokkvitaeki: [['solur', 'Sölur úr appinu'], ['stolpi', 'Stólpi (eldra kerfið)'], ['teya', 'Teya posafærslur'], ['reikningar', 'Reikningar (Payday)'], ['banki', 'Bankafærslur']],
     brunaholf: [['reikningar', 'Reikningar (Payday)'], ['banki', 'Bankafærslur']],
   };
   // dálkar: [lykill, heiti, gerð]  gerð: kr | d (dagur) | tx (langur texti) | telst
@@ -174,7 +174,7 @@
   async function synaHragogn() {
     const tafla = s.tafla[felag];
     hledst('Sæki ' + (TOFLUR[felag].find((t) => t[0] === tafla) || [, ''])[1].toLowerCase() + ' ' + s.ar + '…');
-    try { gogn = await hg(tafla, s.ar, tafla === 'banki' ? felag : ''); } catch (e) { return villa(e); }
+    try { gogn = await hg(tafla, s.ar, (tafla === 'banki' || tafla === 'reikningar') ? felag : ''); } catch (e) { return villa(e); }
     if (ham !== 'hragogn') return;
     teiknaHragogn();
   }
@@ -210,6 +210,7 @@
       : tafla === 'stolpi' ? 'Sölureikningar úr Stólpa. Upphæð án vsk er áætluð (÷ 1,24). Appið tók við 04.05.2026; Rekstrarskýrslan telur alla Stólpareikninga ársins.'
       : tafla === 'teya' ? 'Hver færsla í posanum. Þetta eru GREIÐSLUR, ekki tekjur: kortasalan sjálf er í „Sölur úr appinu“. Endurgreiðslur eru með mínus. Færslur fyrir 04.05.2026 eru frá fyrri rekstri.'
       : tafla === 'banki' ? 'Allar færslur á bankareikningum og kortum félagsins eins og þær komu af yfirlitinu. Innborganir eru greiðslur (kröfur, Teya-uppgjör, millifærslur), ekki tekjur.'
+      : tafla === 'reikningar' && felag === 'slokkvitaeki' ? 'Sölureikningar Slökkvitækja úr Payday-speglinum payday_invoices_slokk. Speglinum er ekki treyst einum; tekjur félagsins eru í „Sölur úr appinu“.'
       : 'Sölureikningar Brunahólfs. Aðeins Payday-reikningar teljast; afrit krafna úr Landsbankanum eru sömu reikningar og teljast ekki aftur.';
     const synilegar = radir.slice(0, s.synd);
     const reitur = (r, d) => {

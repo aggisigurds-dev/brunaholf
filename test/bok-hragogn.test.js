@@ -53,6 +53,41 @@ test('Brunahólf: Landsbanka-afrit telst aldrei', () => {
   assert.strictEqual(r.radir.filter((x) => x.telst).length, 1);
 });
 
+test('Slökkvitæki Payday-spegill: sama reikningalögun og Brunahólf', () => {
+  const r = H.paydaySlokkAr(2026, [
+    { number: '613', created_date: '2026-12-19', due_date: '2026-12-26', customer_name: 'E - fasteignafélag ehf.', kt: '6302161680',
+      amount_ex: 48065, amount_total: 59600, status: 'SENT', paid_date: null, reference: 'R-001657' },
+    { number: '10', created_date: '2026-03-01', due_date: '2026-03-10', customer_name: 'A ehf.', kt: '1111111119',
+      amount_ex: 1000, amount_total: 1240, status: 'PAID', paid_date: '2026-03-05', reference: 'R-000010' },
+    { number: '11', created_date: '2026-03-02', due_date: '2026-03-11', customer_name: 'A ehf.', kt: '1111111119',
+      amount_ex: -200, amount_total: -248, status: 'CREDIT', paid_date: null, reference: 'R-000010' },
+    { number: '9', created_date: '2025-12-31', due_date: '2026-01-07', customer_name: 'Gamalt ehf.', kt: '2222222229',
+      amount_ex: 500, amount_total: 620, status: 'PAID', paid_date: '2026-01-02', reference: 'R-000009' },
+  ]);
+  assert.deepStrictEqual(Object.keys(r.radir[0]).sort(), ['an_vsk', 'astaeda', 'dags', 'gjalddagi', 'greitt', 'kt', 'samtals', 'stada', 'telst', 'tilvisun', 'uppruni', 'vidskiptavinur'].sort());
+  const mars = r.radir.find((x) => x.dags === '2026-03-01');
+  assert.strictEqual(mars.tilvisun, '10 · R-000010');
+  assert.strictEqual(mars.vidskiptavinur, 'A ehf.');
+  assert.strictEqual(mars.kt, '1111111119');
+  assert.strictEqual(mars.an_vsk, 1000);
+  assert.strictEqual(mars.samtals, 1240);
+  assert.strictEqual(mars.stada, 'PAID');
+  assert.strictEqual(mars.greitt, '2026-03-05');
+  assert.strictEqual(mars.gjalddagi, '2026-03-10');
+  assert.strictEqual(mars.uppruni, 'payday');
+  assert.strictEqual(mars.telst, true);
+  const kredit = r.radir.find((x) => x.stada === 'CREDIT');
+  assert.strictEqual(kredit.an_vsk, -200);
+  assert.strictEqual(kredit.telst, true);
+  const gamalt = r.radir.find((x) => x.dags === '2025-12-31');
+  assert.strictEqual(gamalt.telst, false);
+  assert.match(gamalt.astaeda, /Annað ár/);
+  assert.strictEqual(r.manudir[2], 800);
+  assert.strictEqual(r.manudir[11], 48065);
+  assert.strictEqual(r.tekjur, 48865);
+  assert.strictEqual(r.radir[0].dags, '2026-12-19');
+});
+
 test('sölutegund hverrar raðar leggst upp í tegundir Rekstrarskýrslunnar', () => {
   const S = [s(1, { vidskiptategund: 'uttekt' }), s(2, { vidskiptategund: 'bud', upphaed_an_vsk: 700 }), s(3, { vidskiptategund: 'brunakerfi', upphaed_an_vsk: 300 }),
     s(4, { is_credit: true, credit_of: 1, vidskiptategund: 'bud', upphaed_an_vsk: -200, created_at: '2026-07-01T10:00:00Z' })];

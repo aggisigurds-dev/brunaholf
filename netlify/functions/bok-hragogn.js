@@ -5,6 +5,7 @@
 //   GET /api/bok-hragogn?tafla=teya&ar=2026         posafærslur Teya (Slökkvitæki)
 //   GET /api/bok-hragogn?tafla=banki&ar=2026&felag=slokkvitaeki|brunaholf
 //   GET /api/bok-hragogn?tafla=reikningar&ar=2026   sölureikningar Brunahólfs (Payday + afrit úr Landsbankanum)
+//   GET /api/bok-hragogn?tafla=reikningar&ar=2026&felag=slokkvitaeki   Payday-spegill Slökkvitækja (payday_invoices_slokk)
 //
 // Reglurnar búa í _bok-hragogn.js og eru SÖMU og í Rekstrarskýrslunni (sölur) og VSK-árinu (Brunahólf). Lesið er í síðum
 // (1000 raðir hver) og fjöldinn borinn við count=exact: vanti raðir er svarið 502, aldrei þögul of lág tala.
@@ -79,6 +80,10 @@ exports.handler = async (event) => {
       return B.json(200, { tafla: 'banki', ar, felag: q.felag, radir: H.bankiAr(r) });
     }
     if (q.tafla === 'reikningar') {
+      if (q.felag === 'slokkvitaeki') {
+        const r = await allt('payday_invoices_slokk', 'select=number,created_date,due_date,customer_name,kt,amount_ex,amount_total,status,paid_date,reference&created_date=gte.' + fra + '&created_date=lte.' + til + '&order=id.asc');
+        return B.json(200, Object.assign({ tafla: 'reikningar', ar, felag: 'slokkvitaeki' }, H.paydaySlokkAr(ar, r)));
+      }
       const r = await allt('invoices', 'select=tilvisun,customer_name,kt_greidanda,utgafudagur,gjalddagi,hofudstoll,upphaed_total,status,greidsla_date,source&or=(utgafudagur.gte.' + fra + ',and(utgafudagur.is.null,gjalddagi.gte.' + fra + '))&or=(utgafudagur.lte.' + til + ',and(utgafudagur.is.null,gjalddagi.lte.' + (ar + 1) + '-01-31))&order=id.asc');
       return B.json(200, Object.assign({ tafla: 'reikningar', ar, felag: 'brunaholf' }, H.reikningarAr(ar, r)));
     }

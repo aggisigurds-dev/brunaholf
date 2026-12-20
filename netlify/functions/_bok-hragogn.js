@@ -120,4 +120,22 @@ function reikningarAr(ar, radirInn) {
   return { radir, manudir: manudir.map((x) => Math.round(x)), tekjur: Math.round(manudir.reduce((a, b) => a + b, 0)) };
 }
 
-module.exports = { flokkaSolu, solurAr, stolpiAr, teyaAr, bankiAr, reikningarAr, APP_FRA, VSK };
+// Slökkvitæki: Payday-spegillinn payday_invoices_slokk, SAMA svarlögun og reikningarAr svo Hrágagna-taflan sé óbreytt.
+// Tilvísun er Payday-númerið; reference (R-númer sölunnar) fylgir svo leit finni bæði. Speglinum er ekki treyst einum
+// sem tekjuheimild — tekjur Slökkvitækis koma úr solur/Stólpa — en „telst“ hér merkir aðeins að útgáfudagur sé á árinu.
+function paydaySlokkAr(ar, radirInn) {
+  const ars = String(ar), manudir = Array(12).fill(0);
+  const radir = (radirInn || []).map((r) => {
+    const d = dagur(r.created_date) || '';
+    const telst = !!(d && d.slice(0, 4) === ars);
+    if (telst) manudir[+d.slice(5, 7) - 1] += tala(r.amount_ex);
+    const nr = r.number || '', ref = r.reference || '';
+    return { dags: d, gjalddagi: dagur(r.due_date) || '', tilvisun: nr && ref && nr !== ref ? nr + ' · ' + ref : (nr || ref),
+      vidskiptavinur: r.customer_name || '', kt: r.kt || '', an_vsk: r2(r.amount_ex), samtals: r2(r.amount_total),
+      stada: r.status || '', greitt: dagur(r.paid_date) || '', uppruni: 'payday', telst,
+      astaeda: telst ? '' : !d ? 'Enginn útgáfudagur' : 'Annað ár' };
+  }).sort((a, b) => String(b.dags).localeCompare(String(a.dags)));
+  return { radir, manudir: manudir.map((x) => Math.round(x)), tekjur: Math.round(manudir.reduce((a, b) => a + b, 0)) };
+}
+
+module.exports = { flokkaSolu, solurAr, stolpiAr, teyaAr, bankiAr, reikningarAr, paydaySlokkAr, APP_FRA, VSK };
