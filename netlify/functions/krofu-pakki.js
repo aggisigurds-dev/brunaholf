@@ -148,7 +148,9 @@ async function teiknaForsidu(out, linur, ctx) {
 
   t('Brunahólf ehf.', M, H - 52, { feitt: true, stærd: 11, litur: gull });
   t('Efnislistar og tímaskýrslur til yfirferðar', M, H - 80, { feitt: true, stærd: 20 });
-  const samtals = linur.reduce((a, l) => a + (Number(l.upphaed) || 0), 0);
+  // Hver lína er sýnd afrúnnuð (kr()), svo samtalan er summa afrúnnuðu talnanna — annars munar 1 kr á forsíðunni
+  // og línunum (20.12.2026: 198.269,35 + 168.190 + 104.608,38 sýndist 471.068 en línurnar gáfu 471.067).
+  const samtals = linur.reduce((a, l) => a + Math.round(Number(l.upphaed) || 0), 0);
   const haveUpph = linur.some((l) => l.upphaed != null);
   t('Útbúið ' + dagsTxt(ctx.nu) + ' · ' + linur.length + (linur.length === 1 ? ' krafa' : ' kröfur') + ' · ' + ctx.alls + ' blaðsíður' + (haveUpph ? ' · samtals ' + kr(samtals) + ' m/vsk' : ''), M, H - 100, { stærd: 10, litur: grar });
   sida.drawLine({ start: { x: M, y: H - 112 }, end: { x: W - M, y: H - 112 }, thickness: 1, color: lina });

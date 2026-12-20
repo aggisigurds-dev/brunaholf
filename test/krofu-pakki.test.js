@@ -149,6 +149,19 @@ T('byggjaPakka: krafa án verkstaðar/mánaðar (t.d. Payday-krafa án drags) er
   assert.strictEqual(P._.undirtexti({ nr: '', ws: 'Nesvellir 4', wm: '2026-09' }), 'Nesvellir 4 · September 2026');
 });
 
+T('byggjaPakka: samtalan á forsíðunni er summa SÝNDRA (afrúnnuðu) talnanna — Kröfu yfirlit geymir upphæðir með aurum (20.12.2026: 471.068 á móti 471.067)', async () => {
+  const deps = { lesaSkjol: async () => [doc({ doc_type: 'efnislisti_timabok_pdf' })], saekjaBaeti: async () => pdfMed(1) };
+  const r = await P._.byggjaPakka([
+    { ws: 'Hrafnista Nesvellir 4', wm: '2026-09', kunni: 'Reitir atvinnuhúsnæði ehf.', upphaed: 198269.35 },
+    { ws: 'Bugðufljót 9', wm: '2026-11', kunni: 'Karína ehf.', upphaed: 168190 },
+    { ws: 'Hnjúkamói 9', wm: '2026-10', kunni: 'Framkvæmdafélagið Arnarhvoll ehf.', upphaed: 104608.38 },
+  ], deps, new Date('2026-12-20T12:00:00Z'));
+  const txt = await forsidaTexti(r.bytes);
+  assert.ok(txt.includes('198.269 kr') && txt.includes('168.190 kr') && txt.includes('104.608 kr'), txt);
+  assert.ok(txt.includes('samtals 471.067 kr m/vsk'), 'samtalan á að vera 198.269 + 168.190 + 104.608\n' + txt);
+  assert.ok(!txt.includes('471.068'), txt);
+});
+
 T('byggjaPakka: skjal sem næst ekki eða er ekki PDF dettur út og kemur fram sem „vantar“ — hinar kröfurnar halda áfram', async () => {
   const deps = {
     lesaSkjol: async (ws) => [doc({ doc_type: 'efnislisti_timabok_pdf', drive_file_id: 'sb:' + ws + '.pdf' })],
