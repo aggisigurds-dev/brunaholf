@@ -66,3 +66,29 @@ test('Vanti CG-02 eða sé hún eldri en drögin: aðeins drög liðinna mánað
   assert.strictEqual(gamalt.bru_osent_ky.heimild, 'adeins-drog');
   assert.ok(gamalt.warnings.some((w) => /eldri en drögin/.test(w)));
 });
+
+// „Á leiðinni inn“ efst á síðunni (20.12.2026, Agnar: „samantekt efst … ætti að matcha við yfirlitið á þjónustuborðinu“). Sömu liðir og
+// á Þjónustuborðinu (slokkvitaeki yfirsyn.cjs): SL = ógreitt + ósent, BH = ógreitt + ósent (CG-02) + Áunnið (CG-03), ósótt tæki sér lína.
+test('leidinni: BH tekur Áunnið úr CG-03 (ekki Áunnið-spjöldin), heildin = SL + BH + ósótt, línur og dálkar leggjast saman upp á krónu', async () => {
+  const nu = new Date().toISOString();
+  const d = await keyra([{ id: 'CG-02', value: '770000', updated_at: nu }, { id: 'CG-03', value: '900000', updated_at: nu }]);
+  const L = d.leidinni;
+  assert.strictEqual(L.bh.osent, 770000, 'BH ósent = CG-02, sama tala og spjaldið „Ósendar kröfur“');
+  assert.strictEqual(L.bh.aunnid, 900000, 'Áunnið = CG-03');
+  assert.strictEqual(L.bh.aunnid_gamalt, false);
+  assert.strictEqual(L.bh.samtals, L.bh.ogreitt + L.bh.osent + L.bh.aunnid, 'BH-lína = ógreitt + ósent + áunnið');
+  assert.strictEqual(L.sl.samtals, L.sl.ogreitt + L.sl.osent, 'SL-lína = ógreitt + ósent (ósótt tæki ekki lögð á félag, eins og á Þjónustuborðinu)');
+  assert.strictEqual(L.alls, L.sl.samtals + L.bh.samtals + L.osott.kr, 'heildin = SL + BH + ósótt tæki');
+  assert.strictEqual(L.ofullkomid, false);
+  assert.strictEqual(L.sl.ogreitt, d.slokk.ogreitt_payday.kr); assert.strictEqual(L.sl.osent, d.slokk.osendar.kr);
+  assert.strictEqual(L.bh.ogreitt, d.bru_payday_ogreitt.kr); assert.strictEqual(L.osott.kr, d.slokk_afgreidsla_osott.kr);
+});
+
+test('leidinni: vanti CG-03 er Áunnið ómælt og heildin merkt ófullkomin (aldrei 0); eldri en sólarhringur er merkt gamalt', async () => {
+  const vantar = (await keyra([{ id: 'CG-02', value: '770000', updated_at: new Date().toISOString() }])).leidinni;
+  assert.strictEqual(vantar.bh.aunnid, null, 'ómælt, ekki 0'); assert.strictEqual(vantar.ofullkomid, true);
+  assert.strictEqual(vantar.bh.samtals, vantar.bh.ogreitt + vantar.bh.osent);
+  const gamalt = (await keyra([{ id: 'CG-02', value: '770000', updated_at: new Date().toISOString() }, { id: 'CG-03', value: '900000', updated_at: '2000-01-01T00:00:00Z' }])).leidinni;
+  assert.strictEqual(gamalt.bh.aunnid, 900000); assert.strictEqual(gamalt.bh.aunnid_gamalt, true, 'meira en sólarhrings gömul tala er merkt, ekki falin');
+  assert.strictEqual(gamalt.ofullkomid, false);
+});

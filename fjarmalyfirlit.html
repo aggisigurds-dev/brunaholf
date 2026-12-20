@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=IBM+Plex+Mono:wght@500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/theme.css?v=20261213k">
-<link rel="stylesheet" href="/css/fjarmalyfirlit.css?v=11">
+<link rel="stylesheet" href="/css/fjarmalyfirlit.css?v=12">
   <script src="/js/dags-snid.js?v=20260918b"></script>
 <style>
   /* Tekjur eftir ári — söguleg reikninguð tekjusamantekt, bæði félög */
@@ -136,6 +136,39 @@
   var LINK_VERKROD = '<a class="worklink" href="https://slokkvitaeki.netlify.app/#verkstaedi" target="_blank" rel="noopener" onclick="event.stopPropagation()">🔧 Opna Verkröðina →</a>';
   var LINK_AFGR = '<a class="worklink" href="https://slokkvitaeki.netlify.app/#afgreidsla" target="_blank" rel="noopener" onclick="event.stopPropagation()">🛎️ Opna Afgreiðsluna →</a>';
 
+  // 20.12.2026 (Agnar: „samantekt efst fyrir bæði félögin og heildartöluna … ættu að matcha við yfirlitið á þjónustuborðinu“):
+  // „Á leiðinni inn“ — sömu tölur og á Þjónustuborðinu, reiknaðar í fjarmal-yfirlit.js (d.leidinni). Þetta er ekki plata sem endurtekur
+  // spjöldin (14.12: „bara tvítalning“): hún sýnir skiptinguna á félögin og heildina, sem spjöldin sýna ekki. SL = ógreitt + ósent;
+  // BH = ógreitt + ósent + Áunnið í mánuðinum (CG-03 af Kröfu yfirliti, EKKI Áunnið-spjöldin hér neðar); ósótt tæki eru hvorugu félaginu
+  // lögð á Þjónustuborðinu og standa því í sér línu. Allt m. vsk, í heilum krónum svo línur og dálkar leggist saman upp á krónu.
+  function mM(n){ return (n/1e6).toFixed(2).replace('.',',')+' m'; }
+  function dm(t){ var d=new Date(t); return d.getDate()+'.'+(d.getMonth()+1); }
+  function leidinniHtml(L){
+    if(!L || !L.sl || !L.bh || !L.osott) return '';
+    var sl=L.sl, bh=L.bh, os=L.osott, vant = bh.aunnid==null;
+    var nil = '<td class="fyl-nil" aria-label="ekkert">–</td>';
+    var t = bh.aunnid_updated_at ? Date.parse(bh.aunnid_updated_at) : null;
+    var aunnid = vant
+      ? '<td class="fyl-om" title="Kröfu yfirlit hefur ekki skráð „Áunnið í mánuðinum“ (CG-03). Opnaðu Kröfu yfirlit til að reikna það.">ómælt</td>'
+      : '<td'+(bh.aunnid_gamalt?' class="fyl-gamalt"':'')+' title="'+esc('Áunnið í mánuðinum á Kröfu yfirliti (CG-03), skráð '+dm(t)+' kl. '+hhmm(t)+(bh.aunnid_gamalt?' — meira en sólarhrings gömul, opnaðu Kröfu yfirlit til að uppfæra hana':''))+'">'+num(bh.aunnid)+(bh.aunnid_gamalt?'<small>'+dm(t)+'</small>':'')+'</td>';
+    var osentBh = bh.osent_heimild==='kroufu-yfirlit-cg02' ? num(bh.osent)
+      : '<span title="Vinna án draga vantar — Kröfu yfirlit hefur ekki skráð töluna, svo þetta eru aðeins drög liðinna mánaða">'+num(bh.osent)+' ⚠</span>';
+    var ogrAlls = sl.ogreitt + bh.ogreitt, osentAlls = sl.osent + bh.osent;
+    var heild = '<span class="fyl-v" title="'+esc(num(L.alls)+' kr m. vsk'+(L.ofullkomid?' — án Áunnið (vantar)':''))+'">'+mM(L.alls)+'</span>';
+    return '<section class="fyl" aria-labelledby="fyl-h">' +
+      '<div class="fyl-haus"><span class="fyl-t" id="fyl-h">Á leiðinni inn</span>'+heild+
+        '<span class="fyl-s">'+(L.ofullkomid ? '⚠ án Áunnið (vantar úr Kröfu yfirliti) · ekki sama tala og á Þjónustuborðinu' : 'm. vsk · sama tala og „Á leiðinni inn“ á Þjónustuborðinu')+'</span></div>' +
+      '<div class="fyl-tw"><table class="fyl-tbl"><thead><tr><th scope="col"><span class="fyl-sr">Félag</span></th><th scope="col" title="Sent og óborgað">Ógreitt</th><th scope="col" title="Ekki enn sent">Ósent</th><th scope="col" title="Áunnið í mánuðinum hjá Brunahólfi (Kröfu yfirlit)">Áunnið</th><th scope="col">Samtals</th></tr></thead><tbody>' +
+        '<tr><th scope="row">Slökkvitæki</th>'+
+          '<td title="'+esc(sl.ogreitt_n+' kröfur ógreiddar')+'">'+num(sl.ogreitt)+'</td><td title="'+esc(sl.osent_n+' kröfur ósendar')+'">'+num(sl.osent)+'</td>'+nil+'<td class="fyl-sum">'+num(sl.samtals)+'</td></tr>' +
+        '<tr><th scope="row">Brunahólf</th>'+
+          '<td title="'+esc(bh.ogreitt_n+' kröfur ógreiddar')+'">'+num(bh.ogreitt)+'</td><td>'+osentBh+'</td>'+aunnid+'<td class="fyl-sum">'+num(bh.samtals)+(vant?' ⚠':'')+'</td></tr>' +
+        '<tr class="fyl-os"><th scope="row">Ósótt tæki</th><td colspan="3" class="fyl-skyr">'+esc(os.n+' verk tilbúin í Afgreiðslu · ekki lögð á félag')+'</td><td class="fyl-sum">'+num(os.kr)+'</td></tr>' +
+      '</tbody><tfoot><tr><th scope="row">Samtals</th><td>'+num(ogrAlls)+'</td><td>'+num(osentAlls)+'</td>'+(vant?'<td class="fyl-om">ómælt</td>':'<td>'+num(bh.aunnid)+'</td>')+'<td class="fyl-sum">'+num(L.alls)+(L.ofullkomid?' ⚠':'')+'</td></tr></tfoot></table></div>' +
+      '<div class="fyl-n">Áunnið er „Áunnið í mánuðinum“ á Kröfu yfirliti'+(t?' (skráð '+dm(t)+' kl. '+hhmm(t)+')':'')+'. Áunnið-spjöldin (Tímavera, NLSH) hér fyrir neðan eru önnur mæling og leggjast ekki við. Ósótt tæki eru ekki lögð á félag á Þjónustuborðinu.</div>' +
+    '</section>';
+  }
+
   function render(d, nlsh, nlshAt){
     _cid = 0; _sec = 0;
     _gen = Date.parse(d.generated_at) || Date.now();
@@ -158,6 +191,7 @@
 
     document.getElementById('app').innerHTML =
       warnHtml +
+      leidinniHtml(d.leidinni) +
       '<section>'+sh('🧯 Slökkvitæki — kröfur', A.heildar.kr) +
         '<div class="grid">' +
           card('card--amber', 'Ógreiddar í Payday', A.ogreitt_payday.kr, A.ogreitt_payday.n+' kröfur', A.ogreitt_payday.list) +

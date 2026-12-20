@@ -354,6 +354,29 @@ exports.handler = async (event) => {
   }
 
 
+  // „Á leiðinni inn“ — SAMANTEKTIN EFST (Agnar 20.12.2026: „samantekt efst fyrir bæði félögin og heildartöluna … ætti að matcha við yfirlitið
+  // á þjónustuborðinu“). Sömu fjórir liðir og „Á leiðinni inn“ á Þjónustuborðinu (slokkvitaeki yfirsyn.cjs), allt m. vsk, og SAMA flokkun:
+  //   SL = ógreitt + ósent (Payday/sölur)   BH = ógreitt + ósent (CG-02) + Áunnið í mánuðinum (CG-03 af Kröfu yfirliti)
+  //   Ósótt tæki (tilbúin í Afgreiðslu) er hvorki lagt á SL né BH á Þjónustuborðinu — hér er það sér lína svo hver tala finnist þar.
+  // Áunnið er CG-03, EKKI Áunnið-spjöldin (Tímavera/NLSH) — þau eru önnur mæling og leggjast ekki við. Vanti CG-03 er það ómælt og
+  // heildin merkt ófullkomin (aldrei 0); eldri en sólarhringur er merkt eins og á Þjónustuborðinu. Mælt 20.12.2026 á lifandi gögnum:
+  // allir fjórir liðir stemma við /api/yfirsyn upp á krónu (BH-ósent ±1 kr námundun).
+  const cg3 = cgNum('CG-03');
+  const cg3Aldur = cg3 && cg3.updated_at ? Math.round((Date.now() - Date.parse(cg3.updated_at)) / 36e5 * 10) / 10 : null;
+  const L_SL = A.ogreitt_payday.kr + A.osendar.kr;
+  const L_BH = B.kr + BRU_OSENT.kr + (cg3 ? cg3.kr : 0);
+  const LEIDINNI = {
+    sl: { ogreitt: A.ogreitt_payday.kr, ogreitt_n: A.ogreitt_payday.n, osent: A.osendar.kr, osent_n: A.osendar.n, samtals: L_SL },
+    bh: {
+      ogreitt: B.kr, ogreitt_n: B.n, osent: BRU_OSENT.kr, osent_n: BRU_OSENT.n, osent_heimild: BRU_OSENT.heimild,
+      aunnid: cg3 ? cg3.kr : null, aunnid_updated_at: cg3 ? cg3.updated_at : null, aunnid_aldur_klst: cg3Aldur, aunnid_gamalt: !!(cg3Aldur != null && cg3Aldur > 24),
+      samtals: L_BH,
+    },
+    osott: { kr: AFGR.kr, n: AFGR.n, n2: AFGR.n2 },
+    alls: L_SL + L_BH + AFGR.kr,
+    ofullkomid: !cg3,
+  };
+
   // timavera_eldri er brúttó (klst × taxti) og dregur ekki frá það sem þegar er
   // rukkað/sent — gaf ranga (of háa) mynd í Heildar-pípunni, því tekið út 2026-08-08.
   // Áfram skilað í svarinu til upplýsinga, bara ekki summað inn í grand_total.
@@ -369,6 +392,7 @@ exports.handler = async (event) => {
     bru_payday_ogreitt: B,
     bru_osendar: C_osendar,
     bru_osent_ky: BRU_OSENT,
+    leidinni: LEIDINNI,
     timavera_eldri,
     timavera_manudur: D,
     grand_total,

@@ -164,3 +164,44 @@ section{display:flex;flex-direction:column;gap:10px}
 .card .worklink{margin-top:5px}
 .card .cstamp{margin-top:5px}
 .card .cstamp .cs-n{display:none}
+
+/* 20.12.2026 (Agnar: „samantekt efst fyrir bæði félögin og heildartöluna … ætti að matcha við Þjónustuborðið“) — „Á leiðinni inn“.
+   Ljóst spjald, ein þétt tafla (félög í línum, dálkarnir sömu og á spjöldunum fyrir neðan), heildin í haus. Ekki dökk plata (feedback „ljóst og létt“). */
+.fyl{display:block;max-width:880px;margin:0 0 4px;background:#fff;border:1px solid #cdd9ea;border-top:3px solid #123a6e;border-radius:7px;box-shadow:0 1px 2px rgba(2,25,60,.08);color:#0b1c3d;font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+.fyl-haus{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px;padding:10px 16px 8px}
+.fyl-t{font-size:15px;font-weight:700}
+.fyl-v{font-size:24px;font-weight:700;line-height:1.1;color:#123a6e;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fyl-s{font-size:12px;color:#51607d;line-height:1.35}
+.fyl-tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+.fyl-tbl thead th{background:#f2f6fc;border-top:1px solid #e3ebf6;border-bottom:1px solid #e3ebf6;font-size:11px;font-weight:600;color:#334a70;text-align:right;padding:5px 12px;white-space:nowrap}
+.fyl-tbl thead th:first-child,.fyl-tbl tbody th,.fyl-tbl tfoot th{text-align:left}
+.fyl-tbl thead th:first-child,.fyl-tbl tbody th,.fyl-tbl tfoot th{padding-left:16px}
+.fyl-tbl thead th:last-child,.fyl-tbl td:last-child{padding-right:16px}
+.fyl-tbl tbody th,.fyl-tbl tfoot th{font-size:13px;font-weight:700;white-space:nowrap;width:1%}
+.fyl-tbl td{text-align:right;padding:7px 12px;white-space:nowrap;font-weight:500}
+.fyl-tbl tbody tr + tr > *,.fyl-tbl tfoot tr > *{border-top:1px solid #e3ebf6}
+.fyl-tbl tfoot tr > *{background:#f6faff;border-top:1px solid #cdd9ea;font-weight:700}
+.fyl-tbl .fyl-sum{font-weight:700}
+.fyl-tbl .fyl-nil{color:#51607d;font-weight:400}
+.fyl-tbl .fyl-om{color:#51607d;font-style:italic;font-weight:500}
+.fyl-tbl .fyl-gamalt{color:#8f5500}
+.fyl-tbl td small{margin-left:5px;font-size:10px;font-weight:600;color:#8f5500}
+.fyl-tbl .fyl-os th{font-weight:600}
+.fyl-tbl .fyl-skyr{text-align:left;font-weight:400;font-size:12px;color:#51607d;white-space:normal}
+.fyl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fyl-n{padding:7px 16px 10px;font-size:11.5px;color:#51607d;line-height:1.45;border-top:1px solid #e3ebf6}
+@media (max-width:560px){
+  .fyl-haus{padding:9px 12px 7px}
+  .fyl-v{font-size:22px}
+  .fyl-tbl{font-size:12px}
+  .fyl-tbl thead th{padding:5px 6px;font-size:10.5px}
+  .fyl-tbl td{padding:6px 6px}
+  .fyl-tbl thead th:first-child,.fyl-tbl tbody th,.fyl-tbl tfoot th{padding-left:12px;font-size:12px}
+  .fyl-tbl thead th:last-child,.fyl-tbl td:last-child{padding-right:12px}
+  .fyl-tbl .fyl-skyr{font-size:11px}
+  .fyl-n{padding:6px 12px 9px;font-size:11px}
+}
+.fyl-tw{overflow-x:auto}
+@media (max-width:560px){
+  .fyl-tbl td small{display:block;margin:1px 0 0;text-align:right}
+}

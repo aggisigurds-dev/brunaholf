@@ -155,7 +155,11 @@ test('síðurnar: Tekjuliðir Brunahólfs lesið úr /api/tekjulidir-bh; Fjárm�
   const bh = fj.indexOf("sh('🏢 Brunahólf — kröfur'"), rk = fj.indexOf('<div id="fy-rekstur"');
   assert.ok(bh > 0 && rk > bh, 'Hvernig gengur reksturinn? undir spjöldunum');
   assert.match(fj, /render\(d, nlsh, Date\.now\(\)\);\s*fyReksturHlada\(\);/);
-  assert.match(fj, /css\/fjarmalyfirlit\.css\?v=11/); assert.match(fj, /📊 Tekjuliðir/, 'hnappurinn í haus stendur');
+  // 20.12.2026 (Agnar: „samantekt efst fyrir bæði félögin og heildartöluna … ætti að matcha við Þjónustuborðið“): „Á leiðinni inn“ er komin efst
+  // aftur — EKKI sem gamla platan (engin heildar-pípa, enginn dökkur flötur): ein ljós tafla með félögunum og heildinni úr d.leidinni.
+  assert.match(fj, /leidinniHtml\(d\.leidinni\)/, 'samantektin efst'); assert.match(fj, /class="fyl-tbl"/);
+  assert.ok(fj.indexOf('leidinniHtml(d.leidinni)') < fj.indexOf("sh('🧯 Slökkvitæki — kröfur'"), 'samantektin stendur fyrir ofan kaflana');
+  assert.match(fj, /css\/fjarmalyfirlit\.css\?v=12/); assert.match(fj, /📊 Tekjuliðir/, 'hnappurinn í haus stendur');
   assert.match(fj, /href="\/rekstur#tekjulidir"/, 'leið á Tekjuliði stendur (í rekstrarkaflanum)');
   assert.match(fj, /ómælt/, 'ómælt með ástæðu, aldrei 0');
 });
