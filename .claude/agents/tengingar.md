@@ -49,6 +49,7 @@ lykill sannanlega virkar en hefur ekki verið skipt út.
 | dkPlus | Netlify env `DKPLUS_API_KEY` + `DKPLUS_COMPANY` | dkPlus → API-aðgangur |
 | Claude | Netlify env `ANTHROPIC_API_KEY` | console.anthropic.com → API keys |
 | Fish Audio (raddir) | Netlify env `FISH_API_KEY` (+ `FISH_MODEL`) | fish.audio → API Keys |
+| Teya Færsluskýrsla-sókn | Netlify env `TEYA_PICKUP_WEBHOOK_URL` + `TEYA_PICKUP_WEBHOOK_SECRET` | Ytri sjálfvirkni (webhook). Takkinn „Sækja Teya færslur“ í Bókhaldi kallar `/api/bok-teya` `{action:'saekja_faerslur'}`; leyndarmálið fer aldrei í vafrann |
 | Microsoft 365 | **HVERGI** — ekki sett upp | Óunnið: Entra-app + Mail.Read |
 | Supabase JWT secret | Netlify env `SUPABASE_JWT_SECRET`, AÐEINS á Slökkvitæki. Brunahólf hefur það ekki (mælt 23.11.2026): `/api/sb-toki` sækir starfsmannatáknið til Slökkvitækis með sömu `hub_user`-köku [C#2835] | óskráð |
 | AFagmenn (`stjori_lesari`) | Netlify-verkefnið `afagmenn` (einkarepó): env `STJORI_DB_URL` og `INNLESNING_LYKILL`. Hlutverkið les allt (bypassrls) og SKRIFAR í public þrátt fyrir nafnið (Agnar 20.11.2026) [C#2802] | `alter role stjori_lesari with password …` + nýtt `STJORI_DB_URL` í Netlify |

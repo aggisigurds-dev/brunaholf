@@ -428,6 +428,8 @@ ANNAÐ kerfi en „Efniskostnaður / Kostnaðarreikningar (endurrukkun)" hér a�
   - **Teya (16.12.2026, verk 12ba9ff2):** posafærslur eru í `bok_posafaerslur` (CSV), uppgjör í `bok_teya_skyrslur`;
     afstemmingin við bankann er `netlify/functions/_teya-banki.js` + `GET /api/teya-banki` (þóknun, posaleiga og
     endurgreiðslur dregnar af uppgjöri; kjörin standa í `app_kv` lyklinum `teya_kjor`, ekki í repóinu). `teya_faerslur` er ónotuð.
+    On-demand sókn á Færsluskýrslu: takkinn „Sækja Teya færslur“ í Bókhaldi → `POST /api/bok-teya` `{action:'saekja_faerslur'}`
+    kallar á `TEYA_PICKUP_WEBHOOK_URL` með `Authorization: Bearer` úr `TEYA_PICKUP_WEBHOOK_SECRET`. Vanti env-breytu svarar fallið 503.
   - **Ajour:** aðeins NLSH 5-6. hæð (innsog 03.11) og Heklureitur (30.10) samstillast; hin 23 verkin síðast 13.10.
     `ajour_registrations_villa_20260929` (16 096) er sóttkví tvítekinna NLSH-raða, enginn lesandi — má fella eftir samþykki.
   - **`timavera_worklogs`** (267) síðast 31.07, skrifað af `luna-bridge/timavera-fetch.js`, enginn lesandi í brunaholf.

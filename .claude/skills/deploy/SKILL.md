@@ -66,7 +66,8 @@ PR deploy-previews are the real thing — trust them.
   explicit `[[redirects]]` for renamed endpoints). Name a new function and `/api/<name>`
   just works.
 - Env/secrets live in **Netlify env vars** (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY,
-  PAYDAY_*, RESEND_API_KEY, Google OAuth…). **Never commit secrets.**
+  PAYDAY_*, RESEND_API_KEY, Google OAuth, TEYA_PICKUP_WEBHOOK_URL,
+  TEYA_PICKUP_WEBHOOK_SECRET…). **Never commit secrets.**
 
 ## ⚠️ publish="." serves EVERYTHING in the repo
 Because the whole repo is published, `.md` files, images and anything else are
