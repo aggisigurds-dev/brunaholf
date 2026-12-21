@@ -16,6 +16,7 @@ function medGogn(g, f) {
     const t = /\/rest\/v1\/([a-z_]+)\?/.exec(u)[1];
     let radir = g[t] || [];
     if (t === 'solur' && /status=in\.\(final,void\)/.test(u)) radir = radir.filter((r) => r.status === 'final' || r.status === 'void');
+    if (t === 'invoices' && /status=in\.\(PAID,SENT\)/.test(u)) radir = radir.filter((r) => r.status === 'PAID' || r.status === 'SENT');
     return { ok: true, json: async () => radir, text: async () => '' };
   };
   return f(kall).finally(() => { global.fetch = upprunalegt; });
@@ -24,7 +25,10 @@ const sala = (id, status, d, an, o) => Object.assign({ id, status, created_at: d
 
 test('tekjur-ar: aðeins lokaðar sölur, kredit dregin frá á ári frumsölu, nóta á ógilda sölu úti, Stólpi allur', async () => {
   const g = {
-    invoices: [{ utgafudagur: '2026-03-01', upphaed_total: 1240, hofudstoll: 1000, source: 'payday' }],
+    invoices: [
+      { utgafudagur: '2026-03-01', upphaed_total: 1240, hofudstoll: 1000, source: 'payday', status: 'PAID' },
+      { utgafudagur: '2026-04-01', upphaed_total: 9999, hofudstoll: 9999, source: 'payday', status: 'DRAFT' },      // drög: ekki talin (21.12.2026)
+    ],
     stolpi_reikningar: [
       { dags: '2026-02-01', upphaed: 1240, tegund: 'reikningur' },
       { dags: '2026-05-06', upphaed: 620, tegund: 'reikningur' },          // eftir fyrsta söludag appsins: talinn samt
@@ -47,6 +51,7 @@ test('tekjur-ar: aðeins lokaðar sölur, kredit dregin frá á ári frumsölu, 
     assert.strictEqual(r.statusCode, 200);
     const b = JSON.parse(r.body);
     assert.ok(kall.some((u) => /solur\?.*status=in\.\(final,void\)/.test(u)), 'drög eru ekki sótt');
+    assert.ok(kall.some((u) => /invoices\?.*status=in\.\(PAID,SENT\)/.test(u)), 'aðeins PAID/SENT Payday-reikningar sóttir fyrir Brunahólf');
     const y26 = b.years.find((y) => y.ar === 2026), y25 = b.years.find((y) => y.ar === 2025);
     // 2026: Stólpi (1240 + 620 − 124) ÷ 1,24 = 1400 · app 1000 + 500 − 500 = 1000
     assert.strictEqual(y26.slokk.an_vsk, 2400);

@@ -1,7 +1,8 @@
 // tekjur-ar.js — Reikningaðar tekjur eftir ári, bæði félög (Brunahólf + Slökkvitæki).
 //
 // Heimildir (reikningaðar fjárhæðir, ekki ársreikningur):
-//   • Brunahólf: `invoices` source='payday' (án landsbankinn_krafnir-spegilsins).
+//   • Brunahólf: `invoices` source='payday', status PAID eða SENT (sama sía og rekstur-manudir.js/tekjulidir-bh.js/verkkaupar.js —
+//       DRAFT/CANCELLED/CREDIT voru áður talin með, sem gat ofmetið árið; lagað 21.12.2026 eftir ósamræmi við /api/yfirsyn).
 //       m.vsk = sum(upphaed_total); án vsk = sum(hofudstoll) — raun-nettó (24% staðfest).
 //       Payday-sagan er stopul fyrir 2024 (fá/kreditþung ár) → merkt `ofullkomid`.
 //   • Slökkvitæki fyrir skiptidag (SWITCH) : `stolpi_reikningar` (Stólpi, fyrir yfirtöku).
@@ -44,7 +45,7 @@ exports.handler = async (event) => {
 
   const warnings = [];
   let invoices = [], stolpi = [], solur = [];
-  try { invoices = await sbAll('invoices', "select=utgafudagur,upphaed_total,hofudstoll,source&source=eq.payday"); }
+  try { invoices = await sbAll('invoices', "select=utgafudagur,upphaed_total,hofudstoll,source,status&source=eq.payday&status=in.(PAID,SENT)"); }
   catch (e) { warnings.push('invoices (Brunahólf Payday) lestur mistókst: ' + e.message); }
   try { stolpi = await sbAll('stolpi_reikningar', 'select=dags,upphaed,tegund'); }
   catch (e) { warnings.push('stolpi_reikningar (Slökkvitæki Stólpi) lestur mistókst: ' + e.message); }
