@@ -4,7 +4,8 @@
 // bok-lesa-background var aðeins keyrt handvirkt (02.12 og 03.12), svo reikningar sem komu eftir það — m.a.
 // Ískraft-reikningarnir á bokhald@eldklar.is — lágu ólesnir í postur_vidhengi. Þessi tvíburi keyrir sömu
 // rökfræði tvisvar á dag: aðeins skjöl sem eru EKKI þegar í `kostnadur` (sami uppruni + id, eða sama sha256),
-// auk endurlesturs á röðum sem féllu á AI-lestri og enginn hefur snert. Engu er eytt, ekkert sent.
+// auk endurlesturs á röðum sem féllu á tímabundnum AI-lestri og enginn hefur snert. Fastar skráarvillur
+// (ógilt PDF, skemmd mynd) eru ekki reyndar aftur og merkja ekki keyrsluna sem error. Engu er eytt, ekkert sent.
 //
 // Áætluð föll fá 403 á HTTP, svo áætlunin situr hér og bok-lesa-background er áfram handvirkt (stjórnandi).
 // Skráir í automation_runs (job_name bok-lesa). Stöðuna má líka sjá í app_kv['bok_lesa'].
@@ -32,7 +33,7 @@ exports.handler = async () => {
   try {
     const s = await base._keyra({ uppruni: 'allt', fra, max: '150' });
     const villa = !s || (s.villur || []).length > 0;
-    await logRun(villa ? 'error' : 'ok', JSON.stringify({ fundid: s && s.fundid, nyjar: s && s.nyjar, endurlesid: s && s.endurlesid, tvitok: s && s.tvitok, villur: s && (s.villur || []).slice(0, 5) }), started_at);
+    await logRun(villa ? 'error' : 'ok', JSON.stringify({ fundid: s && s.fundid, nyjar: s && s.nyjar, endurlesid: s && s.endurlesid, tvitok: s && s.tvitok, varanlegar: s && s.varanlegar, villur: s && (s.villur || []).slice(0, 5) }), started_at);
   } catch (e) {
     await logRun('error', String(e.message || e), started_at);
   }

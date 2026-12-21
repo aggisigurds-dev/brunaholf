@@ -89,6 +89,77 @@ test('SCHEMA: mest 16 reitir með union-tegund (Claude-API þak)', () => {
   assert.ok(n <= 16, 'union-reitir: ' + n);
 });
 
+test('erPdf: %PDF fremst, líka eftir BOM og bil; HTML og MIME án PDF falla', () => {
+  assert.equal(L.erPdf(Buffer.from('%PDF-1.4\n')), true);
+  assert.equal(L.erPdf(Buffer.from('\uFEFF  \n%PDF-1.7')), true);
+  assert.equal(L.erPdf(Buffer.from('<!DOCTYPE html><html>villa</html>')), false);
+  assert.equal(L.erPdf(Buffer.from('------=_Part_1\r\nContent-Type: application/pdf\r\n\r\n%PDF-1.4')), false, 'MIME-hjúpur byrjar ekki á %PDF');
+});
+
+test('undirbuaSkjal: tekur MIME-hjúp utan af PDF (eins og Sýn-reikningur #1585)', () => {
+  const mime = Buffer.from(
+    '------=_Part_2927_222345568.1782997288776\r\n' +
+    'Content-Type: application/pdf; charset=utf-8\r\n' +
+    'Content-Disposition: form-data; name="syn"\r\n\r\n' +
+    '%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\r\n' +
+    '------=_Part_2927_222345568.1782997288776--\r\n'
+  );
+  const ut = L.undirbuaSkjal({ fn: '2026-05-31_Syn_Reikningur-PB14791292.pdf', mime: 'application/pdf' }, mime);
+  assert.equal(ut.villa, undefined);
+  assert.equal(ut.buf.subarray(0, 5).toString(), '%PDF-');
+  assert.ok(ut.buf.includes(Buffer.from('%%EOF')));
+  assert.equal(ut.buf.includes(Buffer.from('------=_Part_')), false);
+});
+
+test('undirbuaSkjal: HTML-villa vistuð sem .pdf → föst villa, ekkert Claude-kall', () => {
+  const ut = L.undirbuaSkjal({ fn: 'reikningur.pdf', mime: 'application/pdf' }, Buffer.from('<!DOCTYPE html><html><body>404</body></html>'));
+  assert.match(ut.villa, /^Ógilt PDF:/);
+  assert.equal(L.erVaranlegVilla(ut.villa), true);
+});
+
+test('undirbuaSkjal: skemmd mynd og tóm skrá eru fastar villur', () => {
+  assert.match(L.undirbuaSkjal({ fn: 'x.png', mime: 'image/png' }, Buffer.from('ekki png')).villa, /^Ógild mynd:/);
+  assert.match(L.undirbuaSkjal({ fn: 'x.pdf', mime: 'application/pdf' }, Buffer.alloc(0)).villa, /^Tóm skrá:/);
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+  assert.equal(L.undirbuaSkjal({ fn: 'x.png', mime: 'image/png' }, png).villa, undefined);
+});
+
+test('lesa: ógilt PDF kallar ekki á Anthropic', async () => {
+  const orig = global.fetch;
+  let koll = 0;
+  global.fetch = async () => { koll++; throw new Error('átti ekki að kalla á Anthropic'); };
+  try {
+    await assert.rejects(
+      () => L.lesa({ fn: 'x.pdf', mime: 'application/pdf' }, Buffer.from('<html>nope</html>'), ''),
+      (e) => L.erVaranlegVilla(e) && /Ógilt PDF/.test(e.message)
+    );
+    assert.equal(koll, 0);
+  } finally { global.fetch = orig; }
+});
+
+test('erVaranlegVilla: fastar skráarvillur vs tímabundnar (inneign, skema, 429)', () => {
+  assert.equal(L.erVaranlegVilla('Ógilt PDF: skráin byrjar ekki á %PDF'), true);
+  assert.equal(L.erVaranlegVilla('Ógild mynd: skráin passar ekki við image/png'), true);
+  assert.equal(L.erVaranlegVilla(L.varanlegVilla('Óstutt skráarsnið: image/gif')), true);
+  // Eldri Claude 400 á #1585 á að fá EINA tilraun í viðbót svo MIME-hjúpurinn náist úr.
+  assert.equal(L.erVaranlegVilla('Claude 400: {"message":"The PDF specified was not valid. The first four bytes of a PDF file must be %PDF"}'), false);
+  assert.equal(L.erVaranlegVilla('Claude 400: {"message":"Your credit balance is too low to access the Anthropic API."}'), false);
+  assert.equal(L.erVaranlegVilla('Claude 400: {"message":"too many parameters with union types"}'), false);
+  assert.equal(L.erVaranlegVilla('Claude 429: rate limit'), false);
+  assert.equal(L.erVaranlegVilla('Storage 520 <!DOCTYPE html>'), false);
+});
+
+test('skalEndurlesa: föst villa er ekki reynd aftur, tímabundin er það', () => {
+  const grunn = { ai_villa: 'Claude 429: rate', breytt_af: null, tvitak_af: null, uppruni: 'drive', uppruna_id: 'abc' };
+  assert.equal(B._skalEndurlesa(grunn), true);
+  assert.equal(B._skalEndurlesa(Object.assign({}, grunn, { ai_villa: 'Ógilt PDF: skráin byrjar ekki á %PDF' })), false);
+  assert.equal(B._skalEndurlesa(Object.assign({}, grunn, { ai_villa: 'Claude 400: The PDF specified was not valid. The first four bytes of a PDF file must be %PDF' })), true, 'gömul PDF-villa fær eina tilraun svo hægt sé að taka MIME utan af');
+  assert.equal(B._skalEndurlesa(Object.assign({}, grunn, { breytt_af: 'Agnar' })), false);
+  assert.equal(B._skalEndurlesa(Object.assign({}, grunn, { tvitak_af: 12 })), false);
+  assert.equal(B._skalEndurlesa(Object.assign({}, grunn, { ai_villa: null })), false);
+  assert.equal(B._skalEndurlesa(Object.assign({}, grunn, { uppruni: 'postur' })), false);
+});
+
 test('radUrAi: tómir strengir verða null (kaupandi, tilvisun, línureitir)', () => {
   const L2 = require('../netlify/functions/_kostnadur-lesa');
   const r = L2.radUrAi({ tegund: 'reikningur', flokkur: 'efni', seljandi: 'Ískraft', seljandi_kt: '551211-0290', seljandi_vsknr: '', kaupandi: '', kaupandi_kt: '',

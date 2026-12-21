@@ -633,6 +633,7 @@
       + (s.url ? (mynd ? '<img class="bk-mynd" src="' + esc(s.url) + '" alt="Skjalið ' + esc(f.skra_nafn || '') + '">' : '<iframe class="bk-pdf" src="' + esc(s.url) + '#toolbar=0&view=FitH" title="Skjalið ' + esc(f.skra_nafn || '') + '"></iframe>')
         : '<div class="bk-tomt">Frumskjalið fannst ekki í geymslunni.</div>')
       + (f.tvitak_af ? '<div class="bk-bod bk-villa">Tvítak: sama skjal og færsla ' + f.tvitak_af + (s.frumrod ? ' (' + esc(s.frumrod.seljandi || '') + ' ' + esc(s.frumrod.reikningsnr || '') + ', ' + dagur(s.frumrod.dags) + ')' : '') + '. Telst ekki með.</div>' : '')
+      + (f.ai_villa ? '<div class="bk-bod bk-villa">Lestur mistókst: ' + esc(f.ai_villa) + '</div>' : '')
       + lina('Tegund', esc(TEGUNDIR[f.tegund] || f.tegund || '—')) + lina('Útgáfudagur', dagur(f.dags)) + lina('Gjalddagi', dagur(f.gjalddagi))
       + lina('Seljandi', esc(f.seljandi || '—') + (f.seljandi_kt ? ' · kt. ' + esc(f.seljandi_kt.slice(0, 6) + '-' + f.seljandi_kt.slice(6)) : '')) + lina('VSK-nr. seljanda', esc(f.seljandi_vsknr || '—'))
       + lina('Stílað á', esc(f.kaupandi || '—')) + lina('Án VSK', f.upphaed_an_vsk == null ? '—' : kr(f.upphaed_an_vsk)) + lina('VSK', f.vsk == null ? '—' : kr(f.vsk) + (f.vsk_11 ? ' (þar af 11 %: ' + kr(f.vsk_11) + ')' : ''))

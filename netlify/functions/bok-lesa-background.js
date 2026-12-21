@@ -12,6 +12,8 @@
 //   · skjal sem er þegar í `kostnadur` (sami uppruni + uppruna_id, eða sama sha256) er ALDREI lesið aftur
 //   · innsetning er ignore-duplicates — flokkun og tengingar sem gerðar voru á síðunni yfirskrifast aldrei
 //   · sama skjal úr tveimur áttum (seljandi_kt + reikningsnr) fær tvitak_af = id frumraðar, ekki eytt
+//   · tímabundin ai_villa (inneign, 429, skema) er lesin aftur; föst skráarvilla (Ógilt PDF o.þ.h.) er ekki
+//     reynd aftur og fellir ekki áætlaða keyrslu — villan situr áfram á röðinni
 // Engu er eytt og ekkert er endurnefnt í Drive hér — heitið er reiknað í `skraarheiti` og bíður yfirferðar.
 'use strict';
 const crypto = require('crypto');
@@ -60,6 +62,19 @@ function mimeUr(nafn, mime) {
   if (/\.(jpe?g)$/.test(n)) return 'image/jpeg';
   if (/\.png$/.test(n)) return 'image/png';
   return null;   // annað (xlsx, docx, zip, ics …) er ekki lesið hér
+}
+
+/* Endurlestur aðeins á tímabundnum ai_villa (inneign, 429, skema). Fastar skráarvillur
+ * (Ógilt PDF o.þ.h.) sitja áfram á röðinni svo þær sjáist, en eru ekki reyndar aftur. */
+function skalEndurlesa(r) {
+  if (!(r && r.ai_villa && !r.breytt_af && !r.tvitak_af && (r.uppruni === 'pv' || r.uppruni === 'drive') && r.uppruna_id)) return false;
+  return !L.erVaranlegVilla(r.ai_villa);
+}
+function merkjaThegar(til, r) {
+  if (r.uppruni === 'pv' && r.uppruna_id) til.pv.add(String(r.uppruna_id));
+  if (r.uppruni === 'drive' && r.uppruna_id) til.drive.add(String(r.uppruna_id));
+  if (r.sha256) til.sha.add(r.sha256);
+  if (r.uppruni === 'postur' && r.message_id) til.gmail.add(r.message_id);
 }
 
 /* Hvaða verk eru eftir úr postur_vidhengi. Hrein síun er í veljaPv (prófuð). */
@@ -121,7 +136,7 @@ async function keyra(p) {
   const tilD = L.dagsEda(p.til) || '2100-01-01';
   const max = Math.min(Math.max(parseInt(p.max || '120', 10) || 120, 1), 400);
   const t0 = Date.now();
-  const s = { byrjad: new Date().toISOString(), uppruni, fra, til: tilD, fundid: 0, nyjar: 0, tvitok: 0, villur: [], eftir: 0, lokid: null, a_ferd: true };
+    const s = { byrjad: new Date().toISOString(), uppruni, fra, til: tilD, fundid: 0, nyjar: 0, tvitok: 0, varanlegar: 0, villur: [], eftir: 0, lokid: null, a_ferd: true };
   if (!SUPABASE_URL || !SUPABASE_KEY) return;
   await stada(s);
 
@@ -130,14 +145,12 @@ async function keyra(p) {
     const til = { pv: new Set(), drive: new Set(), sha: new Set(), gmail: new Set(), lyklar: new Map() };
     // Endurlestur (16.12.2026): röð sem fékk ai_villa (t.d. Claude 400 á skemanu 10.–16.12) var aldrei lesin
     // aftur, því innsetningin er ignore-duplicates. Slíkar raðir — sem enginn hefur snert (breytt_af null) —
-    // eru valdar aftur hér og AI-reitirnir PATCH-aðir á SÖMU röð. Ekkert annað á röðinni er snert.
+    // eru valdar aftur hér og AI-reitirnir PATCH-aðir á SÖMU röð. Fastar skráarvillur (21.12.2026) eru
+    // undanskildar: þær lagast ekki við að senda sömu bætin aftur til Claude.
     const endur = new Map();   // uppruna_id → kostnadur.id
     for (const r of await sbAllt('kostnadur?select=id,uppruni,uppruna_id,sha256,message_id,account,seljandi_kt,reikningsnr,tvitak_af,ai_villa,breytt_af&order=id')) {
-      if (r.ai_villa && !r.breytt_af && !r.tvitak_af && (r.uppruni === 'pv' || r.uppruni === 'drive') && r.uppruna_id) { endur.set(r.uppruni + ':' + r.uppruna_id, r.id); continue; }
-      if (r.uppruni === 'pv' && r.uppruna_id) til.pv.add(String(r.uppruna_id));
-      if (r.uppruni === 'drive' && r.uppruna_id) til.drive.add(String(r.uppruna_id));
-      if (r.sha256) til.sha.add(r.sha256);
-      if (r.uppruni === 'postur' && r.message_id) til.gmail.add(r.message_id);
+      if (skalEndurlesa(r)) { endur.set(r.uppruni + ':' + r.uppruna_id, r.id); continue; }
+      merkjaThegar(til, r);
       const lyk = L.tvitakslykill(r);
       if (lyk && !r.tvitak_af && !til.lyklar.has(lyk)) til.lyklar.set(lyk, r.id);
     }
@@ -189,21 +202,33 @@ async function keyra(p) {
             skra_nafn: f.nafn, mottekid_at: f.stofnad, efni: f.mappa || null, storage_path: 'drive/' + f.id + '/' + slod(f.nafn) };
         }
         const mime = mimeUr(nafn, v.teg === 'pv' ? v.r.mime : v.f.mime);
-        row.mime = mime; row.staerd = buf.length;
+        const undir = L.undirbuaSkjal({ fn: nafn, mime }, buf);
+        if (!undir.villa) { buf = undir.buf; row.mime = undir.mime; }
+        else row.mime = mime;
+        row.staerd = buf.length;
         row.sha256 = crypto.createHash('sha256').update(buf).digest('hex');
         const endurId = endur.get(row.uppruni + ':' + row.uppruna_id);
         if (endurId) {
           // Röð sem féll á AI-lestri: lesa aftur og PATCH-a AÐEINS AI-reitina á sömu röð.
-          const ai = await L.lesa({ fn: nafn, mime }, buf, samhengi);
-          const patch = Object.assign(L.radUrAi(ai), { ai: { model: L.MODEL, lesid: new Date().toISOString(), endurlesid: true }, ai_villa: null, felag: L.felagUr(ai, visb) });
-          patch.skraarheiti = L.skraarheiti(patch, mime === 'application/pdf' ? 'pdf' : mime.split('/')[1]);
-          if (L.erHunsad(ai)) patch.stada = 'hunsad';
-          const lyk = L.tvitakslykill(patch);
-          if (lyk && til.lyklar.has(lyk) && til.lyklar.get(lyk) !== endurId) { patch.tvitak_af = til.lyklar.get(lyk); s.tvitok++; }
-          else if (lyk) til.lyklar.set(lyk, endurId);
-          await sb('kostnadur?id=eq.' + endurId + '&breytt_af=is.null', { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(patch) });
-          til.sha.add(row.sha256);
-          s.endurlesid = (s.endurlesid || 0) + 1;
+          try {
+            if (undir.villa) throw L.varanlegVilla(undir.villa);
+            await vista(row.storage_path, buf, row.mime);
+            const ai = await L.lesa({ fn: nafn, mime: row.mime }, buf, samhengi);
+            const patch = Object.assign(L.radUrAi(ai), { ai: { model: L.MODEL, lesid: new Date().toISOString(), endurlesid: true }, ai_villa: null, felag: L.felagUr(ai, visb), mime: row.mime, staerd: row.staerd, sha256: row.sha256 });
+            patch.skraarheiti = L.skraarheiti(patch, row.mime === 'application/pdf' ? 'pdf' : row.mime.split('/')[1]);
+            if (L.erHunsad(ai)) patch.stada = 'hunsad';
+            const lyk = L.tvitakslykill(patch);
+            if (lyk && til.lyklar.has(lyk) && til.lyklar.get(lyk) !== endurId) { patch.tvitak_af = til.lyklar.get(lyk); s.tvitok++; }
+            else if (lyk) til.lyklar.set(lyk, endurId);
+            await sb('kostnadur?id=eq.' + endurId + '&breytt_af=is.null', { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(patch) });
+            til.sha.add(row.sha256);
+            s.endurlesid = (s.endurlesid || 0) + 1;
+          } catch (e) {
+            const texti = L.villaTexti(e);
+            await sb('kostnadur?id=eq.' + endurId + '&breytt_af=is.null', { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ ai_villa: texti }) }).catch(() => {});
+            if (L.erVaranlegVilla(e) || L.erVaranlegVilla(texti)) { s.varanlegar++; return; }
+            throw e;
+          }
           return;
         }
         if (til.sha.has(row.sha256)) {
@@ -216,16 +241,20 @@ async function keyra(p) {
           s.tvitok++; return;
         }
         til.sha.add(row.sha256);
-        await vista(row.storage_path, buf, mime);
+        await vista(row.storage_path, buf, row.mime);
         try {
-          const ai = await L.lesa({ fn: nafn, mime }, buf, samhengi);
+          if (undir.villa) throw L.varanlegVilla(undir.villa);
+          const ai = await L.lesa({ fn: nafn, mime: row.mime }, buf, samhengi);
           Object.assign(row, L.radUrAi(ai), { ai: { model: L.MODEL, lesid: new Date().toISOString() } });
           row.felag = L.felagUr(ai, visb);
-          row.skraarheiti = L.skraarheiti(row, mime === 'application/pdf' ? 'pdf' : mime.split('/')[1]);
+          row.skraarheiti = L.skraarheiti(row, row.mime === 'application/pdf' ? 'pdf' : row.mime.split('/')[1]);
           if (L.erHunsad(ai)) row.stada = 'hunsad';
           const lyk = L.tvitakslykill(row);
           if (lyk && til.lyklar.has(lyk)) { row.tvitak_af = til.lyklar.get(lyk); s.tvitok++; }
-        } catch (e) { row.ai_villa = String(e.message || e).slice(0, 400); row.felag = visb; }
+        } catch (e) {
+          row.ai_villa = L.villaTexti(e); row.felag = visb;
+          if (L.erVaranlegVilla(e) || L.erVaranlegVilla(row.ai_villa)) s.varanlegar++;
+        }
         const ins = await sb('kostnadur?on_conflict=message_id,attachment_key&select=id', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' }, body: JSON.stringify(row) });
         const lyk2 = L.tvitakslykill(row);
         if (lyk2 && !row.tvitak_af && ins && ins[0] && !til.lyklar.has(lyk2)) til.lyklar.set(lyk2, ins[0].id);
@@ -247,6 +276,7 @@ exports._keyra = keyra;
 exports._veljaPv = veljaPv;
 exports._mimeUr = mimeUr;
 exports._SLEPPA_MOPPU = SLEPPA_MOPPU;
+exports._skalEndurlesa = skalEndurlesa;
 
 // ── Vörður: innskráning (hub_user) eða tóki — sjá _vord.js. Aðeins stjórnandi: fallið kostar AI-lestur. ──
 { const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'bok-lesa-background', stjornandi: true }); }

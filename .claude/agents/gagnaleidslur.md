@@ -336,6 +336,10 @@ ANNAÐ kerfi en „Efniskostnaður / Kostnaðarreikningar (endurrukkun)" hér a�
   PLÚS-upphæð (Würth SK0012641). Tillagan að hunsa 32 slík skjöl er mál #1190.
 - **Lestur bregst þögult ef Anthropic-inneignin klárast:** 9 skjöl 30.06 fengu `ai_villa` „credit balance too low" og
   stóðu ólesin í 3 mánuði. Leitaðu að `ai_villa is not null` þegar talan virðist of lág.
+- **bok-lesa (öll hólf + Drive, áætlun tvisvar á dag):** `_kostnadur-lesa.js` staðfestir `%PDF` áður en Claude er kallaður.
+  MIME-hjúpur með `.pdf`-endingu (mælt á kostnadur #1585, Sýn) er tekinn utan af ef gilt PDF situr inni. Fastar skráarvillur
+  fá forskeyti `Ógilt PDF:` / `Ógild mynd:` / `Óstutt skráarsnið:` / `Tóm skrá:` í `ai_villa` og eru EKKI endurlesnar;
+  tímabundnar villur (inneign, 429, skema) eru áfram reyndar. Föst villa fellir ekki `automation_runs` fyrir `bok-lesa`.
 
 ## Póst-hub viðbætur (2026-08-20)
 

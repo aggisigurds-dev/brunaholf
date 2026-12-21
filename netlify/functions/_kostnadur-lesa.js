@@ -4,7 +4,7 @@
 // `postur_vidhengi` + Drive-mappan með bókhaldsreikningum). Eitt snið, einn lestur — svo sama skjalið
 // lesist eins hvaðan sem það kemur (02.12.2026, bókhaldskerfið: undirbúningur fyrir VSK og ársreikning).
 //
-// Hrein föll (felagUr, skraarheiti, tvitakslykill, radUrAi) eru prófuð í test/kostnadur-lesa.test.js.
+// Hrein föll (felagUr, skraarheiti, tvitakslykill, radUrAi, undirbuaSkjal, erVaranlegVilla) eru prófuð í test/kostnadur-lesa.test.js.
 'use strict';
 
 const ANTHROPIC = process.env.ANTHROPIC_API_KEY || '';
@@ -84,12 +84,123 @@ const SYSTEM =
   'ein stutt setning á íslensku. vissa = 0–1 hversu viss þú ert um lesturinn. Notaðu null þegar gildi ' +
   'sést ekki (í reitum sem leyfa ekki null: tómur strengur) — aldrei giska á tölur, kennitölur eða númer.';
 
+// Fastar villur (ógilt PDF, skemmd mynd, óstutt snið) eiga EKKI að fara aftur í Claude og EKKI að
+// endast í endalausum endurlestri. Forskeytið er það sem bok-lesa / kostnadur-sync þekkja.
+const VARANLEG_FORSKEYTI = /^(Ógilt PDF:|Ógild mynd:|Óstutt skráarsnið:|Tóm skrá:)/;
+
+function varanlegVilla(skilabod) {
+  const e = new Error(String(skilabod || 'Ógilt PDF: óþekkt villa'));
+  e.varanleg = true;
+  return e;
+}
+function erVaranlegVilla(villa) {
+  if (villa && villa.varanleg) return true;
+  return VARANLEG_FORSKEYTI.test(String((villa && villa.message) || villa || ''));
+}
+function villaTexti(e) {
+  return String((e && e.message) || e || '').slice(0, 400);
+}
+
+function bufAf(buf) {
+  if (Buffer.isBuffer(buf)) return buf;
+  if (buf instanceof Uint8Array) return Buffer.from(buf);
+  return Buffer.from(buf || []);
+}
+/* sleppa UTF-8 BOM og bili/línuskilum fremst — Anthropic krefst þess að PDF byrji á %PDF. */
+function hreinsaHaus(buf) {
+  let b = bufAf(buf);
+  if (b.length >= 3 && b[0] === 0xef && b[1] === 0xbb && b[2] === 0xbf) b = b.subarray(3);
+  let i = 0;
+  while (i < b.length && (b[i] === 0x09 || b[i] === 0x0a || b[i] === 0x0d || b[i] === 0x20)) i++;
+  return i ? b.subarray(i) : b;
+}
+function erPdf(buf) {
+  const b = hreinsaHaus(buf);
+  return b.length >= 4 && b.subarray(0, 4).toString('latin1') === '%PDF';
+}
+function klippaPdf(buf) {
+  const b = bufAf(buf);
+  const eof = b.lastIndexOf(Buffer.from('%%EOF'));
+  if (eof < 0) return b;
+  let end = eof + 5;
+  if (b[end] === 0x0d) end++;
+  if (b[end] === 0x0a) end++;
+  return b.subarray(0, end);
+}
+/* Drive/póstur vistar stundum MIME-hjúp (multipart/form-data) með .pdf-endingu.
+ * kostnadur #1585 (Sýn PB14791292) var nákvæmlega þannig: fyrstu bætin voru
+ * `------=_Part_…` en gilt %PDF-1.4 sat inni í hlutanum. */
+function pdfUrMime(buf) {
+  const b = bufAf(buf);
+  const haus = b.subarray(0, Math.min(b.length, 800)).toString('latin1');
+  if (!(b.subarray(0, 2).toString('latin1') === '--' || /Content-Type:\s*(multipart\/|application\/pdf)/i.test(haus))) return null;
+  const pdfAt = b.indexOf(Buffer.from('%PDF'));
+  if (pdfAt >= 0) return klippaPdf(b.subarray(pdfAt));
+  if (!/Content-Transfer-Encoding:\s*base64/i.test(haus)) return null;
+  const skil = b.indexOf(Buffer.from('\r\n\r\n'));
+  const skil2 = skil < 0 ? b.indexOf(Buffer.from('\n\n')) : skil;
+  if (skil2 < 0) return null;
+  const body = b.subarray(skil2 + (skil >= 0 ? 4 : 2)).toString('latin1').replace(/[^A-Za-z0-9+/=]/g, '');
+  if (!body) return null;
+  try {
+    const decoded = Buffer.from(body, 'base64');
+    return erPdf(decoded) ? klippaPdf(hreinsaHaus(decoded)) : null;
+  } catch (_) { return null; }
+}
+function pdfUrBuf(buf) {
+  const b = hreinsaHaus(buf);
+  if (b.length >= 4 && b.subarray(0, 4).toString('latin1') === '%PDF') return b;
+  return pdfUrMime(b);
+}
+function erJpeg(b) { return b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff; }
+function erPng(b) { return b.length >= 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 && b[4] === 0x0d && b[5] === 0x0a && b[6] === 0x1a && b[7] === 0x0a; }
+function erWebp(b) { return b.length >= 12 && b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP'; }
+function myndUrBuf(buf, mime) {
+  const b = hreinsaHaus(buf);
+  if (mime === 'image/jpeg' || mime === 'image/jpg') return erJpeg(b) ? b : null;
+  if (mime === 'image/png') return erPng(b) ? b : null;
+  if (mime === 'image/webp') return erWebp(b) ? b : null;
+  return null;
+}
+
+/* Undirbýr bætin áður en þau fara til Claude. Skilar { buf, mime } eða { villa }. */
+function undirbuaSkjal(att, buf) {
+  const mime = att && att.mime;
+  const b = bufAf(buf);
+  if (!b.length) return { villa: 'Tóm skrá: ekkert innihald til að lesa' };
+  if (mime === 'application/pdf') {
+    const pdf = pdfUrBuf(b);
+    if (!pdf) return { villa: 'Ógilt PDF: skráin byrjar ekki á %PDF (villusíða, MIME-hjúpur án PDF eða skemmd skrá með .pdf-endingu)' };
+    return { buf: pdf, mime: 'application/pdf' };
+  }
+  if (mime === 'text/csv') return { buf: b, mime };
+  if (/^image\/(jpeg|jpg|png|webp)$/.test(String(mime || ''))) {
+    const mynd = myndUrBuf(b, mime);
+    if (!mynd) return { villa: 'Ógild mynd: skráin passar ekki við ' + mime };
+    return { buf: mynd, mime: mime === 'image/jpg' ? 'image/jpeg' : mime };
+  }
+  return { villa: 'Óstutt skráarsnið: ' + (mime || 'óþekkt') };
+}
+
+function claudeSkraVilla(status, skilabod, mime) {
+  if (status !== 400) return false;
+  const s = String(skilabod || '');
+  if (/credit balance|union types|json_schema|api[_ ]?key|invalid x-api-key/i.test(s)) return false;
+  if (mime === 'application/pdf') return /pdf|%PDF|media_processing/i.test(s);
+  if (/^image\//.test(String(mime || ''))) return /image|media_processing|could not process/i.test(s);
+  return false;
+}
+
 async function lesa(att, buf, samhengi) {
+  const undir = undirbuaSkjal(att, buf);
+  if (undir.villa) throw varanlegVilla(undir.villa);
   if (!ANTHROPIC) throw new Error('ANTHROPIC_API_KEY vantar í Netlify');
+  buf = undir.buf;
+  const mime = undir.mime;
   let blokk;
-  if (att.mime === 'application/pdf') blokk = { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: buf.toString('base64') } };
-  else if (att.mime === 'text/csv') blokk = { type: 'text', text: 'CSV-SKRÁ (' + att.fn + '):\n' + buf.toString('utf8').slice(0, 60000) };
-  else blokk = { type: 'image', source: { type: 'base64', media_type: att.mime === 'image/jpg' ? 'image/jpeg' : att.mime, data: buf.toString('base64') } };
+  if (mime === 'application/pdf') blokk = { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: buf.toString('base64') } };
+  else if (mime === 'text/csv') blokk = { type: 'text', text: 'CSV-SKRÁ (' + att.fn + '):\n' + buf.toString('utf8').slice(0, 60000) };
+  else blokk = { type: 'image', source: { type: 'base64', media_type: mime, data: buf.toString('base64') } };
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {
@@ -104,7 +215,11 @@ async function lesa(att, buf, samhengi) {
     }),
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error('Claude ' + r.status + ': ' + JSON.stringify(j.error || j).slice(0, 240));
+  if (!r.ok) {
+    const msg = 'Claude ' + r.status + ': ' + JSON.stringify(j.error || j).slice(0, 240);
+    if (claudeSkraVilla(r.status, msg, mime)) throw varanlegVilla((mime === 'application/pdf' ? 'Ógilt PDF: ' : 'Ógild mynd: ') + msg);
+    throw new Error(msg);
+  }
   if (j.stop_reason === 'refusal') throw new Error('Claude hafnaði skjalinu' + (j.stop_details && j.stop_details.category ? ' (' + j.stop_details.category + ')' : ''));
   if (j.stop_reason === 'max_tokens') throw new Error('Svarið klipptist (max_tokens)');
   const text = (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
@@ -174,4 +289,4 @@ function skraarheiti(r, ending) {
   return [d, nr, nafn, k.slice(0, 6) + '-' + k.slice(6), u].join('_') + '.' + (String(ending || 'pdf').replace(/[^a-z0-9]/gi, '').toLowerCase() || 'pdf');
 }
 
-module.exports = { MODEL, SCHEMA, SYSTEM, FELOG, KT_FELAG, lesa, dagsEda, tala, kt, felagUr, visbendingUr, radUrAi, erHunsad, tvitakslykill, skraarheiti };
+module.exports = { MODEL, SCHEMA, SYSTEM, FELOG, KT_FELAG, lesa, dagsEda, tala, kt, felagUr, visbendingUr, radUrAi, erHunsad, tvitakslykill, skraarheiti, erPdf, pdfUrBuf, undirbuaSkjal, erVaranlegVilla, varanlegVilla, villaTexti };
