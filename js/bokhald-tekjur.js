@@ -6,6 +6,7 @@
   const MAN = ['janúar', 'febrúar', 'mars', 'apríl', 'maí', 'júní', 'júlí', 'ágúst', 'september', 'október', 'nóvember', 'desember'];
   const heiti = (m) => { const h = MAN[+String(m).slice(5, 7) - 1] || ''; return h.charAt(0).toUpperCase() + h.slice(1); };
   const kr = (n) => (n == null ? '—' : (n < 0 ? '−' : '') + String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.'));
+  const vsk = (n) => (n == null ? null : n * 1.24); // 21.12.2026 (Agnar: "hafa þarna með vsk") — /api/bok-tekjur skilar án vsk, margfaldað hér við birtingu eina, sama mynstur og RekstrarVsk á rekstrarskyrsla.html.
   const m = (n) => (n == null ? '—' : (n / 1e6).toFixed(Math.abs(n) < 1e7 ? 2 : 1).replace('.', ',') + ' m');
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   let gogn = null, sott = 0, villa = '', bid = null, felag = 'brunaholf';
@@ -20,12 +21,12 @@
     const x = gogn.felog[felag], ar = String(x.manudur).slice(0, 4), sl = felag === 'slokkvitaeki';
     // Mánuðirnir: stóra talan er UNNIÐ (regla Agnars 21.11: tekjur teljast þegar verkið er unnið); reikningsfært/söluskráð undir.
     const rf = sl ? 'söluskráð' : 'reikningsfært';
-    const manudur = (titill, unnid, bokad) => (unnid == null ? reitur(titill, bokad, rf + ' · unnið ómælt') : reitur(titill, unnid, (sl ? 'unnið' : 'unnið (áætlað)') + ' · ' + rf + ' ' + m(bokad)));
+    const manudur = (titill, unnid, bokad) => (unnid == null ? reitur(titill, vsk(bokad), rf + ' · unnið ómælt') : reitur(titill, vsk(unnid), (sl ? 'unnið' : 'unnið (áætlað)') + ' · ' + rf + ' ' + m(vsk(bokad))));
     return '<div style="display:flex;gap:8px;flex-wrap:wrap">'
-      + reitur('Tekjur ' + ar, x.ar, rf + (sl && x.ar_fra > ar + '-01' ? ' frá yfirtöku í ' + heiti(x.ar_fra).toLowerCase() : ' það sem af er ári'))
+      + reitur('Tekjur ' + ar, vsk(x.ar), rf + (sl && x.ar_fra > ar + '-01' ? ' frá yfirtöku í ' + heiti(x.ar_fra).toLowerCase() : ' það sem af er ári'))
       + manudur(heiti(x.fyrri_man), x.unnid_fyrri, x.fyrri)
       + manudur(heiti(x.manudur) + ' til dags', x.unnid_nuna, x.nuna) + '</div>'
-      + '<div style="font-size:11.5px;color:#51493c;margin-top:4px">Án VSK · sömu tölur og „Tekjur í beinni“' + (sl ? ' · flipinn „Árið“ sýnir allt almanaksárið, líka eldra sölukerfið' : '') + (x.omaelt ? ' · ' + esc(x.omaelt) : '') + '</div>';
+      + '<div style="font-size:11.5px;color:#51493c;margin-top:4px">Með VSK (' + kr(x.ar) + ' kr. án vsk) · grunntölur sömu og „Tekjur í beinni“' + (sl ? ' · flipinn „Árið“ sýnir allt almanaksárið, líka eldra sölukerfið' : '') + (x.omaelt ? ' · ' + esc(x.omaelt) : '') + '</div>';
   }
   const teikna = () => document.querySelectorAll('#bk-tekjur').forEach((e) => { e.innerHTML = innihald(); });
   function saekja() {
