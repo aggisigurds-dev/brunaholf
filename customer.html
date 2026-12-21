@@ -283,7 +283,7 @@ function render(d) {
   }
   if (summary.ar_open_kr > 0) html += '<span class="b due">' + fmtKr(summary.ar_open_kr) + ' kr óinnheimt</span>';
   if (summary.dup_count > 0) html += '<span class="b vantar">' + summary.dup_count + ' tvítak</span>';
-  const slReikThisYear = docs.filter(d => d.doc_type === 'reikningur' &&
+  const slReikThisYear = docs.filter(d => d.doc_type === 'reikningur' && !d.is_duplicate &&
     (d.year === yearNow || (d.doc_date && d.doc_date.startsWith(String(yearNow)))));
   if (slReikThisYear.length) {
     const sum = slReikThisYear.reduce((s, x) => s + (Number(x.amount) || 0), 0);
@@ -351,8 +351,11 @@ function render(d) {
   }
 
   // Slökkvitæki invoices (OCR'd PDFs from customer_documents)
+  // 21.12.2026 (bókari, beiðni #215 — Teitur Jónasson tvítekinn reikningur): tvítekin skjöl (is_duplicate,
+  // sett af kunnaskra-dedup-rökfræðinni) voru áður samt talin og sýnd hér, ólíkt `loose` hér fyrir neðan sem
+  // útilokar þau nú þegar. Birtingarfix — engin gögn breytt, `is_duplicate`/`dup_of` standa óhögguð.
   const slInv = docs
-    .filter(d => d.doc_type === 'reikningur')
+    .filter(d => d.doc_type === 'reikningur' && !d.is_duplicate)
     .sort((a, b) => (b.doc_date || '').localeCompare(a.doc_date || ''));
   if (slInv.length) {
     const slTotal = slInv.reduce((s, x) => s + (Number(x.amount) || 0), 0);
