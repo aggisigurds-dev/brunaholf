@@ -53,6 +53,85 @@ test('Brunahólf: Landsbanka-afrit telst aldrei', () => {
   assert.strictEqual(r.radir.filter((x) => x.telst).length, 1);
 });
 
+test('Slökkvitæki Payday-spegill: sama reikningalögun og Brunahólf', () => {
+  const r = H.paydaySlokkAr(2026, [
+    { number: '613', created_date: '2026-12-19', due_date: '2026-12-26', customer_name: 'E - fasteignafélag ehf.', kt: '6302161680',
+      amount_ex: 48065, amount_total: 59600, status: 'SENT', paid_date: null, reference: 'R-001657' },
+    { number: '10', created_date: '2026-03-01', due_date: '2026-03-10', customer_name: 'A ehf.', kt: '1111111119',
+      amount_ex: 1000, amount_total: 1240, status: 'PAID', paid_date: '2026-03-05', reference: 'R-000010' },
+    { number: '11', created_date: '2026-03-02', due_date: '2026-03-11', customer_name: 'A ehf.', kt: '1111111119',
+      amount_ex: -200, amount_total: -248, status: 'CREDIT', paid_date: null, reference: 'R-000010' },
+    { number: '9', created_date: '2025-12-31', due_date: '2026-01-07', customer_name: 'Gamalt ehf.', kt: '2222222229',
+      amount_ex: 500, amount_total: 620, status: 'PAID', paid_date: '2026-01-02', reference: 'R-000009' },
+  ]);
+  assert.deepStrictEqual(Object.keys(r.radir[0]).sort(), ['an_vsk', 'astaeda', 'dags', 'fylgiskjol', 'gjalddagi', 'greitt', 'kt', 'payday_id', 'pdf_url', 'reference', 'samtals', 'stada', 'telst', 'tilvisun', 'uppruni', 'vidskiptavinur'].sort());
+  const mars = r.radir.find((x) => x.dags === '2026-03-01');
+  assert.strictEqual(mars.tilvisun, '10 · R-000010');
+  assert.strictEqual(mars.vidskiptavinur, 'A ehf.');
+  assert.strictEqual(mars.kt, '1111111119');
+  assert.strictEqual(mars.an_vsk, 1000);
+  assert.strictEqual(mars.samtals, 1240);
+  assert.strictEqual(mars.stada, 'PAID');
+  assert.strictEqual(mars.greitt, '2026-03-05');
+  assert.strictEqual(mars.gjalddagi, '2026-03-10');
+  assert.strictEqual(mars.uppruni, 'payday');
+  assert.strictEqual(mars.telst, true);
+  const kredit = r.radir.find((x) => x.stada === 'CREDIT');
+  assert.strictEqual(kredit.an_vsk, -200);
+  assert.strictEqual(kredit.telst, true);
+  const gamalt = r.radir.find((x) => x.dags === '2025-12-31');
+  assert.strictEqual(gamalt.telst, false);
+  assert.match(gamalt.astaeda, /Annað ár/);
+  assert.strictEqual(r.manudir[2], 800);
+  assert.strictEqual(r.manudir[11], 48065);
+  assert.strictEqual(r.tekjur, 48865);
+  assert.strictEqual(r.radir[0].dags, '2026-12-19');
+});
+
+test('Brunahólf: PDF úr payday_skjol, annars Payday; fylgiskjöl sér', () => {
+  const radir = H.reikningarAr(2026, [
+    { id: 10, source: 'payday', tilvisun: '402', utgafudagur: '2026-11-01', hofudstoll: 100 },
+    { id: 11, source: 'payday', tilvisun: '403', utgafudagur: '2026-11-02', hofudstoll: 200 },
+    { id: 12, source: 'landsbankinn_krafnir', tilvisun: '403', utgafudagur: null, gjalddagi: '2026-11-10', hofudstoll: 200 },
+  ]).radir;
+  H.festaBhSkjol(radir, [
+    { id: 459, invoice_id: 10, tegund: 'reikningur', skraarnafn: 'reikningur-402.pdf' },
+    { id: 465, invoice_id: 10, tegund: 'fylgiskjal', skraarnafn: 'Heklureitur - Efnislisti - Nóvember 2026.pdf' },
+    { id: 463, invoice_id: 10, tegund: 'fylgiskjal', skraarnafn: 'Heklureitur - Tímaskýrsla - Nóvember 2026.pdf' },
+    { id: 1, invoice_id: 10, tegund: 'kannad', skraarnafn: null },
+  ]);
+  const a = radir.find((x) => x.tilvisun === '402');
+  const b = radir.find((x) => x.id === 11);
+  const c = radir.find((x) => x.id === 12);
+  assert.strictEqual(a.pdf_url, '/api/payday-skjol?skra=459');
+  assert.deepStrictEqual(a.fylgiskjol.map((x) => x.nafn), ['Heklureitur - Efnislisti - Nóvember 2026.pdf', 'Heklureitur - Tímaskýrsla - Nóvember 2026.pdf']);
+  assert.strictEqual(b.pdf_url, '/api/payday-invoice-pdf?tilvisun=403');
+  assert.deepStrictEqual(b.fylgiskjol, []);
+  assert.strictEqual(c.pdf_url, null);
+});
+
+test('Slökkvitæki: PDF úr customer_documents og fylgiskjal úr document_pairs', () => {
+  const radir = H.paydaySlokkAr(2026, [
+    { payday_id: 'aaa', number: '613', created_date: '2026-12-19', reference: 'R-001657', amount_ex: 100, amount_total: 124, status: 'SENT' },
+    { payday_id: 'bbb', number: '614', created_date: '2026-12-19', reference: 'R-009999', amount_ex: 50, amount_total: 62, status: 'SENT' },
+  ]).radir;
+  H.festaSlokkSkjol(radir, {
+    solur: [{ id: 1670, num: 'R-001657', dk_invoice_id: 'aaa' }],
+    docs: [
+      { id: 14291, invoice_number: 'R-001657', doc_type: 'reikningur', file_name: null, storage_path: 'samningar/company_attachments/2031/R-001657.pdf', drive_file_id: 'drv1' },
+      { id: 14290, invoice_number: 'R-001657', doc_type: 'uttektarskyrsla', file_name: null, storage_path: null, drive_file_id: 'drv-report' },
+    ],
+    pairs: [{ solur_id: 1670, report_doc_id: 14290, invoice_doc_id: 14291, service_type: 'uttekt' }],
+  }, 'https://example.supabase.co', (r) => ({ reference: r.reference, payday_id: r.payday_id }));
+  const med = radir.find((x) => x.reference === 'R-001657');
+  const an = radir.find((x) => x.reference === 'R-009999');
+  assert.strictEqual(med.pdf_url, 'https://example.supabase.co/storage/v1/object/public/samningar/company_attachments/2031/R-001657.pdf');
+  assert.strictEqual(med.fylgiskjol[0].nafn, 'Úttektarskýrsla');
+  assert.strictEqual(med.fylgiskjol[0].url, 'https://drive.google.com/file/d/drv-report/view');
+  assert.strictEqual(an.pdf_url, 'https://slokkvitaeki.netlify.app/api/payday-reikningur-pdf?num=R-009999');
+  assert.deepStrictEqual(an.fylgiskjol, []);
+});
+
 test('sölutegund hverrar raðar leggst upp í tegundir Rekstrarskýrslunnar', () => {
   const S = [s(1, { vidskiptategund: 'uttekt' }), s(2, { vidskiptategund: 'bud', upphaed_an_vsk: 700 }), s(3, { vidskiptategund: 'brunakerfi', upphaed_an_vsk: 300 }),
     s(4, { is_credit: true, credit_of: 1, vidskiptategund: 'bud', upphaed_an_vsk: -200, created_at: '2026-07-01T10:00:00Z' })];

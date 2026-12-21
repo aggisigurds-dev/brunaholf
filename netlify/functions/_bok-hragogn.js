@@ -59,7 +59,8 @@ function solurAr(ar, solur, voidIdsInn, frumsolur) {
       tegund: (fs && fs.vidskiptategund != null ? fs.vidskiptategund : s.vidskiptategund) || '',   // kreditnóta fylgir tegund frumsölu, eins og í Rekstrarskýrslunni
       greitt_med: s.greitt_med || '', stada: s.status || '', kredit: k.kredit, kredit_af: fs ? (fs.num || String(fs.id)) : (s.credit_of != null ? String(s.credit_of) : ''),
       an_vsk: r2(an), vsk: r2(s.vsk_upphaed), samtals: r2(mvsk), greitt: dagur(s.paid_at) || '', krafa_send: dagur(s.krafa_sent_at) || '',
-      falin: s.hidden === true, telst: !!telstIAri, astaeda: telstIAri ? '' : (k.telst ? 'Telst í ' + (k.dagTekna || '').slice(0, 4) + ' (mánuði frumsölu)' : k.astaeda) });
+      falin: s.hidden === true, telst: !!telstIAri, astaeda: telstIAri ? '' : (k.telst ? 'Telst í ' + (k.dagTekna || '').slice(0, 4) + ' (mánuði frumsölu)' : k.astaeda),
+      pdf_url: null, fylgiskjol: [] });
   }
   radir.sort((a, b) => String(b.dags).localeCompare(String(a.dags)) || (b.id - a.id));
   const tekjur = Math.round(manudir.reduce((a, b) => a + b, 0));
@@ -113,11 +114,100 @@ function reikningarAr(ar, radirInn) {
     const d = dagur(r.utgafudagur) || '';
     const telst = r.source === 'payday' && d.slice(0, 4) === ars;
     if (telst) manudir[+d.slice(5, 7) - 1] += tala(r.hofudstoll);
-    return { dags: d, gjalddagi: dagur(r.gjalddagi) || '', tilvisun: r.tilvisun || '', vidskiptavinur: r.customer_name || '', kt: r.kt_greidanda || '',
+    return { id: r.id, dags: d, gjalddagi: dagur(r.gjalddagi) || '', tilvisun: r.tilvisun || '', vidskiptavinur: r.customer_name || '', kt: r.kt_greidanda || '',
       an_vsk: r2(r.hofudstoll), samtals: r2(r.upphaed_total), stada: r.status || '', greitt: dagur(r.greidsla_date) || '', uppruni: r.source || '', telst,
-      astaeda: telst ? '' : r.source !== 'payday' ? 'Afrit kröfu úr Landsbankanum — sami reikningur er í Payday' : !d ? 'Enginn útgáfudagur (drög)' : 'Annað ár' };
+      astaeda: telst ? '' : r.source !== 'payday' ? 'Afrit kröfu úr Landsbankanum — sami reikningur er í Payday' : !d ? 'Enginn útgáfudagur (drög)' : 'Annað ár',
+      pdf_url: null, fylgiskjol: [] };
   }).sort((a, b) => String(b.dags).localeCompare(String(a.dags)));
   return { radir, manudir: manudir.map((x) => Math.round(x)), tekjur: Math.round(manudir.reduce((a, b) => a + b, 0)) };
 }
 
-module.exports = { flokkaSolu, solurAr, stolpiAr, teyaAr, bankiAr, reikningarAr, APP_FRA, VSK };
+// Slökkvitæki: Payday-spegillinn payday_invoices_slokk, SAMA svarlögun og reikningarAr svo Hrágagna-taflan sé óbreytt.
+// Tilvísun er Payday-númerið; reference (R-númer sölunnar) fylgir svo leit finni bæði. Speglinum er ekki treyst einum
+// sem tekjuheimild — tekjur Slökkvitækis koma úr solur/Stólpa — en „telst“ hér merkir aðeins að útgáfudagur sé á árinu.
+function paydaySlokkAr(ar, radirInn) {
+  const ars = String(ar), manudir = Array(12).fill(0);
+  const radir = (radirInn || []).map((r) => {
+    const d = dagur(r.created_date) || '';
+    const telst = !!(d && d.slice(0, 4) === ars);
+    if (telst) manudir[+d.slice(5, 7) - 1] += tala(r.amount_ex);
+    const nr = r.number || '', ref = r.reference || '';
+    return { dags: d, gjalddagi: dagur(r.due_date) || '', tilvisun: nr && ref && nr !== ref ? nr + ' · ' + ref : (nr || ref),
+      vidskiptavinur: r.customer_name || '', kt: r.kt || '', an_vsk: r2(r.amount_ex), samtals: r2(r.amount_total),
+      stada: r.status || '', greitt: dagur(r.paid_date) || '', uppruni: 'payday', telst,
+      astaeda: telst ? '' : !d ? 'Enginn útgáfudagur' : 'Annað ár',
+      reference: ref, payday_id: r.payday_id || '', pdf_url: null, fylgiskjol: [] };
+  }).sort((a, b) => String(b.dags).localeCompare(String(a.dags)));
+  return { radir, manudir: manudir.map((x) => Math.round(x)), tekjur: Math.round(manudir.reduce((a, b) => a + b, 0)) };
+}
+
+const TEGUND_NAFN = { uttektarskyrsla: 'Úttektarskýrsla', brunakerfi: 'Brunakerfi', slokkvikerfi: 'Slökkvikerfi', stigleidsla: 'Stigleiðsla', samningur: 'Samningur', reikningur: 'Reikningur' };
+function skjalNafn(d) { return (d && (d.file_name || d.skraarnafn)) || TEGUND_NAFN[d && d.doc_type] || (d && d.doc_type) || 'Fylgiskjal'; }
+function opinberSlod(d, supabaseUrl) {
+  if (!d) return null;
+  if (d.storage_path) return String(supabaseUrl || '').replace(/\/$/, '') + '/storage/v1/object/public/' + String(d.storage_path).split('/').map(encodeURIComponent).join('/');
+  if (d.drive_file_id && String(d.drive_file_id).indexOf('sb:') !== 0) return 'https://drive.google.com/file/d/' + encodeURIComponent(d.drive_file_id) + '/view';
+  return null;
+}
+
+// Brunahólf: afrituð Payday-skjöl í payday_skjol. Reiknings-PDF úr afritinu, annars beint úr Payday ef source=payday.
+function festaBhSkjol(radir, skjolInn) {
+  const eftir = new Map();
+  for (const s of skjolInn || []) {
+    if (!s || s.tegund === 'kannad') continue;
+    const id = Number(s.invoice_id);
+    if (!eftir.has(id)) eftir.set(id, []);
+    eftir.get(id).push(s);
+  }
+  for (const r of radir || []) {
+    const skj = eftir.get(Number(r.id)) || [];
+    const reik = skj.find((x) => x.tegund === 'reikningur');
+    r.pdf_url = reik ? '/api/payday-skjol?skra=' + reik.id
+      : (r.uppruni === 'payday' && r.tilvisun ? '/api/payday-invoice-pdf?tilvisun=' + encodeURIComponent(r.tilvisun) : null);
+    r.fylgiskjol = skj.filter((x) => x.tegund === 'fylgiskjal').map((x) => ({ nafn: skjalNafn(x), url: '/api/payday-skjol?skra=' + x.id }));
+  }
+  return radir;
+}
+
+// Slökkvitæki: reiknings-PDF úr customer_documents (invoice_number = R-númer), fylgiskjöl úr document_pairs.report_doc_id.
+// lykill(r) skilar { id, reference } — reikningar nota payday_id/reference, sölur nota solur.id/num.
+function festaSlokkSkjol(radir, gogn, supabaseUrl, lykill) {
+  const solur = gogn && gogn.solur || [];
+  const docs = (gogn && gogn.docs || []).filter((d) => d && d.is_duplicate !== true);
+  const pairs = gogn && gogn.pairs || [];
+  const solByDk = new Map(), solByNum = new Map();
+  for (const s of solur) {
+    if (s.dk_invoice_id) solByDk.set(String(s.dk_invoice_id), s);
+    if (s.num) solByNum.set(String(s.num), s);
+  }
+  const reikByNr = new Map();
+  for (const d of docs) if (d.doc_type === 'reikningur' && d.invoice_number && !reikByNr.has(String(d.invoice_number))) reikByNr.set(String(d.invoice_number), d);
+  const docById = new Map(docs.map((d) => [Number(d.id), d]));
+  const porBySolu = new Map();
+  for (const p of pairs) {
+    const sid = Number(p.solur_id);
+    if (!porBySolu.has(sid)) porBySolu.set(sid, []);
+    porBySolu.get(sid).push(p);
+  }
+  for (const r of radir || []) {
+    const k = lykill ? lykill(r) : { id: r.id, reference: r.reference || r.num, payday_id: r.payday_id };
+    const sala = (k.payday_id && solByDk.get(String(k.payday_id))) || (k.reference && solByNum.get(String(k.reference))) || (k.id != null ? { id: k.id, num: k.reference } : null);
+    const nr = (sala && sala.num) || k.reference || '';
+    const reik = nr ? reikByNr.get(String(nr)) : null;
+    r.pdf_url = opinberSlod(reik, supabaseUrl) || (nr ? 'https://slokkvitaeki.netlify.app/api/payday-reikningur-pdf?num=' + encodeURIComponent(nr) : null);
+    const sid = sala && sala.id != null ? Number(sala.id) : (k.id != null ? Number(k.id) : null);
+    const fylgi = [];
+    const sed = new Set();
+    for (const p of (sid != null ? porBySolu.get(sid) || [] : [])) {
+      const d = p.report_doc_id != null ? docById.get(Number(p.report_doc_id)) : null;
+      const url = opinberSlod(d, supabaseUrl);
+      if (!d || !url || sed.has(Number(d.id))) continue;
+      sed.add(Number(d.id));
+      fylgi.push({ nafn: skjalNafn(d), url });
+    }
+    r.fylgiskjol = fylgi;
+  }
+  return radir;
+}
+
+module.exports = { flokkaSolu, solurAr, stolpiAr, teyaAr, bankiAr, reikningarAr, paydaySlokkAr, festaBhSkjol, festaSlokkSkjol, skjalNafn, opinberSlod, APP_FRA, VSK };
