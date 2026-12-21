@@ -5,6 +5,7 @@
 //   GET /api/bok-hragogn?tafla=teya&ar=2026         posafærslur Teya (Slökkvitæki)
 //   GET /api/bok-hragogn?tafla=banki&ar=2026&felag=slokkvitaeki|brunaholf
 //   GET /api/bok-hragogn?tafla=reikningar&ar=2026   sölureikningar Brunahólfs (Payday + afrit úr Landsbankanum)
+//   GET /api/bok-hragogn?tafla=reikningar&ar=2026&felag=slokkvitaeki   Payday-spegill Slökkvitækja (payday_invoices_slokk)
 //
 // Reglurnar búa í _bok-hragogn.js og eru SÖMU og í Rekstrarskýrslunni (sölur) og VSK-árinu (Brunahólf). Lesið er í síðum
 // (1000 raðir hver) og fjöldinn borinn við count=exact: vanti raðir er svarið 502, aldrei þögul of lág tala.
@@ -30,6 +31,40 @@ async function allt(tafla, qs) {
   return ut;
 }
 
+const LOT = 80;
+const iLotum = async (gildi, saekja) => {
+  const ut = [];
+  const hrein = [...new Set((gildi || []).filter((x) => x != null && x !== ''))];
+  for (let i = 0; i < hrein.length; i += LOT) ut.push(...await saekja(hrein.slice(i, i + LOT)));
+  return ut;
+};
+const inList = (gildi) => gildi.map((x) => encodeURIComponent(String(x))).join(',');
+
+async function bhSkjol(invoiceIds) {
+  return iLotum(invoiceIds, (ids) => allt('payday_skjol', 'select=id,invoice_id,tilvisun,tegund,skraarnafn&tegund=neq.kannad&invoice_id=in.(' + ids.join(',') + ')&order=id.asc'));
+}
+
+async function slokkSkjol(soluIds, numer, paydayIds) {
+  const [solurEftirId, solurEftirNum, solurEftirDk, reikDocs] = await Promise.all([
+    iLotum(soluIds, (ids) => allt('solur', 'select=id,num,dk_invoice_id&id=in.(' + ids.join(',') + ')&order=id.asc')),
+    iLotum(numer, (nr) => allt('solur', 'select=id,num,dk_invoice_id&num=in.(' + inList(nr) + ')&order=id.asc')),
+    iLotum(paydayIds, (ids) => allt('solur', 'select=id,num,dk_invoice_id&dk_invoice_id=in.(' + inList(ids) + ')&order=id.asc')),
+    iLotum(numer, (nr) => allt('customer_documents', 'select=id,invoice_number,doc_type,file_name,storage_path,drive_file_id,is_duplicate&doc_type=eq.reikningur&invoice_number=in.(' + inList(nr) + ')&order=id.asc')),
+  ]);
+  const solur = [];
+  const sedSolu = new Set();
+  for (const s of [...solurEftirId, ...solurEftirNum, ...solurEftirDk]) {
+    if (sedSolu.has(Number(s.id))) continue;
+    sedSolu.add(Number(s.id));
+    solur.push(s);
+  }
+  const ids = solur.map((s) => Number(s.id)).filter((id) => id > 0);
+  const pairs = await iLotum(ids, (lot) => allt('document_pairs', 'select=solur_id,report_doc_id,invoice_doc_id,service_type&solur_id=in.(' + lot.join(',') + ')&order=id.asc'));
+  const reportIds = pairs.map((p) => p.report_doc_id).filter((id) => id != null);
+  const reportDocs = await iLotum(reportIds, (lot) => allt('customer_documents', 'select=id,invoice_number,doc_type,file_name,storage_path,drive_file_id,is_duplicate&id=in.(' + lot.join(',') + ')&order=id.asc'));
+  return { solur, docs: [...reikDocs, ...reportDocs], pairs };
+}
+
 async function solur(ar) {
   const fraTs = ar + '-01-01T00:00:00Z', tilTs = (ar + 1) + '-01-01T00:00:00Z';
   // stofnaðar á árinu + kreditnótur síðar (teljast í mánuði frumsölunnar) — sama gluggi og rekstrarskyrsla.js saekjaAr
@@ -43,6 +78,8 @@ async function solur(ar) {
   const frum = [];
   for (let i = 0; i < vantar.length; i += 150) frum.push(...await allt('solur', 'select=id,num,created_at,vidskiptategund&id=in.(' + vantar.slice(i, i + 150).join(',') + ')&order=id.asc'));
   const ut = H.solurAr(ar, rodin.filter((r) => String(r.created_at) < tilTs || r.credit_of != null), voidRadir.map((r) => r.id), frum);
+  const skjol = await slokkSkjol(ut.radir.map((r) => r.id), ut.radir.map((r) => r.num), []);
+  H.festaSlokkSkjol(ut.radir, skjol, URL_(), (r) => ({ id: r.id, reference: r.num }));
   return Object.assign(ut, { felag: 'slokkvitaeki' });
 }
 
@@ -79,8 +116,17 @@ exports.handler = async (event) => {
       return B.json(200, { tafla: 'banki', ar, felag: q.felag, radir: H.bankiAr(r) });
     }
     if (q.tafla === 'reikningar') {
-      const r = await allt('invoices', 'select=tilvisun,customer_name,kt_greidanda,utgafudagur,gjalddagi,hofudstoll,upphaed_total,status,greidsla_date,source&or=(utgafudagur.gte.' + fra + ',and(utgafudagur.is.null,gjalddagi.gte.' + fra + '))&or=(utgafudagur.lte.' + til + ',and(utgafudagur.is.null,gjalddagi.lte.' + (ar + 1) + '-01-31))&order=id.asc');
-      return B.json(200, Object.assign({ tafla: 'reikningar', ar, felag: 'brunaholf' }, H.reikningarAr(ar, r)));
+      if (q.felag === 'slokkvitaeki') {
+        const r = await allt('payday_invoices_slokk', 'select=payday_id,number,created_date,due_date,customer_name,kt,amount_ex,amount_total,status,paid_date,reference&created_date=gte.' + fra + '&created_date=lte.' + til + '&order=id.asc');
+        const ut = H.paydaySlokkAr(ar, r);
+        const skjol = await slokkSkjol([], ut.radir.map((x) => x.reference), ut.radir.map((x) => x.payday_id));
+        H.festaSlokkSkjol(ut.radir, skjol, URL_(), (x) => ({ reference: x.reference, payday_id: x.payday_id }));
+        return B.json(200, Object.assign({ tafla: 'reikningar', ar, felag: 'slokkvitaeki' }, ut));
+      }
+      const r = await allt('invoices', 'select=id,tilvisun,customer_name,kt_greidanda,utgafudagur,gjalddagi,hofudstoll,upphaed_total,status,greidsla_date,source&or=(utgafudagur.gte.' + fra + ',and(utgafudagur.is.null,gjalddagi.gte.' + fra + '))&or=(utgafudagur.lte.' + til + ',and(utgafudagur.is.null,gjalddagi.lte.' + (ar + 1) + '-01-31))&order=id.asc');
+      const ut = H.reikningarAr(ar, r);
+      H.festaBhSkjol(ut.radir, await bhSkjol(ut.radir.map((x) => x.id)));
+      return B.json(200, Object.assign({ tafla: 'reikningar', ar, felag: 'brunaholf' }, ut));
     }
     return B.json(400, { error: 'Óþekkt tafla' });
   } catch (e) {
