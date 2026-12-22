@@ -1,3 +1,4 @@
+import {drive,drivePanel} from './drive.js'
 import icons from './icons.js'
 import {kinds,categories,pattern,filename,safeName,extract,pdf,pageCanvas,money} from './reader.js'
 const $=s=>document.querySelector(s)
@@ -47,7 +48,7 @@ function editor(d){
  '<label>Nýtt skráarheiti<input name="name" value="'+esc(nameOf(d))+'" maxlength="150" required></label>'+
  '<div class="split"><label class="check"><input type="checkbox" name="learn" '+(d.demo?'':'checked')+'>Læra af leiðréttingum</label>'+btn('raw',d.demo?'Sýnishorn':d.method||'Texti','ScanLine','link')+'</div>'+
  (d.warning?'<small class="warning">'+esc(d.warning)+'</small>':'')+
- '<div class="actions"><button class="primary" type="submit">'+ic('Check')+(d.done?'Vista breytingar':'Samþykkja')+'</button>'+btn('download','','Download','icon','aria-label="Sækja skjal" title="Sækja skjal"')+btn('delete','','Trash2','icon','aria-label="Fjarlægja úr Heimdalli"')+'</div></form>'
+ '<div class="actions"><button class="primary" type="submit">'+ic('Check')+(d.done?'Vista breytingar':'Samþykkja')+'</button>'+(d.demo?'':btn('driveSend','','Cloud','icon','aria-label="Vista afrit á Google Drive" title="Vista afrit á Google Drive"'))+btn('download','','Download','icon','aria-label="Sækja skjal" title="Sækja skjal"')+btn('delete','','Trash2','icon','aria-label="Fjarlægja úr Heimdalli"')+'</div></form>'
 }
 function stats(){
  const r=rows.filter(d=>!d.demo),td=new Date().toDateString()
@@ -61,7 +62,7 @@ function table(){
  return '<div class="panel table"><div class="split">'+title(query?'Leitarniðurstöður':home?'Nýleg skjöl':pages[view][0],'FileText')+(home?btn('all','Sjá öll skjöl','ArrowRight','link more'):btn('pick','Bæta við','Plus','link'))+'</div>'+
  (list.length?'<div class="row th"><span>Skjal</span><span>Tegund</span><span>Dagsetning</span><span>Upphæð</span><span>Félag</span><span>Staða</span></div>'+
  list.slice(0,home?7:list.length).map(d=>'<button class="row '+(d.id===sel?'selected':'')+'" data-row="'+d.id+'"><span class="doc">'+ic('FileText',23)+'<span><b>'+esc(d.vendor||d.original)+'</b><small>'+esc(d.demo?'Sýnishorn':nameOf(d))+'</small></span></span><span>'+esc(d.kind)+'</span><span>'+nice(d.date)+'</span><span>'+esc(fmt(d.amount))+'</span><span>'+esc(d.company||'—')+'</span><span><em class="'+(d.done?'ok':'pending')+'">'+(d.done?'Samþykkt':'Til yfirferðar')+'</em></span></button>').join(''):
- '<div class="zero">'+ic('Inbox',27)+(query?'Engin skjöl fundust.':view==='archive'?'Engin samþykkt skjöl.':view==='review'?'Engin skjöl bíða yfirferðar.':'Hér birtast skjölin sem þú bætir við.')+'</div>')+'</div>'
+ '<div class="zero">'+ic('Inbox',27)+(query?'Engin skjöl fundust.':view==='archive'?'Engin samþykkt skjöl.':view==='review'?'Engin skjöl bíða yfirferðar.':'Hér birtast skjölin sem þú bætir við.'+(home?btn('demo','Prófa sýnireikning','FileText','link phoneDemo'):''))+'</div>')+'</div>'
 }
 const previewBox=()=>'<div id="preview" class="panel"><div class="split">'+title('Frumrit','FileText')+btn('pick','Ný skjöl','FileUp','link')+'</div><div id="canvas"></div></div>'
 function render(){
@@ -91,7 +92,7 @@ function settings(){
  (Object.entries(prefs.rules).map(([key,r])=>'<div class="rule split"><span><b>'+esc(r.vendor)+'</b> · '+esc(r.kind)+' · '+esc(r.category)+'</span>'+btn('forget','Gleyma','Trash2','','data-key="'+esc(key)+'"')+'</div>').join('')||'<p>Engin birgjasnið enn.</p>')+'</div>'
  return hero+'<div class="settingCols"><section class="panel pane">'+title('Möppur og skjöl','HardDrive')+'<p>Skjöl og birgjasnið eru geymd í þessum vafra. Sæktu afrit áður en þú hreinsar vafragögn.</p>'+btn('company',prefs.company||'Velja félag','Building2')+
  ('showDirectoryPicker' in window?'<p>Veldu möppur á tölvunni eða í samstilltu Google Drive. Frumrit haldast óbreytt.</p><div class="actions wrap">'+btn('inputDir','Lesa úr möppu','FolderInput')+btn('outputDir','Velja úttaksmöppu','ArrowDownToLine')+'</div><div id="dirInfo"></div>':'<p>Veldu Google Drive í skráavalinu ef það er tengt við tækið þitt.</p>'+btn('pick','Velja skrár','FolderOpen'))+btn('csv','Sækja yfirlit (CSV)','Download')+'</section>'+
- '<section class="panel pane">'+title('Heimdall í tækinu þínu','Monitor')+'<p>Settu Heimdall á heimaskjá eða opnaðu hann í eigin glugga á tölvu.</p>'+btn('install','Uppsetning','Download','primary')+btn('demo','Prófa sýnireikning','FileText')+'</section></div>'
+ '<section class="panel pane">'+title('Heimdall í tækinu þínu','Monitor')+'<p>Settu Heimdall á heimaskjá eða opnaðu hann í eigin glugga á tölvu.</p>'+btn('install','Uppsetning','Download','primary')+btn('demo','Prófa sýnireikning','FileText')+'</section>'+drivePanel({title,btn})+'</div>'
 }
 function dirDisplay(){get('config','dir').then(v=>{const el=$('#dirInfo');if(el&&v)el.innerHTML='<p>Úttaksmappa · '+esc(v.name)+'</p>'+btn('unsetDir','Nota niðurhal í staðinn','X','link')})}
 async function download(d){
@@ -157,6 +158,7 @@ document.addEventListener('input',e=>{
  query=text;$('#results').innerHTML=table()
  }
  if(f?.id==='edit'){
+ f.dataset.dirty='1'
  if(e.target.name==='name')f.dataset.custom='1'
  const d=editable(f)
  if(!f.dataset.custom&&!d.custom)f.elements.namedItem('name').value=nameOf(d)
@@ -180,12 +182,14 @@ document.addEventListener('submit',e=>{
  if(!prefs.companies.includes(n))prefs.companies.push(n)
  prefs.company=n;await savePrefs();dialog.close()
  const s=$('#edit select[name=company]')
- if(s){s.add(new Option(n,n));s.value=n;nav()}else render()
+ if(s){if(!Array.from(s.options).some(o=>o.value===n))s.add(new Option(n,n));s.value=n;s.form.dataset.dirty='1';nav()}else render()
  }
  })
 })
 async function act(action,el){
  const d=current()
+ if(action==='driveSend'&&d?.done&&$('#edit')?.dataset.dirty)throw Error('Vistaðu breytingar áður en þú sendir skjalið.')
+ if(action.startsWith('drive'))return drive(action,el,{d,btn,esc,modal,dialog,get,save,prefs,savePrefs,processFiles,render,flash,nameOf})
  switch(action){
  case 'pick':$('#files').click();break
  case 'camera':$('#camera').click();break
