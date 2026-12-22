@@ -50,6 +50,7 @@
   .kort .hd { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 500; color: var(--on-navy-muted); }
   .ikon { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,138,31,.16); color: var(--orange-hi); display: flex; align-items: center; justify-content: center; flex: none; }
   .kort .gildi { font-size: 32px; font-weight: 700; line-height: 1.1; }
+  .kort .anvsk { display: block; font-size: 12px; font-weight: 500; color: var(--muted, #8a97ad); margin-top: 2px; letter-spacing: 0; }
   .delta { align-self: flex-start; display: flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; }
   .delta.upp { background: rgba(22,163,74,.18); color: #86efac; }
   .delta.nidur { background: rgba(220,38,38,.2); color: #fca5a5; }
@@ -1068,6 +1069,9 @@ html.innfellt .hetja { padding-top: 22px; }
   }
   var kr = function (n) { return n == null ? '–' : String(Math.round(n)).replace(/-/, '−').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
   var dec = function (n) { return n == null ? '–' : Number(n).toFixed(1).replace('.', ','); };
+  // 22.12.2026 (Agnar: „heroboxes sýna með vsk … án vsk lítið undir“): stóra talan á lykilspjöldum er með vsk,
+  // án vsk stendur smátt undir (tölurnar hér eru allar án vsk × 1,24 — sjá RekstrarVsk).
+  var anVsk = function (v) { return el('span', { class: 'anvsk num', text: 'án vsk ' + kr(typeof v === 'number' ? v / window.RekstrarVsk.F : null) + ' kr.' }); };
   var mkr = function (n) { return n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' m' : n >= 1000 ? Math.round(n / 1000) + ' þ.' : kr(n); };
   var pl = function (n, eitt, fleiri) { return n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? eitt : fleiri); };
   var ddmm = function (s) { return s ? s.slice(8, 10) + '.' + s.slice(5, 7) : '–'; };
@@ -1170,7 +1174,7 @@ html.innfellt .hetja { padding-top: 22px; }
     var deltaSpjald = function (ikon, heiti, v1, v2) {
       var a = el('article');
       a.appendChild(el('div', { class: 'hd' }, [el('span', { class: 'ikon', html: svg(ikon) }), heiti]));
-      a.appendChild(el('span', { class: 'gildi num', text: kr(v2) + ' kr.' }));
+      a.appendChild(el('span', { class: 'gildi num', text: kr(v2) + ' kr.' })); a.appendChild(anVsk(v2));
       var breyting = v1 ? (v2 - v1) / v1 * 100 : null;
       if (breyting != null) {
         var d = el('span', { class: 'delta ' + (breyting >= 0 ? 'upp' : 'nidur'), html: svg(breyting >= 0 ? 'upp' : 'nidur', 13) });
@@ -1358,7 +1362,7 @@ html.innfellt .hetja { padding-top: 22px; }
     var spjald = function (ikon, heiti, gildi, d, sparkGildi, smatt) {
       var a = el('article');
       a.appendChild(el('div', { class: 'hd' }, [el('span', { class: 'ikon', html: svg(ikon) }), heiti]));
-      a.appendChild(el('span', { class: 'gildi num', text: kr(gildi) + ' kr.' }));
+      a.appendChild(el('span', { class: 'gildi num', text: kr(gildi) + ' kr.' })); a.appendChild(anVsk(gildi));
       if (d) a.appendChild(d);
       if (sparkGildi) a.appendChild(D3 ? skjar(sparkGildi, dagar, true) : el('div', { class: 'skjar', html: spark(sparkGildi) }));
       a.appendChild(el('span', { class: 'smatt', text: smatt }));
@@ -1384,7 +1388,7 @@ html.innfellt .hetja { padding-top: 22px; }
       dec(g.bh.klst[hi]) + ' rukkanlegar klst.' + (ofullt[hi] ? ' · göt ófull (Ajour til ' + ddmm(ajourTil) + ')' : '')));
     var a = el('article');
     a.appendChild(el('div', { class: 'hd' }, [el('span', { class: 'ikon', html: svg('inn') }), 'Greitt til okkar · bæði félög']));
-    a.appendChild(el('span', { class: 'gildi num', text: kr(g.badir.inn[hi]) + ' kr.' }));
+    a.appendChild(el('span', { class: 'gildi num', text: kr(g.badir.inn[hi]) + ' kr.' })); a.appendChild(anVsk(g.badir.inn[hi]));
     // 11.12.2026: þrískiptur mælir úr SÖMU þremur tölum og línurnar fyrir neðan (breidd = hlutur af summu þeirra)
     var greitt = [['v', 'Verslun · kort og reiðufé', g.sl.verslun[hi]], ['s', 'Kröfur Slökkvitækis', g.sl.greitt[hi]], ['b', 'Kröfur Brunahólfs', g.bh.greitt[hi]]];
     var greittAlls = greitt.reduce(function (s, h) { return s + Math.max(h[2], 0); }, 0);
@@ -1543,7 +1547,7 @@ html.innfellt .hetja { padding-top: 22px; }
     var spjald = function (ikon, heiti, gildi, sparkGildi, smatt) {
       var a = el('article');
       a.appendChild(el('div', { class: 'hd' }, [el('span', { class: 'ikon', html: svg(ikon) }), heiti]));
-      a.appendChild(el('span', { class: 'gildi num', text: kr(gildi) + ' kr.' }));
+      a.appendChild(el('span', { class: 'gildi num', text: kr(gildi) + ' kr.' })); a.appendChild(anVsk(gildi));
       if (sparkGildi && sparkGildi.length > 1) a.appendChild(D3 ? skjar(sparkGildi, manNofn, false) : el('div', { class: 'skjar', html: spark(sparkGildi) }));
       a.appendChild(el('span', { class: 'smatt', text: smatt }));
       return a;
