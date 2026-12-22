@@ -1,0 +1,5 @@
+{
+ "id":"/heimdall/","name":"Heimdall – Snjöll skjalavinnsla","short_name":"Heimdall","lang":"is","display":"standalone","start_url":"/heimdall/","scope":"/heimdall/","theme_color":"#f6faff","background_color":"#f6faff",
+ "icons":[{"src":"icon-192.png","type":"image/png","sizes":"192x192"},{"src":"icon-512.png","type":"image/png","sizes":"512x512"}],
+ "share_target":{"action":"/heimdall/share","method":"POST","enctype":"multipart/form-data","params":{"files":[{"name":"documents","accept":["application/pdf","image/jpeg","image/png","image/webp"]}]}}
+}
