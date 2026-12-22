@@ -1,10 +1,10 @@
 export const kinds=['Reikningur','Kvittun','Kreditreikningur','Yfirlit','Tilboð','Samningur','Annað'];
 export const categories=['Óflokkað','Efni','Verkstæði','Lager','Verk','Rekstur','Bíll','Hugbúnaður','Annað'];
-export const pattern='{birgir}_{dagsetning}_{numer}_{upphaed}';
+export const pattern='{birgir}_{dagsetning}_{numer}_{upphaed}_{kort}';
 const clean=s=>String(s??'').normalize('NFC').replace(/[^\p{L}\p{N}.-]+/gu,'-').replace(/^[-.]+|[-.]+$/g,'');
 export function safeName(stem,ext){return (stem.replace(/[<>:"/\\|?*\x00-\x1F]/g,'-').replace(/^[. ]+|[. ]+$/g,'').slice(0,145)||'Skjal')+'.'+ext}
 export function filename(d,rule){
- const vals={dagsetning:displayDate(d.date),kort:d.card,iso:d.date,numer:d.no,birgir:d.vendor,kennitala:d.kt,upphaed:d.amount,tegund:d.kind,flokkur:d.category};
+ const vals={dagsetning:displayDate(d.date),kort:/^\d{4}$/.test(d.card)?d.card:'',iso:d.date,numer:d.no,birgir:d.vendor,kennitala:d.kt,upphaed:d.amount,tegund:d.kind,flokkur:d.category};
  const stem=String(rule||pattern).replace(/\{(\w+)\}/g,(_,key)=>clean(vals[key])).replace(/_{2,}/g,'_').replace(/^_+|_+$/g,'');
  return safeName(stem||d.original.replace(/\.[^.]+$/,''),d.ext);
 }

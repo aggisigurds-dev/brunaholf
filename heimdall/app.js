@@ -36,6 +36,20 @@ function portal(){
  return '<div class="intake"><div class="portal" id="drop"><div class="glow"></div><div class="call"><h2>Dragðu skjöl<br>inn í Heimdall</h2>'+btn('pick','Velja skrár','FileUp','primary')+'<small>PDF, JPG og PNG</small></div></div><div class="phoneActions"><h2>Bæta við skjölum</h2>'+btn('pick','Velja skrár','FolderOpen','primary')+btn('camera','Taka mynd','Camera')+btn('photos','Myndasafn','Images')+'</div></div>'
 }
 const nameOf=d=>d.custom||filename(d,prefs.pattern)
+const previousPatterns=['{dagsetning}_{numer}_{birgir}_{kennitala}_{upphaed}','{birgir}_{dagsetning}_{numer}_{upphaed}']
+async function restoreNaming(){
+ // Earlier versions saved the initial default for every browser, then froze
+ // the generated name on approval. Keep user-defined templates and overrides.
+ if(!prefs.namingVersion){
+  if(!prefs.pattern||previousPatterns.includes(prefs.pattern))prefs.pattern=pattern
+  prefs.namingVersion=1
+  await savePrefs()
+ }
+ const defaults=[...previousPatterns,previousPatterns[0].replace('{dagsetning}','{iso}')]
+ for(const d of rows){
+  if(d.custom&&!d.manualName&&defaults.some(rule=>filename(d,rule)===d.custom))d.custom=''
+ }
+}
 const keyOf=d=>d.signature||d.kt||d.vendor?.trim().toLowerCase()
 const input=(k,l,v,attrs='')=>'<label>'+l+'<input name="'+k+'" value="'+esc(v)+'" '+attrs+'></label>'
 function editor(d){
@@ -46,7 +60,7 @@ function editor(d){
  input('date','Dagsetning',displayDate(d.date),'placeholder="DD-MM-YYYY" maxlength="10"')+input('card','Síðustu 4 á korti',d.card,'inputmode="numeric" pattern="[0-9]{4}" autocomplete="off" maxlength="4" placeholder="—"')+
  input('kt','Kennitala seljanda',d.kt,'inputmode="numeric" placeholder="000000-0000" maxlength="11"')+
  '<label>Flokkur<select name="category">'+opt(categories,d.category)+'</select></label><label>Félag<select name="company"><option value="">Veldu félag</option>'+opt([...new Set([...prefs.companies,d.company].filter(Boolean))],d.company)+'</select></label><button type="button" class="link reread" data-act="reread">'+ic('RefreshCw',16)+'Lesa aftur</button></div>'+
- '<label>Nýtt skráarheiti<input name="name" value="'+esc(nameOf(d))+'" maxlength="150" required></label>'+
+ '<div class="nameEditor"><div class="split"><label for="newFileName">Nýtt skráarheiti</label>'+btn('autoName','Sjálfvirkt','RotateCcw','link',d.custom?'':'hidden')+'</div><textarea id="newFileName" name="name" rows="2" maxlength="150" required spellcheck="false" autocapitalize="off" autocomplete="off">'+esc(nameOf(d))+'</textarea></div>'+
  '<div class="split"><label class="check"><input type="checkbox" name="learn" '+(d.demo?'':'checked')+'>Læra af leiðréttingum</label>'+btn('raw',d.demo?'Sýnishorn':d.method||'Texti','ScanLine','link')+'</div>'+
  (d.warning?'<small class="warning">'+esc(d.warning)+'</small>':'')+
  '<div class="actions"><button class="primary" type="submit">'+ic('Check')+(d.done?'Vista breytingar':'Samþykkja')+'</button>'+(d.demo?'':btn('driveSend','','Cloud','icon','aria-label="Vista afrit á Google Drive" title="Vista afrit á Google Drive"'))+btn('download','','Download','icon','aria-label="Sækja skjal" title="Sækja skjal"')+btn('delete','','Trash2','icon','aria-label="Fjarlægja úr Heimdalli"')+'</div></form>'
@@ -146,7 +160,9 @@ function editable(el){
  const o=Object.fromEntries(new FormData(el)),d=current()
  const {vendor,kt,no,kind,category,company,card}=o,date=readDate(o.date)
  const out={...d,vendor:vendor.trim(),kt:kt.replace(/\D/g,''),no:no.trim(),date,card,kind,category,company,amount:money(o.amount)}
- if(el.dataset.custom)out.custom=safeName(o.name.replace(/\.(pdf|jpg|jpeg|png|webp)$/i,''),d.ext)
+ if(el.dataset.custom==='1')out.custom=safeName(o.name.trim().replace(/\.(pdf|jpg|jpeg|png|webp)$/i,''),d.ext)
+ if(el.dataset.custom==='0')out.custom=''
+ out.manualName=!!out.custom
  return out
 }
 function previewName(){
@@ -161,9 +177,12 @@ document.addEventListener('input',e=>{
  }
  if(f?.id==='edit'){
  f.dataset.dirty='1'
- if(e.target.name==='name')f.dataset.custom='1'
+ if(e.target.name==='name'){
+  f.dataset.custom='1'
+  f.querySelector('[data-act=autoName]').hidden=false
+ }
  const d=editable(f)
- if(!f.dataset.custom&&!d.custom)f.elements.namedItem('name').value=nameOf(d)
+ if(!d.custom)f.elements.namedItem('name').value=nameOf(d)
  }
  if(f?.id==='nameForm')previewName()
 })
@@ -177,7 +196,7 @@ document.addEventListener('submit',e=>{
  if(!d.vendor||d.kt&&d.kt.length!==10||f.elements.amount.value&&!d.amount)throw Error('Athugaðu birgi, kennitölu og upphæð.')
  const k=keyOf(d)
  if(f.elements.learn.checked&&k&&!d.demo){prefs.rules[k]={vendor:d.vendor,category:d.category,kind:d.kind};await savePrefs()}
- d.done=Date.now();d.custom=nameOf(d);await save(d);Object.assign(current(),d);render();flash('Samþykkt og vistað á tækinu.')
+ d.done=Date.now();await save(d);Object.assign(current(),d);render();flash('Samþykkt og vistað á tækinu.')
  }else if(f.id==='nameForm'){prefs.pattern=f.elements.pattern.value;await savePrefs();flash('Skráarheiti uppfærð.');render()}
  else if(f.id==='companyForm'){
  const n=f.elements.firm.value.trim()
@@ -195,6 +214,12 @@ async function act(action,el){
  if(action==='driveSend'&&d?.done&&$('#edit')?.dataset.dirty)throw Error('Vistaðu breytingar áður en þú sendir skjalið.')
  if(action.startsWith('drive'))return drive(action,el,{d,btn,esc,modal,dialog,get,save,prefs,savePrefs,processFiles,render,flash,nameOf,rows})
  switch(action){
+ case 'autoName':{
+ const form=el.form
+ form.dataset.custom='0';form.dataset.dirty='1'
+ form.elements.namedItem('name').value=nameOf(editable(form))
+ el.hidden=true
+ break}
  case 'pick':$('#files').click();break
  case 'camera':$('#camera').click();break
  case 'photos':$('#photos').click();break
@@ -255,6 +280,7 @@ window.addEventListener('drop',e=>{e.preventDefault();document.body.classList.re
 async function init(){
  await ready;prefs=await get('config','prefs')||{companies:[],company:'',pattern,rules:{}}
  rows=(await store('docs','readonly',a=>a.getAll())).sort((a,b)=>b.created-a.created)
+ await restoreNaming()
  navigate('home')
  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>flash('Uppsetning án nettengingar er ekki tiltæk.'))
  const qs=new URLSearchParams(location.search)
