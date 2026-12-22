@@ -1,4 +1,4 @@
-const cacheName='heimdall-shell-2', base=self.registration.scope;
+const cacheName='heimdall-shell-3', base=self.registration.scope;
 const core=['./','app.js','drive.js','style.css','icons.js','reader.js','bifrost.webp','icon-192.png','icon-512.png','app.webmanifest','vendor/ui.woff2','vendor/title.woff2','vendor/tesseract.min.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(core)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{

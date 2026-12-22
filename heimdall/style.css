@@ -49,3 +49,19 @@ em{display:inline-flex;align-items:center;gap:5px;font-size:.85rem;font-style:no
 .drive{grid-column:1/-1}.drive a{color:var(--blue);font-weight:550}#driveStatus{display:grid;gap:12px}.incoming{display:grid;max-height:55vh;overflow:auto}.incoming button{justify-content:flex-start;overflow-wrap:anywhere;text-align:left;border-bottom:1px solid var(--line);padding:12px 4px}.incoming button:disabled,button:disabled{opacity:.55;cursor:default}.dialogInner>.primary{padding:12px 8px}.phoneDemo{display:none}
 @media(max-width:960px){.zero{flex-direction:column}.phoneDemo{display:flex}}
 @media(max-width:480px){.actions .icon{padding:6px}.review .actions .primary{padding:8px;gap:4px}.actions .icon svg{width:17px}.review .actions{flex-wrap:wrap}}
+.tableTools,.sourceLink{display:flex;align-items:center;gap:12px}
+.sourceLink{gap:7px;border:1px solid #aec9ef;border-radius:8px;padding:7px 12px;color:#0849ac;background:linear-gradient(#fff,#edf5ff);font-size:.92rem;font-weight:625}
+.sourceLink:hover{border-color:var(--blue);background:#e3efff}
+.review .reread{align-self:end;min-height:36px}
+.doc span .compactInfo{display:none}
+#sourceBox{display:grid;gap:13px;min-width:0}
+#sourceBox a{color:var(--blue)}
+.sourceFiles{max-height:40vh;overflow:auto;border-block:1px solid var(--line)}
+.sourceFiles label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:11px;padding:12px 4px;line-height:1.4;cursor:pointer;font-weight:500;overflow-wrap:anywhere}
+.sourceFiles label+label{border-top:1px solid #e1e9f4}
+.sourceFiles label:has(:checked){background:#eaf3ff}
+.sourceFiles small,.sourceFiles label:has(:disabled){color:var(--soft)}
+#sourceBox input{width:18px;height:18px;accent-color:var(--blue)}
+@media(min-width:1121px){.row{grid-template-columns:minmax(0,2.1fr) 1fr 1fr 1.1fr .84fr 1.05fr}}
+@media(max-width:1120px){.doc span .compactInfo{display:block;white-space:normal;line-height:1.45}.row>span:nth-child(3){display:none}.row{grid-template-columns:minmax(0,1fr) 115px 115px}}
+@media(max-width:650px){.table>.split{flex-wrap:wrap}.tableTools{flex:1 0 100%;justify-content:space-between;gap:6px}.sourceLink{font-size:.88rem;padding:8px 10px}.row{grid-template-columns:minmax(0,1fr) auto}.doc span .compactInfo{font-size:.76rem}.doc span small:not(.compactInfo){display:none}.review .reread{min-height:40px}.sourceFiles label{font-size:.85rem;gap:7px}}

@@ -8,15 +8,19 @@ const named={brunaholf:'Brunahólf',slokkvitaeki:'Slökkvitæki'}
 const json=(code,data)=>({statusCode:code,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'},body:JSON.stringify(data)})
 function fail(msg,status=400){throw Object.assign(new Error(msg),{status,publicMessage:msg})}
 const quoted=s=>"'"+String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'"
-const fields='id,name,mimeType,size,parents,trashed,ownedByMe,shared,appProperties'
+const fields='id,name,mimeType,size,parents,trashed,ownedByMe,shared,sha256Checksum,appProperties'
 async function execute(input,token){
  const api=async(path,options={},upload=false)=>{
   const res=await fetch('https://www.googleapis.com/'+(upload?'upload/':'')+'drive/v3/files'+path,{...options,headers:{Authorization:'Bearer '+token,...options.headers},signal:AbortSignal.timeout(12000)})
   if(!res.ok)fail('Google Drive svaraði ekki eins og búist var við. Athugaðu aðganginn.',502)
   return res
  }
- const list=async(parent,condition,limit=2)=>{
+ const list=async(parent,condition,limit=2,pageToken)=>{
   const query=new URLSearchParams({q:quoted(parent)+' in parents and trashed = false and '+condition,fields:'nextPageToken,files('+fields+')',pageSize:String(limit),orderBy:'createdTime desc'})
+  if(pageToken){
+   if(typeof pageToken!=='string'||pageToken.length>4096)fail('Ógilt síðunúmer.')
+   query.set('pageToken',pageToken)
+  }
   return (await api('?'+query)).json()
  }
  async function folder(parent,name,create=false){
@@ -27,9 +31,19 @@ async function execute(input,token){
   if(f&&(!f.ownedByMe||f.shared))fail('Aðeins má nota ódeildar möppur í eigu tengda reikningsins.',403)
   return f
  }
+ // This separate source is pinned in production. Never accept a folder ID from the browser.
+ const source=input.action==='sourceList'||input.action==='sourceRead'
  const creating=input.action==='createInbox'
- const parent=await folder('root','Heimdall',creating)
- const box=parent&&await folder(parent.id,'Innbox',creating)
+ let box
+ if(source){
+  const id=process.env.HEIMDALL_BRUNAHOLF_2026_FOLDER_ID
+  if(!id||!/^[a-zA-Z0-9_-]{10,150}$/.test(id))fail('Bókhaldsmappan er ekki tengd.',503)
+  box=await(await api('/'+id+'?fields='+fields)).json()
+  if(box.id!==id||box.mimeType!==typeFolder||box.trashed||!box.ownedByMe||box.shared!==false)fail('Ekki er heimilt að lesa úr þessari möppu.',403)
+ }else{
+  const parent=await folder('root','Heimdall',creating)
+  box=parent&&await folder(parent.id,'Innbox',creating)
+ }
  async function output(company,year){
   if(!Object.hasOwn(named,company)||!/^20\d\d$/.test(String(year)))fail('Veldu félag og rétt reikningsár.')
   const root=await folder('root','---Master-- reikningar bokhald')
@@ -43,15 +57,15 @@ async function execute(input,token){
   }))
   return {inbox:!!box,output:dirs.filter(Boolean)}
  }
- if(input.action==='list'){
+ if(input.action==='list'||input.action==='sourceList'){
   if(!box)fail('Innhólfið Heimdall / Innbox fannst ekki.',404)
-  const files=await list(box.id,'('+Object.keys(types).map(x=>'mimeType = '+quoted(x)).join(' or ')+')',100)
-  return {files:files.files.filter(f=>f.ownedByMe&&!f.shared).map(f=>({id:f.id,name:f.name,size:Number(f.size),large:Number(f.size)>max}))}
+  const files=await list(box.id,'('+Object.keys(types).map(x=>'mimeType = '+quoted(x)).join(' or ')+')',source?20:100,source?input.pageToken:null)
+  return {next:files.nextPageToken||'',files:files.files.filter(f=>f.ownedByMe&&f.shared===false&&!f.trashed&&f.parents?.includes(box.id)&&Object.hasOwn(types,f.mimeType)).map(f=>({id:f.id,name:f.name,hash:f.sha256Checksum,size:Number(f.size),large:Number(f.size)>max}))}
  }
- if(input.action==='read'){
+ if(input.action==='read'||input.action==='sourceRead'){
   if(!box||typeof input.id!=='string'||!/^[a-zA-Z0-9_-]{10,150}$/.test(input.id))fail('Ógilt skjal.')
   const f=await(await api('/'+input.id+'?fields='+fields)).json()
-  if(!f.ownedByMe||f.shared||f.trashed||!f.parents?.includes(box.id)||!Object.hasOwn(types,f.mimeType))fail('Skjal er ekki í innhólfi.',403)
+  if(!f.ownedByMe||f.shared!==false||f.trashed||!f.parents?.includes(box.id)||!Object.hasOwn(types,f.mimeType))fail('Skjal er ekki í valinni möppu.',403)
   if(!Number(f.size)||Number(f.size)>max)fail('Hámark í Drive-tengingu er 4 MB.',413)
   const response=await api('/'+input.id+'?alt=media')
   const bytes=Buffer.from(await response.arrayBuffer())

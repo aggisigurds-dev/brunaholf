@@ -9,9 +9,10 @@ async function request(action,args={}){
 }
 function base64(blob){return new Promise((resolve,reject)=>{const f=new FileReader();f.onload=()=>resolve(f.result.split(',')[1]);f.onerror=()=>reject(f.error);f.readAsDataURL(blob)})}
 export function drivePanel({title,btn}){
- return '<section class="panel pane drive">'+title('Google Drive','Cloud')+'<p>Stjórnendur geta sótt skjöl úr Heimdall / Innbox og vistað samþykkt afrit í bókhaldsmöppu félagsins. Hámark 4 MB á skjal.</p><div class="actions wrap">'+btn('driveStatus','Prófa tengingu','RefreshCw')+'<a href="/" target="_blank" rel="noopener">Innskráning í Brunahólf</a></div><div id="driveStatus"></div></section>'
+ return '<section class="panel pane drive">'+title('Google Drive','Cloud')+btn('driveSource','Brunahólf 2026','Cloud','sourceLink')+'<p>Stjórnendur geta sótt skjöl úr Heimdall / Innbox og vistað samþykkt afrit í bókhaldsmöppu félagsins. Hámark 4 MB á skjal.</p><div class="actions wrap">'+btn('driveStatus','Prófa tengingu','RefreshCw')+'<a href="/" target="_blank" rel="noopener">Innskráning í Brunahólf</a></div><div id="driveStatus"></div></section>'
 }
-export async function drive(action,el,{d,btn,esc,modal,dialog,get,save,prefs,savePrefs,processFiles,render,flash,nameOf}){
+export async function drive(action,el,{d,btn,esc,modal,dialog,get,save,prefs,savePrefs,processFiles,render,flash,nameOf,rows}){
+ if(action==='driveSource')return sourceBrowser({btn,esc,modal,dialog,processFiles,rows,flash})
  const label=$('#driveStatus')
  const status=msg=>{if(label)label.textContent=msg;else flash(msg)}
  el.disabled=true
@@ -49,4 +50,73 @@ export async function drive(action,el,{d,btn,esc,modal,dialog,get,save,prefs,sav
   dialog.close();flash('Afrit vistað í '+result.folder)
  }
  }catch(e){status(e.message)}finally{el.disabled=false}
+}
+
+async function sourceBrowser({btn,esc,modal,dialog,processFiles,rows,flash}){
+ modal('<h2>Brunahólf 2026</h2><div id="sourceBox"></div>')
+ const box=$('#sourceBox')
+ const known=new Set(rows.map(d=>d.id)),history=['']
+ const active=()=>dialog.open&&box.isConnected
+ const notice=message=>{box.textContent=message}
+ const page=async pageToken=>request('sourceList',{pageToken})
+ const fail=e=>{
+  if(active())box.innerHTML='<p role="alert">'+esc(e.message)+'</p><a href="/" target="_blank" rel="noopener">Innskráning í Brunahólf</a>'
+ }
+ async function open(){
+  notice('Sæki skráalista af Google Drive…')
+  const result=await page(history.at(-1))
+  if(!active())return
+  const entries=result.files
+  box.innerHTML='<p>Veldu reikninga til að lesa og geyma í þessum vafra. Frumrit á Google Drive haldast óbreytt.</p>'+
+   '<div class="split"><label class="check"><input type="checkbox" id="allOnPage">Velja síðu</label><small>Síða '+history.length+'</small></div>'+
+   '<div class="sourceFiles">'+(entries.map((f,i)=>{
+    const seen=known.has(f.hash)
+    return '<label><input type="checkbox" value="'+i+'" '+(f.large||seen?'disabled':'')+'><span>'+esc(f.name)+'</span><small>'+(seen?'Lesið':f.large?'Yfir 4 MB':Math.ceil(f.size/1024)+' KB')+'</small></label>'
+   }).join('')||'<p>Engin aðgengileg skjöl á þessari síðu.</p>')+'</div>'+
+   '<div class="split"><button type="button" class="link" id="prevPage" '+(history.length===1?'disabled':'')+'>Fyrri síða</button><button type="button" class="link" id="nextPage" '+(!result.next?'disabled':'')+'>Næsta síða</button></div>'+
+   '<button type="button" class="primary" id="readSome" disabled>Lesa valin</button><button type="button" class="link" id="readAll">Lesa öll ný skjöl í möppunni</button>'
+  const inputs=[...box.querySelectorAll('.sourceFiles input:enabled')],all=$('#allOnPage'),some=$('#readSome')
+  const selected=()=>inputs.filter(node=>node.checked).map(node=>entries[node.value])
+  function update(){
+   const n=selected().length
+   some.disabled=!n;some.textContent=n?'Lesa valin ('+n+')':'Lesa valin'
+   all.disabled=!inputs.length;all.checked=n>0&&n===inputs.length;all.indeterminate=n>0&&n<inputs.length
+  }
+  for(const node of inputs)node.onchange=update
+  all.onchange=()=>{inputs.forEach(node=>node.checked=all.checked);update()}
+  update()
+  $('#prevPage').onclick=()=>{history.pop();open().catch(fail)}
+  $('#nextPage').onclick=()=>{history.push(result.next);open().catch(fail)}
+  some.onclick=()=>read({files:selected()}).catch(fail)
+  $('#readAll').onclick=()=>{
+   if(confirm('Lesa öll ný skjöl í Brunahólf 2026 á þetta tæki? Stærri skjölum en 4 MB verður sleppt. Haltu glugganum opnum meðan á lestri stendur.'))read().catch(fail)
+  }
+ }
+ async function read(selected){
+  let done=0,failed=0,skipped=0
+  box.innerHTML='<p id="sourceProgress" role="status"></p>'+btn('close','Stöðva','X','link')
+  const info=$('#sourceProgress')
+  info.textContent='Sæki skjöl…'
+  let result=selected||await page('')
+  while(active()){
+   for(const file of result.files){
+    if(!active())return
+    if(file.large||known.has(file.hash)){skipped++;continue}
+    info.textContent='Lesið '+done+' · '+file.name
+    const r=await request('sourceRead',{id:file.id})
+    if(!active())return
+    const input=new File([Uint8Array.from(atob(r.data),c=>c.charCodeAt(0))],r.name,{type:r.mime})
+    const count=rows.length
+    await processFiles([input],{company:'Brunahólf ehf.'})
+    if(count!==rows.length){done++;known.add(rows[0].id)}
+    else if(!file.hash||rows.some(d=>d.id===file.hash))skipped++
+    else failed++
+   }
+   if(!result.next||!active())break
+   result=await page(result.next)
+  }
+  if(!active())return
+  dialog.close();flash('Lesin skjöl · '+done+(skipped?' · Sleppt '+skipped:'')+(failed?' · Mistókst '+failed:''))
+ }
+ await open().catch(fail)
 }

@@ -1,10 +1,10 @@
 export const kinds=['Reikningur','Kvittun','Kreditreikningur','Yfirlit','Tilboð','Samningur','Annað'];
 export const categories=['Óflokkað','Efni','Verkstæði','Lager','Verk','Rekstur','Bíll','Hugbúnaður','Annað'];
-export const pattern='{dagsetning}_{numer}_{birgir}_{kennitala}_{upphaed}';
+export const pattern='{birgir}_{dagsetning}_{numer}_{upphaed}';
 const clean=s=>String(s??'').normalize('NFC').replace(/[^\p{L}\p{N}.-]+/gu,'-').replace(/^[-.]+|[-.]+$/g,'');
 export function safeName(stem,ext){return (stem.replace(/[<>:"/\\|?*\x00-\x1F]/g,'-').replace(/^[. ]+|[. ]+$/g,'').slice(0,145)||'Skjal')+'.'+ext}
 export function filename(d,rule){
- const vals={dagsetning:d.date,numer:d.no,birgir:d.vendor,kennitala:d.kt,upphaed:d.amount,tegund:d.kind,flokkur:d.category};
+ const vals={dagsetning:displayDate(d.date),kort:d.card,iso:d.date,numer:d.no,birgir:d.vendor,kennitala:d.kt,upphaed:d.amount,tegund:d.kind,flokkur:d.category};
  const stem=String(rule||pattern).replace(/\{(\w+)\}/g,(_,key)=>clean(vals[key])).replace(/_{2,}/g,'_').replace(/^_+|_+$/g,'');
  return safeName(stem||d.original.replace(/\.[^.]+$/,''),d.ext);
 }
@@ -15,20 +15,124 @@ export function money(v){
  else s=s.replace(/[.,]/g,'');
  return /^-?\d+(\.\d+)?$/.test(s)?String(Number(s)):'';
 }
+// PDF text is often stored in drawing order rather than invoice order.
+// Reconstruct rows while retaining inter-column gaps and split Icelandic glyphs.
+function pageText(data){
+ const runs=[], lines=[]
+ for(const item of data.items){
+  if(!item.str?.trim())continue
+  const [, , , , x,y]=item.transform
+  runs.push({x,y,right:x+item.width,h:item.height||10,str:item.str})
+ }
+ for(const r of runs.sort((a,b)=>b.y-a.y||a.x-b.x)){
+  let row=lines.at(-1)
+  if(!row||Math.abs(row.y-r.y)>Math.min(3,r.h*.3))lines.push(row={y:r.y,runs:[]})
+  row.runs.push(r)
+ }
+ return lines.map(row=>{
+  let end=null, s=''
+  for(const r of row.runs.sort((a,b)=>a.x-b.x)){
+   const gap=end==null?0:r.x-end
+   s+=(gap>14?'   ':gap>1.4?' ':'')+r.str
+   end=r.right
+  }
+  return s.trim()
+ }).join('\n')
+}
+const months='janúar febrúar mars apríl maí júní júlí ágúst september október nóvember desember'.split(' ')
+export const displayDate=iso=>iso?iso.split('-').reverse().join('-'):''
+export function readDate(s,short=false){
+ const numeric=s.match(/\b(?:(20\d\d)[./-](\d\d?)[./-](\d\d?)|(\d\d?)[./-](\d\d?)[./-](20\d\d|\d\d))\b/)
+ const named=s.toLowerCase().match(/\b(\d\d?)\.?\s+([\p{L}]{3,10})\.?\s+(20\d\d)\b/u)
+ if(!numeric&&!named)return ''
+ let [y,m,d]=numeric?[numeric[1]||numeric[6],numeric[2]||numeric[5],numeric[3]||numeric[4]]:
+  [named[3],String(months.findIndex(n=>n.startsWith(named[2]))+1),named[1]]
+ if(y.length===2){if(!short)return '';y='20'+y}
+ const iso=[y,m,d].map(x=>x.padStart(2,'0')).join('-')
+ return Number.isFinite(Date.parse(iso))&&new Date(iso).toISOString().slice(0,10)===iso?iso:''
+}
+function invoiceDate(lines){
+ for(const label of [/reikningsdag|útgáfudag|invoice date|date of issue|dags\.?\s*reikn|dagsetning|^dags[.:]|^date\b/i,/bókunardag|posting date/i]){
+  for(const [i,s] of lines.entries()){
+   const match=label.exec(s)
+   if(!match)continue
+   const after=s.slice(match.index+match[0].length)
+   const date=readDate(after,true)||(!after.trim().replace(/^[:.]/,'')?readDate(lines[i+1]||'',true):'')
+   if(date)return date
+  }
+ }
+ return lines.filter(s=>!/eindag|gjaldd|due date|vaxtadag|payment date/i.test(s)).map(s=>readDate(s)).find(Boolean)||''
+}
+function invoiceTotal(lines){
+ let value='',score=0
+ for(const [i,line] of lines.entries()){
+  const s=line.replace(/\s+/g,' ').toLowerCase()
+  if(/(?:án\s*(?:vsk|virðis)|excl|before tax|without vat|net total|sub\s*total|samtals (?:fyrir|línuafsl|afsl|vsk)|sundurliðun|total (?:tax|vat)\b|^vsk\b)/.test(s))continue
+  const total=/samtals|heildar|heildarverð|til greiðslu|greiðist|^alls\b|upphæð|upph\.\s*m|total|amount due|amount incl|gross amount/.test(s)
+  if(!total)continue
+  const vat=/(?:með|m[.\/]?)\s*(?:v\s*sk|virðisaukaskatti)|(?:incl(?:uding)?\.?|with)\s*(?:vat|tax)|gross amount/.test(s)
+  const rank=vat?5:/grand total|heildarupph|heildarverð/.test(s)?4:/samtals|^alls\b|\btotal\b/.test(s)?3:/til greiðslu|greiðist|amount due/.test(s)?2:0
+  if(!rank||score>rank||/^(?:lýsing|vörunr|magn|eining)|(?:\d+\s*%.*?kr.*?kr)/.test(s))continue
+  const next=(lines[i+1]||'').trim()
+  const text=!/\d/.test(s)&&/^-?\d[\d., ]*\s*(?:kr\.?|ISK)?$/i.test(next)?next:s
+  const amounts=text.replace(/\d+(?:[.,]\d+)?\s*%/g,'').match(/-?\d+(?: \d{3}(?!\d))*(?:[.,]\d+)*/g)
+  const amount=money(amounts?.at(-1))
+  if(amount&&Math.abs(Number(amount))<1e13){value=amount;score=rank}
+ }
+ return value
+}
+function seller(lines){
+ const reg=/(?:^|[ ,•|])(?:kt|kennitala(?:\s+(?:seljanda|birgis))?)\.?[\s:-]*(\d{6}[- ]?\d{4})\b/i
+ const legal=/^([\p{L}\d][\p{L}\d .&'’()+/-]{0,65}?\s(?:ehf|hf|sf|slf|ltd|inc|llc|gmbh)\.?)(?=\s|[,;|•]|$)/iu
+ const details=lines.slice(0,15).join('\n')
+ const sellerLabel=/^(?:seljandi|birgir|vendor|supplier|útgefandi|seller|sold by|from)\s*[:–-]?\s+(.+)/i
+ const customer=/^(?:viðskiptavinur|kaupandi|greiðandi|payer|bill[ -]to|customer|viðtakandi)\b/i
+ const candidates=[]
+ const regNumbers=[]
+ for(const [i,s] of lines.entries()){
+  const explicit=s.match(sellerLabel)?.[1]
+  const name=explicit?.match(legal)?.[1]||explicit?.split(/[,;|]|\s{2,}| kt\.?| kennitala/i)[0]||s.match(legal)?.[1]
+  const num=(s.match(reg)?.[1]||s.match(/\|\s*(\d{6}[- ]?\d{4})\s*\|/)?.[1])?.replace(/\D/g,'')
+  if(num&&!/viðskiptanúmer|reikningsnr|reikn\.færist|kaupandi|viðskiptavinur/i.test(s))regNumbers.push({i,num})
+  if(!name||customer.test(s)||!explicit&&(customer.test(lines[i-1]||'')||/reikningsnr|reikningur\b|viðskiptanúmer|úttektaraðili|invoice no|bill-to/i.test(s)))continue
+  const score=explicit?100:/vsk|vat\b/i.test(s)&&num?85:i<5?65-i:50-i/100
+  candidates.push({name,i,score})
+ }
+ // A sales invoice may place the billing address above the issuer's contact block.
+ if(/sala\s*-\s*reikningur/i.test(details)&&/reikn\.?\s*færist á viðskm/i.test(details)&&candidates.length>1)candidates[1].score=90
+ if(!customer.test(lines[0])&&!/reikning|kvittun|invoice|receipt/i.test(lines[0])&&
+    /^[\p{L}][\p{L}'’& .-]{2,55}$/u.test(lines[0])&&regNumbers[0]?.i<5&&/vsk/i.test(details))candidates.push({name:lines[0],i:0,score:58})
+ const c=candidates.sort((a,b)=>b.score-a.score)[0]
+ if(!c){
+  const brand=lines.join('\n').match(/(?:company's.*website|business terms).*?\b(?:is|www)\.([a-z0-9-]+)\.(?:com|is)\b/i)?.[1]
+  return {vendor:brand?.toUpperCase()||'',kt:''}
+ }
+ const regNo=regNumbers.find(n=>n.i>=c.i&&n.i<=c.i+5&&!lines.slice(c.i+1,n.i+1).some(s=>customer.test(s)||(legal.test(s)&&!s.startsWith(c.name))||/reikningur nr|invoice no/i.test(s)))
+ const adjacent=regNumbers.find(n=>n.i>c.i&&/vsk nr/i.test(lines[n.i-1]||''))
+ return {vendor:c.name.replace(/\s+/g,' ').trim(),kt:regNo?.num||adjacent?.num||''}
+}
+function cardEnd(lines){
+ const found=new Set()
+ for(const [i,s] of lines.entries()){
+  const label=/(?:greiðslukort|kreditkort|debetkort|kort(?:anúmer|númer|anr|nr|aendi|sendir)?\b|visa\b|master\s*card|maestro|electron|amex|card\b|pan\b)/i
+  const context=label.test(s)||label.test(lines[i-1]||'')
+  if(!context)continue
+  for(const m of s.matchAll(/(?:[*xX•●#·][ -]*){3,}(\d{4})(?!\d)/g))found.add(m[1])
+  const explicit=s.match(/(?:ending(?: in)?|ends in|last (?:4|four)(?: digits)?|síðustu (?:4|fjórir)(?: tölustafir)?|kortsendir|kortaendi|kortanúmer|kortanr\.?|kortnr\.?|card (?:no\.?|number))\s*[:#.-]?\s*(\d{4})(?!\d|[ -]\d{4}|\.\d)/i)
+  if(explicit)found.add(explicit[1])
+  const short=s.match(/^(?:visa|master\s*card|amex|greiðslukort|kort|card)\s*[:#-]?\s*(\d{4})$/i)
+  if(short)found.add(short[1])
+  const digits=s.match(/(?:^|[ :])((?:\d[ -]?){12,18}\d)(?!\d)/)?.[1]
+  if(digits&&label.test(s))found.add(digits.replace(/\D/g,'').slice(-4))
+ }
+ return found.size===1?[...found][0]:''
+}
 export function parse(raw){
- const lines=raw.split(/\r?\n/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean),t=lines.join('\n');
- const pick=re=>t.match(re)?.[1]?.trim()||'';
- const no=pick(/(?:reiknings?\s*(?:númer|nr)|reikn\.?\s*(?:nr|númer)|reikningur(?:\s*nr)?|invoice(?:\s*(?:number|no|nr|id))?|kvittun(?:\s*nr)?)\.?[ \t#:\-]*([a-z]{0,4}[-/]?\d[\w/-]*)/i);
- const dateText=lines.find(l=>/reikningsdag|útgáfudag|invoice date|dagsetning|^dags[.:]/i.test(l))||t;
- const dm=dateText.match(/\b(?:(20\d\d)[./-](\d\d?)[./-](\d\d?)|(\d\d?)[./-](\d\d?)[./-](20\d\d))\b/);
- let date=dm?[dm[1]||dm[6],dm[2]||dm[5],dm[3]||dm[4]].map(x=>x.padStart(2,'0')).join('-'):'';
- if(date&&(!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date))date='';
- const totals=lines.filter(l=>/samtals|til greiðslu|heildarupph|alls með|greiðist|total|amount due|upphæð með/i.test(l)&&!/án vsk|án virðis|subtotal|sub total|^vsk|samtals vsk|excluding/i.test(l));
- const val=totals.at(-1)?.match(/-?\d+(?:[.,]\d+)*(?:[ \u00a0]\d{3})*/g)?.at(-1);
- const vendor=pick(/(?:^|\n)(?:seljandi|birgir|vendor|supplier|útgefandi)[ \t:]+([^\n,;]+)/i)||pick(/(?:^|\n)([^\n]{1,55}?\s(?:ehf|hf|sf|slf|ltd|inc)\.?)(?=\s|,|$)/i);
- const kt=pick(/(?:kennitala(?: seljanda)?|kt|kennitala birgis)\.?[ \t:-]*(\d{6}[- ]?\d{4})/i).replace(/\D/g,'');
- const kind=/kreditreikning|credit note/i.test(t)?kinds[2]:/kvittun|receipt/i.test(t)?kinds[1]:/reikning|invoice/i.test(t)?kinds[0]:/yfirlit/i.test(t)?kinds[3]:/tilboð/i.test(t)?kinds[4]:/samningur/i.test(t)?kinds[5]:kinds[6];
- return {no,date,amount:money(val),kt,vendor:vendor.replace(/\s+(kt\.?|kennitala) .*/i,'').slice(0,65),kind,category:categories[0]};
+ const lines=raw.normalize('NFC').split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
+ const t=lines.join('\n')
+ const no=t.match(/(?:reiknings?\s*(?:númer|nr)|reikn\.?\s*(?:nr|númer)|reikningur(?:\s*(?:nr|númer))?|invoice(?:\s*(?:number|no|nr|id))?|kvittun(?:\s*nr)?)\.?[ \t#:\-]*(?:\n[ \t]*)?([a-z]{0,8}[-/]?\d[\w/-]*)(?![\d.])/i)?.[1]||''
+ const kind=/kreditreikning|credit note/i.test(t)?kinds[2]:/kvittun|receipt/i.test(t)?kinds[1]:/reikning|invoice/i.test(t)?kinds[0]:/yfirlit/i.test(t)?kinds[3]:/tilboð/i.test(t)?kinds[4]:/samningur/i.test(t)?kinds[5]:kinds[6]
+ return {...seller(lines),no,date:invoiceDate(lines),amount:invoiceTotal(lines),card:cardEnd(lines),kind,category:categories[0]}
 }
 let engine,pdfJS;
 export async function pdf(file){
@@ -57,8 +161,7 @@ export async function extract(file,progress,ext){
    for(let i=1;i<=Math.min(12,doc.numPages);i++){
     progress('Les síðu '+i+' af '+doc.numPages);
     const page=await doc.getPage(i),data=await page.getTextContent();
-    let last,t='';
-    for(const item of data.items){if(item.str==null)continue;const y=item.transform[5];t+=(last!=null&&Math.abs(y-last)>3?'\n':' ')+item.str+(item.hasEOL?'\n':'');last=y}
+    let t=pageText(data)
     if(t.trim().length<28){ocr=true;progress('Myndlestur · síða '+i);t=await scan(await pageCanvas(page))}
     out+=t+'\n';page.cleanup()
    }
@@ -69,5 +172,5 @@ export async function extract(file,progress,ext){
   c.width=Math.max(1,img.width*ratio);c.height=Math.max(1,img.height*ratio);
   const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);img.close();out=await scan(c)
  }
- return {...parse(out),raw:out.slice(0,60000),method:ocr?'OCR':'PDF',partial}
+ return {...parse(out),raw:out.slice(0,60000).replace(/\b(?:\d[ -]?){9,15}(\d{4})\b/g,'•••• $1'),method:ocr?'OCR':'PDF',partial}
 }
