@@ -4,7 +4,7 @@
 //   GET  /api/bok-innholf?skra=<id>          → { url }  (undirrituð slóð í 5 mín; &texti=1 skilar líka textanum)
 //   POST { action:'slod', nafn, staerd }     → undirrituð upphleðsluslóð í lokuðu fötuna `kostnadur` (innholf/…)
 //   POST { action:'skra', path, nafn, skyring? }   skráir upphlaðna skrá og greinir hana; sama skrá aldrei tvisvar
-//   POST { action:'vinna', id, profa?, felag? }    les posa-, banka- eða kortaskrá inn með innlestrinum sem fyrir er
+//   POST { action:'vinna', id, profa?, felag? }    les posa-, banka- eða kortaskrá inn með innlestrinum sem fyrir er; PDF/mynd fer í `kostnadur` og er lesin
 //   POST { action:'merkja', id, stada:'tilbuid'|'bidur', nidurstada? }
 //   POST { action:'fjarlaegja', id }  ·  { action:'hreinsa' }   mjúk fjarlæging (deleted_at). Engu er eytt.
 //
@@ -48,9 +48,30 @@ async function skra(b, hver) {
   return B.json(200, { ok: true, id: ny.id, tegund: g.tegund });
 }
 
-async function vinna(b, hver) {
+// PDF eða mynd sem á enga bankafærslu enn (23.12.2026, Agnar: „finndu vantandi reikninga í póstinum“): verður röð í
+// `kostnadur` og bok-skjal-lesa-background les hana. Sama skrá er aldrei skráð tvisvar (sha256).
+async function lesaSkjal(r, b, hver, event) {
+  const SKJ = require('./_bok-skjal');
+  const e = SKJ.ending(r.storage_path);
+  if (!e) return B.json(400, { error: 'Aðeins PDF eða mynd (jpg, png, webp)' });
+  let [til] = (await B.sb('kostnadur?select=id,ai&sha256=eq.' + r.sha256 + '&order=id&limit=1')) || [];
+  const var_til = !!til;
+  if (!til) [til] = await B.sb('kostnadur?select=id,ai', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({
+    account: 'innholf', message_id: 'innholf:' + r.id, attachment_key: r.sha256, uppruni: 'innholf', uppruna_id: String(r.id), sha256: r.sha256,
+    storage_path: r.storage_path, skra_nafn: r.nafn, mime: SKJ.MIME[e], staerd: r.staerd, tegund: 'annad', stada: 'nytt',
+    felag: ['brunaholf', 'slokkvitaeki'].includes(b.felag) ? b.felag : null, samantekt: 'Úr innhólfinu, ólesið.' }) });
+  if (!til.ai) {
+    const h = (event && event.headers) || {};
+    await fetch((process.env.URL || 'https://brunaholf.netlify.app') + '/.netlify/functions/bok-skjal-lesa-background?id=' + til.id, { method: 'POST', headers: { cookie: h.cookie || h.Cookie || '' } });
+  }
+  await patch(r.id, { stada: 'tilbuid', lokid_at: nuna(), lokid_af: hver, nidurstada: (var_til ? 'Var þegar til sem skjal ' : 'Skráð sem skjal ') + til.id });
+  return B.json(200, { ok: true, id: til.id, til_adur: var_til });
+}
+
+async function vinna(b, hver, event) {
   const r = await ein(b.id);
   if (!r) return B.json(404, { error: 'Skráin fannst ekki' });
+  if (r.tegund === 'skjal') return await lesaSkjal(r, b, hver, event);
   if (!['teya', 'banki', 'kort'].includes(r.tegund)) return B.json(400, { error: 'Þessi skrá les ekki sjálfkrafa inn. Biddu Claude að lesa hana.' });
   const buf = await saekja(r.storage_path);
   const svar = r.tegund === 'teya'
@@ -79,7 +100,7 @@ exports.handler = async (event) => {
         return B.json(200, { uploadUrl: process.env.SUPABASE_URL + '/storage/v1' + (j.signedURL || j.url), path });
       }
       if (b.action === 'skra') return await skra(b, hl.nafn);
-      if (b.action === 'vinna') return await vinna(b, hl.nafn);
+      if (b.action === 'vinna') return await vinna(b, hl.nafn, event);
       if (b.action === 'hreinsa') {
         const h = await B.sb('bok_innholf?deleted_at=is.null&stada=eq.tilbuid&select=id', { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ deleted_at: nuna() }) });
         return B.json(200, { ok: true, fjoldi: (h || []).length });

@@ -1,5 +1,5 @@
 // bok-skjal-lesa-background.js — les eitt skjal sem var hlaðið upp á færslu (05.12.2026).
-// POST ?id=<kostnadur.id>. Aðeins stjórnandi (AI-lestur kostar). Aðeins raðir með uppruni='banki' sem eru ólesnar.
+// POST ?id=<kostnadur.id>. Aðeins stjórnandi (AI-lestur kostar). Aðeins ólesnar raðir með uppruni 'banki' eða 'innholf'.
 // Sami seljandi + reikningsnúmer og eldra skjal: tengingin færist á eldra skjalið og nýja röðin merkist tvítak.
 'use strict';
 const B = require('./_bok');
@@ -12,12 +12,12 @@ exports.handler = async (event) => {
   const id = parseInt(((event && event.queryStringParameters) || {}).id, 10);
   if (!id) return;
   const [k] = (await B.sb('kostnadur?select=id,felag,storage_path,skra_nafn,mime,uppruni,uppruna_id,ai&id=eq.' + id)) || [];
-  if (!k || k.uppruni !== 'banki' || k.ai) return;
+  if (!k || !['banki', 'innholf'].includes(k.uppruni) || k.ai) return;
   const br = {};
   try {
     const r = await fetch(process.env.SUPABASE_URL + '/storage/v1/object/' + S.BUCKET + '/' + k.storage_path, { headers: B.sbH() });
     if (!r.ok) throw new Error('Storage ' + r.status);
-    const ai = await L.lesa({ fn: k.skra_nafn, mime: k.mime }, Buffer.from(await r.arrayBuffer()), 'Skjalinu var hlaðið upp á færslu í bókhaldi.');
+    const ai = await L.lesa({ fn: k.skra_nafn, mime: k.mime }, Buffer.from(await r.arrayBuffer()), k.uppruni === 'banki' ? 'Skjalinu var hlaðið upp á færslu í bókhaldi.' : 'Skjalið kom um innhólf bókhaldsins.');
     Object.assign(br, L.radUrAi(ai), { ai: { model: L.MODEL, lesid: new Date().toISOString() }, ai_villa: null });
     br.felag = L.felagUr(ai, k.felag);
     br.skraarheiti = L.skraarheiti(br, k.mime === 'application/pdf' ? 'pdf' : k.mime.split('/')[1]);
@@ -28,7 +28,7 @@ exports.handler = async (event) => {
       frum = sami.find((x) => L.tvitakslykill(x) === lyk) || null;
       if (frum) br.tvitak_af = frum.id;
     }
-    const [f] = (await B.sb('bok_bankafaerslur?select=id,felag,upphaed,mynt,erlend_upphaed&id=eq.' + parseInt(k.uppruna_id, 10))) || [];
+    const [f] = k.uppruni !== 'banki' ? [] : (await B.sb('bok_bankafaerslur?select=id,felag,upphaed,mynt,erlend_upphaed&id=eq.' + parseInt(k.uppruna_id, 10))) || [];   // uppruna_id innhólfsskjals er ekki færslunúmer
     if (f) {
       // Grænt hak aðeins þegar lesturinn stemmir við færsluna; annars stendur pörunin áfram sem tillaga.
       const skjal = frum || Object.assign({ id }, br);
