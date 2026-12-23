@@ -1,12 +1,47 @@
 export const kinds=['Reikningur','Kvittun','Kreditreikningur','Yfirlit','Tilboð','Samningur','Annað'];
 export const categories=['Óflokkað','Efni','Verkstæði','Lager','Verk','Rekstur','Bíll','Hugbúnaður','Annað'];
-export const pattern='{birgir}_{dagsetning}_{numer}_{upphaed}_{kort}';
+export const pattern='{birgir} - {kennitala} - {numer} - {dagsetning} - {upphaed}';
+export const previousPatterns=['{dagsetning}_{numer}_{birgir}_{kennitala}_{upphaed}','{birgir}_{dagsetning}_{numer}_{upphaed}','{birgir}_{dagsetning}_{numer}_{upphaed}_{kort}'];
 const clean=s=>String(s??'').normalize('NFC').replace(/[^\p{L}\p{N}.-]+/gu,'-').replace(/^[-.]+|[-.]+$/g,'');
+const readable=s=>String(s??'').normalize('NFC').replace(/[<>:"/\\|?*\x00-\x1F]/g,'-').replace(/\s+/g,' ').trim();
 export function safeName(stem,ext){return (stem.replace(/[<>:"/\\|?*\x00-\x1F]/g,'-').replace(/^[. ]+|[. ]+$/g,'').slice(0,145)||'Skjal')+'.'+ext}
+const dots=iso=>/^\d{4}-\d{2}-\d{2}$/.test(iso||'')&&readDate(iso,true)===iso?iso.slice(8,10)+'.'+iso.slice(5,7)+'.'+iso.slice(2,4):'';
+const ktName=kt=>{const s=String(kt??'').trim();return /^\d{6}-?\d{4}$/.test(s)?s.replace('-','').replace(/^(\d{6})(\d{4})$/,'$1-$2'):''};
+const numberName=no=>String(no??'').trim().replace(/^R[\s_-]*(\d+)$/i,'R $1');
+const amountName=amount=>{
+ const s=String(amount??'').trim();
+ if(!/^-?\d+(?:\.\d+)?$/.test(s)||!Number.isFinite(Number(s)))return '';
+ return new Intl.NumberFormat('de-DE',{maximumFractionDigits:20}).format(Number(s))+' kr'
+};
+export const currentPattern=rule=>!rule||previousPatterns.includes(rule)?pattern:rule;
 export function filename(d,rule){
  const vals={dagsetning:displayDate(d.date),kort:/^\d{4}$/.test(d.card)?d.card:'',iso:d.date,numer:d.no,birgir:d.vendor,kennitala:d.kt,upphaed:d.amount,tegund:d.kind,flokkur:d.category};
- const stem=String(rule||pattern).replace(/\{(\w+)\}/g,(_,key)=>clean(vals[key])).replace(/_{2,}/g,'_').replace(/^_+|_+$/g,'');
- return safeName(stem||d.original.replace(/\.[^.]+$/,''),d.ext);
+ const template=String(rule||pattern);
+ let stem;
+ if(template.includes(' - ')){
+  const human={...vals,dagsetning:dots(d.date),numer:numberName(d.no),kennitala:ktName(d.kt),upphaed:amountName(d.amount)};
+  const parts=template.split(/\s+-\s+/).map(part=>readable(part.replace(/\{(\w+)\}/g,(_,key)=>readable(human[key])))).filter(Boolean);
+  // Keep the invoice metadata even when a long supplier name would exceed the filename limit.
+  if(template===pattern&&parts.length>1&&parts.join(' - ').length>145&&human.birgir){
+   const rest=parts.slice(1).join(' - ');parts[0]=parts[0].slice(0,Math.max(1,142-rest.length)).trim()
+  }
+  stem=parts.join(' - ');
+ }else{
+  // Existing custom underscore templates retain their historical value formatting.
+  stem=template.replace(/\{(\w+)\}/g,(_,key)=>clean(vals[key])).replace(/_{2,}/g,'_').replace(/^_+|_+$/g,'')
+ }
+ return safeName(stem||String(d.original||'').replace(/\.[^.]+$/,''),d.ext);
+}
+export function migrateNaming(prefs,rows){
+ const before=JSON.stringify(prefs);
+ if(!prefs.pattern||previousPatterns.includes(prefs.pattern))prefs.pattern=pattern;
+ if(previousPatterns.includes(prefs.sharedPattern))prefs.sharedPattern=pattern;
+ prefs.namingVersion=2;
+ const defaults=[...previousPatterns,previousPatterns[0].replace('{dagsetning}','{iso}')];
+ for(const d of rows){
+  if(d.custom&&!d.manualName&&defaults.some(rule=>filename(d,rule)===d.custom))d.custom=''
+ }
+ return before!==JSON.stringify(prefs)
 }
 export function money(v){
  let s=String(v??'').replace(/[^\d,.-]/g,'');if(!s)return '';
@@ -130,7 +165,7 @@ function cardEnd(lines){
 export function parse(raw){
  const lines=raw.normalize('NFC').split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
  const t=lines.join('\n')
- const no=t.match(/(?:reiknings?\s*(?:númer|nr)|reikn\.?\s*(?:nr|númer)|reikningur(?:\s*(?:nr|númer))?|invoice(?:\s*(?:number|no|nr|id))?|kvittun(?:\s*nr)?)\.?[ \t#:\-]*(?:\n[ \t]*)?([a-z]{0,8}[-/]?\d[\w/-]*)(?![\d.])/i)?.[1]||''
+ const no=t.match(/(?:reiknings?\s*(?:númer|nr)|reikn\.?\s*(?:nr|númer)|reikningur(?:\s*(?:nr|númer))?|invoice(?:\s*(?:number|no|nr|id))?|kvittun(?:\s*nr)?)\.?[ \t#:\-]*(?:\n[ \t]*)?([a-z]{0,8}(?:[-/][ \t]*|[ \t]+)?\d[\w/-]*)(?![\d.])/i)?.[1]||''
  const kind=/kreditreikning|credit note/i.test(t)?kinds[2]:/kvittun|receipt/i.test(t)?kinds[1]:/reikning|invoice/i.test(t)?kinds[0]:/yfirlit/i.test(t)?kinds[3]:/tilboð/i.test(t)?kinds[4]:/samningur/i.test(t)?kinds[5]:kinds[6]
  return {...seller(lines),no,date:invoiceDate(lines),amount:invoiceTotal(lines),card:cardEnd(lines),kind,category:categories[0]}
 }
