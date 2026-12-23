@@ -220,6 +220,18 @@ async function saekjaAr(ar, til, sundur = false) {
     timavera, pricing, ajour, holeRates, sentMeta: [], drog: [], paydayBh: [], stolpi };
 }
 
+// Read-only: payment-date rather than issue-date, strictly PAID-coded Payday invoices.
+async function greiddAr(ar, til, felag, les = allt) {
+  const fra = ar + '-01-01';
+  const sl = felag === 'slokkvitaeki';
+  const ds = sl ? 'paid_date' : 'greidsla_date';
+  const fields = sl ? 'number,paid_date,amount_ex,amount_total' : 'tilvisun,greidsla_date,hofudstoll,upphaed_total';
+  const rows = await les(sl ? 'payday_invoices_slokk' : 'invoices',
+    'select=' + fields + '&status=eq.PAID' + (sl ? '' : '&source=eq.payday') + '&' + ds + '=gte.' + fra + '&' + ds + '=lt.' + R.plusDagar(til,1) + '&order=id.asc');
+  const kr = v => v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v);
+  return rows.map(r => ({n:String((sl?r.number:r.tilvisun)??''),d:String(r[ds]).slice(0,10),gross:kr(sl?r.amount_total:r.upphaed_total),net:kr(sl?r.amount_ex:r.hofudstoll),src:'payday'}));
+}
+
 function fyrirvararAr(ar, til, ajourNyjast) {
   const f = [];
   if (`${ar}-12-31` >= APP_FRA) f.push('Slökkvitæki: sala úr appinu frá 04.05.2026 (tekjuregla). Fyrir það er salan úr eldra kerfinu Stólpa, sýnd í sér röð.');
@@ -232,7 +244,7 @@ function fyrirvararAr(ar, til, ajourNyjast) {
   return f;
 }
 
-exports._saekjaAr = saekjaAr; exports._fyrirvararAr = fyrirvararAr;
+exports._greiddAr = greiddAr; exports._saekjaAr = saekjaAr; exports._fyrirvararAr = fyrirvararAr;
 exports._saekja = saekja; // fyrir staðbundna sannprófun gegn SQL (netlify dev:exec, engin innskráning þarf)
 exports._notandi = notandi; exports._hafnad = hafnad; exports._svar = svar; exports._allt = allt; // rekstur-manudir.js notar sömu innskráningu og lestur
 
@@ -250,11 +262,16 @@ exports.handler = async (event) => {
   if (qs.ar != null) {
     const ar = Number(qs.ar), nuAr = Number(idag.slice(0, 4));
     if (!/^\d{4}$/.test(String(qs.ar)) || ar < nuAr - 1 || ar > nuAr) return svar(400, { villa: 'Ár utan bils (síðasta ár eða þetta ár)' });
-    const til = ar === nuAr ? idag : `${ar}-12-31`;
+    const maxTil = ar === nuAr ? idag : `${ar}-12-31`;
+    const til = qs.til == null ? maxTil : String(qs.til);
+    const dt = new Date(til+'T00:00:00Z');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(til) || !til.startsWith(ar+'-') || til > maxTil || Number.isNaN(dt.getTime()) || dt.toISOString().slice(0,10)!==til) return svar(400,{villa:'Ógilt samanburðartímabil'});
+    const felag = qs.greitt;
+    if (felag != null && !['brunaholf','slokkvitaeki'].includes(felag)) return svar(400,{villa:'Ógilt félag'});
     try {
-      const g = await saekjaAr(ar, til, qs.sundur === '1');
+      const [g,greitt] = await Promise.all([saekjaAr(ar, til, qs.sundur === '1'),felag?greiddAr(ar,til,felag).catch(()=>null):null]);
       const ajourNy = R.ajourNyjast(g.ajour);
-      return svar(200, { arsham: true, ...R.arid(ar, til, g), idag, fyrirvarar: fyrirvararAr(ar, til, ajourNy),
+      return svar(200, { arsham: true, ...R.arid(ar, til, g), ...(felag?{greitt:{felag,radir:greitt}}:{}), idag, fyrirvarar: fyrirvararAr(ar, til, ajourNy),
         ferskleiki: { ajour: { nyjast: ajourNy } }, sott: new Date().toISOString(), notandi: n.nafn });
     } catch (e) {
       return svar(502, { villa: 'Gögn náðust ekki: ' + String(e.message || e).slice(0, 200) });
