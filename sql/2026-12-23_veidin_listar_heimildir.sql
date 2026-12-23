@@ -1,3 +1,5 @@
+-- ATH: v_veidin_amber var endurskilgreind sama dag í slokkvitaeki/sql/2026-12-23_skodun_adeins_med_skyrslu_eda_reikningi.sql
+-- (heimsókn bílstjóra telst ekki lengur skoðun). Ekki keyra v_veidin_amber-hlutann hér aftur.
 -- Keyrt 23.12.2026 (Supabase-migration veidin_listar_a_raunverulegum_heimildum_20261223 + heilleiki_osamraemi_an_verkefnalista_20261223).
 -- v_veidin_amber taldi áður uttaeki.last_insp >= 2026. Það er gervigildi og sannar enga skoðun.
 -- Nú: staður í þjónustu, skoðaður á árinu samkvæmt bílstjóraappinu (yfirfarid / company_done) eða úttektarreikningi, án skýrslu ársins.

@@ -30,7 +30,7 @@
   const KORT = {
     amber_felog: {
       listi: 'amber', eining: 'staðir', einingEt: 'staður',
-      skyring: 'Staðir í þjónustu sem voru skoðaðir á árinu samkvæmt bílstjóraappinu eða úttektarreikningi, en engin skýrsla ársins er á skrá. Skoðanir síðustu vikna eru hér þar til skýrslan er vistuð.',
+      skyring: 'Staðir í þjónustu með úttektarreikning ársins en enga skýrslu á skrá. Heimsókn ein og sér telst ekki skoðun: til þess þarf skýrslu eða reikning.',
     },
     rukkud_an_skyrslu: {
       listi: 'rukkud_an_skyrslu', eining: 'staðir', einingEt: 'staður',
