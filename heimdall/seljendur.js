@@ -1,6 +1,7 @@
 // Staða eftir seljanda (23.12.2026, Agnar: „telja úr bankayfirlitum fjölda skráninga á hverja kennitölu á móti fjölda
 // skjala“). Útborganir bankans úr /api/bok-banki, skjölin úr /api/bok-faerslur. AÐEINS LESTUR: engu er breytt.
-// „Paraðar“ = bankapörunin fann skjal á færsluna. Færslur sem þurfa ekkert skjal (laun, skattar, millifærslur) eru ekki taldar.
+// „Paraðar“ = bankapörunin fann skjal á færsluna. Færslur sem þurfa ekkert skjal (laun, skattar, millifærslur)
+// eru ekki taldar, ekki heldur þær sem þurfa aðeins skýringu (milli félaganna, til einstaklings, greiðsla á kort).
 
 const einfalda=s=>String(s??'').toLowerCase().replace(/ð/g,'d').replace(/þ/g,'th').replace(/æ/g,'ae').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 // „ELKO ehf.“ → „elko“, „VELAR OG VERKFAERI EHF, **-3324“ → „velar og verkfaeri“
@@ -18,6 +19,9 @@ export function seljendaStada({faerslur=[],skjol={}},gildSkjol=[],felag=''){
   const n=nafnLykill(nafn);if(!n)return 'n:?'
   let best='',ut=''
   for(const [k,v] of nofn)if(k.length>best.length&&(byrjar(n,k)||byrjar(k,n)&&n.length>=4)){best=k;ut=v}
+  // „COSTCO ICELAND“ → „Costco Wholesale Iceland ehf“: fyrsta orðið, aðeins ef það á við nákvæmlega eina kennitölu.
+  const fyrsta=n.split(' ')[0]
+  if(!ut&&fyrsta.length>=6){const kts=new Set([...nofn].filter(([k])=>k.split(' ')[0]===fyrsta).map(x=>x[1]));if(kts.size===1)ut=[...kts][0]}
   return ut||'n:'+n
  }
  const hopur=(k,nafn)=>{
@@ -31,7 +35,7 @@ export function seljendaStada({faerslur=[],skjol={}},gildSkjol=[],felag=''){
   hopur(lykill(kt10(d.seljandi_kt),d.seljandi),d.seljandi).skjol++
  }
  for(const f of faerslur){
-  if(!(Number(f.upphaed)<0)||f.stada_skjals==='tharf_ekki'||(felag&&f.felag!==felag))continue
+  if(!(Number(f.upphaed)<0)||f.stada_skjals==='tharf_ekki'||f.stada_skjals==='skyring'||(felag&&f.felag!==felag))continue
   const skj=f.stada_skjals==='parad'?skjol[f.por?.skjol?.[0]]:null
   const nafn=String(f.motadili||f.skyring||'').replace(/,\s*\*+-?\d+\s*$/,'')
   const h=hopur(kt10(f.motadili_kt)||(skj?lykill(kt10(skj.seljandi_kt),skj.seljandi):lykill('',nafn)),skj?.seljandi||nafn)
