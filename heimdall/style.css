@@ -100,3 +100,7 @@ em{display:inline-flex;align-items:center;gap:5px;font-size:.85rem;font-style:no
 .stika{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#e3e9f2}.stika i{display:block;background:#1f8a4c}.stika i.gul{background:#e0a100}
 .seljOpid{padding:4px 8px 12px 20px;font-size:13px}.seljOpid>div{display:grid;grid-template-columns:90px minmax(0,1fr) 100px 100px;gap:8px;padding:4px 0}.seljOpid>div b{text-align:right}
 @media(max-width:640px){.seljRod{grid-template-columns:minmax(0,1fr) auto}.seljRod .stika{grid-column:1/-1;order:3}.seljKr{grid-column:1/-1;order:4;text-align:left}.seljOpid>div{grid-template-columns:90px 1fr auto}.seljOpid>div span:nth-child(2){display:none}}
+
+/* Document classification and review remain visible beside the editable parties. */
+.docClassField,.classification{grid-column:1/-1}.classification{padding:8px 10px;border-radius:8px;border:1px solid #a9cddf;background:#f0f8fc;color:#164669}.classification small{display:block;line-height:1.45}.classification.needsReview{border-color:#e2b774;background:#fff7e8;color:#855313}.tableTools select{max-width:min(240px,42vw);min-width:0;font:inherit;font-size:12px;border:1px solid #bdcee5;border-radius:8px;padding:7px;background:white;color:#233d66}.tableTools{flex-wrap:wrap}
+@media(max-width:600px){.tableTools select{max-width:100%;width:100%}.tableTools{justify-content:flex-end}.classification small{font-size:12px}}
