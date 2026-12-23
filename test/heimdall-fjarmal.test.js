@@ -13,7 +13,8 @@ test('Kennitala hefur forgang, óljós nöfn, eigin skjalasafn og skil milli fé
  const doc={tegund:'reikningur',felag:'brunaholf',id:1,seljandi:'Sýni ehf.',seljandi_kt:'111111-1111',dags:'2026-12-01',reikningsnr:'012',upphaed:200}
  const docs=cleanDocs([doc,{...doc,id:2,seljandi_kt:'2222222222'},{...doc,id:3,felag:'slokkvitaeki'},{...doc,id:4,tvitak_af:1},{...doc,id:5,stada:'hunsad'}],'brunaholf')
  assert.equal(docs.length,2)
- const local=[{id:'a',kt:'1111111111',no:'12',date:doc.dags,amount:'200',vendor:'Sýni'}]
+ // Local copy is an explicitly reviewed expense; unclassified local records must not enter purchases.
+ const local=[{id:'a',kt:'1111111111',no:'12',date:doc.dags,amount:'200',vendor:'Sýni',done:1,docClass:'expense',kind:'Reikningur',company:'Brunahólf ehf.',recipient:'Brunahólf ehf.',recipientKt:'5204172300'}]
  const {links,list}=movements({docs,local,bank:[{id:8,motadili:'Sýni ehf.'},{id:9,motadili:'Sýni',motadili_kt:'1111111111'}]})
  assert.equal(list.length,3)
  assert.equal(links.get('doc:1'),links.get('local:a'))
