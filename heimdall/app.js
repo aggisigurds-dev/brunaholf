@@ -10,7 +10,7 @@ function partyLink(d){
  const firm=firmKey(d.company),year=Number(d.date?.slice(0,4)),now=new Date().getFullYear()
  return !d.demo&&firm&&(year===now||year===now-1)?'./fjarmal.html?tab=adilar&company='+firm+'&year='+year+'#local:'+encodeURIComponent(d.id):''
 }
-import {kinds,categories,pattern,filename,safeName,extract,pdf,pageCanvas,money,readDate,displayDate} from './reader.js'
+import {kinds,categories,pattern,filename,migrateNaming,currentPattern,safeName,extract,pdf,pageCanvas,money,readDate,displayDate} from './reader.js'
 const $=s=>document.querySelector(s)
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
 const ic=(name,n=20)=>'<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>'
@@ -46,19 +46,8 @@ function portal(){
  return '<div class="intake"><div class="portal" id="drop"><div class="glow"></div><div class="call"><h2>Dragðu skjöl<br>inn í Heimdall</h2>'+btn('pick','Velja skrár','FileUp','primary')+'<small>PDF, JPG og PNG</small></div></div><div class="phoneActions"><h2>Bæta við skjölum</h2>'+btn('pick','Velja skrár','FolderOpen','primary')+btn('camera','Taka mynd','Camera')+btn('photos','Myndasafn','Images')+'</div></div>'
 }
 const nameOf=d=>d.custom||filename(d,prefs.pattern)
-const previousPatterns=['{dagsetning}_{numer}_{birgir}_{kennitala}_{upphaed}','{birgir}_{dagsetning}_{numer}_{upphaed}']
 async function restoreNaming(){
- // Earlier versions saved the initial default for every browser, then froze
- // the generated name on approval. Keep user-defined templates and overrides.
- if(!prefs.namingVersion){
-  if(!prefs.pattern||previousPatterns.includes(prefs.pattern))prefs.pattern=pattern
-  prefs.namingVersion=1
-  await savePrefs()
- }
- const defaults=[...previousPatterns,previousPatterns[0].replace('{dagsetning}','{iso}')]
- for(const d of rows){
-  if(d.custom&&!d.manualName&&defaults.some(rule=>filename(d,rule)===d.custom))d.custom=''
- }
+ if(migrateNaming(prefs,rows))await savePrefs()
 }
 const keyOf=d=>d.signature||d.kt||d.vendor?.trim().toLowerCase()
 const input=(k,l,v,attrs='')=>'<label>'+l+'<input name="'+k+'" value="'+esc(v)+'" '+attrs+'></label>'
@@ -179,7 +168,7 @@ function editable(el){
  return out
 }
 function previewName(){
- const e=$('#sampleName');if(e)e.textContent=filename({date:'2026-12-22',kt:'000000-0000',vendor:'Dæmi',amount:'53816',no:'10482',card:'1234',kind:'Reikningur',category:'Efni',ext:'pdf'},$('#nameForm input').value)
+ const e=$('#sampleName');if(e)e.textContent=filename({date:'2026-08-17',kt:'1234567890',vendor:'Dæmi ehf',amount:'54163',no:'R-000123',card:'1234',kind:'Reikningur',category:'Efni',ext:'pdf'},$('#nameForm input').value)
 }
 document.addEventListener('input',e=>{
  const f=e.target.form
@@ -268,7 +257,7 @@ async function act(action,el){
  case 'download':await download(editable($('#edit')));break
  case 'delete':modal(title('Fjarlægja skjal?','Trash2')+'<p>'+esc(d.original)+'</p><p>Þetta fjarlægir eintakið sem Heimdall geymir á tækinu.</p>'+btn('remove','Fjarlægja','Trash2','danger'));break
  case 'remove':await record(d,null);rows=rows.filter(r=>r.id!==d.id);dialog.close();navigate(view);break
- case 'token':{const f=$('#nameForm input');f.value+=(f.value?'_':'')+'{'+el.dataset.key+'}';previewName();break}
+ case 'token':{const f=$('#nameForm input');f.value+=(f.value?(f.value.includes('_')?'_':' - '):'')+'{'+el.dataset.key+'}';previewName();break}
  case 'reset':$('#nameForm input').value=pattern;previewName();break
  case 'forget':delete prefs.rules[el.dataset.key];await savePrefs();render();break
 
@@ -301,7 +290,7 @@ async function init(){
   const r=await fetch('/api/heimdall-admin?brief=1',{cache:'no-store',signal:AbortSignal.timeout(2300)})
   if(r.ok)shared=await r.json()
   if(shared.pattern&&!prefs.customPattern&&(!prefs.pattern||prefs.pattern===pattern||prefs.pattern===prefs.sharedPattern)){
-   prefs.pattern=shared.pattern;prefs.sharedPattern=shared.pattern
+   prefs.pattern=currentPattern(shared.pattern);prefs.sharedPattern=prefs.pattern
   }else if(!shared.pattern&&prefs.sharedPattern===prefs.pattern&&!prefs.customPattern)prefs.pattern=pattern
   if(Object.hasOwn(firms,shared.company)&&!prefs.customCompany&&(!prefs.company||prefs.company===prefs.sharedCompany)){
    prefs.company=firms[shared.company]+' ehf.';prefs.sharedCompany=prefs.company
