@@ -789,7 +789,13 @@
     if (i<0 || i>=rows.length) return;
     sel=i; var r=rows[i];
     Array.prototype.forEach.call(document.querySelectorAll('.item'), function(el){ el.classList.toggle('sel', +el.dataset.idx===i); });
-    var el=document.querySelector('.item[data-idx="'+i+'"]'); if(el && el.scrollIntoView) el.scrollIntoView({block:'nearest'});
+    // 23.12.2026: undir 900 px er síðan í einum dálki og forskoðunin lendir fyrir NEÐAN allan listann (7–11 þúsund px niðri
+    // á síma, mælt af Miröndu). Þar skrunast forskoðunarspjaldið í sjónmál í stað raðarinnar, svo ◀ ▶ og „Opna í Drive“
+    // haldast á skjánum. Á tölvu (tveir dálkar) er hegðunin óbreytt: röðin skrunast í sjónmál.
+    var einnDalkur = !!(window.matchMedia && window.matchMedia('(max-width:900px)').matches);
+    var el=document.querySelector('.item[data-idx="'+i+'"]');
+    if (einnDalkur) { var pvPane=document.querySelector('.pane.right'); if(pvPane && pvPane.scrollIntoView) pvPane.scrollIntoView({block:'start'}); }
+    else if(el && el.scrollIntoView) el.scrollIntoView({block:'nearest'});
     $('pv-empty').style.display='none';
     var fr=$('pv-frame'); fr.style.display='block';
     fr.src='https://drive.google.com/file/d/'+encodeURIComponent(r.id)+'/preview';
