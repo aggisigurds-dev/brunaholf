@@ -81,3 +81,6 @@ em{display:inline-flex;align-items:center;gap:5px;font-size:.85rem;font-style:no
 .bokOpid #preview{min-height:560px}#bokhald .grunur{background:#fff0ef;color:#9a1d22}.bokGrunur{border:0;padding-top:0}.bokGrunur,.bokGrunur b{color:#9a1d22}#bokhald em:not(.ok,.pending,.grunur){background:#e6ecf5;color:#40546f}
 @media(max-width:960px){.bokOpid #preview{min-height:440px}.bokSiur select{font-size:16px;min-height:44px}.bokUppl .icon{min-width:44px;min-height:44px}}
 @media(max-width:650px){.bokSiur .check{flex:1 0 100%}.bokSum{padding:10px 12px}}
+
+.financeLink,.partyNav{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 10px;text-decoration:none;color:#064ba9;background:linear-gradient(135deg,#fff,#dceaff);border:1px solid #b1cef3;border-radius:10px;font-weight:650;margin:14px 0;transition:.18s}.partyNav{font-size:12px;margin:8px 0;padding:7px}.financeLink:hover,.partyNav:hover{background:#d2e6ff;box-shadow:0 3px 8px #0e54a819}.financeMobile{display:none}.vendorName{color:var(--blue);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#b4cdf3;cursor:pointer}.vendorName:hover{text-decoration-color:currentColor}
+@media(max-width:960px){.financeMobile{display:block}.financeMobile .financeLink{margin:0 0 10px}}

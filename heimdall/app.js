@@ -1,6 +1,13 @@
 import {drive,drivePanel} from './drive.js'
 import {bokhaldsSida,leitaBokhald} from './bokhald.js'
 import icons from './icons.js'
+import {firmKey,firms} from './gogn.js'
+let shared={}
+const finance=()=>'<a class="financeLink" href="./fjarmal.html?company='+(firmKey(prefs.company)||'brunaholf')+'">'+ic('BookOpen',20)+' Fjármál '+ic('ArrowRight',16)+'</a>'
+function partyLink(d){
+ const firm=firmKey(d.company),year=Number(d.date?.slice(0,4)),now=new Date().getFullYear()
+ return !d.demo&&firm&&(year===now||year===now-1)?'./fjarmal.html?tab=adilar&company='+firm+'&year='+year+'#local:'+encodeURIComponent(d.id):''
+}
 import {kinds,categories,pattern,filename,safeName,extract,pdf,pageCanvas,money,readDate,displayDate} from './reader.js'
 const $=s=>document.querySelector(s)
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
@@ -29,7 +36,7 @@ function navigate(v,leit=''){
  render();window.scrollTo(0,0)
 }
 function nav(){
- $('#side').innerHTML='<button class="brand" data-go="home"><img src="./icon-192.png" alt=""><strong>HEIMDALL</strong><small>Snjöll skjalavinnsla</small></button><nav>'+Object.entries(pages).map(([k,[l,i]])=>'<button data-go="'+k+'" class="'+(view===k?'active':'')+'">'+ic(i,21)+l+'</button>').join('')+'</nav><div class="foot"><i></i> Skjalalesari virkur</div>'
+ $('#side').innerHTML='<button class="brand" data-go="home"><img src="./icon-192.png" alt=""><strong>HEIMDALL</strong><small>Snjöll skjalavinnsla</small></button><nav>'+Object.entries(pages).map(([k,[l,i]])=>'<button data-go="'+k+'" class="'+(view===k?'active':'')+'">'+ic(i,21)+l+'</button>').join('')+'</nav>'+finance()+'<div class="foot"><i></i> Skjalalesari virkur</div>'
  $('#bar').innerHTML='<button class="mobileBrand" data-act="menu">'+ic('Menu')+'<img width="36" src="./icon-192.png" alt="">HEIMDALL</button><h1>'+ic(pages[view][1],23)+pages[view][0]+'</h1><label class="search">'+ic('Search',18)+'<input type="search" id="search" placeholder="Leita í skjölum…" value="'+esc(query)+'" aria-label="Leita í skjölum"></label>'+btn('company',prefs.company||'Velja félag','Building2','company')+btn('settings','','Settings','icon','aria-label="Stillingar"')
  $('#mobile').innerHTML=[['home','Heim'],['bokhald','Bókhald'],['inbox','Skjöl'],['review','Yfirferð'],['settings','Stillingar']].map(([k,l])=>'<button data-go="'+k+'" class="'+(view===k?'active':'')+'">'+ic(pages[k][1],22)+l+'</button>').join('')
 }
@@ -61,8 +68,9 @@ function editor(d){
  input('date','Dagsetning',displayDate(d.date),'placeholder="DD-MM-YYYY" maxlength="10"')+input('card','Síðustu 4 á korti',d.card,'inputmode="numeric" pattern="[0-9]{4}" autocomplete="off" maxlength="4" placeholder="—"')+
  input('kt','Kennitala seljanda',d.kt,'inputmode="numeric" placeholder="000000-0000" maxlength="11"')+
  '<label>Flokkur<select name="category">'+opt(categories,d.category)+'</select></label><label>Félag<select name="company"><option value="">Veldu félag</option>'+opt([...new Set([...prefs.companies,d.company].filter(Boolean))],d.company)+'</select></label><button type="button" class="link reread" data-act="reread">'+ic('RefreshCw',16)+'Lesa aftur</button></div>'+
+ (partyLink(d)?'<a class="partyNav" target="_blank" rel="noopener" href="'+partyLink(d)+'">'+ic('BookOpen',16)+' Hreyfingar seljanda '+ic('ArrowUpRight',14)+'</a>':'')+
  '<div class="nameEditor"><div class="split"><label for="newFileName">Nýtt skráarheiti</label>'+btn('autoName','Sjálfvirkt','RotateCcw','link',d.custom?'':'hidden')+'</div><textarea id="newFileName" name="name" rows="2" maxlength="150" required spellcheck="false" autocapitalize="off" autocomplete="off">'+esc(nameOf(d))+'</textarea></div>'+
- '<div class="split"><label class="check"><input type="checkbox" name="learn" '+(d.demo?'':'checked')+'>Læra af leiðréttingum</label>'+btn('raw',d.demo?'Sýnishorn':d.method||'Texti','ScanLine','link')+'</div>'+
+ '<div class="split"><label class="check"><input type="checkbox" name="learn" '+(d.demo||shared.learn===false?'':'checked')+'>Læra af leiðréttingum</label>'+btn('raw',d.demo?'Sýnishorn':d.method||'Texti','ScanLine','link')+'</div>'+
  (d.warning?'<small class="warning">'+esc(d.warning)+'</small>':'')+
  '<div class="actions"><button class="primary" type="submit">'+ic('Check')+(d.done?'Vista breytingar':'Samþykkja')+'</button>'+(d.demo?'':btn('driveSend','','Cloud','icon','aria-label="Vista afrit á Google Drive" title="Vista afrit á Google Drive"'))+btn('download','','Download','icon','aria-label="Sækja skjal" title="Sækja skjal"')+btn('delete','','Trash2','icon','aria-label="Fjarlægja úr Heimdalli"')+'</div></form>'
 }
@@ -75,15 +83,15 @@ function filtered(){
 }
 function table(){
  const list=filtered(),home=view==='home'&&!query
- return '<div class="panel table"><div class="split">'+title(query?'Leitarniðurstöður':home?'Nýleg skjöl':pages[view][0],'FileText')+'<div class="tableTools">'+btn('driveSource','Brunahólf 2026','Cloud','sourceLink')+(query?btn('bokLeit','Leita í Bókhaldi','BookOpen','sourceLink'):'')+(home?btn('all','Sjá öll skjöl','ArrowRight','link more'):btn('pick','Bæta við','Plus','link'))+'</div></div>'+
+ return '<div class="panel table"><div class="split">'+title(query?'Leitarniðurstöður':home?'Nýleg skjöl':pages[view][0],'FileText')+'<div class="tableTools">'+btn('driveSource','Google Drive','Cloud','sourceLink')+(query?btn('bokLeit','Leita í Bókhaldi','BookOpen','sourceLink'):'')+(home?btn('all','Sjá öll skjöl','ArrowRight','link more'):btn('pick','Bæta við','Plus','link'))+'</div></div>'+
  (list.length?'<div class="row th"><span>Seljandi</span><span>Reikningsnr.</span><span>Dagsetning</span><span>Með VSK</span><span>Kort</span><span>Staða</span></div>'+
- list.slice(0,home?7:list.length).map(d=>'<button class="row '+(d.id===sel?'selected':'')+'" data-row="'+d.id+'"><span class="doc">'+ic('FileText',23)+'<span><b>'+esc(d.vendor||d.original)+'</b><small>'+esc(d.demo?'Sýnishorn':[d.kind,d.company].filter(Boolean).join(' · '))+'</small><small class="compactInfo">'+esc([d.no?'Nr. '+d.no:'',d.date?nice(d.date):'',d.card?'•••• '+d.card:''].filter(Boolean).join(' · '))+'</small></span></span><span>'+esc(d.no||'—')+'</span><span>'+esc(nice(d.date))+'</span><span>'+esc(fmt(d.amount))+'</span><span>'+esc(d.card?'•••• '+d.card:'—')+'</span><span><em class="'+(d.done?'ok':'pending')+'">'+(d.done?'Samþykkt':'Til yfirferðar')+'</em></span></button>').join(''):
+ list.slice(0,home?7:list.length).map(d=>'<button class="row '+(d.id===sel?'selected':'')+'" data-row="'+d.id+'"><span class="doc">'+ic('FileText',23)+'<span><b '+(partyLink(d)?'class="vendorName" data-party="'+partyLink(d)+'" title="Hreyfingar seljanda"':'')+'>'+esc(d.vendor||d.original)+'</b><small>'+esc(d.demo?'Sýnishorn':[d.kind,d.company].filter(Boolean).join(' · '))+'</small><small class="compactInfo">'+esc([d.no?'Nr. '+d.no:'',d.date?nice(d.date):'',d.card?'•••• '+d.card:''].filter(Boolean).join(' · '))+'</small></span></span><span>'+esc(d.no||'—')+'</span><span>'+esc(nice(d.date))+'</span><span>'+esc(fmt(d.amount))+'</span><span>'+esc(d.card?'•••• '+d.card:'—')+'</span><span><em class="'+(d.done?'ok':'pending')+'">'+(d.done?'Samþykkt':'Til yfirferðar')+'</em></span></button>').join(''):
  '<div class="zero">'+ic('Inbox',27)+(query?'Engin skjöl fundust.':view==='archive'?'Engin samþykkt skjöl.':view==='review'?'Engin skjöl bíða yfirferðar.':'Hér birtast skjölin sem þú bætir við.'+(home?btn('demo','Prófa sýnireikning','FileText','link phoneDemo'):''))+'</div>')+'</div>'
 }
 const previewBox=()=>'<div id="preview" class="panel"><div class="split">'+title('Frumrit','FileText')+btn('pick','Ný skjöl','FileUp','link')+'</div><div id="canvas"></div></div>'
 function render(){
  nav()
- if(view==='bokhald'){$('#page').innerHTML='<div id="bokhald"></div>';leitaBokhald(query);bokhaldsSida($('#bokhald'),{esc,ic});return}
+ if(view==='bokhald'){$('#page').innerHTML='<div class="financeMobile">'+finance()+'</div><div id="bokhald"></div>';leitaBokhald(query);bokhaldsSida($('#bokhald'),{esc,ic});return}
  const d=current()
  $('#page').innerHTML=['home','review','archive','inbox'].includes(view)?
  ((view==='home'||d?'<div class="workspace '+(d?'hasDoc':'')+'">'+(show&&d?previewBox():portal())+editor(d)+'</div>':'')+(view==='home'?stats():'')+'<div id="results">'+table()+'</div>'):settings()
@@ -201,12 +209,12 @@ document.addEventListener('submit',e=>{
  const k=keyOf(d)
  if(f.elements.learn.checked&&k&&!d.demo){prefs.rules[k]={vendor:d.vendor,category:d.category,kind:d.kind};await savePrefs()}
  d.done=Date.now();await save(d);Object.assign(current(),d);render();flash('Samþykkt og vistað á tækinu.')
- }else if(f.id==='nameForm'){prefs.pattern=f.elements.pattern.value;await savePrefs();flash('Skráarheiti uppfærð.');render()}
+ }else if(f.id==='nameForm'){prefs.customPattern=true;prefs.pattern=f.elements.pattern.value;await savePrefs();flash('Skráarheiti uppfærð.');render()}
  else if(f.id==='companyForm'){
  const n=f.elements.firm.value.trim()
  if(!n)return
  if(!prefs.companies.includes(n))prefs.companies.push(n)
- prefs.company=n;await savePrefs();dialog.close()
+ prefs.customCompany=true;prefs.company=n;await savePrefs();dialog.close()
  const s=$('#edit select[name=company]')
  if(s){if(!Array.from(s.options).some(o=>o.value===n))s.add(new Option(n,n));s.value=n;s.form.dataset.dirty='1';nav()}else render()
  }
@@ -286,8 +294,20 @@ async function init(){
  await ready;prefs=await get('config','prefs')||{companies:[],company:'',pattern,rules:{}}
  rows=(await store('docs','readonly',a=>a.getAll())).sort((a,b)=>b.created-a.created)
  await restoreNaming()
+ prefs.companies=[...new Set([...prefs.companies,'Brunahólf ehf.','Slökkvitæki ehf.'])]
+ try{
+  const r=await fetch('/api/heimdall-admin?brief=1',{cache:'no-store',signal:AbortSignal.timeout(2300)})
+  if(r.ok)shared=await r.json()
+  if(shared.pattern&&!prefs.customPattern&&(!prefs.pattern||prefs.pattern===pattern||prefs.pattern===prefs.sharedPattern)){
+   prefs.pattern=shared.pattern;prefs.sharedPattern=shared.pattern
+  }else if(!shared.pattern&&prefs.sharedPattern===prefs.pattern&&!prefs.customPattern)prefs.pattern=pattern
+  if(Object.hasOwn(firms,shared.company)&&!prefs.customCompany&&(!prefs.company||prefs.company===prefs.sharedCompany)){
+   prefs.company=firms[shared.company]+' ehf.';prefs.sharedCompany=prefs.company
+  }
+ }catch{}
  const qs=new URLSearchParams(location.search)
  if(qs.has('bokhald'))navigate('bokhald',qs.get('bokhald'));else navigate('home')
+ if(qs.has('local')&&rows.some(d=>d.id===qs.get('local'))){sel=qs.get('local');show=true;render()}
  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>flash('Uppsetning án nettengingar er ekki tiltæk.'))
  if(qs.has('invalid'))flash('Veldu allt að 30 PDF eða myndir, mest 25 MB hver skrá.')
  if(/^[a-f0-9-]{36}$/.test(qs.get('share'))){
@@ -297,4 +317,9 @@ async function init(){
  await processFiles(fs);for(const k of keys)await c.delete(k);history.replaceState(null,'','./')
  }
 }
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-party]')
+ if(!t)return
+ e.stopPropagation();window.open(t.dataset.party,'_blank','noopener')
+},true)
 run(init)

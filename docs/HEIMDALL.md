@@ -12,3 +12,10 @@ Dates display as DD-MM-YYYY. The default filename follows {birgir}_{dagsetning}_
 
 ## Accounting documents (Bókhald)
 The Bókhald page (heimdall/bokhald.js, deep link /heimdall/?bokhald=<search>) reads /api/bok-faerslur, the same source as Bókhald → Færslur, and requires the existing administrator session. It is read-only and stores nothing in the browser. Duplicates, ignored rows and types that do not count are hidden by default using the same rule as telstMed() in bok-faerslur.js; keep the two in step (test/heimdall-bokhald.test.js). Totals sum ISK only. Classification changes belong in Bókhald.
+
+## Fjármál
+The admin workspace is /heimdall/fjarmal.html. URL filters are company (brunaholf or slokkvitaeki), year (current or prior) and tab. Account names and search terms stay out of the URL. The document route uses #doc:<ID> or #local:<ID>. The authenticated sales, bank and receipt data stay in memory. The local OCR archive is grouped separately from booked transactions and is excluded from accounting reports. Open Vinnsla to edit using the existing Bókhald controls. The bank preview uses profa before an explicit import confirmation.
+
+The administrator-only settings endpoint reads the private singleton in sql/2026-12-22_heimdall_settings.sql. Settings changes are versioned and use a conditional update. Each incoming Google Drive folder must be private and owned by the connected account. The previous environment variable remains the fallback for Brunahólf. Settings do not alter the output workflow. The default template applies to accounts without an individual template.
+
+The print bundle and workbook are drafts. The balance sheet is a current snapshot, not a reconstructed historical closing balance. Unmeasured values are blank. Manual notes stay in Viðbætur. Downloads contain a single selected company. The existing time-limited sharing workflow grants access only to attachments for the selected company and period and is a separate, manual action. No automatic distribution.

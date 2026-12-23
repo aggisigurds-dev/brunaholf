@@ -36,7 +36,10 @@ async function execute(input,token){
  const creating=input.action==='createInbox'
  let box
  if(source){
-  const id=process.env.HEIMDALL_BRUNAHOLF_2026_FOLDER_ID
+  const company=input.sourceCompany||'brunaholf'
+  if(!Object.hasOwn(named,company))fail('Veldu félag.')
+  const [settings]=await require('./_bok').sb('heimdall_settings?select=config&id=eq.1')
+  const id=settings?.config?.folders?.[company]?.id||(company==='brunaholf'&&process.env.HEIMDALL_BRUNAHOLF_2026_FOLDER_ID)
   if(!id||!/^[a-zA-Z0-9_-]{10,150}$/.test(id))fail('Bókhaldsmappan er ekki tengd.',503)
   box=await(await api('/'+id+'?fields='+fields)).json()
   if(box.id!==id||box.mimeType!==typeFolder||box.trashed||!box.ownedByMe||box.shared!==false)fail('Ekki er heimilt að lesa úr þessari möppu.',403)

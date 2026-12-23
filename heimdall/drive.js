@@ -9,10 +9,10 @@ async function request(action,args={}){
 }
 function base64(blob){return new Promise((resolve,reject)=>{const f=new FileReader();f.onload=()=>resolve(f.result.split(',')[1]);f.onerror=()=>reject(f.error);f.readAsDataURL(blob)})}
 export function drivePanel({title,btn}){
- return '<section class="panel pane drive">'+title('Google Drive','Cloud')+btn('driveSource','Brunahólf 2026','Cloud','sourceLink')+'<p>Stjórnendur geta sótt skjöl úr Heimdall / Innbox og vistað samþykkt afrit í bókhaldsmöppu félagsins. Hámark 4 MB á skjal.</p><div class="actions wrap">'+btn('driveStatus','Prófa tengingu','RefreshCw')+'<a href="/" target="_blank" rel="noopener">Innskráning í Brunahólf</a></div><div id="driveStatus"></div></section>'
+ return '<section class="panel pane drive">'+title('Google Drive','Cloud')+btn('driveSource','Inntak félags','Cloud','sourceLink')+'<p>Stjórnendur geta sótt skjöl úr Heimdall / Innbox og vistað samþykkt afrit í bókhaldsmöppu félagsins. Hámark 4 MB á skjal.</p><div class="actions wrap">'+btn('driveStatus','Prófa tengingu','RefreshCw')+'<a href="/" target="_blank" rel="noopener">Innskráning í Brunahólf</a></div><div id="driveStatus"></div></section>'
 }
 export async function drive(action,el,{d,btn,esc,modal,dialog,get,save,prefs,savePrefs,processFiles,render,flash,nameOf,rows}){
- if(action==='driveSource')return sourceBrowser({btn,esc,modal,dialog,processFiles,rows,flash})
+ if(action==='driveSource')return sourceBrowser({btn,esc,modal,dialog,processFiles,rows,flash},/slökkvitæki/i.test(prefs.company)?'slokkvitaeki':'brunaholf')
  const label=$('#driveStatus')
  const status=msg=>{if(label)label.textContent=msg;else flash(msg)}
  el.disabled=true
@@ -52,13 +52,15 @@ export async function drive(action,el,{d,btn,esc,modal,dialog,get,save,prefs,sav
  }catch(e){status(e.message)}finally{el.disabled=false}
 }
 
-async function sourceBrowser({btn,esc,modal,dialog,processFiles,rows,flash}){
- modal('<h2>Brunahólf 2026</h2><div id="sourceBox"></div>')
+async function sourceBrowser(ctx,sourceCompany){
+ const {btn,esc,modal,dialog,processFiles,rows,flash}=ctx
+ modal('<h2>Inntak frá Google Drive</h2><label>Félag<select id="sourceFirm">'+Object.entries(labels).map(([k,t])=>'<option value="'+k+'" '+(k===sourceCompany?'selected':'')+'>'+t+'</option>').join('')+'</select></label><a href="./fjarmal.html?tab=stilla&company='+sourceCompany+'">Stilla möppur</a><div id="sourceBox"></div>')
+ $('#sourceFirm').onchange=e=>sourceBrowser(ctx,e.target.value)
  const box=$('#sourceBox')
  const known=new Set(rows.map(d=>d.id)),history=['']
  const active=()=>dialog.open&&box.isConnected
  const notice=message=>{box.textContent=message}
- const page=async pageToken=>request('sourceList',{pageToken})
+ const page=async pageToken=>request('sourceList',{pageToken,sourceCompany})
  const fail=e=>{
   if(active())box.innerHTML='<p role="alert">'+esc(e.message)+'</p><a href="/" target="_blank" rel="noopener">Innskráning í Brunahólf</a>'
  }
@@ -89,7 +91,7 @@ async function sourceBrowser({btn,esc,modal,dialog,processFiles,rows,flash}){
   $('#nextPage').onclick=()=>{history.push(result.next);open().catch(fail)}
   some.onclick=()=>read({files:selected()}).catch(fail)
   $('#readAll').onclick=()=>{
-   if(confirm('Lesa öll ný skjöl í Brunahólf 2026 á þetta tæki? Stærri skjölum en 4 MB verður sleppt. Haltu glugganum opnum meðan á lestri stendur.'))read().catch(fail)
+   if(confirm('Lesa öll ný skjöl fyrir '+labels[sourceCompany]+' á þetta tæki? Stærri skjölum en 4 MB verður sleppt. Haltu glugganum opnum meðan á lestri stendur.'))read().catch(fail)
   }
  }
  async function read(selected){
@@ -103,11 +105,11 @@ async function sourceBrowser({btn,esc,modal,dialog,processFiles,rows,flash}){
     if(!active())return
     if(file.large||known.has(file.hash)){skipped++;continue}
     info.textContent='Lesið '+done+' · '+file.name
-    const r=await request('sourceRead',{id:file.id})
+    const r=await request('sourceRead',{id:file.id,sourceCompany})
     if(!active())return
     const input=new File([Uint8Array.from(atob(r.data),c=>c.charCodeAt(0))],r.name,{type:r.mime})
     const count=rows.length
-    await processFiles([input],{company:'Brunahólf ehf.'})
+    await processFiles([input],{company:labels[sourceCompany]+' ehf.'})
     if(count!==rows.length){done++;known.add(rows[0].id)}
     else if(!file.hash||rows.some(d=>d.id===file.hash))skipped++
     else failed++

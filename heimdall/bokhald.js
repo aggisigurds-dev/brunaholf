@@ -57,6 +57,7 @@ async function hlada(){
 }
 const flokkur=f=>{const u=(s.gogn?.undirflokkar||[]).find(x=>x.id===f.undirflokkur);return u?u.heiti:'Óflokkað'}
 
+const hreyfingar=f=>FELOG[f.felag]&&telstMed(f)&&s.ar>=new Date().getFullYear()-1&&Number.isInteger(f.id)?'./fjarmal.html?tab=adilar&company='+f.felag+'&year='+s.ar+'#doc:'+f.id:''
 function listi(){
  const {esc,ic}=ctx
  if(s.villa)return '<div class="zero" role="alert">'+esc(s.villa.message)+(s.villa.innskraning?' <a href="/adgangar.html?next='+encodeURIComponent('/heimdall/?bokhald='+encodeURIComponent(s.leit))+'">Innskráning</a>':' <button type="button" class="link" data-bok="aftur">Reyna aftur</button>')+'</div>'
@@ -68,7 +69,7 @@ function listi(){
  }
  return '<p class="bokSum"><b>'+t.n+'</b> skjöl teljast með · <b>'+kr(t.isk)+'</b> með VSK'+(t.erlend?' · '+t.erlend+' í erlendri mynt utan samtölu':'')+(list.length>t.n?' · '+(list.length-t.n)+' önnur sýnd':'')+'</p>'+(grunur.length?'<p class="bokSum bokGrunur">Þar af líklega tvítalið: <b>'+grunur.length+'</b> skjöl · <b>'+kr(samtals(grunur).isk)+'</b></p>':'')+
  '<div class="row th"><span>Seljandi</span><span>Reikningsnr.</span><span>Dagsetning</span><span>Með VSK</span><span>Flokkur</span><span>Staða</span></div>'+
- list.slice(0,s.max).map(f=>{const [h,k]=stada(f);return '<button type="button" class="row '+(s.opid?.id===f.id?'selected':'')+'" data-bok="opna" data-id="'+f.id+'"><span class="doc">'+ic('FileText',23)+'<span><b>'+esc(f.seljandi||f.skra_nafn||'Óþekktur seljandi')+'</b><small>'+esc([TEGUNDIR[f.tegund]||'Ólesið',FELOG[f.felag]].filter(Boolean).join(' · '))+'</small><small class="compactInfo">'+esc([f.reikningsnr?'Nr. '+f.reikningsnr:'',displayDate(f.dags),FELOG[f.felag]].filter(Boolean).join(' · '))+'</small></span></span><span>'+esc(f.reikningsnr||'—')+'</span><span>'+esc(displayDate(f.dags)||'—')+'</span><span>'+esc(kr(f.upphaed,f.gjaldmidill))+'</span><span>'+esc(flokkur(f))+'</span><span><em class="'+k+'">'+h+'</em></span></button>'}).join('')+
+ list.slice(0,s.max).map(f=>{const [h,k]=stada(f);return '<button type="button" class="row '+(s.opid?.id===f.id?'selected':'')+'" data-bok="opna" data-id="'+f.id+'"><span class="doc">'+ic('FileText',23)+'<span><b '+(hreyfingar(f)?'class="vendorName" title="Hreyfingar seljanda" data-party="'+hreyfingar(f)+'"':'')+'>'+esc(f.seljandi||f.skra_nafn||'Óþekktur seljandi')+'</b><small>'+esc([TEGUNDIR[f.tegund]||'Ólesið',FELOG[f.felag]].filter(Boolean).join(' · '))+'</small><small class="compactInfo">'+esc([f.reikningsnr?'Nr. '+f.reikningsnr:'',displayDate(f.dags),FELOG[f.felag]].filter(Boolean).join(' · '))+'</small></span></span><span>'+esc(f.reikningsnr||'—')+'</span><span>'+esc(displayDate(f.dags)||'—')+'</span><span>'+esc(kr(f.upphaed,f.gjaldmidill))+'</span><span>'+esc(flokkur(f))+'</span><span><em class="'+k+'">'+h+'</em></span></button>'}).join('')+
  (list.length>s.max?'<div class="zero"><button type="button" class="link" data-bok="fleiri">Sýna fleiri ('+(list.length-s.max)+' eftir)</button></div>':'')
 }
 function spjald(){
@@ -77,7 +78,7 @@ function spjald(){
  const svaedi=[['Reikningsnr.',f.reikningsnr],['Kennitala',f.seljandi_kt],['Dagsetning',displayDate(f.dags)],['Gjalddagi',displayDate(f.gjalddagi)],['Án VSK',kr(f.upphaed_an_vsk,f.gjaldmidill)],['VSK',kr(f.vsk,f.gjaldmidill)],['Með VSK',kr(f.upphaed,f.gjaldmidill)],['Félag',FELOG[f.felag]],['Flokkur',flokkur(f)],['Staða',stada(f)[0]+(f.tvitak_af?' af nr. '+f.tvitak_af:f._grunur?' af nr. '+f._grunur:'')]]
  const linur=Array.isArray(f.linur)?f.linur:[]
  return '<div class="workspace hasDoc bokOpid"><div id="preview" class="panel"><div class="split"><h2>'+ic('FileText',23)+'Frumrit</h2><button type="button" class="link" data-bok="saekja" disabled>'+ic('Download')+'Sækja skjal</button></div><div id="canvas">Sæki frumrit…</div></div>'+
- '<div class="panel review bokUppl"><div class="split"><h2>'+esc(f.seljandi||f.skra_nafn||'Skjal '+f.id)+'</h2><button type="button" class="icon" data-bok="loka" aria-label="Loka skjali">'+ic('X')+'</button></div>'+
+ '<div class="panel review bokUppl"><div class="split"><h2>'+(hreyfingar(f)?'<a target="_blank" rel="noopener" class="vendorName" title="Hreyfingar seljanda" href="'+hreyfingar(f)+'">'+esc(f.seljandi||f.skra_nafn||'Skjal '+f.id)+' '+ic('ArrowUpRight',16)+'</a>':esc(f.seljandi||f.skra_nafn||'Skjal '+f.id))+'</h2><button type="button" class="icon" data-bok="loka" aria-label="Loka skjali">'+ic('X')+'</button></div>'+
  (f.samantekt?'<p>'+esc(f.samantekt)+'</p>':'')+'<dl>'+svaedi.map(([h,g])=>'<div><dt>'+h+'</dt><dd>'+esc(g||'—')+'</dd></div>').join('')+'</dl>'+
  (linur.length?'<div class="bokLinur"><b>Línur</b>'+linur.map(l=>'<div><span>'+esc([l?.magn!=null&&l.magn!==1?kr(l.magn).replace(' kr.','')+' ×':'',l?.lysing||l?.vorunr||'—'].filter(Boolean).join(' '))+'</span><span>'+esc(kr(l?.upphaed,f.gjaldmidill))+'</span></div>').join('')+'</div>':'')+
  '<small>Skjal nr. '+f.id+' í Bókhaldi. Flokkun er breytt í <a href="/#bokhald" target="_blank" rel="noopener">Bókhaldi</a>.</small></div></div>'
@@ -141,5 +142,10 @@ export function bokhaldsSida(reitur,samhengi){
   })
  }
  opnun++;s.opid=null
- hlada()
+ const p=new URLSearchParams(location.search),id=Number(p.get('skjal')),yr=Number(p.get('ar'))
+ if(id&&Number.isSafeInteger(id)){
+  if(yr>=new Date().getFullYear()-2&&yr<=new Date().getFullYear())s.ar=yr
+  history.replaceState(null,'','?bokhald='+encodeURIComponent(s.leit))
+  hlada().then(()=>{if(el===reitur&&s.gogn)opna(id)})
+ }else hlada()
 }
