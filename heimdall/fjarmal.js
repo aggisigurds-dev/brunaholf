@@ -1,3 +1,4 @@
+import {saveBlob,installButton,androidApp} from './uppsetning.js'
 import icons from './icons.js'
 import {firms,months,fullMonths,fmt,date,notes,ktFormat,firmKey,cleanDocs,curr,movements,localDocs,searchKey} from './gogn.js'
 import '/js/bokhald-deiling.js'
@@ -39,7 +40,7 @@ function toast(msg){
 }
 function nav(){
  const section=(name,keys)=>`<small>${name}</small>`+keys.split(' ').map(k=>`<a href="${navUrl(k)}" data-tab="${k}" ${k===tab?'aria-current="page"':''}>${ic(labels[k][1])}${labels[k][0]}</a>`).join('')
- $('#nav').innerHTML=`<a class="logo" href="./"><img src="./icon-192.png" alt=""><span>HEIMDALL<em>Fjármál</em></span></a><nav>${section('Uppgjör','ar rekstur efnahagur vsk')}${section('Bókhald','adilar banki flokkar')}${section('Umsjón','skil stilla')}</nav><a class="back" href="./">${ic('ArrowLeft')} Skjalagátt</a>`
+ $('#nav').innerHTML=`<a class="logo" href="./"><img src="./icon-192.png" alt=""><span>HEIMDALL<em>Fjármál</em></span></a><nav>${section('Uppgjör','ar rekstur efnahagur vsk')}${section('Bókhald','adilar banki flokkar')}${section('Umsjón','skil stilla')}</nav>${installButton(ic('Smartphone'))}<a class="back" href="./">${ic('ArrowLeft')} Skjalagátt</a>`
  $('#top').innerHTML=`${tool('menu','Menu','Valmynd')}<span class="crumb">${ic('ShieldCheck')} Heimdall ${ic('ChevronRight',14)} <b>${labels[tab][0]}</b></span><span class="grow"></span>${select('firm',firms,firm,'Félag','Building2')}${select('year',{[now]:now,[now-1]:now-1},year,'Reikningsár','Calendar')}${tool('refresh','RefreshCw','Uppfæra gögn')}${tool('print','Print','Prenta eða vista PDF')}${button('export','<span>Sækja Excel</span>','Download','primary','aria-label="Sækja Excel"')}`
  document.title=labels[tab][0]+' · '+firms[firm]+' · Heimdall'
 }
@@ -85,6 +86,7 @@ async function render(){
  const local=(data.local||[]).filter(x=>firmKey(x.company)===firm&&String(x.date||'').startsWith(year+'-'))
  model={...data,scope:firm+year,auth,warning,docs,bank,raw:data,vat:data.vat?.felog?.[firm],lines:data.rep?.rekstur?.[firm]?.linur,balance:data.rep?.efnahagur?.felog?.[firm]}
  if(tab==='adilar'){
+  if(Array.isArray(data.sales))data.sales=data.sales.filter(x=>!x.felag||x.felag===firm)
   model.parties=movements({docs:docs||[],bank,local,sales:data.sales})
   if(focusRef){
    const g=model.parties.links.get(focusRef)
@@ -97,13 +99,13 @@ async function render(){
 }
 function paint(motion=false){
  const active=document.activeElement,field=active?.dataset.query,cursor=field?active.selectionStart:null
- const scroll=$('.parties')?.scrollTop||0
+ const scroll=$('.parties')?.scrollTop??(filters().scroll||0)
  const required={rekstur:'lines',efnahagur:'balance',vsk:'vat',banki:'bank',flokkar:'docs',stilla:'admin'}[tab]
  const title=`<div class="heading"><div><div class="eyebrow">${firms[firm]} · ${year}</div><h1>${labels[tab][0]}</h1></div>${tab==='skil'?badge('Vinnugögn','amber'):''}</div>`
  const body=model.auth&&tab!=='adilar'?'<div class="hero"><div class="eyebrow">HEIMDALL · FJÁRMÁL</div><h1>Velkomin í Heimdall</h1><div class="heroFoot"><a class="btn primary" href="/adgangar.html?next='+encodeURIComponent(location.pathname+location.search)+'">'+ic('LogIn')+' Skrá inn</a></div></div>':required&&!model[required]?empty('Gögn ekki tiltæk'):{ar:annual,rekstur:income,efnahagur:assets,vsk:vat,banki:ledger,adilar:contacts,flokkar:categories,skil:handoff,stilla:settings}[tab]()
  content.innerHTML=`<div class="sheet ${motion?'enter':''}">${tab==='ar'?'':title}${model.warning}${body}</div>`
  if(field){const f=$('[data-query="'+field+'"]');if(f){f.focus({preventScroll:true});f.setSelectionRange(cursor,cursor)}}
- if($('.parties'))$('.parties').scrollTop=scroll
+ if($('.parties'))$('.parties').scrollTop=scroll||filters().scroll||0
 }
 const head=(t,act='')=>`<div class="line"><h2>${t}</h2>${act}</div>`
 const jump=(t,title='Skoða')=>button('go:'+t,title+ic('ArrowRight',15),'','link')
@@ -196,6 +198,7 @@ function categories(){
  const f=filters(),groups=new Map(),sub=new Map(model.raw.docs.undirflokkar?.map(u=>[u.id,u.heiti]))
  for(const x of model.docs){
   const main=catNames[x.flokkur]||x.flokkur||'Óflokkað',name=sub.get(x.undirflokkur)||main
+  if(f.classFilter==='missing'&&(x.flokkur||x.undirflokkur)||f.classFilter==='vat'&&x.vsk!=null)continue
   if(!monthOk(x.dags)||f.kind&&f.kind!==curr(x)||!find(f.q,name,main,x.seljandi,x.reikningsnr,x.lykill,x.seljandi_kt))continue
   const k=JSON.stringify([x.undirflokkur,main,curr(x)])
   if(!groups.has(k))groups.set(k,{name,main,currency:curr(x),rows:[],vsk:0,amount:0})
@@ -206,7 +209,7 @@ function categories(){
  const currencies=Object.fromEntries(model.docs.map(x=>[curr(x),curr(x)]))
  return `<div class="line actions">${manage('faerslur','Flokka skjöl')}${manage('lyklar','Bókhaldslyklar')}</div>
  <div class="card">${head('Innkaup eftir flokkum',badge(list.length+' flokkar'))}
- <div class="filters">${search('Flokkur, seljandi eða númer…')}${monthSelect()}${select('kind',{'':'Allir gjaldmiðlar',...currencies},f.kind,'Gjaldmiðill')}${sorting({'':'Hæst fyrst',count:'Flest skjöl',name:'Stafrófsröð'})}${reset()}</div>
+ <div class="filters">${search('Flokkur, seljandi eða númer…')}${select('classFilter',{'':'Allir flokkar',missing:'Óflokkað',vat:'VSK vantar'},f.classFilter,'Sía skjöl')}${monthSelect()}${select('kind',{'':'Allir gjaldmiðlar',...currencies},f.kind,'Gjaldmiðill')}${sorting({'':'Hæst fyrst',count:'Flest skjöl',name:'Stafrófsröð'})}${reset()}</div>
  <div class="crow captions"><span>Flokkur</span><span>Skjöl</span><span>VSK á skjölum</span><span>Með VSK</span></div>
  ${list.map((g,i)=>`<button class="crow" data-act="group:${i}"><span>${ic('FolderOpen')}<span>${esc(g.name)}<small>${esc(g.name===g.main?g.currency:g.main+' · '+g.currency)}</small></span></span><span>${g.rows.length}</span><span>${fmt(g.vsk)}</span><b>${fmt(g.amount)} ${ic('ChevronRight',16)}</b></button>`).join('')||empty()}
  <p class="muted">VSK á skjölum getur verið annar en frádráttarbær innskattur. Strik merkir að upphæð vantar á eitt eða fleiri skjöl.</p></div>`
@@ -311,7 +314,7 @@ function settings(){
  <section class="card">${head('Skjalagátt')}<p>Veldu úttaksmöppu og breyttu birgjasniðum í skjalagátt á viðkomandi tæki.</p><a class="btn" href="./">${ic('FolderOpen')} Opna skjalagátt</a></section></div></div>`
 }
 function previewBank(){
- modal('Lesa inn bankayfirlit',`<p>${firms[firm]} · Excel-yfirlit frá Landsbankanum eða Íslandsbanka. Hámark 4 MB.</p><label class="file">${ic('FileUp',30)} Velja XLSX-skrá<input type="file" id="bankFile" accept=".xlsx"></label><div id="test"></div>`)
+ modal('Lesa inn bankayfirlit',`<p>${firms[firm]} · Excel-yfirlit frá Landsbankanum eða Íslandsbanka. Hámark 4 MB.</p><label class="file">${ic('FileUp',30)} Velja XLSX-skrá<input type="file" id="bankFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label><div id="test"></div>`)
 }
 async function inspect(file){
  if(!file)return
@@ -372,9 +375,7 @@ async function download(el){
  try{
   const r=await fetch(`/api/heimdall-admin?export=xlsx&company=${c}&year=${y}`,{cache:'no-store'})
   if(!r.ok||!r.headers.get('content-type')?.includes('spreadsheetml'))throw Error((await r.json().catch(()=>null))?.error||'Útflutningur mistókst.')
-  const a=document.createElement('a')
-  a.href=URL.createObjectURL(await r.blob());a.download='Heimdall_'+c+'_'+y+'.xlsx';a.click()
-  setTimeout(()=>URL.revokeObjectURL(a.href),30000);toast('Excel · '+firms[c]+' '+y)
+  saveBlob(await r.blob(),'Heimdall_'+c+'_'+y+'.xlsx');toast('Excel · '+firms[c]+' '+y)
  }finally{el.disabled=false}
 }
 async function act(el){
@@ -383,10 +384,12 @@ async function act(el){
  case 'menu':return menu(true)
  case 'close':return dlg.close()
  case 'refresh':cache={};return render()
- case 'print':return tab==='skil'?printAnnual():window.print()
+ case 'print':return tab==='skil'?printAnnual():androidApp?window.prompt('Heimdall.Print',''):window.print()
  case 'export':return download(el)
  case 'go':
-  if(v==='banki'&&tab==='ar'&&el.closest('.metrics'))state.banki={...filtersForBank(),kind:'todo'}
+  if(v==='banki'&&(el.classList.contains('check')||tab==='ar'&&el.closest('.metrics')))state.banki={...filtersForBank(),kind:'todo'}
+  if(v==='flokkar'&&el.classList.contains('check'))state.flokkar={...filtersForBank(),classFilter:'missing'}
+  if(v==='flokkar'&&tab==='vsk')state.flokkar={...filtersForBank(),classFilter:'vat'}
   return go(v)
  case 'month':state.rekstur={month:'m'+v};return go('rekstur')
  case 'status':state.banki={...filtersForBank(),kind:v};return go('banki')
@@ -397,7 +400,7 @@ async function act(el){
  case 'party':delete state.adilar;focusRef='tx:'+v;return go('adilar')
  case 'more':f.limit=Math.max(f.limit,model.list.findIndex(x=>x.k===selected)+1)+80;return paint()
  case 'select':
-  selected=model.list[+v].k;clearMoves()
+  selected=model.list[+v].k;f.scroll=$('.parties')?.scrollTop||0;clearMoves()
   if(matchMedia('(max-width:820px)').matches){history.pushState({tab,firm,year,detail:true},'',navUrl(tab));window.scrollTo(0,0)}
   paint();$('.detail').classList.add('enter');return
  case 'all':if(history.state?.detail){history.back();return}selected=null;paint();return
@@ -435,7 +438,7 @@ document.addEventListener('input',e=>{
  const k=e.target.dataset.query
  if(!k)return
  const f=filters();f[k]=e.target.value;f.page=0
- if(k==='q'){selected=null;f.limit=40;if($('.parties'))$('.parties').scrollTop=0}
+ if(k==='q'){selected=null;f.limit=40;f.scroll=0;if($('.parties'))$('.parties').scrollTop=0}
  paint()
 })
 document.addEventListener('change',e=>{
@@ -447,7 +450,7 @@ document.addEventListener('change',e=>{
   state={};selected=null;cache={};return go(tab)
  }
  const f=filters();f[k]=v;f.page=0
- if(tab==='adilar'&&['kind','sort'].includes(k)){selected=null;f.limit=40;$('.parties').scrollTop=0}
+ if(tab==='adilar'&&['kind','sort'].includes(k)){selected=null;f.limit=40;f.scroll=0;$('.parties').scrollTop=0}
  paint()
 })
 window.addEventListener('popstate',e=>{
@@ -484,5 +487,5 @@ function printAnnual(){
  document.querySelector('#annual-paper')?.remove()
  document.body.append(paper)
  window.addEventListener('afterprint',()=>paper.remove(),{once:true})
- window.print()
+ if(androidApp)window.prompt('Heimdall.Print','');else window.print()
 }

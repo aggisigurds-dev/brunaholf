@@ -107,3 +107,5 @@ dialog{position:fixed;max-height:86dvh;width:min(530px,94vw);color:var(--ink);pa
  #annual-paper .vrow span:first-child{grid-column:auto;display:block;text-align:left}
  #annual-paper b{white-space:nowrap}
 }
+
+.setjaApp{margin-bottom:9px}.installation{max-width:min(420px,94vw)}

@@ -9,7 +9,7 @@ async function request(action,args={}){
 }
 function base64(blob){return new Promise((resolve,reject)=>{const f=new FileReader();f.onload=()=>resolve(f.result.split(',')[1]);f.onerror=()=>reject(f.error);f.readAsDataURL(blob)})}
 export function drivePanel({title,btn}){
- return '<section class="panel pane drive">'+title('Google Drive','Cloud')+btn('driveSource','Inntak félags','Cloud','sourceLink')+'<p>Stjórnendur geta sótt skjöl úr Heimdall / Innbox og vistað samþykkt afrit í bókhaldsmöppu félagsins. Hámark 4 MB á skjal.</p><div class="actions wrap">'+btn('driveStatus','Prófa tengingu','RefreshCw')+'<a href="/" target="_blank" rel="noopener">Innskráning í Brunahólf</a></div><div id="driveStatus"></div></section>'
+ return '<section class="panel pane drive">'+title('Google Drive','Cloud')+btn('driveSource','Inntak félags','Cloud','sourceLink')+'<p>Stjórnendur geta sótt skjöl úr Heimdall / Innbox og vistað samþykkt afrit í bókhaldsmöppu félagsins. Hámark 4 MB á skjal.</p><div class="actions wrap">'+btn('driveStatus','Prófa tengingu','RefreshCw')+'<a href="/adgangar.html?next=%2Fheimdall%2F">Innskráning í Brunahólf</a></div><div id="driveStatus"></div></section>'
 }
 export async function drive(action,el,{d,btn,esc,modal,dialog,get,save,prefs,savePrefs,processFiles,render,flash,nameOf,rows}){
  if(action==='driveSource')return sourceBrowser({btn,esc,modal,dialog,processFiles,rows,flash},/slökkvitæki/i.test(prefs.company)?'slokkvitaeki':'brunaholf')
@@ -62,7 +62,7 @@ async function sourceBrowser(ctx,sourceCompany){
  const notice=message=>{box.textContent=message}
  const page=async pageToken=>request('sourceList',{pageToken,sourceCompany})
  const fail=e=>{
-  if(active())box.innerHTML='<p role="alert">'+esc(e.message)+'</p><a href="/" target="_blank" rel="noopener">Innskráning í Brunahólf</a>'
+  if(active())box.innerHTML='<p role="alert">'+esc(e.message)+'</p><a href="/adgangar.html?next=%2Fheimdall%2F">Innskráning í Brunahólf</a>'
  }
  async function open(){
   notice('Sæki skráalista af Google Drive…')

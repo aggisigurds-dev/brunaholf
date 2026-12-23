@@ -1,3 +1,4 @@
+import {installButton,androidApp,saveBlob} from './uppsetning.js'
 import {drive,drivePanel} from './drive.js'
 import {bokhaldsSida,leitaBokhald} from './bokhald.js'
 import icons from './icons.js'
@@ -18,7 +19,7 @@ const fmt=n=>n===''||n==null?'—':Number(n).toLocaleString('de-DE')+' kr.'
 const nice=d=>displayDate(d)||'—'
 const title=(s,icon)=>'<h2>'+ic(icon,23)+esc(s)+'</h2>'
 const pages={home:['Yfirlit','House'],bokhald:['Bókhald','BookOpen'],inbox:['Innhólf skjala','Inbox'],review:['Yfirferðarlisti','ListChecks'],naming:['Reglur og skráarheiti','Layers'],learn:['Þjálfun skjalalesara','BrainCircuit'],archive:['Skjalasafn','Archive'],settings:['Stillingar','Settings']}
-let view='home',query='',rows=[],sel=null,show=false,busy=false,rereading=false,prefs,installer,db,timer,dragTimer
+let view='home',query='',rows=[],sel=null,show=false,busy=false,rereading=false,prefs,db,timer,dragTimer
 const queue=[],current=()=>rows.find(d=>d.id===sel),dialog=$('#dialog')
 const flash=msg=>{const el=$('#notice');el.textContent=msg;el.hidden=false;clearTimeout(timer);timer=setTimeout(()=>el.hidden=true,4800)}
 const run=f=>Promise.resolve().then(f).catch(e=>{if(e.name==='AbortError')return;console.error(e);flash(e.name==='QuotaExceededError'?'Geymslan er full. Sæktu skjöl og losaðu pláss.':e.message||'Aðgerð mistókst.')})
@@ -94,7 +95,7 @@ function render(){
  if(view==='bokhald'){$('#page').innerHTML='<div class="financeMobile">'+finance()+'</div><div id="bokhald"></div>';leitaBokhald(query);bokhaldsSida($('#bokhald'),{esc,ic});return}
  const d=current()
  $('#page').innerHTML=['home','review','archive','inbox'].includes(view)?
- ((view==='home'||d?'<div class="workspace '+(d?'hasDoc':'')+'">'+(show&&d?previewBox():portal())+editor(d)+'</div>':'')+(view==='home'?stats():'')+'<div id="results">'+table()+'</div>'):settings()
+ (view==='home'?'<div class="appTools">'+finance()+installButton(ic('Smartphone',17))+'</div>':'')+((view==='home'||d?'<div class="workspace '+(d?'hasDoc':'')+'">'+(show&&d?previewBox():portal())+editor(d)+'</div>':'')+(view==='home'?stats():'')+'<div id="results">'+table()+'</div>'):settings()
  if(show&&d&&$('#canvas'))run(()=>preview(d))
  if(view==='naming')previewName()
  if(view==='settings')dirDisplay()
@@ -118,7 +119,7 @@ function settings(){
  (Object.entries(prefs.rules).map(([key,r])=>'<div class="rule split"><span><b>'+esc(r.vendor)+'</b> · '+esc(r.kind)+' · '+esc(r.category)+'</span>'+btn('forget','Gleyma','Trash2','','data-key="'+esc(key)+'"')+'</div>').join('')||'<p>Engin birgjasnið enn.</p>')+'</div>'
  return hero+'<div class="settingCols"><section class="panel pane">'+title('Möppur og skjöl','HardDrive')+'<p>Skjöl og birgjasnið eru geymd í þessum vafra. Sæktu afrit áður en þú hreinsar vafragögn.</p>'+btn('company',prefs.company||'Velja félag','Building2')+
  ('showDirectoryPicker' in window?'<p>Veldu möppur á tölvunni eða í samstilltu Google Drive. Frumrit haldast óbreytt.</p><div class="actions wrap">'+btn('inputDir','Lesa úr möppu','FolderInput')+btn('outputDir','Velja úttaksmöppu','ArrowDownToLine')+'</div><div id="dirInfo"></div>':'<p>Veldu Google Drive í skráavalinu ef það er tengt við tækið þitt.</p>'+btn('pick','Velja skrár','FolderOpen'))+btn('csv','Sækja yfirlit (CSV)','Download')+'</section>'+
- '<section class="panel pane">'+title('Heimdall í tækinu þínu','Monitor')+'<p>Settu Heimdall á heimaskjá eða opnaðu hann í eigin glugga á tölvu.</p>'+btn('install','Uppsetning','Download','primary')+btn('demo','Prófa sýnireikning','FileText')+'</section>'+drivePanel({title,btn})+'</div>'
+ '<section class="panel pane">'+title('Heimdall í tækinu þínu','Monitor')+(installButton(ic('Download'))||'<p>Heimdall er opið sem app.</p>')+btn('demo','Prófa sýnireikning','FileText')+'</section>'+drivePanel({title,btn})+'</div>'
 }
 function dirDisplay(){get('config','dir').then(v=>{const el=$('#dirInfo');if(el&&v)el.innerHTML='<p>Úttaksmappa · '+esc(v.name)+'</p>'+btn('unsetDir','Nota niðurhal í staðinn','X','link')})}
 async function download(d){
@@ -130,7 +131,7 @@ async function download(d){
  }
  exportBlob(f,name)
 }
-function exportBlob(f,name){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+function exportBlob(f,name){saveBlob(f,name)}
 function progress(msg){const p=$('#progress');p.hidden=!msg;p.textContent=msg}
 async function processFiles(list,extra={}){
  const files=Array.from(list)
@@ -269,7 +270,7 @@ async function act(action,el){
  case 'token':{const f=$('#nameForm input');f.value+=(f.value?'_':'')+'{'+el.dataset.key+'}';previewName();break}
  case 'reset':$('#nameForm input').value=pattern;previewName();break
  case 'forget':delete prefs.rules[el.dataset.key];await savePrefs();render();break
- case 'install':if(installer){await installer.prompt();installer=null}else modal(title('Uppsetning','Monitor')+'<p><b>Android</b> · Í Chrome skaltu opna ⋮ og velja „Bæta við heimaskjá“ eða „Setja upp forrit“.</p><p><b>Windows</b> · Veldu uppsetningartáknið í veffangastiku Chrome eða Edge.</p><p><b>iPhone</b> · Í Safari skaltu velja „Deila“ og síðan „Bæta við heimaskjá“.</p>');break
+
  case 'inputDir':{const dir=await showDirectoryPicker(),files=[];for await(const h of dir.values())if(h.kind==='file'&&/\.(pdf|png|jpe?g|webp)$/i.test(h.name))files.push(await h.getFile());if(!files.length)return flash('Engin skjöl fundust í möppunni.');if(confirm('Lesa '+files.length+' skjöl úr möppunni '+dir.name+'?'))await processFiles(files);break}
  case 'outputDir':{const dir=await showDirectoryPicker({mode:'readwrite'});await put('config','dir',dir);dirDisplay();break}
  case 'unsetDir':await put('config','dir',null);render();break
@@ -287,7 +288,7 @@ document.addEventListener('click',e=>{
  if(el.dataset.act)run(()=>act(el.dataset.act,el))
 })
 for(const node of document.querySelectorAll('body>input[type=file]'))node.onchange=()=>{const files=[...node.files];node.value='';run(()=>processFiles(files))}
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e})
+
 window.addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drag');clearTimeout(dragTimer);dragTimer=setTimeout(()=>document.body.classList.remove('drag'),300)})
 window.addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drag');const fs=[...e.dataTransfer.files];run(()=>processFiles(fs))})
 async function init(){
@@ -308,7 +309,15 @@ async function init(){
  const qs=new URLSearchParams(location.search)
  if(qs.has('bokhald'))navigate('bokhald',qs.get('bokhald'));else navigate('home')
  if(qs.has('local')&&rows.some(d=>d.id===qs.get('local'))){sel=qs.get('local');show=true;render()}
- if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>flash('Uppsetning án nettengingar er ekki tiltæk.'))
+
+ if(androidApp&&qs.has('receive')){
+  const action=document.createElement('button');action.className='primary receive';action.textContent='Lesa inn deild skjöl'
+  action.onclick=()=>{
+   $('#files').addEventListener('change',()=>{action.remove();history.replaceState(null,'','./')},{once:true})
+   $('#files').click()
+  }
+  $('#page').prepend(action)
+ }
  if(qs.has('invalid'))flash('Veldu allt að 30 PDF eða myndir, mest 25 MB hver skrá.')
  if(/^[a-f0-9-]{36}$/.test(qs.get('share'))){
  const c=await caches.open('heimdall-incoming'),path=new URL('incoming/'+qs.get('share')+'/',location.href).href
@@ -320,6 +329,6 @@ async function init(){
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-party]')
  if(!t)return
- e.stopPropagation();window.open(t.dataset.party,'_blank','noopener')
+ e.stopPropagation();if(androidApp)location.href=t.dataset.party;else window.open(t.dataset.party,'_blank','noopener')
 },true)
 run(init)

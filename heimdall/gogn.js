@@ -8,7 +8,7 @@ export const ktFormat=s=>s?s.slice(0,6)+'-'+s.slice(6):'Kennitala vantar'
 export const firmKey=s=>({'brunaholf':'brunaholf','slokkvitæki':'slokkvitaeki','slokkvitaeki':'slokkvitaeki','brunaholf slokkvitaeki':'slokkvitaeki'})[searchKey(s).replace(/ ehf$/,'')]||''
 export const cleanDocs=(rows,firm)=>rows.filter(f=>f.felag===firm&&!f.tvitak_af&&f.stada!=='hunsad'&&['reikningur','kreditreikningur','kvittun','tollskjal'].includes(f.tegund))
 export const fmt=(v,suffix='')=>v==null||v===''||!Number.isFinite(Number(v))?'—':Number(v).toLocaleString('de-DE',{maximumFractionDigits:2})+suffix
-export const date=v=>v?String(v).slice(0,10).split('-').reverse().join('-'):'—'
+export const date=v=>/^\d{4}-\d{2}-\d{2}/.test(String(v))?String(v).slice(0,10).split('-').reverse().join('-'):'—'
 export const curr=f=>f.gjaldmidill||'ISK'
 export const notes=c=>!c?'Gögn vantar':[c.na?'Á ekki við':c.kr==null?'Ómælt':'',c.a?'Áætlun':'',c.ef?'Efri mörk':'',c.laegri?'Neðri mörk':'',c.skyr||''].filter(Boolean).join(' · ')
 export const newest=(a,b)=>(b.date||'').localeCompare(a.date||'')
