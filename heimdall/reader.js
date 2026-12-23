@@ -207,7 +207,7 @@ function unstackRoles(lines){
 function labelledParty(lines,role){
  // Role comes before identity. Never assign an ID from the other party's block.
  const other=role==='seller'?'buyer':'seller',founds=[]
- for(let i=0;i<Math.min(lines.length,45);i++){
+ for(let i=0;i<Math.min(lines.length,100);i++){
   let name='',kt='',label=lines[i].match(roles[role])
   const explicitKt=role==='seller'?/^(?:kennitala|kt\.?)\s+(?:seljanda|birgis|útgefanda)\s*[:–-]?\s*/i:/^(?:kennitala|kt\.?)\s+(?:kaupanda|greiðanda|viðskiptavinar)\s*[:–-]?\s*/i
   if(explicitKt.test(lines[i])){
@@ -243,9 +243,15 @@ function ownIssuer(lines,buyer){
  for(let i=0;i<lines.length;i++){
   const name=partyName(lines[i]),kt=ownName(name)
   if(!kt||buyer?.kt===kt||buyer?.name&&ownName(buyer.name)===kt||partyRole(lines[i])==='buyer'||partyRole(lines[i-1]||'')==='buyer')continue
-  const group=lines.slice(Math.max(0,i-1),Math.min(i+5,lines.length))
+  // Stop at the next party: its kennitala or contact details cannot establish our role.
+  const group=[lines[i]]
+  for(let j=i+1;j<=Math.min(lines.length-1,i+6);j++){
+   if(partyRole(lines[j])||regName.test(lines[j])&&partyName(lines[j])!==name||/^(?:reikningur|invoice|vörunr|vörulýsing|samtals)/i.test(lines[j]))break
+   group.push(lines[j])
+  }
+  const strong=group.some(s=>/vsk\s*nr|virðisaukaskattsnúmer|vat\s*no|sími|tel(?:efon)?\.?\s*[:+]|^s\s*[:.]|eldklar\.is|brunaholf\.is|slokkvitaeki\.is/i.test(s))
   if(group.some(s=>idLine(s)&&kts(s).includes(kt)||ownName(partyName(s))===kt&&kts(s).includes(kt))&&
-    group.some(s=>/vsk\s*nr|virðisaukaskattsnúmer|vat\s*no|sími|helluhraun|www\.|eldklar\.is|brunaholf\.is|slokkvitaeki\.is/i.test(s)))possible.push({...validParty(name,kt),index:i})
+    (strong||group.some(s=>/helluhraun/i.test(s))))possible.push({...validParty(name,kt),index:i,strong,issuerCue:group.some(s=>/vsk\s*nr|virðisaukaskattsnúmer|vat\s*no|eldklar\.is|brunaholf\.is|slokkvitaeki\.is/i.test(s))})
  }
  return [...new Set(possible.map(x=>x.kt))].length===1?possible[0]:null
 }
@@ -290,7 +296,7 @@ function ledgerParties(lines){
 function explicitIssuerId(lines,issuer,buyer){
  const target=ownName(issuer?.name)
  if(!target||issuer.kt||buyer?.kt===target)return null
- for(let i=0;i<Math.min(lines.length,40);i++){
+ for(let i=0;i<Math.min(lines.length,100);i++){
   if(!roles.seller.test(lines[i]))continue
   const labelName=partyName(lines[i].replace(roles.seller,''))||partyName(lines[i+1]||'')
   if(ownName(labelName)!==target)continue
@@ -316,30 +322,39 @@ function legacyIncoming(lines,issuer,buyer){
 
 function legacyBuyer(lines,issuer){
  if(!issuer?.own)return null
- // Known customer-first layout has a name followed by its own distinct kennitala in the first header block.
- // Require both; don't infer a purchaser from filename or store name.
- for(let i=0;i<Math.min(lines.length,14,issuer.index??14);i++){
-  if(partyRole(lines[i])==='seller'||partyRole(lines[i-1]||'')==='seller')continue
+ // Both known layouts occur: customer BEFORE Stólpi issuer OR customer AFTER our verified issuer header,
+ // before the invoice title/item table. A later supplier footer must never be treated as a customer.
+ const firstTitle=lines.findIndex((line,i)=>i>0&&(/^(?:reikningur|kreditreikningur|invoice)(?:\b|[:.])|^reiknings?\s*(?:nr|númer)\b/i.test(line)))
+ const firstItems=lines.findIndex(line=>/^(?:vörunr|vörunúmer|vörulýsing|item code|description|lýsing\s+.*magn)/i.test(line))
+ const headerEnd=Math.min(lines.length,28,firstTitle>0?firstTitle:Infinity,firstItems>0?firstItems:Infinity)
+ const options=[]
+ for(let i=0;i<headerEnd;i++){
+  if(i===issuer.index||partyRole(lines[i])==='seller'||partyRole(lines[i-1]||'')==='seller')continue
   const name=lines[i].match(regName)?.[1]?.trim()
-  if(!name||ownName(name)||/vörunr|vörulýsing|skýrslugerð|reikningsnr/i.test(lines[i]))continue
-  for(let j=i;j<=Math.min(i+3,lines.length-1);j++){
+  if(!name||ownName(name)||/vörunr|vörulýsing|reikningsnr/i.test(lines[i]))continue
+  let id='',supplierCue=false
+  for(let j=i;j<=Math.min(i+5,headerEnd-1);j++){
    if(j>i&&(partyRole(lines[j])==='seller'||ownName(partyName(lines[j]))||regName.test(lines[j])&&partyName(lines[j])!==name))break
    const ids=kts(lines[j]).filter(k=>k!==issuer.kt&&!ownByKt[k])
-   if(ids.length===1&&(idLine(lines[j])||j===i&&/(?:kt|kennitala)\b/i.test(lines[j])))return validParty(name,ids[0])
+   if(ids.length===1&&(idLine(lines[j])||j===i&&/(?:kt|kennitala)\b/i.test(lines[j])))id=ids[0]
+   if(/vsk\s*(?:nr|númer)|virðisaukaskattsnúmer|vat\s*(?:no|number|reg)/i.test(lines[j]))supplierCue=true
   }
+  if(!supplierCue&&id)options.push(validParty(name,id))
  }
- return null
+ const ids=[...new Set(options.map(x=>x.kt))]
+ return ids.length===1?{...options[0],legacy:true}:null
 }
 function invoiceRows(lines,parties){
  const names=parties.map(x=>x?.name).filter(Boolean).map(norm)
  const ids=parties.map(x=>x?.kt).filter(Boolean)
  let inItems=false,seenHeader=false;const result=[]
- for(const s of lines){
-  const t=norm(s)
+ for(const [i,s] of lines.entries()){
+  let t=norm(s)
+  if(inItems&&/^3[0-4]\d$/.test(lines[i-1]||'')&&/^(?:akstur|skyrslugerd|arsskodun)\b/.test(t))t=lines[i-1]+' '+t
   if(/(?:vorunr|vorunumer|vorulysing|vorulini|item code|description|^lysing\b)/.test(t)&&/(magn|eining|verd|upphaed|quantity|amount|vsk|price|vorunr|vorunumer|item code)/.test(t)){inItems=seenHeader=true;continue}
   if(/^(?:samtals|heildar|til greidslu|greidist|vsk\b|grand total|total\b)/.test(t)){inItems=false;continue}
   if(/^(?:seljandi|birgir|utgefandi|vidskiptavinur|kaupandi|greidandi|vidtakandi|kennitala|kt\b|vsk nr|simi|heimilisfang|reikn|invoice|dagsetning|gjalddagi|eindagi|tilvisun|vegna|athugasemdir)/i.test(t)||kts(s).some(k=>ids.includes(k))||names.some(n=>n&&t.startsWith(n))||ownName(partyName(s))||regName.test(s))continue
-  const fee=/^(?:\d{2,6}\s+)?(?:akstur|skyrslugerd(?: og vottun)?)(?=\s|$)(?:\s+(?:\d|kr\b|isk\b|st[k.]|klst|ferd|x).*)?$/.test(t)
+  const fee=/^(?:\d{2,6}\s+)?(?:akstur|skyrslugerd)(?=\s|\/|,|$)/.test(t)&&(inItems||/^(?:\d{2,6}\s+)?(?:akstur|skyrslugerd(?:[ /]+og vottun|\/vottun)?)(?:\s+(?:\d|kr\b|isk\b|st[k.]|klst|ferd|x).*)?$/.test(t))
   const product=/^(?:\d{2,8}\s+)?(?:hle[dð]sla|yfirferd|slokkvitaeki|eldvarnarteppi|eldteppi|duft|lettvatn|co2|arsskodun|skodun|eftirlit|brunavidvorun|brunakerf)/.test(t)
   const rowText=t.replace(/^\d{2,8}\s+/,'')
   const numeric=/\d/.test(rowText)&&/(?:(?:\d+[.,]\d+)|(?:\d+\s+\d+)|(?:\d{3,})|(?:\bkr\b))/.test(rowText)
@@ -361,7 +376,8 @@ function classifyDocument(lines,data){
  const invoiceIds=[...new Set(lines.flatMap(line=>[...line.matchAll(/(?:reiknings?\s*(?:númer|nr)|reikn\.?\s*(?:nr|númer)|reikningur\s*(?:nr|númer)|invoice\s*(?:number|no|nr))\.?\s*[:#-]?\s*([a-z]{0,8}(?:[-/]\s*)?\d[\w/-]*)/gi)].map(m=>m[1].toUpperCase())).filter(Boolean))]
  if(invoiceIds.length>1)return review('Fleiri en eitt reikningsnúmer fannst; staðfestu hvort skráin sé samsett.')
  const reportTitles=titleLines.filter(reportHeading)
- const financialTitle=titleLines.some(invoiceHeading)||lines.slice(-15).map(norm).some(s=>/^(?:reikningur|kreditreikningur|invoice|credit note)$/.test(s))||!!(data.no&&data.amount&&header.some(s=>/^(?:reiknings?\s*(?:nr|númer)|reikn\.?\s*nr|invoice\s*(?:no|number))\b/i.test(s)))
+ const financialTitle=titleLines.some(invoiceHeading)||lines.map(norm).some(s=>/^(?:reikningur|kreditreikningur|invoice|credit note)$/.test(s))||
+ !!(data.no&&data.amount&&lines.some(s=>/^(?:reiknings?\s*(?:nr|númer)|reikn\.?\s*nr|invoice\s*(?:no|number)|reikningur\s+[a-z]{0,8}[- ]?\d)\b/i.test(s)))
  if(reportTitles.length&&financialTitle&&data.amount)return review('Bæði skýrsluhaus og reikningshaus fundust; staðfestu tegund skjals.')
  if(!financialTitle&&!reportTitles.length)return review('Reiknings- eða skýrsluhaus fannst ekki.')
  const roleLines=unstackRoles(lines)
@@ -390,10 +406,12 @@ function classifyDocument(lines,data){
  const isOutgoing=!!issuer?.own,isIncoming=!!buyer?.own&&!isOutgoing
  if(isOutgoing&&buyer?.own)return review('Bæði félög eru okkar; þarf að staðfesta millifélagsviðskipti.')
  if(!isOutgoing&&!isIncoming)return review('Ekki tókst að staðfesta hvort okkar félag sé útgefandi eða kaupandi.')
- if(isOutgoing&&!buyer?.name&&!buyer?.kt)return review('Útgefandi fannst en ekki viðtakandi/þjónustustaður.')
+ const titleAt=lines.map(norm).findIndex(invoiceHeading)
+ if(isOutgoing&&issuer.index!=null&&titleAt>=0&&titleAt<issuer.index&&!issuer.issuerCue&&(!buyer||buyer.legacy))return review('Reikningshaus á undan ómerktum aðilum; útgefandahlutverk óstaðfest.')
+ if(isOutgoing&&!buyer?.name&&!buyer?.kt&&issuer.index!=null&&!issuer.strong)return review('Okkar kennitala og heimilisfang fundust en útgefandahlutverk er óstaðfest.')
  if(isIncoming&&(!issuer?.name||!issuer?.kt||ownByKt[issuer.kt]))return review('Kaupandi er okkar félag en birgir óstaðfestur.')
  const detectedCompany=ownByKt[isOutgoing?issuer.own:buyer.own],recipient=buyer?.name||'',recipientKt=buyer?.kt||''
- const make=(docClass,classificationReason)=>({docClass,classificationReason,detectedCompany,recipient,recipientKt,vendor:issuer?.name||data.vendor,kt:issuer?.kt||''})
+ const make=(docClass,classificationReason)=>({docClass,classificationReason:classificationReason+(isOutgoing&&!buyer?.name&&!buyer?.kt?' Viðtakandi óstaðfestur.':''),detectedCompany,recipient,recipientKt,vendor:issuer?.name||data.vendor,kt:issuer?.kt||''})
  if(reportTitles.length){
   if(!isOutgoing)return review('Skýrsla er ekki innkaupareikningur.')
   const content=lines.filter(s=>!ownName(partyName(s))&&!partyRole(s)&&!regName.test(s)).map(norm).join('\n')
