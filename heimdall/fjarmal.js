@@ -1,5 +1,6 @@
 import {saveBlob,installButton,androidApp} from './uppsetning.js'
 import icons from './icons.js'
+import {currentPattern} from './reader.js'
 function lastFirm(){try{return localStorage.getItem('heimdall.fjarmal.felag')}catch{return ''}}
 function rememberFirm(f){try{localStorage.setItem('heimdall.fjarmal.felag',f)}catch{}}
 import {firms,months,fullMonths,fmt,date,notes,ktFormat,firmKey,cleanDocs,curr,movements,localDocs,searchKey} from './gogn.js'
@@ -327,7 +328,7 @@ function settings(){
  const c=model.admin.config
  return `<div class="columns"><form class="card" id="settings">${head('Sameiginlegar stillingar',badge('Stjórnandi'))}
  <label>Sjálfgefið félag í skjalagátt<select name="company">${opt(firms,c.company||firm)}</select></label>
- <label>Snið skráarheitis<input name="pattern" maxlength="122" value="${esc(c.pattern||'')}" placeholder="{birgir}_{dagsetning}_{numer}_{upphaed}_{kort}"></label>
+ <label>Snið skráarheitis<input name="pattern" maxlength="122" value="${esc(currentPattern(c.pattern))}" placeholder="{birgir} - {kennitala} - {numer} - {dagsetning} - {upphaed}"></label>
  <small>Veldu breytur til að bæta við sniðið. Persónulegt snið hefur forgang.</small>
  <div class="tokens">${['birgir','dagsetning','numer','upphaed','kort','kennitala','flokkur','tegund','iso'].map(t=>button('insert:'+t,'{'+t+'}')).join('')}</div>
  <label class="inline"><input type="checkbox" name="learn" ${c.learn===false?'':'checked'}>Læra af leiðréttingum á þessu tæki</label><hr>
@@ -445,7 +446,7 @@ async function act(el){
   return
  }
  case 'insert':{
-  const p=$('#settings [name=pattern]');p.value+=(p.value&&!p.value.endsWith('_')?'_':'')+'{'+v+'}';p.focus();return
+  const p=$('#settings [name=pattern]');p.value+=(p.value&&!p.value.endsWith('_')&&!p.value.endsWith(' - ')?(p.value.includes('_')?'_':' - '):'')+'{'+v+'}';p.focus();return
  }
  case 'extra':return editExtra(v==null?-1:+v)
  case 'remove':{
