@@ -78,10 +78,10 @@ const SYSTEM =
   'seljanda ef það stendur á skjalinu. Upphæðir í krónum sem tölur án þúsundaskila (12.400 kr → 12400). ' +
   'upphaed = heildarupphæð MEÐ VSK; upphaed_an_vsk = samtals án VSK; vsk = VSK alls; vsk_24 og vsk_11 = ' +
   'VSK í hvoru þrepi ef sundurliðað (annars null). Dagsetningar sem YYYY-MM-DD (dags = útgáfudagur ' +
-  'reiknings). reikningsnr = númer reikningsins sjálfs hjá seljanda („Reikningsnr.“, „Reikningur nr.“, „Númer skjals“, ' +
-  '„Invoice no.“; á staðgreiðslunótu nótunúmerið), skrifað nákvæmlega eins og það stendur. ALDREI banka- eða greiðslunúmer: ekki ' +
+  'reiknings). reikningsnr = númer reikningsins sjálfs hjá seljanda („Reikningsnr.“, „Reikningur nr.“, „Reikningur“ + númer, ' +
+  '„Invoice no.“), skrifað nákvæmlega eins og það stendur; standi ekkert reikningsnúmer á skjalinu er gildið null. ALDREI banka- eða greiðslunúmer: ekki ' +
   'bankareikningur, kröfunúmer, seðilnúmer, tilvísunarnúmer greiðslu, heimildarnúmer, kortanúmer eða strikamerki, og ekki ' +
-  'afhendingar- eða viðskiptamannanúmer. Standi bæði reikningsnúmer og kvittunarnúmer á skjalinu ræður reikningsnúmerið. ' +
+  'afhendingar-, pöntunar-, skjala- eða viðskiptamannanúmer. Standi bæði reikningsnúmer og kvittunarnúmer á skjalinu ræður reikningsnúmerið. ' +
   'Kennitölur sem 10 tölustafir án bandstriks. tilvisun = verknúmer, pöntunarnúmer, ' +
   'heimilisfang eða nafn sem skjalið nefnir (tómur strengur ef ekkert). linur = vörulínur reiknings (vorunr = ' +
   'vörunúmer seljanda ef það sést), eða færslur á Teya-/kortayfirliti (dags + upphaed + kort). samantekt = ' +
