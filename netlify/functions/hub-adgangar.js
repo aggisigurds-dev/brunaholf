@@ -25,6 +25,7 @@
 
 const crypto = require('crypto');
 const P = require('./_portal');
+const HeimdallGoogle = require('./_heimdall-google-login');
 
 const COOKIE = 'hub_user';
 const TTL = 60 * 60 * 10;               // sjálfgefið: 10 klst
@@ -215,6 +216,17 @@ exports.handler = async (event) => {
   if (event.httpMethod === 'GET') {
     if (qs.postur_prufa === '1') return P.json(200, { postur_toki: await erPosturToki(event) });
     const st0 = await getStilling();
+    if (qs.google === 'start' || (typeof qs.state === 'string' && qs.state.startsWith('hmg.'))) {
+      return HeimdallGoogle.handle(event, qs, st0, {
+        parseCookies: P.parseCookies,
+        findUsers: async (email) => {
+          const r = await P.sbGet('hub_adgangar?postfang=eq.' + enq(email) + '&select=*&limit=2');
+          return r.ok ? await jsonOf(r) : null;
+        },
+        markLogin: (id) => patchUser(id, {last_login_at: new Date().toISOString()}),
+        sessionCookie: (st, user) => cookieFor(signSession(st, user), st)
+      });
+    }
     const s = await sessionUser(event, st0);
     if (qs.listi === '1') {
       if (!s) return P.json(401, { error: 'Innskráning vantar', need_login: true });
@@ -228,7 +240,7 @@ exports.handler = async (event) => {
     }
     const st = st0;
     // gate = rofinn „krefjast innskráningar" er kveikt OG uppsetningu er lokið; stjórnstöðin (index.html) sendir þá óinnskráða á adgangar.html
-    return P.json(200, { setupNeeded: !!(st && !st.pw_hash && st.setup_hash), configured: !!(st && st.pw_hash), gate: gateFor(st, event), authed: !!s, user: publicUser(s && s.user) });
+    return P.json(200, { setupNeeded: !!(st && !st.pw_hash && st.setup_hash), configured: !!(st && st.pw_hash), gate: gateFor(st, event), authed: !!s, user: publicUser(s && s.user), heimdallGoogleLogin: !!(st && st.pw_hash && st.session_secret && HeimdallGoogle.hostOK(event) && HeimdallGoogle.config()) });
   }
   if (event.httpMethod !== 'POST') return P.json(405, { error: 'GET eða POST' });
 
