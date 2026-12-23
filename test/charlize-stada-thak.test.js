@@ -31,7 +31,11 @@ const IB = [];
 for (let i = 1; i <= 2500; i++) {
   IB.push({ id: i, status: 'pending', scope: 'kerfi', agent: 'postur', topic: 'x', fact: 'f' + i, created_at: '2026-11-0' + (1 + (i % 9)) + 'T00:00:00Z' });
 }
-const GOGN = { charlize_knowledge: KN, charlize_inbox: IB, customers_base: Array.from({ length: 1222 }, (_, i) => ({ id: i + 1,
+// 1100 staðir: 600 í þjónustu á gamla merkinu, 100 aðeins í thjonusta-töflunni (t.d. brunakerfi), hinir utan þjónustu
+const STADIR = Array.from({ length: 1100 }, (_, i) => ({ id: i + 1, deleted_at: null, kennitala: String(4000000000 + i), er_i_thjonustu: i < 600 }));
+STADIR.push({ id: 5000, deleted_at: '2026-11-01', kennitala: '4000009999', er_i_thjonustu: true });
+const GOGN = { charlize_knowledge: KN, charlize_inbox: IB, fyrirtaeki: STADIR,
+  thjonusta: Array.from({ length: 1200 }, (_, i) => ({ id: i + 1, fyrirtaeki_id: i + 1, i_thjonustu: i < 700 })), customers_base: Array.from({ length: 1222 }, (_, i) => ({ id: i + 1,
   // 200 einstaklingar, svo 900 lögaðilar (kt frá 4000000050; síðustu 100 þeirra eru aftan við 1000. röðina) og 122 án kennitölu
   kennitala: i < 200 ? String(1000000000 + i) : i < 1100 ? String(4000000050 + i - 200) : null, nafn: 'Félag ' + i })) };
 
@@ -47,6 +51,7 @@ global.fetch = async (url, opts = {}) => {
     if (['select', 'order', 'limit', 'offset'].includes(k)) continue;
     const m = /^eq\.(.*)$/.exec(v);
     if (m) rows = rows.filter((r) => String(r[k]) === m[1]);
+    else if (v === 'is.null') rows = rows.filter((r) => r[k] == null);
     else if (v === 'not.is.null') rows = rows.filter((r) => r[k] != null);
     else assert.fail('sía sem gerviþjónninn kann ekki: ' + k + '=' + v);
   }
@@ -112,6 +117,14 @@ test('kúnnaminni X / Y: sama mengi í teljara og nefnara — lögaðilar í vi�
   assert.equal(j.kunni.af, 900, 'einstaklingar og raðir án kt telja ekki');
   assert.equal(j.kunni.felog, iSkra.size, 'kennitala utan skrár telur ekki');
   assert.ok(j.kunni.felog > 0 && j.kunni.felog <= j.kunni.af);
+});
+
+test('kúnnaminni í þjónustu: aðeins lögaðilar með lifandi stað í þjónustu, í hvaða kerfi sem er', async () => {
+  const j = await get();
+  // 600 á gamla merkinu + 100 aðeins í thjonusta-töflunni; eyddur staður og staðir utan þjónustu telja ekki
+  assert.equal(j.kunni.i_thjonustu.af, 700);
+  const minni = new Set(KN.filter((r) => r.status === 'active' && r.scope === 'kunni').map((r) => r.kennitala));
+  assert.equal(j.kunni.i_thjonustu.felog, STADIR.slice(0, 700).filter((f) => minni.has(f.kennitala)).length);
 });
 
 test('listinn „án minnis“ nær yfir alla skrána, ekki bara fyrstu 1000 raðirnar', async () => {

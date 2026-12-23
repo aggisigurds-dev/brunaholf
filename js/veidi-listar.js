@@ -38,7 +38,7 @@
     },
     gleymd_felog: {
       listi: 'gleymd', eining: 'félög', einingEt: 'félag', krefstInnskraningar: true,
-      skyring: 'Félög sem eiga skýrslur eða samninga á skrá en enginn staður þeirra er merktur „í þjónustu“. Flest eiga aðeins gömul skjöl og enga virkni 2026.',
+      skyring: 'Félög sem eiga skýrslur eða samninga á skrá en enginn staður þeirra er í þjónustu og enginn hefur skráð að þau séu hætt. Félög sem voru tekin úr þjónustu með dagsetningu teljast ekki með. Flest á listanum eiga aðeins gamlan samning.',
     },
     bundle_reikn_vantar: {
       listi: 'bundle_gloppur', filt: 'vantar_reikning', eining: 'pör', einingEt: 'par',
