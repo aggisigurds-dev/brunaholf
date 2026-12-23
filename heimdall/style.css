@@ -87,3 +87,11 @@ em{display:inline-flex;align-items:center;gap:5px;font-size:.85rem;font-style:no
 
 .appTools{display:none}.setjaApp,.receive{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;background:#eaf3ff;border:1px solid #bad2f0;color:#074aa7;border-radius:10px}.receive{width:100%;margin-bottom:12px}.installation{max-width:min(420px,94vw);padding:14px}.installation p{line-height:1.6}.installation .actions button{padding:11px}
 @media(max-width:960px){.appTools{display:flex;align-items:stretch;gap:10px;margin-bottom:11px}.appTools>*{flex:1;margin:0;min-height:40px;font-size:13px;padding:9px 6px}.appTools .setjaApp{background:linear-gradient(#136adb,#0646aa);color:white;border-color:#0d58ba;box-shadow:0 2px 6px #07479928}}
+
+#side .financeLink+.financeLink{margin-top:-6px}
+@media(max-width:600px){
+ .appTools{flex-wrap:wrap;gap:7px}
+ .appTools .financeLink{flex:1 1 40%;gap:5px}
+ .appTools .financeLink svg:last-child{display:none}
+ .appTools .setjaApp{flex:1 0 100%}
+}

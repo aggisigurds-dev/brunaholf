@@ -77,7 +77,24 @@
     return '<div class="hg-skrun"><table class="hg-t">' + h + '<tbody>' + b + '</tbody></table></div>';
   }
 
+  async function synaLeit() {
+    ham = 'leit';
+    ramma('<div id="ht-root">Sæki sölureikninga…</div>');
+    const host = view.querySelector('#ht-root');
+    const firm = felag, year = s.ar;
+    try {
+      const {mount} = await import('/js/bokhald-tekjuleit.js');
+      if (!host.isConnected) return;
+      await mount({host, firm, year, classic:true, go(next) {
+        if (next === 'sala') return;
+        if (next === 'tekjur') return synaTekjur();
+        location.href='/heimdall/fjarmal.html?company='+firm+'&year='+year+'&tab='+next;
+      }});
+    } catch(e) { if(host.isConnected) villa(e); }
+  }
+
   async function synaTekjur() {
+    ham = 'tekjur';
     hledst('Sæki tekjur ' + s.ar + ' úr Rekstrarskýrslunni…');
     let g, sol = null;
     try {
@@ -85,7 +102,7 @@
       if (felag === 'slokkvitaeki') sol = await hg('solur', s.ar).catch(() => null);
     } catch (e) { return villa(e); }
     if (ham !== 'tekjur') return;
-    const stik = '<div class="hg-stik">' + arVal() + '<a class="rg-tool" href="/rekstrarskyrsla.html" target="_blank" rel="noopener">Opna Rekstrarskýrsluna →</a><button class="rg-tool" data-hg="hragogn">Sjá hverja röð (Hrágögn) →</button></div>';
+    const stik = '<div class="hg-stik"><button class="rg-tool" data-hg="leit">Sölureikningar</button>' + arVal() + '<a class="rg-tool" href="/rekstrarskyrsla.html" target="_blank" rel="noopener">Opna Rekstrarskýrsluna →</a><button class="rg-tool" data-hg="hragogn">Sjá hverja röð (Hrágögn) →</button></div>';
     if (felag === 'brunaholf') return ramma(stik + bhTekjur(g));
     const sl = g.sl, A = 12, T = sl.tegundir || {};
     const iAr = sl.samtals[A], app = sl.tekjur[A], st = sl.stolpi[A];
@@ -262,6 +279,7 @@
       if (t.dataset.hgTeg != null) { s.teg = t.dataset.hgTeg; return synaTekjur(); }
       if (t.dataset.hgTafla) { s.tafla[felag] = t.dataset.hgTafla; s.sia = 'allt'; s.synd = 300; return synaHragogn(); }
       const k = t.dataset.hg;
+      if (k === 'leit' || (k === 'aftur' && ham === 'leit')) return synaLeit();
       if (k === 'aftur') return ham === 'tekjur' ? synaTekjur() : synaHragogn();
       if (k === 'csv') return csv();
       if (k === 'tegund-hragogn') { s.tafla[felag] = 'solur'; s.sia = 'ja'; const sv = view.querySelector('[data-syn="hragogn"]'); if (sv) sv.click(); return; }
@@ -284,7 +302,11 @@
   }
 
   window.bokHragogn = {
-    tekjur(v, h, f) { view = v; hausar = h; felag = f; ham = 'tekjur'; stilar(); tengja(); return synaTekjur(); },
+    ar(y) { if (y === nuAr || y === nuAr-1) s.ar = y; },
+    tekjur(v, h, f) {
+      view = v; hausar = h; felag = f; stilar(); tengja();
+      return location.pathname.endsWith('/heimdall/vinnsla.html') && new URLSearchParams(location.search).get('summary') === '1' ? synaTekjur() : synaLeit();
+    },
     hragogn(v, h, f) { view = v; hausar = h; felag = f; ham = 'hragogn'; stilar(); tengja(); return synaHragogn(); },
     hreinsa() { s.rs = {}; s.hg = {}; },
   };

@@ -1,5 +1,7 @@
 import {saveBlob,installButton,androidApp} from './uppsetning.js'
 import icons from './icons.js'
+function lastFirm(){try{return localStorage.getItem('heimdall.fjarmal.felag')}catch{return ''}}
+function rememberFirm(f){try{localStorage.setItem('heimdall.fjarmal.felag',f)}catch{}}
 import {firms,months,fullMonths,fmt,date,notes,ktFormat,firmKey,cleanDocs,curr,movements,localDocs,searchKey} from './gogn.js'
 import '/js/bokhald-deiling.js'
 
@@ -24,15 +26,18 @@ const kr=n=>fmt(n,' kr.')
 const empty=(t='Engar færslur fundust')=>`<div class="empty">${ic('Inbox',29)} ${t}</div>`
 const hint=(t,warning=false)=>`<div class="hint ${warning?'warn':''}">${ic(warning?'TriangleAlert':'Info',17)}<span>${t}</span></div>`
 const badge=(t,c='')=>`<span class="badge ${c}">${esc(t)}</span>`
-const labels={ar:['Ársreikningur','BookOpen'],rekstur:['Rekstrarreikningur','Trend'],efnahagur:['Efnahagsreikningur','Bank'],vsk:['VSK-yfirlit','VAT'],adilar:['Viðskiptaaðilar','People'],banki:['Bankahreyfingar','Bars'],flokkar:['Flokkar','Layers'],skil:['Endurskoðandi','ShieldCheck'],stilla:['Stjórnborð','SlidersHorizontal']}
+const register={sala:['Sölureikningar','FileText'],hreyfingar:['Hreyfingarlisti','ListChecks'],krofur:['Kröfuyfirlit','FileCheck2'],tekjur:['Tekjur og staða','Bars']}
+const labels={...register,ar:['Ársreikningur','BookOpen'],rekstur:['Rekstrarreikningur','Trend'],efnahagur:['Efnahagsreikningur','Bank'],vsk:['VSK-yfirlit','VAT'],adilar:['Viðskiptaaðilar','People'],banki:['Bankahreyfingar','Bars'],flokkar:['Flokkar','Layers'],skil:['Endurskoðandi','ShieldCheck'],stilla:['Stjórnborð','SlidersHorizontal']}
 const status={parad:'Parað',tillaga:'Tillaga',vantar:'Vantar skjal',skyring:'Þarf skýringu',tharf_ekki:'Skjal óþarft'}
 const now=new Date().getFullYear(),params=new URLSearchParams(location.search)
 let tab=Object.hasOwn(labels,params.get('tab'))?params.get('tab'):'ar'
-let firm=Object.hasOwn(firms,params.get('company'))?params.get('company'):'brunaholf'
+let firm=Object.hasOwn(firms,params.get('company'))?params.get('company'):(Object.hasOwn(firms,lastFirm())?lastFirm():'brunaholf')
 let year=Number(params.get('year'))===now-1?now-1:now
 let state={},cache={},model={},token=0,selected=null,focusRef=location.hash.slice(1),timeout,upload
 const filters=()=>state[tab]??={q:'',month:'',page:0,kind:'',sort:'',sub:'',find:'',subsort:'',limit:40}
-const navUrl=t=>`?tab=${t}&company=${firm}&year=${year}`
+const navUrl=t=>`?tab=${t}&company=${firm}&year=${year}`+(t==='sala'&&state.register?.archive?'&archive='+state.register.archive:'')
+const archiveYear=x=>x==='oll'||(+x>=2021&&+x<now-1&&Number.isInteger(+x))?x:''
+if(tab==='sala')state.register={archive:archiveYear(params.get('archive'))}
 const manage=(t,text,tx='')=>`<a class="btn" href="./vinnsla.html?tab=${t}&company=${firm}&year=${year}${tx?'&tx='+encodeURIComponent(tx):''}">${ic('SquarePen',16)}${text}</a>`
 window.bokFelag={get:()=>firm}
 function toast(msg){
@@ -40,8 +45,13 @@ function toast(msg){
 }
 function nav(){
  const section=(name,keys)=>`<small>${name}</small>`+keys.split(' ').map(k=>`<a href="${navUrl(k)}" data-tab="${k}" ${k===tab?'aria-current="page"':''}>${ic(labels[k][1])}${labels[k][0]}</a>`).join('')
- $('#nav').innerHTML=`<a class="logo" href="./"><img src="./icon-192.png" alt=""><span>HEIMDALL<em>Fjármál</em></span></a><nav>${section('Uppgjör','ar rekstur efnahagur vsk')}${section('Bókhald','adilar banki flokkar')}${section('Umsjón','skil stilla')}</nav>${installButton(ic('Smartphone'))}<a class="back" href="./">${ic('ArrowLeft')} Skjalagátt</a>`
- $('#top').innerHTML=`${tool('menu','Menu','Valmynd')}<span class="crumb">${ic('ShieldCheck')} Heimdall ${ic('ChevronRight',14)} <b>${labels[tab][0]}</b></span><span class="grow"></span>${select('firm',firms,firm,'Félag','Building2')}${select('year',{[now]:now,[now-1]:now-1},year,'Reikningsár','Calendar')}${tool('refresh','RefreshCw','Uppfæra gögn')}${tool('print','Print','Prenta eða vista PDF')}${button('export','<span>Sækja Excel</span>','Download','primary','aria-label="Sækja Excel"')}`
+ $('#nav').innerHTML=`<a class="logo" href="./"><img src="./icon-192.png" alt=""><span>HEIMDALL<em>Fjármál</em></span></a><nav>${section('Sala og staða',firm==='slokkvitaeki'?'sala hreyfingar krofur tekjur':'sala krofur tekjur')}${section('Uppgjör','ar rekstur efnahagur vsk')}${section('Bókhald','adilar banki flokkar')}${section('Umsjón','skil stilla')}</nav>${installButton(ic('Smartphone'))}<a class="back" href="./">${ic('ArrowLeft')} Skjalagátt</a>`
+ const years={[now]:now,[now-1]:now-1}
+ if(tab==='sala'){
+  for(let y=now-2;y>=2021;y--)years[y]=y
+  years.oll='Öll ár'
+ }
+ $('#top').innerHTML=`${tool('menu','Menu','Valmynd')}<span class="crumb">${ic('ShieldCheck')} Heimdall ${ic('ChevronRight',14)} <b>${labels[tab][0]}</b></span><span class="grow"></span>${select('firm',firms,firm,'Félag','Building2')}${select('year',years,tab==='sala'&&state.register?.archive||year,'Reikningsár','Calendar')}${tool('refresh','RefreshCw','Uppfæra gögn')}${tool('print','Print','Prenta eða vista PDF')}${Object.hasOwn(register,tab)?'':button('export','<span>Sækja Excel</span>','Download','primary','aria-label="Sækja Excel"')}`
  document.title=labels[tab][0]+' · '+firms[firm]+' · Heimdall'
 }
 const content=$('#content'),dlg=$('#dialog')
@@ -58,8 +68,23 @@ async function api(path,data){
 }
 async function render(){
  const n=++token
+ if(firm!=='slokkvitaeki'&&tab==='hreyfingar'){tab='sala';history.replaceState({tab,firm,year},'',navUrl(tab))}
  if(model.scope!==firm+year){content.replaceChildren();model={}}
  nav();document.body.classList.remove('menu');$('#veil').hidden=true
+ if(Object.hasOwn(register,tab)){
+  const host=document.createElement('div')
+  content.inert=false;content.replaceChildren(host)
+  try{
+   const {mount}=await import('/js/bokhald-tekjuleit.js')
+   if(n===token)await mount({host,firm,year,mode:tab,state:state.register??={},go,party:id=>{
+    if(!/^\d{10}$/.test(id))return
+    selected='kt:'+id;focusRef=''
+    state.adilar={q:id,exact:id,month:'',page:0,kind:'',sort:'',sub:'',find:'',subsort:'',limit:40}
+    go('adilar')
+   }})
+  }catch{host.innerHTML=hint('Ekki tókst að opna söluyfirlit. '+button('refresh','Reyna aftur','','link'),true)}
+  return
+ }
  const needs={ar:'rep vat bank docs',rekstur:'rep',efnahagur:'rep',vsk:'vat',flokkar:'docs',banki:'bank',adilar:'docs bank local sales',skil:'admin rep vat bank docs',stilla:'admin'}[tab].split(' ')
  const paths={rep:'rekstrarreikningur',vat:'bok-yfirlit',bank:'bok-banki',docs:'bok-faerslur',admin:'heimdall-admin'}
  const names={rep:'reikningsskil',vat:'VSK',bank:'banki',docs:'fylgiskjöl',admin:'stillingar',local:'skjöl á tæki',sales:'sölureikningar'}
@@ -151,7 +176,7 @@ const monthOk=(d,f=filters())=>!f.month||Number(String(d).slice(5,7))===Number(f
 const details=(t,sub)=>`<details><summary>${esc(t)} ${ic('Info',14)}</summary><p>${esc(sub)}</p></details>`
 function income(){
  const {lines,rep}=model,m=filters().month,i=Number(m.slice(1))
- return `<div class="line actions">${monthSelect(lines[0]?.manudir.length)}${manage('tekjur','Sölufærslur')}</div>
+ return `<div class="line actions">${monthSelect(lines[0]?.manudir.length)}${jump('sala','Sölureikningar')}</div>
  <div class="card">${head('Rekstur án VSK',badge('Krónur'))}
  <div class="financial ${m?'compare':''}"><div class="frow captions"><span>Rekstrarliður</span>${m?'<span>'+fullMonths[i]+'</span>':''}<span>Árið ${year}</span></div>
  ${lines.map(l=>{
@@ -240,7 +265,7 @@ function transaction(id){
 }
 const initials=g=>esc(g.name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase())
 function contacts(){
- const f=filters(),list=model.parties.list.filter(g=>(!f.kind||g[f.kind])&&(!f.q||g.search.includes(searchKey(f.q))||g.id&&g.id.includes(f.q.replace(/[ -]/g,''))))
+ const f=filters(),list=model.parties.list.filter(g=>(!f.exact||f.exact===g.id)&&(!f.kind||g[f.kind])&&(!f.q||g.search.includes(searchKey(f.q))||g.id&&g.id.includes(f.q.replace(/[ -]/g,''))))
  if(f.sort==='count')list.sort((a,b)=>b.rows.length-a.rows.length)
  if(f.sort==='recent')list.sort((a,b)=>String(b.rows[0].date).localeCompare(a.rows[0].date))
  const g=list.find(x=>x.k===selected)||list[0]
@@ -263,7 +288,7 @@ function party(g){
   return kr(a.length&&a.every(x=>x.amount!=null&&x.amount!=='')?a.reduce((s,x)=>s+Number(x.amount),0):null)
  }
  return `${button('all','Allir aðilar','ArrowLeft','link go-back')}
- <div class="identity"><span class="avatar">${initials(g)}</span><div><h2>${esc(g.name)}</h2><small>${ktFormat(g.id)} · ${g.rows.length} færslur</small></div></div>
+ <div class="identity"><span class="avatar">${initials(g)}</span><div><h2>${esc(g.name)}</h2><small>${ktFormat(g.id)} · ${g.rows.length} færslur</small>${g.id&&g.id!=='9999999999'?button('invoices:'+g.id,'Sölureikningar','FileText','link'):''}</div></div>
  ${!g.id||g.rows.some(x=>!x.kt)?hint(g.ambiguous?'Fleiri en ein kennitala ber þetta nafn. Ómerktar færslur eru sýndar sér.':'Hluti færslna er tengdur eftir nafni. Yfirfarðu tenginguna.',true):''}
  <div class="totals">${['Sala','Kaup','Banki'].map(t=>`<div><small>${t==='Banki'?'Banki · nettó':t+' m. VSK'}</small><b>${total(t)}</b></div>`).join('')}</div>
  ${head('Hreyfingar',badge(fmt(rows.length)))}<div class="filters">${search('Númer eða upphæð…','find')}${monthSelect()}${select('sub',{'':'Allar tegundir',Kaup:'Kaup',Sala:'Sala',Banki:'Banki'},f.sub,'Tegund hreyfingar')}${sorting(ordering,'subsort')}${tool('clearMoves','RotateCcw','Hreinsa hreyfingasíur')}</div>
@@ -383,7 +408,7 @@ async function act(el){
  switch(a){
  case 'menu':return menu(true)
  case 'close':return dlg.close()
- case 'refresh':cache={};return render()
+ case 'refresh':cache={};if(state.register)state.register.cache={};return render()
  case 'print':return tab==='skil'?printAnnual():androidApp?window.prompt('Heimdall.Print',''):window.print()
  case 'export':return download(el)
  case 'go':
@@ -397,13 +422,17 @@ async function act(el){
  case 'prev':case 'next':f.page+=a==='prev'?-1:1;paint(true);$('.filters')?.scrollIntoView({block:'start'});return
  case 'group':return groupOpen(model.groups[+v])
  case 'tx':return transaction(v)
+ case 'invoices':
+  if(!/^\d{10}$/.test(v))return
+  state.register??={};state.register.archive='';state.register.person=v
+  return go('sala')
  case 'party':delete state.adilar;focusRef='tx:'+v;return go('adilar')
  case 'more':f.limit=Math.max(f.limit,model.list.findIndex(x=>x.k===selected)+1)+80;return paint()
  case 'select':
   selected=model.list[+v].k;f.scroll=$('.parties')?.scrollTop||0;clearMoves()
   if(matchMedia('(max-width:820px)').matches){history.pushState({tab,firm,year,detail:true},'',navUrl(tab));window.scrollTo(0,0)}
   paint();$('.detail').classList.add('enter');return
- case 'all':if(history.state?.detail){history.back();return}selected=null;paint();return
+ case 'all':if(f.exact){delete f.exact;f.q=''}if(history.state?.detail){history.back();return}selected=null;paint();return
  case 'clearMoves':clearMoves();return paint()
  case 'upload':return previewBank()
  case 'commit':{
@@ -438,7 +467,7 @@ document.addEventListener('input',e=>{
  const k=e.target.dataset.query
  if(!k)return
  const f=filters();f[k]=e.target.value;f.page=0
- if(k==='q'){selected=null;f.limit=40;f.scroll=0;if($('.parties'))$('.parties').scrollTop=0}
+ if(k==='q'){delete f.exact;selected=null;f.limit=40;f.scroll=0;if($('.parties'))$('.parties').scrollTop=0}
  paint()
 })
 document.addEventListener('change',e=>{
@@ -446,8 +475,15 @@ document.addEventListener('change',e=>{
  const k=e.target.dataset.filter,v=e.target.value
  if(!k)return
  if(k==='firm'||k==='year'){
-  if(k==='firm')firm=v;else year=+v
-  state={};selected=null;cache={};return go(tab)
+  if(k==='year'&&tab==='sala'&&archiveYear(v)){
+   state.register??={}
+   state.register.archive=v
+   if(state.register.sala)Object.assign(state.register.sala,{source:'',month:'',status:'active',page:0,cat:'all'})
+   return go('sala')
+  }
+  if(k==='firm'){firm=v;rememberFirm(firm)}else year=+v
+  const archive=k==='firm'?state.register?.archive:undefined
+  state={register:{archive}};selected=null;focusRef='';cache={};return go(tab)
  }
  const f=filters();f[k]=v;f.page=0
  if(tab==='adilar'&&['kind','sort'].includes(k)){selected=null;f.limit=40;f.scroll=0;$('.parties').scrollTop=0}
@@ -457,6 +493,7 @@ window.addEventListener('popstate',e=>{
  const s=e.state
  if(!s)return
  if(firm!==s.firm||year!==s.year){firm=s.firm;year=s.year;state={};selected=null;cache={}}
+ if(s.tab==='sala'){state.register??={};state.register.archive=archiveYear(new URLSearchParams(location.search).get('archive'))}
  if(s.tab==='adilar'&&!s.detail&&matchMedia('(max-width:820px)').matches)selected=null
  go(s.tab,false)
 })
