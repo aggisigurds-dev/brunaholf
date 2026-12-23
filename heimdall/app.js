@@ -2,15 +2,15 @@ import {installButton,androidApp,saveBlob} from './uppsetning.js'
 import {drive,drivePanel} from './drive.js'
 import {bokhaldsSida,leitaBokhald} from './bokhald.js'
 import icons from './icons.js'
-import {firmKey,firms} from './gogn.js'
+import {firmKey,firms,isExpenseDocument} from './gogn.js'
 let shared={}
 const invoiceLink=()=>'<a class="financeLink" href="./fjarmal.html?tab=sala'+(firmKey(prefs.company)?'&company='+firmKey(prefs.company):'')+'">'+ic('FileText',20)+' Sölureikningar '+ic('ArrowRight',16)+'</a>'
 const finance=()=>invoiceLink()+'<a class="financeLink" href="./fjarmal.html'+(firmKey(prefs.company)?'?company='+firmKey(prefs.company):'')+'">'+ic('BookOpen',20)+' Fjármál '+ic('ArrowRight',16)+'</a>'
 function partyLink(d){
  const firm=firmKey(d.company),year=Number(d.date?.slice(0,4)),now=new Date().getFullYear()
- return !d.demo&&firm&&(year===now||year===now-1)?'./fjarmal.html?tab=adilar&company='+firm+'&year='+year+'#local:'+encodeURIComponent(d.id):''
+ return !d.demo&&isExpenseDocument(d)&&firm&&(year===now||year===now-1)?'./fjarmal.html?tab=adilar&company='+firm+'&year='+year+'#local:'+encodeURIComponent(d.id):''
 }
-import {kinds,categories,pattern,filename,migrateNaming,currentPattern,safeName,extract,pdf,pageCanvas,money,readDate,displayDate} from './reader.js'
+import {kinds,categories,documentClasses,pattern,filename,migrateNaming,currentPattern,safeName,extract,pdf,pageCanvas,money,readDate,displayDate} from './reader.js'
 const $=s=>document.querySelector(s)
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
 const ic=(name,n=20)=>'<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>'
@@ -20,7 +20,7 @@ const fmt=n=>n===''||n==null?'—':Number(n).toLocaleString('de-DE')+' kr.'
 const nice=d=>displayDate(d)||'—'
 const title=(s,icon)=>'<h2>'+ic(icon,23)+esc(s)+'</h2>'
 const pages={home:['Yfirlit','House'],bokhald:['Bókhald','BookOpen'],inbox:['Innhólf skjala','Inbox'],review:['Yfirferðarlisti','ListChecks'],naming:['Reglur og skráarheiti','Layers'],learn:['Þjálfun skjalalesara','BrainCircuit'],archive:['Skjalasafn','Archive'],settings:['Stillingar','Settings']}
-let view='home',query='',rows=[],sel=null,show=false,busy=false,rereading=false,prefs,db,timer,dragTimer
+let view='home',query='',docFilter='',rows=[],sel=null,show=false,busy=false,rereading=false,prefs,db,timer,dragTimer
 const queue=[],current=()=>rows.find(d=>d.id===sel),dialog=$('#dialog')
 const flash=msg=>{const el=$('#notice');el.textContent=msg;el.hidden=false;clearTimeout(timer);timer=setTimeout(()=>el.hidden=true,4800)}
 const run=f=>Promise.resolve().then(f).catch(e=>{if(e.name==='AbortError')return;console.error(e);flash(e.name==='QuotaExceededError'?'Geymslan er full. Sæktu skjöl og losaðu pláss.':e.message||'Aðgerð mistókst.')})
@@ -32,7 +32,7 @@ const get=(s,id)=>store(s,'readonly',a=>a.get(id)),put=(s,id,v)=>store(s,'readwr
 function record(d,f){return new Promise((ok,bad)=>{const tx=db.transaction(['files','docs'],'readwrite');for(const [k,v] of [['files',f],['docs',d]]){const s=tx.objectStore(k);if(f)s.put(v,d.id);else s.delete(d.id)}tx.oncomplete=ok;tx.onabort=()=>bad(tx.error)})}
 function modal(content){dialog.innerHTML='<div class="dialogInner">'+btn('close','','X','icon close','aria-label="Loka"')+content+'</div>';dialog.showModal()}
 function navigate(v,leit=''){
- view=v;query=leit;show=false;document.body.classList.remove('opened')
+ view=v;query=leit;docFilter='';show=false;document.body.classList.remove('opened')
  sel=v==='home'&&!matchMedia('(max-width:960px)').matches?rows.find(d=>!d.done)?.id:null
  if(['review','archive','inbox'].includes(v))sel=filtered()[0]?.id||null
  render();window.scrollTo(0,0)
@@ -50,33 +50,37 @@ async function restoreNaming(){
  if(migrateNaming(prefs,rows))await savePrefs()
 }
 const keyOf=d=>d.signature||d.kt||d.vendor?.trim().toLowerCase()
+const classOf=d=>Object.hasOwn(documentClasses,d.docClass)?d.docClass:'review'
+const classOptions=d=>Object.entries(documentClasses).map(([key,label])=>'<option value="'+key+'" '+(key===classOf(d)?'selected':'')+'>'+esc(label)+'</option>').join('')
 const input=(k,l,v,attrs='')=>'<label>'+l+'<input name="'+k+'" value="'+esc(v)+'" '+attrs+'></label>'
 function editor(d){
  if(!d)return '<section class="panel emptyReview">'+title('Yfirferð skjals','SquarePen')+'<div class="blank">'+ic('ScanLine',47)+'<h3>Tilbúið fyrir innlestur</h3><p>Veldu skjal eða dragðu það inn í gáttina. Hér geturðu yfirfarið upplýsingarnar og skráarheitið.</p>'+btn('demo','Prófa sýnireikning','FileText')+'</div></section>'
  return '<form class="panel review" id="edit"><div class="split">'+title('Yfirferð skjals','SquarePen')+btn('preview',show?'Gátt':'Skoða',show?'House':'Eye','link')+'</div><div class="fields">'+
- input('vendor','Nafn seljanda',d.vendor,'required maxlength="80"')+input('no','Reikningsnr.',d.no,'maxlength="45"')+
+ '<label class="docClassField">Skjalaflokkur<select name="docClass">'+classOptions(d)+'</select></label><div class="classification '+(classOf(d)==='review'?'needsReview':'identified')+'"><small>'+esc(d.classificationManual?(classOf(d)==='review'?'Handvirk yfirferð · óstaðfest':'Handvirkt staðfest'):d.classificationReason||'Eldra eða ólesið skjal; veldu flokk eftir yfirferð.')+'</small>'+(d.companyHint&&!d.detectedCompany?'<small>Inntaksfélag: '+esc(d.companyHint)+' (ekki staðfest á skjalinu)</small>':'')+'</div>'+
+ input('vendor','Útgefandi / seljandi',d.vendor,'maxlength="80"')+input('no','Reiknings- eða skjalnr.',d.no,'maxlength="45"')+
  '<label>Tegund<select name="kind">'+opt(kinds,d.kind)+'</select></label>'+input('amount','Upphæð m. VSK (kr.)',d.amount,'inputmode="decimal" placeholder="Upphæð"')+
  input('date','Dagsetning',displayDate(d.date),'placeholder="DD-MM-YYYY" maxlength="10"')+input('card','Síðustu 4 á korti',d.card,'inputmode="numeric" pattern="[0-9]{4}" autocomplete="off" maxlength="4" placeholder="—"')+
- input('kt','Kennitala seljanda',d.kt,'inputmode="numeric" placeholder="000000-0000" maxlength="11"')+
- '<label>Flokkur<select name="category">'+opt(categories,d.category)+'</select></label><label>Félag<select name="company"><option value="">Veldu félag</option>'+opt([...new Set([...prefs.companies,d.company].filter(Boolean))],d.company)+'</select></label><button type="button" class="link reread" data-act="reread">'+ic('RefreshCw',16)+'Lesa aftur</button></div>'+
+ input('kt','Kennitala útgefanda',d.kt,'inputmode="numeric" placeholder="000000-0000" maxlength="11"')+
+ input('recipient','Viðtakandi / kaupandi',d.recipient,'maxlength="80"')+input('recipientKt','Kennitala viðtakanda',d.recipientKt,'inputmode="numeric" placeholder="000000-0000" maxlength="11"')+
+ '<label>Kostnaðarflokkur (aðeins innkaup)<select name="category">'+opt(categories,d.category)+'</select></label><label>Félag<select name="company"><option value="">Veldu félag</option>'+opt([...new Set([...prefs.companies,d.company].filter(Boolean))],d.company)+'</select></label><button type="button" class="link reread" data-act="reread">'+ic('RefreshCw',16)+'Lesa aftur</button></div>'+
  (partyLink(d)?'<a class="partyNav" target="_blank" rel="noopener" href="'+partyLink(d)+'">'+ic('BookOpen',16)+' Hreyfingar seljanda '+ic('ArrowUpRight',14)+'</a>':'')+
  '<div class="nameEditor"><div class="split"><label for="newFileName">Nýtt skráarheiti</label>'+btn('autoName','Sjálfvirkt','RotateCcw','link',d.custom?'':'hidden')+'</div><textarea id="newFileName" name="name" rows="2" maxlength="150" required spellcheck="false" autocapitalize="off" autocomplete="off">'+esc(nameOf(d))+'</textarea></div>'+
- '<div class="split"><label class="check"><input type="checkbox" name="learn" '+(d.demo||shared.learn===false?'':'checked')+'>Læra af leiðréttingum</label>'+btn('raw',d.demo?'Sýnishorn':d.method||'Texti','ScanLine','link')+'</div>'+
+ '<div class="split"><label class="check"><input type="checkbox" name="learn" '+(d.demo||classOf(d)!=='expense'||shared.learn===false?'':'checked')+'>Læra af leiðréttingum</label>'+btn('raw',d.demo?'Sýnishorn':d.method||'Texti','ScanLine','link')+'</div>'+
  (d.warning?'<small class="warning">'+esc(d.warning)+'</small>':'')+
- '<div class="actions"><button class="primary" type="submit">'+ic('Check')+(d.done?'Vista breytingar':'Samþykkja')+'</button>'+(d.demo?'':btn('driveSend','','Cloud','icon','aria-label="Vista afrit á Google Drive" title="Vista afrit á Google Drive"'))+btn('download','','Download','icon','aria-label="Sækja skjal" title="Sækja skjal"')+btn('delete','','Trash2','icon','aria-label="Fjarlægja úr Heimdalli"')+'</div></form>'
+ '<div class="actions"><button class="primary" type="submit">'+ic('Check')+(classOf(d)==='review'?'Vista til yfirferðar':d.done?'Vista breytingar':'Samþykkja')+'</button>'+(d.demo?'':btn('driveSend','','Cloud','icon','aria-label="Vista afrit á Google Drive" title="Vista afrit á Google Drive"'))+btn('download','','Download','icon','aria-label="Sækja skjal" title="Sækja skjal"')+btn('delete','','Trash2','icon','aria-label="Fjarlægja úr Heimdalli"')+'</div></form>'
 }
 function stats(){
  const r=rows.filter(d=>!d.demo),td=new Date().toDateString()
- return '<div class="stats">'+[['FileText','Öll skjöl',r.length,'inbox'],['TriangleAlert','Til yfirferðar',r.filter(d=>!d.done).length,'review'],['CheckCheck','Unnin í dag',r.filter(d=>d.done&&new Date(d.done).toDateString()===td).length,'archive'],['BrainCircuit','Birgjasnið',Object.keys(prefs.rules).length,'learn']].map(([i,l,n,k])=>'<button data-go="'+k+'">'+ic(i,31)+'<span>'+l+'<b>'+n+'</b></span></button>').join('')+'</div>'
+ return '<div class="stats">'+[['FileText','Öll skjöl',r.length,'inbox'],['TriangleAlert','Til yfirferðar',r.filter(d=>!d.done||classOf(d)==='review').length,'review'],['CheckCheck','Unnin í dag',r.filter(d=>d.done&&new Date(d.done).toDateString()===td).length,'archive'],['BrainCircuit','Birgjasnið',Object.keys(prefs.rules).length,'learn']].map(([i,l,n,k])=>'<button data-go="'+k+'">'+ic(i,31)+'<span>'+l+'<b>'+n+'</b></span></button>').join('')+'</div>'
 }
 function filtered(){
- return rows.filter(d=>(view!=='review'||!d.done)&&(view!=='archive'||d.done)&&(!query||[d.original,d.vendor,d.no,d.kt,d.date,displayDate(d.date),d.card,d.company,d.category,d.kind,nameOf(d)].join(' ').toLowerCase().includes(query.toLowerCase())))
+ return rows.filter(d=>(view!=='review'||!d.done||classOf(d)==='review')&&(view!=='archive'||d.done)&&(!docFilter||classOf(d)===docFilter)&&(!query||[d.original,d.vendor,d.recipient,d.recipientKt,d.no,d.kt,d.date,displayDate(d.date),d.card,d.company,d.category,d.kind,documentClasses[classOf(d)],nameOf(d)].join(' ').toLowerCase().includes(query.toLowerCase())))
 }
 function table(){
- const list=filtered(),home=view==='home'&&!query
- return '<div class="panel table"><div class="split">'+title(query?'Leitarniðurstöður':home?'Nýleg skjöl':pages[view][0],'FileText')+'<div class="tableTools">'+btn('driveSource','Google Drive','Cloud','sourceLink')+(query?btn('bokLeit','Leita í Bókhaldi','BookOpen','sourceLink'):'')+(home?btn('all','Sjá öll skjöl','ArrowRight','link more'):btn('pick','Bæta við','Plus','link'))+'</div></div>'+
+ const list=filtered(),home=view==='home'&&!query&&!docFilter
+ return '<div class="panel table"><div class="split">'+title(query?'Leitarniðurstöður':home?'Nýleg skjöl':pages[view][0],'FileText')+'<div class="tableTools"><select id="docFilter" aria-label="Sía skjalaflokk"><option value="">Allir skjalaflokkar</option>'+Object.entries(documentClasses).map(([k,label])=>'<option value="'+k+'" '+(k===docFilter?'selected':'')+'>'+esc(label)+'</option>').join('')+'</select>'+btn('driveSource','Google Drive','Cloud','sourceLink')+(query?btn('bokLeit','Leita í Bókhaldi','BookOpen','sourceLink'):'')+(home?btn('all','Sjá öll skjöl','ArrowRight','link more'):btn('pick','Bæta við','Plus','link'))+'</div></div>'+
  (list.length?'<div class="row th"><span>Seljandi</span><span>Reikningsnr.</span><span>Dagsetning</span><span>Með VSK</span><span>Kort</span><span>Staða</span></div>'+
- list.slice(0,home?7:list.length).map(d=>'<button class="row '+(d.id===sel?'selected':'')+'" data-row="'+d.id+'"><span class="doc">'+ic('FileText',23)+'<span><b '+(partyLink(d)?'class="vendorName" data-party="'+partyLink(d)+'" title="Hreyfingar seljanda"':'')+'>'+esc(d.vendor||d.original)+'</b><small>'+esc(d.demo?'Sýnishorn':[d.kind,d.company].filter(Boolean).join(' · '))+'</small><small class="compactInfo">'+esc([d.no?'Nr. '+d.no:'',d.date?nice(d.date):'',d.card?'•••• '+d.card:''].filter(Boolean).join(' · '))+'</small></span></span><span>'+esc(d.no||'—')+'</span><span>'+esc(nice(d.date))+'</span><span>'+esc(fmt(d.amount))+'</span><span>'+esc(d.card?'•••• '+d.card:'—')+'</span><span><em class="'+(d.done?'ok':'pending')+'">'+(d.done?'Samþykkt':'Til yfirferðar')+'</em></span></button>').join(''):
+ list.slice(0,home?7:list.length).map(d=>'<button class="row '+(d.id===sel?'selected':'')+'" data-row="'+d.id+'"><span class="doc">'+ic('FileText',23)+'<span><b '+(partyLink(d)?'class="vendorName" data-party="'+partyLink(d)+'" title="Hreyfingar seljanda"':'')+'>'+esc(d.vendor||d.original)+'</b><small>'+esc(d.demo?'Sýnishorn':[documentClasses[classOf(d)],d.company].filter(Boolean).join(' · '))+'</small><small class="compactInfo">'+esc([d.no?'Nr. '+d.no:'',d.date?nice(d.date):'',d.card?'•••• '+d.card:''].filter(Boolean).join(' · '))+'</small></span></span><span>'+esc(d.no||'—')+'</span><span>'+esc(nice(d.date))+'</span><span>'+esc(fmt(d.amount))+'</span><span>'+esc(d.card?'•••• '+d.card:'—')+'</span><span><em class="'+(d.done&&classOf(d)!=='review'?'ok':'pending')+'">'+(d.done&&classOf(d)!=='review'?'Samþykkt':'Til yfirferðar')+'</em></span></button>').join(''):
  '<div class="zero">'+ic('Inbox',27)+(query?'Engin skjöl fundust.':view==='archive'?'Engin samþykkt skjöl.':view==='review'?'Engin skjöl bíða yfirferðar.':'Hér birtast skjölin sem þú bætir við.'+(home?btn('demo','Prófa sýnireikning','FileText','link phoneDemo'):''))+'</div>')+'</div>'
 }
 const previewBox=()=>'<div id="preview" class="panel"><div class="split">'+title('Frumrit','FileText')+btn('pick','Ný skjöl','FileUp','link')+'</div><div id="canvas"></div></div>'
@@ -105,7 +109,7 @@ function settings(){
  const hero='<div class="heroSmall"><h2>'+esc(pages[view][0])+'</h2></div>'
  if(view==='naming')return hero+'<form class="panel pane" id="nameForm">'+title('Sjálfvirk nafngjöf','FileText')+input('pattern','Snið skráarheitis',prefs.pattern,'required maxlength="122"')+
  '<div class="actions wrap">'+['dagsetning','numer','birgir','kennitala','upphaed','kort','tegund','flokkur','iso'].map(t=>btn('token',t,'Plus','','data-key="'+t+'"')).join('')+'</div><p id="sampleName"></p><div class="actions">'+btn('reset','Sjálfgefið','RotateCcw')+'<button class="primary">Vista snið</button></div></form>'
- if(view==='learn')return hero+'<div class="panel pane">'+title('Birgjasnið','BrainCircuit')+'<p>Þegar „Læra af leiðréttingum“ er valið man Heimdall heiti, tegund og flokk fyrir næsta skjal frá sama birgi á þessu tæki.</p>'+
+ if(view==='learn')return hero+'<div class="panel pane">'+title('Birgjasnið','BrainCircuit')+'<p>Þegar „Læra af leiðréttingum“ er valið man Heimdall kostnaðarflokk staðfestra innkaupareikninga frá sama birgi á þessu tæki. Skjalaflokkur og aðilar eru alltaf lesnir af hverju skjali.</p>'+
  (Object.entries(prefs.rules).map(([key,r])=>'<div class="rule split"><span><b>'+esc(r.vendor)+'</b> · '+esc(r.kind)+' · '+esc(r.category)+'</span>'+btn('forget','Gleyma','Trash2','','data-key="'+esc(key)+'"')+'</div>').join('')||'<p>Engin birgjasnið enn.</p>')+'</div>'
  return hero+'<div class="settingCols"><section class="panel pane">'+title('Möppur og skjöl','HardDrive')+'<p>Skjöl og birgjasnið eru geymd í þessum vafra. Sæktu afrit áður en þú hreinsar vafragögn.</p>'+btn('company',prefs.company||'Velja félag','Building2')+
  ('showDirectoryPicker' in window?'<p>Veldu möppur á tölvunni eða í samstilltu Google Drive. Frumrit haldast óbreytt.</p><div class="actions wrap">'+btn('inputDir','Lesa úr möppu','FolderInput')+btn('outputDir','Velja úttaksmöppu','ArrowDownToLine')+'</div><div id="dirInfo"></div>':'<p>Veldu Google Drive í skráavalinu ef það er tengt við tækið þitt.</p>'+btn('pick','Velja skrár','FolderOpen'))+btn('csv','Sækja yfirlit (CSV)','Download')+'</section>'+
@@ -142,11 +146,14 @@ async function processFiles(list,extra={}){
  if(rows.some(d=>d.id===id)){dupes++;first??=id;continue}
  let values
  try{values=await extract(f,progress,ext)}catch{values={vendor:'',no:'',kt:'',date:'',amount:'',kind:'Annað',category:'Óflokkað',raw:'',warning:'Lestur tókst ekki. Fylltu inn reitina handvirkt.'}}
- const d={id,original:f.name,created:Date.now(),ext,company:prefs.company,...values,...extra}
+ const d={id,original:f.name,created:Date.now(),ext,...values,...extra,companyHint:extra.company||'',company:values.detectedCompany||'',docClass:values.docClass||'review'}
+ if(!values.docClass)d.classificationReason='Lesa þarf skjalið og staðfesta tegund og félag.'
  if(d.partial)d.warning='Aðeins fyrstu 12 síður voru lesnar.'
  if(d.kt&&rows.some(r=>r.kt===d.kt&&r.no&&r.no===d.no))d.warning='Sama reikningsnúmer og kennitala finnast þegar í safninu.'
  d.signature=keyOf(d)
- if(!d.demo&&d.signature&&Object.hasOwn(prefs.rules,d.signature))Object.assign(d,prefs.rules[d.signature])
+ if(!d.demo&&d.docClass==='expense'&&d.signature&&Object.hasOwn(prefs.rules,d.signature)){
+  const learned=prefs.rules[d.signature];if(learned.category&&categories.includes(learned.category))d.category=learned.category;
+ } // Never learn service class, issuer or direction from supplier preferences.
  await record(d,f);rows.unshift(d);added++;first??=id
  }
  }finally{busy=false;progress('');view='home';query='';sel=first||sel;show=false;render();window.scrollTo(0,0)}
@@ -160,8 +167,10 @@ function demo(){
 }
 function editable(el){
  const o=Object.fromEntries(new FormData(el)),d=current()
- const {vendor,kt,no,kind,category,company,card}=o,date=readDate(o.date)
- const out={...d,vendor:vendor.trim(),kt:kt.replace(/\D/g,''),no:no.trim(),date,card,kind,category,company,amount:money(o.amount)}
+ const {vendor,kt,no,kind,category,company,card,recipient,recipientKt}=o,date=readDate(o.date)
+ const docClass=Object.hasOwn(documentClasses,o.docClass)?o.docClass:'review'
+ const manual=docClass!==classOf(d)||company!==d.company||vendor.trim()!==d.vendor||kt.replace(/\D/g,'')!==String(d.kt||'')||recipient.trim()!==String(d.recipient||'')||recipientKt.replace(/\D/g,'')!==String(d.recipientKt||'')
+ const out={...d,vendor:vendor.trim(),kt:kt.replace(/\D/g,''),no:no.trim(),date,card,kind,category,company,recipient:recipient.trim(),recipientKt:recipientKt.replace(/\D/g,''),docClass,classificationManual:!!(d.classificationManual||manual),amount:money(o.amount)}
  if(el.dataset.custom==='1')out.custom=safeName(o.name.trim().replace(/\.(pdf|jpg|jpeg|png|webp)$/i,''),d.ext)
  if(el.dataset.custom==='0')out.custom=''
  out.manualName=!!out.custom
@@ -170,6 +179,7 @@ function editable(el){
 function previewName(){
  const e=$('#sampleName');if(e)e.textContent=filename({date:'2026-08-17',kt:'1234567890',vendor:'Dæmi ehf',amount:'54163',no:'R-000123',card:'1234',kind:'Reikningur',category:'Efni',ext:'pdf'},$('#nameForm input').value)
 }
+document.addEventListener('change',e=>{if(e.target.id==='docFilter'){docFilter=e.target.value;$('#results').innerHTML=table()}})
 document.addEventListener('input',e=>{
  const f=e.target.form
  if(e.target.id==='search'){
@@ -185,6 +195,10 @@ document.addEventListener('input',e=>{
   f.querySelector('[data-act=autoName]').hidden=false
  }
  const d=editable(f)
+ if(e.target.name==='docClass'){
+  f.querySelector('button[type=submit]').innerHTML=ic('Check')+(d.docClass==='review'?'Vista til yfirferðar':current().done?'Vista breytingar':'Samþykkja')
+  if(d.docClass!=='expense')f.elements.learn.checked=false
+ }
  if(!d.custom)f.elements.namedItem('name').value=nameOf(d)
  }
  if(f?.id==='nameForm')previewName()
@@ -196,18 +210,20 @@ document.addEventListener('submit',e=>{
  if(f.id==='edit'){
  const d=editable(f)
  if(f.elements.date.value.trim()&&!d.date)throw Error('Notaðu gilda dagsetningu á sniðinu DD-MM-YYYY.')
- if(!d.vendor||d.kt&&d.kt.length!==10||f.elements.amount.value&&!d.amount)throw Error('Athugaðu birgi, kennitölu og upphæð.')
+ if(d.docClass!=='review'&&!d.vendor||d.kt&&d.kt.length!==10||d.recipientKt&&d.recipientKt.length!==10||f.elements.amount.value&&!d.amount)throw Error('Athugaðu útgefanda, kennitölur og upphæð.')
+ if(d.docClass!=='review'&&!firmKey(d.company))throw Error('Staðfestu hvaða félagi skjalið tilheyrir áður en því er lokið.')
+ if(d.docClass==='expense'&&!isExpenseDocument({...d,done:true}))throw Error('Kostnaðarreikningur þarf utanaðkomandi útgefanda og rétt kaupandafélag. Athugaðu útgefanda og tegund.')
  const k=keyOf(d)
- if(f.elements.learn.checked&&k&&!d.demo){prefs.rules[k]={vendor:d.vendor,category:d.category,kind:d.kind};await savePrefs()}
- d.done=Date.now();await save(d);Object.assign(current(),d);render();flash('Samþykkt og vistað á tækinu.')
+ if(d.docClass==='expense'&&f.elements.learn.checked&&k&&!d.demo){prefs.rules[k]={vendor:d.vendor,category:d.category,kind:d.kind};await savePrefs()}
+ d.done=d.docClass==='review'?null:Date.now();await save(d);Object.assign(current(),d);render();flash(d.done?'Samþykkt og vistað á tækinu.':'Vistað til yfirferðar.')
  }else if(f.id==='nameForm'){prefs.customPattern=true;prefs.pattern=f.elements.pattern.value;await savePrefs();flash('Skráarheiti uppfærð.');render()}
  else if(f.id==='companyForm'){
  const n=f.elements.firm.value.trim()
  if(!n)return
  if(!prefs.companies.includes(n))prefs.companies.push(n)
  prefs.customCompany=true;prefs.company=n;await savePrefs();dialog.close()
- const s=$('#edit select[name=company]')
- if(s){if(!Array.from(s.options).some(o=>o.value===n))s.add(new Option(n,n));s.value=n;s.form.dataset.dirty='1';nav()}else render()
+ // The top-level company is navigation context, never the company on the open document.
+ const s=$('#edit select[name=company]');if(s){if(!Array.from(s.options).some(o=>o.value===n))s.add(new Option(n,n));nav()}else render()
  }
  })
 })
@@ -241,11 +257,12 @@ async function act(action,el){
  $('.workspace').scrollIntoView({block:'start'});break}
  case 'reread':{
  if(busy||!d)return
- if(!confirm('Lesa frumritið aftur? Nýr lestur kemur í stað reitanna og skjalið fer aftur í yfirferð.'))return
+ if(!confirm('Lesa frumritið aftur? Nýr lestur kemur í stað lesinna reita. Handvirk skjalaflokkun og aðilar haldast; skjalið fer aftur í yfirferð.'))return
  busy=rereading=true;el.disabled=true
  try{
  const file=await get('files',d.id),fields=await extract(file,progress,d.ext)
- const fresh={id:d.id,created:d.created,original:d.original,ext:d.ext,company:d.company,demo:d.demo,...fields}
+ const fresh={id:d.id,created:d.created,original:d.original,ext:d.ext,demo:d.demo,companyHint:d.companyHint||'',...fields,company:fields.detectedCompany||'',docClass:fields.docClass||'review'}
+ if(d.classificationManual)Object.assign(fresh,{docClass:d.docClass,company:d.company,vendor:d.vendor,kt:d.kt,recipient:d.recipient,recipientKt:d.recipientKt,classificationManual:true,kind:d.kind,category:d.category});
  fresh.signature=keyOf(fresh)
  if(fields.partial)fresh.warning='Aðeins fyrstu 12 síður voru lesnar.'
  await save(fresh);rows[rows.findIndex(r=>r.id===d.id)]=fresh
@@ -265,7 +282,7 @@ async function act(action,el){
  case 'outputDir':{const dir=await showDirectoryPicker({mode:'readwrite'});await put('config','dir',dir);dirDisplay();break}
  case 'unsetDir':await put('config','dir',null);render();break
  case 'csv':{
- const data=[['Skrá','Nafn seljanda','Kennitala','Félag','Reikningsnúmer','Dagsetning','Flokkur','Upphæð með VSK','Síðustu 4 á korti','Staða'],...rows.filter(d=>!d.demo).map(d=>[nameOf(d),d.vendor,d.kt,d.company,d.no,displayDate(d.date),d.category,d.amount,d.card?'•••• '+d.card:'',d.done?'Samþykkt':'Til yfirferðar'])]
+ const data=[['Skrá','Útgefandi','Kennitala útgefanda','Viðtakandi','Kennitala viðtakanda','Félag','Skjalaflokkur','Reikningsnúmer','Dagsetning','Flokkur','Upphæð með VSK','Síðustu 4 á korti','Staða'],...rows.filter(d=>!d.demo).map(d=>[nameOf(d),d.vendor,d.kt,d.recipient,d.recipientKt,d.company,documentClasses[classOf(d)],d.no,displayDate(d.date),d.category,d.amount,d.card?'•••• '+d.card:'',d.done&&classOf(d)!=='review'?'Samþykkt':'Til yfirferðar'])]
  const quote=s=>'"'+String(s??'').replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"'
  exportBlob(new Blob(['\uFEFF'+data.map(r=>r.map(quote).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'Heimdall.csv');break}
  }

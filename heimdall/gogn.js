@@ -6,6 +6,15 @@ export const key=s=>String(s||'').normalize('NFC').toLowerCase().replace(/\./g,'
 export const searchKey=s=>key(s).replace(/ð/g,'d').replace(/þ/g,'th').replace(/æ/g,'ae').normalize('NFD').replace(/\p{M}/gu,'')
 export const ktFormat=s=>s?s.slice(0,6)+'-'+s.slice(6):'Kennitala vantar'
 export const firmKey=s=>({'brunaholf':'brunaholf','slokkvitæki':'slokkvitaeki','slokkvitaeki':'slokkvitaeki','brunaholf slokkvitaeki':'slokkvitaeki'})[searchKey(s).replace(/ ehf$/,'')]||''
+// These are documents approved on the device, not the booked purchases register.
+export function isExpenseDocument(d){
+ if(!d)return false
+ const firm=firmKey(d.company),buyer=registered(d.recipientKt),issuer=registered(d.kt)
+ const ids={brunaholf:'5204172300',slokkvitaeki:'6005080400'}
+ return !!(d?.done&&d.docClass==='expense'&&firm&&['Reikningur','Kreditreikningur','Kvittun'].includes(d.kind)&&!Object.values(ids).includes(issuer)&&!firmKey(d.vendor)&&
+ (!buyer||buyer===ids[firm])&&(!firmKey(d.recipient)||firmKey(d.recipient)===firm)&&
+ (!String(d.recipient||'').trim()||firmKey(d.recipient)===firm||buyer===ids[firm]))
+}
 export const cleanDocs=(rows,firm)=>rows.filter(f=>f.felag===firm&&!f.tvitak_af&&f.stada!=='hunsad'&&['reikningur','kreditreikningur','kvittun','tollskjal'].includes(f.tegund))
 export const fmt=(v,suffix='')=>v==null||v===''||!Number.isFinite(Number(v))?'—':Number(v).toLocaleString('de-DE',{maximumFractionDigits:2})+suffix
 export const date=v=>/^\d{4}-\d{2}-\d{2}/.test(String(v))?String(v).slice(0,10).split('-').reverse().join('-'):'—'
@@ -23,7 +32,7 @@ export function movements({docs=[],sales=[],bank=[],local=[]}){
   index.get(k).push(x);items.push(x)
  }
  for(const d of local){
-  if(d.demo)continue
+  if(d.demo||!isExpenseDocument(d))continue
   const k=signature(d.no,d.date,d.amount),kt=registered(d.kt)
   const found=d.no&&d.date&&index.get(k)?.find(x=>x.currency==='ISK'&&(kt&&registered(x.kt)?kt===registered(x.kt):key(d.vendor)&&key(x.name)===key(d.vendor)))
   if(found){found.local=d.id;continue}
