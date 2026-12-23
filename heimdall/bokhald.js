@@ -1,6 +1,7 @@
 // Bókhaldsskjölin í Heimdalli (23.12.2026). Lesið beint úr /api/bok-faerslur, sömu heimild og Bókhald → Færslur.
 // AÐEINS LESTUR: engu er breytt hér og ekkert er vistað í vafranum. Flokkun og úrskurður eiga heima í Bókhaldinu.
 import {pdf,pageCanvas,displayDate} from './reader.js'
+import {seljendaStada} from './seljendur.js'
 
 const FELOG={slokkvitaeki:'Slökkvitæki',brunaholf:'Brunahólf'}
 const TEGUNDIR={reikningur:'Reikningur',kreditreikningur:'Kreditreikningur',kvittun:'Kvittun',tollskjal:'Tollskjal',okkar_reikningur:'Okkar reikningur',tilbod:'Tilboð',yfirlit_lanardrottins:'Yfirlit lánardrottins',teya_yfirlit:'Teya-uppgjör',greidsluselill:'Greiðsluseðill',annad:'Annað'}
@@ -36,13 +37,13 @@ export function merkjaGrun(list){
 export const stada=f=>f.tvitak_af?['Tvítak','']:!telstMed(f)?['Telst ekki með','']:f._grunur?['Líklegt tvítak','grunur']:f.stada==='yfirfarid'?['Yfirfarið','ok']:['Óyfirfarið','pending']
 
 const SYNA=100
-const s={ar:new Date().getFullYear(),felag:'',allt:false,leit:'',max:SYNA,gogn:null,villa:'',opid:null}
+const s={ar:new Date().getFullYear(),felag:'',allt:false,leit:'',max:SYNA,gogn:null,villa:'',opid:null,syn:'skjol',banki:null,bankiVilla:'',opinn:''}
 let el,ctx,beidni=0,opnun=0,slod=''
 const kr=(n,g)=>n==null||n===''?'—':Number(n).toLocaleString('de-DE',{maximumFractionDigits:2})+(!g||g==='ISK'?' kr.':' '+g)
 const $=q=>el.querySelector(q)
 
-async function saekja(leid){
- const r=await fetch('/api/bok-faerslur?'+leid,{credentials:'same-origin',cache:'no-store'})
+async function saekja(leid,fall='bok-faerslur'){
+ const r=await fetch('/api/'+fall+'?'+leid,{credentials:'same-origin',cache:'no-store'})
  const j=await r.json().catch(()=>({}))
  if(r.status===401||r.status===403)throw Object.assign(Error('Skráðu þig inn sem stjórnandi á Brunahólfi til að sjá bókhaldsskjölin.'),{innskraning:true})
  if(!r.ok||j.error)throw Error(j.error||'Bókhaldið svaraði ekki. Reyndu aftur.')
@@ -50,10 +51,36 @@ async function saekja(leid){
 }
 async function hlada(){
  const n=++beidni
- s.gogn=null;s.villa='';s.opid=null;teikna()
+ s.gogn=null;s.villa='';s.opid=null;s.banki=null;s.bankiVilla='';teikna()
  try{const j=await saekja('ar='+s.ar);if(n!==beidni)return;merkjaGrun(j.faerslur);s.gogn=j}
  catch(e){if(n!==beidni)return;s.villa=e}
  teikna()
+ if(s.syn==='seljendur'&&s.gogn)hladaBanka()
+}
+async function hladaBanka(){
+ if(s.banki)return
+ const n=beidni;s.bankiVilla=''
+ try{const j=await saekja('ar='+s.ar,'bok-banki');if(n!==beidni)return;s.banki=j}
+ catch(e){if(n!==beidni)return;s.bankiVilla=e.message}
+ endurteikna()
+}
+// Stöðustikan: grænt = færslur með skjali, gult = óstaðfest tillaga, autt = vantar.
+function seljendur(){
+ const {esc}=ctx
+ if(s.bankiVilla)return '<div class="zero" role="alert">'+esc(s.bankiVilla)+' <button type="button" class="link" data-bok="banki">Reyna aftur</button></div>'
+ if(!s.banki)return '<div class="zero" role="status">Sæki bankafærslur…</div>'
+ const ord=fold(s.leit).split(/\s+/).filter(Boolean)
+ const list=seljendaStada(s.banki,s.gogn.faerslur.filter(telstMed),s.felag).filter(h=>ord.every(o=>fold(h.nafn+' '+h.kt).includes(o)))
+ if(!list.length)return '<div class="zero">Engar útborganir sem þurfa skjal fundust.</div>'
+ const n=list.reduce((a,h)=>a+h.faerslur,0),p=list.reduce((a,h)=>a+h.paradar,0),sid=s.banki.faerslur.reduce((a,f)=>f.bokunardagur>a?f.bokunardagur:a,'')
+ return '<p class="bokSum"><b>'+p+'</b> af <b>'+n+'</b> útborgunum eru með skjal · vantar á <b>'+kr(list.reduce((a,h)=>a+h.vantarKr,0))+'</b> · bankinn nær til '+esc(displayDate(sid))+'</p>'+
+ list.slice(0,s.max).map(h=>{const o=s.opinn===h.lykill,pr=x=>(100*x/h.faerslur).toFixed(1)+'%'
+  return '<div class="selj"><button type="button" class="seljRod" data-bok="seljandi" data-k="'+esc(h.lykill)+'" aria-expanded="'+o+'"><span class="clip"><b>'+esc(h.nafn)+'</b><small>'+esc(h.kt||'án kennitölu')+'</small></span>'+
+  '<span class="stika" aria-hidden="true"><i style="width:'+pr(h.paradar)+'"></i><i class="gul" style="width:'+pr(h.tillogur)+'"></i></span>'+
+  '<span class="seljTal"><b>'+h.paradar+' af '+h.faerslur+'</b><small>'+h.skjol+' skjöl</small></span><span class="seljKr">'+(h.vantarKr?kr(h.vantarKr):'✓')+'</span></button>'+
+  (o?'<div class="seljOpid">'+(h.opnar.length?h.opnar.map(f=>'<div><span>'+esc(displayDate(f.bokunardagur))+'</span><span>'+esc(FELOG[f.felag]||'')+' · '+esc(f.reikningur||'')+'</span><span>'+(f.stada_skjals==='tillaga'?'tillaga bíður':'vantar skjal')+'</span><b>'+esc(kr(-Number(f.upphaed)))+'</b></div>').join(''):'<div>Allar útborganir eru með skjal.</div>')+
+  (h.skjol?'<button type="button" class="link" data-bok="skjolin" data-k="'+esc(h.kt||h.nafn)+'">Sýna skjölin ('+h.skjol+')</button>':'')+'</div>':'')+'</div>'}).join('')+
+ (list.length>s.max?'<div class="zero"><button type="button" class="link" data-bok="fleiri">Sýna fleiri ('+(list.length-s.max)+' eftir)</button></div>':'')
 }
 const flokkur=f=>{const u=(s.gogn?.undirflokkar||[]).find(x=>x.id===f.undirflokkur);return u?u.heiti:'Óflokkað'}
 
@@ -62,6 +89,7 @@ function listi(){
  const {esc,ic}=ctx
  if(s.villa)return '<div class="zero" role="alert">'+esc(s.villa.message)+(s.villa.innskraning?' <a href="/adgangar.html?next='+encodeURIComponent('/heimdall/?bokhald='+encodeURIComponent(s.leit))+'">Innskráning</a>':' <button type="button" class="link" data-bok="aftur">Reyna aftur</button>')+'</div>'
  if(!s.gogn)return '<div class="zero" role="status">Sæki bókhaldsskjöl…</div>'
+ if(s.syn==='seljendur')return seljendur()
  const list=sia(s.gogn.faerslur,s),t=samtals(list),grunur=list.filter(f=>f._grunur)
  if(!list.length){
   const falin=s.allt?0:sia(s.gogn.faerslur,{...s,allt:true}).length
@@ -89,7 +117,8 @@ function teikna(){
  el.innerHTML='<div id="bokSpjald">'+spjald()+'</div><div class="panel table"><div class="split"><h2>'+ic('BookOpen',23)+'Bókhaldsskjöl</h2><div class="tableTools bokSiur">'+
  '<select data-sia="ar" aria-label="Ár">'+[nu,nu-1,nu-2].map(a=>'<option '+(a===s.ar?'selected':'')+'>'+a+'</option>').join('')+'</select>'+
  '<select data-sia="felag" aria-label="Félag"><option value="">Bæði félög</option>'+Object.entries(FELOG).map(([k,h])=>'<option value="'+k+'" '+(k===s.felag?'selected':'')+'>'+h+'</option>').join('')+'</select>'+
- '<label class="check"><input type="checkbox" data-sia="allt" '+(s.allt?'checked':'')+'>Sýna líka tvítök og það sem telst ekki með</label></div></div><div id="bokListi">'+listi()+'</div></div>'
+ (s.syn==='skjol'?'<label class="check"><input type="checkbox" data-sia="allt" '+(s.allt?'checked':'')+'>Sýna líka tvítök og það sem telst ekki með</label>':'')+'</div></div>'+
+ '<div class="bokSyn">'+[['skjol','Skjöl'],['seljendur','Staða eftir seljanda']].map(([k,h])=>'<button type="button" data-bok="syn" data-k="'+k+'" aria-pressed="'+(s.syn===k)+'">'+h+'</button>').join('')+'</div><div id="bokListi">'+listi()+'</div></div>'
 }
 const endurteikna=()=>{const l=$('#bokListi');if(l)l.innerHTML=listi()}
 
@@ -132,6 +161,10 @@ export function bokhaldsSida(reitur,samhengi){
    else if(a==='loka'){opnun++;s.opid=null;synaSpjald();endurteikna()}
    else if(a==='fleiri'){s.max+=SYNA;endurteikna()}
    else if(a==='aftur')hlada()
+   else if(a==='syn'){s.syn=b.dataset.k;s.max=SYNA;s.opid=null;teikna();if(s.syn==='seljendur'&&s.gogn)hladaBanka()}
+   else if(a==='seljandi'){s.opinn=s.opinn===b.dataset.k?'':b.dataset.k;endurteikna()}
+   else if(a==='skjolin'){s.syn='skjol';s.max=SYNA;s.leit=b.dataset.k;teikna()}
+   else if(a==='banki'){s.bankiVilla='';endurteikna();hladaBanka()}
    else if(a==='saekja'&&slod){const l=document.createElement('a');l.href=slod;l.download=s.opid?.skra_nafn||'skjal-'+s.opid?.id+'.pdf';l.click()}
   })
   el.addEventListener('change',e=>{
@@ -143,6 +176,7 @@ export function bokhaldsSida(reitur,samhengi){
  }
  opnun++;s.opid=null
  const p=new URLSearchParams(location.search),id=Number(p.get('skjal')),yr=Number(p.get('ar'))
+ if(p.get('syn')==='seljendur')s.syn='seljendur'
  if(id&&Number.isSafeInteger(id)){
   if(yr>=new Date().getFullYear()-2&&yr<=new Date().getFullYear())s.ar=yr
   history.replaceState(null,'','?bokhald='+encodeURIComponent(s.leit))

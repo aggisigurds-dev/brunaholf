@@ -95,3 +95,8 @@ em{display:inline-flex;align-items:center;gap:5px;font-size:.85rem;font-style:no
  .appTools .financeLink svg:last-child{display:none}
  .appTools .setjaApp{flex:1 0 100%}
 }
+.bokSyn{display:flex;gap:8px;margin:0 0 12px}.bokSyn button{min-height:44px;padding:0 16px;border:1px solid #c5d0e0;border-radius:8px;background:#fff;color:#1d3557;font:inherit;cursor:pointer}.bokSyn button[aria-pressed=true]{background:#123a6e;border-color:#123a6e;color:#fff}
+.selj{border-top:1px solid #e3e9f2}.seljRod{display:grid;grid-template-columns:minmax(0,2fr) minmax(70px,2fr) 90px 120px;gap:12px;align-items:center;width:100%;min-height:52px;padding:6px 4px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.seljRod span{min-width:0}.seljRod .clip b,.seljRod .clip small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.seljRod small{display:block;color:#5a6b85;font-size:12px}.seljKr{text-align:right;white-space:nowrap}
+.stika{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#e3e9f2}.stika i{display:block;background:#1f8a4c}.stika i.gul{background:#e0a100}
+.seljOpid{padding:4px 8px 12px 20px;font-size:13px}.seljOpid>div{display:grid;grid-template-columns:90px minmax(0,1fr) 100px 100px;gap:8px;padding:4px 0}.seljOpid>div b{text-align:right}
+@media(max-width:640px){.seljRod{grid-template-columns:minmax(0,1fr) auto}.seljRod .stika{grid-column:1/-1;order:3}.seljKr{grid-column:1/-1;order:4;text-align:left}.seljOpid>div{grid-template-columns:90px 1fr auto}.seljOpid>div span:nth-child(2){display:none}}
