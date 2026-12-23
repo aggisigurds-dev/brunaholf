@@ -258,25 +258,38 @@ function csv(rows,mode,firm,year,sl,dateHeading){
 
 function report({host,mast,rep,live,data,sl,firm,year,state,go}){
  const current=live?.leidinni?.[sl?'sl':'bh']
- const monthly=sl?rep?.sl?.samtals:rep?.bh?.virdi
+ const series=sl?rep?.sl?.samtals:rep?.bh?.virdi
+ const grossSeries=sl?rep?.sl?.samtals_mvsk:rep?.bh?.virdi_mvsk
+ // The annual API appends k=ar immediately after the months elapsed, not at index 12.
+ const periods=Array.isArray(rep?.timabil)?rep.timabil:[]
+ const byPeriod=new Map(periods.map((p,i)=>[p.k,Array.isArray(series)?series[i]:null]))
+ const grossByPeriod=new Map(periods.map((p,i)=>[p.k,Array.isArray(grossSeries)?grossSeries[i]:null]))
+ const annual=byPeriod.get('ar'),annualGross=grossByPeriod.get('ar')
+ const cutoff=/^\d{4}-\d{2}-\d{2}$/.test(rep?.til||'')?rep.til:null
+ const elapsed=i=>Number(year)<Number(today.slice(0,4))||Number(year)===Number(today.slice(0,4))&&i+1<=Number(today.slice(5,7))
  const issued=data.radir.filter(x=>['paid','sent','late','historic'].includes(flag(x)))
- const amounts=fullMonths.map((_,i)=>sum(issued.filter(x=>Number(x.d?.slice(5,7))===i+1)))
+ const netSum=rows=>rows.some(x=>x.net==null||x.net===''||!Number.isFinite(Number(x.net)))?null:rows.reduce((n,x)=>n+Number(x.net),0)
+ const rowsByMonth=fullMonths.map((_,i)=>issued.filter(x=>Number(x.d?.slice(5,7))===i+1))
+ const amounts=rowsByMonth.map((rows,i)=>rows.length||elapsed(i)?sum(rows):null)
+ const nets=rowsByMonth.map((rows,i)=>rows.length||elapsed(i)?netSum(rows):null)
  const max=Math.max(1,...amounts.map(x=>Math.abs(x||0)))
- const title=sl?'Tekjur án VSK':'Áunnið virði með VSK'
- const item=(key,t,x,n)=>button(key,`<small>${t}</small><strong>${money(x)}</strong><small>${n} ${icon('ArrowRight',14)}</small>`,'ht-stat')
- const month=(m,i)=>`<div class="ht-month"><b>${m}</b><div><i style="width:${Math.abs(amounts[i]||0)*100/max}%"></i></div><span>${money(monthly?.[i])}</span>${button('m:'+i,money(amounts[i])+' '+icon('ChevronRight',16),'','aria-label="Sjá reikninga í '+m.toLowerCase()+'"')}</div>`
+ const title=sl?'Tekjur':'Áunnið virði (áætlað)'
+ const netLine=x=>`<small style="display:block;font-size:.78em;font-weight:400;opacity:.8">${x==null?'Án VSK: óstaðfest':money(x)+' án VSK'}</small>`
+ const dual=(gross,net,estimate=false)=>`<span style="display:inline-block"><b>${money(gross)}</b><small style="display:block;font-size:.78em;font-weight:400;opacity:.8">${gross==null?'Með VSK: óstaðfest':estimate?'Áætlað með 24% VSK':'Með VSK'}</small>${netLine(net)}</span>`
+ const item=(key,t,gross,net,n,estimate=false)=>button(key,`<small>${t}</small><strong>${money(gross)}</strong><small>${gross==null?'Með VSK: óstaðfest':estimate?'Áætlað með 24% VSK':'Með VSK'}</small>${netLine(net)}<small>${n} ${icon('ArrowRight',14)}</small>`,'ht-stat')
+ const month=(m,i)=>`<div class="ht-month"><b>${m}</b><div><i style="width:${Math.abs(amounts[i]||0)*100/max}%"></i></div>${dual(grossByPeriod.get('a'+(i+1)),byPeriod.get('a'+(i+1)),!sl)}${button('m:'+i,dual(amounts[i],nets[i])+' '+icon('ChevronRight',16),'','aria-label="Sjá reikninga í '+m.toLowerCase()+'"'+(amounts[i]===null&&!elapsed(i)?' disabled':''))}</div>`
  host.innerHTML=mast+`<div class="ht-cards">
- ${item('invoices','Gildir reikningar með VSK',sum(issued),num(issued.length)+' reikningar')}
- ${item('nav:rekstur',title,monthly?.[12],'Rekstrarreikningur')}
- ${item('nav:krofur','Ógreitt núna · öll ár',current?.ogreitt,'Kröfuyfirlit '+year)}
- ${item('nav:krofur','Ósent núna · öll ár',current?.osent,'Kröfuyfirlit '+year)}
+ ${item('invoices','Gildir reikningar',sum(issued),netSum(issued),num(issued.length)+' reikningar')}
+ ${item('nav:rekstur',title,annualGross,annual,cutoff?'Til '+date(cutoff)+' · Rekstrarreikningur':'Rekstrarreikningur',!sl)}
+ ${item('nav:krofur','Ógreitt núna · öll ár',current?.ogreitt,null,'Kröfuyfirlit '+year)}
+ ${item('nav:krofur','Ósent núna · öll ár',current?.osent,null,'Kröfuyfirlit '+year)}
  </div>
  ${!current||live?.leidinni?.ofullkomid||current?.aunnid_gamalt?warn('Núverandi fjármálastaða er ófullkomin eða gömul. Athugaðu fjármálayfirlitið.'):''}
- ${!monthly?warn('Rekstrarskýrsla náðist ekki.'):''}
- <div class="ht-box"><div class="ht-meta"><h2>Mánaðaryfirlit ${year}</h2>${button('invoices','Allir reikningar '+icon('ArrowRight'))}</div>
- <div class="ht-month ht-caption"><span>Mánuður</span><span></span><span>${title}</span><span>Reikningar með VSK</span></div>
+ ${!Array.isArray(series)||!byPeriod.has('ar')?warn('Rekstrarskýrsla náðist ekki eða tímabil vantar.'):''}
+ <div class="ht-box"><div class="ht-meta"><h2>Mánaðaryfirlit ${year}${cutoff?' · til '+date(cutoff):''}</h2>${button('invoices','Allir reikningar '+icon('ArrowRight'))}</div>
+ <div class="ht-month ht-caption"><span>Mánuður</span><span></span><span>${title}</span><span>Reikningar</span></div>
  ${fullMonths.map(month).join('')}</div>
- <div class="ht-foot">${sl?'Tekjur úr rekstrarskýrslu innihalda einnig staðgreiðslusölu. Fjárhæðir án VSK úr Stólpa eru áætlaðar.':'Áunnið virði úr rekstrarskýrslu miðast við unna tíma og göt.'} Reikningar miðast við útgáfudag. Smelltu á fjárhæð til að sjá reikninga mánaðarins.</div>
+ <div class="ht-foot">${sl?'Tekjur úr rekstrarskýrslu innihalda einnig staðgreiðslusölu. Fjárhæðir án VSK úr Stólpa eru áætlaðar.':'Áunnið virði miðast við unna tíma og göt. Upphæð með VSK er áætlun með 24% VSK en ekki útgefin sala. Reikningarnir eru sér mælikvarði.'} Nettó ógreiddra og ósendra krafna er óstaðfest í þessari samantekt. Reikningar miðast við útgáfudag. Smelltu á fjárhæð til að sjá reikninga mánaðarins.</div>
  <div class="ht-links">${button('nav:ar','Ársreikningur')+button('nav:vsk','VSK-yfirlit')+button('nav:banki','Bankahreyfingar')}
  ${link('./vinnsla.html?tab=tekjur&summary=1&company='+firm+'&year='+year,'Sundurliðun tekna')}
  ${link('/#rekstrarskyrsla','Rekstrarskýrsla')}${link('/#fjarmalyfirlit','Fjármálayfirlit')}</div>`

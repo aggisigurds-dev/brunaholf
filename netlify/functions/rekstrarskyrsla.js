@@ -200,7 +200,7 @@ async function saekjaAr(ar, til) {
     + `&or=(and(execution_date.gte.${fra},execution_date.lte.${til}),and(checked_date.gte.${fra},checked_date.lte.${til}))`;
   const [solur, voidRadir, timavera, pricing, ajour, holeRates, stolpi] = await Promise.all([
     // engin efri mörk: kreditnóta á næsta ári telst í mánuði frumsölunnar (regla 22.11) og iTimabilum sér um rest
-    allt('solur', `select=id,status,is_credit,credit_of,greitt_med,upphaed_an_vsk,vidskiptategund,created_at,paid_at,krafa_sent_at&created_at=gte.${fraTs}&order=id.asc`),
+    allt('solur', `select=id,status,is_credit,credit_of,greitt_med,upphaed_an_vsk,samtals,vidskiptategund,created_at,paid_at,krafa_sent_at&created_at=gte.${fraTs}&order=id.asc`),
     allt('solur', 'select=id&status=eq.void&order=id.asc'),
     allt('timavera_entries', `select=date,hours,project&date=gte.${fra}&date=lte.${til}&order=id.asc`),
     allt('pricing_guide', 'select=worksite_name,dagvinna_rate,effective_from&order=worksite_name.asc,effective_from.asc.nullsfirst,dagvinna_rate.asc'),
