@@ -74,7 +74,7 @@ function seljendur(){
  if(!list.length)return '<div class="zero">Engar útborganir sem þurfa skjal fundust.</div>'
  const n=list.reduce((a,h)=>a+h.faerslur,0),p=list.reduce((a,h)=>a+h.paradar,0),sid=s.banki.faerslur.reduce((a,f)=>f.bokunardagur>a?f.bokunardagur:a,'')
  const sk=s.banki.faerslur.filter(f=>f.upphaed<0&&f.stada_skjals==='skyring'&&(!s.felag||f.felag===s.felag)).length
- return '<p class="bokSum"><b>'+p+'</b> af <b>'+n+'</b> útborgunum eru með skjal · vantar á <b>'+kr(list.reduce((a,h)=>a+h.vantarKr,0))+'</b> · bankinn nær til '+esc(displayDate(sid))+'</p>'+
+ return '<p class="bokSum"><b>'+p+'</b> af <b>'+n+'</b> útborgunum eru með skjal · vantar á <b>'+kr(list.reduce((a,h)=>a+h.vantarKr,0))+'</b> · bankinn nær til '+esc(displayDate(sid))+(sk?' · '+sk+' greiðslur sem þurfa aðeins skýringu eru ekki taldar':'')+'</p>'+
  list.slice(0,s.max).map(h=>{const o=s.opinn===h.lykill,pr=x=>(100*x/h.faerslur).toFixed(1)+'%'
   return '<div class="selj"><button type="button" class="seljRod" data-bok="seljandi" data-k="'+esc(h.lykill)+'" aria-expanded="'+o+'"><span class="clip"><b>'+esc(h.nafn)+'</b><small>'+esc(h.kt||'án kennitölu')+'</small></span>'+
   '<span class="stika" aria-hidden="true"><i style="width:'+pr(h.paradar)+'"></i><i class="gul" style="width:'+pr(h.tillogur)+'"></i></span>'+
