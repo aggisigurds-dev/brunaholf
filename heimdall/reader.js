@@ -349,7 +349,7 @@ function invoiceRows(lines,parties){
  const ids=parties.map(x=>x?.kt).filter(Boolean)
  let inItems=false,seenHeader=false;const result=[]
  for(const [i,s] of lines.entries()){
-  let t=norm(s)
+  let t=norm(s).replace(/^\d{1,6}\.\s+/,'') // Eignaumsjón prints row ordinal, not a product code.
   if(inItems&&/^3[0-4]\d$/.test(lines[i-1]||'')&&/^(?:akstur|skyrslugerd|arsskodun)\b/.test(t))t=lines[i-1]+' '+t
   if(/(?:vorunr|vorunumer|vorulysing|vorulini|item code|description|^lysing\b)/.test(t)&&/(magn|eining|verd|upphaed|quantity|amount|vsk|price|vorunr|vorunumer|item code)/.test(t)){inItems=seenHeader=true;continue}
   if(/^(?:samtals|heildar|til greidslu|greidist|vsk\b|grand total|total\b)/.test(t)){inItems=false;continue}
