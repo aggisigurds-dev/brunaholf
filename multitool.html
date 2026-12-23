@@ -207,7 +207,11 @@
     <button id="dedup-btn" class="btn sm" title="Fljót tvítekninga-leit — les BARA nöfn (engin OCR), strípar (1)/(2)">🗂️ Tvítök (nöfn)</button>
     <button id="show-set" class="btn sm" title="Stillingar — lestur, flokkun, hvert skjölin fara">⚙️ Stillingar</button>
   </div>
-  <a href="/#bakendi" target="_top" class="muted" style="color:var(--blue-bg)">← Bakendi</a>
+  <a id="bakendi-hlekkur" href="/#bakendi" target="_top" class="muted" style="color:var(--blue-bg)">← Bakendi</a>
+  <!-- 23.12.2026: Slökkvitæki-appið (261, `br-multitool`) opnar síðuna með ?embed=1. `target="_top"` henti þá öllu appinu
+       yfir á Brunahólf; í appinu er enginn „Bakendi“ að fara aftur í, svo hlekkurinn er falinn. Hubbinn sjálfur (flipinn
+       „Skjala-multitool“, rammi án ?embed=1) heldur honum eins og áður. -->
+  <script>if (/[?&]embed=1(&|$)/.test(location.search)) { var _bh = document.getElementById('bakendi-hlekkur'); if (_bh) _bh.style.display = 'none'; }</script>
 </div>
 
 <div class="wrap">
