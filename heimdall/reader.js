@@ -182,8 +182,8 @@ const ktPattern=/\b(\d{6}[- ]?\d{4})\b/g
 const kts=s=>[...String(s??'').matchAll(ktPattern)].map(m=>m[1].replace(/\D/g,''))
 const regName=/([\p{L}\d][\p{L}\d .&'’()+/-]{0,65}?\s(?:ehf|hf|sf|slf|ltd|inc|llc|gmbh)\.?)(?=\s|[,;|•]|$)/iu
 const roles={
- seller:/^(?:seljandi|birgir|útgefandi|vendor|supplier|issuer|seller|sold by|from|þjónustuaðili)(?=\s|[:–-]|$)\s*[:–-]?\s*/i,
- buyer:/^(?:viðskiptavinur|kaupandi|greiðandi|viðtakandi|customer|bill[ -]to|payer|recipient|heiti fyrirtækis)(?=\s|[:–-]|$)\s*[:–-]?\s*/i
+ seller:/^(?:seljandi|birgir|útgefandi|vendor|supplier|issuer|seller|sold by|from|þjónustuaðili|verktaki)(?=\s|[:–-]|$)\s*[:–-]?\s*/i,
+ buyer:/^(?:viðskiptavinur|kaupandi|greiðandi|viðtakandi|customer|bill[ -]to|payer|recipient|heiti fyrirtækis|verkkaupi)(?=\s|[:–-]|$)\s*[:–-]?\s*/i
 }
 const partyRole=s=>Object.keys(roles).find(k=>roles[k].test(s))
 const partyName=s=>s.match(regName)?.[1]?.trim()||(/^.{2,75}$/.test(s)&&!kts(s).length&&!/^(?:kt\b|kennitala|vsk\b|sími|gsm|s.?:|reikn|invoice|dagsetning|dags|gjalddagi|eindagi|samtals|til greiðslu|vörunr|magn|skýrslu|úttekt)/i.test(s)?s.split(/\s{2,}|[,;|]|\s+kt\.?|\s+kennitala/i)[0].trim():'')
@@ -223,7 +223,7 @@ function labelledParty(lines,role){
   for(const seg of segments){
    if(!seg||roles[other].test(seg))continue
    const ids=kts(seg)
-   if(ids.length===1&&(!kt||kt===ids[0])&&(idLine(seg)||/^(?:.*ehf\.?|.*hf\.?)\s+(?:kt\.?|kennitala)\b/i.test(seg)))kt=ids[0]
+   if(ids.length===1&&(!kt||kt===ids[0])&&(idLine(seg)||/(?:^|[\s,;|])(?:kt\.?|kennitala)\s*[:.–-]?\s*\d{6}[- ]?\d{4}\b/i.test(seg)))kt=ids[0]
    else if(ids.length&&kt&&(!ids.includes(kt)))break
    if(!name&&!/^(?:verkstaður|skoðunarstaður|staðsetning)\s*:/i.test(seg))name=partyName(seg)
    else if(regName.test(seg)&&partyName(seg)!==name)break
@@ -353,7 +353,7 @@ function invoiceRows(lines,parties){
   if(inItems&&/^3[0-4]\d$/.test(lines[i-1]||'')&&/^(?:akstur|skyrslugerd|arsskodun)\b/.test(t))t=lines[i-1]+' '+t
   if(/(?:vorunr|vorunumer|vorulysing|vorulini|item code|description|^lysing\b)/.test(t)&&/(magn|eining|verd|upphaed|quantity|amount|vsk|price|vorunr|vorunumer|item code)/.test(t)){inItems=seenHeader=true;continue}
   if(/^(?:samtals|heildar|til greidslu|greidist|vsk\b|grand total|total\b)/.test(t)){inItems=false;continue}
-  if(/^(?:seljandi|birgir|utgefandi|vidskiptavinur|kaupandi|greidandi|vidtakandi|kennitala|kt\b|vsk nr|simi|heimilisfang|reikn|invoice|dagsetning|gjalddagi|eindagi|tilvisun|vegna|athugasemdir)/i.test(t)||kts(s).some(k=>ids.includes(k))||names.some(n=>n&&t.startsWith(n))||ownName(partyName(s))||regName.test(s))continue
+  if(partyRole(s)||/^(?:seljandi|birgir|utgefandi|vidskiptavinur|kaupandi|greidandi|vidtakandi|kennitala|kt\b|vsk nr|simi|heimilisfang|reikn|invoice|dagsetning|gjalddagi|eindagi|tilvisun|vegna|athugasemdir)/i.test(t)||kts(s).some(k=>ids.includes(k))||names.some(n=>n&&t.startsWith(n))||ownName(partyName(s))||regName.test(s))continue
   const fee=/^(?:\d{2,6}\s+)?(?:akstur|skyrslugerd)(?=\s|\/|,|$)/.test(t)&&(inItems||/^(?:\d{2,6}\s+)?(?:akstur|skyrslugerd(?:[ /]+og vottun|\/vottun)?)(?:\s+(?:\d|kr\b|isk\b|st[k.]|klst|ferd|x).*)?$/.test(t))
   const product=/^(?:\d{2,8}\s+)?(?:hle[dð]sla|yfirferd|slokkvitaeki|eldvarnarteppi|eldteppi|duft|lettvatn|co2|arsskodun|skodun|eftirlit|brunavidvorun|brunakerf)/.test(t)
   const rowText=t.replace(/^\d{2,8}\s+/,'')
@@ -369,6 +369,29 @@ const alarm=s=>/brunakerf|brunavidvorun|brunabodakerf|fire alarm/.test(s)
 const extinguisher=s=>/slokkvitaekj|slokkvitaeki|fire extinguisher/.test(s)
 const reportHeading=s=>/^(?:(?:slokkvitaekj[a-z]*|brunakerf[a-z]*|brunavidvorun[a-z]*)\s*[-–:]?\s*)?(?:uttektarskyrsla|skodunarskyrsla|ars?skodunarskyrsla|thjonustuskyrsla|skyrsla\s+(?:um|vegna|fyrir)|(?:arsskodun|uttekt|skodun)\s+(?:a\s+)?(?:slokkvitaekj|brunakerf|brunavidvorun)|inspection report)/.test(s)
 const invoiceHeading=s=>/^(?:(?:sala\s*[-–]\s*)?(?:kredit)?reikningur|(?:sales\s+)?invoice|credit note|kvittun|receipt)(?:\b|[:.])/.test(s)
+
+// Report-specific issuer evidence: older and current inspections may print only the address/phone/KT
+// at the top and identify the provider in the inspection text/signature. Never apply this to an invoice.
+function reportProvider(lines,reportTitles){
+ if(!reportTitles.length)return null
+ const header=lines.slice(0,12)
+ const candidates=header.flatMap((line,i)=>{
+  if(partyRole(line)==='buyer'||partyRole(header[i-1]||'')==='buyer')return []
+  const m=line.match(/(?:^|[\s,;|])(?:kt\.?|kennitala)\s*[:.–-]?\s*(\d{6}[- ]?\d{4})(?!\d)/i)
+  const id=m?.[1]?.replace(/\D/g,'')
+  return Object.hasOwn(ownByKt,id)?[id]:[]
+ })
+ const ids=[...new Set(candidates)]
+ if(ids.length!==1)return null
+ const signatures=[]
+ for(const line of lines){
+  const m=norm(line).match(/(?:fyrir\s+hond|yfirfarin?\s+af|yfirfarid\s+af|framkvaemt\s+af|skodad\s+af|uttekt\s+af)\s+(brunaholf slokkvitaeki|slokkvitaeki|brunaholf)\s+ehf\.?(?=\s|$|[.,;])/)
+  if(m)signatures.push(ownName(m[1]+' ehf.'))
+ }
+ const signers=[...new Set(signatures.filter(Boolean))]
+ return signers.length===1&&signers[0]===ids[0]?validParty(ownByKt[ids[0]],ids[0]):null
+}
+
 function classifyDocument(lines,data){
  const review=(classificationReason)=>({docClass:'review',classificationReason,detectedCompany:'',recipient:'',recipientKt:''})
  if(!lines.length)return review('Enginn lesanlegur texti.')
@@ -376,6 +399,8 @@ function classifyDocument(lines,data){
  const invoiceIds=[...new Set(lines.flatMap(line=>[...line.matchAll(/(?:reiknings?\s*(?:númer|nr)|reikn\.?\s*(?:nr|númer)|reikningur\s*(?:nr|númer)|invoice\s*(?:number|no|nr))\.?\s*[:#-]?\s*([a-z]{0,8}(?:[-/]\s*)?\d[\w/-]*)/gi)].map(m=>m[1].toUpperCase())).filter(Boolean))]
  if(invoiceIds.length>1)return review('Fleiri en eitt reikningsnúmer fannst; staðfestu hvort skráin sé samsett.')
  const reportTitles=titleLines.filter(reportHeading)
+ // Legacy alarm annual/acceptance report splits the title across two adjacent lines.
+ for(const [i,title] of titleLines.entries())if(/^(?:vidtokuprof(?:\s*[\/-]\s*arleg profun)?|arleg profun)\b/.test(title)&&alarm(title+' '+(titleLines[i+1]||'')))reportTitles.push(title+' '+(titleLines[i+1]||''))
  const financialTitle=titleLines.some(invoiceHeading)||lines.map(norm).some(s=>/^(?:reikningur|kreditreikningur|invoice|credit note)$/.test(s))||
  !!(data.no&&data.amount&&lines.some(s=>/^(?:reiknings?\s*(?:nr|númer)|reikn\.?\s*nr|invoice\s*(?:no|number)|reikningur\s+[a-z]{0,8}[- ]?\d)\b/i.test(s)))
  if(reportTitles.length&&financialTitle&&data.amount)return review('Bæði skýrsluhaus og reikningshaus fundust; staðfestu tegund skjals.')
@@ -389,6 +414,8 @@ function classifyDocument(lines,data){
   issuer=ledger.issuer;buyer=ledger.buyer
  }
  const explicitId=explicitIssuerId(lines,issuer,buyer);if(explicitId)issuer=explicitId
+ const signedReport=reportProvider(lines,reportTitles)
+ if(signedReport&&(!issuer?.name&&!issuer?.kt||ownName(issuer?.name)===signedReport.kt&&!issuer?.kt))issuer=signedReport
  const incomingLegacy=legacyIncoming(lines,issuer,buyer)
  if(incomingLegacy){issuer=incomingLegacy.issuer;buyer=incomingLegacy.buyer}
  if(!issuer||!issuer.kt){
