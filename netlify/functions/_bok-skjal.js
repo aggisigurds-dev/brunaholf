@@ -60,7 +60,7 @@ async function skra(B, f, b, hver, event) {
   let lestur = false;
   try {
     const h = event.headers || {};
-    const k = await fetch((process.env.URL || 'https://brunaholf.netlify.app') + '/.netlify/functions/bok-skjal-lesa-background?id=' + ny.id, { method: 'POST', headers: { cookie: h.cookie || h.Cookie || '' } });
+    const k = await fetch((process.env.URL || 'https://brunaholf.netlify.app') + '/.netlify/functions/bok-skjal-lesa-background?id=' + ny.id, { method: 'POST', headers: { cookie: h.cookie || h.Cookie || '', 'x-hub-toki': '' } });   // tómur tóki: annars gengur þjóns-tóki _vord fyrir kökunni → 403
     lestur = k.status === 202 || k.ok;
   } catch (_) {}
   return B.json(200, { ok: true, id: ny.id, lestur });

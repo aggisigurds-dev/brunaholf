@@ -62,7 +62,7 @@ async function lesaSkjal(r, b, hver, event) {
     felag: ['brunaholf', 'slokkvitaeki'].includes(b.felag) ? b.felag : null, samantekt: 'Úr innhólfinu, ólesið.' }) });
   if (!til.ai) {
     const h = (event && event.headers) || {};
-    await fetch((process.env.URL || 'https://brunaholf.netlify.app') + '/.netlify/functions/bok-skjal-lesa-background?id=' + til.id, { method: 'POST', headers: { cookie: h.cookie || h.Cookie || '' } });
+    await fetch((process.env.URL || 'https://brunaholf.netlify.app') + '/.netlify/functions/bok-skjal-lesa-background?id=' + til.id, { method: 'POST', headers: { cookie: h.cookie || h.Cookie || '', 'x-hub-toki': '' } });   // tómur tóki: annars gengur þjóns-tóki _vord fyrir kökunni → 403
   }
   await patch(r.id, { stada: 'tilbuid', lokid_at: nuna(), lokid_af: hver, nidurstada: (var_til ? 'Var þegar til sem skjal ' : 'Skráð sem skjal ') + til.id });
   return B.json(200, { ok: true, id: til.id, til_adur: var_til });
