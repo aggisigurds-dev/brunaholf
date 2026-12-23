@@ -101,6 +101,10 @@ body.an-lock #jvt-launch,body.an-lock #jvt-panel{display:none!important}
 .an-ov .an-sp .an-stj.an-stj-a{color:var(--acc-hi)}.an-ov .an-sp .an-stj.an-stj-a svg{fill:currentColor}
 .an-ov .an-sp .an-h.an-h-up{color:var(--acc-hi)}
 .an-ov .an-sp .an-cs.an-cs-up{background:rgba(255,255,255,.03)}
+.an-ov .an-sp .an-toc{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:4px;padding:6px 0;margin-bottom:2px;background:rgba(0,0,0,.92);border-bottom:1px solid var(--edge)}
+.an-ov .an-sp .an-toc-b{font:inherit;font-size:9.5px;letter-spacing:.04em;padding:3px 7px;border:1px solid var(--edge);background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.an-ov .an-sp .an-toc-b:hover,.an-ov .an-sp .an-toc-b:focus-visible{color:var(--acc-hi);border-color:var(--acc)}
+@media (pointer:coarse){.an-ov .an-sp .an-toc-b{min-height:30px;font-size:11px;padding:5px 9px}}
 @media (pointer:coarse){.an-ov .an-sp .an-cs .an-lnk{min-height:40px;min-width:64px;font-size:11px}.an-ov .an-sp .an-stj{width:40px;height:40px}.an-ov .an-sp .an-stj svg{width:20px;height:20px}.an-ov .an-leit{font-size:16px;min-height:44px}}
 /* Staðapunktur (04.11.2026): grænn ≤ 24 klst · gulur ≤ 7 d · rauður ekki kallaður */
 .an-ov .st{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);box-shadow:0 0 6px var(--bad-in);vertical-align:middle;margin-right:5px;flex:none}

@@ -1,6 +1,6 @@
 {
   "_lysing": "Claude-skipanir á agentaborðinu í Jarvis (flipinn „Claude-skipanir“ í mælalínu agentanetsins, js/agentanet.js). Það sem Agnar skrifar í Claude-lotu og hvernig það er ræst. Bættu línu hér þegar ný skipun, skill eða plugin er sett upp. Skills og agentar í agentaskránni (js/agents-registry.js) birtast sjálfkrafa neðst og eiga ekki heima hér.",
-  "uppfaert": "2026-12-13",
+  "uppfaert": "2026-12-18",
   "hopar": [
     {
       "heiti": "Ráðgjafi og smíði",
@@ -123,7 +123,9 @@
         { "skipun": "/anthropic-skills:canvas-design", "hvad": "Plaköt og myndverk sem PNG eða PDF.", "hvar": "alls staðar" },
         { "skipun": "/dataviz", "hvad": "Gröf og mælaborð sem líta vel út og eru rétt lesin.", "hvar": "alls staðar" },
         { "skipun": "/mockup-i-sidu", "hvad": "ChatGPT-mynd af hluta síðu verður að breytingu án þess að gæðin hrynji.", "hvar": "slokkvitaeki" },
-        { "skipun": "/utlitsvel", "hvad": "Þú dregur til á striga og Claude setur aðeins þær breytingar í kóðann.", "hvar": "slokkvitaeki" }
+        { "skipun": "/utlitsvel", "hvad": "Þú dregur til á striga og Claude setur aðeins þær breytingar í kóðann.", "hvar": "slokkvitaeki" },
+        { "skipun": "/impeccable", "hvad": "Hönnunarorðaforði fyrir kóðandi agent: polish/bolder/critique/audit — grípur AI-slor áður en það fer í loftið. Settu upp fyrst, sjá „Setja upp á hinni tölvunni“.", "hvar": "alls staðar" },
+        { "skipun": "/design-taste-frontend", "hvad": "Stílstefna, tilvísunarmyndir og vafrapróf svo síður verði ekki eins og allar hinar AI-síðurnar (úr taste-skill). Settu upp fyrst, sjá „Setja upp á hinni tölvunni“.", "hvar": "alls staðar" }
       ]
     },
     {
@@ -181,7 +183,9 @@
       "lysing": "Skipanir í PowerShell, ekki í lotu. Ein lína í einu.",
       "skipanir": [
         { "skipun": "npx -y skills@latest add shadcn/improve -g -a claude-code --skill improve --copy -y", "hvad": "Setur upp /improve.", "hvar": "PowerShell" },
-        { "skipun": "claude plugin marketplace add HKUDS/CLI-Anything; claude plugin install cli-anything@cli-anything", "hvad": "Setur upp /cli-anything.", "hvar": "PowerShell" }
+        { "skipun": "claude plugin marketplace add HKUDS/CLI-Anything; claude plugin install cli-anything@cli-anything", "hvad": "Setur upp /cli-anything.", "hvar": "PowerShell" },
+        { "skipun": "npx impeccable install --providers=claude --scope=global", "hvad": "Setur upp /impeccable. Spyr um project/global ef þú sleppir --scope.", "hvar": "PowerShell" },
+        { "skipun": "npx skills add Leonxlnx/taste-skill --skill design-taste-frontend", "hvad": "Setur upp /design-taste-frontend.", "hvar": "PowerShell" }
       ]
     }
   ]

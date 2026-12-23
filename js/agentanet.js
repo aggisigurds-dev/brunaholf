@@ -558,9 +558,13 @@
         // Uppáhald efst, í þeirri röð sem stjarnan var sett (elsta fyrst). Lína sem er horfin úr listanum birtist ekki.
         var fav = Object.keys(fm).filter(function (id) { return byId[id]; }).sort(function (a, b) { return favTs(a) - favTs(b); });
         var favSyn = fav.filter(function (id) { return passar(byId[id]); });
-        if (favSyn.length) { fundid += favSyn.length; h += '<div class="an-h an-h-up">Uppáhald <span>' + favSyn.length + ' · stjarnan tekur línu út</span></div>' + favSyn.map(function (id) { return claudeLina(byId[id], true, true); }).join(''); }
-        else if (window.Vidmot && !q && !fav.length) h += '<div class="an-tom">Smelltu á stjörnuna við línu og hún kemur hingað, efst. Valið er eins á öllum tölvunum og í símanum.</div>';
-        hopar.forEach(function (g) {
+        // Efnisyfirlit (13.12.2026, Agnar: stökkva milli flokka): einn hnappur per sýnilegan flokk, stekkur ofan í hann.
+        var efni = [];
+        if (favSyn.length) {
+          fundid += favSyn.length;
+          efni.push({ id: 'an-ch-up', heiti: 'Uppáhald', html: '<div class="an-h an-h-up" id="an-ch-up">Uppáhald <span>' + favSyn.length + ' · stjarnan tekur línu út</span></div>' + favSyn.map(function (id) { return claudeLina(byId[id], true, true); }).join('') });
+        } else if (window.Vidmot && !q && !fav.length) h += '<div class="an-tom">Smelltu á stjörnuna við línu og hún kemur hingað, efst. Valið er eins á öllum tölvunum og í símanum.</div>';
+        hopar.forEach(function (g, i) {
           var lin = '', gHit = !!(q && g.leit && g.leit.indexOf(q) !== -1);
           g.linur.forEach(function (l) {
             var adal = gHit || passar(l.rod), dLin = l.born.filter(function (b) { return adal || passar(b); });
@@ -569,8 +573,10 @@
             lin += claudeLina(l.rod, !!fm[l.rod.id]);
             dLin.forEach(function (b) { lin += claudeLina(b, !!fm[b.id]); });
           });
-          if (lin) h += '<div class="an-h">' + esc(g.heiti) + (g.lysing ? ' <span>' + esc(g.lysing) + '</span>' : '') + '</div>' + lin;
+          if (lin) { var gid = 'an-ch-' + i; efni.push({ id: gid, heiti: g.heiti, html: '<div class="an-h" id="' + gid + '">' + esc(g.heiti) + (g.lysing ? ' <span>' + esc(g.lysing) + '</span>' : '') + '</div>' + lin }); }
         });
+        if (efni.length > 1) h += '<nav class="an-toc">' + efni.map(function (e) { return '<button type="button" class="an-toc-b" data-jump="' + e.id + '">' + esc(e.heiti) + '</button>'; }).join('') + '</nav>';
+        h += efni.map(function (e) { return e.html; }).join('');
         if (!fundid) h += '<div class="an-tom">Ekkert fannst fyrir „' + esc(claudeLeit) + '“.</div>';
         h += '<p class="dim">Skástriksskipun skrifarðu fremst í lotu. Agent kallarðu með kveikjuorði eða „Notaðu &lt;nafn&gt;“. „alls staðar“ = hvaða mappa sem er; annars þarf lotan að vera í repóinu. Listinn uppfærður ' + esc(j.uppfaert || '—') + '.</p>';
         var leitVirk = document.activeElement && document.activeElement.id === 'an-claude-leit';
@@ -583,6 +589,8 @@
       claudeAftur = function () { if (box.isConnected) teikna(); };
       if (window.Vidmot && !claudeVid) { claudeVid = true; Vidmot.vid(function () { if (claudeAftur) claudeAftur(); }); if (Vidmot.hlada) Vidmot.hlada(); }
       box.onclick = function (ev) {
+        var jmp = ev.target.closest('[data-jump]');
+        if (jmp) { var t = box.querySelector('#' + jmp.getAttribute('data-jump')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
         var s = ev.target.closest('[data-stjarna]');
         if (s) {
           var id = s.getAttribute('data-stjarna'), varFav = s.classList.contains('an-stj-a'), iUp = !!s.closest('.an-cs-up');
