@@ -9,6 +9,18 @@ const json=(code,data)=>({statusCode:code,headers:{'Content-Type':'application/j
 function fail(msg,status=400){throw Object.assign(new Error(msg),{status,publicMessage:msg})}
 const quoted=s=>"'"+String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'"
 const fields='id,name,mimeType,size,parents,trashed,ownedByMe,shared,sha256Checksum,appProperties'
+// 2026 cost folders are separated by verified buyer company. Never fall back to the mixed source folders for that year.
+// Older years retain the previous naming convention only when there is no structured cost parent.
+async function resolveCostFolder(folder,company,year){
+ if(!Object.hasOwn(named,company)||!/^20\d\d$/.test(String(year)))fail('Veldu félag og rétt reikningsár.')
+ const root=await folder('root','---Master-- reikningar bokhald')
+ if(!root)return null
+ const cost=await folder(root.id,'Kostnaðarreikningar '+year)
+ if(cost)return await folder(cost.id,named[company])||null
+ if(String(year)==='2026')return null
+ return await folder(root.id,named[company]+' '+year)||null
+}
+exports._resolveCostFolder=resolveCostFolder
 async function execute(input,token){
  const api=async(path,options={},upload=false)=>{
   const res=await fetch('https://www.googleapis.com/'+(upload?'upload/':'')+'drive/v3/files'+path,{...options,headers:{Authorization:'Bearer '+token,...options.headers},signal:AbortSignal.timeout(12000)})
@@ -47,11 +59,7 @@ async function execute(input,token){
   const parent=await folder('root','Heimdall',creating)
   box=parent&&await folder(parent.id,'Innbox',creating)
  }
- async function output(company,year){
-  if(!Object.hasOwn(named,company)||!/^20\d\d$/.test(String(year)))fail('Veldu félag og rétt reikningsár.')
-  const root=await folder('root','---Master-- reikningar bokhald')
-  return root&&await folder(root.id,named[company]+' '+year)
- }
+ const output=(company,year)=>resolveCostFolder(folder,company,year)
  if(input.action==='status'||creating){
   const year=new Date().getUTCFullYear()
   const dirs=await Promise.all(Object.keys(named).map(async k=>{
