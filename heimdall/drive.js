@@ -1,3 +1,4 @@
+import {isExpenseDocument,firmKey} from './gogn.js'
 const labels={brunaholf:'Brunahólf',slokkvitaeki:'Slökkvitæki'}
 const $=s=>document.querySelector(s)
 const limit=4*1024*1024
@@ -9,7 +10,7 @@ async function request(action,args={}){
 }
 function base64(blob){return new Promise((resolve,reject)=>{const f=new FileReader();f.onload=()=>resolve(f.result.split(',')[1]);f.onerror=()=>reject(f.error);f.readAsDataURL(blob)})}
 export function drivePanel({title,btn}){
- return '<section class="panel pane drive">'+title('Google Drive','Cloud')+btn('driveSource','Inntak félags','Cloud','sourceLink')+'<p>Stjórnendur geta sótt skjöl úr Heimdall / Innbox og vistað samþykkt afrit í bókhaldsmöppu félagsins. Hámark 4 MB á skjal.</p><div class="actions wrap">'+btn('driveStatus','Prófa tengingu','RefreshCw')+'<a href="/adgangar.html?next=%2Fheimdall%2F">Innskráning í Brunahólf</a></div><div id="driveStatus"></div></section>'
+ return '<section class="panel pane drive">'+title('Google Drive','Cloud')+btn('driveSource','Inntak félags','Cloud','sourceLink')+'<p>Stjórnendur geta sótt skjöl úr Heimdall / Innbox og vistað staðfesta kostnaðarreikninga í bókhaldsmöppu kaupandafélagsins. Hámark 4 MB á skjal.</p><div class="actions wrap">'+btn('driveStatus','Prófa tengingu','RefreshCw')+'<a href="/adgangar.html?next=%2Fheimdall%2F">Innskráning í Brunahólf</a></div><div id="driveStatus"></div></section>'
 }
 export async function drive(action,el,{d,btn,esc,modal,dialog,get,save,prefs,savePrefs,processFiles,render,flash,nameOf,rows}){
  if(action==='driveSource')return sourceBrowser({btn,esc,modal,dialog,processFiles,rows,flash},/slökkvitæki/i.test(prefs.company)?'slokkvitaeki':'brunaholf')
@@ -36,13 +37,13 @@ export async function drive(action,el,{d,btn,esc,modal,dialog,get,save,prefs,sav
  }else if(action==='driveSend'){
   if(!d||d.demo)throw Error('Veldu eigið skjal.')
   const yr=d.date?.slice(0,4)
-  const key=Object.keys(labels).find(k=>d.company?.toLowerCase().startsWith(labels[k].toLowerCase()))
-  modal('<h2>Vista afrit á Google Drive</h2><p>Frumritið helst óbreytt. Stjórnandaaðgangur í Brunahólfi er nauðsynlegur.</p>'+btn('driveInbox','Heimdall / Innbox','Inbox','primary')+(d.done&&yr?'<p>Veldu bókhaldsmöppu fyrir samþykkt skjal.</p><label>Félag<select id="driveCompany"><option value="">Veldu félag</option>'+Object.keys(labels).map(k=>'<option value="'+k+'" '+(k===key?'selected':'')+'>'+labels[k]+' '+esc(yr)+'</option>').join('')+'</select></label>'+btn('driveOutput','Vista í bókhaldsmöppu','Upload','primary'):'<p>Til að velja bókhaldsmöppu þarf að samþykkja skjalið með dagsetningu.</p>')+'<p id="driveStatus" role="status"></p>')
+  const key=firmKey(d.company)
+  modal('<h2>Vista afrit á Google Drive</h2><p>Frumritið helst óbreytt. Stjórnandaaðgangur í Brunahólfi er nauðsynlegur.</p>'+btn('driveInbox','Heimdall / Innbox','Inbox','primary')+(isExpenseDocument(d)&&yr?'<p>Veldu bókhaldsmöppu fyrir samþykktan kostnaðarreikning.</p><label>Félag<select id="driveCompany"><option value="">Veldu félag</option>'+Object.keys(labels).filter(k=>k===key).map(k=>'<option value="'+k+'" selected>'+labels[k]+' '+esc(yr)+'</option>').join('')+'</select></label>'+btn('driveOutput','Vista í bókhaldsmöppu','Upload','primary'):'<p>Aðeins staðfestir innkaupareikningar með réttu kaupandafélagi og dagsetningu fara í kostnaðarmöppu. Sölureikninga, skýrslur og óviss skjöl má geyma í innhólfi eða sækja á tæki.</p>')+'<p id="driveStatus" role="status"></p>')
  }else if(action==='driveInbox'||action==='driveOutput'){
   const file=await get('files',d.id)
   if(file.size>limit)throw Error('Hámark í Drive-tengingu er 4 MB. Sæktu skjalið og vistaðu það handvirkt.')
   const output=action==='driveOutput',company=$('#driveCompany')?.value,year=d.date?.slice(0,4)
-  if(output&&(!d.done||!year||!company))throw Error('Veldu félag og dagsetningu.')
+  if(output&&(!isExpenseDocument(d)||!year||!company||firmKey(d.company)!==company))throw Error('Staðfestu fyrst kostnaðarreikning, dagsetningu og rétt kaupandafélag.')
   const destination=output?'output':'inbox',name=output?nameOf(d):d.original.replace(/[/\\\x00-\x1F]/g,'-').replace(/\.[^.]+$/,'').slice(0,145)+'.'+d.ext
   if(!confirm('Vista '+name+' í '+(output?labels[company]+' '+year:'Heimdall / Innbox')+'?'))return
   status('Vista afrit…')
@@ -69,7 +70,7 @@ async function sourceBrowser(ctx,sourceCompany){
   const result=await page(history.at(-1))
   if(!active())return
   const entries=result.files
-  box.innerHTML='<p>Veldu reikninga til að lesa og geyma í þessum vafra. Frumrit á Google Drive haldast óbreytt.</p>'+
+  box.innerHTML='<p>Veldu skjöl til að lesa og geyma í þessum vafra. Frumrit á Google Drive haldast óbreytt.</p>'+
    '<div class="split"><label class="check"><input type="checkbox" id="allOnPage">Velja síðu</label><small>Síða '+history.length+'</small></div>'+
    '<div class="sourceFiles">'+(entries.map((f,i)=>{
     const seen=known.has(f.hash)
