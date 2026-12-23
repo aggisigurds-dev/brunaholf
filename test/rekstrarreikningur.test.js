@@ -470,3 +470,24 @@ test('fallið: ein heimild bregst → hún verður ómælt með ástæðu, hitt 
   assert.equal(b.body.rekstur.brunaholf.linur.find((l) => l.id === 'tekjur').ar.kr, null, 'Brunahólf-tekjur ómældar, ekki 0');
   assert.match(b.body.rekstur.brunaholf.linur.find((l) => l.id === 'tekjur').manudir[0].skyr, /brást/);
 });
+
+// ---------------------------------------------------------------- m. vsk við hlið án vsk (Agnar 23.12.2026: hetjukassar m. vsk)
+test('tekjur m. vsk: Stólpi nákvæm upphæð, app = samtals; á-ekki-við mánuðir null; árið = summa', () => {
+  const r = M.reksturFelags('slokkvitaeki', per, { ...g1, stolpi: [{ dags: '2026-05-05', upphaed: 1240 }, { dags: '2026-03-02', upphaed: 2480 }], kostnadur: [] });
+  const tek = r.linur.find((l) => l.id === 'tekjur'), app = r.linur.find((l) => l.id === 'tekjur_app');
+  assert.equal(tek.mvsk.manudir[0], null, 'janúar á ekki við');
+  assert.equal(tek.mvsk.manudir[2], 2480, 'mars: Stólpi m. vsk óbreytt (ekki ÷ 1,24)');
+  assert.equal(tek.mvsk.manudir[4], 1240 + app.mvsk.manudir[4]);
+  assert.equal(tek.mvsk.ar, tek.mvsk.manudir.reduce((a, v) => a + (v || 0), 0));
+  assert.ok(tek.mvsk.ar > tek.ar.kr, 'm. vsk er hærri en án vsk');
+});
+test('tekjur m. vsk Brunahólfs: upphaed_total; vanti hún í mánuði er árið ómælt (null), aldrei hálf summa', () => {
+  const g = { ...g1, stolpi: [], kostnadur: [], paydayBh: [inv('1', 'PAID', '2026-06-04', 5000, { upphaed_total: 6200 }), inv('2', 'SENT', '2026-07-02', 1000, { upphaed_total: 1240 })] };
+  const tek = M.reksturFelags('brunaholf', per, g).linur.find((l) => l.id === 'tekjur');
+  assert.equal(tek.mvsk.manudir[5], 6200);
+  assert.equal(tek.mvsk.ar, 7440);
+  const g2 = { ...g, paydayBh: [inv('1', 'PAID', '2026-06-04', 5000, { upphaed_total: 6200 }), inv('2', 'SENT', '2026-07-02', 1000)] };
+  const t2 = M.reksturFelags('brunaholf', per, g2).linur.find((l) => l.id === 'tekjur');
+  assert.equal(t2.mvsk.manudir[6], null);
+  assert.equal(t2.mvsk.ar, null);
+});

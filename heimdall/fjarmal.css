@@ -109,3 +109,8 @@ dialog{position:fixed;max-height:86dvh;width:min(530px,94vw);color:var(--ink);pa
 }
 
 .setjaApp{margin-bottom:9px}.installation{max-width:min(420px,94vw)}
+
+/* 23.12.2026: m. VSK stórt, án VSK smátt; fyrra ár til samanburðar */
+.metrics small .sub{display:block;margin-top:2px;color:#5b6f86;font-weight:500}.summary b small{font-weight:500;color:#5b6f86;margin-left:6px;font-size:12px}
+.bar.cur{width:38%;left:52%}.bar.prev{width:38%;left:10%;background:#c9daf0;box-shadow:none}
+.legend{display:inline-flex;align-items:center;gap:4px;margin-left:10px}.legend i{width:10px;height:10px;border-radius:2px;background:#1f6fe0;display:inline-block}.legend.prev i{background:#c9daf0}

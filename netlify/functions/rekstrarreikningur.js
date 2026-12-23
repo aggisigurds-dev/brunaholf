@@ -49,7 +49,7 @@ async function saekja(ar, idag) {
     saf('vorur', () => allt('vorur?select=id,nafn,flokkur,virkt,birgdir,kostnadarverd,kostnadarverd_heimild,kostnadarverd_aaetlun&order=id.asc')),
     saf('stolpi', () => allt(`stolpi_reikningar?select=dags,upphaed&dags=gte.${fra}&dags=lte.${til}&order=dags.asc,reikn_nr.asc,upphaed.asc`)),
     saf('stolpiOpid', () => allt('stolpi_reikningar?select=opid_upphaed&stada=eq.opid_vid_yfirtoku&order=reikn_nr.asc')),
-    saf('paydayBh', () => allt(`invoices?select=tilvisun,status,source,utgafudagur,gjalddagi,hofudstoll&source=eq.payday&status=in.(PAID,SENT,CANCELLED,CREDIT,DRAFT)&or=(utgafudagur.gte.${fra},and(utgafudagur.is.null,gjalddagi.gte.${fra}))&order=id.asc`)),
+    saf('paydayBh', () => allt(`invoices?select=tilvisun,status,source,utgafudagur,gjalddagi,hofudstoll,upphaed_total&source=eq.payday&status=in.(PAID,SENT,CANCELLED,CREDIT,DRAFT)&or=(utgafudagur.gte.${fra},and(utgafudagur.is.null,gjalddagi.gte.${fra}))&order=id.asc`)),
     saf('kostnadur', () => allt(`v_bok_innkaup?select=id,felag,dags,flokkur,tegund,upphaed,upphaed_an_vsk,gjaldmidill,stada,bank_tx_id&or=(dags.gte.${fra},dags.is.null)&order=id.asc`)),
     saf('paydaySl', () => allt('payday_invoices_slokk?select=number,reference,status,created_date,amount_ex,amount_total,updated_at&order=id.asc')),
     saf('bank', () => allt('bok_bankafaerslur?select=id,felag,reikningur,bokunardagur,upphaed,stada&order=id.asc')),

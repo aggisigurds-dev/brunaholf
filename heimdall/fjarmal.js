@@ -86,15 +86,16 @@ async function render(){
   }catch{host.innerHTML=hint('Ekki tókst að opna söluyfirlit. '+button('refresh','Reyna aftur','','link'),true)}
   return
  }
- const needs={ar:'rep vat bank docs',rekstur:'rep',efnahagur:'rep',vsk:'vat',flokkar:'docs',banki:'bank',adilar:'docs bank local sales',skil:'admin rep vat bank docs',stilla:'admin'}[tab].split(' ')
+ const needs={ar:'rep prev vat bank docs',rekstur:'rep',efnahagur:'rep',vsk:'vat',flokkar:'docs',banki:'bank',adilar:'docs bank local sales',skil:'admin rep vat bank docs',stilla:'admin'}[tab].split(' ')
  const paths={rep:'rekstrarreikningur',vat:'bok-yfirlit',bank:'bok-banki',docs:'bok-faerslur',admin:'heimdall-admin'}
- const names={rep:'reikningsskil',vat:'VSK',bank:'banki',docs:'fylgiskjöl',admin:'stillingar',local:'skjöl á tæki',sales:'sölureikningar'}
+ const names={prev:'fyrra ár',rep:'reikningsskil',vat:'VSK',bank:'banki',docs:'fylgiskjöl',admin:'stillingar',local:'skjöl á tæki',sales:'sölureikningar'}
  const tasks=needs.map(key=>{
   if(key==='local')return cache.local??=localDocs()
   if(key==='sales'){
    const parts=firm==='brunaholf'?['reikningar']:['solur','stolpi']
    return cache.sales??=Promise.all(parts.map(t=>api(`bok-hragogn?ar=${year}&tafla=${t}&felag=${firm}`))).then(list=>list.flatMap(x=>x.radir||[]))
   }
+  if(key==='prev')return cache.prev??=(year===now?api('rekstrarreikningur?ar='+(year-1)):Promise.resolve(null))
   return cache[key]??=api(paths[key]+'?ar='+year)
  })
  const wait=setTimeout(()=>{if(n===token)content.innerHTML=`<div class="loading"><h1>${labels[tab][0]}</h1><p>Sæki gögn fyrir ${firms[firm]}…</p><div></div><div></div></div>`},80)
@@ -110,7 +111,7 @@ async function render(){
  const docs=data.docs?cleanDocs(data.docs.faerslur,firm):null
  const bank=data.bank?.faerslur.filter(x=>x.felag===firm)
  const local=(data.local||[]).filter(x=>firmKey(x.company)===firm&&String(x.date||'').startsWith(year+'-'))
- model={...data,scope:firm+year,auth,warning,docs,bank,raw:data,vat:data.vat?.felog?.[firm],lines:data.rep?.rekstur?.[firm]?.linur,balance:data.rep?.efnahagur?.felog?.[firm]}
+ model={...data,scope:firm+year,auth,warning,docs,bank,raw:data,vat:data.vat?.felog?.[firm],lines:data.rep?.rekstur?.[firm]?.linur,prevRev:data.prev?.rekstur?.[firm]?.linur?.find(x=>x.id==='tekjur'),balance:data.rep?.efnahagur?.felog?.[firm]}
  if(tab==='adilar'){
   if(Array.isArray(data.sales))data.sales=data.sales.filter(x=>!x.felag||x.felag===firm)
   model.parties=movements({docs:docs||[],bank,local,sales:data.sales})
@@ -147,7 +148,7 @@ function annual(){
  const period=rep?.til?'1. janúar – '+date(rep.til):'Reikningsár '+year
  const pending=bank?.filter(unresolved).length
  return `<div class="hero"><div class="eyebrow">${firms[firm]} ehf. &nbsp; / &nbsp; Reikningsskil</div><h1>Ársreikningur ${year}</h1><div class="heroFoot">${badge('Drög')}<span>${period}</span></div></div>
- ${metrics([['Tekjur',figure(rev?.ar),estimate(rev?.ar)?'Áætlun án VSK · kr.':'Án VSK · kr.','rekstur','Trend'],['Mæld afkoma',figure(profit?.ar),'Fyrir laun og afskriftir · kr.','rekstur','Bars'],['VSK-mismunur',fmt(due),'Útskattur − innskattur · kr.','vsk','VAT'],['Til yfirferðar',fmt(pending),'Bankafærslur','banki','ListChecks']])}
+ ${metrics([['Tekjur',rev?.mvsk?.ar!=null?fmt(rev.mvsk.ar):figure(rev?.ar),rev?.mvsk?.ar!=null?'Með VSK · kr. &nbsp;<span class="sub">án VSK '+figure(rev.ar)+'</span>':estimate(rev?.ar)?'Áætlun án VSK · kr.':'Án VSK · kr.','rekstur','Trend'],['Mæld afkoma',figure(profit?.ar),'Fyrir laun og afskriftir · kr.','rekstur','Bars'],['VSK-mismunur',fmt(due),'Útskattur − innskattur · kr.','vsk','VAT'],['Til yfirferðar',fmt(pending),'Bankafærslur','banki','ListChecks']])}
  <div class="columns"><section class="card">${head('Mánaðarlegar tekjur',jump('rekstur','Rekstur'))}${chart(rev)}</section>
  <section class="card">${head('Afstemming',jump('banki','Banki'))}${reconcile(bank)}</section></div>
  <div class="columns"><section class="card">${head('Rekstraryfirlit',jump('rekstur','Sundurliðun'))}${model.lines?model.lines.filter(l=>l.rod==='samtals'||l.id==='kostnadur').map(l=>summaryRow(l.heiti,figure(l.ar),l.id==='afkoma_maeld')).join(''):empty('Rekstur ekki tiltækur')}<small>Fjárhæðir í krónum. Mæld afkoma er ekki endanlegur hagnaður.</small></section>
@@ -156,11 +157,16 @@ function annual(){
 function summaryRow(k,v,hi=false){return `<div class="summary ${hi?'hi':''}"><span>${esc(k)}</span><b>${esc(v)}</b></div>`}
 function chart(rev){
  if(!rev?.manudir?.some(x=>x.kr!=null))return empty('Engar tekjutölur tiltækar')
- const v=rev.manudir.map(x=>x.kr||0),max=Math.max(0,...v),min=Math.min(0,...v),span=max-min||1,zero=100*(-min)/span
- return `<small>Tekjur án VSK · kr. &nbsp; ${rev.ar?.a?'≈ Að hluta áætlaðar':''}</small><div class="chart" style="--base:${zero}%">${months.map((m,i)=>{
-  const c=rev.manudir[i],num=c?.kr,h=num==null?0:100*Math.abs(num)/span
-  return `<button data-act="month:${i}" ${c?'':'disabled'} aria-label="${fullMonths[i]} · ${figure(c)} kr."><span class="bar" style="height:${h}%;bottom:${num<0?zero-h:zero}%;--i:${i}" data-negative="${num<0}"></span><span class="tip">${fullMonths[i]} · ${figure(c)} kr.</span><em>${m}</em>${num==null?'<i>–</i>':''}</button>`
- }).join('')}</div><div class="summary hi"><span>Tekjur ársins</span><b>${figure(rev.ar)} kr.</b></div>`
+ // Agnar 23.12.2026: tekjur sýndar m. VSK, án VSK smátt; fyrra ár (2025) sem ljósar súlur til samanburðar
+ const gross=rev.mvsk?.manudir?.some(x=>x!=null),val=i=>gross?rev.mvsk.manudir[i]:rev.manudir[i]?.kr
+ const prev=model.prevRev,pg=prev?.mvsk?.manudir?.some(x=>x!=null),pval=i=>prev?(pg&&gross?prev.mvsk.manudir[i]:prev.manudir[i]?.kr):null
+ const v=months.map((_,i)=>val(i)||0),pv=months.map((_,i)=>pval(i)||0),max=Math.max(0,...v,...pv),min=Math.min(0,...v),span=max-min||1,zero=100*(-min)/span
+ const lbl=i=>{const c=rev.manudir[i],g=gross?rev.mvsk.manudir[i]:null,p=pval(i);return fullMonths[i]+' · '+(g!=null?fmt(g)+' kr. m. VSK ('+figure(c)+' án)':figure(c)+' kr.')+(p!=null?' · '+(year-1)+': '+fmt(p)+' kr.':'')}
+ const py=year-1,ptot=prev?(pg&&gross?prev.mvsk.ar:prev.ar?.kr):null
+ return `<small>Tekjur ${gross?'með':'án'} VSK · kr. &nbsp; ${rev.ar?.a?'≈ Að hluta áætlaðar án VSK':''}${prev?` &nbsp; <span class="legend"><i></i>${year}</span><span class="legend prev"><i></i>${py}</span>`:''}</small><div class="chart" style="--base:${zero}%">${months.map((m,i)=>{
+  const c=rev.manudir[i],num=val(i),h=num==null?0:100*Math.abs(num)/span,p=pval(i),ph=p==null?0:100*Math.abs(p)/span
+  return `<button data-act="month:${i}" ${c?'':'disabled'} aria-label="${lbl(i)}">${p!=null&&p>0?`<span class="bar prev" style="height:${ph}%;bottom:${zero}%"></span>`:''}<span class="bar ${prev?'cur':''}" style="height:${h}%;bottom:${num<0?zero-h:zero}%;--i:${i}" data-negative="${num<0}"></span><span class="tip">${lbl(i)}</span><em>${m}</em>${num==null?'<i>–</i>':''}</button>`
+ }).join('')}</div><div class="summary hi"><span>Tekjur ársins ${year}</span><b>${gross&&rev.mvsk.ar!=null?fmt(rev.mvsk.ar)+' kr. <small>án VSK '+figure(rev.ar)+'</small>':figure(rev.ar)+' kr.'}</b></div>${prev?`<div class="summary"><span>Tekjur ${py}</span><b>${ptot!=null?fmt(ptot)+' kr.'+(pg&&gross?' <small>án VSK '+figure(prev.ar)+'</small>':''):'—'}</b></div>`:''}`
 }
 function reconcile(bank){
  if(!bank?.length)return empty(bank?'Engar bankafærslur':'Bankagögn vantar')+jump('banki','Skoða banka')
