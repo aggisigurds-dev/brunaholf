@@ -1,6 +1,8 @@
 -- 2026-12-23 — Brunakerfi: aðeins LOKASKÝRSLA telur sem skoðun í stöðuyfirlitunum.
 --
--- STAÐA: EKKI KEYRT Í GAGNAGRUNNINUM (öryggishliðið stöðvaði keyrsluna 23.12.2026; bíður samþykkis Agnars). Keyra með apply_migration þegar það er veitt.
+-- STAÐA: KEYRT 23.12.2026 með leyfi Agnars (apply_migration `stadur_stada_bru_adeins_lokaskyrslur`). Áhrif mæld á eftir: aðeins Center Hótel Plaza
+-- (brunakerfi skýrsla 2026 → 2025, skoðað → eftir) og Hótel Laxnes (skoðað → eftir) breyttust; v_stadur_osamraemi, v_next_inspection og
+-- v_heilleiki_kunnaskra_radir virka óbreytt. Afrit fyrir breytingu: public.backup_20261223_stada_bru (RLS kveikt, má eyða þegar Agnar vill).
 --
 -- Tilefni (Agnar 21.12.2026, Center Hótel Plaza): tóm brunakerfisdrög (uttekt 26-0023, 0 einingar, 0 verðlínur) fengu staðinn til að
 -- sýnast „skoðaður 2026“ í brunakerfi. Tvær rætur, báðar lagaðar hér án þess að eyða neinum gögnum:
