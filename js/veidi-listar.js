@@ -21,7 +21,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  // v_veidin_amber og v_veidin_rukkud_an_skyrslu eru harðkóðaðar á árið 2026 (sql/2026-08-31_v_veidin_views.sql);
+  // v_veidin_amber og v_veidin_rukkud_an_skyrslu lesa yfirstandandi ár (sql/2026-12-23_veidin_listar_heimildir.sql);
   // bundle-pörin bera sitt eigið ár (yr). Ástæðutextinn fylgir því sem sýnin mæla í raun.
   const VIEW_AR = 2026;
   const PROFIL_APP = 'https://slokkvitaeki.netlify.app';
@@ -29,12 +29,12 @@
   // Kortin fimm. Lykillinn er `k` á skotmarkakortinu í jarvis.html. `listi` er lykillinn í svari.listar.
   const KORT = {
     amber_felog: {
-      listi: 'amber', eining: 'félög', einingEt: 'félag',
-      skyring: 'Félög þar sem tæki voru skoðuð 2026 en engin úttektarskýrsla 2026 er á skrá. Talan telur líka skoðanir fyrir yfirtökuna 04.05.2026 (þær tilheyra fyrri eigendum), félög með aðeins ónýt tæki og skoðanir í nóvember–desember þar sem skýrslan er ekki komin enn.',
+      listi: 'amber', eining: 'staðir', einingEt: 'staður',
+      skyring: 'Staðir í þjónustu sem voru skoðaðir á árinu samkvæmt bílstjóraappinu eða úttektarreikningi, en engin skýrsla ársins er á skrá. Skoðanir síðustu vikna eru hér þar til skýrslan er vistuð.',
     },
     rukkud_an_skyrslu: {
       listi: 'rukkud_an_skyrslu', eining: 'staðir', einingEt: 'staður',
-      skyring: 'Þjónustustaðir sem eiga reikning 2026 á skrá en enga skýrslu 2026. Talan telur líka reikninga fyrri eigenda (Stólpi fyrir yfirtöku), búðarsölu og brunakerfisreikninga sem hafa sína eigin skýrslu; raunveruleg gloppa er aðeins lítill hluti.',
+      skyring: 'Staðir í þjónustu með gildan úttektarreikning á árinu en enga skýrslu. Búðarsala, afrit og kreditfærðir reikningar teljast ekki með.',
     },
     gleymd_felog: {
       listi: 'gleymd', eining: 'félög', einingEt: 'félag', krefstInnskraningar: true,

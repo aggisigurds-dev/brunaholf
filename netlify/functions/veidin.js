@@ -212,7 +212,7 @@ exports.handler = async (event) => {
     });
     const [tolur, amber, enginSk, rukkud, bundle, adg, gleymdSvar] = await Promise.all([
       sbGet('v_veidin_tolur?select=*'),
-      sbGet('v_veidin_amber?select=*&order=taeki_skodud.desc'),
+      sbGet('v_veidin_amber?select=*&order=sidasta_skodun.desc'),
       sbGet('v_veidin_engin_skyrsla?select=*&order=felag.asc.nullslast'),
       sbGet('v_veidin_rukkud_an_skyrslu?select=*&order=felag.asc.nullslast'),
       thekja(thekjuSaekja, curYear),
