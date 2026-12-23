@@ -71,3 +71,13 @@ em{display:inline-flex;align-items:center;gap:5px;font-size:.85rem;font-style:no
 #newFileName{display:block;field-sizing:content;width:100%;min-width:0;resize:none;overflow-wrap:anywhere;border:1px solid #b6c8e2;border-radius:6px;color:var(--ink);background:#fff;font:480 .98rem/1.42 Inter,Arial,sans-serif;padding:5px 7px;box-shadow:0 1px 2px #07245406}
 #newFileName:focus{outline:3px solid #93c6ff;outline-offset:1px}
 @media(max-width:960px){#newFileName{font-size:16px;padding:9px}}
+
+/* Bókhaldsskjölin (bokhald.js) */
+.bokSum{padding:10px 19px;border-top:1px solid var(--line);color:var(--soft)}.bokSum b{color:var(--ink)}
+.bokSiur{flex-wrap:wrap}.bokSiur select{width:auto;min-height:38px}.bokSiur .check{font-weight:500}
+.bokUppl{justify-content:flex-start;gap:12px}.bokUppl p,.bokUppl small{color:var(--soft);overflow-wrap:anywhere}.bokUppl a,.zero a{color:var(--blue)}
+.bokUppl dl{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:0}.bokUppl dt{font-size:.82rem;color:var(--soft)}.bokUppl dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.bokLinur{display:grid;gap:6px;max-height:260px;overflow:auto;border-block:1px solid var(--line);padding:8px 0}.bokLinur div{display:flex;justify-content:space-between;gap:12px;font-size:.92rem}.bokLinur span{overflow-wrap:anywhere}.bokLinur span:last-child{white-space:nowrap}
+.bokOpid #preview{min-height:560px}#bokhald .grunur{background:#fff0ef;color:#9a1d22}.bokGrunur{border:0;padding-top:0}.bokGrunur,.bokGrunur b{color:#9a1d22}#bokhald em:not(.ok,.pending,.grunur){background:#e6ecf5;color:#40546f}
+@media(max-width:960px){.bokOpid #preview{min-height:440px}.bokSiur select{font-size:16px;min-height:44px}.bokUppl .icon{min-width:44px;min-height:44px}}
+@media(max-width:650px){.bokSiur .check{flex:1 0 100%}.bokSum{padding:10px 12px}}
