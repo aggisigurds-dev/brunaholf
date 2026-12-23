@@ -144,7 +144,7 @@ function jafna(hlutar, heild) {
 
 function slokkvitaeki(per, g) {
   const n = per.length;
-  const ut = { tekjur: tomt(n), verslun: tomt(n), krafa: tomt(n), reikn: tomt(n), ny: tomt(n), uttekt: tomt(n),
+  const ut = { tekjur: tomt(n), tekjur_mvsk: tomt(n), mvsk_vantar: tomt(n), verslun: tomt(n), krafa: tomt(n), reikn: tomt(n), ny: tomt(n), uttekt: tomt(n),
     inn: tomt(n), ut: tomt(n), sent: tomt(n), sentN: tomt(n), greitt: tomt(n), greittN: tomt(n), verkstaedi: { nu: 0, bida: 0 } };
   // tekjur eftir sölutegund (13.12.2026): sömu sölur og ut.tekjur, svo Σ tegund = tekjur í hverju tímabili. Aðeins notað í árinu (arid).
   ut.tegund = {}; SOLUTEGUNDIR.forEach((k) => { ut.tegund[k] = tomt(n); });
@@ -174,7 +174,11 @@ function slokkvitaeki(per, g) {
     const kredit = s.is_credit === true;
     // tekjuregla (_tekjur.cjs slokkvitaekiGildar): röð sem vísar á ógilda sölu (credit_of) er úti, hvort sem is_credit er sett eða ekki
     if (s.credit_of != null && voidIds.has(Number(s.credit_of))) continue;
-    iTimabilum(per, dagSolu, (i) => { ut.tekjur[i] += upph; });
+    iTimabilum(per, dagSolu, (i) => {
+      ut.tekjur[i] += upph;
+      if (s.samtals == null || s.samtals === '' || !Number.isFinite(Number(s.samtals))) ut.mvsk_vantar[i]++;
+      else ut.tekjur_mvsk[i] += Number(s.samtals);
+    });
     // kreditnóta fylgir sölutegund frumsölunnar, eins og dagsetningunni
     const tg = solutegund(fs && fs.vidskiptategund != null ? fs.vidskiptategund : s.vidskiptategund);
     iTimabilum(per, dagSolu, (i) => { ut.tegund[tg][i] += upph; });
@@ -504,8 +508,8 @@ function arid(ar, til, g) {
     const t = sid < til ? sid : til;
     man.push({ k: 'a' + (m + 1), fra: f, til: t, heiti: { n: MAN[m].slice(0, 3).toUpperCase(), s: t === sid ? 'heill' : 'til ' + ddmm(t) } });
   }
-  const SL = ['tekjur'], BH = ['klst', 'tima', 'got', 'lshG', 'lshV', 'hekG', 'hekV', 'virdi'];
-  const sl = { tekjur: [], stolpi: [] }, bh = {};
+  const SL = ['tekjur', 'tekjur_mvsk', 'mvsk_vantar'], BH = ['klst', 'tima', 'got', 'lshG', 'lshV', 'hekG', 'hekV', 'virdi'];
+  const sl = { tekjur: [], stolpi: [], tekjur_mvsk: [], mvsk_vantar: [], stolpi_mvsk: [], stolpi_mvsk_vantar: [] }, bh = {};
   const tg = {}; SOLUTEGUNDIR.forEach((k) => { tg[k] = []; });      // app + Stólpi, án vsk, óþjappað
   BH.forEach((k) => { bh[k] = []; });
   const tom = { k: 'x', fra: '9999-12-31', til: '9999-12-31' };
@@ -515,24 +519,35 @@ function arid(ar, til, g) {
     const s = slokkvitaeki(fyllt, g), b = brunaholf(fyllt, g);
     hluti.forEach((_, j) => { SL.forEach((k) => sl[k].push(s[k][j])); BH.forEach((k) => bh[k].push(b[k][j])); SOLUTEGUNDIR.forEach((k) => tg[k].push(s.tegund[k][j])); });
   }
-  man.forEach(() => sl.stolpi.push(0));
+  man.forEach(() => { sl.stolpi.push(0); sl.stolpi_mvsk.push(0); sl.stolpi_mvsk_vantar.push(0); });
   let stolpiOflokkadN = 0;
   for (const r of g.stolpi || []) {
     const k = solutegund(r.tegund_solu);
-    iTimabilum(man, dagur(r.dags), (i) => { sl.stolpi[i] += tala(r.upphaed) / VSK; tg[k][i] += tala(r.upphaed) / VSK; if (k === 'oflokkad') stolpiOflokkadN++; });
+    iTimabilum(man, dagur(r.dags), (i) => {
+      sl.stolpi[i] += tala(r.upphaed) / VSK;
+      if (r.upphaed == null || r.upphaed === '' || !Number.isFinite(Number(r.upphaed))) sl.stolpi_mvsk_vantar[i]++;
+      else sl.stolpi_mvsk[i] += Number(r.upphaed);
+      tg[k][i] += tala(r.upphaed) / VSK; if (k === 'oflokkad') stolpiOflokkadN++;
+    });
   }
   const summa = (a) => a.reduce((x, y) => x + y, 0);
   const kr = (a) => a.map((x) => Math.round(x));
   const medAri = (a) => a.concat([summa(a)]);
   const timabilAr = man.concat([{ k: 'ar', fra, til, heiti: { n: String(ar), s: til === `${ar}-12-31` ? 'allt árið' : 'til ' + ddmm(til) } }]);
   const slT = medAri(sl.tekjur), slS = medAri(sl.stolpi), bhV = medAri(bh.virdi);
+  const slGross = medAri(sl.tekjur_mvsk), stolpiGross = medAri(sl.stolpi_mvsk);
+  const grossMissing = medAri(sl.mvsk_vantar), stolpiMissing = medAri(sl.stolpi_mvsk_vantar);
+  // Actual totals from sales and Stólpi; null if any contributing gross amount is missing.
+  const samtalsMvsk = slGross.map((v,i) => grossMissing[i] || stolpiMissing[i] ? null : Math.round(v + stolpiGross[i]));
   const ut = {
     ar, fra, til, timabil: timabilAr,
-    sl: { tekjur: kr(slT), stolpi: kr(slS), samtals: kr(slT.map((v, i) => v + slS[i])), tegundir: {}, stolpi_oflokkad_n: stolpiOflokkadN },
+    sl: { tekjur: kr(slT), stolpi: kr(slS), samtals: kr(slT.map((v, i) => v + slS[i])), samtals_mvsk: samtalsMvsk, tegundir: {}, stolpi_oflokkad_n: stolpiOflokkadN },
     bh: {},
     badir: { tekjur: kr(slT.map((v, i) => v + slS[i] + bhV[i])) },
   };
   BH.forEach((k) => { const a = medAri(bh[k]); ut.bh[k] = k === 'klst' ? a.map((x) => Math.round(x * 10) / 10) : kr(a); });
+  // Earned work value is an estimate, with the same standard VAT assumption as BH billing estimates.
+  ut.bh.virdi_mvsk = kr(bhV.map(v => v * VSK));
   // sölutegundir: hver dálkur (mánuður og árið) leggst upp í sl.samtals upp á krónu
   const tgA = SOLUTEGUNDIR.map((k) => medAri(tg[k]));
   SOLUTEGUNDIR.forEach((k) => { ut.sl.tegundir[k] = []; });
