@@ -10,14 +10,16 @@ const source = fs.readFileSync(path.join(__dirname,'../js/bokhald-tekjuleit.js')
   .replace(/^import .*$/gm,'').replace('export async function mount','async function mount');
 const fullMonths = ['Janúar','Febrúar','Mars','Apríl','Maí','Júní','Júlí','Ágúst','September','Október','Nóvember','Desember'];
 const FixedDate = class extends Date { constructor(...args){super(...(args.length?args:['2027-01-10T10:00:00Z']))} };
-function fixture(rep,firm='brunaholf',year=2027,radir=[],interactive=false){
+function fixture(rep,firm='brunaholf',year=2027,radir=[],interactive=false,extra={}){
  const dlg={open:false,showModal(){this.open=true},close(){this.open=false}};
  const host={isConnected:true,querySelector:()=>dlg};
  const state={},routes=[];
  const context={Date:FixedDate,fullMonths,firms:{brunaholf:'Brunahólf',slokkvitaeki:'Slökkvitæki'},icons:{},searchKey:x=>String(x??''),
   document:{createElement:()=>({}),head:{appendChild(){}}},fetch:async url=>{
+   if(url.includes('rekstrarskyrsla')&&url.includes('&til='))return {ok:!!extra.prior,json:async()=>extra.prior};
    if(url.includes('rekstrarskyrsla'))return {ok:!!rep,json:async()=>rep};
-   if(url.includes('fjarmal-yfirlit'))return {ok:true,json:async()=>({leidinni:{bh:{},sl:{}}})};
+   if(url.includes('fjarmal-yfirlit'))return {ok:true,json:async()=>extra.live||({leidinni:{bh:{},sl:{}}})};
+   if(url.includes('krofur-yfirlit'))return {ok:true,json:async()=>extra.bh||{}};
    if(url.includes('bok-hragogn'))return {ok:true,json:async()=>({felag:firm,ar:year,radir})};
    throw Error('Unexpected read: '+url);
   }};
@@ -25,7 +27,7 @@ function fixture(rep,firm='brunaholf',year=2027,radir=[],interactive=false){
  return mount({host,firm,year,mode:'tekjur',state,go(k){routes.push(k)}}).then(()=>interactive?{host,dlg,state,routes}:host.innerHTML);
 }
 function card(html,title){const m=html.match(new RegExp('<small>'+title+'</small><strong>(.*?)</strong>(.*?)</button>'));assert.ok(m,title);return [m[1],m[2]];}
-function month(html,name){const m=html.match(new RegExp('<b>'+name+'</b>(.*?)</button>'));assert.ok(m,name);return m[1];}
+function month(html,name){const m=html.match(new RegExp('<b>'+name+'</b>([\\s\\S]*?)</button>'));assert.ok(m,name);return m[1];}
 const paid={status:'PAID',d:'2027-01-05',gross:12400,net:10000};
 test('January annual total, gross first, both VAT bases and no future month leakage',async()=>{
  const html=await fixture({til:'2027-01-10',timabil:[{k:'a1'},{k:'ar'}],bh:{virdi:[10000,10000],virdi_mvsk:[12400,12400]}},'brunaholf',2027,[paid]);
@@ -91,4 +93,32 @@ test('annual drill rows reconcile across months, including later credit and Stó
    assert.equal(Math.round(subset.reduce((n,r)=>n+r.gross,0)),report.sl.samtals_mvsk[i]);
  }
  assert.equal(arid(2027,'2027-12-31',{...g,sundur:false}).sl.faerslur,undefined);
+});
+
+test('cash flow stages use distinct payment date rows and exact prior cutoff, exceptions route to late only',async()=>{
+ const rep={til:'2027-01-10',timabil:[{k:'a1'},{k:'ar'}],bh:{virdi:[20000,20000],virdi_mvsk:[24800,24800]},greitt:{felag:'brunaholf',radir:[{n:'PREVIOUS-YEAR-INVOICE',d:'2027-01-09',gross:6200,net:5000,src:'payday'}]}};
+ const extra={prior:{til:'2026-01-10',timabil:[{k:'a1'},{k:'ar'}],bh:{virdi:[10000,10000],virdi_mvsk:[12400,12400]}},bh:{summary:{overdue:4000,overdue_count:2}},live:{leidinni:{bh:{ogreitt:5000,osent:3000}},bru_osent_ky:{heimild:'kroufu-yfirlit-cg02',vinna_an_draga_kr:1200}}};
+ const {host,dlg,state,routes}=await fixture(rep,'brunaholf',2027,[paid],true,extra);
+ assert.equal(card(host.innerHTML,'Innheimt · Payday')[0],'6.200 kr.');
+ assert.match(host.innerHTML,/\+100%/);assert.match(host.innerHTML,/10-01-2026/);
+ assert.match(host.innerHTML,/Óreikningsfærð vinna/);assert.match(host.innerHTML,/1\.200 kr\./);
+ const click=k=>host.onclick({target:{closest:()=>({dataset:{ht:k}})}});
+ click('paid:all');assert.match(dlg.innerHTML,/PREVIOUS-YEAR-INVOICE/);assert.match(dlg.innerHTML,/Greiðsludagur samkvæmt Payday/);click('drill-close');
+ click('trend:m1');assert.match(dlg.innerHTML,/24\.800 kr\./);assert.match(dlg.innerHTML,/12\.400 kr\./);click('drill-close');
+ click('exception:late');assert.equal(state.krofur.status,'late');assert.deepEqual(routes,['krofur']);
+});
+test('missing prior/payment source never shows an invented amount or percentage',async()=>{
+ const rep={til:'2027-01-10',timabil:[{k:'a1'},{k:'ar'}],bh:{virdi:[20000,20000],virdi_mvsk:[24800,24800]},greitt:{felag:'brunaholf',radir:null}};
+ const html=await fixture(rep);
+ assert.equal(card(html,'Innheimt · Payday')[0],'—');assert.match(html,/Samanburðargögn vantar/);
+ assert.doesNotMatch(html,/\+100%/);
+});
+test('Payday read filters payment date only and keeps missing VAT unknown',async()=>{
+ const { _greiddAr }=require('../netlify/functions/rekstrarskyrsla.js');
+ const calls=[];
+ const sl=await _greiddAr(2027,'2027-01-10','slokkvitaeki',async(t,q)=>{calls.push([t,q]);return [{number:'S-01',paid_date:'2027-01-02',amount_ex:null,amount_total:1240}]});
+ const bh=await _greiddAr(2027,'2027-01-10','brunaholf',async(t,q)=>{calls.push([t,q]);return [{tilvisun:'R-01',greidsla_date:'2027-01-02',hofudstoll:1000,upphaed_total:1240}]});
+ assert.equal(sl[0].net,null);assert.equal(bh[0].gross,1240);
+ assert.equal(calls[0][0],'payday_invoices_slokk');assert.match(calls[0][1],/paid_date=gte.2027-01-01&paid_date=lt.2027-01-11/);assert.doesNotMatch(calls[0][1],/created_date/);
+ assert.equal(calls[1][0],'invoices');assert.match(calls[1][1],/source=eq.payday&greidsla_date=gte.2027-01-01&greidsla_date=lt.2027-01-11/);assert.doesNotMatch(calls[1][1],/utgafudagur/);
 });
