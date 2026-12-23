@@ -155,6 +155,7 @@ function slokkvitaeki(per, g) {
   for (const s of g.frumsolur || []) frum.set(Number(s.id), s);
   for (const s of g.solur || []) frum.set(Number(s.id), s);
   ut.kreditAnFrumsolu = 0;
+  if (g.sundur) ut.tekjurRadir = [];
   for (const s of g.solur || []) {
     const st = String(s.status || '');
     const upph = tala(s.upphaed_an_vsk);
@@ -178,6 +179,13 @@ function slokkvitaeki(per, g) {
       ut.tekjur[i] += upph;
       if (s.samtals == null || s.samtals === '' || !Number.isFinite(Number(s.samtals))) ut.mvsk_vantar[i]++;
       else ut.tekjur_mvsk[i] += Number(s.samtals);
+    });
+    // Sundurliðun notar nákvæmlega sama samþykkta mengi og tekjur og sama dag/máta frumsölunnar.
+    if (g.sundur) iTimabilum(per, dagSolu, (i) => {
+      if (per[i].k === 'x') return;
+      const method = (fs && fs.greitt_med != null ? fs.greitt_med : s.greitt_med);
+      ut.tekjurRadir.push({d:dagSolu, n:s.num || String(s.id), src:'app', method:['kort','reidufe','reikningur','greitt_sidar'].includes(method)?method:'annad', net:upph,
+        gross:s.samtals == null || s.samtals === '' || !Number.isFinite(Number(s.samtals))?null:Number(s.samtals), credit:kredit || s.credit_of != null});
     });
     // kreditnóta fylgir sölutegund frumsölunnar, eins og dagsetningunni
     const tg = solutegund(fs && fs.vidskiptategund != null ? fs.vidskiptategund : s.vidskiptategund);
@@ -512,11 +520,13 @@ function arid(ar, til, g) {
   const sl = { tekjur: [], stolpi: [], tekjur_mvsk: [], mvsk_vantar: [], stolpi_mvsk: [], stolpi_mvsk_vantar: [] }, bh = {};
   const tg = {}; SOLUTEGUNDIR.forEach((k) => { tg[k] = []; });      // app + Stólpi, án vsk, óþjappað
   BH.forEach((k) => { bh[k] = []; });
+  const sundur = [];
   const tom = { k: 'x', fra: '9999-12-31', til: '9999-12-31' };
   for (let i = 0; i < man.length; i += 7) {                      // föllin bera 7 hólf (tomt) — sama bragð og dagsrod()
     const hluti = man.slice(i, i + 7);
     const fyllt = hluti.concat(Array(7 - hluti.length).fill(tom));
     const s = slokkvitaeki(fyllt, g), b = brunaholf(fyllt, g);
+    if (g.sundur) sundur.push(...s.tekjurRadir);
     hluti.forEach((_, j) => { SL.forEach((k) => sl[k].push(s[k][j])); BH.forEach((k) => bh[k].push(b[k][j])); SOLUTEGUNDIR.forEach((k) => tg[k].push(s.tegund[k][j])); });
   }
   man.forEach(() => { sl.stolpi.push(0); sl.stolpi_mvsk.push(0); sl.stolpi_mvsk_vantar.push(0); });
@@ -525,6 +535,8 @@ function arid(ar, til, g) {
     const k = solutegund(r.tegund_solu);
     iTimabilum(man, dagur(r.dags), (i) => {
       sl.stolpi[i] += tala(r.upphaed) / VSK;
+      if (g.sundur) sundur.push({d:dagur(r.dags),n:String(r.reikn_nr??''),src:'stolpi',method:'stolpi',net:tala(r.upphaed)/VSK,
+        gross:r.upphaed == null || r.upphaed === '' || !Number.isFinite(Number(r.upphaed))?null:Number(r.upphaed)});
       if (r.upphaed == null || r.upphaed === '' || !Number.isFinite(Number(r.upphaed))) sl.stolpi_mvsk_vantar[i]++;
       else sl.stolpi_mvsk[i] += Number(r.upphaed);
       tg[k][i] += tala(r.upphaed) / VSK; if (k === 'oflokkad') stolpiOflokkadN++;
@@ -552,6 +564,7 @@ function arid(ar, til, g) {
   const tgA = SOLUTEGUNDIR.map((k) => medAri(tg[k]));
   SOLUTEGUNDIR.forEach((k) => { ut.sl.tegundir[k] = []; });
   ut.sl.samtals.forEach((heild, i) => { const r = jafna(tgA.map((a) => a[i]), heild); SOLUTEGUNDIR.forEach((k, j) => { ut.sl.tegundir[k].push(r[j]); }); });
+  if (g.sundur) ut.sl.faerslur = sundur;
   return ut;
 }
 

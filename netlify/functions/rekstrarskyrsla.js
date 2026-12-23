@@ -194,13 +194,13 @@ const AJOUR_FRA = '2025-03-12';   // elsta Done-skráning í skr_hub_skraningar 
 const APP_FRA = '2026-05-04';     // fyrsta lokaða sala í appinu (yfirtaka Slökkvitækis)
 
 // Aðeins tekjutöflurnar, afmarkaðar við árið (Ajour líka að ofan, annars kæmi allt síðara ár með).
-async function saekjaAr(ar, til) {
+async function saekjaAr(ar, til, sundur = false) {
   const fra = `${ar}-01-01`, fraTs = `${fra}T00:00:00Z`;
   const ajourSia = `registration_status=eq.Done&project_name=not.like.*${encodeURIComponent(R.GATAKORT_ENDIR)}`
     + `&or=(and(execution_date.gte.${fra},execution_date.lte.${til}),and(checked_date.gte.${fra},checked_date.lte.${til}))`;
   const [solur, voidRadir, timavera, pricing, ajour, holeRates, stolpi] = await Promise.all([
     // engin efri mörk: kreditnóta á næsta ári telst í mánuði frumsölunnar (regla 22.11) og iTimabilum sér um rest
-    allt('solur', `select=id,status,is_credit,credit_of,greitt_med,upphaed_an_vsk,samtals,vidskiptategund,created_at,paid_at,krafa_sent_at&created_at=gte.${fraTs}&order=id.asc`),
+    allt('solur', `select=id,num,status,is_credit,credit_of,greitt_med,upphaed_an_vsk,samtals,vidskiptategund,created_at,paid_at,krafa_sent_at&created_at=gte.${fraTs}&order=id.asc`),
     allt('solur', 'select=id&status=eq.void&order=id.asc'),
     allt('timavera_entries', `select=date,hours,project&date=gte.${fra}&date=lte.${til}&order=id.asc`),
     allt('pricing_guide', 'select=worksite_name,dagvinna_rate,effective_from&order=worksite_name.asc,effective_from.asc.nullsfirst,dagvinna_rate.asc'),
@@ -209,14 +209,14 @@ async function saekjaAr(ar, til) {
     allt('hole_size_rates', 'select=scope,size_min_mm,size_max_mm,rate_an_vsk&category=eq.hole&scope=in.(generic,heklureitur)&order=id.asc'),
     // sölutegund hvers Stólpareiknings úr sýninni v_stolpi_tegund (sömu raðir og stolpi_reikningar). Bregðist sýnin er taflan lesin
     // beint og allt talið óflokkað — heildin er þá rétt en skiptingin tóm, aldrei röng.
-    allt('v_stolpi_tegund', `select=dags,upphaed,tegund_solu&dags=gte.${fra}&dags=lte.${til}&order=dags.asc,reikn_nr.asc,upphaed.asc`)
-      .catch(() => allt('stolpi_reikningar', `select=dags,upphaed&dags=gte.${fra}&dags=lte.${til}&order=dags.asc,reikn_nr.asc,upphaed.asc`)),
+    allt('v_stolpi_tegund', `select=reikn_nr,dags,upphaed,tegund_solu&dags=gte.${fra}&dags=lte.${til}&order=dags.asc,reikn_nr.asc,upphaed.asc`)
+      .catch(() => allt('stolpi_reikningar', `select=reikn_nr,dags,upphaed&dags=gte.${fra}&dags=lte.${til}&order=dags.asc,reikn_nr.asc,upphaed.asc`)),
   ]);
   let frumsolur = [];
   const hef = new Set(solur.map((r) => Number(r.id)));
   const vantar = [...new Set(solur.filter((r) => r.credit_of != null).map((r) => Number(r.credit_of)).filter((id) => Number.isInteger(id) && id > 0 && !hef.has(id)))];
   for (let i = 0; i < vantar.length; i += 150) frumsolur.push(...await allt('solur', `select=id,created_at,paid_at,greitt_med,vidskiptategund&id=in.(${vantar.slice(i, i + 150).join(',')})&order=id.asc`));
-  return { solur, voidIds: voidRadir.map((r) => r.id), frumsolur, vorur: [], verkbeidnir: [], verklidur: [], uttektir: [], paydaySl: [],
+  return { sundur, solur, voidIds: voidRadir.map((r) => r.id), frumsolur, vorur: [], verkbeidnir: [], verklidur: [], uttektir: [], paydaySl: [],
     timavera, pricing, ajour, holeRates, sentMeta: [], drog: [], paydayBh: [], stolpi };
 }
 
@@ -252,7 +252,7 @@ exports.handler = async (event) => {
     if (!/^\d{4}$/.test(String(qs.ar)) || ar < nuAr - 1 || ar > nuAr) return svar(400, { villa: 'Ár utan bils (síðasta ár eða þetta ár)' });
     const til = ar === nuAr ? idag : `${ar}-12-31`;
     try {
-      const g = await saekjaAr(ar, til);
+      const g = await saekjaAr(ar, til, qs.sundur === '1');
       const ajourNy = R.ajourNyjast(g.ajour);
       return svar(200, { arsham: true, ...R.arid(ar, til, g), idag, fyrirvarar: fyrirvararAr(ar, til, ajourNy),
         ferskleiki: { ajour: { nyjast: ajourNy } }, sott: new Date().toISOString(), notandi: n.nafn });

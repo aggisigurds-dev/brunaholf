@@ -25,6 +25,9 @@ const cats={all:'Allt',uttekt:'Slökkvitækjaúttektir',bud:'Sala úr verslun',b
 const col={all:'FileText',oflokkad:'AlertCircle',paid:'CheckCheck',sent:'FileUp',late:'AlertCircle',unsent:'Inbox',open:'FileText'}
 const origins={payday:'Payday',stolpi:'Stólpi',app:'Söluborð',bank:'Banki'}
 const methods={kort:'Kort',reidufe:'Reiðufé',greitt_sidar:'Greitt síðar',reikningur:'Reikningur'}
+const issuedFlag=f=>['paid','sent','late','historic'].includes(f)
+const revenueMethods={kort:'Kort',reidufe:'Reiðufé',reikningur:'Reikningsviðskipti',greitt_sidar:'Greitt síðar',annad:'Annar / óþekktur máti',stolpi:'Stólpi · máti óstaðfestur'}
+const netSum=rows=>rows.some(x=>x.net==null||x.net===''||!Number.isFinite(Number(x.net)))?null:rows.reduce((n,x)=>n+Number(x.net),0)
 const labels={paid:'Greitt',sent:'Útgefið',late:'Gjalddagi liðinn',open:'Ógreitt',unsent:'Ósent',historic:'Opið við yfirfærslu',credit:'Kredit',void:'Bakfært',final:'Afgreitt',unknown:'Óstaðfest'}
 const today=new Date().toISOString().slice(0,10)
 const flag=x=>{
@@ -88,7 +91,7 @@ export async function mount({host,firm,year,mode='sala',state={},go,party,classi
  }
  try{
   if(revenue){
-   const [rep,live,data]=await Promise.all([cached('rep'+year,'rekstrarskyrsla?ar='+year).catch(()=>null),cached('live','fjarmal-yfirlit').catch(()=>null),load()])
+   const [rep,live,data]=await Promise.all([cached('rep'+year+':'+firm,'rekstrarskyrsla?ar='+year+(sl?'&sundur=1':'')).catch(()=>null),cached('live','fjarmal-yfirlit').catch(()=>null),load()])
    if(active())report({host,mast,rep,live,data,sl,firm,year,state,go})
    return
   }
@@ -110,7 +113,7 @@ export async function mount({host,firm,year,mode='sala',state={},go,party,classi
 function list({host,mast,rows,sl,firm,mode,f,year,period,state,go,party,rerun,classic,mov,debt,data,bh}){
  const months={'':'Allir mánuðir',...Object.fromEntries(fullMonths.map((m,i)=>['m'+String(i+1).padStart(2,'0'),m]))}
  const reg=mode==='sala',dateHeading=debt&&!sl?'Gjalddagi':mov||debt?'Söludagur':'Útgáfa'
- const statuses={active:debt?'Allar kröfur':mov?'Virkar sölur':'Gildir reikningar',...(!debt?{all:'Með kredit og bakfærslum'}:{}),...Object.fromEntries(Object.entries(labels).filter(([k])=>rows.some(r=>r.flag===k)))}
+ const statuses={...(reg?{issued:'Gildir útgefnir (tekjuyfirlit)'}:{}),active:debt?'Allar kröfur':mov?'Virkar sölur':'Gildir reikningar',...(!debt?{all:'Með kredit og bakfærslum'}:{}),...Object.fromEntries(Object.entries(labels).filter(([k])=>rows.some(r=>r.flag===k)))}
  const sources={'':'Allar heimildir',...Object.fromEntries(Object.entries(origins).filter(([k])=>rows.some(r=>r.src===k)))}
  const periods={'oll':'Öll ár'}
  for(let y=new Date().getFullYear();y>=2021;y--)periods['y'+y]=String(y)
@@ -145,7 +148,7 @@ function list({host,mast,rows,sl,firm,mode,f,year,period,state,go,party,rerun,cl
   const base=rows.filter(r=>(!q||r.match.includes(q))&&(!f.month||r.d?.slice(5,7)===f.month)&&(!f.source||f.source===r.src)&&
    (!f.person||kt(r.kt)===f.person)&&(!f.method||r.method===f.method)&&
    (!f.delivery||({claim:r.claim,xml:r.xmlRejectedAt,mail:r.mailAt})[f.delivery])&&
-   (f.status==='active'?!['void','credit'].includes(r.flag):f.status==='all'||f.status===r.flag))
+   (f.status==='issued'?issuedFlag(r.flag):f.status==='active'?!['void','credit'].includes(r.flag):f.status==='all'||f.status===r.flag))
   const group=r=>sl?r.cat:r.flag
   const cards=sl?typeOptions:[['all','Allt'],...Object.entries(labels).filter(([k])=>rows.some(r=>r.flag===k)&&(!['credit','void'].includes(k)||base.some(r=>r.flag===k)))]
   if(!cards.some(([k])=>f.cat===k))f.cat='all'
@@ -165,7 +168,7 @@ function list({host,mast,rows,sl,firm,mode,f,year,period,state,go,party,rerun,cl
    <span class="ht-number">${esc(r.n||'—')}<small>${esc(r.ref||'')}</small></span>
    <span class="ht-customer">${esc(r.name||'Óskráður viðskiptavinur')}<small>${esc(displayKt(r.kt))}${r.files?.length?' · '+icon('Files',14)+' '+r.files.length:''}</small></span>
    ${sl?`<span class="ht-pill ht-${r.cat}">${icon(col[r.cat]||r.cat,15)}${cats[r.cat]}</span>`:`<span class="ht-dd">${date(r.due)}</span>`}
-   <span class="ht-badge ht-${r.flag}">${labels[r.flag]}</span><strong>${money(r.gross)}</strong>${icon('ChevronRight',16)}`,'ht-grid ht-row')
+   <span class="ht-badge ht-${r.flag}">${labels[r.flag]}</span><strong>${money(r.gross)}<small>${r.net==null?'Án VSK: óstaðfest':money(r.net)+' án VSK'}</small></strong>${icon('ChevronRight',16)}`,'ht-grid ht-row')
   }).join('')
   const total=sum(result), exceptional=result.some(x=>['void','credit'].includes(x.flag))
   host.querySelector('.ht-results').innerHTML=`<div class="ht-meta"><span><b>${num(result.length)} færslur</b> · ${exceptional?'Með leiðréttingum · ':''}${money(total)} með VSK<small>${subtitle}</small></span>
@@ -194,7 +197,7 @@ function list({host,mast,rows,sl,firm,mode,f,year,period,state,go,party,rerun,cl
   const dlg=host.querySelector('dialog')
   if(act==='nav')return route(e)
   if(act==='clear'){Object.assign(f,initial(),{method:''});return reset()}
-  if(act==='csv')return csv(result,mode,firm,period,sl,dateHeading)
+  if(act==='csv')return csv(result,mode,firm,period,sl,dateHeading,f)
   if(act==='row')return detail(dlg,result[+v],sl,mode,dateHeading,party&&String(period)===String(year))
   if(act==='close')return dlg.close()
   if(act==='party'&&party){
@@ -249,11 +252,11 @@ function detail(dlg,r,sl,mode,dateHeading,canVisit){
  ${source(sl,mode==='hreyfingar'?'hreyfingar':'krofur')}</div>`
  dlg.showModal()
 }
-function csv(rows,mode,firm,year,sl,dateHeading){
+function csv(rows,mode,firm,year,sl,dateHeading,f={}){
  const cell=v=>'"'+(typeof v==='number'?v:String(v??'').replace(/^[\s]*[=+@-]/,s=>"'"+s)).toString().replace(/"/g,'""')+'"'
- const csv=[[dateHeading,'Númer','Tilvísun','Viðskiptavinur','Kennitala','Flokkur','Heimild','Staða','Án VSK','Með VSK','Krafa send','Greiðsla'],
- ...rows.map(x=>[date(x.d),x.n,x.ref,x.name,displayKt(x.kt),sl?cats[x.cat]:'',origins[x.src],labels[x.flag],x.net,x.gross,x.claim?date(x.claim):'',x.paid?date(x.paid):''])]
- saveBlob(new Blob(['\ufeff'+csv.map(row=>row.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'Heimdall_'+firm+'_'+mode+'_'+year+'.csv')
+ const csv=[[dateHeading,'Númer','Tilvísun','Viðskiptavinur','Kennitala','Flokkur','Heimild','Staða','Greiðslumáti','Án VSK','Með VSK','Krafa send','Greiðsla'],
+ ...rows.map(x=>[date(x.d),x.n,x.ref,x.name,displayKt(x.kt),sl?cats[x.cat]:'',origins[x.src],labels[x.flag],methods[x.method]||x.method,x.net,x.gross,x.claim?date(x.claim):'',x.paid?date(x.paid):''])]
+ saveBlob(new Blob(['\ufeff'+csv.map(row=>row.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'Heimdall_'+firm+'_'+mode+'_'+year+(f.month?'_'+f.month:'')+(f.method?'_'+f.method:'')+'.csv')
 }
 
 function report({host,mast,rep,live,data,sl,firm,year,state,go}){
@@ -267,8 +270,8 @@ function report({host,mast,rep,live,data,sl,firm,year,state,go}){
  const annual=byPeriod.get('ar'),annualGross=grossByPeriod.get('ar')
  const cutoff=/^\d{4}-\d{2}-\d{2}$/.test(rep?.til||'')?rep.til:null
  const elapsed=i=>Number(year)<Number(today.slice(0,4))||Number(year)===Number(today.slice(0,4))&&i+1<=Number(today.slice(5,7))
- const issued=data.radir.filter(x=>['paid','sent','late','historic'].includes(flag(x)))
- const netSum=rows=>rows.some(x=>x.net==null||x.net===''||!Number.isFinite(Number(x.net)))?null:rows.reduce((n,x)=>n+Number(x.net),0)
+ const issued=data.radir.filter(x=>issuedFlag(flag(x)))
+ const sales=sl&&Array.isArray(rep?.sl?.faerslur)?rep.sl.faerslur:null
  const rowsByMonth=fullMonths.map((_,i)=>issued.filter(x=>Number(x.d?.slice(5,7))===i+1))
  const amounts=rowsByMonth.map((rows,i)=>rows.length||elapsed(i)?sum(rows):null)
  const nets=rowsByMonth.map((rows,i)=>rows.length||elapsed(i)?netSum(rows):null)
@@ -277,27 +280,53 @@ function report({host,mast,rep,live,data,sl,firm,year,state,go}){
  const netLine=x=>`<small style="display:block;font-size:.78em;font-weight:400;opacity:.8">${x==null?'Án VSK: óstaðfest':money(x)+' án VSK'}</small>`
  const dual=(gross,net,estimate=false)=>`<span style="display:inline-block"><b>${money(gross)}</b><small style="display:block;font-size:.78em;font-weight:400;opacity:.8">${gross==null?'Með VSK: óstaðfest':estimate?'Áætlað með 24% VSK':'Með VSK'}</small>${netLine(net)}</span>`
  const item=(key,t,gross,net,n,estimate=false)=>button(key,`<small>${t}</small><strong>${money(gross)}</strong><small>${gross==null?'Með VSK: óstaðfest':estimate?'Áætlað með 24% VSK':'Með VSK'}</small>${netLine(net)}<small>${n} ${icon('ArrowRight',14)}</small>`,'ht-stat')
- const month=(m,i)=>`<div class="ht-month"><b>${m}</b><div><i style="width:${Math.abs(amounts[i]||0)*100/max}%"></i></div>${dual(grossByPeriod.get('a'+(i+1)),byPeriod.get('a'+(i+1)),!sl)}${button('m:'+i,dual(amounts[i],nets[i])+' '+icon('ChevronRight',16),'','aria-label="Sjá reikninga í '+m.toLowerCase()+'"'+(amounts[i]===null&&!elapsed(i)?' disabled':''))}</div>`
+ const revenueCard=sales?item('revenue:all',title,annualGross,annual,cutoff?'Til '+date(cutoff)+' · Sjá færslur':'Sjá færslur'):item('nav:rekstur',title,annualGross,annual,cutoff?'Til '+date(cutoff)+' · Rekstrarreikningur':'Rekstrarreikningur',!sl)
+ const breakdown=sales?'<div class="ht-box ht-revenue"><div class="ht-meta"><h2>Tekjur eftir greiðslumáta</h2>'+button('revenue:all','Allar sölufærslur '+icon('ArrowRight'))+'</div><div class="ht-cards">'+Object.entries(revenueMethods).map(([key,label])=>{
+  const subset=sales.filter(r=>r.method===key)
+  return item('revenue:'+key,label,sum(subset),netSum(subset),num(subset.length)+' færslur')
+ }).join('')+'</div><div class="ht-foot">Eftir söludegi, kreditnótur á dag frumsölu. Greiðslumáti er skráður sölumáti, ekki staðfest bankainnborgun. Stólpi er sér og án VSK áætlað. Rúnun getur valdið krónu fráviki milli samtalna.</div></div>':''
+ const month=(m,i)=>`<div class="ht-month"><b>${m}</b><div><i style="width:${Math.abs(amounts[i]||0)*100/max}%"></i></div>${sales&&byPeriod.has('a'+(i+1))?button('revenue:m'+(i+1),dual(grossByPeriod.get('a'+(i+1)),byPeriod.get('a'+(i+1)))+' '+icon('ChevronRight',16),'','aria-label="Sjá sölufærslur í '+m.toLowerCase()+'"'):dual(grossByPeriod.get('a'+(i+1)),byPeriod.get('a'+(i+1)),!sl)}${button('m:'+i,dual(amounts[i],nets[i])+' '+icon('ChevronRight',16),'','aria-label="Sjá reikninga í '+m.toLowerCase()+'"'+(amounts[i]===null&&!elapsed(i)?' disabled':''))}</div>`
  host.innerHTML=mast+`<div class="ht-cards">
  ${item('invoices','Gildir reikningar',sum(issued),netSum(issued),num(issued.length)+' reikningar')}
- ${item('nav:rekstur',title,annualGross,annual,cutoff?'Til '+date(cutoff)+' · Rekstrarreikningur':'Rekstrarreikningur',!sl)}
+ ${revenueCard}
  ${item('nav:krofur','Ógreitt núna · öll ár',current?.ogreitt,null,'Kröfuyfirlit '+year)}
  ${item('nav:krofur','Ósent núna · öll ár',current?.osent,null,'Kröfuyfirlit '+year)}
  </div>
  ${!current||live?.leidinni?.ofullkomid||current?.aunnid_gamalt?warn('Núverandi fjármálastaða er ófullkomin eða gömul. Athugaðu fjármálayfirlitið.'):''}
  ${!Array.isArray(series)||!byPeriod.has('ar')?warn('Rekstrarskýrsla náðist ekki eða tímabil vantar.'):''}
+ ${sl&&!sales?warn('Sundurliðun sölufærslna er ekki tiltæk.'):''}
+ ${breakdown}
  <div class="ht-box"><div class="ht-meta"><h2>Mánaðaryfirlit ${year}${cutoff?' · til '+date(cutoff):''}</h2>${button('invoices','Allir reikningar '+icon('ArrowRight'))}</div>
  <div class="ht-month ht-caption"><span>Mánuður</span><span></span><span>${title}</span><span>Reikningar</span></div>
  ${fullMonths.map(month).join('')}</div>
  <div class="ht-foot">${sl?'Tekjur úr rekstrarskýrslu innihalda einnig staðgreiðslusölu. Fjárhæðir án VSK úr Stólpa eru áætlaðar.':'Áunnið virði miðast við unna tíma og göt. Upphæð með VSK er áætlun með 24% VSK en ekki útgefin sala. Reikningarnir eru sér mælikvarði.'} Nettó ógreiddra og ósendra krafna er óstaðfest í þessari samantekt. Reikningar miðast við útgáfudag. Smelltu á fjárhæð til að sjá reikninga mánaðarins.</div>
  <div class="ht-links">${button('nav:ar','Ársreikningur')+button('nav:vsk','VSK-yfirlit')+button('nav:banki','Bankahreyfingar')}
  ${link('./vinnsla.html?tab=tekjur&summary=1&company='+firm+'&year='+year,'Sundurliðun tekna')}
- ${link('/#rekstrarskyrsla','Rekstrarskýrsla')}${link('/#fjarmalyfirlit','Fjármálayfirlit')}</div>`
+ ${link('/#rekstrarskyrsla','Rekstrarskýrsla')}${link('/#fjarmalyfirlit','Fjármálayfirlit')}</div><dialog class="ht-dialog ht-revenue-dialog"></dialog>`
+ let drill=[],drillPage=0,drillKey='',drillTitle=''
+ const dialog=()=>host.querySelector('.ht-revenue-dialog')
+ function renderDrill(){
+  const dlg=dialog(), start=drillPage*40
+  dlg.innerHTML=`<div class="ht-close"><small>Tekjur · ${year}</small>${button('drill-close',icon('X'),'ht-icon','aria-label="Loka"')}</div><h2>${esc(drillTitle)}</h2><div class="ht-balance">${dual(sum(drill),netSum(drill))}<span>${num(drill.length)} færslur</span></div>
+  <div class="ht-links">${button('drill-csv',icon('Download')+' CSV','',drill.length?'':'disabled')}</div>
+  <div class="ht-lines">${drill.slice(start,start+40).map(r=>`<div><span>${date(r.d)} · ${esc(r.n)}<small>${esc(revenueMethods[r.method]||r.method)}${r.credit?' · Kredit':''}</small></span><b>${money(r.gross)}${netLine(r.net)}</b></div>`).join('')||'<div>Engar færslur</div>'}</div>
+  ${drill.length>40?`<div class="ht-page">${button('drill-prev','Fyrri','',start?'':'disabled')} ${start+1}–${Math.min(start+40,drill.length)} af ${num(drill.length)} ${button('drill-next','Næsta','',start+40<drill.length?'':'disabled')}</div>`:''}
+  <small>Tekjuskrá, ekki bankahreyfingar. Upphæð án VSK úr Stólpa er áætluð.</small>`
+  if(!dlg.open)dlg.showModal()
+ }
  const handler=host.onclick
  host.onclick=e=>{
   const k=e.target.closest('[data-ht]')?.dataset.ht
+  if(k?.startsWith('revenue:')&&sales){
+   drillKey=k.slice(8);const m=/^m(\d+)$/.exec(drillKey)
+   drill=sales.filter(r=>drillKey==='all'||(m?Number(r.d?.slice(5,7))===Number(m[1]):r.method===drillKey)).sort((a,b)=>String(b.d).localeCompare(String(a.d)))
+   drillTitle=m?fullMonths[Number(m[1])-1]:revenueMethods[drillKey]||'Allar sölufærslur';drillPage=0;renderDrill();return
+  }
+  if(k==='drill-close')return dialog().close()
+  if(k==='drill-prev'||k==='drill-next'){drillPage+=k==='drill-next'?1:-1;renderDrill();dialog().scrollTop=0;return}
+  if(k==='drill-csv')return csv(drill.map(r=>({...r,method:revenueMethods[r.method],flag:r.credit?'credit':r.src==='app'?'final':'unknown'})), 'tekjur',firm,year,sl,'Tekjudagur',{method:drillKey})
   if(k==='invoices'||k?.startsWith('m:')){
-   state.archive='';state.sala={...initial(),month:k==='invoices'?'':String(Number(k.slice(2))+1).padStart(2,'0')}
+   state.archive='';state.sala={...initial(),status:'issued',period:year,month:k==='invoices'?'':String(Number(k.slice(2))+1).padStart(2,'0')}
    return go('sala')
   }
   handler(e)

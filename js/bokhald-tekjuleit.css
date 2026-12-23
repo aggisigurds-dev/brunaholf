@@ -107,3 +107,6 @@
 .ht .ht-filters select{max-width:180px}
 @container (max-width:580px){.ht .ht-filters select{max-width:100%}.ht .ht-tabs button{padding:8px 6px;font-size:12px}}
 @media (min-width:1121px){#content .ht-tabs{display:none}#content .ht-mast{margin-bottom:20px}}
+
+.ht-revenue{margin-bottom:16px}.ht-revenue .ht-cards{padding:0 12px;gap:8px}.ht-revenue>.ht-foot{padding:0 14px 8px}.ht-revenue .ht-stat{min-width:0}.ht .ht-revenue-dialog{width:min(640px,95vw)}.ht-row strong small{font-weight:400;white-space:normal}
+@container (max-width:830px){.ht-revenue .ht-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.ht-revenue .ht-stat{padding:10px}.ht-revenue .ht-stat strong{font-size:16px}.ht-revenue .ht-stat small{font-size:11px}}
