@@ -51,23 +51,28 @@ grep -n -A3 "setInterval" <síða>.html      # …og hvað kallar það á?
 
 | Fyrirbæri | Mæling | Athugasemd |
 |---|---|---|
-| `brunaholf/index.html` | **1,29 MB** | Ein skrá. 323k tokens fyrir Claude |
-| slokkvitaeki JS alls | 964 KB í 6 bundlum | `_bundle-1` 394 KB · `_bundle-3` 502 KB |
+| `brunaholf/index.html` | **2,08 MB**, 0,55 MB á vírnum (mælt 24.12.2026) | Ein skrá, 27.141 lína (leiðrétt 24.12.2026: hér stóð 1,29 MB, mælt 01.08) |
+| slokkvitaeki JS alls | **3,13 MB** á vírnum í 7 bundlum (mælt 24.12.2026) | `_bundle-4` 1,28 MB · `_bundle-3` 1,14 MB · `_bundle-1` 0,51 MB (leiðrétt 24.12.2026: hér stóð 964 KB í 6 bundlum, mælt 01.08) |
 | `/api/data-sources-status` | **3,05 s** | Hægasti endapunkturinn — ~12 fyrirspurnir + HEAD-talningar |
 | `/api/veidin` | 1,26 s | Les 5 sýnir sem víkka í `customer_documents` |
-| Jarvis `sakja()` | **4 köll á 60 sek** | = **240 þung DB-köll/klst PER FLIPA** |
+| Jarvis `sakja()` | **4 köll á 120 sek**, aðeins í sýnilegum flipa (mælt í `jarvis.html` 24.12.2026) | = **120 köll/klst á sýnilegan flipa** (leiðrétt 24.12.2026: hér stóð 60 sek og 240 köll) |
 
 ## 🔴 Þekktar orsakir (leitaðu að þessum fyrst)
 
-1. **Polling-margföldun.** Jarvis pollar 4 endapunkta á mínútu. Uppsett sem app + margir
-   flipar + margar vélar = margfeldi. Grunað um að hafa aukið álag í 16 klst.
-   niðurtímanum 31.07–01.08.
+1. **Polling-margföldun.** Uppsett sem app + margir flipar + margar vélar = margfeldi. Grunað um að hafa aukið álag í 16 klst.
+   niðurtímanum 31.07–01.08; Jarvis var þá á mínútu fresti, nú 120 sek og þagnar í földum flipa. (leiðrétt 24.12.2026: hér stóð
+   „Jarvis pollar 4 endapunkta á mínútu“)
 2. **Ósíuð Realtime-áskrift.** Var áður á ÖLLU `schema:'public'` — hver Slökkvitæki-flipi
    fékk hverja breytingu í Brunahólfs-töflum líka. **Lagað 2026-08-01** (`js/db.js`,
-   skorðað við 5 töflur + veldisvaxandi endurtenging).
-3. **Risaskrár.** `index.html` berst í heilu lagi til hvers notanda. **Leiðrétt 03.12.2026:** skráin er 2,17 MB (2.172.556 bæti í vinnutrénu 03.12.2026; 1,95 MB 16.10.2026, sjá Lærdóm) (hér stóð: „`index.html` 1,29 MB“).
+   skorðað við töflurnar í `RT_TABLES`, 7 talsins 24.12.2026, + veldisvaxandi endurtenging). (leiðrétt 24.12.2026: hér stóð „5 töflur“)
+3. **Risaskrár.** `index.html` berst í heilu lagi til hvers notanda: 2,08 MB (mælt 24.12.2026; 2,17 MB 03.12, 1,95 MB 16.10, 1,29 MB 01.08). (leiðrétt 24.12.2026: hér stóð 2,17 MB sem gildandi tala)
 4. **Sýnir sem víkka út.** `v_veidin_*` og `v_bundle_coverage` byggja á
    `customer_documents` — verða hægar undir álagi. Endurbyggðu úr grunntöflum ef þarf.
+5. **Aðallykill sem nýtist ekki.** Samanburður á tveimur bigint-dálkum sem `::text` slekkur á lyklinum: `v_thjonusta_stada` las
+   `customer_documents` 1.882 sinnum í uppflettingu (5,1 s → 0,05 s). Fall í undirfyrirspurn sem er flött út keyrir á hverja röð;
+   `OFFSET 0` heldur henni saman. [C#4823]
+6. **Sýnir ofan á `email_digest`.** `v_samskipti_postur` fór úr 25 s í 0,5 s þegar tvítekin grein fór og netföng voru borin saman
+   heil, ekki sem hlutstrengur. Mældu þunga sýn með `explain` áður en hún fer í loftið: `audit-all` les hverja sýn. [C#3735]
 
 ## Varnaglar
 
@@ -92,8 +97,8 @@ meðaltali.
 INP leysti FID af hólmi í mars 2024; þröskuldarnir hafa staðið óbreyttir síðan.
 Til að standast þarf **75 % heimsókna** að vera í græna flokknum.
 
-**Af hverju þetta á sérstaklega við hér:** `brunaholf/index.html` er 2,17 MB (**Leiðrétt 03.12.2026:** mælt í vinnutrénu; hér stóð: „1,29 MB“) í
-einni skrá og slokkvitaeki hleður 964 KB af JS í sex bundlum. Það er LCP-vandi,
+**Af hverju þetta á sérstaklega við hér:** `brunaholf/index.html` er 2,08 MB (mælt 24.12.2026) í
+einni skrá og slokkvitaeki hleður 3,13 MB af JS á vírnum í sjö bundlum (leiðrétt 24.12.2026: hér stóð 2,17 MB og 964 KB í sex). Það er LCP-vandi,
 ekki TTFB-vandi — endapunkturinn getur svarað á 200 ms og síðan samt verið
 fjórar sekúndur að teiknast á síma yfir 5G. **Mældu á síma, ekki á PC-inum.**
 Agnar vinnur á Samsung S26 úti á vettvangi; það er viðmiðunartækið.
@@ -107,6 +112,7 @@ og ýtir hnappinum sem verið var að ýta á. Gefðu myndum og kortum fasta st�
 
 - **16.10.2026** — 16.10.2026: brunaholf/index.html er nú 1,95 MB (var 1,29 MB 01.08) — versnað, LCP-vandi á síma. Slökkvitækja-hliðin á sín afkastatól: skill slokkvitaeki/.claude/skills/frontend-profiler, docs/MAELINGAR.md (10 mældar gildrur — tala án lista er fullyrðing) og minnisskrár afkost_20260921/nott_20260930/hopp_421; mælingargildrur: falið vafraspjald frystir vaktir án rAF, Shadow DOM/offsetParent gefa falskar bilanir.
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 2 nýjar, 1 leiðrétt
+- **24.12.2026** — Samstillt við Charlize 24.12.2026 — 3 nýjar, 8 leiðréttar
 
 ## Nýtt úr Charlize og lotum (28.10.2026)
 
@@ -120,12 +126,13 @@ og ýtir hnappinum sem verið var að ýta á. Gefðu myndum og kortum fasta st�
 - Ræsi-skyndiminni má aldrei merkja gögn „complete“ við vakningu úr IndexedDB: 360 setti `DB._unitsComplete = true` og prófíll sýndi tæki `active/null` þótt grunnur segði `loaned/tilbuid` (12.10). [C#887]
 - „⚡ Vinnutölva“ (Stillingar) geymir skyndiminni í `localStorage` PER VÉL, sem stangast á við regluna 15.10 „engar per-tækis stillingar“ — á að færa á þjón. [C#891]
 - Óunnið eftir HT-3.10 (mælt 03.10): `pos.js` sækir vörur með `select('*')` við hverja ræsingu og mynd-dálkurinn er base64 (119 vörur, ~1,9 MB) — varðin leið, kallaðu á netvörð áður en þú breytir. [C#727]
-- `audit_vernd`-taflan var 846 MB / 20.441 raðir (≈42 kB á röð) 05.08: minnkaðu risaraðirnar, ekki vörnina — Agnar vill ekki missa hana. [lota 1555dbad]
+- `audit_vernd`-taflan er 1.007 MB / ~82.000 raðir (mælt 24.12.2026; 846 MB / 20.441 raðir 05.08): minnkaðu risaraðirnar, ekki vörnina — Agnar vill ekki missa hana. [lota 1555dbad] (leiðrétt 24.12.2026: tala uppfærð)
 
 ## Nýtt úr Charlize (03.12.2026)
 
 - Beina gagnagrunnslénið `db.<verkefni>.supabase.co` er ekki lengur til (ENOTFOUND, mælt 20.11.2026): bein Postgres-tenging fer um Supavisor-pooler (`aws-0-eu-west-1.pooler.supabase.com:5432`, notandi `<hlutverk>.<verkefni>`), án `sslmode=require` í strengnum. [C#2803]
 - `/api/gmail-send` og `/api/payday-push?probe=1` svara 401 LOGIN_REQUIRED án innskráningar (mælt 20.11.2026) og PATCH með publishable-lykli skilar 200 með 0 röðum: hvorugt er mæling. Lestu stöðukóðann í `t()` áður en svartími er borinn saman. [C#2787]
+- `create or replace view` án WITH-hluta núllstillir `security_invoker`: skrifaðu `with (security_invoker = on)` aftur þegar þú endurskrifar hæga sýn sem bar það, annars les hún framhjá RLS. [C#4822]
 
 ## Grunnreglur allra agenta (04.11.2026)
 1. Enginn ber of mikið: ef verk snertir annað svið → kallaðu á forráðamann þess (sjá Tengsl), ekki giska.

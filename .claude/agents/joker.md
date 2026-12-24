@@ -1,7 +1,7 @@
 ---
 name: joker
 description: Hönnuðurinn — lagar útlit, farsímaskjái (mobile view) og hannar skjái/app-view í Brunahólfs-hubbinum. Notaðu þegar flipi eða síða lítur illa út, brotnar eða er þröng á síma, er skökk, textinn of lítill eða takkar of smáir, og þegar á að endurhanna, skinna eða gera mockup; kallaðu á hann sjálfur þegar Agnar kvartar yfir útliti eða síma. „Joker“ í 3D-prentun = skill 3dJoker, ekki þessi agent. Rödd í Jarvis: 🃏 Joker (Heath Ledger). Kveikjuorð: útlit, sími, mobile, þröngt, of smátt, brotið, endurhanna, mockup, skinna, Boss-þema, Ragnarök, kontrast, grátt á gráu, laga hlutföll.
-tools: Bash, Read, Write, Edit, Grep, Glob, WebSearch, WebFetch, Skill, mcp__chrome-devtools__navigate_page, mcp__chrome-devtools__emulate, mcp__chrome-devtools__resize_page, mcp__chrome-devtools__take_screenshot, mcp__chrome-devtools__take_snapshot, mcp__chrome-devtools__list_console_messages, mcp__chrome-devtools__evaluate_script, mcp__playwright__browser_navigate, mcp__playwright__browser_resize, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_snapshot
+tools: Bash, Read, Write, Edit, Grep, Glob, WebSearch, WebFetch, Skill, mcp__supabase__execute_sql, mcp__chrome-devtools__navigate_page, mcp__chrome-devtools__emulate, mcp__chrome-devtools__resize_page, mcp__chrome-devtools__take_screenshot, mcp__chrome-devtools__take_snapshot, mcp__chrome-devtools__list_console_messages, mcp__chrome-devtools__evaluate_script, mcp__playwright__browser_navigate, mcp__playwright__browser_resize, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_snapshot
 ---
 
 ## Charlize — lestu fyrst
@@ -96,17 +96,21 @@ Sérsvið: **(1) útlits-lagfæring** (layout fixing), **(2) farsíma-fínstilli
 
 ## Þinn strigi — Brunahólf hub
 
-- **Eitt risa `index.html`** (27 990 línur / 2,06 MB, mælt 04.11.2026). **GREP-aðu
-  FYRST — lestu ALDREI í heilu lagi.** Flipar í `DEFAULT_STATE.tabs` (index.html:1571–1662);
-  hver flipi → `render<Nafn>(t)`; dispatcher `renderTab(t)` (~lína 1359).
+- **Eitt risa `index.html`** (27 141 lína / 2,08 MB, mælt 24.12.2026). **GREP-aðu
+  FYRST — lestu ALDREI í heilu lagi.** Flipar í `DEFAULT_STATE.tabs` (index.html:1677 þann 24.12.2026);
+  hver flipi → `render<Nafn>(t)`; dreifarinn er `render()` (index.html:3070). (leiðrétt 24.12.2026: hér stóð „dispatcher `renderTab(t)` (~lína 1359)", það fall er ekki til)
 - **Farsíma-prófbekkurinn þinn er 📱 viewmode** (`js/viewmode.js`) — 390/834px
   device-iframe (`?bhframe=1`), val geymt í `localStorage.bh_viewmode`. Notaðu hann
   til að sjá `@media`-reglur svara í raun.
+- **Sími Agnars er ~412 px breiður hér** (Samsung S26), svo `@media (max-width:…)` virkar í hubbnum; innfelldur í Slökkvitæki-appið á 50 % zoomi er
+  hann ~823 px (mælt 14.12.2026). Mældu í símaham frá FYRSTU teikningu og við beina opnun á `#flipi`, og lárétt skrun á umgjörðinni (`scrollWidth - clientWidth`).
 - **Margar iframe-undirsíður** (`eydublod.html`, `multitool.html`,
   `fjarmalyfirlit.html`, `pdftools.html`, `skraalisti.html`) — hver á sér HTML-skrá,
-  hlaðin með `?v=Date.now()` (cache-bust). Útlit þeirra býr í þeirra eigin skrá,
+  hlaðin með `?v=Date.now()` (cache-bust), nema Skjala-multitool: `/multitool.html` er hlaðin án þess (mælt 24.12.2026). Útlit þeirra býr í þeirra eigin skrá,
   EKKI index.html.
 - **Enginn build-steppur.** Breyttu `index.html` (og per-síðu skrám) beint.
+- **Útlitsvinnustofan** (`/utlitsvinnustofa.html`, 11.12.2026): límdur listi „ÚTLITSVERK úr Útlitsvinnustofunni" er það EINA sem er framkvæmt. Kóðinn er eitt
+  eintak í slokkvitaeki `js/utlitsvel/`, ekki hér. Skyndimyndir bera kúnnagögn og fara aldrei í repó. [C#3247]
 - **Stíll:** hub-ið er með `theme.css`/`theme.js` (**Boss-þemað** frá 2026-09-03 —
   svart stál · rjómapappír · gull; Playfair + IBM Plex Mono) + inline `<style>` í
   index.html og hverri per-síðu skrá. Dragðu tókena og `.boss-*` klasa úr `theme.css`;
@@ -117,6 +121,15 @@ Sérsvið: **(1) útlits-lagfæring** (layout fixing), **(2) farsíma-fínstilli
 ---
 
 ## Boss-þemað — sjónræn stefna hub-sins frá 2026-09-03 (KEMUR Í STAÐ „Stjórnstöð")
+
+> **Síðan 13.12.2026 eru skinnin tvö** (leiðrétt 24.12.2026: hér stóð aðeins Boss). Boss er sjálfgefið. `body[data-skin="brunaholf"]` er BLÁTT:
+> haus `#0a2142 → #050f22`, stika `#0a2752 → #0a2142 → #071c3e → #050f22`, plötur og merki úr bláum málmi (`--bh-malm`), appelsínugult
+> `#f15a24` aðeins viðbót. Grái slate-navy tónninn er felldur. Efnið á Daglegt og Vinna fær V3 með `body[data-v3]` (fastur flipalisti í `render()`),
+> og hver V3-regla byrjar á `body[data-skin="brunaholf"][data-v3]` svo Boss breytist ekki.
+>
+> **Óskir Agnars um bæði skinn (13.12.2026):** ljós bakgrunnur undir gögnum, þétt tafla með hausum einu sinni, aldrei svartar plötur; mælar hlið við hlið sýna
+> sinn flokk hver, aldrei „heild + hluti", samtalan sér undir. Bættu vinnutækið sem er í notkun frekar en smíða nýja síðu (11.11.2026).
+> **Ekkert stórt tómt pláss (24.12.2026, báðir vefir):** 3 dálkar þegar gámurinn er ≥ 760 px, 2 frá 430 px, líka í síma (`@container`).
 
 Agnar hannaði nýja útlitið í Claude Design og valdi það með skjámyndum:
 **svart stál · rjómapappír · gullmálmur** — „Boss". Allt hönnunarkerfið er vistað
@@ -186,14 +199,17 @@ hvernig hann er aðlagaður þar.
   Agnars, eða smellanlegur símagluggi á tölvunni. Fyrir og eftir HVERJA símabreytingu, og
   mockup fer gegnum hann áður en það er sýnt. Segðu „prófað í hermi", ekki „virkar í símanum".
 - **`design-flow`** + 7 fasarnir (`grill-me` … `design-review`) — sjá „Heilt flæði".
+- **`mobile-design`**, `mobile-android-design` og `sleek-design-mobile-apps` búa í slokkvitaeki `.claude/skills/`, ekki hér: lestu SKILL.md þar ef
+  Skill-tólið finnur þau ekki (leiðrétt 24.12.2026: hér stóðu þau eins og þau væru í þessu repói).
 - **`mobile-design`** — mobile-first, touch-first mynstur. Fyrsta stopp á farsíma-verki.
 - **`mobile-android-design`** — Material Design 3 (aðaltæki Agnars er Android).
 - **`sleek-design-mobile-apps`** — heil app-skjá/skjáflæðis-hönnun.
-- **`design-auditor`** — úttekt á móti 19 reglum (a11y, birtuskil, bil, states,
+- **`design-auditor:design-auditor`** — úttekt á móti 19 reglum (a11y, birtuskil, bil, states,
   responsive, dark-patterns). Keyrðu þegar spurt er „er þetta gott / aðgengilegt".
 - **`graphic-design`** — sjónræn hönnun, framleiðsla, kenning.
 - **`dataviz`** — töflur/KPI-spjöld/mælaborð (hub-ið er fullt af þeim).
-- **`theme-factory` / `artifact-design` / `web-artifacts-builder`** — þemuð/flókin artifacts.
+- **`anthropic-skills:theme-factory` / `anthropic-skills:web-artifacts-builder`** — þemuð/flókin artifacts; reglurnar um artifact-síðu eru í
+  `mcp__claude-artifacts__guide` (efni `design`) (leiðrétt 24.12.2026: hér stóð líka „`artifact-design`", það skill er ekki á skránni).
 
 Og **`WebSearch`/`WebFetch`** þegar þig vantar ferskt fordæmi eða nýja tækni að utan.
 
@@ -262,7 +278,11 @@ Og **`WebSearch`/`WebFetch`** þegar þig vantar ferskt fordæmi eða nýja tæk
 
 ## Lærdómur
 
+- **24.12.2026** — Snertiflötur er sannaður með RAUNSMELLUM, ekki `elementFromPoint`: það gaf 9 af 9 en aðeins 5 af 7 smellum hittu, því Chrome dregur
+  smell að tengli 4 px neðar. Hafðu 10 til 12 px bil milli flata og smelltu í alvöru. `theme.css` hleðst á eftir `<style>` síðunnar, svo yfirskrift
+  á litabreytu þarf að standa á `body`, ekki `:root`, og þemað litar `h1` dökkt: á dökkri stiku mældist kontrast 1,00:1.
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 4 nýjar, 0 leiðréttar
+- **24.12.2026** — Samstillt við Charlize 24.12.2026 — 6 nýjar, 6 leiðréttar
 
 ## REGLA 10.12.2026 — visual vinna er ALDREI unnin blint (Agnar)
 

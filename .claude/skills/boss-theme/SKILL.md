@@ -32,12 +32,14 @@ are inherited from the root Slökkvitæki system; read its readme when unsure.
   `--well-shadow`, `--slab-shadow`, `--kpi-shadow`, `--font-display`, `--font-mono` …) og
   `.boss-*` klasana (panel, panel-head, plate, kpi, slab, btn.ivory|obsidian|gold, field,
   seg, labeled, badge, led, kicker, h1, tray, chip, lcd, medallion …). `index.html` hleður
-  hana; **30 af 32 síðum gera það EKKI** — þar þarf `<link rel="stylesheet" href="/css/theme.css">`
+  hana; **34 af 46 síðum gera það EKKI** (24.12.2026; leiðrétt 24.12.2026: hér stóð 30 af 32) — þar þarf `<link rel="stylesheet" href="/css/theme.css">`
   eða afrit af tokens í `<style>` síðunnar (sjá skill `brunaholf-layout`).
 - **Hönnunarheimildir:** þessi mappa (tokens/, components.css, guidelines/, ui_kits/) og
   `docs/design-boss/`. Þær eru sami sannleikur; uppfærðu báðar ef reglu er breytt.
-- **Áður en CSS er skrifað:** lesa skill `brunaholf-layout` (per-síðu CSS, tíu breakpoints —
-  endurnýta breakpoint síðunnar, aldrei bæta við ellefta).
+- **Áður en CSS er skrifað:** lesa skill `brunaholf-layout` (per-síðu CSS, um 25 breakpoints —
+  endurnýta breakpoint síðunnar, ekki bæta við nýjum).
+- **Skinnin eru tvö síðan 13.12.2026:** Boss er sjálfgefið, `body[data-skin="brunaholf"]` er blátt króm með appelsínugulu sem viðbót.
+  Reglurnar hér eiga við Boss; bláu gildin eru í `css/theme.css` og skill `brunaholf-layout` §3.
 - **Kaflanúmer:** hvert spjald fær gullplötu með tveggja stafa númeri í lesröð (`01 VERK`,
   `02 TÍMI & AKSTUR` …) svo fólk geti sagt „sjá 03".
 - **Útfærslur:** Þjónustuborð (viðmiðunarskjár, ui_kits/), Efnislista-ritillinn í Gerð

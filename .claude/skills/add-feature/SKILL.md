@@ -15,13 +15,15 @@ description: >
 # Add a feature — Brunahólf hub
 
 No framework, no build step. A feature is edits to `index.html` (a tab) and/or a new
-`netlify/functions/*.js` (an endpoint). `index.html` is ~1.29 MB — **grep first,
+`netlify/functions/*.js` (an endpoint). `index.html` is ~2.08 MB (24.12.2026; leiðrétt 24.12.2026: hér stóð 1.29) — **grep first,
 never read it whole.**
 
 ## New tab
-1. Add an entry to **`DEFAULT_STATE.tabs`** (index.html ~line 1493): `{ id, label, … }`.
+1. Add an entry to **`DEFAULT_STATE.tabs`** (`grep DEFAULT_STATE`, index.html:1677 on 24.12.2026): `{ id, label, … }`.
 2. Write a **`renderXxx(t)`** function further down.
-3. Hook it into the **`renderTab(t)`** dispatcher so the id routes to your renderer.
+3. Hook it into the dispatcher **`render()`** (`if(t.id==='xxx') return renderXxx(t)`, index.html:3070) so the id routes to your
+   renderer (leiðrétt 24.12.2026: hér stóð `renderTab(t)`, that function does not exist). A tab under Daglegt or Vinna also needs its id in
+   the `data-v3` list there, or it shows the old Boss look.
 4. Deep-link is `/#<id>` (also works inside `?embed=1`).
 
 ## Standalone page as a tab (iframe pattern)
@@ -51,8 +53,8 @@ exports.handler = async (event) => {
   through `project_aliases`, and add a new alias when you spot one rather than
   hard-coding a string list.
 - **Additive Supabase changes** (new nullable columns, new tables) are safe without a
-  backup; destructive ones need a backup + Agnar's go-ahead. 19 tables have RLS
-  disabled so the anon key can reach them — mirror that only when the client needs it.
+  backup; destructive ones need a backup + Agnar's go-ahead. A new table always has RLS on and is
+  read through a Netlify function with a staff gate; ask agent `oryggi` before opening anything (leiðrétt 24.12.2026: hér stóð eldri talning).
 
 ## After you change something material
 Update the relevant **`CLAUDE.md`** section (new table / tab / endpoint) in the same

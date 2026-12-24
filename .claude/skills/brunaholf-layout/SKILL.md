@@ -8,46 +8,51 @@ description: Layout, CSS and responsive rules specific to the Brunaholf hub. Use
 # Brunaholf layout rules
 
 Read before touching CSS or layout here. This repo is NOT a single app - it is
-32 independent HTML pages that mostly do not share styles.
+46 independent HTML pages that mostly do not share styles (counted 24.12.2026; leiðrétt 24.12.2026: hér stóð 32).
 
 ## 1. Architecture: per-page, not shared
 
-- **32 `.html` pages** at the repo root, each standalone.
-- **Only 2 CSS files**: `css/theme.css` and `css/fjarmalyfirlit.css`.
-- **Only 2 of 32 pages link `theme.css`.** The other 30 carry their own inline
-  `<style>` block. `index.html` alone has 27 `<style>` blocks.
+- **46 `.html` pages** at the repo root, each standalone.
+- **5 CSS files**: `css/theme.css`, `css/fjarmalyfirlit.css`, `css/agentanet.css`, `css/jarvis-ring.css`, `css/timagangur.css`.
+- **12 of 46 pages link `theme.css`** (brunakerfi, brunathettingar, eydublod, fjarmalyfirlit, hledsluaaetlun, index, maeting, multitool,
+  pdftools, skraalisti, timavera-gogn, verkefnalisti). The other 34 carry their own inline
+  `<style>` block. `index.html` alone has 35 `<style>` blocks (leiðrétt 24.12.2026: hér stóð 2 CSS-skrár, 2 af 32 síðum og 27 blokkir).
 
 Consequences you must respect:
 
-- **There is no global stylesheet.** Editing `css/theme.css` changes almost
-  nothing - it reaches 2 pages.
+- **There is no global stylesheet.** Editing `css/theme.css` reaches 12
+  pages, and the hub itself is one of them. Check all 12 when you change a shared rule.
 - A layout fix applies to **one page only** unless deliberately repeated.
 - Before "fixing the app", confirm which page. Ask if unclear; do not fan a
-  change across 32 files on assumption.
+  change across 46 files on assumption.
 - When asked to change something everywhere, list the affected pages first and
-  confirm - that is a 30-file edit, not a one-liner.
+  confirm - that is a 34-file edit, not a one-liner.
 
 ## 2. Breakpoint sprawl - the main hazard
 
-Ten distinct breakpoints are in use across the repo:
+About 25 distinct breakpoints are in use across the repo (24.12.2026). The most used:
 
 ```
-1200  980  960  900  880  840  780  720  700  640
+900  700  640  560  980  780
 ```
 
-They are **not** a designed scale; they accumulated per page. `900px` (8 uses)
-and `980px` (6) are the most common.
+They are **not** a designed scale; they accumulated per page (leiðrétt 24.12.2026: hér stóð „Ten distinct breakpoints").
 
 Rules:
 
 - **Match the page you are editing.** Read its existing `@media` blocks first
   and reuse those values. Consistency within a page beats consistency with the
   repo.
-- **Never add an eleventh breakpoint.**
+- **Never add a new breakpoint** when one of the six above works.
 - If asked to standardise them repo-wide, treat it as its own project with a
   before/after check per page - not a side effect of another task.
 
 ## 3. Theme: "Boss" (black steel · cream paper · gold), shipped 2026-09-03
+
+> **Two skins since 13.12.2026.** Boss is the default. `body[data-skin="brunaholf"]` (choice in Vidmot `bh_skin`) has BLUE chrome: header
+> `#0a2142 → #050f22`, sidebar `#0a2752 → #0a2142 → #071c3e → #050f22`, blue-metal plates (`--bh-malm`), orange `#f15a24` as accent only. The old grey
+> slate-navy is dropped - do not bring it back. Page content gets Brunahólf V3 through `body[data-v3]`, set in `render()` for a fixed list of tab ids;
+> every V3 rule starts with `body[data-skin="brunaholf"][data-v3]` so Boss is unaffected. Data sits on a light background, never on black plates.
 
 The Boss theme is live in `css/theme.css` (v2). Source of truth for the design
 system (tokens, gold recipes, elevation objects, page mockups): `docs/design-boss/`
@@ -72,7 +77,7 @@ shadow each: `--panel-shadow`, `--key-shadow`, `--obsidian-shadow`, `--well-shad
 `.boss-h1`. Header/sidebar CSS lives in theme.css; index.html keeps only behaviour.
 
 The old variable names (`--navy`, `--gold-deep`, …) still exist and are remapped,
-so tabs using `var(--…)` picked the theme up automatically. On the 30 pages that
+so tabs using `var(--…)` picked the theme up automatically. On the 34 pages that
 do not link `theme.css`, these tokens are **undefined** - link `theme.css` on that
 page or copy the tokens into its `<style>` block. Check before using a token.
 

@@ -11,7 +11,8 @@ description: >
 # PDF-skjöl Brunahólfs (jsPDF)
 
 Hönnunin er Agnars „Report redesign with summary" (06.10.2026, d87db13). Öll skjöl eru teiknuð
-í `index.html` (grep — aldrei lesa skrána í heild). Minni: `project-efnislisti-pdf-utlit`.
+í `index.html` (grep — aldrei lesa skrána í heild), nema forsíða PDF-pakkans úr Kröfu yfirliti: `netlify/functions/krofu-pakki.js`
+(pdf-lib, 19.12.2026; leiðrétt 24.12.2026: hér stóð „öll" án undantekningar). Minni: `project-efnislisti-pdf-utlit`.
 
 ## Hvar hvað býr
 

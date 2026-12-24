@@ -55,7 +55,7 @@ Reglan í heild: `C:\projects\slokkvitaeki\CLAUDE.md`, kaflinn SAMÞYKKISÞAK.
 
 Einingin 28 Forgangsmál á „Agnar · mitt vinnuborð“ (Slökkvitækis-appið, #bord) sýnir aðeins það sem Claude-lota
 handvelur: mál með merkinu `forgangsmal` (niðurstaða sem þarf að bregðast við) eða `skilabod` (mikilvægur póstur sem
-bíður svars). Mest 7 forgangsmál og 5 skilaboð, mælt sama dag, með tölunni í málinu. Brunahólfs-póstur opnast ekki í
+bíður svars). Mest 12 forgangsmál og 8 skilaboð (Agnar 25.11.2026, C#2863; leiðrétt 24.12.2026: hér stóð „7 og 5“), mælt sama dag, með tölunni í málinu. Brunahólfs-póstur opnast ekki í
 því appi og starfsmannamál fara aldrei á borðið.
 Uppskrift og þak: `C:projectsslokkvitaekiCLAUDE.md`, kaflinn FORGANGSMÁL.
 

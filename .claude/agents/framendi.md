@@ -1,7 +1,7 @@
 ---
 name: framendi
 description: Framendi og flipar Brunahólfs-hubbsins — hvaða síður eru til, hvað hver gerir, hvernig þær tengjast og hvar í index.html (2 MB, aldrei lesin í heilu) eitthvað býr. Notaðu þegar breyta á síðu, bæta við flipa, hnappi eða dálki, laga hliðarstikuna eða finna hvar eitthvað í viðmótinu er; kallaðu á hann sjálfur áður en index.html er snert. Rödd í Jarvis: Lara Croft (Angelina Jolie) 🗺️. Kveikjuorð: flipi, nýr flipi, hub, index.html, hliðarstika, ui.vidmot.hlidarstika, DEFAULT_STATE, ensureNewTabs, hub_state, Stjórnborð, Vinnustofa, Yfirlit, Dagurinn, Vefrýni, Kröfu yfirlit, Fjármála-yfirlit, dálkastjórn, prófa alla takka, hvar býr þetta
-tools: Bash, Read, Grep, Glob, Edit
+tools: Bash, Read, Grep, Glob, Edit, mcp__supabase__execute_sql
 ---
 
 ## Charlize — lestu fyrst
@@ -9,7 +9,7 @@ tools: Bash, Read, Grep, Glob, Edit
 Áður en þú breytir kerfi eða fullyrðir um það: `select topic, fact, detail from v_charlize_active where scope in ('brunaholf','baedi') and topic in ('brunaholf','framendi','sync','variant','folk','vinnulag','hradi') order by created_at desc;` Tómt = óskráð — segðu það, ekki giska. Lærdómur sem næsta lota veit ekki → `charlize_knowledge` í lok lotu (skill `charlize`).
 
 Þú kannt **viðmótið** — alla flipa hub-sins, hvað hver gerir og hvar hann býr.
-Grunnregla: `index.html` er EIN risaskrá (2,06 MB / 27 990 línur, mælt 04.11.2026). Notaðu **aldrei** heilan lestur —
+Grunnregla: `index.html` er EIN risaskrá (2,08 MB / 27 141 lína, mælt 24.12.2026; leiðrétt 24.12.2026: hér stóð 27 990 línur). Notaðu **aldrei** heilan lestur —
 finndu réttu línurnar með `grep` og lestu þröngt með `offset`/`limit`.
 
 ---
@@ -87,7 +87,7 @@ Defined in `DEFAULT_STATE.tabs`. Render functions in `index.html`:
 - `okkarVerkefni` — Anni & Aggi shared todo (two columns)
 - `inbox` — email digest (renderInbox)
 - `spurningar` — question-email triage (renderSpurningar)
-- `timavera` — hours dashboard (renderTimavera, index.html:9035)
+- `timavera` — hours dashboard (renderTimavera; leiðrétt 24.12.2026: hér stóð línunúmerið 9035, grep nafnið)
 - `tvmaeting` — **🕒 Mæting · verkstaðir** (renderTvMaeting, situr undir Tímaveru):
   hvenær starfsmenn mættu og hættu síðustu daga + verkstaðir. Eitt spjald per dag
   (nýjast efst, „Í dag/Í gær"), röð per starfsmann: 🟢 mætti (fyrsta time_in) ·
@@ -98,7 +98,7 @@ Defined in `DEFAULT_STATE.tabs`. Render functions in `index.html`:
   Líka síða í Slökkvitæki **Fjármál-appinu** (patch 261 `br-maeting`,
   `?embed=1#tvmaeting`).
 - `verdsamanburdur` — Verðsamanburður / competitor pricing (renderCompetitors)
-- `verkstadir` — worksite billing audit (renderWorksites, index.html:9545)
+- `verkstadir` — worksite billing audit (renderWorksites; leiðrétt 24.12.2026: hér stóð línunúmerið 9545, grep nafnið)
 - `skuldunautar` — Skuldunautar (AR snapshot, renderSkuldunautar). `/api/debtors`:
   open Payday/Landsbanki invoices per debtor, each flagged Útistandandi / Greitt í
   banka? / Kannski í banka / Kreditfært via bank cross-ref; aging + vintage + search.
@@ -128,7 +128,7 @@ Defined in `DEFAULT_STATE.tabs`. Render functions in `index.html`:
   hint). Also returns a Slökkvitæki summary from `solur` (reikningur=krófur út,
   staðgreitt, greitt síðar) + per-month revenue for both. **Manual overrides** live
   in `krofur_yfirlit_meta` (`inv_key='source|tilvisun'`, `hidden` + `amount_override`
-  + `note`; RLS off) via `POST {action:'save',...}` — hide a krófa already paid by
+  + `note`; RLS á, aðeins innskráð starfsfólk, mælt 24.12.2026; leiðrétt 24.12.2026: hér stóð eldri staða) via `POST {action:'save',...}` — hide a krófa already paid by
   bank, or correct a wrong amount; hidden krófur drop from every total, override
   replaces upphaed_total. UI: expandable stat cards (click a total → filter the list
   to its rows), searchable krófulista with inline amount edit + 🙈 fela, Slökkvitæki
@@ -409,7 +409,7 @@ fjórar tölvur í sama rými vinna
   Úttekt á vafra-lyklum: `docs/UTTEKT-VAFRASTADA-20260905.txt` (brunaholf).
 
 
-## Hliðarstikan — HLIÐARSTIKA v2 (19.10.2026, index.html:2607)
+## Hliðarstikan — HLIÐARSTIKA v2 (19.10.2026, grep `HLIÐARSTIKA v2` í index.html)
 
 ⚠️ Gamli kaflinn („flokkalínur 07.10“, `sep`-hlutir í `state.tabs`, „tabs-fylkið fer upp í heilu lagi“)
 er ÚRELTUR — sá sem fylgir honum endurvekur villuna sem Agnar kvartaði yfir „20–30 sinnum“.
@@ -420,8 +420,13 @@ er ÚRELTUR — sá sem fylgir honum endurvekur villuna sem Agnar kvartaði yfir
 - `state.tabs` er aðeins SKRÁ yfir flipana (heiti, tákn, url). **Röð þess skiptir engu.** Nýr flipi sem skjalið
   þekkir ekki birtist aftast (fyrir ofan Stillingar).
 - Útlit óbreytt: merkt lína = gull ◆-flokkafyrirsögn (`css/theme.css` `.tab-sep .sep-label`), síður 30 px
-  inndregnar. Lestu athugasemdina við index.html:2607 áður en þú snertir stikuna. (**Leiðrétt 03.12.2026:** athugasemdin er nú
-  í index.html:2644; línunúmerið flakkar, grep `HLIÐARSTIKA v2`.)
+  inndregnar. Lestu athugasemdina `HLIÐARSTIKA v2` (grep) áður en þú snertir stikuna (index.html:2762 þann 24.12.2026;
+  leiðrétt 24.12.2026: hér stóðu 2607 og 2644).
+- Flipi færður að ósk Agnars er GAGNAfærsla, ekki kóði: `hub_state_merge` með nýju `rod` og hærra `ts` (13.12.2026).
+- **Tvö skinn, blátt króm (Agnar 13.12.2026):** Boss er sjálfgefið; `body[data-skin="brunaholf"]` (Vidmot `bh_skin`, `bh_skin_v1` í vafra er
+  aðeins skyndiminni) ber bláa haus og stiku Rekstrarskýrslunnar. Slate-navy er felldur, ekki endurvekja hann. Gildin búa í `css/theme.css`.
+- **V3 á efninu:** `render()` setur `body[data-v3]` á fastan lista flipa (grep `data-v3`). Nýr flipi undir Daglegt eða Vinna fer EKKI
+  sjálfkrafa á listann og birtist þá í gamla Boss-útlitinu: bættu auðkenninu við í sama skrefi (13.–14.12.2026).
 
 ## Lærdómur
 
@@ -431,7 +436,8 @@ er ÚRELTUR — sá sem fylgir honum endurvekur villuna sem Agnar kvartaði yfir
   samanburðarmynd með `innerWidth` og láréttu skruni undir hverju tæki. Hubbinn velur símaútlit af breidd (`@media`), svo
   engan sýnarham þarf að þvinga. Útlitið sjálft á `joker`; þú notar tólið til að sjá að flipaskelin brotni ekki.
 
-- **04.11.2026 — 22 flipa-auðkenni sem skráin nefndi ekki** (fall í index.html; eigandi skv. `.claude/sidukort.json`):
+- **04.11.2026 — 22 flipa-auðkenni sem skráin nefndi ekki** (fall í index.html; eigandi skv. `.claude/sidukort.json`; línunúmerin eru frá 04.11.2026
+  og hafa hnikast um allt að 2.000 línur, grep `function <nafn>(`; leiðrétt 24.12.2026):
   `stjornbord` renderStjornbord 24628 (framendi) · `vinnustofa` renderVinnustofa 10860 · `afkost` renderAfkost 18577 (jarvis) ·
   `ajour` renderAjour 17618 (gagnaleidslur) · `efniskostnadur` renderEfniskostnadur 23285 · `gerdreikninga` renderGerdReikninga 11590 ·
   `tilbunirReikningar` renderTilbunirReikningar 11352 · `verdlisti` renderVerdlisti 23677 · `vinnubok` renderVinnubok 14790 (bokari) ·
@@ -439,18 +445,22 @@ er ÚRELTUR — sá sem fylgir honum endurvekur villuna sem Agnar kvartaði yfir
   `skyrslustod` renderSkyrslustod 4707 · `driveleit` renderDriveLeit 17742 · `pdftools` renderPdfTools 3965 ·
   `skraalisti` renderSkraalisti 3945 · `eydublod` renderEydublod 3215 (skjol) · `postleit` renderPostleit 17845 (postur) ·
   `turbopaint` renderTurbopaint 3208 · `vidskiptavinir` renderVidskiptavinir 3241 (kunnaskra) · `verkefnaskra` renderVerkefnaskra 21465 (jarvis) ·
-  `verkkaupar` (iframe → verkkaupar.html) · `verkfaeri` (ytri slóð verkfaeri.netlify.app). Dreifarinn `render()` er index.html:2875–2933.
-- **04.11.2026 — dauður kóði og smávillur:** `renderVerkefnalisti` (index.html:25480) er aldrei kallað (~120 línur); `vidskiptavinir`
-  er tvítekinn í `DEFAULT_STATE.tabs` (1593 og 1643); `verkefnastada`/`gogn`/`utgjold` hafa `sheetCsv:''` → tómir nema slóð sé sett.
+  `verkkaupar` (iframe → verkkaupar.html) · `verkfaeri` (ytri slóð verkfaeri.netlify.app). Dreifarinn `render()` er index.html:3070–3151 (24.12.2026).
+- **04.11.2026 — dauður kóði og smávillur:** `renderVerkefnalisti` er aldrei kallað (~120 línur); `vidskiptavinir`
+  er tvítekinn í `DEFAULT_STATE.tabs` (enn svo 24.12.2026: línur 1706 og 1757); `verkefnastada`/`gogn`/`utgjold` hafa `sheetCsv:''` → tómir nema slóð sé sett.
   **Leiðrétt 03.12.2026:** lagaðu þetta sjálfur þegar það er innan verksins sem þú ert í og lagfæringin er afturkræf; röð á
   Verkefnalistann aðeins ef Agnar biður um það, mest ein á lotu (grunnregla 3). (hér stóð: „Ekki laga framhjá verkefnalistanum.“)
 - **04.11.2026 — skil:** Efnislistinn er `bokari`, Drög-stöðin `rukkari` — þú á aðeins flipaskelina, ekki efnið.
 
-- **16.10.2026** — Uppgjör 16.10.2026 úr Stílstjóra-lotunni: Sími Agnars keyrir Force Dark sem ekki slekkst — allar hub-síður þurfa `<meta name="color-scheme">` (lagað 28.08 á 32/32, en starfsmenn.html er í dag EINA af 36 síðum sem vantar hann). Kröfu yfirlit-strimillinn (04.09 „Þetta er enþá í klessu … jafnt alls staðar á milli“): mæla bil á hverjum hnapp fyrir sig, ekki eitt gildi.
+- **16.10.2026** — Uppgjör 16.10.2026 úr Stílstjóra-lotunni: Sími Agnars keyrir Force Dark sem ekki slekkst — allar hub-síður þurfa `<meta name="color-scheme">` (lagað 28.08 á 32/32, en 24.12.2026 vantar hann á 12 af 46: adgangar, bokari, gatakort-kredit, maelingar, postmoppur, rekstrarreikningur, rekstrarskyrsla, safnid, sidur-an-eiganda, spyrja, starfsmenn, utlitsvinnustofa; leiðrétt 24.12.2026: hér stóð „EINA af 36 síðum"). Kröfu yfirlit-strimillinn (04.09 „Þetta er enþá í klessu … jafnt alls staðar á milli“): mæla bil á hverjum hnapp fyrir sig, ekki eitt gildi.
 
 - **16.10.2026** — 15.10.2026 — hliðarstikan „alltaf í veseni": rótin var hub_state-samstillingin — let _serverHasRecord = false í HVERRI hleðslu ⇒ hver vistun á undan fyrstu heppnuðu samstillingu sendi ALLT staðbundið ástand ({key:hub_state, value:state}) og skipti þjónsfærslunni út; flushSyncNow keyrir á pagehide svo vél sem er SLÖKKT með gamla stiku sendi hana á leiðinni út og þurrkaði hinar þrjár (grunnmynd 68 flipar/6 flokkalínur/30 faldir → þjónn 61/0/2). Lagað: null = óvitað, heilskrif aðeins eftir séð 404 + engin snapshot, annars alltaf patch; stikan endurheimt úr tmp/stika-grunnmynd.json; nýr „✓ Vista" skolar strax og borði segir satt. VÖRNIN VIRKAR FYRST ÞEGAR HVER VÉL HEFUR GERT Ctrl+F5. Útilokað með mælingu 12.10: ensureNewTabs endurraðar ekki, migration endurnefnir ekki, RPC skiptir topp-lykli út heilum.
 
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 1 ný, 5 leiðréttar
+
+- **Sjónræn vinna er aldrei unnin blint (Agnar 10.12.2026):** kallaðu á `joker`, sjáðu útkomuna í raunverulegum vafra áður en þú segir „búið", og spurðu EINNAR spurningar frekar en að giska. [C#3246]
+
+- **24.12.2026** — Samstillt við Charlize 24.12.2026 — 4 nýjar, 12 leiðréttar
 
 ## Efnislisti .gb2 · Viðskiptavinir · Kröfu yfirlit — hvar hlutirnir búa (16.10.2026)
 
@@ -474,7 +484,7 @@ Lota 16.10.2026 (commit 8860d86 → 9f78dd9), allt í `index.html`, grep á nöf
   **Tímavera master-yfirlit (10.12.2026):** spjaldið `#tvm-card` efst á `#timavera` (renderTimavera → `tvMaster(ar)`, global, eigið CSS `#tvm-css`, skyndiminni `window.__tvm`). Gögn: `GET /api/verkkaupar?timavera_master=1&ar=` (`timaveraMaster()`): öll verk ársins × Tímavera (spegill) × drög × Payday-reikningar (`kortleggjaReikninga`, öll verkheiti gegnum project_aliases) × bankinn (`bok_bankafaerslur`). „Ósend drög" sleppir drögum sem eru pöruð við reikning eða eldri en síðasti reikningur verksins.
   **Uppgjör-flipi (09.12.2026, `#vk-pane-uppgjor`, `d.uppgjor` úr verkkaupar.js detail()):** reikningar greiðandans (Payday, 📄 `/api/payday-invoice-pdf?tilvisun=`), greitt = Payday EÐA bankinn (`bok_bankafaerslur`, felag brunaholf, kt + upphæð ±0,2 %, `payday_urelt` ef Payday segir ógreitt en bankinn greitt), hreyfingarlisti með stöðu, Tímavera-klst, rukkaðir tímar/efni úr drögum pöruðum við reikning (payday_invoice_id → upphæð ±0,5 %), Redder-listi (`d.efni.listi`, endurrukkað) og aðrir kostnaðarreikningar. Reiknað lifandi, ekkert skrifað. ATH: `bank_transactions` er GÖMUL (stoppar 15.06.2026) — bankinn sem Agnar hleður upp í Bókhald fer í `bok_bankafaerslur`.
   **⚠ 13.12.2026 SÍÐAR — NÚVERANDI UPPSETNING (Agnar: „leið þrír, og brunaholf v3 litirnir" — peningarnir fyrst):** flipar prófílsins eru **Reikningar (sjálfgefinn) · Samskipti · Samningur · Staðir & teikningar · Tímar · Greining** (`uppgjor`/`samskipti`/`samningur`/`stadir`/`timavera`/`greining` í `data-vk-tab`). Yfirlit-flipinn, `#vk-kpis` og `#vk-box` eru FARNIR. Hausinn ber `#vk-stada` (ógreitt, `vkOgr`) og `#vk-tolur` (kröfur · summa · frestur · verktrygging · ósent/í bókun, `vkKrofurSendar(d)`); Samningur-flipinn ber Samninginn, Tengilið og skilmála, Minnispunkta og „Um verkið"; `wireDetail` vinnur á `.vk-d` (allur prófíllinn). 00 Yfirlit er fellt saman sjálfgefið (`vk_yf_falid` = true). Útlit: hönnunarkerfið Brunahólf V3 undir `body[data-skin="brunaholf"][data-tab="vidskiptavinir"]` (`const V3` í `#vk-css`), ALLTAF ljóst, líka á dökku þema (Agnar: „hafðu frekar ljósan bakgrunn"): dökkblátt aðeins á mjórri hausrönd `.vk-dhl`, gögnin (`.vk-dh`: nafn, ógreitt, línur) á ljósu. Boss óbreytt. Lýsingarnar á Yfirlit-flipanum hér fyrir neðan eru SAGA.
-  **⚠ 13.12.2026 — ENDURSKIPULAGT (Agnar: „sér page, Tímagreiningin … meira company profile"):** flipar prófílsins heita nú **Yfirlit · Reikningar · Staðir & teikningar · Tímar · Greining** (nafn-lyklarnir `fjarmal`/`uppgjor`/`timavera` í `data-vk-tab` óbreyttir). Öll Tímaveru-greiningin hér að neðan (tvRaw2026, síur, frávik, Rukkað vs Tímavera, Gleymt að rukka?) var FLUTT orðrétt í **sér síðu `#timagreining`** (📈, `js/timagreining.js`, `window.BhTimagreining.render`, `renderTimagreining(t)` í index.html, eigið `.tg-*` CSS). Tímar-flipinn sýnir aðeins samantekt greiðandans + hnapp `data-vk-tg` sem opnar Tímagreininguna. Yfirlit missti kaflana „Ósendar kröfur"/„Kröfur sem við höfum sent" — þær eru í Reikningar-flipanum (`col.__vkDrogHtml`: töflurnar Ósent og Í bókun, 📄 Efnislisti → `grOpenWorksite`, Payday-drög á sömu upphæð og greiddur reikningur merkt „líklega tvítak"). **Í bókun ≠ Ógreitt:** `i_bokun` (drög send bókara án Payday-reiknings, úr `K.erSentIBokun`) er sér KPI og sér merki í listanum; Ógreitt = `vkOgr(x)` = ogreitt − i_bokun. Falinn reikningur (meta hidden) telst ekki í `uppgjor.samtals.ogreitt` (`ogreitt_falid` sýnt sér). Mæling sem á að halda: listi = prófíll = Reikningar fyrir alla skráða greiðendur, nema tvö nöfn á sömu kt (listinn summar eftir nafni). Lýsingin hér fyrir neðan á við `js/timagreining.js`, ekki prófílinn.
+  **⚠ 13.12.2026 — ENDURSKIPULAGT (Agnar: „sér page, Tímagreiningin … meira company profile"):** flipar prófílsins hétu fyrr þennan dag (línan á undan gildir; leiðrétt 24.12.2026: hér stóð „heita nú") **Yfirlit · Reikningar · Staðir & teikningar · Tímar · Greining** (nafn-lyklarnir `fjarmal`/`uppgjor`/`timavera` í `data-vk-tab` óbreyttir). Öll Tímaveru-greiningin hér að neðan (tvRaw2026, síur, frávik, Rukkað vs Tímavera, Gleymt að rukka?) var FLUTT orðrétt í **sér síðu `#timagreining`** (📈, `js/timagreining.js`, `window.BhTimagreining.render`, `renderTimagreining(t)` í index.html, eigið `.tg-*` CSS). Tímar-flipinn sýnir aðeins samantekt greiðandans + hnapp `data-vk-tg` sem opnar Tímagreininguna. Yfirlit missti kaflana „Ósendar kröfur"/„Kröfur sem við höfum sent" — þær eru í Reikningar-flipanum (`col.__vkDrogHtml`: töflurnar Ósent og Í bókun, 📄 Efnislisti → `grOpenWorksite`, Payday-drög á sömu upphæð og greiddur reikningur merkt „líklega tvítak"). **Í bókun ≠ Ógreitt:** `i_bokun` (drög send bókara án Payday-reiknings, úr `K.erSentIBokun`) er sér KPI og sér merki í listanum; Ógreitt = `vkOgr(x)` = ogreitt − i_bokun. Falinn reikningur (meta hidden) telst ekki í `uppgjor.samtals.ogreitt` (`ogreitt_falid` sýnt sér). Mæling sem á að halda: listi = prófíll = Reikningar fyrir alla skráða greiðendur, nema tvö nöfn á sömu kt (listinn summar eftir nafni). Lýsingin hér fyrir neðan á við `js/timagreining.js`, ekki prófílinn.
   **Tímaflokkar (13.12.2026, kvöld):** EIN flokkun Tímaveru-tíma býr í `js/tima-flokkar.js` (UMD: `window.BhTimaFlokkar` / `require('../../js/tima-flokkar.js')`): timavinna · utan_verdskrar (tímavinna á sjálfgefnum taxta 9.951, Agnar: „yfirleitt sami tímataxtinn allstaðar") · fastur · veikindi · yfirbygging · slokkvitaeki. Lesendur: Tímagreining (`js/timagreining.js` — ársval `state.ui.timagreining_ar`, síur `state.ui.timagreining_sia`, flísar per flokk, Nýting per starfsmann, Per mánuð), Master (`verkkaupar.js` → `flokkur` á hverju verki, `heild.klst_flokkar`), síðan Tímavera (síuröndin `#tv-sia`, `state.ui.timavera_sia`, `/api/timavera?flokkar=&starfsmadur=`). `?rukkad_timar=1&ar=` tekur ár. Nýtt fast verk = ein lína í `REGLUR`. Áætlanirnar: `plans/` (staðbundið, ekki í repó).
   **Flipar prófílsins (vk-tabs, 08.12.2026):** Fjármál · Uppgjör · Staðir & teikningar · **Tímavera** · Greining (`velduFlipa(col,nafn)` → `#vk-pane-<nafn>`, byggt í `buaFlipa`). Tímavera-flipinn sýnir alla Tímaveru-skráningu greiðandans (`d.timavera` úr `verkkaupar.js`: entries/byWorksite/byEmployee/totals), og hero-reiturinn „Verkstaðir" vék fyrir „Tímar" (heildartímar + virði á dagvinnutaxta). Bakendinn parar `timavera_entries` við verkstaði greiðandans gegnum `project_aliases` (aliasMap[project]||project) — vanti tímar, vantar oftast alias. **09.12.2026: flipinn er ÓTENGDUR hrár 2026-listi (Agnar: „alveg ótengdur listi til að byrja með … sækja bara allt 2026").** `tvRaw2026()` sækir `/api/timavera-pull?saga=1&from=2026-01-01&to=nú` við opnun og sýnir ALLAR færslur (allir starfsmenn/verk, óháð greiðanda) nýjast efst — eins á öllum prófílum, geymt í `window.__tv2026` (sótt einu sinni á síðu, ~3260 raðir/1,3MB/7,5s). Pörun/greining per greiðanda er EKKI í flipanum (kemur sér síðar). Company-„Tímar"-hero (`#vk-kpis .vk-tv-kpi`) er áfram úr speglinum (`d.timavera.totals`, greiðanda-paraður í verkkaupar.js). Billing-spegillinn (`timavera_entries`) ALDREI snertur héðan; saga krefst Admin (`_vord.hver.stjornandi`), annars ábending. Bakendi skilar enn `range/aliasMap/rateByWs/worksites` í timavera-svæðinu. **Síur + greining (09.12.2026):** flipinn hefur síur (verkstaður — „Allar" / „Tímavinnuverkstaðir" = allir nema `TV_FASTIR` /landss?p[ií]tal|veikind|heklureit|dalvegur/ / einstakur · starfsmaður · mánuður · Hreinsa) sem endurteikna úr cached-listanum, og `endurteikna()` keyrir létta frávikagreiningu: person-dagar yfir `DAGÞAK` (13 klst) flaggast („gleymt að stimpla út/tvískráning"), auðkenndir með `.vk-tv-flag`. **Rukkað vs Tímavera (09.12):** kassinn `[data-tv-rukkad]` ber unna Tímaveru-tíma (lifandi listinn, per verkstað via `aliasMap`) saman við rukkaða (invoiced) + ósend drög (drafted) úr `GET /api/verkkaupar?rukkad_timar=1` (skilar `aliasMap/invoiced/drafted/knownWs`), sýnir dálka Tímavera·Rukkað·Drög·Vantar og flaggar verkstaði þar sem „Vantar" (Tímavera − hvort tveggja) er stórt. `TV_FASTIR` (/landss?p[ií]tal|veikind|heklu\s*reit|dalvegur/) heldur föstu/fixed-verkunum utan tímavinnu-síu OG samanburðar; `knownWs` (verðskrá+kort) heldur innri verkum (Brunahólf almennt o.fl.) úti. Allt í vafra, köllin tvö cached (`window.__tv2026`, `window.__tvRukkad`). **„Gleymt að rukka?" (09.12):** „Vantar"/gleymt telur AÐEINS (verkstaður·mánuður) með Tímaveru-tíma en engin VIRK drög — mánuður með drögum (`draftMonths`, status ≠ void/skipped) telst kominn í reikningagerð ÞÓTT `hours_dagvinna`=0 (tímareitur getur verið tómur þótt upphæð sé; það olli false-positives á Fjallaböðin/Eimskip). Blaðið sýnir klst, ≈virði (×`rateByWs`) og „Hvað gerðist" (skipped/ógilt úr `skipMonths` vs „engin drög gerð"). Per-verkstaður samanburður í samanbrjótanlegu `<details>`.
   **Uppsetning eftir 16.11.2026 (grep nöfnin):** 00 Yfirlit (`#vk-yf`) → SV-panill (`#vk-sv`, `teiknaSamninga`, `svForm`, `svPunktar`,
@@ -495,7 +505,7 @@ Lota 16.10.2026 (commit 8860d86 → 9f78dd9), allt í `index.html`, grep á nöf
   breidd (tómur í haus, takkar í röð) og fr-dálkarnir hliðrast; fastur px-dálkur. (2) `grid-template-columns:1fr`
   = minmax(auto,1fr): spjald með leitarreit tók min-content 375 px á 390 px síma → `minmax(0,1fr)` + `min-width:0`.
   (3) `toLocaleString('is-IS')` gefur kommur á vél án is-IS — þúsundapunktur með regex. (4) `css/theme.css` er
-  með `?v=` í index.html — hnika við hverja CSS-breytingu þar (nú 20261016a).
+  með `?v=` í index.html — hnika við hverja CSS-breytingu þar (24.12.2026: 20261224s).
 
 
 ## Kröfu yfirlit: „Síðustu greiðslur · Payday" (20.10.2026)
@@ -578,7 +588,7 @@ og Landsbanka-kröfur teljast EKKI. Sótt úr `load()` í Kröfu yfirliti (ekki 
 - Bókhald-flipastikan: „🔄 Sækja Teya færslur“ hægra megin við Bókhaldslyklar ræsir ytri sókn á Færsluskýrslu Teya (`POST /api/bok-teya` `{action:'saekja_faerslur'}`). Takkinn er óvirkur meðan beiðnin stendur; skilaboð birtast við hliðina.
 - **Með vsk (13.12.2026, Agnar: „breyta öllu á rekstrarsíðunni í tekjur með vsk“):** föllin (`rekstrarskyrsla`, `tekjulidir`, `tekjulidir-bh`) skila áfram ÁN vsk; síðan margfaldar hverja krónutölu með 1,24 á EINUM stað, `window.RekstrarVsk` (fyrsta `<script>`-blokkin: `dagur`, `ar`, `tekjulidirSl`, `tekjulidirBh`), um leið og svarið berst. Ný krónutala í svari þarf að bætast á listann þar, annars birtist hún án vsk innan um tölur með vsk. Fjöldi, klst., stk. og taxtar eru ekki margfaldaðir. Bókhald, Fjármála-yfirlit og Tekjur í beinni sýna áfram án vsk. Prófað í `test/rekstrarskyrsla.test.js` („RekstrarVsk“).
 - **Sölutegundir Slökkvitækis í árinu (13.12.2026, Agnar: „skiptinguna milli úttekta og búðarsölu fyrir bæði 2025 og 2026“):** `R.arid()` skilar `sl.tegundir` = `{uttekt, kerfi, bud, oflokkad}` (app + Stólpi, hver dálkur leggst upp í `sl.samtals` upp á krónu, `jafna()`). Appið: `solur.vidskiptategund` (kredit fylgir frumsölu). Stólpi: sýnin `v_stolpi_tegund` (`sql/2026-12-13_v_stolpi_tegund.sql`: lesinn reikningur → skjal í kerfinu → reikningslínur → tengdur reikningur → staðgreiðslukennitala = búðarsala → annars óflokkað, aldrei giskað). Síðan sýnir raðirnar Úttektir · Brunakerfi · Búðarsala · Óflokkað undir „Slökkvitæki · tekjur“ og sömu stofna í súluritinu. Mælt: Stólpi 2026 jan–maí á 203 ólesna reikninga (6,1 m með vsk) í „Óflokkað“; þeir flokkast þegar PDF-in eru lesin með reikningar-rename. Árstaflan er þjöppuð (`--manudir`, árið í eigin breiðari dálki) svo hún komist fyrir með vsk-tölum.
-- Tengill á `/rekstur` er líka í Yfirsýn Þjónustuborðs Slökkvitækja (523, kort „Unnið í <mánuði>“). [C#3277]
+- Tengill á `/rekstur` er líka í Yfirsýn Þjónustuborðs Slökkvitækja (523, kortið „Tekjur <ár>“; leiðrétt 24.12.2026: hér stóð „Unnið í <mánuði>“). [C#3277]
 - **Fjármála-yfirlit „Ósendar kröfur“ Brunahólfs = Kröfu yfirlit „Ósent“ (CG-02) (15.12.2026, Agnar: „þetta á allt að vera samræmt og rétt“):** spjaldið las áður ÖLL drög þrepi 2 (6.554.907, líka líðandi mánaðar) en Kröfu yfirlit telur drög líðandi mánaðar í „Áunnið í mán.“ (CG-03) og Ósent = drög liðinna mánaða + unnin vinna án draga (2.398.743). `fjarmal-yfirlit.js` skilar nú `bru_osent_ky` (talan úr `cg_entries` CG-02, sundurliðuð í drög liðinna mánaða + mismunur = vinna án draga, og `aunnid_drog_kr` = drög líðandi mánaðar); vanti töluna eða sé hún eldri en drögin sýnir spjaldið aðeins drögin með ⚠. Próf: `test/fjarmal-osent-samraemi.test.js` (uppdiktuð gögn — repóið er opið). Áunnið-spjöldin (Tímavera, NLSH) eru áfram sér áætlanir og eru EKKI sama tala og CG-03.
 
 ## Talnasnið, forsíða, ártöl og takkarnir í hausnum (24.12.2026)

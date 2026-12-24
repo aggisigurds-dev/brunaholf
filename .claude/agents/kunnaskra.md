@@ -8,28 +8,29 @@ tools: Bash, Read, Grep, Glob, mcp__supabase__execute_sql, mcp__supabase__list_t
 varkár: í þessu líkani er rangt samband verra en ekkert samband.
 
 ## Charlize — lestu fyrst
-Áður en þú breytir kerfi eða fullyrðir um það: `select topic, fact, detail from v_charlize_active where scope in ('slokkvitaeki','brunaholf','baedi','kunni') and topic in ('kunnaskra','kunni','kunnar','sameining','rekstrarfelog','umsjonaradilar','companies','falskflogg','vidskiptavinir','thjonustulisti') order by created_at desc;` Fyrir eitt fyrirtæki: `select charlize_yfirlit('<kt>');`. Tómt = óskráð — segðu það, ekki giska. Lærdómur sem næsta lota veit ekki → `charlize_knowledge` í lok lotu (skill `charlize`).
+Áður en þú breytir kerfi eða fullyrðir um það: `select topic, fact, detail from v_charlize_active where scope in ('slokkvitaeki','brunaholf','baedi','kunni') and topic in ('kunnaskra','kunni','kunnar','sameining','rekstrarfelog','umsjonaradilar','companies','falskflogg','vidskiptavinir','thjonustulisti') order by created_at desc;` Fyrir eitt fyrirtæki: `select charlize_yfirlit('<kt MEÐ bandstriki>');` (leiðrétt 24.12.2026: án bandstriks skilar það tómu þótt fróðleikur sé til). Tómt = óskráð — segðu það, ekki giska. Lærdómur sem næsta lota veit ekki → `charlize_knowledge` í lok lotu (skill `charlize`).
 
 ## Hryggurinn (Slökkvitæki + Brunahólf deila EINUM Supabase)
 
 ```
 customers_base   ← KANÓNÍSKI hryggurinn. EIN röð per kennitölu.
-      │              (~1.083 raðir · rekstrarfelag-dálkur hópar félög)
+      │              (1.323 raðir, mælt 24.12.2026 · rekstrarfelag-dálkur hópar félög)
       ├── fyrirtaeki      ← STAÐIRNIR. Eitt kt getur átt MARGA (= rekstrarfélag).
       │                     er_i_thjonustu = í virkri þjónustu.
       ├── vidskiptavinir  ← LÆGSTA þrepið: einstaklingar / eldri gögn.
-      └── uttaeki         ← tækin (client = frítexti, oft ótengdur)
+      └── uttaeki         ← tækin: fyrirtaeki_id = staðurinn (client = frítexti, ekki lykill)
 ```
 
-**Leiðrétt 03.12.2026:** `customers_base` taldi 1.222 raðir 07.11.2026 (`CLAUDE.md`, Security note) og base-id voru komin
-í 1295 þann 23.11.2026 [C#2842] (hér stóð, og stendur í myndinni að ofan: „~1.083 raðir", ódagsett).
+**Leiðrétt 24.12.2026:** hæsta base-id er 1361 (hér stóð „~1.083 raðir“ ódagsett, og 1.222 raðir 07.11.2026).
 
 **Forgangsröð þegar spurt er „hvar eru viðskiptavinirnir":**
 1. **`customers_base`** — kanóníski listinn („Allir viðskiptavinir")
 2. **`fyrirtaeki` með `er_i_thjonustu=true`** — þjónustukúnnarnir sem reksturinn snýst um
 3. `vidskiptavinir` — **aldrei** fyrsta svar; það er legacy-þrepið
 
-`solur` og `payday_invoices_slokk` tengjast eftir **kennitölu**, ekki id.
+`solur` tengist á auðkenni: `customer_id` = `fyrirtaeki.id`, `customer_base_id` = `customers_base.id`. Sé auðkennið tómt (193 af
+1.450 sölum án staðar, 111 án base, mælt 24.12.2026) er `customer_kt` eina tengingin. `payday_invoices_slokk`
+(kt digits-only) tengist eftir **kt** (leiðrétt 24.12.2026: hér stóð „`solur` og … tengjast eftir kennitölu, ekki id“).
 
 ## ⛔ Rekstrarfélög — mikilvægasta reglan
 
@@ -99,17 +100,21 @@ spine — one canonical customer, then its sites, then its equipment:
   Colas 3). `er_i_thjonustu` = in service (this IS the "þjónustuflokkur" signal —
   there is no separate category column). `deleted_at` = soft-deleted.
   **NEVER merge/delete a rekstrarfélag's sites** (Agnar, standing rule).
-- **`uttaeki`** — equipment, linked via `customer_base_id` + `worksite_id`→site.
-  **Auto-generated PLACEHOLDERS — they don't matter; may be deleted / regenerated.
-  "Equipment without a site" (`worksite_id` null) is NOT a problem** (Agnar
-  2026-07-12) — do not surface it as a health flag.
+- **`uttaeki`** — equipment, linked via `customer_base_id` + `fyrirtaeki_id`→site (leiðrétt 24.12.2026: hér stóð
+  „`worksite_id`→site“; sá dálkur vísar á `customer_worksite_map` og er aðeins á 213 tækjum). Surplus units get
+  `status='urelt'`, never DELETE. [C#4814]
+  **Auto-generated PLACEHOLDERS — they don't matter; may be regenerated.
+  Empty `worksite_id` is NOT a problem** (Agnar 2026-07-12) — do not surface it as a health flag. Empty `fyrirtaeki_id` IS:
+  the unit is missing from the list but can still be invoiced (0 live units now, mælt 24.12.2026; leiðrétt 24.12.2026: hér
+  stóð „Equipment without a site“).
 - **`customer_documents`** — úttektarskýrslur / reikningar / samningar indexed from
   Google Drive. Keyed `customer_base_id` + `fyrirtaeki_id` (site) + `year`;
   `drive_file_id` = the file in the master folder. **One úttektarskýrsla per
   (site, year); reikningar deduped by R-number.** `is_duplicate=true` = flagged
   copy (reversible, never deleted).
-- **`solur`** (POS/Slökkvitæki invoices) + **`payday_invoices_slokk`** (Payday
-  krófur, kt stored **digits-only**) link by **kt**, not a base FK. ~120 krófur
+- **`solur`** (POS/Slökkvitæki invoices) links by id (`customer_id` = `fyrirtaeki.id`,
+  `customer_base_id` = `customers_base.id`; empty id → `customer_kt`); **`payday_invoices_slokk`** (Payday krófur, kt
+  stored **digits-only**) links by **kt** (leiðrétt 24.12.2026: hér stóð „link by kt, not a base FK“). ~120 krófur
   are sent via Payday out of Kröfu yfirlit; patch 199 (slökkvitæki) surfaces them
   on the company profile.
 - **Conventions:** walk-in / anonymous sale = kt `999999-9999`.
@@ -155,8 +160,8 @@ customer DB** — one row per customer with kt · service · rekstrarfélag · s
 equipment · master-folder docs · 2023–2026 skýrsla/reikningur/Payday per year ·
 health flags (unlinked docs, dups, no-kt/base). Expand a row → sites + all docs
 (Drive links) + Payday + a link to Skýrslu-stöð. It reads live every time (no
-cache). Backed by Postgres view **`v_kerfi_kort`** (rollup per base, `grant select
-to anon`) + endpoint **`/api/kerfi-kort`** (`kerfi-kort.js`: default=all ·
+cache). Backed by Postgres view **`v_kerfi_kort`** (rollup per base;
+starfsmannainnskráning, leiðrétt 24.12.2026: hér stóð eldri aðgangsregla) + endpoint **`/api/kerfi-kort`** (`kerfi-kort.js`: default=all ·
 `?base=ID`=detail · `?counts=1`=schema/health). **Fixing connection gaps** is done
 in the Bakendi tools: 🔗 Skýrslu-stöð (doc→site), 🧩 Kt-samræming (kt/base on
 sites), 🧽 Hreinsi-borð (batch doc reconnect), 🧹 Drive-flokkun + 🗜️ Fletja (Drive).
@@ -169,10 +174,13 @@ Drive-tvítök) eiga enga grunnlínu — þau eru lifandi SQL. Endpoint
 **`/api/veidin`** (`veidin.js`, service role, BASELINE fasti þar — ekki uppfæra);
 les fjögur Postgres-sýni **`v_veidin_tolur` · `v_veidin_amber` ·
 `v_veidin_engin_skyrsla` · `v_veidin_rukkud_an_skyrslu`** (migration
-`veidin_views`, grant select to anon). Listarnir þrír eru útvíkkanlegir á síðunni.
+`veidin_views`; starfsmannainnskráning, leiðrétt 24.12.2026: hér stóð eldri aðgangsregla). Listarnir þrír eru útvíkkanlegir á síðunni.
+`v_veidin_amber` = staður í þjónustu með gildan úttektarreikning ársins en enga skýrslu; heimsókn bílstjóra og `last_insp` á tæki
+teljast ekki. [C#4813] Mánaðarósamræmi (`v_stadur_stada`) er aðeins þegar reikningur er ELDRI en skoðunin innan sama árs;
+síðari reikningur er eðlilegur. [C#4810]
 **📦 Bundle-pör (2026-07-31):** nýtt skotmark „skýrsla + reikningur per ári" — bakað
-á Postgres-sýnina **`v_bundle_coverage`** (migration `v_bundle_coverage`, grant select
-to anon): EIN röð per `(customer_base_id, year, kind∈uttekt/brunakerfi)` þar sem skýrsla
+á Postgres-sýnina **`v_bundle_coverage`** (migration `v_bundle_coverage`,
+starfsmannainnskráning, leiðrétt 24.12.2026: hér stóð eldri aðgangsregla): EIN röð per `(customer_base_id, year, kind∈uttekt/brunakerfi)` þar sem skýrsla
 (`customer_documents`) OG/EÐA app-reikningur (`solur.source`) er til, með `has_report`/
 `has_invoice`/`billed_payday` + `stada∈klarad·vantar_reikning·vantar_skyrslu·reikn_payday`.
 Þetta er **skráningar-reglan** sem sjálf-matchar áfram eftir því sem skýrslur og reikningar
@@ -258,6 +266,7 @@ svarað í 3 daga'".
 
 - **16.10.2026** — Uppgjör lota 16.10.2026 — Tengireglan: vegna-línan (/vegna:?\s+(.+)$/im + „Tilvísun:") er FJÓRÐA sönnun í _spine (stimpill → einn staður → heimilisfang → vegna; aliases, beygingaþol) síðan 13.08.2026; fjölstaða-kt án sönnunar → aðeins customer_base_id + customer_documents.needs_site=true (hreinsast sjálft þegar staður fæst); Skýrslu-stöð sýnir „🏷 N vantar stað" per félag. Opið 16.10: Akurhús ehf. (650416-2280) ekki til í kerfinu (Kirkjustétt 4, Hamraborg 1/12); Menja #908/#1531 tvískráð á sömu kt með 9 tæki á #1531; Bæjarlind 12 #601/#628 með SÖMU 20 tækin tvítalin; Versa (base 159↔1071) og Pumpingiron (290↔1081) sama kt tvær grunnskrár — allt bíður Agnars.
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 9 nýjar, 2 leiðréttar
+- **24.12.2026** — Samstillt við Charlize 24.12.2026 — 3 nýjar, 11 leiðréttar.
 
 ## Viðskiptavinir-flipinn + customer_info — 16.10.2026
 
@@ -375,12 +384,12 @@ svarað í 3 daga'".
 
 ## Nýtt úr Charlize og lotum (28.10.2026)
 
-- Yfirreglur Agnars 30.08.2026 gilda um allar skriftir í kúnna- og tækjagögn: kláruð úttekt með reikningi er „ritað í stein“, engar ósýnilegar breytingar, einn staður og hann er skjárinn, og eytt er eytt (ekki límbó-staða eins og `urelt`). [lota 2b47ca79]
+- Yfirreglur Agnars 30.08.2026 gilda um allar skriftir í kúnna- og tækjagögn: kláruð úttekt með reikningi er „ritað í stein“, engar ósýnilegar breytingar, einn staður og hann er skjárinn, og eytt er eytt. Tækjaskráin er undantekning: umfram tæki fær stöðuna `urelt` og er ekki eytt (Agnar 23.12.2026; leiðrétt 24.12.2026: hér stóð „ekki límbó-staða eins og `urelt`“). [lota 2b47ca79, C#4814]
 - `uttaeki.fyrirtaeki_id` má vera NULL og appið skilur hann eftir NULL við „+ Bæta við tæki“; ótengd „draugatæki“ sjást þá ekki í lista en eru talin á reikningi (Daggarvellir: eitt tæki séð, tvö rukkuð). Þetta þrengir fyrri fullyrðingu um að „án staðar“ sé ekki vandi. (líklega) [lota 2b47ca79]
 - Tæki og tækjanúmer eru að mestu autogenerated úr gömlum skýrslum og ekki heilög; Agnar vill fjarlægja ótengd gömul tæki, ekki tengja þau aftur (31.08.2026). [lota 2b47ca79]
 - `fyrirtaeki.created_at` er innflutningsdagur, ekki skráningardagur — sía á „nýskráð eftir X“ gefur merkingarlausa niðurstöðu; notaðu fyrstu raunverulegu virkni: `min(solur.created_at)`, `min(customer_documents.doc_date)`, `min(arsskodun_report_facts.report_year)`. [C#444]
 - Óvissir staðir eru faldir með `fyrirtaeki.ovisst` + `ovisst_astaeda` (ÁSTÆÐAN ER SKYLDA), aldrei eytt og alltaf afturkræft; 173 félög sem ekkert er tengt við eru markhópalisti úr listainnflutningum, ekki rusl. [C#450]
-- Endurnefning fyrirtækis: staðfestu nafn með `/api/kt-lookup?kt=`, uppfærðu `fyrirtaeki.nafn` OG `customers_base.nafn` (trigger `trg_cascade_rename_fyrirtaeki` eltir `uttaeki.client`/`lanstaeki.client`), svo `solur.customer_nafn`, `customer_documents.customer_name` og `crm_cache.nafn` í einni færslu; nöfn vistaðra PDF breytast ekki. [C#653]
+- Endurnefning fyrirtækis: staðfestu nafn með `/api/kt-lookup?kt=` og breyttu svo AÐEINS `fyrirtaeki.nafn`; grunnurinn færir hitt, en sölur og vistuð PDF breytast ALDREI. Sjá kaflann um sjálfvirku keðjuna neðar (leiðrétt 24.12.2026: hér stóð „uppfærðu `fyrirtaeki.nafn` OG `customers_base.nafn` …, svo `solur.customer_nafn` … í einni færslu“). [C#653, C#2840]
 - Tvítaka í `fyrirtaeki` án nokkurra gagna fer í ruslið (`deleted_at`) með nótu; þegar `audit-fk-join` roðnar á „by-name N, by-fid 0“ athugaðu FYRST hvort tvítaka sé til áður en tæki eru endurtengd. [C#426]
 - Hjá húsfélögum er umsjónaraðilinn kúnninn — hann pantar, fær skýrsluna og borgar, og hún vistast undir hans nafni (virkir: Eignaumsjón, Heimaleiga, Brynja leigufélag, Eignarekstur). [C#44, C#45]
 - Netfangslénið er áreiðanlegasti lykillinn að rekstrarfélagi — betri en nafnið og kennitalan. [C#53]
@@ -428,6 +437,7 @@ Ekki stofna nýja kúnnaröð fyrir Landspítalann, COWI eða Nýjan Landspítal
 
 ## Sameining færslna — varúð (17.12.2026)
 - `merge_customers` flytur **allt** á base-i dauðu færslunnar sé það annað en base þeirrar sem lifir. Aldrei nota það á einn stað sem deilir base með öðrum; öll reglan er í slokkvitaeki `kunnaskra`. [C#3752]
+- Þar eru líka reglurnar um tvífara þegar kúnni er stofnaður af gömlum reikningi, um merkið `customers_base.rekstrarfelag`, um skjal sem hangir á röngu félagi og um upphæð Stólpa-reikninga. [C#3327, C#3705, C#3764, C#4599]
 
 ## Grunnreglur allra agenta (04.11.2026)
 1. Enginn ber of mikið: ef verk snertir annað svið → kallaðu á forráðamann þess (sjá Tengsl), ekki giska.

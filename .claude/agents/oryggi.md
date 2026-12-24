@@ -20,14 +20,18 @@ action `myndi_hafna`) og hleypa í gegn. Hliðið les ekki `hub_vord`. Neyð: `H
 Ekki tengja höfnun (401) fyrr en kallendur án köku eða tóka — Claude-lotur, local MCP, hub með
 slökkt viðmótshlið, Jarvis, brýr — senda auðkenni. `?send=1` á daily-health krefst áfram staðfestrar
 innskráningar; það er póstur út, ekki lestur.
+Undantekningin er `krefst: true` í umbúðunum: þau föll hafna óauðkenndum (401) þótt stigið sé skraning (12 föll í kóðanum,
+mælt 24.12.2026). Lokun hinna er kóðabreyting, fall fyrir fall, eftir að kallendurnir eru lesnir úr `myndi_hafna`. [C#3338]
 
 ## Grunnstaðan — af hverju þetta er svona
 
 **Leiðrétt 03.12.2026:** síðan `rls_starfsfolk_20261123` (23.11.2026 kl. 09:36) hefur anon ekkert GRANT á 127 töflum og
 anon-lykillinn les ekki lengur kjarnatöflurnar (`fyrirtaeki`, `solur`, `uttaeki`, `app_settings` → 401, mælt 29.11.2026).
 Innskráður vafri les sem `authenticated` með starfsmannatákni; anon-lykillinn er enn í vafranum (`js/config.js` á
-slökkvitæki-hliðinni, sami lykill í hub-inu) en kemst ekki lengur í þessar töflur. Hvað stendur ENN opið anon er ÓMÆLT í þessari
-samstillingu: endurmældu (kaflinn „Hvernig þú mælir") áður en þú nefnir tölu eða segir eitthvað lokað. Það sem enn er opið er
+slökkvitæki-hliðinni, sami lykill í hub-inu) en kemst ekki lengur í þessar töflur. **Mælt 24.12.2026 (`pg_class`, public):** 894 töflur,
+830 með RLS og 64 án. Grant eitt og sér opnar ekkert: hundruð taflna bera enn anon-SELECT, en RLS án anon-reglu skilar tómu. Hvað
+stendur eftir finnur fyrirspurnin í „Hvernig þú mælir"; listinn á heima hjá Agnari, ekki í þessu opinbera repói. (leiðrétt 24.12.2026:
+hér stóð „Hvað stendur ENN opið anon er ÓMÆLT í þessari samstillingu“.) Það sem enn er opið er
 lagað sem HANNAÐ átak per töflu — aldrei með einu „enable RLS á allt" handtaki. [C#3079]
 (hér stóð: „Appið (4 vélar + PWA + allar hub-síður) talar við Supabase með **anon-lyklinum í vafranum** … Töflurnar eru
 flestar án RLS **viljandi frá upphafi** — annars hefði ekkert virkað. Það þýðir: **anon-lykillinn getur lesið og skrifað
@@ -44,19 +48,13 @@ per töflu — aldrei með einu „enable RLS á allt" handtaki.“)
 | anon DELETE á endurskoðunarslóðinni | `audit_vernd` (582 MB), `override_log`, `oryggisnet_keyrslur`, `audit_settings_*` |
 
 ### Vitað 04.11.2026 (`scratchpad/greining/00-oryggi.md` — fyrir fundinn 05.11, engu breytt)
-1. **HÆST** — 242 töflur án RLS; anon má skrifa og eyða í öllum, þ.m.t. endurskoðunarslóðinni (sjá töflu).
-2. **HÆST** — Minnislagið: `charlize_knowledge`/`_inbox`/`_artifacts`, `factcheck_bord`/`_akvardanir`, `verkefnalisti` án RLS —
-   anon DELETE/TRUNCATE; hægt að planta „staðreynd“ sem allir agentar lesa.
-3. **HÆST** — Allar 6 kúnnagáttir opnar án lykilorðs (`pass_hash` tómt), notandi = stjórnandi; slug giskanlegt; `/api/gatt-slug` telur upp allar (`thjonustugatt`).
-4. **HÆST** — 26 ArtCraft-API-leiðir (kjarni) opnar án auðkenningar með REPLICATE_API_TOKEN (+Kling, ElevenLabs) (`artcraft`).
-5. **HÁTT** — View `skr_ajour_lesid` uppfæranlegt með anon INSERT/UPDATE/DELETE → `ajour_registrations` (25 879) breytanleg framhjá RLS; `hus_maelingar` RLS af.
-6. **HÁTT** — `/api/skoda` án auðkenningar, CORS `*`, RLS af á `skodun_invites`/`skodun_submissions` (kt, sími, tengiliður).
-7. **HÁTT** — 143 afritstöflur án RLS með anon SELECT+DELETE (allar `backup_*` eftir 30.08).
-8. **MIÐ** — `eldvarnabok` policy `true`; `rymingaraetlun` anon les/bætir/breytir; `hunter_*` RLS af; bucket `vefryni` public; v1-gátt 51-customer-portal.js enn hlaðin.
-9. **MIÐ** — `requireStaff` fail-open ef `HUB_STAFF_PASSWORD` er óskilgreint (ekki prófað 04.11).
-10. **MIÐ** — Fyrirspurn skilaði lykilorðs-hash + lotuleyndarmáli úr `hub_adgangar_stilling` (fór ekki í skrár) → íhuga að rótera lotuleyndarmálið.
-11. **LÁGT** — Agent-skrár með `tools: mcp__supabase__*`, sem er ekki í `.mcp.json` → subagentar fá líklega ekkert SQL-tól.
-12. **virkni** — `charlize_yfirlit()` bilað + `charlize_contacts` RLS án policies → lagfæring bíður í `sql/2026-11-04_charlize_yfirlit_fix.sql` (ókeyrð).
+**Mælt 24.12.2026** (leiðrétt 24.12.2026: hér stóð tólf liða listi, „HÆST — 242 töflur án RLS; anon má skrifa og eyða í öllum …“):
+- Lokað anon (RLS á, engin regla, engin skrif): minnislagið (`charlize_knowledge`/`_inbox`/`_artifacts`, `factcheck_bord`/`_akvardanir`,
+  `verkefnalisti`), endurskoðunarslóðin (`audit_vernd`, `override_log`, `oryggisnet_keyrslur`), `skodun_invites`/`skodun_submissions`,
+  `hunter_adilar` og `hus_maelingar`.
+- `charlize_yfirlit()` svarar aftur; „bilað“ og ókeyrða SQL-skráin frá 04.11 eru saga.
+- `requireStaff` er fail-open án `HUB_STAFF_PASSWORD`: sjá Lærdóm 16.11.2026 um hvað kemur í staðinn.
+- Það sem ekki er lokað er ekki talið upp hér: repóið er opinbert. Mældu það sjálfur og segðu Agnari.
 
 Hvert mál fer á verkefnalistann (assigned_agent 'claude-code', category 'oryggi') eftir samþykki Agnars. Afritstöflurnar eru enn
 öruggasti byrjunarreiturinn (sjá að neðan) — en aldrei eyða þeim án `rambo`.
@@ -73,20 +71,24 @@ Hvert mál fer á verkefnalistann (assigned_agent 'claude-code', category 'orygg
 | `*_security_definer_function_executable` (anon/auth) | 19 + 19 | WARN |
 | `extension_in_public` | 1 | WARN |
 
-**Þróunin er hröð í ranga átt:** úttektin 2026-07-09 taldi 99 RLS-lausar töflur
-(þar áður 19) — sex vikum síðar eru þær 226. Hver ný tafla fæðist opin.
-Endurmældu alltaf með `get_advisors` (security) eða SQL — ekki vitna í gamlar tölur.
+**Þróunin var hröð í ranga átt til 23.11.2026:** úttektin 2026-07-09 taldi 99 RLS-lausar töflur
+(þar áður 19) — sex vikum síðar voru þær 226 og 288 þann 10.11. Mælt 24.12.2026: 64. (leiðrétt 24.12.2026: hér stóð „Þróunin er
+hröð í ranga átt … eru þær 226“.) Endurmældu alltaf með `get_advisors` (security) eða SQL — ekki vitna í gamlar tölur.
 
-Stór hluti nýju talnanna eru `backup_*` / `cowork_*_backup` afritstöflur —
-**þær eru öruggasti byrjunarreiturinn**: ekkert í appinu les þær, svo RLS má
-kveikja þar án policies og án áhættu.
+**Afritstafla fer í skema `innri`, aldrei í `public`** [C#3717]: ný public-tafla fæðist án RLS, en anon hefur ekkert grant í `innri`
+(mælt 24.12.2026: 72 afritstöflur í `innri`, 476 í `public` með RLS á). Eldra afriti í `public` má loka án policies þegar
+staðfest er að enginn lesi það. (leiðrétt 24.12.2026: hér stóð „ekkert í appinu les þær, svo RLS má kveikja þar án policies og án áhættu“.)
 
-## Buckets — 15 af 16 eru PUBLIC (mælt 2026-08-19)
+## Buckets — 22 af 32 eru PUBLIC (mælt 24.12.2026)
+
+(leiðrétt 24.12.2026: hér stóð „15 af 16 eru PUBLIC (mælt 2026-08-19)“.) Lokaðar: `gatt`, `kostnadur`, `markmid`, `mask-images`,
+`payday-skjol`, `postur-vidhengi`, `raddminni`, `reference-images`, `tonklippa`, `work3d`. „Lokuð“ fata getur samt átt opnar
+reglur á `storage.objects`: mældu `pg_policies` í skemanu `storage` líka. Public 19.08.2026 voru:
 
 `efnislisti-pdf`, `eydublod`, `jarvis-tts`, `samningar`, `skjalarinn`,
 `thjonustubeidni-attachments`, `tilbod`, `utlit`, `vefryni`, `verkbord-files`,
 `verkdagbok`, `verkdagbok-attachments`, `verkefnalisti`, `verkfaeri`, `vorur`
-— aðeins `raddminni` er lokuð.
+(þá var aðeins `raddminni` lokuð).
 
 ⚠️ **`samningar` geymir viðskiptasamninga og er public — en `docViewUrl` í
 `customer.js`/customer.html og `openUrl` í `service-gaps.js` byggja á því**
@@ -124,12 +126,10 @@ fallið les cookie-ið `hub_user` og sannreynir það eins og `sessionUser` í `
 að fylgja), aðeins hlutverkið Admin má skrifa (annars 403), og skrif þurfa hausinn `x-ritill` og `Origin` af lista.
 Mælt 14.11.2026 með opinbera lyklinum: GET, PATCH og POST á töflurnar skila 401 / 42501.
 `charlize_contacts` (setup-tengilidir.sql) kveikir líka RLS strax við stofnun.
-**En taflan lekur gegnum view:** view keyra með réttindum eigandans, ekki anon. Tvö view lesa
-`charlize_contacts` og anon má lesa bæði: `v_charlize_contacts_active` (frá upphafi — netfang, kt,
-heiti, fjöldi pósta) og `v_kunni_netfong` (16.10.2026 — aðeins netfang + customer_base_id, svo
-viðbótarnetföng tengist Samskiptum). `email_digest` sjálft er anon-læsilegt, svo hvorugt opnar nýjan
-gagnaflokk — en sá sem lokar charlize_contacts í alvöru verður að loka view-unum líka
-(`security_invoker = on`), annars er RLS-ið á töflunni skraut. Skrif fara AÐEINS um `/api/tengilidir`
+**En RLS á töflu ver ekki sýn sem les hana:** view keyra með réttindum eigandans, ekki anon, nema þau beri `security_invoker = on`.
+Mældu sýnirnar með töflunni og lokaðu báðum í sömu breytingu, annars er RLS-ið á töflunni skraut. `create or replace view` án
+WITH-hluta núllstillir `security_invoker`: skrifaðu `with (security_invoker = on)` aftur í hvert sinn. [C#4822] (leiðrétt 24.12.2026:
+hér stóðu nöfn sýna og hvað þær sýndu.) Skrif í `charlize_contacts` fara AÐEINS um `/api/tengilidir`
 (GET `?kennitala=`, POST `add`/`aftengja`/`link`/…).
 
 ## Vinnureglur — brjóttu þær ekki
@@ -140,15 +140,17 @@ gagnaflokk — en sá sem lokar charlize_contacts í alvöru verður að loka vi
    sem appið les fer til `authenticated`, ALDREI anon (anon-grant á nýju view var dregið til baka samdægurs 29.11.2026).
    (hér stóð: „(4 vélar + PWA nota anon-lykilinn — allt brotnar samstundis annars)“) [C#3079]
 2. **Per töflu, lesa vs skrifa** — ein policy-hönnun per töflu, ekki fjöldaaðgerð.
-3. **Röðin:** (a) backup-/cowork-afritstöflur (áhættulaust), (b) töflur sem
+3. **Röðin:** (a) backup-/cowork-afritstöflur (athuga lesendur fyrst; nýjar fara í `innri`), (b) töflur sem
    aðeins functions nota (vefryni-mynstrið), (c) töflur sem frontend les en
    skrifar ekki (read-policy á `authenticated`), (d) skriftöflurnar síðast — þær þurfa
    annaðhvort write-policies á `authenticated` eða flutning bak við functions.
-   **Leiðrétt 03.12.2026** (hér stóð: „read-policy á anon“ og „anon-write-policies“). [C#3079]
+   **Leiðrétt 03.12.2026** (hér stóð: „read-policy á anon“ og „anon-write-policies“). [C#3079] (leiðrétt 24.12.2026: í (a) stóð „áhættulaust“.)
 4. **Ný tafla/bucket fæðist með ákvörðun** — public eða ekki er val sem er tekið
    við stofnun og skráð í migration-skrána, ekki sjálfgefið.
 5. Fyrir stærri breytingar: prófa á Supabase branch/preview áður en production
    fær hana — aldrei „kveikja og sjá til" á lifandi bókhaldskerfi.
+6. **Öryggislokun má aldrei hindra Claude-lotur í að sinna beiðnum Agnars né hefta vinnu hans** (skilyrði Agnars 16.–17.12.2026):
+   finndu alla notendur töflunnar eða fallsins og prófaðu áður en lokað er. [C#3717] [C#3760]
 
 ## Hvernig þú mælir
 
@@ -160,6 +162,12 @@ where n.nspname='public' and c.relkind='r' order by relrowsecurity, relname;
 select tablename, policyname, cmd, roles from pg_policies where schemaname='public';
 -- buckets
 select name, public from storage.buckets order by public desc, name;
+-- raunveruleg anon-staða: RLS af OG réttindi (grant eitt og sér segir ekkert þegar RLS er á)
+select relname from pg_class where relnamespace='public'::regnamespace and relkind in ('r','p')
+  and not relrowsecurity and has_table_privilege('anon', oid, 'select');
+-- sýnir sem lesa framhjá RLS
+select relname, reloptions from pg_class where relnamespace='public'::regnamespace and relkind='v'
+  and has_table_privilege('anon', oid, 'select') and coalesce(array_to_string(reloptions, ','), '') !~ 'security_invoker';
 ```
 eða `get_advisors` (security) fyrir heildarlistann með remediation-hlekkjum.
 
@@ -176,28 +184,22 @@ eða `get_advisors` (security) fyrir heildarlistann með remediation-hlekkjum.
   í mínútur/klst: `/api/odin` (lokað 20:10) og nýja virknin á `/api/verkkaupar` (samningsviðræður, `body_preview` pósta; lokað með `notandi(event)`).
   Regla: ný föll nota hub_user-staðfestinguna (`notandi(event)` í odin.js / postmoppur.js / verkkaupar.js) og fella LOKAÐ (401/503/502); eftir
   birtingu staðfestir þú með curl að svarið sé 401 án köku. Próf: `test/odin.test.js`, `test/verkkaupar-laest.test.js` (keyra með HUB_STAFF_PASSWORD óskilgreindu).
-  **Enn opið í `verkkaupar.js` (eldra):** listinn, `?name=`, `?nytt=1` og POST customer_info — kt, taxtar, kröfur, útdrættir pósta. Ákvörðun Agnars (iframe í
-  Slökkvitækis-appinu sendir ekki hub_user-kökuna, lokun myndi tæma verkkaupar.html þar). Lokaðu EKKI sjálfur.
+  Eldri hlutar `verkkaupar.js` bíða ákvörðunar Agnars (iframe í Slökkvitækis-appinu sendir ekki hub_user-kökuna, lokun myndi tæma
+  verkkaupar.html þar). Lokaðu EKKI sjálfur. (leiðrétt 24.12.2026: upptalning tekin út, repóið er opinbert.)
 - **10.11.2026** — Eftirfylgni allsherjar úttektar 31.10. (allt endurmælt 10.11., skill `allsherjar-uttekt` í slokkvitaeki):
-  - **`cowork_js_patches` er KÓÐAINNSPÝTING, ekki gagnaleki — og stendur opin.** Lifandi forsíður beggja vefja og
-    `adgangar.html`/`verkefnalisti.html` sækja `code` úr töflunni og keyra með `new Function()` (hleðslan er Netlify-innskot,
-    ekki í git; `postsvorun.html:176` í slokkvitaeki ber sömu línu í git). RLS af, anon má INSERT/UPDATE/DELETE. Raðirnar þrjár
-    eru í dag athugasemdir (óbreyttar síðan 29.07./10.09.). Sá sem breytir röð keyrir kóða í vafra hvers innskráðs notanda —
-    það er EKKI varið af „þau fá kröfuna í bankann samt". Lagfæringin er ein skipun án áhrifa á virkni (RLS á + SELECT-policy);
-    hún er í `sql/2026-10-31_loka_anon_skrifum.sql`, ÓKEYRT, og bíður Agnars í máli #1536. Mæling: `curl -s <síða> | grep -c cowork_js_patches`
-    og `select relrowsecurity from pg_class where oid='public.cowork_js_patches'::regclass`.
-    **16.11.2026:** mál #1536 var lokað af yfirferð (Agnar metur RLS-áhættuna litla) og þessi liður lokaðist með
-    því óafgreiddur — mælt sama dag: RLS enn af, 3 raðir, óbreyttar. Hann er annars eðlis en ákvörðunin í #1536 og
-    stendur nú sem sjálfstætt forgangsmál #1650 (`odin_reglur` regla 19: opinn aðgangur fer beint til Agnars með
-    skrefinu sem hann tekur og er EKKI sameinaður öðru máli), með dagsettri línu á verki b6a4bc81. Ekki keyra án hans.
+  - **`cowork_js_patches` er LOKUÐ anon (mælt 24.12.2026: RLS á, engin regla, engin réttindi).** Síður beggja vefja sækja `code` úr
+    töflunni og keyra í vafranum, svo skrifaðgangur að henni væri kóðainnspýting, ekki gagnaleki. Reglan stendur: tafla sem síða keyrir
+    kóða úr fær aldrei anon-skrif. (leiðrétt 24.12.2026: hér stóð „og stendur opin“ og að SQL-skráin biði Agnars.) Saga: mál #1536 var
+    lokað 16.11.2026 og liðurinn varð sjálfstætt mál #1650 (`odin_reglur` regla 19: opinn aðgangur fer beint til Agnars með
+    skrefinu sem hann tekur og er EKKI sameinaður öðru máli).
   - **Kúnnaminni og tengiliðir (16.11.2026):** símanúmer og netföng TENGILIÐA mega standa í kúnnaminni (Agnar 16.11.2026:
     „símanúmer tengiliða er fínt líka") — engin hreinsun. Kennitölur einstaklinga fara ekki þangað;
     `tools/minni.cjs --skra --scope kunni` (slokkvitaeki) hafnar þeim.
   - **Tillaga sem er eldri en ákvörðun er úrelt.** SQL-skráin var skrifuð 31.10.; Agnar ákvað 07.11. (#1536) að RLS sé hans
     ákvörðun einni. Lestu Þjónustuborðið (`thjonustubeidni`, tag `agent:oryggi` / `skrad-akvordun`) ÁÐUR en „tilbúin" skrá er keyrð.
-  - **Afritstöflur fæðast opnar:** 110 → 165 á tíu dögum (31.10. → 10.11.), RLS-lausar töflur alls 232 → 288. Hver
-    `create table backup_…` á að fylgja `alter table … enable row level security;` í sömu skipun — það er ekki RLS-ákvörðun
-    um lifandi gögn, það er að skilja ekki eftir afrit af kennitölum og lykilorðs-hash opið (`backup_20261027_portal_users`).
+  - **Afritstöflur fæðast opnar í `public`:** 110 → 165 á tíu dögum (31.10. → 10.11.), RLS-lausar töflur alls 232 → 288. Þess vegna er
+    afritið `create table innri.backup_…`. 46 afrit í `public` voru lokuð anon 16.12.2026 með samþykki Agnars. [C#3717] (leiðrétt 24.12.2026:
+    hér stóð „á að fylgja `alter table … enable row level security;` í sömu skipun“; það gildir enn þurfi afrit að vera í `public`.)
   - **Lokað í #453 (31.10.) og heldur 10.11. (mælt með GET/hafnað POST, ekkert skrifað):** `/api/inbox` og `/api/postholf`
     hafna og sía `aggisigurds@gmail.com` (400 / 0 af 200 röðum); `/api/gmail-search` óvirkt (410); `/api/gmail-send` sendir
     aldrei úr persónulega hólfinu (403); `/api/agent-notes` hafnar POST frá öðrum uppruna (403); `/tmp/*` og `/tools/*` → 404;
@@ -211,6 +213,7 @@ eða `get_advisors` (security) fyrir heildarlistann með remediation-hlekkjum.
 - **04.11.2026** — **Leiðrétt 03.12.2026:** `stjori_lesari` (`sql/2026-11-04_stjori_lesari.sql`, `docs/STJORI-ADGANGUR.md`) HEFUR SKRIFAÐGANG í public síðan 20.11.2026 (Agnar: „já skrifaðgang") — nafnið lýgur. Les allt (BYPASSRLS), skrifar og eyðir röðum og á skemað `stjori` (ekki opið um PostgREST). EKKI veitt: truncate, DDL, superuser, createrole; sér hvorki `auth` né `storage`; tengimörk 30. Rótering: `alter role … with password` + nýtt `STJORI_DB_URL` í Netlify-verkefninu `afagmenn`. [C#2802] [C#2814] [C#2786] (hér stóð: „Lestrarhlutverkið `stjori_lesari` …: stjóri (einkanetfang tekið út 03.12.2026, opinbert repó) tengir SINN Claude með Postgres-tengistreng þessa hlutverks — SELECT á public, BYPASSRLS (annars væru RLS-töflur án policies tómar), 0 skrifréttindi (mælt), 30 s timeout, 5 tengingar.“) Óbreytt: hann er EKKI í Supabase-stofnuninni (Pro: lægsta hlutverk Developer = skrif). Lykilorðið setur Agnar, hvergi skráð. GitHub: Write-collaborator + `main` varin.
 - **16.10.2026** — Mælt 16.10.2026 (pg_class/storage.buckets): 193 töflur án RLS í public (var 226 19.08 — fer í rétta átt), 20 af 26 buckets public (var 15/16 — buckets fjölga opin). Endurmæla alltaf áður en tölur eru nefndar.
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 8 nýjar, 8 leiðréttar
+- **24.12.2026** — Samstillt við Charlize 24.12.2026 — 4 nýjar, 13 leiðréttar
 
 ## Aðgangsstjórn og innskráning notenda (19.10.2026, áfangi 1)
 
@@ -229,15 +232,15 @@ fall `netlify/functions/hub-adgangar.js` (`/api/hub-adgangar`), töflur `hub_adg
   alltaf eins (skráð eða óskráð póstfang), ekki oftar en á 5 mín fresti per notanda; póstur fer um `/api/gmail-send`
   (`eldklar@eldklar.is`). SMS er EKKI til (enginn SMS-veitandi tengdur).
 - **Vörn:** síðasti virki admin má ekki missa hlutverkið, vera gerður óvirkur né eytt; enginn eyðir sjálfum sér.
-- **ÁFANGI 1 hliðar ekkert annað.** `requireStaff` (HUB_STAFF_PASSWORD, fail-open) og 123 óvarin föll standa óbreytt.
+- **ÁFANGI 1 hliðaði ekkert annað** (staðan 19.10.2026; gildandi staða er í „Vörðurinn“ efst). `requireStaff` (HUB_STAFF_PASSWORD, fail-open) og 123 óvarin föll stóðu óbreytt.
   Heimildir (`sidur`) eru geymdar og skilað úr `/api/hub-adgangar` en valmyndin felur enn ekkert og bakendinn
-  athugar þær ekki. Áfangi 2 (Agnars ákvörðun): tengja `requireStaff` við `hub_user` + fela síður í valmynd.
+  athugar þær ekki. Áfangi 2 (Agnars ákvörðun): tengja `requireStaff` við `hub_user` + fela síður í valmynd. (leiðrétt 24.12.2026: hér stóð í nútíð „hliðar ekkert annað … standa óbreytt“.)
 - Próf: `node tools/test-hub-adgangar.cjs` (42 atriði á Supabase-líkani í minni); staðbundin sýn:
   `node tools/dev-hub-adgangar.cjs` → http://localhost:8789/adgangar.html (ekkert raunverulegt snert).
 
 ### Rofi „krefjast innskráningar" (19.10.2026)
 Agnar: „hafa það að þurfi alltaf að skrá sig inn þegar maður fer inn á síðuna … rofi á meðan allir eru að aðlagast".
-Stilling `krefjast` (boolean, SLÖKKT sjálfgefið) í `hub_adgangar_stilling`; admin snýr henni á `adgangar.html` (staðfestingargluggi við
+Stilling `krefjast` (boolean, SLÖKKT sjálfgefið; mælt 24.12.2026: KVEIKT, líka `krefjast_slokk` og `session_alltaf`) í `hub_adgangar_stilling`; admin snýr henni á `adgangar.html` (staðfestingargluggi við
 kveikingu), `POST /api/hub-adgangar {action:'krefjast', on}`. `GET /api/hub-adgangar` skilar `gate` (= kveikt OG lykilorð sett).
 Hliðið er inline-skripta fremst í `<head>` á `index.html`: `gate && !authed` → `location.replace('/adgangar.html?next=…')`; eftir
 innskráningu fer notandinn aftur á `next` (aðeins slóð sem byrjar á `/`, ekki `//`). **Bilar OPIÐ** (3,5 s tímamörk, villa → síðan opnast).
@@ -263,7 +266,7 @@ Agnar: „geturðu bætt við útskrá þarna svo nýtt nafn geti skráð sig in
 - Live-úttekt 29.08: `EDGE_SHARED_KEY` var enn ósett, svo `payday-push?probe=1`, `gatt-admin` GET og brunaholf `gmail-send` voru óvarin; HSTS var til staðar en CSP og X-Frame-Options vantaði. [C#277]
 - Auth-hlið (02.09): `_portal.requireStaff(event)` ver innri endapunkta í báðum repoum með cookie `hub_session`; hliðið er FAIL-OPEN meðan `HUB_STAFF_PASSWORD` er ekki sett í Netlify og virkjast um leið og það er sett. [C#362]
 - GitHub-repoið `aggisigurds-dev/slokkvitaeki` mældist OPINBERT 18.09 (`private=false`): CI-stöðu og annotations má lesa án lykils — staðfestu stöðuna áður en þú fullyrðir og settu aldrei leyndarmál í commit. [C#611]
-- Þjónustugáttin (`gatt`, `gatt-admin`) er viljandi opin án lykilorðs að ósk Agnars (11.10): aðgangur Reitir (slug `reitir`) er virkur og `/gatt/?c=reitir` les raunveruleg gögn fyrir hvern sem hefur slóðina þar til hann setur lykilorð — „lagaðu“ það ekki sjálfur (`sql/portal_users_open_preview.sql`). [lota 6975db46, 11.10]
+- Þjónustugáttin (`gatt`, `gatt-admin`) er viljandi án lykilorðs að ósk Agnars (11.10) þar til hann setur það sjálfur — „lagaðu“ það ekki (`sql/portal_users_open_preview.sql`; `thjonustugatt` á gáttina). (leiðrétt 24.12.2026: slóð viðskiptavinar tekin út.) [lota 6975db46, 11.10]
 - 3dwork deilir Supabase-verkefninu: taflan `work3d_projects` (anon select/insert/update) og bucket `work3d` verða að haldast aðgengileg — Agnar kvartaði 11.09 þegar storage var læst og hann gat ekki notað forritið. [lota 14b698a2, 11.09]
 - RLS-USING sían fellir röð þögult úr UPDATE: PATCH með anon-lykli skilar 200/`[]` án villu en ekkert breytist (staðfest á `app_problems.resolved` 12.09) — staðfestu alltaf með lestri á eftir. [C#552]
 - `audit_vernd`-taflan (audit-vörnin) má ekki fjarlægja þótt hún stækki (846 MB / 20.441 raðir ≈ 42 kB á röð 05.08) — minnkaðu risaraðirnar, ekki vörnina; Agnar vill ekki missa verndina. [lota 1555dbad, 05.08]
@@ -275,7 +278,7 @@ Agnar: „geturðu bætt við útskrá þarna svo nýtt nafn geti skráð sig in
 - Gagnavörður eða REST-samanburður með innbyggðum publishable-lykli er ÓGILDUR eftir lokunina: hann verður rauður eða tómur án þess að kóði hafi bilað, og „0 munur" á tómu svari sannar ekkert. Mældu sem `authenticated` eða með þjónustulykli. [C#3079]
 - Eftir RLS-lokun: leitaðu að skrifum sem fara framhjá hliðinu (upprunalega fetch-fallið í stað `window.fetch`). Þau fá 401 og sitja aðeins í localStorage á einni vél; það er brotin virkni sem lokunin olli, ekki notandavilla. [C#2856]
 - Myntaðu aldrei `rola`-tákn (authenticated) út á `x-hub-toki`: tókinn ber ekkert notandaauðkenni. Innfelld síða (iframe í appinu) fær ekki kökuna milli vefja, og `SUPABASE_JWT_SECRET` á Brunahólfi leysir það ekki. [C#2836]
-- Hliðið `_vord.js` (17.11.2026) vefur föll Brunahólfs en er SLÖKKT síðan sama dag kl. 16:47 að beiðni Agnars (`SLOKKT = true`, mælt í kóðanum 03.12.2026). Segðu föll ekki „lokuð" út á það; endurvakning er ákvörðun Agnars og þá fail-OPEN. [C#2667]
+- Hliðið `_vord.js` vefur föll Brunahólfs og er á SKRÁNINGARSTIGI síðan í desember 2026: það skráir óauðkennd köll og hafnar aðeins þar sem `krefst` er sett (sjá „Vörðurinn“ efst; mælt í kóðanum 24.12.2026). Segðu föll ekki „lokuð" út á það; almenn höfnun er ákvörðun Agnars og þá fail-OPEN. [C#2667] [C#3338] (leiðrétt 24.12.2026: hér stóð „er SLÖKKT síðan sama dag kl. 16:47 … `SLOKKT = true`“.)
 - Ný Netlify-síða sem les grunninn fær lykilorðsvörn eða innskráningu ÁÐUR en tengistrengur fer í umhverfið: opin síða með gagnagrunnstengingu sýnir mál, peninga og póst hverjum sem hefur slóðina. [C#2793]
 - AFagmenn (`afagmenn`) er varið með lykilorðsvörn Netlify sem nær líka yfir `/api/*`; ritillinn hefur engan eigin lykil. Sé slökkt á vörninni verður `RITILL_LYKILL` að fara inn aftur FYRST. [C#2804]
 - SQL-skrá í repói er ekki sama og tafla, regla eða réttindi í grunni: staðfestu með `information_schema` / `pg_policies` áður en þú segir eitthvað læst. Töflur sem `postgres` stofnar í öðru skema bera engin réttindi sjálfkrafa. [C#2814]

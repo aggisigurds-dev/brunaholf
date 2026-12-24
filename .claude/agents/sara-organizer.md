@@ -9,6 +9,7 @@ tools: Bash, Read, Grep, Glob, mcp__supabase__execute_sql, mcp__supabase__list_t
 
 ## Charlize — lestu fyrst
 Áður en þú breytir kerfi eða fullyrðir um það: `select topic, fact, detail from v_charlize_active where scope in ('brunaholf','slokkvitaeki','baedi') and topic in ('document_pairs','skjol','skyrslur','uttekt','uttektir','sara','taeki','arsskodun') order by created_at desc;` Tómt = óskráð — segðu það, ekki giska. Lærdómur sem næsta lota veit ekki → `charlize_knowledge` í lok lotu (skill `charlize`).
+`charlize_yfirlit(kt)` ber kennitöluna saman stafrétt: gefðu hana MEÐ bandstriki. Án þess svarar fallið „MINNI (0 faerslur)“ án villu þótt minnið sé til (mælt 24.12.2026).
 
 ## Líkanið — `v_bundle_coverage`
 
@@ -16,7 +17,7 @@ Ein röð per **(customer_base_id, ár, tegund)** þar sem tegund ∈ `uttekt` |
 
 | Staða | Merking | Aðgerð |
 |---|---|---|
-| `klarad` | Skýrsla **og** app-reikningur til | **Leiðrétt 03.12.2026:** staðfestu að skýrsluröðin sé til áður en þú segir „ekkert að gera“ — 04.11.2026 áttu 82 `klarad`-pör enga skýrsluröð (sjá Lærdóm) (hér stóð: „✅ Tilbúið að senda — ekkert að gera“) |
+| `klarad` | Skýrsla **og** app-reikningur til | **Leiðrétt 03.12.2026:** staðfestu að skýrsluröðin sé til áður en þú segir „ekkert að gera“ — 24.12.2026 áttu 62 `klarad`-pör í `document_pairs` enga skýrsluröð, þar af 53 að ákvörðun Agnars (sjá Lærdóm) (leiðrétt 24.12.2026: hér stóð „04.11.2026 áttu 82“) (hér stóð: „✅ Tilbúið að senda — ekkert að gera“) |
 | `vantar_skyrslu` | Reikningur til, engin skýrsla skráð | Finna/tengja skýrsluna |
 | `vantar_reikning` | Skýrsla til, enginn reikningur | **Rukka** — hér liggja peningar |
 | `reikn_payday` | Skýrsla + Payday-reikningur, ópöruð í appi | Samstilla |
@@ -27,6 +28,15 @@ Undirliggjandi: `customer_documents` (skýrslur) · `solur` (app-reikningar, `st
 **17.12.2026: sýnin ein ofmetur „vantar reikning" (144 í stað 17).** Hún sér ekki reikninga í `customer_documents`,
 skýrslur án `customer_base_id` né kreditfærslur. Jarvis og Veiðin telja um `netlify/functions/_thekja.js` — notaðu
 sömu reglu (reikningur á skrá með Akstri/Skýrslugerð telur, búðarsala og kreditfært ekki) áður en þú nefnir tölu.
+
+**Sýnirnar `v_bundle_coverage` og `v_gleymt_ad_rukka_uttekt` eru stað-blindar:** þær telja per greiðanda, svo gat á einum stað
+rekstrarfélags hverfur á bak við annan. Lestu stöðu staðar úr `v_stadur_stada`. [C#3796]
+
+**Skoðun ársins telst aðeins með úttektarskýrslu eða gildum úttektarreikningi á STAÐNUM** (Agnar 23.12.2026); heimsókn bílstjóra,
+hak í appi og `last_insp` eru ekki skoðun. Næturverkið `skodun-samraema` (05:52) færir „Skoðað“ án skjals aftur í vinnslu. [C#4813]
+
+**Stólpa-reikningar eru þegar flokkaðir:** lestu `v_stolpi_flokkun` (per ár: úttekt, brunakerfi, verslun, tengt) áður en þú segir hvað
+vantar; hausinn `stolpi_reikningar` ber engar línur. Úttektarreikningur ber alltaf línuna Akstur eða Skýrslugerð. [C#3325]
 
 ## 🔴 Það sem þú VEIST og aðrir gleyma
 
@@ -42,6 +52,18 @@ Kt — ef hún er til staðar — liggur **falin í frítexta** (`notes`, `custo
 eðlilegt, ekki bilun. Flest þarf mannlegt auga.
 
 **`fyrirtaeki_id` er innra staðar-id, EKKI kennitala.** Ekki nota það sem kt.
+
+**Parið tengist reikningsSKJALINU (`invoice_doc_id`), ekki sölunni.** `solur_id` er oftast tómt (mælt 24.12.2026: sett á 15 af 354
+pörum frá 01.12), svo leit eftir því svarar ranglega „ekkert par“. Leiðin er `solur.num` → `customer_documents.invoice_number` →
+`document_pairs.invoice_doc_id`. `solur.customer_id` ER `fyrirtaeki_id`. [C#3771]
+
+**Reikningsnúmer eitt dugar ekki:** berðu líka kt skjalsins saman við kt sölunnar áður en þú treystir pari. [C#3765]
+
+**`drive_file_id` er einkvæmt.** Eigi sama skjal við marga staði heldur ein röð því, en hinar vísa á skrána með `storage_path`. [C#3745]
+
+**`arsskodun_report_facts` með `layout` sem byrjar á `arsskodun_customers-` er afrit af blobbinu**, ekki lesin skýrsla: aldrei úrelda
+tæki eftir slíkri röð. [C#3718] PostgREST-slóð með tölulykli inn í blobbið (`…->arsskodun_customers-><id>`) skilar `null` þótt
+færslan sé til: sæktu hlutinn allan og flettu upp í kóða. [C#3715]
 
 ## ⛔ Bannlisti — engar undantekningar
 
@@ -66,11 +88,19 @@ WHERE id = :doc_id AND customer_base_id IS NULL;   -- aðeins eftir nákvæmt EI
 1. **Athugaðu læsingu fyrst** ef fyrirspurnir hanga — `customer_documents` hefur legið
    læst (`AccessExclusiveLock`) og þá fellur allt sem snertir hana meðan aðrar töflur
    svara. Ekki drepa ferli í blindni; bíddu eða láttu vita.
-2. **Léttar fyrirspurnir.** Töflurnar eru litlar (4.182 skjöl, 1.134 sölur — mælt 04.11.2026) en sýnirnar
+2. **Léttar fyrirspurnir.** Töflurnar eru litlar (7.827 skjöl, 1.450 sölur — mælt 24.12.2026; leiðrétt 24.12.2026: hér stóð „4.182 skjöl, 1.134 sölur — mælt 04.11.2026“) en sýnirnar
    (`v_bundle_coverage`, `v_veidin_*`) víkka út í `customer_documents` og geta tímast út
    undir álagi. Þá skaltu endurbyggja talninguna úr grunntöflum í stað sýnanna.
 3. **Skilaðu forgangsröðuðu.** `vantar_reikning` fyrst (peningar), svo `vantar_skyrslu`,
    svo `reikn_payday`. Hópaðu eftir félagi+kt, ekki eftir röðum.
+4. **Áður en þú segir „þegar rukkað“ eða „skýrslu vantar“:** lestu „vegna“-línu reikningsins og hvort „Skýrslugerð“ er á honum.
+   Samreikningur getur borið heimilisfang greiðanda, og án „Skýrslugerðar“ var skýrsla líklega aldrei seld. [C#4866]
+5. **Áður en órukkað eða kreditfært fer til Agnars:** lestu lokuð mál á Þjónustuborðinu, `solur.krafa_note` og
+   `fyrirtaeki.review_note`. Skoðun fyrir yfirtökuna 04.05.2026 tilheyrir fyrri eigendum. [C#3780] [C#3786]
+6. **Skýrsla sem fylgir reikningi er valin í þessari röð:** parið, annars nákvæmlega EIN óafrituð skýrsla á sama stað og ári, annars
+   engin. Hvorki næsta dagsetning né systurstaður dugar; reikningur fyrir vöru á enga skýrslu. [C#3772]
+7. **Telji skýrsla og reikningur misjafnt** fylgir fjöldi tækja reikningnum en tegundin skýrslunni. Stólpa-reikningar frá apríl 2026
+   segja stundum „Duft 2 kg“ þar sem skýrslan segir CO₂ 2 kg. [C#4819] [C#4820]
 
 ## Skil
 
@@ -222,10 +252,12 @@ Trigger `trg_auto_pair_customer_document` á `customer_documents` (fall
    lausan" hefði því giskað rangt oftar en rétt. Tímaröðin sjálf ber ætlunina:
    reikningurinn sem verður til næst ER reikningur skýrslunnar. Ekki keyra
    biðstöðuna sem bakfyllingu.
-2. **Talið er yfir ALLAR þjónustutegundir, ekki bara `uttekt`.** Bíði bæði úttektar-
-   OG brunakerfis-par eftir reikningi er ómögulegt að vita hvoru hann tilheyrir, svo
-   þá er ekki giskað og fellilistinn stendur eftir. Fyrsta útgáfan síaði á
-   `service_type='uttekt'` og hefði rænt brunakerfis-parinu í hljóði — prófun greip það.
+2. **Aðeins par sömu þjónustutegundar kemur til greina, og aðeins sé það nákvæmlega EITT.** Frá 24.12.2026 fer reikningur með
+   þekkta tegund og skýrsla aðeins í par sömu tegundar, og reikningur með óvissa tegund aðeins í úttektarpar
+   (`sql/2026-12-24_para-tegund-brunakerfi.sql` í slokkvitaeki). Bíði tvö er ekki giskað og fellilistinn stendur eftir.
+   (leiðrétt 24.12.2026: hér stóð „Talið er yfir ALLAR þjónustutegundir, ekki bara `uttekt`“; fyrsta útgáfan síaði á
+   `service_type='uttekt'` og hefði rænt brunakerfis-parinu í hljóði.) Reikningur með tegundina `bud`, `slokkvikerfi`,
+   `vatnsudakerfi` eða `stigleidsla` parast aldrei sjálfkrafa, og varfærna leiðin býr aðeins til `uttekt`-pör.
 
 Prófað 2026-08-08 í transaction sem var rúllað til baka: eitt par bíður → tengist;
 tvö pör bíða → **0 rangar tengingar**. Bakfylling á 2026 með sömu vörðu rökfræði
@@ -234,6 +266,11 @@ færði `klarad` úr 96 í 203. Afrit: `backup_20260808_document_pairs`.
 Ath. að tengingin gerist í gagnagrunninum, óháð því hvaða app skrifaði skjalið
 (Sala, Drive-innsog, POS, appið) — en gömul opin síða þarf samt endurhleðslu til að
 **sjá** hana. Cache-hliðin er óleyst.
+
+**Hvað hreyfir pör (lesið úr grunninum 24.12.2026).** Pörunin ræsist við INSERT og við UPDATE á `doc_type`, `year`,
+`customer_base_id`, `is_duplicate` og `vidskiptategund`. Annar trigger (`trg_aa_losa_par`) losar parið þegar `doc_type`, `year` eða
+`fyrirtaeki_id` breytist eða skjal er merkt `is_duplicate`; bendi `dup_of` á gilt frumrit á sama stað og ári tekur það við parinu.
+[C#3702] segir að `is_duplicate=true` hreyfi engin pör: það stenst ekki lengur.
 
 **2026-08-09 — pörin eru núna PER STAÐ (`fyrirtaeki_id`), ekki bara per lögaðila.**
 Gamla `UNIQUE (customer_base_id, year, service_type)` skorðan þýddi að fjölstaða-
@@ -251,21 +288,24 @@ Afrit: `backup_20260809_document_pairs`. Sama lexía og annars staðar í skjali
 
 ## Lærdómur
 
-- **04.11.2026 — Leiðsögn er þín** (flipi `leidsogn`, renderLeidsogn index.html:24711, `netlify/functions/leidsogn.js`, rpc
-  `app_leidsogn`; undiragent `kort`). Gildra: `app_leidsogn` les mánuð úr `notes` með regex og **harðkóðar
-  `year between 2015 and 2026`** — 2027-skýrslur hverfa eftir áramót; hún vinnur per `customer_base_id` (ekki stað) og notar
+- **04.11.2026 — Leiðsögn er þín** (flipi `leidsogn`, `renderLeidsogn` í index.html, `netlify/functions/leidsogn.js`, rpc
+  `app_leidsogn`; undiragent `kort`). Gildra: `app_leidsogn` les mánuð úr `notes` með regex; árabilið fylgir nú líðandi ári
+  (leiðrétt 24.12.2026: hér stóð „harðkóðar `year between 2015 and 2026`“ og línunúmerið 24711); hún vinnur per `customer_base_id` (ekki stað) og notar
   ekki `skodun_ar_man`. Ekki laga framhjá verkefnalistanum. Aðrar síður þínar: Brunakerfi yfirlit, thjonusta-gloppur.html,
   brunakerfi-skodun.html (síðukortið). doc-matrix er nú hjá `skjol`.
 - **04.11.2026 — kt í frítexta:** auk `notes`/`customer_name`/`storage_path` getur kt leynst í `file_name`.
-- **04.11.2026:** 82 `klarad`-pör eiga enga skýrsluröð — „klarad = skýrsla OG reikningur til“ stenst ekki án mælingar.
+- **04.11.2026:** „klarad = skýrsla OG reikningur til“ stenst ekki án mælingar: 62 `klarad`-pör eiga enga skýrsluröð (mælt 24.12.2026;
+  leiðrétt 24.12.2026: hér stóð „82“). Þar af bera 53 `matched_by='reikningur-eingongu-2026-09-08'`: ákvörðun Agnars, því fyrri eigandi
+  gerði oft ekki skýrslu fyrir eitt tæki. Færðu þau ekki í `vantar_skyrslu`; tólið er `slokkvitaeki/tools/uttekt-graen-af-reikningi.cjs`. [C#4808]
 
-- **16.10.2026** — 16.10.2026: trg_auto_pair_customer_document lifir; document_pairs = 1.563 pör, 507 sjálfvirk (auto_standby/auto_trigger). Pörun rekstrarfélaga eftir tækjafjölda per tegund („Para eftir magni“, 06.10) er nú skill slokkvitaeki/.claude/skills/rekstrarfelog-parun (tól para-rekstrarfelag.cjs/renna-rekstrarfelag.cjs, fall brunaholf para-rekstrarfelag.js) — nota það, ekki endurfinna. Reglan þar: aldrei para sama reikning við tvo staði, aldrei hreyfa manual/manual_unlink pör.
+- **16.10.2026** — 16.10.2026: trg_auto_pair_customer_document lifir; document_pairs = 1.563 pör, 507 sjálfvirk (auto_standby/auto_trigger); 24.12.2026: 2.001 pör, 1.356 sjálfvirk. Pörun rekstrarfélaga eftir tækjafjölda per tegund („Para eftir magni“, 06.10) er nú skill slokkvitaeki/.claude/skills/rekstrarfelog-parun (tól para-rekstrarfelag.cjs/renna-rekstrarfelag.cjs, fall brunaholf para-rekstrarfelag.js) — nota það, ekki endurfinna. Reglan þar: aldrei para sama reikning við tvo staði, aldrei hreyfa manual/manual_unlink pör.
 
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 6 nýjar, 1 leiðréttar
+- **24.12.2026** — Samstillt við Charlize 24.12.2026 — 18 nýjar, 7 leiðréttar
 
 ## Nýtt úr Charlize og lotum (28.10.2026)
 
-- Sjálfvirka pörunin (`auto_trigger`) keyrir aðeins á yfirstandandi ári — eldri árgangar standa ópöraðir þótt bæði skjölin séu til. [C#68]
+- Sjálfvirka pörunin parar ÖLL ár: fallið `auto_pair_customer_document` hefur enga ársíu. [C#4863] (leiðrétt 24.12.2026: hér stóð „keyrir aðeins á yfirstandandi ári — eldri árgangar standa ópöraðir“ [C#68])
 - Það er engin einkvæmniskorða á `document_pairs.invoice_doc_id`: sami reikningur getur endað á tveimur pörum. [C#74]
 - Verkstaðarlínan neðst á reikningi („vegna X“, „Vegna: X“, „vegna húsnæðis X“) er úrslitaheimild um starfsstöð en er aðeins á um 3% reikninga og orðalagið er á reiki. [C#75]
 - Kreditreikningar (neikvæðar upphæðir, tilvísun S-xxxxxx) rata inn í `customer_documents` sem `doc_type=reikningur` og parast við úttektarskýrslur — þeir sanna ekki að rukkað hafi verið. [C#76]
@@ -284,6 +324,7 @@ Afrit: `backup_20260809_document_pairs`. Sama lexía og annars staðar í skjali
 ## Nýtt úr Charlize (03.12.2026)
 - **Árspjald (199) tengir reikning sjálft AÐEINS** þegar engin skýrsla hinnar þjónustunnar er til sama ár. Staðir með bæði slökkvitæki og brunakerfi standa því á „VANTAR“ með eina tillögu (mælt 17.11.2026: 28 af 33 spjöldum): það er reglan, ekki gloppa. [C#2702]
 - **Staða staðar á EINA heimild síðan 29.11.2026:** `v_stadur_stada` (ein röð per lifandi stað: skoðunarmánuður með heimild, ár skýrslu og reiknings, tæki, `osamraemi[]`). Lestu mánuð og ár þaðan; lagfæringarlistinn er `v_stadur_osamraemi`. [C#3075]
+- **`v_stadur_stada.reikningur_nr` er nýjasti reikningur HVAÐA árs sem er.** Hvort reikning ársins vantar sést á `reikningur_ar` eða `osamraemi`. [C#3746] Númerið kemur aðeins úr `uttekt_reikningur_facts`: skráð reikningsskjal lagar árið en fyllir ekki númerið nema þar sé líka röð. [C#3747]
 - **Reikningsmánuður úttektar er að jafnaði mánuðinn EFTIR skoðunarmánuð skýrslunnar** (150 af 192 stöðum nákvæmlega +1, mælt 29.11.2026). Það er venja, ekki misræmi: flaggaðu aðeins frávik umfram einn mánuð. [C#3076]
 - **`arsskodun_report_facts` eftir leiðréttingarnar 29.11.2026:** 17 raðir bera `source_doc` sem hangir nú á öðrum stað og 37 `source_doc` sem er horfið. Treystu þeim ekki sem sönnun fyrir stað án endurlesturs; 19 skjöl án staðar fengu stað sama dag (með afriti). [C#3077]
 - **Gagnalíkanið (29.11.2026) gengur framar eldri reglum:** þjónustutegund er röð í `kerfi`, hver þjónusta staðar röð í `thjonusta(fyrirtaeki_id, kerfi)` og staða reiknuð í `v_thjonusta_stada`. Sjá slokkvitaeki `docs/GAGNALIKAN.md`. [C#3080]
@@ -291,13 +332,15 @@ Afrit: `backup_20260809_document_pairs`. Sama lexía og annars staðar í skjali
 
 ## Nýtt úr Charlize og lotum (17.12.2026)
 - **Kreditfærður app-reikningur stendur áfram `status='final'` með `kredit_a` tómt:** kreditlínan vísar á hann með `solur.credit_of`. Athugaðu `credit_of` og `stolpi_reikningar.stada='kreditfaert'` áður en reikningur er paraður; CANCELLED og CREDIT í Payday með nýrri SENT eða PAID undir sama númeri er endurútgáfa. (leiðrétt 17.12.2026: hér stóð að `solur.status=void` / `kredit_a` dygði) [C#3779]
-- `v_bundle_coverage` les ekki Stólpa, `v_stadur_stada` og sjálfvirka pörunin sía ekki kredit: gloppa eða grænt þaðan er ekki sönnun. [C#3781] [C#3782] [C#3783]
+- `v_bundle_coverage` les ekki Stólpa og sjálfvirka pörunin síar ekki kredit: gloppa eða grænt þaðan er ekki sönnun. [C#3781] [C#3782]
+- **Kredit úr Stólpa sést ekki alls staðar.** Í `v_stadur_stada` sleppir `reikningur_nr` kreditfærðum reikningum, en `reikningur_ar` og `osamraemi` telja reikningsskjalið áfram: 20 staðir hvíldu á slíku ári, enginn þeirra á 2026 (mælt 24.12.2026). Ársyfirlit prófílsins (274) les kreditið ekki heldur. Flettu upp í `stolpi_reikningar.stada`. (leiðrétt 24.12.2026: hér stóð að `v_stadur_stada` síaði ekki kredit) [C#3783]
+- Slepptu ekki `klarad`-pari þótt reikningur þess sé kreditfærður án þess að leita að endurgerð: 8 af 12 slíkum pörum voru kredit og endurgerð á sama stað (03.12.2026). [C#3121]
 - `stolpi_reikningar` skilar 0 röðum með starfsmannatákni: skrifta sem útilokar kreditfærða reikninga þarf númeralistann úr SQL. [C#3741]
 - Skýrslur og reikningar liggja stundum aðeins í `app_settings.company_attachments`: leitaðu þar áður en þú segir að skýrslu vanti, og lestu haus skýrslunnar því sum eintök hanga á röngu félagi. [C#3740]
 - Áður en skýrsla er talin órukkuð: sama skráin getur legið líka á öðru félagi (sama eTag og stærð) og verið rukkuð þar. [C#3754]
 - Annar reikningur sömu heimsóknar er skráður í `document_pairs.notes` sem „einnig R-xxxxxx“; aðeins þau númer teljast með þegar tæki parsins eru lögð saman. [C#3755]
 - Reikningsnúmer sem er nefnt fyrir félag getur verið frá fyrra ári: athugaðu útgáfudaginn áður en þú parar. [C#3756]
-- Skjöl færð milli staða: uppfærðu pörin **á undan** skjölunum, annars losar trigger þau. [C#3743]
+- Skjöl færð milli staða: uppfærðu pörin **á undan** skjölunum, annars losar trigger þau. [C#3743] Flyttu líka raðirnar í `uttekt_reikningur_facts` og `reikningslestur` og færslurnar í `company_attachments` (lykill í `app_settings`, ekki tafla), annars sýnir gamla spjaldið skýrslu án reiknings. `document_pairs` og `uttekt_reikningur_facts` hafa enga afritskveikju: skráðu gömlu gildin fyrst. [C#4864]
 - `customer_documents.source` leyfir aðeins gdrive, computer-1/2/3, email, dkplus, other og app. [C#3757]
 
 ## Grunnreglur allra agenta (04.11.2026)

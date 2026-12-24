@@ -37,9 +37,9 @@ git commit --allow-empty -m "[deploy] hvað fer út" && git push origin main
 ```
 Auto-sync wip-commit ber `[skip ci]` nema óýtt `[deploy]`-commit bíði undir því.
 
-**⚠️ Merkið virkar hvar sem er í skilaboðunum (mælt 10.11.2026).** `ignore`-skipunin grípur `[deploy]` í ÖLLUM
-skilaboðum haus-commitsins (`%B`), ekki bara fyrirsögninni; sama gildir í slökkvitæki (`contains(head_commit.message, …)`).
-Setning eins og „Ekki [deploy]" í meginmáli BIRTIR. Viltu ekki birta: skrifaðu „ekki birt" og nefndu merkið aldrei.
+**⚠️ Merkið gildir AÐEINS í FYRIRSÖGN haus-commitsins (frá 17.11.2026).** `ignore`-skipunin les `--pretty=%s`; slökkvitæki `deploy.yml` les
+líka fyrstu línu. Merki í meginmáli birtir ekki (leiðrétt 24.12.2026: hér stóð „virkar hvar sem er í skilaboðunum“, mælt 10.11.2026). Viltu
+ekki birta: skrifaðu „ekki birt" og hafðu merkið aldrei í fyrirsögninni.
 Eftir hverja ýtingu sem á að birta: `curl -s https://brunaholf.netlify.app/build.json` og berðu commit saman við þitt.
 
 **⚠️ `git pull`-samrunakommit GLEYPIR [deploy]-merkið (mælt 14.12.2026, mörg vélar/lotur ýta samtímis í bæði
@@ -75,7 +75,7 @@ publicly fetchable. Lock-downs are **redirect rules that must stay FIRST** in
 `netlify.toml` — don't reorder them below other rules, or the guard stops applying.
 
 ## The big file
-`index.html` is ~1.29 MB (~323k tokens). **Never read it whole** — `grep` first,
+`index.html` is 2.08 MB, 27,141 lines (mælt 24.12.2026; leiðrétt 24.12.2026: hér stóð ~1.29 MB). **Never read it whole** — `grep` first,
 then `offset`/`limit`. Same for `graphify-out/graph.json`.
 
 ## Verify a deploy
@@ -93,7 +93,7 @@ If you add a table, a tab, or an endpoint, update the matching section of
 `CLAUDE.md` in the **same commit** — one fact, one place.
 
 Sannreynt 07.09.2026: fyrsta [deploy]-ýtingin (991cb9d) byggði og skrifaði build.json; ýting án [deploy] á að skila „skipped" hjá Netlify.
-Athugið: merkið er bókstaflegt — commit-skilaboð sem nefna það í texta kveikja byggingu; skrifið „deploy-merkið" í venjulegum skilaboðum.
+Athugið: merkið er bókstaflegt — nefndu það aldrei í FYRIRSÖGN nema birta eigi; skrifið „deploy-merkið" í venjulegum skilaboðum. (leiðrétt 24.12.2026: hér stóð að það kveikti hvar sem er í texta)
 
 ## ⚠️ „nothing to commit" = auto-sync tók skrárnar þínar fyrst (20.10.2026)
 Auto-sync (Scheduled Task, 15 mín fresti) wip-committar ALLT óbirt með `[skip ci]` og ýtir. Ef þú vinnur lengi áður en þú

@@ -50,7 +50,7 @@ lykill sannanlega virkar en hefur ekki verið skipt út.
 | Claude | Netlify env `ANTHROPIC_API_KEY` | console.anthropic.com → API keys |
 | Fish Audio (raddir) | Netlify env `FISH_API_KEY` (+ `FISH_MODEL`) | fish.audio → API Keys |
 | Teya Færsluskýrsla-sókn | Netlify env `TEYA_PICKUP_WEBHOOK_URL` + `TEYA_PICKUP_WEBHOOK_SECRET` | Ytri sjálfvirkni (webhook). Takkinn „Sækja Teya færslur“ í Bókhaldi kallar `/api/bok-teya` `{action:'saekja_faerslur'}`; leyndarmálið fer aldrei í vafrann |
-| Microsoft 365 | **HVERGI** — ekki sett upp | Óunnið: Entra-app + Mail.Read |
+| Microsoft 365 | Netlify env `MS_TENANT_ID` / `MS_CLIENT_ID` / `MS_CLIENT_SECRET` — **ósett** (borðið grátt, mælt 24.12.2026) | Entra-app með Graph `Mail.Read` (application) + admin consent frá stjórnanda tenantsins, sem er þjónustuaðilinn Tactica ehf. [C#3161] (leiðrétt 24.12.2026: hér stóð „HVERGI — ekki sett upp · Óunnið: Entra-app + Mail.Read“) |
 | Supabase JWT secret | Netlify env `SUPABASE_JWT_SECRET`, AÐEINS á Slökkvitæki. Brunahólf hefur það ekki (mælt 23.11.2026): `/api/sb-toki` sækir starfsmannatáknið til Slökkvitækis með sömu `hub_user`-köku [C#2835] | óskráð |
 | AFagmenn (`stjori_lesari`) | Netlify-verkefnið `afagmenn` (einkarepó): env `STJORI_DB_URL` og `INNLESNING_LYKILL`. Hlutverkið les allt (bypassrls) og SKRIFAR í public þrátt fyrir nafnið (Agnar 20.11.2026) [C#2802] | `alter role stjori_lesari with password …` + nýtt `STJORI_DB_URL` í Netlify |
 
@@ -60,8 +60,11 @@ lykill sannanlega virkar en hefur ekki verið skipt út.
   þessari skrá (eldri tölur hér, lekinn og endurnýjunin 16.10, eru saga). Gildið á aldrei heima í CLAUDE.md eða repo;
   endurnýjun er Agnars aðgerð.
 - **Leiðrétt 03.12.2026:** `bokhald@eldklar.is` ER tengt (Gmail-innsog grænt, mælt 16.10.2026, sjá Lærdóm; Afgreiðslan sendir líka úr því hólfi [C#2682]). (hér stóð: „**`bokhald@eldklar.is` ótengt** — þarf Google-innskráningu SEM það netfang.“)
-- **@brunaholf.is (Office 365)** kemur enn gegnum Thunderbird á luna-bridge-vélinni.
-  Ef sú vél er slökkt hættir póstur að berast. Graph-tenging myndi leysa það.
+- **@brunaholf.is (Office 365)** kemur enn gegnum Thunderbird á luna-bridge-vélunum tveimur; slokkni á báðum hættir póstur að berast.
+  Graph-leiðin er skrifuð (`ms-ingest.js`, `ms-ingest-background.js`, 09.12.2026; áætlunin er kommentuð út í `netlify.toml` og vörður
+  neðst í fallinu) og bíður samþykkis. Hólfin eru venjulegir notendur og tenantinn leyfir ekki notendasamþykki, svo innskráning sem
+  hólfið skilar „Need admin approval"; sama stöðvar Outlook-tenginguna í n8n (uppsett 06.12.2026). ISNIC-aðgangur að léninu hjálpar
+  ekki. [C#3161] (leiðrétt 24.12.2026: hér stóð „Ef sú vél er slökkt hættir póstur að berast. Graph-tenging myndi leysa það.“)
 
 ## Hvað hver prófun raunverulega gerir
 
@@ -91,11 +94,10 @@ Supabase er að leggja niður gömlu lyklana. Þetta á beinlínis við okkur:
 | Gamli | `anon` / `service_role` — JWT sem byrjar á `eyJhbGciOiJIUzI1NiIs…` | **fellur úr gildi snemma árs 2027** (leiðrétt 24.12.2026: hér stóð „fyrir árslok 2026"; nákvæmur dagur er ÓMÆLDUR, lestu tilkynningu Supabase) |
 | Nýi | `sb_publishable_…` (framendi) · `sb_secret_…` (bakendi) | í notkun hjá okkur |
 
-**Mælt 30.08.2026:** 11 skrár nota nýja formið. **Ein situr eftir á gamla
-JWT-lyklinum: `brunaholf/verkkaupar.html:308`.** Þegar Supabase slekkur á gömlu
-lyklunum hættir sú síða að virka og engin önnur. Þetta er lítið verk núna og
-bilun í desember. **Endurmælt 03.12.2026 (grep í báðum repóum):** `verkkaupar.html` er ENN eina kóðaskráin á gamla
-JWT-lyklinum, nú í línu 309 (línunúmerið 308 hér að ofan er úrelt); verkið er óunnið.
+**Mælt 24.12.2026 (grep í slokkvitaeki, brunaholf og Kjarna):** ein kóðaskrá er enn á gamla JWT-lyklinum, `brunaholf/verkkaupar.html`
+(fastinn `ANON`; leitaðu að honum, línunúmerið færist). Þegar Supabase slekkur á gömlu lyklunum snemma árs 2027 hættir sú síða
+að virka og engin önnur. Lítið verk, óunnið. (leiðrétt 24.12.2026: hér stóð „bilun í desember“, lína 308 og 309, og „11 skrár nota
+nýja formið“ frá 30.08.2026.)
 
 ### Hvað er í lagi að sjást og hvað ekki
 
@@ -119,12 +121,15 @@ JWT-lyklinum, nú í línu 309 (línunúmerið 308 hér að ofan er úrelt); ver
 
 - **04.11.2026 — skrifstofuvélin sendir ekki heartbeat.** `vel_heartbeat` hefur aðeins 1 röð: DESKTOP-M5FO3I6 (heimavélin, first_seen
   31.07). **Aðalbrúin á skrifstofunni (DESKTOP-509MN7M, luna-bridge 2) sést ALDREI** — þó keyrir hún automation 671/671 í lagi.
+  **Mælt 24.12.2026:** raðirnar eru tvær, DESKTOP-M5FO3I6 og afgreiðslutölvan SLÖKKVITÆKI (síðan 09.12.2026); skrifstofuvélin vantar enn,
+  svo eyða á borðinu segir ekki að hún sé dauð: `app_kv['bru_moppur:skrifstofa']` og `automation_runs` sýna hana vinna. (leiðrétt 24.12.2026: „aðeins 1 röð“ er staðan 04.11.)
   Vandinn er öfugur við gömlu regluna „vél dottin út“: líklega vantar `VEL_HEARTBEAT_TOKEN` í `.env` þar (vel-heartbeat.js svarar 401
   án `X-Vel-Token`). Deilt með `kerfisheilsa`; lagfæring krefst vélarinnar sjálfrar.
 
 - **16.10.2026** — Standandi mál endurmæld 16.10.2026 á /api/kerfisheilsa (16 græn · 1 gult · 2 grá): Netlify-PAT er ENDURNÝJAÐUR (61 dagar) og gildið farið úr slokkvitaeki/CLAUDE.md — kaflinn „Netlify-PAT-inn LAK“ að ofan er úreltur; bokhald@eldklar.is ER tengt (Gmail-innsog grænt, 182 póstar, síðast 15.10). Enn rétt: Office 365/Graph grátt (ekki útfært), @brunaholf.is um Thunderbird á luna-bridge; eina gula er VEL_HEARTBEAT_TOKEN (endurnýjun aldrei skráð). Ajour-lota hefur FAST líf 7,8 klst frá innskráningu (mælt 29.–30.09, keep-alive gagnast ekki) — Samstilla ræsir innskráninguna aftur.
 
 - **16.10.2026** — Netlify env 15.10.2026: þegar breyta er merkt leyndarmál leyfir Netlify ekki „sama gildi í öllum samhengjum" — gildið fer í Production-reitinn. Lyklar sem eiga að fara úr vafra í Netlify env (per-tækis reglan): resend_api_key (29/176/240), ja_is_api_key (19), sms_twilio_* (33) — opið verk.
+- **24.12.2026** — Samstillt við Charlize 24.12.2026 — 4 nýjar, 9 leiðréttar
 
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 12 nýjar, 5 leiðréttar
 
@@ -132,12 +137,13 @@ JWT-lyklinum, nú í línu 309 (línunúmerið 308 hér að ofan er úrelt); ver
 
 - Agnar vill að Claude sjái sjálfur um uppsetningu á GitHub, MCP og samstillingu milli véla, án tæknimáls — hann vinnur á mörgum tölvum og símum („just do everything that you can“, 28.08). [lota e1be41b4]
 - **Leiðrétt 03.12.2026:** útsendur póstur úr kerfinu fer gegnum Gmail (`/api/gmail-send`) úr `eldklar@` og, í Afgreiðslunni, líka `bokhald@` á eldklar.is — ekki Resend og ekki Microsoft Graph. Úr hólfum á brunaholf.is sendir kerfið ekki. [C#2682] (hér stóð: „Allur útsendur póstur fer frá `eldklar@eldklar.is` gegnum Gmail (`/api/gmail-send`) — ekki Resend og ekki Microsoft Graph. [lota 177227fe, 03.08]“)
+- Undantekning frá Gmail-leiðinni: grunnvaktin (`grunnvakt-cron`, Slökkvitæki, á 15 mín. fresti) sendir Agnari viðvörun beint um Resend, svo hún berist þótt grunnurinn eða Brunahólf sé niðri. Lykillinn er `RESEND_API_KEY` í Netlify env. [C#4834]
 - `aggisigurds@gmail.com` má aldrei nota eða lesa: vinnupóstur er `eldklar@eldklar.is` (aðalnetfang Slökkvitækis) og `bokhald@eldklar.is` fyrir bókhald. [C#81, C#265]
-- `Brunaholf@brunaholf.is` (3.096 póstar) og `bokhald@brunaholf.is` eru EKKI Gmail-aukareikningar: þau koma um IMAP/mbox á luna-bridge, svo ↻ nær ekki í þau; Gmail-tenging krefst `/api/google-auth?account=<netfang>` með innskráningu SEM það netfang. [C#892]
+- `Brunaholf@brunaholf.is` og `bokhald@brunaholf.is` eru EKKI Gmail-aukareikningar: þau koma um IMAP/mbox á luna-bridge, svo ↻ nær ekki í þau, og Gmail-tenging á ekki við því lénið er á Microsoft 365 [C#892] [C#2801] (leiðrétt 24.12.2026: hér stóð „Gmail-tenging krefst `/api/google-auth?account=<netfang>`“ og „3.096 póstar“)
 - Vél sem er „dottin út“ á Kerfisheilsu hefur oftast ekki `VEL_HEARTBEAT_TOKEN` í sínu `.env` (`vel-heartbeat` svarar 401) — ekki bilun í vélinni; `heartbeat.js` sér aðeins repo í systkinamöppum. [C#270, C#256]
 - ÓKLÁRAÐ 28.08 samkvæmt Charlize: Supabase secret key „brunaholf2“ lak í skjámynd og á að afturkalla; nýr „brunaholf3“ var þá þegar til — röðin skiptir máli svo vefurinn detti ekki (nýr lykill fyrst í Netlify env, afturköllun á gamla á eftir; sjá C#267 fyrir öll skrefin). Staðfestu stöðuna áður en þú fullyrðir. [C#267]
-- `SUPABASE_SERVICE_ROLE_KEY` er ekki GitHub-secret (mælt 18.09), svo gagnaverðir í CI eru „skipped“ og hafa aldrei keyrt; `EDGE_SHARED_KEY` var ósett 29.08 — aðeins Agnar getur bætt secret-um við. [C#613, C#277]
-- Repoið `aggisigurds-dev/slokkvitaeki` var OPINBERT 18.09: CI-keyrslur og annotations má lesa án lykils á `api.github.com/repos/…/actions/runs`; `gh` var ekki uppsett. [C#611]
+- `SUPABASE_SERVICE_ROLE_KEY` er ekki GitHub-secret (`gh secret list`, mælt 24.12.2026: slokkvitaeki hefur aðeins þrjú `NETLIFY_*`, brunaholf ekkert). `audit.yml` keyrir samt gagnaverðina við hverja ýtingu á master, þá með opinbera lyklinum: rautt eða tómt þar getur verið lesréttur en ekki bilun. Aðeins Agnar getur bætt secret-um við. [C#613, C#277] (leiðrétt 24.12.2026: hér stóð „gagnaverðir í CI eru „skipped“ og hafa aldrei keyrt“)
+- Repóin `slokkvitaeki`, `brunaholf` og `kjarni` eru OPINBER, `luna-bridge` er einkarepó (mælt 24.12.2026 með `gh`): CI-keyrslur og annotations opinberu repóanna má lesa án lykils á `api.github.com/repos/…/actions/runs`. [C#611] (leiðrétt 24.12.2026: hér stóð „var OPINBERT 18.09“ og „`gh` var ekki uppsett“)
 - Samstilling milli véla er `git push` (samstillir aðeins); í loftið fer aðeins commit með `[deploy]` í haus — hver Netlify-bygging kostar 15 krítur. [C#437, lota 6db7868a]
 
 ## Nýtt úr Charlize (03.12.2026)
@@ -145,11 +151,12 @@ JWT-lyklinum, nú í línu 309 (línunúmerið 308 hér að ofan er úrelt); ver
 - Mælt úr DNS 20.11.2026: brunaholf.is er á Microsoft 365, eldklar.is á Google Workspace. Hólf á eldklar.is tengjast með Gmail; hólf á brunaholf.is þurfa Entra-app með Graph `Mail.Read` + admin consent, ekki IMAP. Bréfið sendir Agnar. [C#2801]
 - Hólfin sem eiga að vera tengd eru fimm: `eldklar@` og `bokhald@` á eldklar.is, `Brunaholf@`, `bokhald@` og `slokkvitaeki@` á brunaholf.is. Gmail-hólf Brunahólfs er UTAN póstverkefna (Agnar 20.11.2026: „bara sleppa"). [C#2800]
 - Innlestur pósts (mælt 17.11.2026): luna-bridge á 15 mín. fresti á báðum vélum, `gmail-ingest` (Netlify) á 120 mín. fresti. Töf undir tveimur tímum á Gmail-hólfi er því ekki rofin tenging. [C#2662]
+- Hvernig pósturinn kemst inn (SENT aðeins úr Thunderbird, tvær vélar, gloppur, viðhengi) er á `gagnaleidslur`, kaflinn „Nýtt úr Charlize“. Græn tenging hér segir aðeins að lykillinn virki, ekki að hvert bréf hafi borist. [C#3169] [C#3723]
 - Sending úr hólfum á brunaholf.is fer um Thunderbird á skrifstofuvélinni (smtp.office365.com:587, OAuth2). „Tenging rann út" 20.11.2026 var EKKI netið (TCP og STARTTLS svöruðu): lestu `smtp-log.txt` í prófílnum áður en þú ályktar. [C#2785]
 - Beina gagnagrunnslénið `db.<verkefni>.supabase.co` er ekki lengur til (ENOTFOUND, 20.11.2026). Postgres-tenging utan frá fer um Supavisor-pooler (`aws-0-eu-west-1.pooler.supabase.com:5432`, notandi `<hlutverk>.<verkefni>`), án `sslmode`. [C#2803]
 - MCP-þjónninn `@modelcontextprotocol/server-postgres` er aflagður og óviðhaldinn (mælt 20.11.2026): mæltu aldrei með honum. Rétta leiðin er opinberi `@supabase/mcp-server-supabase`, sem krefst Supabase-aðgangs frá Agnari. [C#2816]
-- Engin heilsuprófun er til á póstSENDINGU (workflow `email` er IMAP-sog): staða Google send-tokens mælist ekki úr grunninum, aðeins með alvöru prófun (`?test=…`). Ajour-villur eru oftast útrunnin handvirk innskráning, ekki lykill. [C#2825]
-- Þögn í `automation_triggers` yfir laugardag og sunnudag er eðlileg (jobbin eru beiðnadrifin og fylgja vinnuviku): lestu aldrei 1–2 daga helgarþögn sem bilun. Tvær raðir héngu í `running` síðan í október (mælt 22.11.2026). [C#2831]
+- Engin heilsuprófun er til á póstSENDINGU (workflow `email` er IMAP-sog): staða Google send-tokens mælist ekki úr grunninum, aðeins með alvöru prófun (`?test=…`). Ajour-villur eru oftast útrunnin innskráning, ekki lykill; skrifstofuvélin skráir sig inn sjálf síðan 19.10.2026 (`AJOUR_EMAIL`/`AJOUR_PASSWORD` í `.env` luna-bridge þar). [C#2825] (leiðrétt 24.12.2026: hér stóð „handvirk innskráning“)
+- Þögn í `automation_triggers` yfir laugardag og sunnudag er eðlileg (jobbin eru beiðnadrifin og fylgja vinnuviku): lestu aldrei 1–2 daga helgarþögn sem bilun. Engin röð hangir í `running` (mælt 24.12.2026). [C#2831] (leiðrétt 24.12.2026: hér stóð „Tvær raðir héngu í `running` síðan í október“, mælt 22.11.)
 - Kerfisheilsu-græjan segir „Aldrei keyrt" um `storage_backup_log` af því taflan hefur RLS án reglu og skilar `[]` líka með starfsmannatákni. Það er lesréttur, ekki sönnun um að afritun hafi ekki keyrt. [C#2836]
 - PostgREST: JSON-lykill sem er tala (`settings->x->1339`) les sem fylkisvísi og skilar null; skrifaðu `->"1339"` (`%22` í slóð). Tómt svar þýðir þá ekki að gögnin vanti. [C#2700]
 

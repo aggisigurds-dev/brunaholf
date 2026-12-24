@@ -52,7 +52,8 @@ ekki hub-flipann — Playwright er þá leiðin.
 ### Innskráningarhliðið og engin laus tengi (02.11.2026)
 - Hubbinn sendir óinnskráðan vafra á `adgangar.html` (viðmótshlið: `GET /api/hub-adgangar` → `{gate, authed}`).
   Ferskur prófunarvafri kemst ekki inn — **aldrei slá inn lykilorð**. Í staðbundnu eintaki svarar route-reglan
-  `/api/hub-adgangar` með `{gate:false}`; á lifandi síðu þarf vafra sem Agnar hefur skráð inn.
+  `/api/hub-adgangar` með `{gate:false}`; á lifandi síðu skráir lotan sig inn SJÁLF sem uid 10 (`CLAUDE.md`, „Innskráning lotunnar“).
+  (leiðrétt 24.12.2026: hér stóð „þarf vafra sem Agnar hefur skráð inn“)
 - Séu öll dev-tengi upptekin (`preview_start`: „Maximum 5 dev servers") eða Playwright-MCP vafrinn í notkun
   annars spjalls: keyra Playwright úr `luna-bridge/node_modules` og þjóna skránum af diski á gervilén
   (`http://bh.test/` → `fs.readFileSync(REPO + pathname)`, `/api` GET → lifandi síða, önnur köll gripin).
@@ -123,11 +124,11 @@ Eftir [deploy]: `build.json` getur komið úr CDN-skyndiminni; mæla með `?t=<t
 
 ## 6 · Innskráningarvarin föll og lifandi staðfesting (16.11.2026)
 
-- **Þú getur ekki sannað „virkar fyrir innskráðan" á lifandi síðu úr höfuðlausum vafra** — hann hefur enga hub_user-köku og þú slærð ALDREI inn lykilorð.
-  Skiptu í tvennt: (1) `curl` sannar að lokað fall svarar **401 án köku** (`/api/verkkaupar?samningar=1`, `/api/odin`) og að opinn lestur skilar ekki
+- **„Virkar fyrir innskráðan" sannar lotan sjálf á lifandi síðu** með eigin aðgangi (uid 10, `CLAUDE.md` „Innskráning lotunnar“) — þú slærð ALDREI inn lykilorð
+  og biður Agnar aldrei að staðfesta fyrir þig. (leiðrétt 24.12.2026: hér stóð að það væri ekki hægt og að biðja ætti Agnar)
+  Hin tvö þrepin standa: (1) `curl` sannar að lokað fall svarar **401 án köku** (`/api/verkkaupar?samningar=1`, `/api/odin`) og að opinn lestur skilar ekki
   viðkvæmum reitum (`postur_lokad:true`); (2) `node --test test/<fall>-laest.test.js` líkir eftir innskráningu með undirritaðri köku (sjá `test/odin.test.js`,
-  `test/verkkaupar-laest.test.js` — ENGIN leyndarmál lesin) og keyrir með `HUB_STAFF_PASSWORD` óskilgreindu eins og í loftinu. Biddu Agnar að staðfesta
-  innskráður í sínum vafra að síðan opnist.
+  `test/verkkaupar-laest.test.js` — ENGIN leyndarmál lesin) og keyrir án `HUB_STAFF_PASSWORD`, svo prófið treysti aldrei á lykilorðið.
 - Viðmótspróf á lifandi síðu án innskráningar sýnir því „Næ ekki í samningsviðræðurnar: Innskráning vantar" og pósta án meginmáls — það er RÉTT
   hegðun, ekki villa. Til að prófa fulla virkni notarðu staðbundna síðu (`tools/local-proxy-serve.cjs`) með route-gervigögnum (sjá scratchpad `vk_prof.cjs`).
 - **Playwright úr `luna-bridge/node_modules`** (`require('C:/Users/Slokkvitaeki/luna-bridge/node_modules/playwright')`) þegar Playwright-MCP vafrinn er í

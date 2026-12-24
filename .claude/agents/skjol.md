@@ -24,13 +24,17 @@ brenglaði um þriðjung heitanna, svo staðfestu alltaf innihald skjalsins sjá
 - `google_oauth`: OAuth tokens (3 raðir 04.11.2026 — multi-account, sjá Google-kaflann neðar).
 - `app_kv`: generic key/value store.
 - Helpers: `_google.js`, `drive-folders.js`, `drive-download.js`,
-  `drive-list.js` (paginated folder/query listing),
-  `gmail-search.js`, `sheet-create.js`.
+  `drive-list.js` (paginated folder/query listing). (leiðrétt 24.12.2026: hér stóðu líka
+  „`gmail-search.js`, `sheet-create.js`“; þau voru tekin út 16.12.2026, c242798)
 - `doc-index.js` — server-side Drive→`customer_documents` indexer behind the
   Bakendi tab. `GET /api/doc-index?folder=ID[&dry=1][&limit=8][&offset=N]`:
-  reads each PDF (pdf-parse), requires Slökkvitæki issuer kt 600508-0400
-  (skips vendor invoices), takes the customer kt, classifies, matches
-  kt→`customers_base`, upserts `customer_documents` (dedup on drive_file_id).
+  reads each PDF (pdf-parse), requires a Slökkvitæki issuer mark: kt 600508-0400 **or** our VSK
+  number 98107 (older Stólpi invoices print only the VSK number; without it 165 files fell out
+  13.12.2026). If the PDF text is unreadable, a canonical filename (customer kt + report/invoice
+  wording) vouches instead. Vendor invoices are skipped. (leiðrétt 24.12.2026: hér stóð „requires
+  Slökkvitæki issuer kt 600508-0400“ einni saman) Then takes the customer kt, classifies, matches
+  kt→`customers_base`, upserts `customer_documents` (dedup on drive_file_id, and for invoices also on
+  the invoice number: a second copy is reported in `duplicates`, never inserted — `_tvitak.js`).
   Batched by `offset` (each call ≤ ~10s); the UI pages through. The result table
   has an **editable customer match** (breyta/✗ + „+ stofna" — `POST
   {action:'set-link'|'create'}`), a clean-text Drive fallback for PDFs pdf-parse
@@ -38,6 +42,12 @@ brenglaði um þriðjung heitanna, svo staðfestu alltaf innihald skjalsins sjá
   can be fixed (only already-*matched* docs are skipped on re-run). **Tengist líka
   á STAÐINN** (2026-07-15): aðal-lykkjan, audit-relink og set-link nota
   `_spine.resolveSite` — `fyrirtaeki_id` fylgir aðeins með sönnun (sjá Tengireglan).
+- **Eydd skráning kemur aftur** nema innlestrarleiðin lesi `audit_vernd`: eyðing á röð í
+  `customer_documents` skilur skrána eftir í Drive, og af leiðunum í `netlify/functions` les aðeins
+  `brunakerfi-gather.js` töfluna (mælt 24.12.2026). Skráir þú Drive-skrá með SQL: flettu fyrst upp
+  í `audit_vernd` hvort `drive_file_id` hafi verið eytt. Vörðurinn í slokkvitaeki er
+  `node --require ./tools/_sb-preload.cjs tools/audit-skjal-endurkoma.cjs`; hann ber aðeins saman
+  Drive-auðkenni, svo skjal sem á bara `storage_path` sleppur framhjá honum. [C#4865]
 - `uttekt-rename.js` — Bakendi **Endurnefna úttektarskýrslur** (`/api/uttekt-rename`):
   deep-scans report PDFs (both layouts — slökkvitæki úttektarskýrsla + brunaviðvörunar-
   kerfi viðtökupróf/árleg prófun), renames in Drive to `Fyrirtæki - Kennitala -
@@ -54,12 +64,13 @@ brenglaði um þriðjung heitanna, svo staðfestu alltaf innihald skjalsins sjá
   (live-log + counter instead of one giant table; manual/villur rows kept for
   review). Twin of `reikningar-rename.js` (invoices →
   `Fyrirtæki - kt - R nr - dags - upphæð`, with md5 **and** invoice-number dedup).
-- `allt-sheet.js` — builds a sortable "whole database" Google Sheet from the
+- `allt-sheet.js` — **er ekki til lengur**, tekið út 16.12.2026 (c242798) (leiðrétt 24.12.2026: hér stóð það
+  sem lifandi fall). Lýsingin er saga: builds a sortable "whole database" Google Sheet from the
   úttektarskýrslu *filenames* in a folder (parses `Fyrirtæki - Kennitala -
   Heimilisfang - Ár - Mánuður` — also tolerates the legacy
   `Fyrirtæki - Heimilisfang - Kennitala - Mánuður - Ár` order). `GET /api/allt-sheet[?folder=ID]`.
-- **Sheet creation note**: the sheet-building fns (`allt-sheet`, `reikningar-sheet`,
-  `samningar-sheet`, `sheet-create`) create the spreadsheet **without a `locale`**
+- **Sheet creation note**: the sheet-building fns (`reikningar-sheet`, `samningar-sheet`; leiðrétt
+  24.12.2026: hér stóðu líka „`allt-sheet`“ og „`sheet-create`“) create the spreadsheet **without a `locale`**
   property — the Sheets API rejects `locale:'is_IS'` with 400 INVALID_ARGUMENT
   ("Unsupported locale"). Don't re-add it.
 - **One-click data refresh from Drive** (2026-06-12): `nlsh-update.js` —
@@ -135,7 +146,8 @@ brenglaði um þriðjung heitanna, svo staðfestu alltaf innihald skjalsins sjá
   under parent `1ZATA15k…`; also the Drive-flokkun master/reports + Skjalatalning +
   skýrslu-ár defaults). The old split folders (`1TDusB2…` "Slökkvitæki - Reikningar -
   Master" and `11Gf4yU…` "Allt") were retired — `reikningar-read/rename/sheet` +
-  `uttekt-rename` + `allt-sheet` all repointed. Þjónustusamningar (`1f2kzXh…`) and
+  `uttekt-rename` + `allt-sheet` all repointed. Þjónustusamningar (`1hu405fCw01mYtYSn4BqIPvhtPCPuzmwM`,
+  sjálfgefin mappa í `samningar-read.js`; leiðrétt 24.12.2026: hér stóð „`1f2kzXh…`“, sem er hvergi í kóðanum) and
   Redder (`1GXs9fV…`) stay separate (different doc types).
 - `reikningar-read.js` + `reikningar-sheet.js` — Bakendi **Reikningalesari** for
   SENT Slökkvitæki invoice PDFs (default folder
@@ -388,7 +400,7 @@ brenglaði um þriðjung heitanna, svo staðfestu alltaf innihald skjalsins sjá
   - **Fasi 1 — GET (les-eingöngu forskoðun):** `?src=&recurse=&limit=3&offset=N[&order=]`
     → OCR-flokkar hvert PDF og skilar TILLÖGU per skrá (`doc_type · base/site ·
     proposed_name · target · already_linked`). FÆRIR EKKERT, SKRIFAR EKKERT.
-    `order` (UI-veljari „Röð", geymt í `localStorage.multitool_order_v1`): `name`
+    `order` (UI-veljari „Röð", geymt í `multitool_settings_v1`; leiðrétt 24.12.2026: hér stóð „localStorage.multitool_order_v1“): `name`
     (sjálfg. A→Ö) · `new` (nýjast BÆTT við fyrst, createdTime desc) · `name-desc`
     (öfug nöfn). `new` gerir kleift að lesa AÐEINS nýbættar skrár (t.d. 100 nýjar í
     1100-skjala möppu) án þess að endur-OCR-a allt — `createdTime` bætt í fields.
@@ -455,7 +467,7 @@ brenglaði um þriðjung heitanna, svo staðfestu alltaf innihald skjalsins sjá
     endurnýtir sömu síðu, enginn tvíverknaður). Bætt í `DEFAULT_STATE.tabs` + `ensureNewTabs`
     + dispatcher eins og aðrir flipar; deep-link `#multitool`.
   - **Röðun + fljót tvítaka-hreinsun + edit-vernd (2026-07-27):** „Röð"-veljari
-    (`?order=name|new|name-desc`, geymt í `localStorage.multitool_order_v1`) — `new`
+    (`?order=name|new|name-desc`, geymt í `multitool_settings_v1`; leiðrétt 24.12.2026: hér stóð „localStorage.multitool_order_v1“) — `new`
     (createdTime desc) les AÐEINS nýbættar skrár svo ekki þarf að endur-OCR-a allt.
     „🗂️ Tvítök (nöfn)"-hnappur opnar glugga sem endurnýtir `/api/drive-dedup` (les BARA
     nöfn, engin OCR, strípar `(1)/(2)`, færir aukaeintök í rusl — sjá drive-dedup.js).
@@ -491,6 +503,11 @@ brenglaði um þriðjung heitanna, svo staðfestu alltaf innihald skjalsins sjá
     Skýrslugerð** sé á reikningnum (`hasAksturOrSkyrsla`) — þessar tvær einkennislínur
     eru á nær öllum okkar þjónustureikningum en aldrei á birgja-reikningi til okkar.
     98107-seljanda-merkið stendur áfram eitt sér (óháð þessu).
+  - **Upphæð úr tólinu er ekki sönnun á gömlum reikningi:** það skráði stundum upphæð fyrir afslátt eða upphæð
+    annars reiknings í sama PDF. Rétt „til greiðslu“ á Stólpa-reikningi er `stolpi_reikningar.upphaed`. [C#4660]
+  - **Stólpa-reikningar eru þegar flokkaðir og ljóslesnir** í `reikningar_rename_log` (flokkur, ár, kt, númer, texti).
+    Lestu `v_stolpi_flokkun` áður en þú metur hvað vantar. Allar úttektir 2025 og 2026 eiga stað; ótengt er 14 árið 2023
+    og 2 árið 2024 (mælt 24.12.2026). Áætlunin „~1.684 vantar“ var röng, hún taldi búðarsölur með. [C#3325] [C#3326]
   - **„Annað / óflokkað"-markmappa (2026-07-26):** nýr markmöppu-reitur `tf-annad`
     (📦 docs · sheets · innkaup) fyrir vendor/other skjöl. `targetFor` beinir
     vendor+other þangað; þegar reiturinn er fylltur verða vendor/other raðir VALANLEGAR
@@ -552,6 +569,10 @@ brenglaði um þriðjung heitanna, svo staðfestu alltaf innihald skjalsins sjá
 | **Aðeins Storage** | **241** ← sýndust „án Drive-tengingar", skráin samt til |
 | Bæði | 287 |
 | **Hvorugt** (draugaraðir) | **436** |
+
+**24.12.2026:** 7.827 raðir, þar af 3.824 með `storage_path`, 207 aðeins í Storage og 39 með hvorugt. Dauðar raðir
+án skráar (181) fóru heilar í `customer_documents_daudir` 23.12.2026: leitaðu þar áður en þú segir að skráning hafi
+týnst. Röð með lifandi `storage_path` er ekki dauð. [C#4807]
 
 Nýtt `docViewUrl(d)` í `customer.js` — sama rökfræði og `openUrl` í
 `service-gaps.js` en með **Supabase á undan Drive**: `storage_path` er stöðug slóð
@@ -780,6 +801,11 @@ tengdir í `customer_documents` (Drive) og vistar í `reikningslestur` (haus + `
 - **Reikningsnúmerið í PDF-inu ræður.** Skjal skráð með öðru númeri → línurnar vistast undir númeri
   PDF-sins, án staðar úr rangt merkta skjalinu. Dæmi 12.09: kreditnóturnar R-107852 og R-108024 voru
   skráðar undir númerum frumritanna (R-107808, R-108022) og frumritin sjálf merkt `is_duplicate`.
+- **Reikningsskjal án `invoice_number` er ósýnilegt biðröðinni** (`v_reikningar_olesnir`) og númerslaust á spjaldinu, þótt
+  númerið standi í skráarheitinu. Skráarheiti eitt er ekki sönnun: lestu númerið úr PDF-inu. [C#3699]
+- **Númerun í magni:** `ReikningsLinur.lesa` á þessari síðu les PDF úr `/api/skjal`; berðu númer, kt og upphæð saman við
+  `stolpi_reikningar` áður en skrifað er. Lestu fyrst öll eldri númeruð eintök, annars verða tvær virkar raðir með sama
+  númer. `is_duplicate=true` og breyting á tegund, ári eða greiðanda hreyfa pör (sjá `sara-organizer`). [C#3702]
 - Skönnuð PDF án textalags merkjast „þarf ljóslestur“ og eru ekki lesin aftur. Reikningar annarra
   fyrirtækja sem lent hafa í reikningamöppunni (t.d. bókhaldsþjónusta) lesast ekki og standa merktir.
 - `/api/skjal` er Netlify-fall: lesið eitt í einu með 300 ms hléi (CORS `*`, virkar af localhost).
@@ -831,26 +857,31 @@ tengdir í `customer_documents` (Drive) og vistar í `reikningslestur` (haus + `
 - **Vitað 04.11.2026 (greiningarlota 03):**
   - **60 skjöl eru AÐEINS í Storage, ekki í Drive** — `storage-backup-background` afritar ekki skýrslu-prefixin (brunakerfis-/
     slökkvikerfisskýrslur appsins). 3 540 af 4 182 `customer_documents` eiga `storage_path` (2 694 í `drive-afrit/`).
-  - **Síður sem þú átt nú (`.claude/sidukort.json`):** Drive-leit (renderDriveLeit index.html:17742, `drive-files-search.js`),
+  - **Síður sem þú átt nú (`.claude/sidukort.json`):** Drive-leit (`renderDriveLeit` í index.html, `drive-files-search.js`; leiðrétt 24.12.2026: hér stóð línunúmerið „17742“),
     PDF Flokkari (`pdf-classify.html`, `pdf-classify(-background).js`), Skjala-checklist (`doc-matrix.html`, `doc-matrix.js`),
     keepit.html (persónulegt, hvergi tengt — ekki rekstur), Skýrslu-stöð, Skjala-multitool, Skráalisti, PDF verkfæri,
     Staðf. Brunalokana, Bakendi og Hleðsluáætlun. Leiðsögn er `sara-organizer`.
-  - Föll án eiganda sem falla til þín: `pdf-tools.js`, `drive-flatten.js`, `drive-til-supabase.js`, `mbox-extract-pdfs(-background).js`,
-    `skjalaheiti-log.js`. Töflur án kóðavísunar (report_inbox, report_inbox2, staging_docs, `*_20260823`-skyndimyndir) — ákvörðun Agnars, ekki eyða.
-  - `doc_factcheck`: 898/898 `status='claude'`, engin mannleg yfirferð skráð.
+  - Föll án eiganda sem falla til þín: `pdf-tools.js`, `drive-flatten.js`, `drive-til-supabase.js`,
+    `skjalaheiti-log.js` (leiðrétt 24.12.2026: hér stóð líka „`mbox-extract-pdfs(-background).js`“, tekið út 16.12.2026, c242798). Töflur án kóðavísunar (report_inbox, report_inbox2, staging_docs, `*_20260823`-skyndimyndir) — ákvörðun Agnars, ekki eyða.
+  - `doc_factcheck`: 1.103/1.103 `status='claude'`, engin mannleg yfirferð skráð (mælt 24.12.2026; leiðrétt 24.12.2026: hér stóð „898/898“).
 
 - **16.10.2026** — Uppgjör lota 16.10.2026: (1) Center hótelin (192–201 nema 194) fengu 09.10 í „📎 Önnur viðhengi" skjölin „Reykskynjarar á teikningum - samantekt brunakerfi.pdf" + „Brunakerfisteikningar - <hús>.pdf" (143 blöð með hlekkjum á Skjalasafn/TurboPaint-skoðun/Greiningu; 1486 Midtown og 1612 Fiskislóð aðeins hið síðara) — vistuð ÁN doc_type/árs og með skráarnöfnum sem forðast orðin skýrsla/reikningur svo þau lendi ekki í skýrslu-/reikningsreitum; PDF-hlekkir í forskoðunarglugga fara með allan flipann á Skjalasafnið (Ctrl+smellur/⬇ Sækja). (2) 38 reikningsskjöl frá 18.07.2026 eru sjálfgerðar mPDF-eftirmyndir cowork-backfill/payday-backfill/stolpi án Drive-frumrits (JDÓ R-000531 eitt þeirra); 39 af 42 eiga Payday-færslu → frumrit sækjanleg um payday-push; S-1077xx (3) Stólpi. Drive vs Supabase 30.09: 3.905 skjöl, 189 ENGIN skrá (179 úttektarskýrslur) — flokkun bíður (Charlize #870). (3) Þjónustusamningur á prófíl fer á samningskort 🧯 (handslökkvitæki/reykskynjari/slöngur eða ekkert hak) og 🔥 (Brunaviðvörunarkerfi/Slökkvikerfi), pörun við NAFN staðar — kt dugar aðeins ef enginn annar staður deilir henni; thjonustusamningar.company_id-gatið (24 af 53) lagað 25.09 (Charlize #878). (4) Við rangstaðsett skjal ræður PDF-HAUSINN, ekki skráarnafnið (Colas „Gullhella"-skráin var Álfhellu-skýrsla, #1191 09.10).
 
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 2 nýjar, 0 leiðréttar
+- **24.12.2026** — Samstillt við Charlize 24.12.2026 — 10 nýjar, 8 leiðréttar
 
 ## Nýtt úr Charlize og lotum (28.10.2026)
 
 - Röð í `customer_documents` án `drive_file_id` OG án `storage_path` er EKKI skjal — hún er bara númer og telst aldrei með sem „reikningur tengdur“. [C#70]
+- `customer_documents.source` leyfir aðeins gdrive, computer-1, computer-2, computer-3, email, dkplus, other og app; annað gildi fellir alla innsetninguna. [C#3757]
+- `customer_documents.drive_file_id` er einkvæmt: eigi skjal við marga staði heldur ein röð því, hinar vísa á sömu skrá með `storage_path`. [C#3745]
 - `customer_documents.invoice_number` er EKKI einkvæmt milli félaga — uppfletting á viðhengi eftir númeri einu getur sent PDF annars fyrirtækis. [C#90]
 - SAFNSKJÖL eru til í Drive: ein PDF með öllum reikningum ársins fyrir eitt félag — `invoice_number` og `amount` á röðinni eru þá tekin úr sitt hvorum reikningnum og bæði röng. [C#155]
 - `is_duplicate`/`dup_of` er ekki traust: getur verið hringtengt, hefur verið sett á nafn félags (ekki stað og ár) og falið raunverulegar skýrslur, og `dup_of` var tillögu-reitur eldri pörunarkeyrslu (33 raðir með `dup_of` en `is_duplicate=false`). [C#148, C#157, C#168]
 - Brunakerfisreikningar bera vörunúmer 315/320 (og oft 300); merktu `customer_documents.vidskiptategund=brunakerfi`, aldrei `doc_type=brunakerfi` á reikningi — allir reikningar halda `doc_type=reikningur`. [C#227]
 - Haus úttektarskýrslu getur verið rangur (sniðmát afritað milli viðskiptavina) og Drive-tólið endurnefndi afrit eftir hausnum; tengdu aldrei skjal eftir möppu-id án þess að bera nafn og kt saman. [C#541, C#539]
+- Áður en þú segir að PDF sé ónýtt: sæktu það aftur og skoðaðu síðuna sjálfa. Skýrsla sem var sögð ekki opnast reyndist heil. [C#3784]
+- Tilboð úr Tilboðsgerð vistast frá 16.12.2026 sem afrit (`*.tilbod.json`, patch 579) í fylgiskjöl félagsins. Eldri tilboð: leitaðu í `app_settings` undir `brunakerfi_tilbod` og `tilbod_hub` áður en þú segir að tilboð sé týnt. [C#3768]
 - `customer_documents.notes` geymir oft innsogs-STIMPIL (drive-multitool, doc-index, fasi0, „Sjálfvirkt úr appi“) í stað skráarheitis — UI sem birtir `notes` sem nafn þarf stimpil-vörn. [C#62]
 - Ártalslausar skrár í Úttektarskýrslu-möppunni eru nú aðeins skannaðar myndir án textalags — undirstriks-orsökin var löguð í lesaranum og hitt leyst með PDF-textalestri (`skyrslu-ar`). [C#66]
 - 17 skjöl í `customer_documents` eru kreditnótur skráðar undir númeri frumritsins — rétta númerið er í `reikningslestur_skjol.pdf_nr`. [C#555]

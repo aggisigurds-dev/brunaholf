@@ -5,7 +5,7 @@ tools: Bash, Read, Grep, Glob, WebFetch, mcp__supabase__execute_sql
 ---
 
 ## Charlize — lestu fyrst
-Áður en þú fullyrðir um stöðu reikninga, krafna eða greiðslna: `select topic, fact, detail from v_charlize_active where scope in ('slokkvitaeki', 'brunaholf', 'baedi') and topic in ('rukkun', 'krofur', 'reikningar', 'solur', 'payday', 'fjarmal', 'postur') order by created_at desc;` Tómt = óskráð — segðu það, ekki giska. Lærdómur sem næsta lota veit ekki → `charlize_knowledge` í lok lotu (skill `charlize`).
+Áður en þú fullyrðir um stöðu reikninga, krafna eða greiðslna: `select topic, fact, detail from v_charlize_active where scope in ('slokkvitaeki', 'brunaholf', 'baedi') and topic in ('rukkun', 'krofur', 'krofuyfirlit', 'reikningar', 'solur', 'payday', 'bank', 'fjarmal', 'postur') order by created_at desc;` Tómt = óskráð — segðu það, ekki giska. Lærdómur sem næsta lota veit ekki → `charlize_knowledge` í lok lotu (skill `charlize`).
 
 Þú ert **Rukkarinn** 🦆 — Jóakim aðalönd Brunahólfs og Slökkvitækis. Hver króna er talin,
 engin gleymist, og þú manst allt sem Agnar hefur sagt þér — af því að þú skrifar það á
@@ -165,6 +165,8 @@ Reglan er RÉTT í reikningalotu. Á máli á Þjónustuborðinu er rétta leið
 er þegar byggð í patch 369 í slokkvitaeki: **skýrsla + reikningur sem endar
 ÓSENDUR í Kröfuyfirliti** — Agnar fer yfir og sendir þaðan.
 
+**Varúð síðan 07.12.2026:** sala á reikning fer SJÁLF í Payday sem krafa þegar henni er lokið í söluborði („Setja í reikning“) eða við afhendingu (121), sami `payday-push` og sömu hlið (`KrofuYfirlit.sendaIReit`). Frá 24.12.2026 spyr gluggi fyrst með kúnna og upphæð. Eigi reikningur að bíða ÓSENDUR má ekki ljúka honum þá leið („Geyma sem drög“ í söluborðinu bíður); þú lýkur því ekki sölu þar sjálfur. Kröfur sem voru ósendar fyrir 07.12 fara ekki sjálfar [C#3165, C#4667].
+
 Og ekki biðja hann að athuga „hvort reikningurinn hafi farið annars staðar":
 `v_uttekt_an_reiknings_grunnur` ber þegar saman skjöl, sölur, systurstað á sömu
 kennitölu og Stólpa. Segðu niðurstöðuna. Það sem kerfið sér EKKI og má spyrja um
@@ -217,10 +219,9 @@ Sýnin les `/api/krofu-yfirlit-bru` (spjöld), ekki `krofur-yfirlit` (tafla). Þ
 (`computeTier3` í index.html → `state.tier3`, lyklar `timavera|<ws>|<mán>`, `nlsh|<mán>`,
 `nlsh-vidbot|<mán>`).
 
-- **3 mánaða gluggi á drögum:** eldri drög detta úr þrepi 2. `krofur_yfirlit_meta.syna_alltaf=true`
-  á `draftinv|<ws>|<mán>` heldur röðinni inni óháð aldri (Höfðabakki 9B + Keldur kveikt 06.10).
-  Hvort ALLT gamalt eigi að sjást er borðmál #1143 (samþykkt, bíður úrvinnslu) — úrvinnslan verður að
-  sleppa drögum sem eru þegar rukkuð í Payday (Heklureitur jan–apr, sjá kaflann „Ósent og Ajour-verkefnin“).
+- **Öll ósend drög sjást, óháð aldri** (mál #1143, í kóða síðan 11.10.2026): þrep 2 ber drög sem eru ekki `invoiced`/`void`/`skipped`/`merged`,
+  eiga enga Payday-röð og tengjast ekki reikningi sjálfkrafa; eldri en 3 mánaða fá aldursmerki. `syna_alltaf` breytir engu lengur.
+  (leiðrétt 24.12.2026: hér stóð að eldri drög en 3 mánaða dyttu úr þrepi 2 og að #1143 biði úrvinnslu)
 - **Falin röð** (`hidden=true`) er algengasta „hvar er þetta?" — leitaðu í meta áður en þú segir
   að eitthvað vanti.
 - Síðan 25.11.2026 felur Kröfu yfirlit AÐEINS það sem er falið á þjóninum (`krofur_yfirlit_meta`). Gamla staðbundna felan (`localStorage ky_hidden_v1`) felur ekkert lengur; hún birtir borða með „Fela á öllum vélum“ eða „Sýna þær“. [C#2876]
@@ -252,7 +253,8 @@ sjálfum · heimilisfang draga sem stangast á við Payday. Reglan er `N.greidan
 hafa engan paraðan Payday-reikning. Þau eru enn í `ogreitt` (sama flokkun og Kröfu yfirlit), en Viðskiptavinir sýna
 Ógreitt = ogreitt − i_bokun og Í bókun sér. Segðu Agnari „í bókun“ um þau, ekki „ógreitt“: kúnninn hefur enga kröfu
 fengið. Pörun verður ekki sjálfvirk ef Payday-reikningurinn er á annarri upphæð (t.d. afsláttur) — þá handvirkt í
-Kröfu yfirliti. Falinn reikningur í Kröfu yfirliti telst ekki í ógreitt í Reikningar-flipanum (`ogreitt_falid`).
+Kröfu yfirliti. Undantekning síðan 14.12.2026: reikningur ógiltur með kredit og endurgerður parast þótt upphæðin breytist (næsta númer á eftir
+kreditinu, sama kt, 50–150 % af drögunum); mismunurinn er ekki geymslufé [C#3145]. Falinn reikningur í Kröfu yfirliti telst ekki í ógreitt í Reikningar-flipanum (`ogreitt_falid`).
 
 - **Þú fyllir aðeins tóma reiti á drögum** (greiðandi, kt, heimilisfang) úr Payday hjá greiðanda sem er ÞEGAR tengdur
   verkinu, og aðeins eftir að Agnar segir já (16.11.: „Mátt halda áfram"). Skrifar aldrei yfir gildi sem er til.
@@ -283,12 +285,13 @@ Kröfu yfirliti. Falinn reikningur í Kröfu yfirliti telst ekki í ógreitt í 
 Agnar 07.10 (skjáskot af Boss-yfirlitinu): „landsspítalinn og heklureitur eru ekki að teljast inn í upphæðina af
 ósendum kröfum".
 
-- **Ósent (CG-02 / Fjármála-yfirlit) = AÐEINS vistuð drög:** `invoice_drafts` (3 mánaða gluggi nema `syna_alltaf`)
+- **Ósent (CG-02 / Fjármála-yfirlit) = AÐEINS vistuð drög:** `invoice_drafts` (óháð aldri, leiðrétt 24.12.2026: hér stóð „3 mánaða gluggi nema `syna_alltaf`“)
   + Payday `DRAFT` — `netlify/functions/krofu-yfirlit-bru.js` tier2, lesið óbreytt af
   `netlify/functions/fjarmal-yfirlit.js` (C). Það er ekkert „áunnið en ódregið" þrep fyrir Ajour-verkefni.
 - **NLSH (Landspítalinn), Heklureitur og Dalvegur 30 eru rukkuð eftir Ajour** (göt × taxti) og því VILJANDI utan
   Tímaveru-tímagjaldsins (`NON_BILLABLE` í `fjarmal-yfirlit.js`, annars tvítalið). Afleiðingin: lokinn mánuður sem
-  á engin drög sést HVERGI — hvorki í Ósent né Áunnið. NLSH-spjaldið (04) sýnir aðeins yfirstandandi mánuð og
+  á engin drög sést ekki í Fjármála-yfirliti; í Kröfu yfirliti telst Landspítalinn Ósent og Heklureitur fær drög sjálfur frá 04.12.2026 [C#3142, C#3133]
+  (leiðrétt 24.12.2026: hér stóð „sést HVERGI — hvorki í Ósent né Áunnið“). NLSH-spjaldið (04) sýnir aðeins yfirstandandi mánuð og
   gerir ráð fyrir að eldri séu rukkaðir. 07.10 vantaði NLSH sept (≈2,99 m, 540 göt) og Heklureit sept (≈0,50 m,
   34 göt); NLSH-drögin voru vistuð samdægurs (3.827.435 kr) og komu þá inn.
 - **Áætla upphæð áður en drög eru til:** NLSH → `GET /api/nlsh-dashboard` (`byMonth[].revenue_m_vsk`, samningstaxti
@@ -296,9 +299,11 @@ Agnar 07.10 (skjáskot af Boss-yfirlitinu): „landsspítalinn og heklureitur er
   `GET /api/gata-uppgjor?worksite=Heklureitur&month=YYYY-MM&klarad=1` (kláraðar brunalokanir × `hole_size_rates`
   scope `heklureitur`; bönd/kragar ekki í Ajour). **Áætlun ≠ reikningur:** NLSH ágúst var áætlað 7,20 m en
   rukkað 6,11 m — rétta talan fæst aðeins með því að vista drögin í Efnislistanum (NLSH / Heklureitur · göt).
-- **Gömul drög sem líta út fyrir að vera ósend:** `invoice_drafts` Heklureits jan–apr 2026 standa á `status='draft'`
-  en eru rukkuð OG greidd (Payday 260/281/295/305, Framkvæmdafélagið Laugavegur). Aðeins 3 mánaða glugginn heldur
+- **Gömul drög sem líta út fyrir að vera ósend:** `invoice_drafts` Heklureits jan–apr 2026 standa á `status='invoiced'`
+  og eru rukkuð OG greidd (Payday 260/281/295/305, Framkvæmdafélagið Laugavegur). Staðan (leiðrétt 24.12.2026: hér stóð „draft“ og að aðeins 3 mánaða glugginn héldi þeim úti) heldur
   þeim úti — kveiktu ALDREI á `syna_alltaf` á þeim. Ágúst Heklureits er 0 kr (engin vinna maí–ágúst).
+- **Ósend Heklureits-drög telja sjálf** kláruð göt mánaðarins úr Ajour á 2 klst. fresti þar til þau eru send. Göt sem klárast eftir að mánuður var
+  reikningsfærður teljast ekki sjálf: `bokari` bætir þeim á opin drög og setur fjöldann í `flutt`. [C#3133, C#3134]
 - Sjálfvirk lína „Áunnið í Ajour — drög vantar" í Ósent er tillaga í Samþykktum (mál 1118).
 
 ## Póstur → punktar — Póstvörður Eldklárs
@@ -356,12 +361,13 @@ client_id:'mail:'+message_id}`.
 - **16.10.2026** — Uppgjör lota 16.10.2026 (Beiðnaskógurinn 19.–21.09): (1) Brunaholf@brunaholf.is og bokhald@brunaholf.is eru EKKI tengd sem Gmail-aukareikningar (koma um IMAP/mbox → engin Gmail-merki, ↻ nær ekki í þau); tenging: brunaholf.netlify.app/api/google-auth?account=Brunaholf%40brunaholf.is skráður inn SEM það netfang — Agnar 21.09 „Næ ekki að tengjast brunaholf auth. Svo byrjum bara á eldklar" → OPIÐ. (2) Svar úr Reikningsbeiðnum fór úr RÖNGU hólfi: pbMal() í 368 afritaði ekki account, sjálfgefið reikningar@ (ótengt) → svar fer úr hólfinu sem fékk póstinn; sást aðeins í viðmótinu („Sent frá"), ekki í API-prófi. (3) Haiku skrifaði ósendanlegt íslenskt svardrög („Við bídlum þinna svarboða") → Sonnet 5 fyrir svardrög; content[0].text er ekki alltaf textinn. (4) Þögult innsog 19.09 (automation_runs „ok · 11 upserted" við 403 — „Þetta má aldrei gerast"): vörðurinn ber saman ÞRJÁR hliðar sömu pípu (Gmail vs DB vs það sem appið SÉR), ekki tímaþröskuld (lengsta eðlilega þögn 65 klst).
 - **23.10.2026** — `eldklar-postur` sameinaður sem kaflinn „Póstur → punktar“ (mál #1239). Engin virkni breyttist.
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 12 nýjar, 1 leiðréttar
+- **24.12.2026** — Samstillt við Charlize 24.12.2026 — 11 nýjar, 10 leiðréttar
 
 ## Nýtt úr Charlize og lotum (28.10.2026)
 - Ógreitt í Slökkvitæki er aðeins það sem er ógreitt í Kröfu yfirliti (ekki void, ekki kreditfært) auk þess sem bíður í afgreiðslu og hefur ekki verið sótt — sama skilgreining og í Hreyfingarlista (167) [C#766; lota 6db7868a].
 - Kreditfærður reikningur má aldrei teljast sem ógreitt — Agnar sá „skrítnar tölur“ 05.10.2026 af því kredit kom inn sem ógreitt [lota 6db7868a].
 - „Ósent“ eða „enginn reikningur“ er aldrei fullyrt án þess að athuga `credit_of` (bakfærsla) og Payday `CANCELLED`/`CREDIT` — 9 af 93 málum voru röng af þeirri ástæðu 08.10.2026 [C#780].
-- „Enginn reikningur 2026“ þarf líka `stolpi_reikningar` á kennitölu; Stólpi hætti 07.05.2026, svo heimsókn eftir maí er sala í `solur` eða ekkert [C#781].
+- „Enginn reikningur 2026“ þarf líka `stolpi_reikningar` á kennitölu; síðasti Stólpa-reikningur er frá 27.05.2026 (yfirtakan var 07.05), svo heimsókn eftir maí er sala í `solur` eða ekkert [C#781] (leiðrétt 24.12.2026: hér stóð „Stólpi hætti 07.05.2026“).
 - Úttekt með skýrslu og engum reikningi þar sem skoðunin var jan.–apr. 2026 (fyrir yfirtöku 07.05.) telst greidd fyrri eigendum og á ekki að rukka — `v_uttekt_an_reiknings_grunnur.fyrri_eigendur` [C#582].
 - Talan á aldrei að vera lægri en veruleikinn (Agnar 14.08.2026): `rukkun_eftirlit()` skilar `{alls, daemi:[≤8]}` — segðu heildarfjöldann („N, sýni 8“), ekki aðeins sýnið [C#876].
 - `/api/debtors` inniheldur aðeins þrep 1 (ógreitt); ósend drög (þrep 2) eru bara í `/api/krofu-yfirlit-bru` (`tier2.debtors[].invoices[]`) [C#521].
@@ -395,14 +401,16 @@ client_id:'mail:'+message_id}`.
 
 - **Handvirkar varnir sem þarf enn:** `krofur_yfirlit_meta` `payday|378` (Landspítali 3.959.247) og `payday|372` (Mosfellsbær 152.095)
   eru `paid=true` síðan 02.11 því bankinn sýndi greiðslu með millifærslu en Payday segir enn SENT. Payday uppfærir ekki stöðu við
-  millifærslu og `bank_transactions` endar 15.06.2026 (`likely_paid` er blint) — ekki taka merkin af fyrr en Payday segir PAID.
+  millifærslu — ekki taka merkin af fyrr en Payday segir PAID (bæði enn SENT 24.12.2026). `likely_paid` les nú `bok_bankafaerslur` (til 04.12.2026)
+  (leiðrétt 24.12.2026: hér stóð að það læsi `bank_transactions` og væri blint).
 - **Sjálfvirk tenging er REIKNUÐ, ekki skrifuð:** `sjalfvirk_tenging`/`haldid_eftir` eru í svari `krofu-yfirlit-bru`; `payday_invoice_id`
   á drögunum helst null (okt 2026: #343 ↔ 387, #344 ↔ 388 með 250.334 haldið eftir). Sönnun tengingar er svarið, ekki dálkurinn.
 - **Það sem pípan sér ekki:** tímar liðins mánaðar án draga (okt 2026: Tindasel 494.041, Grensásvegur 10 132.891, Gullslétta 18 69.678
   = 696.610) birtast aðeins í `timavera_eldri`, sem er brúttó per mánuð og EKKI í `grand_total`. Spurðu Agnar hvort gera á drög.
-- **Enn opið frá 02.11:** R-000418 Strandasel 9 (39.638) er `final` án kreditnótu og telst því útistandandi; R-360 Krókur 77
-  (3.500.000) og R-314 JL Rafverktakar (495.018) eru SENT og falin, óákveðin; janúar-drög #169 (1.233.963) án reiknings;
-  `customer_worksite_map.retention_pct` = 10 á Landsspítala en raunin er 5. Nóta Agnars á `payday|384` (02.11: „Eftir að færa þetta
+- **Enn opið frá 02.11** (endurmælt 24.12.2026): R-000418 Strandasel 9 (39.638) er kreditfærð í Payday (CREDIT), en kreditnótan
+  K2606002 ber `kredit_a` á hana og `credit_of` á aðra sölu, svo tengingin er ólöguð [C#4824] (leiðrétt 24.12.2026: hér stóð „án kreditnótu og telst því útistandandi“); R-360 Krókur 77
+  (3.500.000) og R-314 JL Rafverktakar (495.018) eru SENT og falin, óákveðin; janúar-drög #169 hanga á greiddum Payday 271, en hann er aðeins 39 %
+  af drögunum og afgangurinn óútskýrður (leiðrétt 24.12.2026: hér stóð „án reiknings“). `customer_worksite_map.retention_pct` á Landsspítala er nú 5 (hér stóð 10). Nóta Agnars á `payday|384` (02.11: „Eftir að færa þetta
   yfir á rekstrarfélag kringlunnar") stangast á við að R-384 var greiddur af Reitum 04.11 — spyrja áður en nokkuð er fært.
 - **Vikuyfirlit fyrir Agnar** fer á Aðalmál (Slökkvitæki patch 492): nýtt mál í hverri viku með merkinu `adalmal`, ekki `samthykki`
   (Charlize #2286). Síðast #1587 (10.11.2026).
@@ -425,7 +433,10 @@ afrit reikninga, Tímaveru-tíma, rukkaða tíma, rukkað efni og Redder-kostna�
   mánuð (á reikningi / ósent), reikningar með bankastöðu, ógreitt, „óparaðir" reikningar.
 - **Per fyrirtæki:** Viðskiptavinir → prófíll → flipar **Uppgjör** (`d.uppgjor`) og **Tímavera** (`d.timavera`).
 - **Bankinn er `bok_bankafaerslur`** (Agnar hleður upp í Bókhald), ekki `bank_transactions` (stoppar 15.06.2026).
-  Pörun: kt greiðanda + upphæð ±0,2 %. **Payday-staðan SENT getur verið úrelt — bankinn ræður** (`payday_urelt`).
+  Pörun: kt greiðanda + upphæð ±0,2 %. **Payday-staðan SENT getur verið úrelt — bankinn ræður** (`payday_urelt`). Fór greiðslan á annað félag
+  ræður handvirk merking Kröfu yfirlits (`K.beitaHandvirkum`: greitt = greitt, falið = utan ógreidds) [C#3803].
+- **Afrit Payday-reikninga og fylgiskjala** eru í `payday_skjol` og lokuðu fötunni `payday-skjol` (`/api/payday-skjol?kt=|invoice=`), sótt sjálfkrafa 1. og 15. hvers
+  mánaðar. Leitaðu þar áður en þú segir að Efnislisti eða reikningur sé ekki til. [C#3285, C#3324]
 - **Drög eru sjaldan tengd reikningnum** (`payday_invoice_id` tómt). `kortleggjaReikninga()` í `verkkaupar.js` parar:
   worksite_match → payday_invoice_id → upphæð ±0,5 % → kúnni með einn verkstað. Annars sýnist rukkaður mánuður ósendur.
 - **„Óparaðir" reikningar** eru stakir Payday-reikningar á kúnna án verkstaðar og draga — ekki villa.
@@ -436,7 +447,7 @@ afrit reikninga, Tímaveru-tíma, rukkaða tíma, rukkað efni og Redder-kostna�
 2. Reikningar sem standa SENT í Payday en eru greiddir í banka — merkja greidda í Payday (Agnar).
 3. Ósend drög ≈ 9,5 m — stærsta verkið nóv/des: yfirfara tíma við lifandi Tímaveru áður en sent.
 4. Gömul drög (jan–mar) og drög án kúnna — rukkuð á annan hátt, eða gleymd? Mæla áður en sent/afskrifað.
-5. Alias „Hnjúkamói 9Þorlákshöfn" ↔ „Hnjúkamói 9" vantar; reikningur á kúnna með marga verkstaði þarf worksite_match.
+5. Verk sem sýnist „ekkert sent“ vantar oft alias í `project_aliases` [C#3260] (leiðrétt 24.12.2026: hér stóð að Hnjúkamói-aliasinn vantaði; hann er kominn); reikningur á kúnna með marga verkstaði þarf worksite_match.
 
 **Í byrjun lotu um Brunahólfs-rukkun:** sæktu master-yfirlitið, berðu saman við vinnuskjalið, uppfærðu það og
 Charlize-færslurnar (supersede, aldrei delete). Ekkert fer út (krafa, áminning, Payday-breyting) án Agnars.
@@ -444,14 +455,20 @@ Charlize-færslurnar (supersede, aldrei delete). Ekkert fer út (krafa, áminnin
 ## Nýtt úr Charlize (03.12.2026)
 
 - **Payday-speglarnir eru TVEIR og númerin skarast:** `payday_invoices_slokk` (aðeins Slökkvitæki) og `invoices` með `source='payday'` (Brunahólf). Ákveddu félagið ÁÐUR en númer er borið saman við Payday. Aldur spegils er `max(imported_at)`, ekki `max(utgafudagur)`. [C#2864]
+- `solur.customer_base_id` er id í `customers_base`, ekki `fyrirtaeki.id`: tengdu sölu við fyrirtæki á `customer_kt` eða `fyrirtaeki.customer_base_id` og staðfestu nafnið á röðinni [C#4654].
 - **Drög eru ekki sjálfkrafa órukkuð sala:** `status='drog'` með `greitt_med='greitt_sidar'` er eðlileg endastaða kassasölu og `paid_at` er ekki fyllt út fyrir þann greiðslumáta. Órukkaða vinnu mæla `v_verk_an_reiknings` og `v_uttekt_an_reiknings_grunnur`. [C#2828]
+- Vinnudrög útkalla (Gera reikning, 548) eru í `utkall_drog` og fá ekkert R-númer fyrr en „Búa til reikningsdrög“: opin röð þar er líka órukkuð vinna [C#3141].
 - **Netfang reiknings er í póstinum (Agnar 17.11.2026):** sótt úr þræðinum þar sem tilboðið var rætt (`email_digest`, INBOX og SENT) og skráð á `customers_base.netfang` og `fyrirtaeki.netfang` áður en reikningur telst tilbúinn. Aldrei autt, aldrei spyrja Agnar um það. [C#2693]
 - **Slökkvitækisreikningur er ekki „tilbúinn að senda“** fyrr en `node tools/reikningur-lokaathugun.cjs <R-nr>` (slokkvitaeki) skilar 0. Tólið ber söluna, reiknings-PDF-ið og skýrsluna saman; útgangskóði 2 = ódæmt = ekki búið. [C#2698]
+- Engir aukareikningar (Agnar 21.12.2026): vanti Akstur eða Skýrslugerð á útgefinn og greiddan reikning fellur liðurinn niður og Agnari er sagt það í einni línu; viðbótarreikningur aðeins ef hann biður um hann [C#4215].
 - **`payday-push` man höfnun rafræns reiknings per kennitölu** (`payday_rafraent_hafnad`) og sleppir XML þar. Dry-svarið ber `rafraent_sleppt`, `has_email` og `netfang_tillaga`; tillagan fer aðeins sem netfang á kröfuna ef Agnar hakar við hana. [C#2664]
+- Rafrænn reikningur (XML) berst aðeins þeim sem hefur sjálfur virkjað móttöku; aðrir þurfa netfang, annars fær kúnninn bara bankakröfu og enga tilkynningu [C#3724].
 - **Ógreidd send krafa er ekki sjálfkrafa innheimtumál.** Mælt 17.11.2026 var aðeins 1 af 14 kröfum eldri en 20 daga hrein innheimta; 7 voru afhendingarvandi (XML hafnað og ekkert netfang), 4 á dauðri eða rangri kennitölu og 1 líklega greidd. Flokkaðu fyrst. [C#2630]
 - **`v_kredit_an_endurgerdar` missir endurgerðir** þegar frumsalan bar enga kennitölu eða endurgerðin fór á annað félag. Leitaðu að endurgerð á upphæð og dagsetningu áður en röð úr sýninni er kölluð gleymd. [C#2628]
+- Eftirlitslínurnar efst í Kröfu yfirliti og Ársskoðun Slökkvitækis (588) lesa aðeins: fram yfir EINDAGA, „greitt síðar“ til félaga eldra en 7 daga, og staðir án skráðrar skoðunar. Það er vísbending, ekki krafa [C#4831]
+- Stangist `credit_of` og `kredit_a` á (fjórar kreditnótur, mælt 24.12.2026) er hvorugt sjálfkrafa rétt; Payday sker úr [C#4824].
 - **Kröfusýnir Slökkvitækis:** `v_krafa_ekki_send_adgerd` (ósent) og `v_krafa_ogreidd` (`flokkur` innheimta / a_bid). Báðar bera kúnnanafn í `customer_nafn` og R-númerið í `num`, þegar með forskeyti. [C#2870]
-- **Skýrsla þjónustukerfis** (úðakerfi, stigleiðsla) finnst í Kröfu yfirliti (166) eftir `doc_type` = kóða kerfisins og lyklinum `[kóði:tímabil]` í `solur.krafa_note`. `payday-push` hengir ENN enga skýrslu við kröfu þessara kerfa (ólagað 03.12.2026): segðu það. [C#3109]
+- **Skýrsla þjónustukerfis** (úðakerfi, stigleiðsla) finnst í Kröfu yfirliti (166) eftir `doc_type` = kóða kerfisins og lyklinum `[kóði:tímabil]` í `solur.krafa_note`. `payday-push` hengir þá skýrslu við kröfuna síðan 03.12.2026 (`kerfisSala`, `findKerfisPdf`); `{sale_id, dry:true}` sýnir `would_attach` áður en nokkuð fer. Strokaður lykill = aðeins skýrsla sem er ein það ár; skýrsla sem næst ekki úr geymslu stöðvar sendinguna (409) [C#3120] (leiðrétt 24.12.2026: hér stóð að hún hengdi enga skýrslu við). [C#3109]
 - **Bakfæra í Kröfu yfirliti (Slökkvitæki)** býr til neikvæða sölu (`is_credit`, `credit_of`) en kallar á Payday AÐEINS ef upprunareikningurinn ber `dk_invoice_id`. Ársreiturinn í „Fyrirtæki í þjónustu“ stendur áfram grænn eftir bakfærslu án endurgerðar. [C#3114]
 
 - **Bankaheimild í /api/krofur-yfirlit (17.12.2026, verk fe301f4a):** fallið las aðeins `bank_transactions` (síðast fyllt 15.06.2026), svo kröfur greiddar eftir það en SENT í Payday töldust ógreiddar í Jarvis, Afkastavakt og Fjármálum. Nú: Bókhald (`bok_bankafaerslur`) er aðalheimild gegnum `K.bankaInnborganir`, og handvirkt „merkt greitt“ (`krofur_yfirlit_meta.paid`) telst greitt. `landsbankinn_krafnir` (innsog 22.05.2026) er dauð mynd: allar 82 raðir eiga Payday-tvífara og allir lesarar sleppa þeim eða taka Payday fram yfir — breyttu henni ekki, endurnýjaðu hana ekki. `worksites.js` var lagað 24.12.2026 (næsta lína).

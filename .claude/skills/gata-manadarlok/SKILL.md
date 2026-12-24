@@ -25,11 +25,14 @@ Hvorugt verkið rukkast eftir Tímaveru. **Dýpri þekking (verð, reglur, saga)
 1. **Sendur mánuður er FROSINN.** `nlsh_manadarlok.fryst_at` sett → glugginn læsir reitum,
    POST á mánuðinn skilar 409. Frosnir mánuðir eru ALDREI endurreiknaðir eftir reglu — senda
    blaðið vék frá reglunni í 5 mánuðum. Leiðrétting fer í NÆSTA mánuð sem mismunur.
-2. **Opinn mánuður:** Δ = lokatala − lokatala síðasta mánaðar; heilar = Δ × ½, nema
-   gólf/hæðarskil 1.x (1=1). Upphæð Heild = Σ frosnir mánuðir + þessi.
+2. **Opinn mánuður (regla Agnars 04.12.2026):** Δ = STAÐAN NÚNA í Ajour − staðan á síðasta efnislista, og lína lækkar aldrei
+   af sjálfu sér. Reglan öll, föstu leiðréttingarnar og metrarnir í 2.11 eru í agentinum `dr-house`, reikningurinn í
+   `_nlsh-model.js`. Heilar = Δ × ½, nema liðir sem teljast fullir (1=1; `studull`, gildisdagar í `dr-house`). Upphæð Heild = Σ frosnir mánuðir + þessi.
+   (leiðrétt 24.12.2026: hér stóð „Δ = lokatala − lokatala síðasta mánaðar“ og „nema gólf/hæðarskil 1.x“)
 3. **`teknar_fram`:** sé lokatala vistuð eftir mánaðamót (staðan „í dag", eins og september
-   07.10) reiknar fallið per verklið `min(lokatala − tillaga, Ajour eftir mánaðamót)` og næsti
-   mánuður dregur það frá nýjum lokunum — ekkert tvítalið. Venjuleg vistun gefur 0.
+   07.10) geymir fallið per verklið `min(lokatala − tillaga, Ajour eftir mánaðamót)`. Frádrátturinn í næsta mánuði gildir aðeins þar
+   sem gamla reglan gildir (opinn mánuður á undan sendum); nýja reglan ber stöðuna saman og tvítelur ekki.
+   Venjuleg vistun gefur 0. (leiðrétt 24.12.2026: hér stóð að næsti mánuður drægi það alltaf frá nýjum lokunum)
 4. **5% geymslufé (ekki afsláttur) er dregið frá í Payday, ekki í drögunum.** Hver NLSH-reikningur síðan í apríl =
    Efnislisti × 0,95 (ágúst 6.435.896 → R-370 6.114.101). Drög og Kröfu yfirlit sýna upphæð
    FYRIR afslátt — ekki „leiðrétta" það nema Agnar ákveði annað (borðmál #1131).
@@ -43,9 +46,9 @@ Hvorugt verkið rukkast eftir Tímaveru. **Dýpri þekking (verð, reglur, saga)
 **Skrefin (þegar Agnar biður):**
 1. Opna gluggann. Hann velur sjálfur **fyrsta ófrosna mánuðinn** (`autoMan`) — síðumánuður
    skiptir ekki máli. Mánaðarval: `#nle-man`.
-2. Reitirnir `#nle-in-N` sýna lokatölu (eða tillögu = fyrri staða + Ajour). „Tillaga"
-   (`#nle-tillaga`) fyllir tillögurnar. 📐 `#nle-metrar` = 2.11 í metrum (3 skráningar
-   ólæsilegar — Agnar setur þær).
+2. Reitirnir `#nle-in-N` sýna lokatölu (eða tillögu = staðan núna í Ajour með leiðréttingu línunnar). „Tillaga"
+   (`#nle-tillaga`) fyllir tillögurnar. 📐 `#nle-metrar` = 2.11 í metrum, úr metraskrá stokka og ummálum skráninga.
+   (leiðrétt 24.12.2026: hér stóð „fyrri staða + Ajour“ og „3 skráningar ólæsilegar“)
 3. **Vista** (`#nle-save`) → POST `/api/nlsh-stada` (lokatölur) + drög „Landsspitalinn"
    (ÞG verktakar ehf. 581198-2569, `discount_pct: 0`, línur `{nlsh:true, verk_nr, qty: heilar…}`).
    Hausinn `#nle-hd-status` sýnir „staða vistuð dd/mm HH:MM".
@@ -64,11 +67,12 @@ Mátaðu verkstaðinn með `/landssp|nlsh/i`, aldrei stafsetningu.
 - **Vistun yfirskrifar allar 15 lokatölur.** Tala úr fyrri lotu er úrelt um leið og einhver vistar
   aftur (október: Claude vistaði 06.11, glugginn vistaði aftur 09.11). Lestu `nlsh_manadarlok` og
   drögin áður en þú vitnar í tölu.
-- **Án innskráningar** (hubbinn sendir á `adgangar.html`): sömu köll og `#nle-save` beint —
+- **Án gluggans:** skráðu þig inn sem lotan (uid 10, `CLAUDE.md` „Innskráning lotunnar“) og notaðu sömu köll og `#nle-save` —
   `POST /api/nlsh-stada {month, lines}` og `POST /api/invoice-drafts` með `expected_updated_at`.
-  Þurrkeyra, vista, lesa til baka. Aðeins þegar Agnar bað um vistun.
-- **2.11 metrar per skráningu:** `POST /api/nlsh-stada {action:'raufar', serial_number, metrar,
-  athugasemd, month}`; metrar = (L+L+B+B)/1000. Breytir frosnum mánuðum ekki í reikningi.
+  Þurrkeyra, vista, lesa til baka. Aðeins þegar Agnar bað um vistun. (leiðrétt 24.12.2026: hér stóð „Án innskráningar“)
+- **2.11 metrar:** tillagan kemur úr metraskrá stokka (sjá `dr-house`). Metrar stakrar skráningar: `POST /api/nlsh-stada {action:'raufar',
+  serial_number, metrar, athugasemd, month}`; metrar = (L+L+B+B)/1000. Breytir frosnum mánuðum ekki í reikningi. (leiðrétt 24.12.2026: hér stóð skráningin ein sem
+  heimild metranna)
 - **Sent PDF aftur:** `efnislisti_documents` (doc_type `efnislisti_pdf`, `public_url`) geymir PDF-ið
   þótt Payday-reikningurinn sé ótengdur drögunum (Heklureitur R-387 ↔ drög #343).
 
@@ -94,8 +98,9 @@ Kláraðar Ajour-skráningar (`registration_status='Done'`) × eigin verðskrá
    Seinkomin göt þegar reikningsfærðra mánaða teljast EKKI sjálf — mæla í 4b. Eigi þau að fara á opin drög: hækka
    magn sömu stærðar OG skrá fjöldann í `flutt` á gatalínunni (annars getur talningin gleypt þau þegar ókláruð göt
    mánaðarins klárast), og nefna þau í `notes` drögunum.
-5. Ajour-raðirnar koma frá luna-bridge `ajour-yfirlit.js syncVerkefnaRadir` — útrunnin
-   Ajour-innskráning brúarinnar = gamlar tölur (`retry-ajour-login.bat`).
+5. Ajour-raðirnar koma frá luna-bridge `ajour-yfirlit.js syncVerkefnaRadir`. Skrifstofuvélin skráir sig inn í Ajour sjálf síðan
+   19.10.2026; bregðist það verða tölurnar gamlar: `retry-ajour-login.bat` á vélinni, sjá `gagnaleidslur`. (leiðrétt 24.12.2026: hér
+   stóð aðeins handvirka leiðin)
 
 ## Áður en þú segir „klárt"
 Prófaðu í gegnum viðmótið með skill `vidmotsprof` — líka með síðuna stillta á ANNAN mánuð en

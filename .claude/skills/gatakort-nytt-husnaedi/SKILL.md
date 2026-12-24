@@ -73,7 +73,7 @@ Hvert `.cjs`-tól sem á `.py`-systur með sama heiti (`-skr-festa`, `-tillogur`
 og breyttu heitinu sem `.cjs` kallar á. Listinn er mældur með leit í tólunum 14.11.2026; leitaðu sjálfur aftur
 (`grep -n "NLSH\|heiti=eq\|Brunayfirlit\|5790\|230, 265" tools/skraning-gatakort-*`) því tólin breytast.
 
-- **⚠ Verkheitið er fast í sex tólum.** `-aaetlud.cjs`, `-flisar-upp.cjs`, `-para.cjs`, `-skr-festa.cjs`, `-vidbot-stutar.cjs` fletta
+- **⚠ Verkheitið er fast í sjö tólum** (mælt í Kjarna 24.12.2026; leiðrétt 24.12.2026: hér stóð „sex“, `-innflutningur.cjs` vantaði). `-aaetlud.cjs`, `-flisar-upp.cjs`, `-innflutningur.cjs`, `-para.cjs`, `-skr-festa.cjs`, `-vidbot-stutar.cjs` fletta
   upp `skr_verk` með heitinu `NLSH 5-6. hæð · gatakort`, og `-log.cjs` hefur það í `VERK`. Þau taka EKKI `--verk`. Óbreytt lesa þau
   og skrifa í NLSH-verkið, sama hvaða möppu þú gefur þeim.
 - **Heiti yfirlitsblaða.** `-aaetlud.cjs`, `-para.cjs`, `-log.cjs`, `-flisar-upp.cjs` finna yfirlitsblað hæðar með
@@ -258,7 +258,7 @@ vatnslagnir í lit, úði → úða-hlutablöð, rafmagn → lagnaleiðir). Mill
 
 **Prófaðu á handfærslum Agnars áður en þú skrifar:** fyrir hvern hóp, miðgildi fjarlægðar frá stað tólsins að stað sem Agnar valdi
 og fjöldi innan 8 px, með gömlu og nýju lagi/veggjamynd. Færðu aðeins hópa sem batna mælanlega. Taktu afrit af `skr_faerslur` fyrst
-(`backup_<dags>_skr_faerslur`). Handfærðir punktar eru aldrei snertir; mældu það eftir á.
+(`innri.backup_<dags>_skr_faerslur`; afrit fara í skemað `innri`, ekki `public` [C#3717]; leiðrétt 24.12.2026: hér vantaði skemað). Handfærðir punktar eru aldrei snertir; mældu það eftir á.
 
 **Staðfest þegar:** deild breyttist hjá engri skráningu (teldu deild af stöðu fyrir og eftir; á NLSH: 0); miðgildi færslu er undir
 0,6 m (á NLSH 0,18–0,29 m, rafmagn 0,53–0,59 m); `-para.cjs` hefur verið keyrt EFTIR færsluna; handfærðir 0 snertir.
@@ -305,7 +305,7 @@ ekki prósentu.
 ```
 node C:/Users/Slokkvitaeki/luna-bridge/ajour-export-allt.js --project <heiti> --no-photos --no-pdf   # aðeins lestur í Ajour
 node tools/skraning-gatakort-innflutningur[-<verk>].cjs                                            # þurrkeyrsla
--- create table backup_<dags>_skr_skraningar as select * from skr_skraningar where verk_id=<id>;
+-- create table innri.backup_<dags>_skr_skraningar as select * from skr_skraningar where verk_id=<id>;   -- leiðrétt 24.12.2026: hér vantaði innri
 node tools/skraning-gatakort-innflutningur[-<verk>].cjs --write
 ```
 Berðu saman við afritið per skráningu: staða, flokkur, `eytt`, hnit. Faldar raðir sem tólið hlífir (ofan frá, án teikningar) og

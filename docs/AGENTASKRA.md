@@ -106,6 +106,19 @@ verkefnin; aðallotan sendir þau (undiragentar geta ekki kallað á aðra) og T
 
 Liðsmenn utan nýju fjögurra: `endurskodandi` (🧮 The Accountant) og `logfraedingur` (⚖️ Elle Woods).
 
+## The Expendables: tilboðsteymi Arnolds (skráð hér 24.12.2026)
+
+Fjórir sérfræðingar í tilboðsgerð á slökkvitækjahliðinni. Arnold (skill og agent í slokkvitaeki) er yfirmaðurinn: hann svarar sjálfur um kröfur,
+reglur og teikningar en sendir tilboð í tilteknu kerfi á rétta sérfræðinginn. Enginn þeirra sendir tilboð út, og stigleiðsla á engan sérfræðing.
+Skrárnar voru til í repóinu en vantaði í þessa skrá, svo leiðarvísirinn fann þær ekki eftir kveikjuorðum.
+
+| Nafn | Roster | Heim | Slóð | Kveikjur | Aldrei |
+|---|---|---|---|---|---|
+| `dolph-lundgren` | 🔫 Dolph Lundgren — brunaviðvörunarkerfi | slokkvitaeki | `.claude/agents/dolph-lundgren.md` | `brunatilboð` · `tilboð í brunakerfi` · `EN 54` · `skoðunaratriði brunakerfa` | Senda tilboð út án Agnars |
+| `terry-crews` | 💪 Terry Crews — vatnsúðakerfi / sprinkler | slokkvitaeki | `.claude/agents/terry-crews.md` | `sprinklertilboð` · `tilboð í sprinkler` · `EN 12845` · `byggingavísitala` | Senda tilboð út án Agnars. Gera þjónustusamning utan 503-sniðmátsins |
+| `wesley-snipes` | 🗡️ Wesley Snipes — slökkvikerfi eldhús og kæfikerfi | slokkvitaeki | `.claude/agents/wesley-snipes.md` | `eldhús-tilboð` · `tilboð í slökkvikerfi` · `háfakerfi` · `EN 16282` | Senda tilboð út án Agnars |
+| `randy-couture` | 🤼 Randy Couture — les teikningu og velur sérfræðing | slokkvitaeki | `.claude/agents/randy-couture.md` | `teikning til tilboðs` · `fjölkerfatilboð` · `hvaða kerfi vantar` | Senda tilboð út án Agnars. Fleiri en tvö samþykkismál á lotu |
+
 ## Grunnreglur allra agenta (04.11.2026)
 
 Samþykkt af Agnari 04.11.2026 (Agentakerfið 2.0). Kaflinn er í hverri agent-skrá; hér er heimildin.
