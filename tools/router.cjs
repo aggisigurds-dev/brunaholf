@@ -28,7 +28,8 @@
  *                  — beygt nafn aðeins ef munurinn er íslensk beygingarending (Húsasmiðju, ekki „hellish“ ~ Hellishólar)
  *                  → agentinn `fyrirtaeki` fremst (nefndur þótt hann vanti í registry) +
  *                  charlize_yfirlit('<kt>') um REST, 3 s tímamörk; hámark 2 fyrirtæki.
- *   Log            ~/.claude/router-log.jsonl {ts,session_id,cwd,ord,agentar,kt,gat} — ENGINN prompt-texti.
+ *   Log            ~/.claude/router-log.jsonl {ts,session_id,cwd,ord,agentar,kt,nofn,vel,gat} — ENGINN prompt-texti.
+ *                  nofn = nöfn félaganna í sömu röð og kt; vel:true = vélin sendi skeytið, ekki Agnar (sjá lotu-lok.cjs).
  *                  gat:true = prompt > 8 orð nefnir síðu (síðukort) eða töflu (data/gagnakort.json) en enginn eigandi fannst.
  * Eina netkallið er charlize_yfirlit, og aðeins þegar fyrirtæki finnst. Hookinn hættir alltaf með exit 0. */
 'use strict';
@@ -414,7 +415,7 @@ async function keyra(arg = process.argv.slice(2)) {
       fs.mkdirSync(G.HEIMA, { recursive: true });
       fs.appendFileSync(path.join(G.HEIMA, 'router-log.jsonl'), JSON.stringify({
         ts: new Date().toISOString(), session_id: inn.session_id || null, cwd,
-        ord: res.ord, agentar: res.agentar, kt: res.kt, gat: res.gat,
+        ord: res.ord, agentar: res.agentar, kt: res.kt, nofn: res.fyrirtaeki.map(f => f.nafn), vel: G.erVelskeyti(inn.prompt), gat: res.gat,
       }) + '\n');
     } catch (_) {}
   }
