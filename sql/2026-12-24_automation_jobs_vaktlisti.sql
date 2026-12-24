@@ -24,6 +24,7 @@ insert into public.automation_jobs (name, label, description, schedule, runner, 
   ('markmid-cron',              'Markmið — morgunmæling',                'Mælir öll mælanleg markmið.',                                     'Daglega 06:20',                                'netlify:slokkvitaeki', true),
   ('gatt-vikupostur',           'Þjónustugátt — vikuleg samantekt',      'Fer aðeins á félög með kveikt á rofanum.',                        'Mánudaga 07:00',                               'netlify:slokkvitaeki', true),
   ('postur-jafnodum',           'Póstur — drög jafnóðum',                'Semur drög að svörum. Ekkert er sent.',                           'Á 30 mín. fresti',                             'netlify:slokkvitaeki', true),
+  ('grunnvakt',                 'Grunnvaktin — svarar kerfið?',          'Sendir póst beint þegar grunnur eða vefur svarar ekki tvisvar í röð. Árangur er skráður á 6 klst. fresti.', 'Á 15 mín. fresti', 'netlify:slokkvitaeki', true),
   ('ajour-vakandi',             'Ajour — innskráningu haldið vakandi',   'Skráir aðeins breytingar.',                                       'Skráir aðeins þegar staðan breytist', 'luna-bridge', true)
 on conflict (name) do update
   set label       = coalesce(nullif(automation_jobs.label, ''), excluded.label),

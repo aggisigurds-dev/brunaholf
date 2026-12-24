@@ -35,6 +35,7 @@ const STORF = {
   'markmid-cron':               { max: DAGLEGA, sl: 'markmid-cron' },
   'gatt-vikupostur':            { max: 7 * 24 + 1, sl: 'gatt-vikupostur' },
   'postur-jafnodum':            { max: 1.5, sl: 'postur-jafnodum-cron' },
+  'grunnvakt':                  { max: 7, sl: 'grunnvakt-cron', skrad: 6 },   // árangur skráður á 6 klst. fresti
 
   // Brúartölvurnar (luna-bridge, Task Scheduler)
   'ajour-fetch':                { max: DAGLEGA },
