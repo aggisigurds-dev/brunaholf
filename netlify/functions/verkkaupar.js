@@ -73,6 +73,7 @@ exports.handler = async (event) => {
     if (q.rukkad_timar) return await rukkadTimar(Number(q.ar) || new Date().getFullYear());
     if (q.timavera_master) return await timaveraMaster(Number(q.ar) || new Date().getFullYear());
     if (q.timavera_orukkad) return await timaveraOrukkad(Number(q.ar) || new Date().getFullYear());
+    if (q.lifandi) return await lifandiListi(Number(q.ar) || new Date().getFullYear());
     if (q.nytt) return await nytt();
     if (q.samningar) { const h = await notandi(event); if (!h.ok) return lokad(h.villa); return await samningar(); }
     if (q.name) {
@@ -118,7 +119,8 @@ function rukkadTimabil(ar) { return { fraM: ar + '-01', tilM: (ar + 1) + '-01', 
 async function rukkadTimar(ar) {
   const { fraM, tilM, fra } = rukkadTimabil(ar);
   const [drafts, aliases, pg, map, invs, allDrafts] = await Promise.all([
-    sbAll('invoice_drafts?select=worksite_name,work_month,status,hours_dagvinna,hours_eftirvinna,fixed_total&work_month=gte.' + fraM + '&work_month=lt.' + tilM),
+    // Til loka næsta árs: desember getur verið sameinaður janúarreikningi (merged_from) og telst þá á sitt ár — ORUKKAD.hluturArs.
+    sbAll('invoice_drafts?select=worksite_name,work_month,status,hours_dagvinna,hours_eftirvinna,fixed_total,merged_from&work_month=gte.' + fraM + '&work_month=lt.' + (Number(ar) + 2) + '-01'),
     sb('project_aliases?select=canonical_name,alias'),
     sb('pricing_guide?select=worksite_name,dagvinna_rate,customer_name,kennitala'),
     sbAll('customer_worksite_map?select=worksite_name,customer_name,kt_greidanda'),
@@ -134,11 +136,11 @@ async function rukkadTimar(ar) {
   for (const d of drafts) {
     const st = String(d.status || ''), ws = d.worksite_name ? (aliasMap[d.worksite_name] || d.worksite_name) : null;
     if (!ws) continue;
-    if (/^\d{4}-\d{2}$/.test(String(d.work_month || ''))) {
+    if (/^\d{4}-\d{2}$/.test(String(d.work_month || '')) && d.work_month < tilM) {
       if (st === 'void' || st === 'skipped') (skipMonths[ws] = skipMonths[ws] || new Set()).add(d.work_month);
       else (draftMonths[ws] = draftMonths[ws] || new Set()).add(d.work_month);
     }
-    const h = (Number(d.hours_dagvinna) || 0) + (Number(d.hours_eftirvinna) || 0);
+    const h = ORUKKAD.hluturArs(d, ar).timar;
     if (!(h > 0)) continue;
     if (st === 'invoiced') invoiced[ws] = (invoiced[ws] || 0) + h;
     else if (st === 'draft' || st === 'overdue' || st === 'sent') drafted[ws] = (drafted[ws] || 0) + h;
@@ -295,18 +297,21 @@ async function timaveraMaster(ar) {
 // ?timavera_orukkad=1&ar=2026 — HRÁ Tímavera (timavera_hratt, ekki stóra taflan) per verk og mánuð borin saman við drög og reikninga.
 // Aðeins lestur. Reiknireglan er í _timavera-orukkad.js (hrein föll, prófuð); hér er aðeins gagnaöflun. Sama aðgangsstig og timavera_master
 // (opið): síðan er innfelld í Öpp-skelinni (annað lén) þar sem hub_user-kakan fylgir ekki.
-async function timaveraOrukkad(ar) {
+// `gogn`: { master, nuna } sem kallandi hefur þegar sótt (lifandiListi) — svo sömu töflur séu ekki lesnar tvisvar.
+async function timaveraOrukkad(ar, gogn = {}) {
   const fra = ar + '-01-01', til = (ar + 1) + '-01-01';
-  const [raw, aliases, pg, map, drafts, invs, allirReikn, master] = await Promise.all([
+  const [raw, aliases, pg, map, drafts, invs, allirReikn, master, nuna] = await Promise.all([
     sbAll(`timavera_hratt?select=dagur,verk,klst,ut,horfin,sidast_sed&dagur=gte.${fra}&dagur=lt.${til}&order=id`),
     sb('project_aliases?select=canonical_name,alias'),
     sb('pricing_guide?select=worksite_name,dagvinna_rate,customer_name,kennitala'),
     sbAll('customer_worksite_map?select=worksite_name,customer_name,kt_greidanda'),
     sbAll('invoice_drafts?select=id,worksite_name,work_month,status,hours_dagvinna,hours_eftirvinna,total_m_vsk,net_an_vsk,fixed_total,payday_invoice_id,kennitala,customer_name,merged_into,merged_from,notes,materials_total,akstur_gjald,smahlutagjald,stadfesting&order=id'),
-    sbAll(`invoices?select=id,tilvisun,customer_name,kt_greidanda,upphaed_total,status,utgafudagur,gjalddagi,greidsla_date,worksite_match&source=eq.payday&status=in.(PAID,SENT)&utgafudagur=gte.${fra}&utgafudagur=lt.${til}`),
+    // Reikningar til loka NÆSTA árs: desember rukkaður í janúar. ORUKKAD.reikningarArsins skilar aðeins þeim (og þeim hluta) sem á þetta ár.
+    sbAll(`invoices?select=id,tilvisun,customer_name,kt_greidanda,upphaed_total,status,utgafudagur,gjalddagi,greidsla_date,worksite_match&source=eq.payday&status=in.(PAID,SENT)&utgafudagur=gte.${fra}&utgafudagur=lt.${ar + 2}-01-01`),
     sbAll('invoices?select=id,source,customer_name,kt_greidanda,upphaed_total,hofudstoll,status,utgafudagur,gjalddagi,tilvisun&source=eq.payday').catch(() => []),
     // Peningahliðin (reikningsfært/greitt/ógreitt úr Payday + banka) kemur úr Master-yfirlitinu; bregðist það er hún null — ekki giskað.
-    timaveraMaster(ar).then((r) => JSON.parse(r.body)).catch(() => null),
+    gogn.master || timaveraMaster(ar).then((r) => JSON.parse(r.body)).catch(() => null),
+    gogn.nuna || utistandandiNu().catch(() => null),   // ógreitt óháð ári, sama tala og Skuldunautar; null = ómælt
   ]);
   const aliasMap = {}; for (const a of aliases) if (a && a.alias) aliasMap[a.alias] = a.canonical_name;
   const canon = (n) => { const t = String(n || '').trim(); return t ? (aliasMap[t] || t) : null; };
@@ -314,22 +319,90 @@ async function timaveraOrukkad(ar) {
   const rate = {}, kunni = {};
   for (const p of pg) { const c = canon(p.worksite_name); if (!c) continue; if (Number(p.dagvinna_rate) > 0 && !rate[c]) rate[c] = Number(p.dagvinna_rate); if (p.customer_name && !kunni[c]) kunni[c] = p.customer_name; }
   for (const m of map) { const c = canon(m.worksite_name); if (c && m.customer_name && !kunni[c]) kunni[c] = m.customer_name; }
-  const { byWs, notadirDrog } = kortleggjaReikninga(invs, drafts, pg, map, aliasMap);
+  const { byWs: byWsAllt, notadirDrog } = kortleggjaReikninga(invs, drafts, pg, map, aliasMap);
+  const tenging = flokkunarGrunnur({ pg, inv: allirReikn, drafts, map, meta: [] }).tenging;
+  const dragFyrir = new Map();   // id reiknings → drögin sem hann varð til úr
+  const tengja = (id, d) => (dragFyrir.get(String(id)) || dragFyrir.set(String(id), []).get(String(id))).push(d);
+  for (const d of drafts) { if (d.payday_invoice_id != null) tengja(d.payday_invoice_id, d); else { const r = tenging.get(K.draftKey(d)); if (r) tengja(r.id, d); } }
+  for (const [id, d] of K.reikningsfaerdDrog({ drafts, invoices: allirReikn, resolvePayer: K.greidendur({ cwmap: map, pguide: pg, invoices: allirReikn }), fratekin: new Set(dragFyrir.keys()) })) tengja(id, d);
+  const byWs = ORUKKAD.reikningarArsins(byWsAllt, ar, dragFyrir);
   // Greiðslustaða per reikning með banka-pörun Master-yfirlitsins (Payday segir SENT þótt bankinn hafi fengið greiðsluna).
   if (master && Array.isArray(master.verk)) {
     const g = new Map(); for (const v of master.verk) for (const x of v.reikningar || []) g.set(x.id, !!x.greitt);
     for (const ws of Object.keys(byWs)) for (const x of byWs[ws]) if (g.has(x.id)) x.greitt = g.get(x.id);
   }
-  const tengdarLykl = new Set(flokkunarGrunnur({ pg, inv: allirReikn, drafts, map, meta: [] }).tenging.keys());
+  const tengdarLykl = new Set(tenging.keys());
   const nu = new Date();
   const nuManudur = nu.getFullYear() === ar ? ar + '-' + String(nu.getMonth() + 1).padStart(2, '0') : null;
   const res = ORUKKAD.greina({ ar, nuManudur, rawRows: raw, aliasMap, known, rate, kunni, drafts, byWs, notadirDrog, tengdarLykl });
   res.peningar = master && master.heild ? {
     reikningsfaert: master.heild.reikningsfaert, greitt: master.heild.greitt, ogreitt: master.heild.ogreitt,
     osent_drog: master.heild.osent_drog, banki_til: master.heild.banki_til || null,
+    ogreitt_alls: nuna ? Math.round(nuna.U.kr) : null, ogreitt_alls_n: nuna ? nuna.U.n : null,   // öll ár
   } : null;
   res.generated_at = nu.toISOString();
   return json(200, res);
+}
+
+// EIN heimild um hvað er ógreitt (24.12.2026): sömu lestrar og sama regla og Skuldunautar (/api/debtors → K.utistandandi), öll ár, m. vsk.
+async function utistandandiNu() {
+  const [inv, meta, bok, bank] = await Promise.all([
+    sbAll('invoices?select=id,tilvisun,kt_greidanda,customer_name,utgafudagur,gjalddagi,eindagi,hofudstoll,upphaed_total,status,greidsla_date,source,worksite_match&order=id.asc'),
+    sbAll('krofur_yfirlit_meta?select=inv_key,paid,hidden&or=(paid.is.true,hidden.is.true)'),
+    sbAll('bok_bankafaerslur?select=id,bokunardagur,motadili,motadili_kt,skyring,skyring_greidslu,tilvisunarnr,upphaed&felag=eq.brunaholf&upphaed=gt.0&order=id.asc'),
+    sbAll('bank_transactions?select=kt_counterparty,amount,trans_date,text,description&amount=gt.0&order=id.asc'),
+  ]);
+  return { inv, meta, U: K.utistandandi({ invoices: inv, uppgert: new Set(meta.map((m) => String(m.inv_key))), bok, bank }) };
+}
+
+// ?lifandi=1&ar= — lifandi gögnin undir verkkaupar.html (24.12.2026). Síðan bar fastan lista frá 19.07.2026 og sagði 12,8 m.kr. útistandandi.
+// Skilar reikningum per greiðanda (útgefnir á árinu + ALLT ógreitt óháð ári) og klst per verk. Aðeins lestur; handskráð gögn síðunnar
+// (verkkaupi_crm, verkkaupi_manad) les hún sjálf og leggur ofan á.
+//   reikningar[].stada: ogreitt (telst í Skuldunautum) · greitt (Payday) · banki (greiðsla fannst í banka) · merkt (✓ Greitt handvirkt) · falid
+async function lifandiListi(ar) {
+  const masterP = timaveraMaster(ar).then((r) => JSON.parse(r.body)), nunaP = utistandandiNu();
+  const [master, nuna, gang, pg, map] = await Promise.all([
+    masterP, nunaP, timaveraOrukkad(ar, { master: masterP, nuna: nunaP }).then((r) => JSON.parse(r.body)),
+    sb('pricing_guide?select=worksite_name,customer_name,kennitala'),
+    sbAll('customer_worksite_map?select=worksite_name,customer_name,kt_greidanda'),
+  ]);
+  const { inv, meta, U } = nuna;
+  const merkt = new Set(meta.filter((m) => m.paid).map((m) => String(m.inv_key))), ogreitt = new Set(U.ogreitt.map((r) => r.id));
+  const byKt = new Map(), ktNafns = new Map();
+  for (const r of inv) {
+    const kt = normKt(r.kt_greidanda), nafn = String(r.customer_name || '').trim(), st = U.stada.get(r.id), lykill = K.invKey(r);
+    if (kt && nafn) ktNafns.set(nafnL(nafn), kt);
+    const upph = K.medVsk(r);
+    if (!(upph > 0) || U.tvifarar.has(lykill) || (st && st.tegund === 'credited')) continue;
+    if (K.erOgildStada(r.status) || K.erKreditStada(r.status) || K.erDragaStada(r.status)) continue;
+    const iAr = String(r.utgafudagur || r.gjalddagi || '').startsWith(ar + '-');
+    if (!iAr && !ogreitt.has(r.id)) continue;
+    const stada = ogreitt.has(r.id) ? 'ogreitt' : K.erGreiddStada(r.status) ? 'greitt' : st && st.tegund === 'bank' ? 'banki' : merkt.has(lykill) ? 'merkt' : 'falid';
+    const id = kt || 'NAFN-' + nafnL(nafn);
+    const g = byKt.get(id) || { kt: kt || null, nafn, reikningar: [] };
+    if (nafn) g.nafn = nafn;
+    g.reikningar.push({ inv_key: lykill, tilvisun: String(r.tilvisun || r.id).replace(/\.0+$/, ''), utgafudagur: r.utgafudagur || null, gjalddagi: r.gjalddagi || null, eindagi: r.eindagi || null,
+      upphaed: Math.round(upph), stada, annad_ar: !iAr });
+    byKt.set(id, g);
+  }
+  const greidendur = [...byKt.values()];
+  for (const g of greidendur) g.reikningar.sort((a, b) => String(b.gjalddagi || '').localeCompare(String(a.gjalddagi || '')));
+  // Klst per verk: heildin úr Tímavera-töflunni (öll verk með greiðanda), „eftir“ = klst sem eru ekki á reikningi samkvæmt Ganginum.
+  const ktVerks = {}, samheiti = {};
+  for (const a of await sb('project_aliases?select=canonical_name,alias').catch(() => [])) if (a && a.alias) (samheiti[a.canonical_name] = samheiti[a.canonical_name] || []).push(a.alias);
+  for (const x of map) { const k = normKt(x.kt_greidanda); if (k && !ktVerks[x.worksite_name]) ktVerks[x.worksite_name] = k; }
+  for (const x of pg) { const k = normKt(x.kennitala); if (k) ktVerks[x.worksite_name] = k; }
+  const gangur = new Map((gang.verk || []).map((v) => [v.verk, v]));
+  const verk = (master.verk || []).filter((v) => v.klst > 0 && ['timavinna', 'utan_verdskrar', 'fastur'].includes(v.flokkur)).map((v) => {
+    const heiti = [v.verk, ...(samheiti[v.verk] || [])], g = gangur.get(v.verk), rk = (v.reikningar || []).map((x) => normKt(x.kt)).filter(Boolean);
+    const kt = heiti.map((h) => ktVerks[h]).find(Boolean) || rk[rk.length - 1] || ktNafns.get(nafnL(v.kunni)) || null;
+    const manudir = v.manudir.map((m) => {
+      const c = g && g.manudir[m.manudur], eftir = c ? Math.round((c.drog + c.orukkad + c.igangi) * 10) / 10 : 0;
+      return { m: Number(m.manudur.slice(5, 7)), klst: m.klst, eftir, eftir_kr: Math.round(eftir * (v.taxti || 0)) };
+    });
+    return { verk: v.verk, samheiti: heiti.slice(1), kt, kunni: v.kunni || null, flokkur: v.flokkur, klst: v.klst, manudir };
+  });
+  return json(200, { ar, greidendur, verk, ogreitt: { n: U.n, kr: Math.round(U.kr) }, generated_at: new Date().toISOString() });
 }
 
 // 16.12.2026: greiðendur sem eru aðeins Slökkvitækis (afritaðir staðir í kortinu, enginn Brunahólfs-slóð) — sjá _vk-nytt.js.
