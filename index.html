@@ -7879,7 +7879,7 @@ function renderWorksites(t){
         ${w.osend_drog ? `<span class="ws-action-sub">ósend drög til (${escapeHtml(w.osend_drog.manudir.join(', '))})</span>` : ''}
         ${w.ajour_registrations ? `<span class="ws-action-sub">${w.ajour_registrations.toLocaleString('is-IS')} Ajour skráningar</span>` : ''}
       </a>
-    `).join('') + (falin.length ? `<div class="ws-action-sub" style="padding:2px 4px">🙈 ${falin.length} falin í Kröfum & Tekjum: ${escapeHtml(falin.map(a => a.project).join(', '))}</div>` : '') : '<div class="ws-action-empty">— Allt í lagi hér.</div>';
+    `).join('') + (falin.length ? `<div class="ws-action-sub" style="padding:2px 4px">🙈 ${falin.length} falin í Kröfum & Tekjum: ${escapeHtml(falin.map(a => a.project + ' (' + a.hours.toLocaleString('is-IS') + ' klst)').join(', '))}</div>` : '') : '<div class="ws-action-empty">— Allt í lagi hér.</div>';
     // Verk sem hefur fengið reikning getur samt átt ósend drög (nýr mánuður) — þau mega ekki hverfa þótt verkið detti úr listanum að ofan.
     document.getElementById('ws-actions-drog').innerHTML = medDrog.length ? '<div class="ws-actions-h">📄 Ósend drög (með vsk)</div>' + medDrog.map(w => `
       <a class="ws-action-item" href="#" data-jump="${escapeAttr(w.project)}">
@@ -14664,7 +14664,7 @@ async function renderHreyfingar(t){
 
     document.getElementById('hy-cards').innerHTML=[
       `<div class="nl-card"><div class="nl-card-l">Reikningað ${ar||'í allt'}</div><div class="nl-card-v">${kr(T.invoiced)}</div></div>`,
-      `<div class="nl-card"><div class="nl-card-l">Greitt (Payday) ${ar||'í allt'}</div><div class="nl-card-v" style="color:var(--green)">${kr(T.paid)}</div></div>`,
+      `<div class="nl-card"><div class="nl-card-l">Greitt (Payday) ${ar||'í allt'}</div><div class="nl-card-v" style="color:var(--green)">${kr(T.paid)}</div>${T.falid_n?`<div class="nl-card-s">${T.falid_n} ${T.falid_n===1?'falinn reikningur':'faldir reikningar'} · ${kr(T.falid_kr)} · ekki ${T.falid_n===1?'talinn':'taldir'} hér</div>`:''}</div>`,
       `<div class="nl-card"><div class="nl-card-l">Útistandandi staða í dag</div><div class="nl-card-v" style="color:var(--red-dark)">${kr(T.ogreitt??T.balance)}</div><div class="nl-card-s">${T.ogreitt_n??''} reikningar · sama tala og Skuldunautar · óháð árssíu${T.inneign?' · inneign kúnna '+kr(T.inneign):''}</div></div>`,
       `<div class="nl-card"><div class="nl-card-l">þar af í banka ${ar||'í allt'}</div><div class="nl-card-v" style="color:var(--blue)">${kr(T.bank_paid)}</div><div class="nl-card-s">kröfur + millifærslur</div></div>`,
     ].join('');
@@ -14710,7 +14710,7 @@ async function renderHreyfingar(t){
       return `<div class="hy-c${isHid?' hid':''}" data-kt="${c.kt}" data-name="${esc((c.name||'').toLowerCase())} ${c.kt}" data-hidden="${isHid?1:0}">
         <div class="hy-ch">
           <div><div class="hy-nm">${esc(c.name)}<span class="kt">${c.kt}</span></div>
-            <div class="hy-sub">${c.n_invoices} reikningar · ${c.n_payments} greiðslur · ${c.first_date ? c.first_date.split('-').reverse().join('/') : ''} → ${c.last_date ? c.last_date.split('-').reverse().join('/') : ''}</div></div>
+            <div class="hy-sub">${c.n_invoices} reikningar · ${c.n_payments} greiðslur${c.falid_n?' · 🙈 falið '+kr(c.falid_kr):''} · ${c.first_date ? c.first_date.split('-').reverse().join('/') : ''} → ${c.last_date ? c.last_date.split('-').reverse().join('/') : ''}</div></div>
           <div class="hy-stat">
             <div><div class="l">Reikningað</div><div class="v">${krM(c.invoiced)}</div></div>
             <div><div class="l">Greitt</div><div class="v" style="color:var(--green)">${krM(c.paid)}</div></div>

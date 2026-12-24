@@ -133,6 +133,7 @@ exports.handler = async (event) => {
   const yearOf = (d) => (d ? String(d).slice(0, 4) : null);
   const customers = [];
   let allBalanceToday = 0, inneign = 0;
+  const erFalid = (m) => m.via === 'falid';   // mótfærsla falins reiknings: heldur stöðunni réttri en er EKKI greiðsla (24.12.2026)
   for (const c of cust.values()) {
     let best = '', bestN = -1;
     for (const [n, k] of Object.entries(c.names)) if (k > bestN) { best = n; bestN = k; }
@@ -148,7 +149,9 @@ exports.handler = async (event) => {
       m.balance = Math.round(invCumAll - payCumAll);
     }
     const balanceToday = Math.round(invCumAll - payCumAll);
-    if (balanceToday < 0) inneign += -balanceToday;   // kreditnóta án reiknings í skránni: inneign kúnnans, ekki frádráttur af skuldum annarra
+    // Inneign = kreditnóta án reiknings í skránni. Eigi kúnninn líka falda, ógreidda reikninga er hún aðeins það sem stendur út af þeim.
+    const falidAlls = Math.round(mvAll.filter(erFalid).reduce((s, m) => s - m.delta, 0));
+    inneign += Math.max(0, -(balanceToday + falidAlls));
     allBalanceToday += balanceToday;   // heildarskuld ALLRA fyrirtækja — talið ÁÐUR en ársían fellir einhver þeirra burt
 
     // ?ar=ÁÁÁÁ: aðeins hreyfingar þess árs birtast; opening_balance = staðan sem fylgdi inn í árið.
@@ -159,13 +162,14 @@ exports.handler = async (event) => {
     const opening_balance = Math.round(openingInv - openingPay);
 
     // staða = Σinvoiced − Σpaid (Payday), AÐEINS innan valda árs (eða alls ef ekkert ár valið); bank rows upplýsing.
-    let invCum = 0, payCum = 0, bankCum = 0, grossInv = 0, credited = 0;
+    let invCum = 0, payCum = 0, bankCum = 0, grossInv = 0, credited = 0, falidCum = 0;
     const monthsMap = {};
     for (const m of mvYear) {
       if (m.kind === 'banki') {
         bankCum += -m.delta;            // tally only — does not change staða
       } else if (m.kind === 'greidsla') {
         payCum += -m.delta;
+        if (erFalid(m)) falidCum += -m.delta;
       } else {
         invCum += m.delta;
         if (m.delta >= 0 && m.kind === 'reikningur' && !m.cancelled) grossInv += m.delta;
@@ -181,12 +185,13 @@ exports.handler = async (event) => {
       kt: c.kt, name: best || ('kt ' + c.kt),
       opening_balance,
       invoiced: Math.round(invCum), gross_invoiced: Math.round(grossInv),
-      credited: Math.round(credited), paid: Math.round(payCum),
+      credited: Math.round(credited), paid: Math.round(payCum - falidCum),
+      falid_kr: Math.round(falidCum), falid_n: mvYear.filter(erFalid).length, falid_alls: falidAlls,   // faldir í Kröfu yfirliti: hvorki greiddir né taldir útistandandi
       bank_paid: Math.round(bankCum),
       balance: Math.round(opening_balance + invCum - payCum),   // staða í lok valds árs (= balance_today þegar ar = yfirstandandi/vantar)
       balance_today: balanceToday,                              // raunveruleg staða núna, óháð ?ar=
       n_invoices: mvYear.filter(m => m.kind === 'reikningur').length,
-      n_payments: mvYear.filter(m => m.kind === 'greidsla').length,
+      n_payments: mvYear.filter(m => m.kind === 'greidsla' && !erFalid(m)).length,
       n_bank: mvYear.filter(m => m.kind === 'banki').length,
       first_date: mvYear[0].date, last_date: mvYear[mvYear.length - 1].date,
       months, movements: mvYear,
@@ -201,7 +206,8 @@ exports.handler = async (event) => {
     paid: customers.reduce((s, c) => s + c.paid, 0),
     bank_paid: customers.reduce((s, c) => s + c.bank_paid, 0),
     balance: Math.round(allBalanceToday),   // heildarstaða í DAG, YFIR ÖLL FYRIRTÆKI — óháð ?ar= (líka þau sem ársían felur úr listanum)
-    ogreitt: Math.round(U.kr), ogreitt_n: U.n,   // sama tala og /api/debtors; balance = ogreitt − inneign
+    falid_kr: customers.reduce((s, c) => s + c.falid_kr, 0), falid_n: customers.reduce((s, c) => s + c.falid_n, 0),
+    ogreitt: Math.round(U.kr), ogreitt_n: U.n,   // sama tala og /api/debtors
     inneign: Math.round(inneign),
     unmatched_inflow: Math.round(unmatchedInflow),
   };

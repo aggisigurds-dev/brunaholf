@@ -620,7 +620,7 @@ function bankaTenging({ greidd, fratekid, ogreidd, innborganir }) {
  * invoices: ALLAR raðir (öll ár) — sía á ár hér tapar bæði eldri skuldum og kreditpörum. uppgert: Set af inv_key.
  * Skilar { stada: Map(id → { tegund: 'open'|'maybe'|'bank'|'credited'|'uppgert', banki }), opnir, ogreitt (raðirnar sem teljast),
  * kr (með vsk), an_vsk, n, tvifarar, kreditad, innborganir }. Röð sem er ekki í `stada` var aldrei opin. Skrifar ekkert. */
-const erGreiddStada = (st) => !/[óo]grei/i.test(st) && /paid|greitt|greidd|greid/i.test(st);   // „ógreidd" inniheldur „greidd"
+const erGreiddStada = (st) => !/[óo]grei|unpaid|partial|hluta/i.test(st) && /paid|greitt|greidd|greid/i.test(st);   // „ógreidd" inniheldur „greidd", UNPAID inniheldur „paid"
 const erOgildStada = (st) => /cancel|afturk|felld|[óo]gild|void/i.test(st);
 const erDragaStada = (st) => /draft|dr[öo]g/i.test(st);
 const erKreditStada = (st) => /credit|kredit/i.test(st);

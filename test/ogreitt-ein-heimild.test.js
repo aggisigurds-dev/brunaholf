@@ -96,6 +96,10 @@ test('Hreyfingar: sama tala; faldi reikningurinn sést en telst ekki', async () 
   const d = await kalla('hreyfingar');
   assert.equal(d.totals.ogreitt, OGREITT); assert.equal(d.totals.ogreitt_n, FJOLDI);
   assert.match(JSON.stringify(d), /"via":"falid"/);
+  const falid = d.customers.flatMap((c) => c.movements.filter((m) => m.via === 'falid').map((m) => [c, -m.delta]));
+  const greitt = d.customers.flatMap((c) => c.movements).filter((m) => m.kind === 'greidsla' && m.via !== 'falid').reduce((a, m) => a - m.delta, 0);
+  assert.equal(d.totals.paid, greitt, 'falinn reikningur er ekki greiðsla');
+  assert.equal(d.totals.falid_kr, falid.reduce((a, [, kr]) => a + kr, 0)); assert.equal(d.totals.falid_n, falid.length); assert.ok(falid.length > 0);
 });
 
 // Viðskiptavinir og Kröfu yfirlit sýna reikning sem bankinn segir greiddan ÁFRAM sem ógreiddan þar til starfsmaður staðfestir hann
@@ -125,4 +129,9 @@ test('Kröfu yfirlit: þrep 1 er sama tala, og bankagreiddi reikningurinn er mer
   const linur = d.tier1.debtors.flatMap((g) => g.invoices).filter((r) => !r.hidden);
   assert.equal(linur.filter((r) => !r.likely_paid).reduce((a, r) => a + r.amount, 0), OGREITT);
   assert.deepEqual(linur.filter((r) => r.likely_paid).map((r) => [r.tilvisun, r.amount]), [['7', BANKI]]);
+});
+
+test('Fjármála-yfirlit: ógreitt Brunahólfs er sama tala; greitt í banka, spegill og falið telst ekki', async () => {
+  const d = await kalla('fjarmal-yfirlit');
+  assert.equal(d.bru_payday_ogreitt ? d.bru_payday_ogreitt.kr : d.leidinni.bh.ogreitt, OGREITT);
 });

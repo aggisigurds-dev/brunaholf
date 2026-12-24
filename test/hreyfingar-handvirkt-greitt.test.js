@@ -65,3 +65,14 @@ test('lestur á meta bregst: Payday-staðan ein og sér ræður, síðan hrynur 
   const c = await keyra('villa');
   assert.equal(c.balance_today, 1500000);
 });
+
+test('falinn reikningur er hvorki greiðsla né inneign; kredit umfram falda skuld er inneign (24.12.2026)', async () => {
+  const kredit = (upph) => ({ id: 9, tilvisun: '109', kt_greidanda: KT, customer_name: 'Aðili A ehf.', utgafudagur: '2026-11-21', gjalddagi: '2026-11-30', hofudstoll: -upph / 1.25, upphaed_total: -upph, status: 'CREDIT', greidsla_date: null, source: 'payday' });
+  const meta = [{ inv_key: 'payday|101', hidden: true }, { inv_key: 'payday|103', paid: true }];
+  const svara = async (upph) => { INV.push(kredit(upph)); const rett = global.fetch; global.fetch = gervifetch(meta); try { return JSON.parse((await handler({ httpMethod: 'GET', headers: { host: 'x.invalid' }, queryStringParameters: {} })).body); } finally { global.fetch = rett; INV.pop(); } };
+  const a = await svara(300000), c = a.customers.find((x) => x.kt === KT);
+  assert.equal(c.balance_today, -300000); assert.equal(a.totals.inneign, 0, 'kúnninn skuldar enn 700.000 af falda reikningnum');
+  assert.equal(c.paid, 2000000 + 500000); assert.equal(c.falid_kr, 1000000); assert.equal(c.falid_n, 1); assert.equal(c.n_payments, 2);
+  assert.equal(a.totals.paid, 2500000); assert.equal(a.totals.falid_kr, 1000000);
+  assert.equal((await svara(1200000)).totals.inneign, 200000);
+});

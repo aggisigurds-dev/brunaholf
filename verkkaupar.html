@@ -413,7 +413,8 @@ async function saveCrm(kt,nafn,fields){await fetch(SUPA+'/rest/v1/verkkaupi_crm?
 async function togglePaid(kt,nr){const c=DATA.find(x=>x.kt===kt),i=c.inv[nr];
   if(!i.inv_key){i._mpaid=!i._mpaid;await saveRecon(i.tilvisun,i._mpaid);render();return}
   // Lifandi: sama merki og ✓ Greitt í Skuldunautum og Kröfu yfirliti (krofur_yfirlit_meta), svo allar síður segi það sama.
-  const paid=i.stada!=='merkt';
+  const paid=i.stada!=='merkt', hvad='Reikningur '+i.tilvisun+' · '+nafnAf(kt)+' · '+kr(num2(i.total));
+  if(!confirm(paid?hvad+'\n\nMerkja greiddan? Þá telst hann ekki lengur ógreiddur á neinni síðu.':hvad+'\n\nTaka merkinguna af? Þá telst hann aftur ógreiddur á öllum síðum.'))return;
   try{const r=await fetch('/api/debtors',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'mark',inv_key:i.inv_key,paid})});if(!r.ok)throw new Error('HTTP '+r.status);i.stada=paid?'merkt':'ogreitt'}
   catch(e){alert('Merkingin vistaðist ekki ('+e.message+'). Reyndu aftur.')}
   render()}

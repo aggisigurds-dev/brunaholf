@@ -13,7 +13,7 @@ function sida(svar, skrif) {
   const el = new Map();
   const stak = (id) => { if (!el.has(id)) el.set(id, { id, innerHTML: '', textContent: '', value: '', hidden: id === 'gamalt', style: {}, classList: { add() {}, remove() {}, toggle() {} }, addEventListener() {}, querySelectorAll: () => [], querySelector: () => null }); return el.get(id); };
   const s = { console: { warn() {}, log() {}, error() {} }, setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, URL, URLSearchParams, Date, Math, JSON, Intl, encodeURIComponent, location: { search: '', href: 'https://x.test/verkkaupar.html' },
-    localStorage: { getItem: () => null, setItem() {} }, alert: (t) => skrif.push(['alert', t]),
+    localStorage: { getItem: () => null, setItem() {} }, alert: (t) => skrif.push(['alert', t]), confirm: () => true,
     fetch: async (url, o = {}) => {
       if (o.method && o.method !== 'GET') { skrif.push([o.method, String(url), o.body]); return { ok: true, status: 200, json: async () => ({}), text: async () => '' }; }
       if (String(url).includes('lifandi=1')) { if (!svar) return { ok: false, status: 502 }; return { ok: true, status: 200, json: async () => svar }; }
@@ -73,4 +73,12 @@ test('✓ merkja greitt skrifar sameiginlega merkið (/api/debtors), svo allar s
   await s.__p.togglePaid(a.kt, a.inv.findIndex((i) => i.tilvisun === '1'));
   assert.deepEqual(skrif.map((x) => [x[0], x[1], JSON.parse(x[2])]), [['POST', '/api/debtors', { action: 'mark', inv_key: 'payday|1', paid: true }]]);
   assert.equal(s.__p.totals(a).out, 0);
+});
+
+test('✓ merkja greitt spyr fyrst (númer, nafn og upphæð); sé hætt við er ekkert skrifað', async () => {
+  const skrif = [], spurt = []; const { s } = sida(SVAR, skrif); await bida(s); s.confirm = (t) => { spurt.push(t); return false; };
+  const a = s.__p.data().find((c) => c.kt === '111111-1119'), nr = a.inv.findIndex((i) => i.tilvisun === '1');
+  await s.__p.togglePaid(a.kt, nr);
+  assert.equal(skrif.length, 0); assert.equal(a.inv[nr].stada, 'ogreitt'); assert.equal(spurt.length, 1);
+  assert.match(spurt[0], /^Reikningur 1 · .+ · [\d.]+ kr/); assert.match(spurt[0], /á neinni síðu/);
 });

@@ -187,7 +187,7 @@ async function handlePost(event) {
       const inv_key = String(body.inv_key || '');
       if (!inv_key.includes('|')) return json(400, { error: 'inv_key vantar (source|tilvisun)' });
       const patch = { inv_key };
-      if ('paid' in body) patch.paid = !!body.paid;
+      if ('paid' in body) { patch.paid = !!body.paid; patch.paid_at = patch.paid ? new Date().toISOString() : null; }   // sami stimpill og /api/krofur-yfirlit: rekstrarskyrsla sleppir merkingu án hans
       if ('hidden' in body) patch.hidden = !!body.hidden;
       if ('note' in body) patch.note = body.note == null ? null : String(body.note).slice(0, 500);
       if (Object.keys(patch).length === 1) return json(400, { error: 'ekkert að uppfæra' });

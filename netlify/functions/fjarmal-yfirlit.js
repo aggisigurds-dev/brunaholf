@@ -22,6 +22,7 @@
 //
 // GET /api/fjarmal-yfirlit[?month=YYYY-MM]  → JSON (service role, read-only).
 
+const K = require('./_krofu-flokkun');
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -86,13 +87,19 @@ exports.handler = async (event) => {
     return j;
   })().then(v => ({ ok: true, v }), e => ({ ok: false, e }));
 
-  let solur = [], invoices = [], drafts = [], meta = [], tv = [], verk = [], fjLive = [], cgRows = [];
+  let solur = [], invoices = [], drafts = [], meta = [], tv = [], verk = [], fjLive = [], cgRows = [], bokInn = [], bankInn = [];
   try {
     solur = await sbAll('solur', 'select=id,samtals,greitt_med,paid_at,krafa_sent_at,invoiced_at,dk_invoice_id,is_credit,credit_of,created_at,status,num,customer_nafn&greitt_med=eq.reikningur');
   } catch (e) { lVillur.push('solur'); warnings.push('solur lestur mistókst — Slökkvitæki-kröfur gætu vantað: ' + e.message); }
   try {
-    invoices = await sbAll('invoices', 'select=upphaed_total,hofudstoll,status,source,tilvisun,id,kt_greidanda,customer_name');
+    invoices = await sbAll('invoices', 'select=upphaed_total,hofudstoll,status,source,tilvisun,id,kt_greidanda,customer_name,utgafudagur,gjalddagi,greidsla_date&order=id.asc');
   } catch (e) { lVillur.push('invoices'); warnings.push('invoices lestur mistókst — Brunahólf Payday-ógreitt gæti vantað: ' + e.message); }
+  try {
+    [bokInn, bankInn] = await Promise.all([
+      sbAll('bok_bankafaerslur', 'select=id,bokunardagur,motadili,motadili_kt,skyring,skyring_greidslu,tilvisunarnr,upphaed&felag=eq.brunaholf&upphaed=gt.0&order=id.asc'),
+      sbAll('bank_transactions', 'select=kt_counterparty,amount,trans_date,text,description&amount=gt.0&order=id.asc'),
+    ]);
+  } catch (e) { warnings.push('bankafærslur lestur mistókst — krafa sem er greidd í banka gæti talist ógreidd'); }
   try {
     drafts = await sbAll('invoice_drafts', 'select=worksite_name,work_month,total_m_vsk,status,hours_dagvinna,hours_eftirvinna');
   } catch (e) { warnings.push('invoice_drafts lestur mistókst — ósendir reikningar gætu vantað'); }
@@ -144,20 +151,11 @@ exports.handler = async (event) => {
 
   // ── B) Brunahólf Payday-ógreitt (tier-1) ─────────────────────────────────
   const metaBy = new Map(meta.map((m) => [m.inv_key, m]));
-  const PAID = new Set(['greitt', 'paid', 'greiddur', 'greidd']);
-  const CREDIT = new Set(['kredit', 'kreditfært', 'credit', 'cancelled', 'ógilt']);
   const DRAFT_ST = new Set(['drög', 'drog', 'draft']);
+  // 24.12.2026: ein regla um ógreitt á öllum síðum (K.utistandandi). Kredit, speglar úr kröfuskrá Landsbankans og greiðslur sem fundust í banka fara frá.
   const B = n0();
-  for (const r of invoices) {
-    const st = lc(r.status);
-    const amt = +r.upphaed_total || +r.hofudstoll || 0;
-    if (amt <= 0 || CREDIT.has(st)) continue;
-    if (DRAFT_ST.has(st)) continue;             // drög fara í C (Ósent) — ekki tvítalin hér
-    const mt = metaBy.get(`${r.source || 'x'}|${r.tilvisun || r.id}`) || {};
-    if (PAID.has(st) || mt.paid) continue;
-    if (mt.hidden) continue;
-    add(B, amt, { label: r.customer_name || '—', sub: r.tilvisun != null ? String(r.tilvisun) : '', kr: Math.round(amt) });
-  }
+  const U = K.utistandandi({ invoices, uppgert: new Set(meta.filter((m) => m.paid || m.hidden).map((m) => m.inv_key)), bok: bokInn, bank: bankInn });
+  for (const r of U.ogreitt) add(B, K.medVsk(r), { label: r.customer_name || '—', sub: r.tilvisun != null ? String(r.tilvisun) : '', kr: Math.round(K.medVsk(r)) });
 
   // ── C1) Ósent — TEKIÐ BEINT ÚR KRÖFU YFIRLITI (ósk Agnars 11.09.2026:
   // „geturðu látið þessa samantölu draga frekar ósent úr kröfuyfirlit").
