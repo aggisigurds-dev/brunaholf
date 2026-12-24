@@ -2,7 +2,7 @@ import {saveBlob,installButton,androidApp} from './uppsetning.js'
 import icons from './icons.js'
 import {currentPattern} from './reader.js'
 function lastFirm(){try{return localStorage.getItem('heimdall.fjarmal.felag')}catch{return ''}}
-function rememberFirm(f){try{localStorage.setItem('heimdall.fjarmal.felag',f)}catch{}}
+function rememberFirm(f){try{localStorage.setItem('heimdall.fjarmal.felag',f)}catch{};window.BhVistun?.notandi.setja('heimdall_fjarmal_felag',f)}   // valið fylgir notandanum milli tækja; localStorage er skyndiminnið
 import {firms,months,fullMonths,fmt,date,notes,ktFormat,firmKey,cleanDocs,curr,movements,localDocs,searchKey} from './gogn.js'
 import '/js/bokhald-deiling.js'
 
@@ -32,6 +32,7 @@ const labels={...register,ar:['Ársreikningur','BookOpen'],rekstur:['Rekstrarrei
 const status={parad:'Parað',tillaga:'Tillaga',vantar:'Vantar skjal',skyring:'Þarf skýringu',tharf_ekki:'Skjal óþarft'}
 const now=new Date().getFullYear(),params=new URLSearchParams(location.search)
 let tab=Object.hasOwn(labels,params.get('tab'))?params.get('tab'):'ar'
+if(!Object.hasOwn(firms,params.get('company')))await window.BhVistun?.notandi.hladaTilLs('heimdall_fjarmal_felag','heimdall.fjarmal.felag',800)
 let firm=Object.hasOwn(firms,params.get('company'))?params.get('company'):(Object.hasOwn(firms,lastFirm())?lastFirm():'brunaholf')
 let year=Number(params.get('year'))===now-1?now-1:now
 let state={},cache={},model={},token=0,selected=null,focusRef=location.hash.slice(1),timeout,upload
