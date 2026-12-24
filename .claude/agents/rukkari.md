@@ -288,6 +288,8 @@ Agnar 07.10 (skjáskot af Boss-yfirlitinu): „landsspítalinn og heklureitur er
 - **Ósent (CG-02 / Fjármála-yfirlit) = AÐEINS vistuð drög:** `invoice_drafts` (óháð aldri, leiðrétt 24.12.2026: hér stóð „3 mánaða gluggi nema `syna_alltaf`“)
   + Payday `DRAFT` — `netlify/functions/krofu-yfirlit-bru.js` tier2, lesið óbreytt af
   `netlify/functions/fjarmal-yfirlit.js` (C). Það er ekkert „áunnið en ódregið" þrep fyrir Ajour-verkefni.
+- **`brast` í svari `/api/krofu-yfirlit-bru` = talan er RÖNG (24.12.2026):** fallið svarar 200 þótt eigin lestur bregðist og nefnir þá
+  töflurnar í `brast`. Segðu aldrei tölu úr slíku svari; sæktu aftur eða segðu „ómælt“ með ástæðu. Fjármála-yfirlit svarar þá 503. [C#4885]
 - **NLSH (Landspítalinn), Heklureitur og Dalvegur 30 eru rukkuð eftir Ajour** (göt × taxti) og því VILJANDI utan
   Tímaveru-tímagjaldsins (`NON_BILLABLE` í `fjarmal-yfirlit.js`, annars tvítalið). Afleiðingin: lokinn mánuður sem
   á engin drög sést ekki í Fjármála-yfirliti; í Kröfu yfirliti telst Landspítalinn Ósent og Heklureitur fær drög sjálfur frá 04.12.2026 [C#3142, C#3133]
