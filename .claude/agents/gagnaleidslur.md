@@ -633,6 +633,11 @@ uppfærist úr Ajour með `luna-bridge/ajour-export-allt.js --project NLSH --no-
 - **Vaktlistinn:** `sql/2026-12-24_automation_jobs_vaktlisti.sql` (19 störf). Aðallotan keyrir hana eftir birtingu.
 - **storage-backup** keyrir 23:05, 01:05 og 05:05, sex skrár í einu, `kostnadur` → `payday-skjol` → `samningar` → annað, nýjast fremst. Eyðir engu úr
   afritinu. Meðan skrár bíða er staðan `warn` og fjöldinn stendur í skýringunni.
+- **Bankar:** `/api/data-sources-status` skilar `reikningar` og `aukalina` per bankareikning (aðeins fjórir síðustu stafir). Aldur lindarinnar er
+  aldur þess VIRKA reiknings sem er lengst á eftir (virkur = a.m.k. 10 færslur á 120 dögum), svo hann getur verið hærri en „nýjasta færsla".
+- **Mánaðafrádráttur:** `js/manudir.js` (`fyrir(n, dags)`), í vafra og föllum. Aldrei `setMonth(-n)` á dagsetningu dagsins.
+- **Póstmerki (company-mail):** bregðist `tv_history_sites` er það skráð á `company-mail-upphitun`; eftir þrjár villur í röð er reynt á klukkustundar fresti.
+- **Lokaður teikningavefur** (luna-bridge `bygging-ocr.js`): vefsíða í stað skjals = `error` „Teikningavefurinn er lokaður", reynt aftur daglega í 28 daga.
 
 ## Grunnreglur allra agenta (04.11.2026)
 1. Enginn ber of mikið: ef verk snertir annað svið → kallaðu á forráðamann þess (sjá Tengsl), ekki giska.
