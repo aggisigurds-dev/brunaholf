@@ -1,4 +1,4 @@
-// storage-backup-background: gengur skjalaföturnar, afritar hvert skjal einu sinni og fyllir ekki Drive.
+// storage-backup-background: gengur skjalaföturnar, afritar hvert skjal einu sinni, nokkur í einu, og fyllir ekki Drive.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
@@ -6,60 +6,164 @@ const assert = require('node:assert');
 process.env.SUPABASE_URL = 'https://supabase.test';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'prof';
 const google = require.resolve('../netlify/functions/_google');
-require.cache[google] = { id: google, filename: google, loaded: true, exports: { freshAccessToken: async () => 'takn' } };
+let taknNr = 0;
+require.cache[google] = { id: google, filename: google, loaded: true, exports: { freshAccessToken: async () => 'takn' + (++taknNr) } };
 const fn = require('../netlify/functions/storage-backup-background');
 
+// Sýndarklukka: biðin líður strax, en telur.
+let nuna = 0, bidin = 0;
+if (fn._prof) { fn._prof.klukka.nu = () => nuna; fn._prof.klukka.sofa = async (ms) => { nuna += ms; bidin += ms; await null; }; }
+
 const GB = 1024 ** 3;
-const svar = (j, status = 200) => ({ ok: status < 300, status, json: async () => j, text: async () => JSON.stringify(j), arrayBuffer: async () => new ArrayBuffer(10) });
-const FOTUR = {
+const svar = (j, status = 200, h = {}) => ({ ok: status < 300, status, headers: { get: (k) => h[k] || null }, json: async () => j, text: async () => JSON.stringify(j), arrayBuffer: async () => new ArrayBuffer(10) });
+const GRUNN = {
   samningar: { '': [{ name: '12', id: null }], '12': [{ name: '1_samningur.pdf', id: 'a', metadata: { size: 10 } }, { name: 'undirskrift.png', id: 'b', metadata: { size: 10 } }] },
   kostnadur: { '': [{ name: 'kvittun.jpg', id: 'c', metadata: { size: 10 } }, { name: '.emptyFolderPlaceholder', id: 'd', metadata: { size: 0 } }] }
 };
-let laust, hladid, skrad, keyrslur, aBak;
+let s;
+const nullstilla = (o) => { s = Object.assign({ fotur: GRUNN, flatt: null, laust: 20 * GB, adur: [], hladid: [], skrad: [], keyrslur: [], kall: [], iGangi: 0, mest: 0, upphledsla: null, skraning: null, afritLes: 200, timi: 0 }, o); nuna = 0; bidin = 0; };
 global.fetch = async (url, init = {}) => {
-  const u = String(url);
-  if (u.includes('/storage/v1/object/list/')) {
-    const fata = u.split('/list/')[1];
-    return svar((FOTUR[fata] || {})[JSON.parse(init.body).prefix] || []);
+  const u = String(url), adferd = init.method || 'GET';
+  s.kall.push(adferd + ' ' + u);
+  if (u.includes('/storage/v1/object/list-v2/')) {
+    const f = s.flatt && s.flatt[u.split('/list-v2/')[1]];
+    if (!f) return svar({}, 404);
+    const b = JSON.parse(init.body), fra = Number(b.cursor || 0);
+    return svar({ objects: f.slice(fra, fra + 2), folders: [], hasNext: fra + 2 < f.length, nextCursor: String(fra + 2) });
   }
+  if (u.includes('/storage/v1/object/list/')) return svar((s.fotur[u.split('/list/')[1]] || {})[JSON.parse(init.body).prefix] || []);
   if (u.includes('/storage/v1/object/')) return svar({});
   if (u.includes('/rest/v1/app_settings')) return svar([{ settings: {} }]);
   if (u.includes('/rest/v1/efnislisti_documents')) return svar([]);
   if (u.includes('/rest/v1/storage_backup_log')) {
-    if (init.method === 'POST') { skrad.push(JSON.parse(init.body)); return svar([]); }
-    return svar(u.includes('offset=0') ? aBak : []);
+    if (adferd === 'POST') { if (s.skraning) { const r = s.skraning(); if (r) return svar({}, r); } s.skrad.push(JSON.parse(init.body)); return svar([]); }
+    return s.afritLes === 200 ? svar(u.includes('offset=0') ? s.adur : []) : svar({ message: 'timeout' }, s.afritLes);
   }
-  if (u.includes('/rest/v1/automation_runs')) { keyrslur.push(JSON.parse(init.body)); return svar([]); }
-  if (u.includes('/drive/v3/about')) return laust == null ? svar({}, 403) : svar({ storageQuota: { limit: String(100 * GB), usage: String(100 * GB - laust) } });
-  if (u.includes('/upload/drive/v3/files')) { hladid.push(Buffer.from(init.body).toString('utf8')); return svar({ id: 'drive' + hladid.length }); }
-  if (u.includes('/drive/v3/files')) return svar(init.method === 'POST' ? { id: 'mappa' } : { files: [] });
+  if (u.includes('/rest/v1/automation_runs')) { s.keyrslur.push(JSON.parse(init.body)); return svar([]); }
+  if (u.includes('/drive/v3/about')) return s.laust == null ? svar({}, 403) : svar({ storageQuota: { limit: String(100 * GB), usage: String(100 * GB - s.laust) } });
+  if (u.includes('/upload/drive/v3/files')) {
+    s.iGangi++; s.mest = Math.max(s.mest, s.iGangi);
+    await new Promise((r) => setImmediate(r));
+    s.iGangi--; nuna += s.timi;
+    const neitun = s.upphledsla && s.upphledsla(init);
+    if (neitun) return neitun;
+    s.hladid.push(Buffer.from(init.body).toString('utf8'));
+    return svar({ id: 'drive' + s.hladid.length });
+  }
+  if (u.includes('/drive/v3/files')) { await new Promise((r) => setImmediate(r)); return svar(adferd === 'POST' ? { id: 'mappa' } : { files: [] }); }
   throw new Error('óvænt kall ' + u);
 };
-const keyra = async (pl, adur = []) => {
-  laust = pl; hladid = []; skrad = []; keyrslur = []; aBak = adur;
-  return JSON.parse((await fn.handler({ queryStringParameters: {} })).body);
-};
+const keyra = async (o, qp = {}) => { nullstilla(o); return JSON.parse((await fn.handler({ queryStringParameters: qp })).body); };
+const slodir = () => s.skrad.map((x) => x.bucket + '/' + x.path);
+const margar = (n) => Array.from({ length: n }, (_, i) => ({ name: 'k' + i + '.pdf', id: 'x' + i, updated_at: '2026-12-01T00:00:' + String(i % 60).padStart(2, '0'), metadata: { size: 10 } }));
 
-test('nóg pláss: allar skjalaföturnar, engar undirskriftamyndir, grunnföturnar fremst', async () => {
-  const r = await keyra(20 * GB);
+test('nóg pláss: allar skjalaföturnar, engar undirskriftamyndir, kvittanir á undan samningum', async () => {
+  const r = await keyra({});
   assert.strictEqual(r.backed_up, 2);
-  assert.deepStrictEqual(skrad.map((x) => x.bucket + '/' + x.path), ['samningar/12/1_samningur.pdf', 'kostnadur/kvittun.jpg']);
-  assert.match(hladid[1], /image\/jpeg/);
-  assert.strictEqual(keyrslur[0].status, 'success');
+  assert.deepStrictEqual(slodir(), ['kostnadur/kvittun.jpg', 'samningar/12/1_samningur.pdf']);
+  assert.match(s.hladid[0], /image\/jpeg/);
+  assert.strictEqual(s.keyrslur[0].status, 'success');
 });
 
 test('þegar afritað er ekkert hlaðið upp aftur', async () => {
-  const r = await keyra(20 * GB, [{ bucket: 'samningar', path: '12/1_samningur.pdf' }, { bucket: 'kostnadur', path: 'kvittun.jpg' }]);
+  const r = await keyra({ adur: [{ bucket: 'samningar', path: '12/1_samningur.pdf' }, { bucket: 'kostnadur', path: 'kvittun.jpg' }] });
   assert.strictEqual(r.backed_up, 0);
-  assert.strictEqual(hladid.length, 0);
+  assert.strictEqual(s.hladid.length, 0);
+  assert.strictEqual(s.keyrslur[0].status, 'success');
 });
 
 test('lítið eða óþekkt pláss: aðeins grunnföturnar og það er sagt frá', async () => {
-  for (const pl of [1 * GB, null]) {
-    const r = await keyra(pl);
+  for (const laust of [1 * GB, null]) {
+    const r = await keyra({ laust });
     assert.strictEqual(r.backed_up, 1);
-    assert.deepStrictEqual(skrad.map((x) => x.bucket), ['samningar']);
-    assert.strictEqual(keyrslur[0].status, 'error');
-    assert.match(keyrslur[0].detail, /1 bíða vegna pláss/);
+    assert.deepStrictEqual(s.skrad.map((x) => x.bucket), ['samningar']);
+    assert.strictEqual(s.keyrslur[0].status, 'error');
+    assert.match(s.keyrslur[0].detail, /1 bíða vegna pláss/);
   }
+});
+
+test('röðin: kostnadur, payday-skjol, samningar, hinar — nýjasta skráin fremst í hverri', async () => {
+  const f = (n, d) => ({ name: n, id: n, updated_at: d, metadata: { size: 10 } });
+  await keyra({ fotur: {
+    vasinn: { '': [f('v.pdf', '2026-12-20')] }, samningar: { '': [f('s.pdf', '2026-12-24')] },
+    'payday-skjol': { '': [f('p.pdf', '2026-01-01')] },
+    kostnadur: { '': [f('gomul.pdf', '2025-01-01'), f('ny.pdf', '2026-12-23'), f('mid.pdf', '2026-06-01')] },
+  } });
+  assert.deepStrictEqual(slodir(), ['kostnadur/ny.pdf', 'kostnadur/mid.pdf', 'kostnadur/gomul.pdf', 'payday-skjol/p.pdf', 'samningar/s.pdf', 'vasinn/v.pdf']);
+});
+
+test('sex skrár í einu, ein mappa per fötu og hver skrá aðeins einu sinni', async () => {
+  const r = await keyra({ fotur: { kostnadur: { '': margar(40) } } });
+  assert.strictEqual(r.backed_up, 40);
+  assert.strictEqual(new Set(slodir()).size, 40);
+  assert.strictEqual(s.mest, 6);
+  assert.strictEqual(s.kall.filter((k) => k.startsWith('POST https://www.googleapis.com/drive/v3/files')).length, 2, 'rótin og kostnadur');
+  assert.ok(!s.kall.some((k) => /^(DELETE|PATCH|PUT)/.test(k)), 'engu eytt eða breytt');
+});
+
+test('tíminn klárast: hætt fyrir 15 mínútur og staðan er „warn", ekki græn', async () => {
+  const r = await keyra({ fotur: { kostnadur: { '': margar(100) } }, timi: 15000 });
+  assert.ok(r.backed_up > 6 && r.backed_up < 100, 'afritað ' + r.backed_up);
+  assert.ok(nuna < 15 * 60000, 'lauk á ' + nuna / 60000 + ' mín');
+  assert.strictEqual(r.remaining, 100 - r.backed_up);
+  assert.strictEqual(s.keyrslur[0].status, 'warn');
+  assert.match(s.keyrslur[0].detail, new RegExp('\\(0 villur, ' + r.remaining + ' eftir\\).*eftir: kostnadur ' + r.remaining));
+});
+
+test('prufukeyrsla með skrár sem bíða er ekki græn og hleður engu upp', async () => {
+  const r = await keyra({}, { dry: '1' });
+  assert.strictEqual(r.pending, 2);
+  assert.strictEqual(s.keyrslur[0].status, 'warn');
+  assert.strictEqual(s.hladid.length, 0);
+});
+
+test('Drive hafnar vegna hraða: beðið og reynt aftur, ekkert tapast', async () => {
+  let n = 0;
+  const r = await keyra({ fotur: { kostnadur: { '': margar(12) } }, upphledsla: () => (++n <= 3 ? svar({ error: { errors: [{ reason: 'userRateLimitExceeded' }] } }, n === 1 ? 429 : 403, n === 1 ? { 'retry-after': '20' } : {}) : null) });
+  assert.strictEqual(r.backed_up, 12);
+  assert.strictEqual(r.failed, 0);
+  assert.ok(bidin >= 20000, 'beðið í ' + bidin + ' ms');
+  assert.strictEqual(s.keyrslur[0].status, 'success');
+});
+
+test('Drive hafnar áfram eða er fullt: hætt strax, sagt frá, staðan er villa', async () => {
+  const hradi = await keyra({ fotur: { kostnadur: { '': margar(50) } }, upphledsla: () => svar({ error: { errors: [{ reason: 'rateLimitExceeded' }] } }, 403) });
+  assert.strictEqual(hradi.backed_up, 0);
+  assert.ok(hradi.failed <= 6);
+  assert.strictEqual(s.keyrslur[0].status, 'error');
+  assert.match(s.keyrslur[0].detail, /Drive hafnar vegna hraða/);
+  const fullt = await keyra({ fotur: { kostnadur: { '': margar(50) } }, upphledsla: () => svar({ error: { errors: [{ reason: 'storageQuotaExceeded' }] } }, 403) });
+  assert.ok(fullt.failed <= 6);
+  assert.match(s.keyrslur[0].detail, /Drive er fullt/);
+});
+
+test('útrunnið takn er endurnýjað í miðri keyrslu', async () => {
+  let gamalt = null;
+  const r = await keyra({ fotur: { kostnadur: { '': margar(8) } }, upphledsla: (i) => { gamalt = gamalt || i.headers.Authorization; return i.headers.Authorization === gamalt ? svar({}, 401) : null; } });
+  assert.strictEqual(r.backed_up, 8);
+  assert.strictEqual(r.failed, 0);
+});
+
+test('náist ekki að lesa hvað er þegar afritað er engu hlaðið upp', async () => {
+  const r = await keyra({ afritLes: 500 });
+  assert.match(r.error, /þegar afritað/);
+  assert.strictEqual(s.hladid.length, 0);
+  assert.strictEqual(s.keyrslur[0].status, 'error');
+});
+
+test('bregðist skráningin tvisvar er það villa, ekki þögn', async () => {
+  const r = await keyra({ skraning: () => 500 });
+  assert.strictEqual(r.backed_up, 0);
+  assert.strictEqual(s.keyrslur[0].status, 'error');
+  assert.match(s.keyrslur[0].detail, /skráningin brást 500/);
+});
+
+test('flati listinn er notaður þegar hann svarar rétt, annars möppugangan', async () => {
+  const flatt = { kostnadur: ['2026/a.pdf', '2026/b.pdf', 'c.pdf', '2026/.emptyFolderPlaceholder'].map((key, i) => ({ key, name: key, id: 'f' + i, updated_at: '2026-12-0' + (9 - i), metadata: { size: 10 } })) };
+  const r = await keyra({ flatt });
+  assert.strictEqual(r.backed_up, 4, 'þrjár úr flata listanum og samningurinn úr möppugöngunni');
+  assert.deepStrictEqual(slodir(), ['kostnadur/2026/a.pdf', 'kostnadur/2026/b.pdf', 'kostnadur/c.pdf', 'samningar/12/1_samningur.pdf']);
+  assert.ok(!s.kall.some((k) => k.endsWith('/list/kostnadur')));
+  await keyra({ flatt: { kostnadur: [{ name: 'kvittun.jpg', id: 'c' }] } });   // „key" vantar → ekki treyst
+  assert.deepStrictEqual(slodir(), ['kostnadur/kvittun.jpg', 'samningar/12/1_samningur.pdf']);
 });

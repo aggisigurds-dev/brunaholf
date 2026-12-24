@@ -21351,7 +21351,7 @@ async function renderSjalfvirkni(t){
       $cards.innerHTML = jobs.map(job=>{
         const lr = job.last_run;
         const st = lr ? (lr.status || 'none') : 'none';
-        const dotCls = (st==='success'||st==='error'||st==='running') ? st : 'none';
+        const dotCls = /^(success|ok)$/.test(st) ? 'success' : /^warn/.test(st) ? 'running' : (st==='error'||st==='running') ? st : 'none';   // warn = gekk en eitthvað bíður (gult)
         let lastLine;
         if(lr){
           const det = lr.detail ? `<span class="sv-card-detail">${esc(lr.detail)}</span>` : '';
