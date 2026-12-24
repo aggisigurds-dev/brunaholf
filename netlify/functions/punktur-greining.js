@@ -21,7 +21,7 @@ const isMonth = (s) => /^\d{4}-\d{2}$/.test(String(s || ''));
 const lc = (s) => String(s || '').trim().toLowerCase();
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 async function all(qs) { const r = await P.sbGet(qs); if (!r.ok) throw new Error('Supabase ' + r.status); return r.json(); }
-function monthsAgo(n) { const d = new Date(); d.setMonth(d.getMonth() - n); return d.toISOString().slice(0, 7); }
+const monthsAgo = require('../../js/manudir.js').fyrir;
 
 // Skemað sem Claude VERÐUR að fylgja. Engin talna-/lengdarmörk (ekki stutt í json_schema),
 // null gegnum anyOf, additionalProperties:false alls staðar.

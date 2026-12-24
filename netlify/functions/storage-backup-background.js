@@ -17,6 +17,10 @@
 // postur-vidhengi) eru ekki hér: þau þurfa ákvörðun um pláss.
 // Drive deilir kvóta með Gmail: viðbótarföturnar eru aðeins afritaðar meðan meira en VARASJODUR er laus.
 //
+// 24.12.2026: ein skrá í einu náði um 190 skrám á nóttu; 6.150 biðu og keyrslan sagðist græn. Nú eru SAMHLIDA skrár teknar
+// í einu, kvittanir og reikningar fremst og nýjustu skrárnar á undan, og staðan er „warn" meðan eitthvað bíður. Hafni
+// Drive vegna hraða bíða allir og reyna aftur. Afritið er aðeins aukið: hér er engu eytt, hvorki í Drive né Storage.
+//
 // Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY + Google OAuth via _google.js.
 
 const { freshAccessToken } = require('./_google');
@@ -28,9 +32,16 @@ const ROOT_FOLDER_NAME = 'Slökkvitæki – skjöl backup';
 const GRUNNFOTUR = ['samningar', 'efnislisti-pdf'];          // alltaf, eins og áður
 const VIDBOTARFOTUR = ['kostnadur', 'verkbord-files', 'verkstadir', 'verkefnalisti', 'vasinn', 'payday-skjol',
   'verkdagbok', 'eydublod', 'gatt', 'skjaladropp', 'skjalarinn', 'thjonustubeidni-attachments'];
-const VARASJODUR = 5 * 1024 ** 3;   // bæti í Drive sem verða að standa laus
-const MAX_PER_RUN = 1500;           // safety cap per invocation
-const FRESTUR_MS = 12 * 60 * 1000;  // bakgrunnsfall fær 15 mín
+const FOTUROD = ['kostnadur', 'payday-skjol', 'samningar', 'efnislisti-pdf'];   // þessar fyrst, svo hinar
+const VARASJODUR = 5 * 1024 ** 3;     // bæti í Drive sem verða að standa laus
+const MAX_PER_RUN = 3000;             // safety cap per invocation
+const SAMHLIDA = 6;                   // skrár í einu
+const MINNI_HAMARK = 96 * 1024 ** 2;  // samanlögð stærð skráa í vinnslu; stærri skrá er tekin ein
+const FRESTUR_MS = 12 * 60 * 1000;    // bakgrunnsfall fær 15 mín: engin ný skrá eftir þetta
+const ENDIR_MS = 14 * 60 * 1000;      // og ekkert kall lifir lengur en þetta
+const TILRAUNIR = 6;                  // á hvert Drive-kall sem er hafnað vegna hraða
+const klukka = { nu: () => Date.now(), sofa: (ms) => new Promise((r) => setTimeout(r, ms)) };   // skipt út í prófum
+exports._prof = { klukka };
 
 const sb = (path, opts = {}) => fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
   ...opts,
@@ -44,74 +55,93 @@ exports.handler = async (event) => {
   const qp = event.queryStringParameters || {};
   const dry = qp.dry === '1' || qp.dry === 'true';
   const started = new Date().toISOString();
-  const t0 = Date.now();
+  const t0 = klukka.nu();
   try {
     if (!SUPABASE_URL || !SUPABASE_KEY) throw new Error('Supabase env vantar');
 
     // 1) Gather doc paths: the DB references plus everything in the document buckets.
     const listavillur = [];
-    const wanted = await gatherWantedPaths(listavillur);    // [{bucket, path}]
+    const wanted = await gatherWantedPaths(listavillur);    // [{bucket, path, size, breytt}]
     // 2) Subtract what's already backed up.
     const done = await loadBackedUpKeys();                  // Set('bucket\npath')
-    const pending = wanted.filter(w => !done.has(w.bucket + '\n' + w.path));
+    const pending = wanted.filter(w => !done.has(lykill(w)));
+    const listar = listavillur.length ? ' · náði ekki að lista: ' + listavillur.join(' ; ') : '';
 
     if (dry) {
-      await logRun(listavillur.length ? 'error' : 'success', `DRY: ${pending.length} pending af ${wanted.length} skjölum` + (listavillur.length ? ' · náði ekki að lista: ' + listavillur.join(' ; ') : ''), started);
+      await logRun(listavillur.length ? 'error' : pending.length ? 'warn' : 'success', `DRY: ${pending.length} pending af ${wanted.length} skjölum` + listar, started);
       return { statusCode: 200, body: JSON.stringify({ ok: true, dry: true, wanted: wanted.length, pending: pending.length }) };
     }
     if (!pending.length) {
-      await logRun(listavillur.length ? 'error' : 'success', `Ekkert nýtt — ${wanted.length} skjöl þegar afrituð` + (listavillur.length ? ' · náði ekki að lista: ' + listavillur.join(' ; ') : ''), started);
+      await logRun(listavillur.length ? 'error' : 'success', `Ekkert nýtt — ${wanted.length} skjöl þegar afrituð` + listar, started);
       return { statusCode: 200, body: JSON.stringify({ ok: true, backed_up: 0, total: wanted.length }) };
     }
 
     // 3) Drive: ensure root + per-bucket subfolders.
-    const token = await freshAccessToken();
-    const rootId = await ensureFolder(token, ROOT_FOLDER_NAME, null);
-    const folderFor = {};
-    let laust = await drivePlass(token);   // null = óþekkt → aðeins grunnföturnar
-    let plassStopp = 0;
+    const drive = drivetenging(await freshAccessToken(), t0 + ENDIR_MS);
+    const rootId = await ensureFolder(drive, ROOT_FOLDER_NAME, null);
+    const moppur = {};   // ein sókn per fötu, annars yrðu til tvær möppur þegar tvær skrár byrja samtímis
+    const mappa = (bucket) => moppur[bucket] || (moppur[bucket] = ensureFolder(drive, bucket, rootId).catch((e) => { delete moppur[bucket]; throw e; }));
+    let laust = await drivePlass(drive);   // null = óþekkt → aðeins grunnföturnar
 
     // 4) Copy each pending object: download from Supabase → upload to Drive → log.
     // 16.11.2026: keyrslan sagði aðeins „6 villur" hverja nótt frá 11.11 og enginn vissi hvaða skrár. Þær voru sex
     // viðhengisfærslur sem vísuðu á skrá sem er ekki lengur í geymslu (dauð slóð) — ekki bilun í afrituninni. Nú er
     // „finnst ekki í geymslu" talið sér og slóðirnar skrifaðar í keyrsluskrána, og raunveruleg villa ber skilaboðin sín.
-    let ok = 0, fail = 0;
-    const vantar = [], villur = [];
-    for (const item of pending.slice(0, MAX_PER_RUN)) {
-      if (Date.now() - t0 > FRESTUR_MS) break;
-      if (!GRUNNFOTUR.includes(item.bucket) && !(laust != null && laust - (item.size || 0) > VARASJODUR)) { plassStopp++; continue; }
-      try {
-        const d = await downloadObject(item.bucket, item.path);
-        if (d.vantar) { vantar.push(item.bucket + '/' + item.path); continue; }
-        if (!d.bytes) { fail++; villur.push(item.bucket + '/' + item.path + ' (sókn ' + d.status + ')'); continue; }
-        const bytes = d.bytes;
-        const name = (item.path.split('/').pop() || 'skjal').replace(/^\d+_/, '');
-        if (!folderFor[item.bucket]) folderFor[item.bucket] = await ensureFolder(token, item.bucket, rootId);
-        const driveId = await uploadToDrive(token, folderFor[item.bucket], name, bytes, item.path);
-        await sb('storage_backup_log', {
-          method: 'POST',
-          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-          body: JSON.stringify({ bucket: item.bucket, path: item.path, drive_file_id: driveId, size_bytes: bytes.length, backed_up_at: new Date().toISOString() }),
-        });
-        ok++;
-        if (laust != null) laust -= bytes.length;
-      } catch (e) { fail++; villur.push(item.bucket + '/' + item.path + ' (' + String((e && e.message) || e).slice(0, 120) + ')'); }
-    }
+    let fail = 0, plassStopp = 0, haett = '', naest = 0, iVinnslu = 0;
+    const lokid = new Set(), vantar = [], villur = [];
+    const bidrod = pending.slice(0, MAX_PER_RUN);
 
+    const afrita = async (item) => {
+      const slod = item.bucket + '/' + item.path;
+      const d = await downloadObject(item.bucket, item.path, drive.eftir(60000));
+      if (d.vantar) { vantar.push(slod); return; }
+      if (!d.bytes) { fail++; villur.push(slod + ' (sókn ' + d.status + ')'); return; }
+      const name = (item.path.split('/').pop() || 'skjal').replace(/^\d+_/, '');
+      const driveId = await uploadToDrive(drive, await mappa(item.bucket), name, d.bytes, item.path);
+      if (laust != null) laust -= d.bytes.length;
+      await skraAfrit({ bucket: item.bucket, path: item.path, drive_file_id: driveId, size_bytes: d.bytes.length, backed_up_at: new Date().toISOString() });
+      lokid.add(lykill(item));
+    };
+    const vinnumadur = async () => {
+      while (naest < bidrod.length && !haett && klukka.nu() - t0 <= FRESTUR_MS) {
+        const item = bidrod[naest], staerd = item.size || 0;
+        if (iVinnslu && iVinnslu + staerd > MINNI_HAMARK) { await klukka.sofa(200); continue; }
+        naest++;
+        if (!GRUNNFOTUR.includes(item.bucket) && !(laust != null && laust - iVinnslu - staerd > VARASJODUR)) { plassStopp++; continue; }
+        iVinnslu += staerd;
+        try { await afrita(item); } catch (e) {
+          if (e && e.haetta) haett = haett || e.haetta;
+          fail++; villur.push(item.bucket + '/' + item.path + ' (' + String((e && e.message) || e).slice(0, 120) + ')');
+        } finally { iVinnslu -= staerd; }
+      }
+    };
+    await Promise.all(Array.from({ length: SAMHLIDA }, vinnumadur));
+
+    const ok = lokid.size;
     const remaining = pending.length - ok - vantar.length;
     const stutt = l => l.slice(0, 8).join(' ; ') + (l.length > 8 ? ' ; +' + (l.length - 8) + ' til viðbótar' : '');
     let detail = `Afritað ${ok} skjöl í Drive (${fail} villur, ${remaining} eftir)`;
+    if (remaining) {
+      const dautt = new Set(vantar), fotur = {};
+      for (const w of pending) if (!lokid.has(lykill(w)) && !dautt.has(w.bucket + '/' + w.path)) fotur[w.bucket] = (fotur[w.bucket] || 0) + 1;
+      detail += ' · eftir: ' + Object.entries(fotur).map(([b, n]) => b + ' ' + n).join(', ');
+    }
+    if (haett) detail += ` · hætt fyrr: ${haett}`;
     if (vantar.length) detail += ` · ${vantar.length} skráð á fyrirtæki en finnast EKKI í geymslu (dauð slóð — laga færsluna, ekki afritunina): ${stutt(vantar)}`;
     if (villur.length) detail += ` · villur: ${stutt(villur)}`;
     if (plassStopp) detail += ` · ${plassStopp} bíða vegna pláss í Drive (${laust == null ? 'staðan óþekkt' : (laust / 1024 ** 3).toFixed(1) + ' GB laus'})`;
-    if (listavillur.length) detail += ` · náði ekki að lista: ${listavillur.join(' ; ')}`;
-    await logRun((fail || vantar.length || plassStopp || listavillur.length) ? 'error' : 'success', detail, started);
+    detail += listar;
+    // „warn" = keyrslan gekk en eitthvað bíður næstu keyrslu. Grænt aðeins þegar allt er afritað.
+    const stada = (fail || vantar.length || plassStopp || listavillur.length) ? 'error' : remaining > 0 ? 'warn' : 'success';
+    await logRun(stada, detail, started);
     return { statusCode: 200, body: JSON.stringify({ ok: true, backed_up: ok, failed: fail, missing: vantar.length, remaining, total: wanted.length }) };
   } catch (e) {
     await logRun('error', String(e.message || e), started).catch(() => {});
     return { statusCode: 500, body: JSON.stringify({ error: String(e.message || e) }) };
   }
 };
+
+const lykill = (w) => w.bucket + '\n' + w.path;
 
 // ── enumerate doc paths ─────────────────────────────────────────────────────
 async function gatherWantedPaths(listavillur = []) {
@@ -146,33 +176,58 @@ async function gatherWantedPaths(listavillur = []) {
     try {
       for (const f of await listaFotu(bucket)) {
         if (bucket === 'samningar' && /\.(png|jpg|jpeg)$/i.test(f.path)) continue;
-        out.push({ bucket, path: f.path, size: f.size });
+        out.push({ bucket, path: f.path, size: f.size, breytt: f.breytt });
       }
     } catch (e) { listavillur.push(bucket + ' (' + String((e && e.message) || e).slice(0, 100) + ')'); }
   }
-  // de-dup within the wanted list (stærðin úr listanum fylgir), grunnföturnar fremst
+  // de-dup within the wanted list (stærð og dagsetning úr listanum fylgja). Röðin: FOTUROD, svo hinar; nýjasta skráin fremst.
   const byKey = new Map();
-  for (const w of out) { const k = w.bucket + '\n' + w.path; byKey.set(k, Object.assign(byKey.get(k) || {}, w)); }
-  const rod = (w) => (GRUNNFOTUR.includes(w.bucket) ? 0 : 1);
-  return [...byKey.values()].sort((a, b) => rod(a) - rod(b));
+  for (const w of out) { const k = lykill(w); byKey.set(k, Object.assign(byKey.get(k) || {}, w)); }
+  const rodin = [...new Set([...FOTUROD, ...GRUNNFOTUR, ...VIDBOTARFOTUR])];
+  return [...byKey.values()].sort((a, b) => rodin.indexOf(a.bucket) - rodin.indexOf(b.bucket)
+    || String(b.breytt || '').localeCompare(String(a.breytt || '')));
 }
 
-// Allar skrár í fötu, möppu fyrir möppu (möppur koma með id = null). 8 listanir samtímis.
+const skra = (path, x) => ({ path, size: Number(x.metadata && x.metadata.size) || 0, breytt: x.updated_at || x.created_at || '' });
+const erGervi = (path) => /(^|\/)\.emptyFolderPlaceholder$/.test(path);
+const listakall = async (slod, body) => {
+  const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${slod}`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body), signal: AbortSignal.timeout(60000),
+  });
+  if (!r.ok) throw new Error('list ' + r.status);
+  return r.json();
+};
+
+// Allar skrár í fötu. Flati listinn (list-v2) er ~1.000 skrár í kalli; möppugangan var eitt kall per möppu, um 5.000 köll og
+// 4 mínútur af keyrslunni. Svari flati listinn ekki eins og hann á að gera, eða sé hann tómur, er gengið möppu fyrir möppu.
 async function listaFotu(bucket) {
+  try {
+    const skrar = [];
+    for (let cursor; ;) {
+      const j = await listakall('list-v2/' + bucket, { prefix: '', limit: 1000, with_delimiter: false, ...(cursor ? { cursor } : {}) });
+      if (!j || !Array.isArray(j.objects) || j.objects.some((x) => typeof x.key !== 'string')) throw new Error('óvænt snið');
+      for (const x of j.objects) if (!erGervi(x.key)) skrar.push(skra(x.key, x));
+      if (!j.hasNext) break;
+      if (!j.nextCursor || j.nextCursor === cursor) throw new Error('bendil vantar');
+      cursor = j.nextCursor;
+    }
+    if (skrar.length) return skrar;
+  } catch (_) {}
+  return gangaMoppur(bucket);
+}
+
+// Möppu fyrir möppu (möppur koma með id = null). 8 listanir samtímis.
+async function gangaMoppur(bucket) {
   const skrar = [], moppur = [''];
   const lista = async (prefix) => {
     for (let offset = 0; ; offset += 1000) {
-      const r = await fetch(`${SUPABASE_URL}/storage/v1/object/list/${bucket}`, {
-        method: 'POST',
-        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prefix, limit: 1000, offset, sortBy: { column: 'name', order: 'asc' } }),
-      });
-      if (!r.ok) throw new Error('list ' + r.status);
-      const rows = await r.json();
+      const rows = await listakall('list/' + bucket, { prefix, limit: 1000, offset, sortBy: { column: 'name', order: 'asc' } });
       for (const x of rows) {
         const path = prefix ? prefix + '/' + x.name : x.name;
         if (x.id === null) moppur.push(path);
-        else if (x.name !== '.emptyFolderPlaceholder') skrar.push({ path, size: Number(x.metadata && x.metadata.size) || 0 });
+        else if (!erGervi(path)) skrar.push(skra(path, x));
       }
       if (rows.length < 1000) break;
     }
@@ -182,32 +237,42 @@ async function listaFotu(bucket) {
 }
 
 // Laust pláss í Drive í bætum. Infinity = ótakmarkað, null = náðist ekki að lesa.
-async function drivePlass(token) {
+async function drivePlass(drive) {
   try {
-    const r = await fetch('https://www.googleapis.com/drive/v3/about?fields=storageQuota', { headers: { Authorization: `Bearer ${token}` } });
-    const q = r.ok ? (await r.json()).storageQuota : null;
+    const q = (await drive.json('https://www.googleapis.com/drive/v3/about?fields=storageQuota')).storageQuota;
     if (!q) return null;
     return q.limit ? Number(q.limit) - Number(q.usage || 0) : Infinity;
   } catch (_) { return null; }
 }
 
+// Bregðist lesturinn stoppar keyrslan: hálfur listi yfir það sem er þegar afritað myndi hlaða sömu skránum upp aftur.
 async function loadBackedUpKeys() {
   const set = new Set();
   let from = 0; const page = 1000;
   while (true) {
     const r = await sb(`storage_backup_log?select=bucket,path&order=bucket,path&limit=${page}&offset=${from}`);
-    const rows = await r.json().catch(() => []);
-    if (!Array.isArray(rows) || !rows.length) break;
-    rows.forEach(x => set.add(x.bucket + '\n' + x.path));
+    const rows = r.ok ? await r.json() : null;
+    if (!Array.isArray(rows)) throw new Error('Náði ekki að lesa hvað er þegar afritað (' + r.status + ')');
+    rows.forEach(x => set.add(lykill(x)));
     if (rows.length < page) break;
     from += page;
   }
   return set;
 }
 
-async function downloadObject(bucket, path) {
+// Skrá í Drive sem er ekki skráð hér yrði afrituð aftur næstu nótt, svo skráningin fær tvær tilraunir og bilun hennar er villa.
+async function skraAfrit(rod) {
+  for (let t = 1; ; t++) {
+    const r = await sb('storage_backup_log', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(rod) }).catch(() => null);
+    if (r && r.ok) return;
+    if (t === 2) throw new Error('komið í Drive en skráningin brást ' + (r ? r.status : ''));
+    await klukka.sofa(1000);
+  }
+}
+
+async function downloadObject(bucket, path, frestur) {
   const url = `${SUPABASE_URL}/storage/v1/object/${bucket}/` + path.split('/').map(encodeURIComponent).join('/');
-  const r = await fetch(url, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
+  const r = await fetch(url, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }, signal: AbortSignal.timeout(frestur) });
   // Supabase Storage svarar 400 („Object not found") eða 404 þegar skráin er ekki til — það er dauð slóð, ekki bilun.
   if (!r.ok) {
     let txt = ''; try { txt = await r.text(); } catch (_) {}
@@ -218,25 +283,50 @@ async function downloadObject(bucket, path) {
 }
 
 // ── Drive helpers (mirror efnislisti-pdf.js) ────────────────────────────────
-async function ensureFolder(token, name, parentId) {
+// Eitt lyklasett og ein sameiginleg bið fyrir alla: hafni Drive einum vegna hraða bíða hinir líka.
+function drivetenging(token, endir) {
+  let bidTil = 0;
+  const eftir = (ms) => {
+    const t = Math.min(ms, endir - klukka.nu());
+    if (t < 1000) throw new Error('tíminn búinn');
+    return t;
+  };
+  const json = async (url, init = {}, frestur = 30000) => {
+    let endurnyjad = false;
+    for (let t = 1; ; t++) {
+      while (bidTil > klukka.nu()) await klukka.sofa(Math.min(bidTil - klukka.nu(), eftir(120000)) + Math.floor(Math.random() * 300));
+      const r = await fetch(url, { ...init, headers: { ...(init.headers || {}), Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(eftir(frestur)) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) return j;
+      const texti = JSON.stringify(j).slice(0, 400);
+      if (r.status === 401 && !endurnyjad) { endurnyjad = true; token = await freshAccessToken(); continue; }
+      const villa = new Error('Drive ' + r.status + ': ' + texti.slice(0, 160));
+      if (/storageQuotaExceeded/.test(texti)) { villa.haetta = 'Drive er fullt'; throw villa; }
+      const hradi = r.status === 429 || (r.status === 403 && /rateLimitExceeded/i.test(texti));
+      if (!hradi && r.status < 500) throw villa;
+      if (t >= TILRAUNIR) { if (hradi) villa.haetta = 'Drive hafnar vegna hraða'; throw villa; }
+      const bedid = Number(r.headers && r.headers.get && r.headers.get('retry-after')) * 1000 || 0;
+      bidTil = Math.max(bidTil, klukka.nu() + Math.max(bedid, 1000 * 2 ** t));
+    }
+  };
+  return { json, eftir };
+}
+
+async function ensureFolder(drive, name, parentId) {
   const parentClause = parentId ? ` and '${parentId}' in parents` : '';
   const q = encodeURIComponent(`mimeType='application/vnd.google-apps.folder' and name='${name.replace(/'/g, "\\'")}' and trashed=false${parentClause}`);
-  const find = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&spaces=drive&supportsAllDrives=true&includeItemsFromAllDrives=true`,
-    { headers: { Authorization: `Bearer ${token}` } });
-  const fj = await find.json();
+  const fj = await drive.json(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&spaces=drive&supportsAllDrives=true&includeItemsFromAllDrives=true`);
   if (fj.files && fj.files[0]) return fj.files[0].id;
   const meta = { name, mimeType: 'application/vnd.google-apps.folder' };
   if (parentId) meta.parents = [parentId];
-  const mk = await fetch('https://www.googleapis.com/drive/v3/files?fields=id&supportsAllDrives=true', {
-    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(meta),
+  const mj = await drive.json('https://www.googleapis.com/drive/v3/files?fields=id&supportsAllDrives=true', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(meta),
   });
-  const mj = await mk.json();
   if (!mj.id) throw new Error('Drive folder create failed: ' + JSON.stringify(mj).slice(0, 200));
   return mj.id;
 }
 
-async function uploadToDrive(token, folderId, fileName, buf, path) {
+async function uploadToDrive(drive, folderId, fileName, buf, path) {
   const ending = (/\.([a-z0-9]+)$/i.exec(path) || [])[1];
   const mime = ({ png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', pdf: 'application/pdf',
     xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -248,9 +338,8 @@ async function uploadToDrive(token, folderId, fileName, buf, path) {
     `--${boundary}\r\nContent-Type: ${mime}\r\n\r\n`, 'utf8');
   const post = Buffer.from(`\r\n--${boundary}--`, 'utf8');
   const multipart = Buffer.concat([pre, buf, post]);
-  const r = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id',
-    { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': `multipart/related; boundary=${boundary}`, 'Content-Length': String(multipart.length) }, body: multipart });
-  const j = await r.json();
+  const j = await drive.json('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id',
+    { method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${boundary}`, 'Content-Length': String(multipart.length) }, body: multipart }, 90000);
   if (!j.id) throw new Error('Drive upload failed: ' + JSON.stringify(j).slice(0, 200));
   return j.id;
 }

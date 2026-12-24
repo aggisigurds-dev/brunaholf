@@ -244,7 +244,8 @@ function fraGognum(d){
       dagar: dagar,
       meta: [s.newest_real?('nýjustu gögn '+String(s.newest_real).slice(0,10)):'',
              s.last_import?('síðast samstillt '+relTimi(s.last_import)):'',
-             s.count!=null?(s.count.toLocaleString('is-IS')+' færslur'):''].filter(Boolean).join(' · ')
+             s.count!=null?(s.count.toLocaleString('is-IS')+' færslur'):'',
+             s.aukalina||''].filter(Boolean).join(' · ')
     });
   });
   return out;

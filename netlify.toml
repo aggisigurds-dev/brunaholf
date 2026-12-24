@@ -327,12 +327,13 @@
 [functions."payday-skjol-aaetlun-background"]
   schedule = "10 6 1,15 * *"
 
-# Nightly (03:00 UTC) append-only backup of the Supabase document PDFs
-# (úttektarskýrslur + reikningar + Efnislisti/Tímaskýrsla) into a Google Drive
-# backup folder — a durable second copy so the docs never live in one unbacked
-# store. Background function (15-min budget) → handles the full backfill.
+# Append-only backup of the Supabase document buckets into a Google Drive backup
+# folder — a durable second copy so the docs never live in one unbacked store.
+# Background function (15-min budget).
+# 24.12.2026: þrisvar á nóttu (var kl. 03:00 einu sinni; 6.150 skrár biðu). Mínúturnar eru valdar svo keyrslan rekist
+# hvorki á næturafrit grunnsins kl. 03, störfin á sléttum klukkustundum (:15/:25/:35), 04:40 né morgunstörfin frá 05:30.
 [functions."storage-backup-background"]
-  schedule = "0 3 * * *"
+  schedule = "5 1,5,23 * * *"
 
 # eldklar póst-innsog (inbox + sent) á 2 tíma fresti (2026-08-19). ENGIN
 # gervigreind — hrein Gmail API → Supabase upsert (dedupe á message_id) svo

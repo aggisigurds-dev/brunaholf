@@ -16,8 +16,8 @@
 // Heimildir:
 //   • /api/data-sources-status  — ferskleiki per gagnaból (last_import/newest_real/
 //     age_days/status). Reiknað server-hlið; sótt hér yfir HTTP.
-//   • automation_runs / automation_jobs — nýjasta keyrsla per starf: villa eða
-//     ekkert í >24 klst = flöggun.
+//   • automation_runs / automation_jobs — nýjasta keyrsla per starf: villa, viðvörun
+//     („warn") eða engin keyrsla innan marka starfsins (_starfaaetlun.js) = flöggun.
 //   • /api/gmail-send  — sendir gegnum tengt Gmail-pósthólf (POST account/to/
 //     subject/html) fyrir ?send=1. (Var /api/email-send/Resend — 403 á
 //     eldklar.is-léninu sem er óstaðfest hjá Resend, sjá gmail-send.js.)
@@ -36,8 +36,8 @@ const ALERT_TO = process.env.HEALTH_ALERT_TO || 'aggisigurds@gmail.com';
 const ALERT_ACCOUNT = process.env.HEALTH_ALERT_ACCOUNT || 'eldklar@eldklar.is';
 const ALERT_FROM = process.env.HEALTH_ALERT_FROM || 'Brunahólf <eldklar@eldklar.is>';
 
-// Starf telst „gamalt" ef nýjasta keyrsla er eldri en þetta (klst).
-const STALE_JOB_HOURS = 24;
+// Hve gömul nýjasta keyrslan má vera fer eftir áætlun hvers starfs.
+const { hamark, aldreiKeyrtErEdlilegt } = require('./_starfaaetlun');
 
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return resp(204, '', cors());
@@ -60,7 +60,9 @@ exports.handler = async (event) => {
     const data = await r.json();
     sources = Array.isArray(data.sources) ? data.sources : [];
     for (const s of sources) {
-      const label = s.label || s.key || 'gagnaból';
+      // Banki: aldurinn er þess virka reiknings sem er lengst á eftir, svo hann er nefndur.
+      const elstur = (s.reikningar || []).find((r) => r.virkur);
+      const label = (s.label || s.key || 'gagnaból') + (elstur ? ` (${elstur.reikningur})` : '');
       const age = s.age_days;
       if (s.status === 'stale') {
         alerts.push(`🔴 ${label} ${ageTxt(age)} — uppfæra${hint(s)}`);
@@ -82,8 +84,9 @@ exports.handler = async (event) => {
     for (const j of jobs) {
       const label = j.label || j.name;
       const run = j.last_run;
+      if (j.olesid) { alerts.push(`🟠 ${label} — náði ekki að lesa keyrslurnar`); continue; }
       if (!run) {
-        alerts.push(`🟠 ${label} — aldrei keyrt`);
+        if (!aldreiKeyrtErEdlilegt(j, nowMs)) alerts.push(`🟠 ${label} — aldrei keyrt`);
         continue;
       }
       if (String(run.status).toLowerCase() === 'error') {
@@ -99,9 +102,13 @@ exports.handler = async (event) => {
         alerts.push(`🟠 ${label} — vélin „${f.source}" ${aldur}${f.detail ? ': ' + trim(f.detail, 110) : ''}`);
       }
       const fin = run.finished_at ? Date.parse(run.finished_at) : NaN;
-      const ageH = isNaN(fin) ? null : Math.floor((nowMs - fin) / 3600000);
-      if (ageH != null && ageH > STALE_JOB_HOURS) {
-        alerts.push(`🟠 ${label} — engin keyrsla í ${Math.floor(ageH / 24) >= 1 ? Math.floor(ageH / 24) + ' daga' : ageH + ' klst'}`);
+      const ageH = isNaN(fin) ? null : (nowMs - fin) / 3600000;
+      const max = hamark(j);
+      if (ageH != null && max != null && ageH > max) {
+        const d = Math.floor(ageH / 24);
+        alerts.push(`🟠 ${label} — engin keyrsla í ${d >= 2 ? d + ' daga' : Math.floor(ageH) + ' klst'}`);
+      } else if (/^warn/i.test(String(run.status))) {
+        alerts.push(`🟠 ${label}${run.detail ? ': ' + trim(run.detail, 160) : ' — viðvörun'}`);
       }
     }
   } catch (e) {
@@ -156,10 +163,13 @@ exports.handler = async (event) => {
 // ---- sjálfvirkni-lestur (speglar automations.js) ----------------------------
 async function enabledJobsWithLatestRun() {
   const jobs = await fetchAll('automation_jobs',
-    'select=name,label,schedule,enabled&enabled=eq.true&order=label.asc.nullslast,name.asc');
-  for (const j of jobs) {
-    try { j.last_run = await latestRun(j.name); }
-    catch (_) { j.last_run = null; }
+    'select=name,label,schedule,enabled,created_at&enabled=eq.true&order=label.asc.nullslast,name.asc');
+  // Fjögur í einu. Bregðist lesturinn er það sagt, ekki „aldrei keyrt".
+  for (let i = 0; i < jobs.length; i += 4) {
+    await Promise.all(jobs.slice(i, i + 4).map(async (j) => {
+      try { j.last_run = await latestRun(j.name); }
+      catch (_) { j.last_run = null; j.olesid = true; }
+    }));
   }
   return jobs;
 }
