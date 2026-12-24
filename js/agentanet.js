@@ -22,7 +22,8 @@
   if (!R || !R.list) return;
 
   /* Lita-punktur per agent (Agnar 04.11.2026): grænn = kallaður síðasta sólarhring, gulur = innan viku, rauður = ekki
-   * kallaður í lotu síðustu 7 daga (glugginn sem /api/lotur skilar). „Kallaður“ = leiðarvísir, síðuvörður eða Agent-tól (lotu-lok). */
+   * kallaður í lotu síðustu 7 daga (glugginn sem /api/lotur skilar). „Kallaður“ = ræstur (Agent-tól) eða agent-skráin lesin; tillaga
+   * leiðarvísis eða síðuvarðar ein og sér telst ekki síðan 24.12.2026 (tools/lotu-lok.cjs). */
   function stPunktur(live, n) {
     var lv = live && live[n], h = lv && lv.sidast ? (Date.now() - new Date(lv.sidast).getTime()) / 36e5 : null;
     var st = h == null ? 'r' : h <= 24 ? 'g' : h <= 24 * 7 ? 'y' : 'r';
