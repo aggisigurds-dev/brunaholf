@@ -7539,7 +7539,7 @@ function renderWorksites(t){
       <div class="tv-kpis ws-kpis">
         <div class="tv-kpi"><div class="tv-kpi-l">Verkstaðir</div><div class="tv-kpi-v" id="ws-kpi-count">—</div><div class="tv-kpi-x">í ár</div></div>
         <div class="tv-kpi"><div class="tv-kpi-l">Heildartímar</div><div class="tv-kpi-v" id="ws-kpi-hours">—</div><div class="tv-kpi-x">klst · <span id="ws-kpi-ajour">—</span> skráningar</div></div>
-        <div class="tv-kpi ws-kpi-warn"><div class="tv-kpi-l">Án reiknings</div><div class="tv-kpi-v" id="ws-kpi-no-inv">—</div><div class="tv-kpi-x">verkstaðir með tíma og engan reikning</div></div>
+        <div class="tv-kpi ws-kpi-warn"><div class="tv-kpi-l">Án reiknings</div><div class="tv-kpi-v" id="ws-kpi-no-inv">—</div><div class="tv-kpi-x">verkstaðir með tíma síðustu 12 mánuði og engan reikning</div></div>
         <div class="tv-kpi ws-kpi-good"><div class="tv-kpi-l">Reikningur sendur</div><div class="tv-kpi-v" id="ws-kpi-inv-total">—</div><div class="tv-kpi-x" id="ws-kpi-unpaid-x">— ógr.</div></div>
       </div>
 
@@ -7552,6 +7552,7 @@ function renderWorksites(t){
           <div>
             <div class="ws-actions-h">⚠ Vinna en enginn reikningur — útgefa</div>
             <div class="ws-actions-col" id="ws-actions-bill"></div>
+            <div class="ws-actions-col" id="ws-actions-drog" style="margin-top:8px"></div>
           </div>
           <div>
             <div class="ws-actions-h">💰 Reikningur útgefinn en ógreitt — innheimta</div>
@@ -7593,7 +7594,8 @@ function renderWorksites(t){
   $year.appendChild(combinedOpt);
   $year.value = String(selectedYear);
 
-  function renderChips(byStatus, noInvoiceCount){
+  function renderChips(byStatus){
+    const noInvoiceCount = lastData ? lastData.worksites.filter(w => w.an_reiknings).length : 0;   // sama fjöldi og sían sýnir
     const total = (byStatus.unreviewed||0)+(byStatus.review||0)+(byStatus.billing_in_progress||0)+(byStatus.invoiced||0)+(byStatus.not_billable||0);
     const opts = [
       ['all',           'Allt',                total],
@@ -7619,7 +7621,7 @@ function renderWorksites(t){
     const $list = document.getElementById('ws-list');
     let rows = lastData.worksites.slice();
     if (activeFilter === 'no_invoice') {
-      rows = rows.filter(w => (w.invoice_count||0) === 0 && w.hours > 0 && !/almennt|veikindi|sick|work at home/i.test(w.project));
+      rows = rows.filter(w => w.an_reiknings);   // reglan er á þjóninum (worksites.js): sami listi og forsíðan telur
     } else if (activeFilter !== 'all') {
       rows = rows.filter(w => w.status.billing_status === activeFilter);
     }
@@ -7633,8 +7635,8 @@ function renderWorksites(t){
       const st = WS_STATUS_LABEL[w.status.billing_status] || WS_STATUS_LABEL.unreviewed;
       const monthly = Object.keys(w.monthly).sort();
       const maxM = Math.max(0.001, ...Object.values(w.monthly));
-      const isNonBillable = /almennt|veikindi|sick|work at home/i.test(w.project);
-      const hasInvoice  = (w.invoice_count || 0) > 0;
+      const isNonBillable = w.rukkanlegt === false;   // eigið félag, veikindi, yfirbygging (js/tima-flokkar.js)
+      const hasInvoice  = (w.invoice_count || 0) > 0 || (w.invoice_unpaid || 0) > 0;
       const fullyPaid   = hasInvoice && (w.invoice_unpaid || 0) === 0;
       const monthLabels = monthly.map(m => {
         const month = parseInt(m.slice(5,7),10);
@@ -7687,9 +7689,9 @@ function renderWorksites(t){
               <span>${w.ajour_registrations ? `<strong>${w.ajour_registrations.toLocaleString('is-IS')}</strong> Ajour skráningar · ` : ''}${w.first} → ${w.last}</span>
             </div>
             <div class="ws-card-billing">
-              ${w.invoice_count > 0
-                ? `<span class="ws-bill-pill ws-bill-ok">💰 ${w.invoice_count} reikning${w.invoice_count===1?'ur':'ar'} · ${(w.invoice_total).toLocaleString('is-IS')} kr ${w.invoice_unpaid>0 ? `<span class="ws-bill-unpaid">· ógr.: ${w.invoice_unpaid.toLocaleString('is-IS')} kr</span>` : ''}${w.retention_held>0 ? `<span class="ws-bill-retention" title="Áætlaður öryggisfé halda — ekki gjaldfallinn">· haldið: ${w.retention_held.toLocaleString('is-IS')} kr</span>` : ''}${w.bank_covered_hidden>0 ? `<span class="ws-bill-bank" title="Komin inn í banka en Payday ekki uppfært">· greitt í banka: ${w.bank_covered_hidden.toLocaleString('is-IS')} kr</span>` : ''}</span>`
-                : (/almennt|veikindi|sick|work at home/i.test(w.project)
+              ${hasInvoice
+                ? `<span class="ws-bill-pill ws-bill-ok" title="Allar tölur án vsk. Ógreitt: sama regla og Skuldunautar, öll ár.">💰 ${w.invoice_count} reikning${w.invoice_count===1?'ur':'ar'} · ${(w.invoice_total).toLocaleString('is-IS')} kr án vsk ${w.invoice_unpaid>0 ? `<span class="ws-bill-unpaid">· ógr.: ${w.invoice_unpaid.toLocaleString('is-IS')} kr</span>` : ''}${w.retention_held>0 ? `<span class="ws-bill-retention" title="Áætlað geymslufé af reikningum verkstaðarins. Reikningurinn telst útistandandi í heild.">· þar af áætlað geymslufé: ${w.retention_held.toLocaleString('is-IS')} kr</span>` : ''}${w.bank_covered_hidden>0 ? `<span class="ws-bill-bank" title="Komin inn í banka en Payday ekki uppfært">· greitt í banka: ${w.bank_covered_hidden.toLocaleString('is-IS')} kr</span>` : ''}</span>`
+                : (isNonBillable
                     ? '<span class="ws-bill-pill ws-bill-na">— ekki rukkanlegt</span>'
                     : '<span class="ws-bill-pill ws-bill-warn">⚠ enginn reikningur tengdur</span>')}
               <button class="ws-link-add" data-action="map-customer">+ Tengja viðskiptavin</button>
@@ -7822,40 +7824,57 @@ function renderWorksites(t){
     document.getElementById('ws-kpi-ajour').textContent = (s.total_ajour_registrations||0).toLocaleString('is-IS');
     document.getElementById('ws-kpi-no-inv').textContent = s.worksites_with_no_invoice || 0;
     document.getElementById('ws-kpi-inv-total').textContent = ((s.total_invoiced||0)/1e6).toFixed(1) + 'M kr';
-    document.getElementById('ws-kpi-unpaid-x').textContent = ((s.total_unpaid||0)).toLocaleString('is-IS') + ' kr ógr.';
+    document.getElementById('ws-kpi-unpaid-x').textContent = 'án vsk · ' + ((s.total_unpaid_m_vsk||0)).toLocaleString('is-IS') + ' kr ógr. með vsk';
   }
 
+  const fmtDags = d => d ? String(d).slice(0,10).split('-').reverse().join('.') : '—';
   function renderActions(){
     if (!lastData) return;
-    const NON = /almennt|veikindi|sick|work at home/i;
-    const billable = lastData.worksites.filter(w => !NON.test(w.project) && w.hours > 0);
-    const needsBilling = billable
-      .filter(w => (w.invoice_count||0) === 0)
-      .sort((a,b) => b.hours - a.hours)
-      .slice(0, 8);
-    const needsCollection = billable
+    // 24.12.2026: listarnir koma af þjóninum. „Enginn reikningur" telur síðustu 12 mánuði (sama tala og á forsíðu), falin verk sjást í einni línu;
+    // ógreitt er sama regla og Skuldunautar og reikningur sem á engan verkstað í listanum fær eigin línu.
+    const byName = new Map(lastData.worksites.map(w => [w.project, w]));
+    const anReiknings = lastData.an_reiknings || [];
+    const needsBilling = anReiknings.filter(a => !a.falid).map(a => ({ ...(byName.get(a.project) || {}), ...a }));
+    const falin = anReiknings.filter(a => a.falid);
+    const medDrog = lastData.worksites.filter(w => w.osend_drog).sort((a,b) => b.osend_drog.kr_m_vsk - a.osend_drog.kr_m_vsk);
+    const needsCollection = lastData.worksites
       .filter(w => (w.invoice_unpaid||0) > 0)
-      .sort((a,b) => (b.invoice_unpaid||0) - (a.invoice_unpaid||0))
-      .slice(0, 8);
+      .sort((a,b) => (b.invoice_unpaid||0) - (a.invoice_unpaid||0));
+    const anVerkstadar = lastData.an_verkstadar || [];
     const card = document.getElementById('ws-actions-card');
-    if (!needsBilling.length && !needsCollection.length) { card.hidden = true; return; }
+    if (!needsBilling.length && !needsCollection.length && !anVerkstadar.length && !medDrog.length) { card.hidden = true; return; }
     card.hidden = false;
     document.getElementById('ws-actions-bill').innerHTML = needsBilling.length ? needsBilling.map(w => `
       <a class="ws-action-item" href="#" data-jump="${escapeAttr(w.project)}">
         <span class="ws-action-name">${escapeHtml(w.project)}</span>
-        <span class="ws-action-meta"><strong>${w.hours.toLocaleString('is-IS')}</strong> klst · ${w.days} dagar · ${w.staff_count} starfsmenn</span>
+        <span class="ws-action-meta"><strong>${w.hours.toLocaleString('is-IS')}</strong> klst síðustu 12 mánuði · síðast ${fmtDags(w.last)}</span>
+        ${w.osend_drog ? `<span class="ws-action-sub">ósend drög til (${escapeHtml(w.osend_drog.manudir.join(', '))})</span>` : ''}
         ${w.ajour_registrations ? `<span class="ws-action-sub">${w.ajour_registrations.toLocaleString('is-IS')} Ajour skráningar</span>` : ''}
       </a>
-    `).join('') : '<div class="ws-action-empty">— Allt í lagi hér.</div>';
+    `).join('') + (falin.length ? `<div class="ws-action-sub" style="padding:2px 4px">🙈 ${falin.length} falin í Kröfum & Tekjum: ${escapeHtml(falin.map(a => a.project).join(', '))}</div>` : '') : '<div class="ws-action-empty">— Allt í lagi hér.</div>';
+    // Verk sem hefur fengið reikning getur samt átt ósend drög (nýr mánuður) — þau mega ekki hverfa þótt verkið detti úr listanum að ofan.
+    document.getElementById('ws-actions-drog').innerHTML = medDrog.length ? '<div class="ws-actions-h">📄 Ósend drög (með vsk)</div>' + medDrog.map(w => `
+      <a class="ws-action-item" href="#" data-jump="${escapeAttr(w.project)}">
+        <span class="ws-action-name">${escapeHtml(w.project)}</span>
+        <span class="ws-action-meta">${w.osend_drog.kr_m_vsk.toLocaleString('is-IS')} kr · ${escapeHtml(w.osend_drog.manudir.join(', '))}</span>
+      </a>`).join('') : '';
     document.getElementById('ws-actions-collect').innerHTML = needsCollection.length ? needsCollection.map(w => `
       <a class="ws-action-item" href="#" data-jump="${escapeAttr(w.project)}">
         <span class="ws-action-name">${escapeHtml(w.project)}</span>
-        <span class="ws-action-meta"><strong>${(w.invoice_unpaid/1e6).toFixed(1)}M kr</strong> ógr. · ${w.invoice_count} reikning${w.invoice_count===1?'ur':'ar'}</span>
+        <span class="ws-action-meta"><strong>${w.invoice_unpaid_m_vsk.toLocaleString('is-IS')} kr</strong> ógr. með vsk · ${(w.invoices||[]).filter(i => i.ogreitt > 0).map(i => 'R-' + escapeHtml(String(i.tilvisun)) + (i.fjoldi_verkstada > 1 ? ' (óvíst hvaða verkstaður)' : '')).join(', ')}</span>
         ${w.mapped_customers && w.mapped_customers.length ? `<span class="ws-action-sub">${escapeHtml(w.mapped_customers.join(', '))}</span>` : ''}
       </a>
-    `).join('') : '<div class="ws-action-empty">— Engir reikningar í vanskilum 🎉</div>';
+    `).join('') : (anVerkstadar.length ? '' : '<div class="ws-action-empty">— Engir reikningar í vanskilum 🎉</div>');
+    const $innh = document.getElementById('ws-actions-collect');
+    if (anVerkstadar.length) $innh.insertAdjacentHTML('beforeend', '<div class="ws-actions-h">Ógreitt utan verkstaðalistans</div>' + anVerkstadar.map(r => `
+      <div class="ws-action-item" data-an-verkstadar="${escapeAttr(String(r.tilvisun))}">
+        <span class="ws-action-name">R-${escapeHtml(String(r.tilvisun))} · ${escapeHtml(r.customer || '')}</span>
+        <span class="ws-action-meta"><strong>${r.ogreitt_m_vsk.toLocaleString('is-IS')} kr</strong> ógr. með vsk · gjalddagi ${fmtDags(r.gjalddagi)}</span>
+        <span class="ws-action-sub">${r.verkstadur ? escapeHtml(r.verkstadur) + ' (engir tímar á þessu ári)' : 'enginn verkstaður tengdur'}</span>
+      </div>`).join(''));
+    if (needsCollection.length || anVerkstadar.length) $innh.insertAdjacentHTML('beforeend', `<div class="ws-action-meta" style="padding:2px 4px">Samtals ${(lastData.summary.total_unpaid_m_vsk||0).toLocaleString('is-IS')} kr með vsk (${(lastData.summary.total_unpaid||0).toLocaleString('is-IS')} án vsk) · ${lastData.summary.total_unpaid_n||0} reikningar · sama tala og Skuldunautar</div>`);
 
-    card.querySelectorAll('.ws-action-item').forEach(a => a.addEventListener('click', e => {
+    card.querySelectorAll('.ws-action-item[data-jump]').forEach(a => a.addEventListener('click', e => {
       e.preventDefault();
       const proj = a.dataset.jump;
       const target = document.querySelector(`.ws-card[data-project="${CSS.escape(proj)}"]`);
@@ -7887,7 +7906,7 @@ function renderWorksites(t){
       document.getElementById('ws-yr-label').textContent = lastData.summary.year;
       document.getElementById('ws-meta').textContent = `${lastData.summary.total_worksites} verkstaðir · ${lastData.summary.total_hours.toLocaleString('is-IS')} klst · ${(lastData.summary.total_ajour_registrations||0).toLocaleString('is-IS')} Ajour skráningar · ${lastData.summary.total_days} virkir dagar`;
       renderSummary(lastData.summary);
-      renderChips(lastData.summary.by_status, lastData.summary.worksites_with_no_invoice);
+      renderChips(lastData.summary.by_status);
       renderActions();
       renderList();
     } finally {
@@ -7895,7 +7914,7 @@ function renderWorksites(t){
     }
   }
 
-  $year.addEventListener('change', e => { selectedYear = parseInt(e.target.value,10); load(false); });
+  $year.addEventListener('change', e => { selectedYear = e.target.value === 'combined' ? 'combined' : parseInt(e.target.value,10); load(false); });
   $refresh.addEventListener('click', () => load(true));
   $q.addEventListener('input', e => { qVal = e.target.value.trim(); renderList(); });
 
@@ -8486,12 +8505,16 @@ function renderReikningagerd(t){
     // KPIs
     document.getElementById('rg-k-count').textContent = sites.length;
     document.getElementById('rg-k-count-sub').textContent = `${regular.length} Tímavera · ${gata.length} Gata`;
-    document.getElementById('rg-k-no-inv').textContent = sites.filter(w => (w.hours||0) > 0 && (w.invoice_count||0) === 0).length;
-    const invTotal = sites.reduce((a,w) => a + (w.invoice_total||0), 0);
-    const invUnpaid = sites.reduce((a,w) => a + (w.invoice_unpaid||0), 0);
-    document.getElementById('rg-k-inv').textContent = fmtIsk(invTotal);
-    document.getElementById('rg-k-inv-sub').textContent = `${sites.reduce((a,w) => a + (w.invoice_count||0), 0)} reikningar`;
-    document.getElementById('rg-k-unpaid').textContent = fmtIsk(invUnpaid);
+    // 24.12.2026: hver reikningur einu sinni (sami reikningur getur hangið á fleiri en einum verkstað greiðandans); ógreitt = sama tala og Skuldunautar.
+    document.getElementById('rg-k-no-inv').textContent = sites.filter(w => w.an_reiknings).length;
+    const einstakir = new Map();
+    for (const w of sites) for (const i of (w.invoices||[])) if (!i.annad_ar) einstakir.set(i.id, i);
+    const texti = (id, haus, undir) => { const k = document.getElementById(id).parentElement; k.querySelector('.rg-kpi-l').textContent = haus; if (undir) k.querySelector('.rg-kpi-x').textContent = undir; };
+    texti('rg-k-inv', 'Reikningar (án vsk)');
+    document.getElementById('rg-k-inv').textContent = fmtIsk([...einstakir.values()].reduce((a,i) => a + (i.amount||0), 0));
+    document.getElementById('rg-k-inv-sub').textContent = `${einstakir.size} reikningar`;
+    texti('rg-k-unpaid', 'Ógreitt (með vsk)', 'öll verk og öll ár · sama tala og Skuldunautar');
+    document.getElementById('rg-k-unpaid').textContent = fmtIsk((lastData.summary||{}).total_unpaid_m_vsk||0);
   }
 
   // expose for the calculator modal to use later
@@ -14609,7 +14632,7 @@ async function renderHreyfingar(t){
     document.getElementById('hy-cards').innerHTML=[
       `<div class="nl-card"><div class="nl-card-l">Reikningað ${ar||'í allt'}</div><div class="nl-card-v">${kr(T.invoiced)}</div></div>`,
       `<div class="nl-card"><div class="nl-card-l">Greitt (Payday) ${ar||'í allt'}</div><div class="nl-card-v" style="color:var(--green)">${kr(T.paid)}</div></div>`,
-      `<div class="nl-card"><div class="nl-card-l">Útistandandi staða í dag</div><div class="nl-card-v" style="color:var(--red-dark)">${kr(T.balance)}</div><div class="nl-card-s">skv. Payday · ${T.customer_count} fyrirtæki · óháð árssíu</div></div>`,
+      `<div class="nl-card"><div class="nl-card-l">Útistandandi staða í dag</div><div class="nl-card-v" style="color:var(--red-dark)">${kr(T.ogreitt??T.balance)}</div><div class="nl-card-s">${T.ogreitt_n??''} reikningar · sama tala og Skuldunautar · óháð árssíu${T.inneign?' · inneign kúnna '+kr(T.inneign):''}</div></div>`,
       `<div class="nl-card"><div class="nl-card-l">þar af í banka ${ar||'í allt'}</div><div class="nl-card-v" style="color:var(--blue)">${kr(T.bank_paid)}</div><div class="nl-card-s">kröfur + millifærslur</div></div>`,
     ].join('');
 
@@ -14633,7 +14656,7 @@ async function renderHreyfingar(t){
       const isHid=hidden.has(c.kt);
       const rows=c.movements.map(m=>{
         const isBank=m.kind==='banki', isPay=m.kind==='greidsla';
-        const label0=isBank?'🏦 Innborgun (banki)':isPay?(m.via==='handvirkt'?'✋ Merkt greitt (dags óþekkt)':'💰 Greitt (Payday)'):(KIND[m.kind]||m.kind);
+        const label0=isBank?'🏦 Innborgun (banki)':isPay?({handvirkt:'✋ Merkt greitt (dags óþekkt)',falid:'🙈 Falinn, ekki talinn með',bankatenging:'🏦 Greitt í banka'}[m.via]||'💰 Greitt (Payday)'):(KIND[m.kind]||m.kind);
         // 16.10.2026 (Agnar: „opna reikningana úr hreyfingarlistanum"): Payday-raðir með númeri verða hlekkur á
         // /api/payday-invoice-pdf?tilvisun=N (PDF-ið sjálft úr Payday, GET /invoices/{id}/pdf) — bæði tegund og tilvísun.
         const pdfHref=(!isBank && m.src==='payday' && m.ref && !/^#/.test(String(m.ref)))?('/api/payday-invoice-pdf?tilvisun='+encodeURIComponent(m.ref)):'';
@@ -14752,7 +14775,7 @@ async function renderKrofur(t){
       <h3 class="kf-sec" data-sec="wsbill">Brunahólf verkstaðir — reikningsstaða <span class="kf-note" id="kf-wsbill-note"></span></h3>
       <div id="kf-wsbill"></div>
 
-      <h3 class="kf-sec" data-sec="sl">Slökkvitæki — kröfur &amp; sala <span class="kf-note">(POS · dkPlus)</span></h3>
+      <h3 class="kf-sec" data-sec="sl">Slökkvitæki — kröfur &amp; sala <span class="kf-note">(POS · Payday)</span></h3>
       <div id="kf-sl-cards" class="kf-cards"></div>
 
       <h3 class="kf-sec" data-sec="daily">Dagleg afgreiðsla — staðgreitt <span class="kf-note" id="kf-daily-note"></span></h3>
@@ -14874,12 +14897,17 @@ async function renderKrofur(t){
       const r = await fetch('/api/krofur-yfirlit', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(Object.assign({action:'save', inv_key}, patch))});
       if(!r.ok) throw new Error(await r.text());
       // reflect locally without a full refetch
-      const pools = [DATA.rows||[], (DATA.slokk&&DATA.slokk.uncollected)||[], (DATA.slokk&&DATA.slokk.inspections&&DATA.slokk.inspections.companies)||[]];
+      const pools = [allar(), (DATA.slokk&&DATA.slokk.uncollected)||[], (DATA.slokk&&DATA.slokk.inspections&&DATA.slokk.inspections.companies)||[]];
       let row=null; for(const p of pools){ row = p.find(x=>x.inv_key===inv_key); if(row) break; }
       if(row){ if('hidden' in patch) row.hidden=patch.hidden; if('flagged' in patch) row.flagged=patch.flagged; if('amount_override' in patch){ row.amount_override=patch.amount_override==null?null:Number(patch.amount_override); row.amount = row.amount_override!=null?row.amount_override:row.base_amount; } if('note' in patch) row.note=patch.note; }
       recompute(); paint();
     }catch(e){ alert('Villa við vistun: '+(e.message||e)); }
   }
+
+  // 24.12.2026: ógreitt er óháð árinu sem er valið. DATA.onnur_ar = ógreiddar kröfur með gjalddaga á öðru ári; án þeirra stæði 0 kr 1. janúar.
+  const allar = () => (DATA.rows||[]).concat(DATA.onnur_ar||[]);
+  const arId = r => String(r.gjalddagi||'').slice(0,4) || 'án gjalddaga';
+  const arLina = rows => { const m={}; rows.forEach(r=>{ const k=arId(r); (m[k]=m[k]||[0,0])[0]++; m[k][1]+=r.amount; }); return Object.keys(m).sort().map(k=>`${k}: ${m[k][0]} · ${kr(m[k][1])}`).join(' · '); };
 
   // Recompute Brunahólf summary client-side so edits/hides update totals live.
   // Mirrors the endpoint: hidden + cancelled + credit-notes are excluded from totals.
@@ -14887,12 +14915,14 @@ async function renderKrofur(t){
     const today = DATA.today;
     const all = (DATA.rows||[]);
     const vis = all.filter(r=>!r.hidden && !r.excluded);
-    const s = {count:vis.length, hidden_count:all.filter(r=>r.hidden).length, cancelled_count:all.filter(r=>r.cancelled&&!r.hidden).length, dup_count:all.filter(r=>r.dup&&!r.hidden).length, invoiced:0, paid:0, outstanding:0, overdue:0, overdue_count:0, paid_count:0};
+    const s = {count:vis.length, hidden_count:all.filter(r=>r.hidden).length, cancelled_count:all.filter(r=>r.cancelled&&!r.hidden).length, dup_count:all.filter(r=>r.dup&&!r.hidden).length, invoiced:0, paid:0, outstanding:0, outstanding_count:0, overdue:0, overdue_count:0, paid_count:0};
     for(const r of vis){
       s.invoiced += r.amount;
       if(r.paid){ s.paid += r.amount; s.paid_count++; }
-      else { s.outstanding += r.amount; }
-      if(!r.paid && r.gjalddagi && r.gjalddagi < today){ s.overdue += r.amount; s.overdue_count++; }
+    }
+    for(const r of allar().filter(r=>!r.hidden && !r.excluded && !r.paid)){
+      s.outstanding += r.amount; s.outstanding_count++;
+      if(r.gjalddagi && r.gjalddagi < today){ s.overdue += r.amount; s.overdue_count++; }
     }
     DATA.summary = s;
   }
@@ -14900,13 +14930,15 @@ async function renderKrofur(t){
   function cards(){
     const s = DATA.summary||{};
     const C = (id,label,val,cls,extra) => `<div class="kf-card ${filter===id?'on':''}" data-filter="${id}"><span class="kf-exp">${filter===id?'▲ falið':'▾ sundurliðun'}</span><div class="kf-cl">${label}</div><div class="kf-cv ${cls}">${kr(val)}</div><div class="kf-cx">${extra}</div></div>`;
-    const openCount = Math.max(0,(s.count||0)-(s.paid_count||0));   // unpaid (visible) kröfur
+    const openCount = s.outstanding_count||0;   // ógreiddar kröfur allra ára
+    const onnur = (DATA.onnur_ar||[]).filter(r=>!r.hidden && !r.paid);
+    const arTexti = onnur.length ? ' · þar af frá öðrum árum: '+esc(arLina(onnur)) : '';
     const allOverdue = openCount>0 && (s.overdue_count||0)===openCount && s.overdue===s.outstanding;
     const odPct = s.outstanding ? Math.round((s.overdue/s.outstanding)*100) : 0;
     $('kf-bh-cards').innerHTML =
       C('all','Útgefið '+YEAR, s.invoiced, 'blue', (s.count||0)+' gildar kröfur'+(s.dup_count?` · ${s.dup_count} tvítekningar sleppt`:'')+(s.cancelled_count?` · ${s.cancelled_count} afturkallaðar`:'')+(s.hidden_count?` · ${s.hidden_count} falin`:'')) +
       C('paid','Greitt', s.paid, 'green', (s.paid_count||0)+' greiddar') +
-      C('open','Útistandandi', s.outstanding, 'red', (openCount)+' ógreiddar kröfur'+(allOverdue?' · allt komið fram yfir gjalddaga':'')) +
+      C('open','Útistandandi', s.outstanding, 'red', (openCount)+' ógreiddar kröfur, öll ár'+arTexti+(allOverdue?' · allt komið fram yfir gjalddaga':'')) +
       C('overdue','Útrunnið', s.overdue, 'amber', (s.overdue_count||0)+' af '+openCount+' ógreiddum'+(openCount?` · ${odPct}% af útistandandi`:'')+' komnar fram yfir gjalddaga');
     $('kf-bh-cards').querySelectorAll('.kf-card').forEach(c=> c.onclick=()=>{ const f=c.dataset.filter; filter = (filter===f && f!=='all')?'all':f; paint(); const el=$('kf-bh-detail'); if(el&&filter!=='all') el.scrollIntoView({behavior:'smooth',block:'nearest'}); });
   }
@@ -14918,11 +14950,11 @@ async function renderKrofur(t){
     const host = $('kf-bh-detail'); if(!host) return;
     if(filter==='all'){ host.innerHTML=''; return; }
     const today = DATA.today;
-    let rows = (DATA.rows||[]).filter(r=>!r.hidden && !r.excluded);
+    let rows = (filter==='paid' ? (DATA.rows||[]) : allar()).filter(r=>!r.hidden && !r.excluded);
     if(filter==='open')       rows = rows.filter(r=>!r.paid);
     else if(filter==='overdue') rows = rows.filter(r=>r.overdue);
     else if(filter==='paid')  rows = rows.filter(r=>r.paid);
-    else if(filter==='flag')  rows = (DATA.rows||[]).filter(r=>r.flagged);
+    else if(filter==='flag')  rows = allar().filter(r=>r.flagged);
     rows = rows.slice().sort((a,b)=>b.amount-a.amount);
     const tot = rows.reduce((t,r)=>t+r.amount,0);
     const title = {open:'Útistandandi — ógreiddar kröfur',overdue:'Útrunnið — komnar fram yfir gjalddaga',paid:'Greitt',flag:'Til skoðunar'}[filter]||'Kröfur';
@@ -14938,9 +14970,10 @@ async function renderKrofur(t){
   function slokkCards(){
     const s = DATA.slokk;
     if(!s){ $('kf-sl-cards').innerHTML = '<div class="kf-card static"><div class="kf-cl">Slökkvitæki</div><div class="kf-cx">Engin sölugögn</div></div>'; return; }
+    const slOgr = (s.uncollected||[]).filter(r=>!r.hidden);
     const C = (label,val,cls,extra) => `<div class="kf-card static"><div class="kf-cl">${label}</div><div class="kf-cv ${cls}">${kr(val)}</div><div class="kf-cx">${extra}</div></div>`;
     $('kf-sl-cards').innerHTML =
-      C('Reikningur (kröfur út)', s.reikningur_sent, 'red', `${s.reikningur_count} sölur · ${s.sent_to_dk} í dkPlus`) +
+      C('Reikningur (kröfur út)', s.reikningur_sent, 'red', `${s.reikningur_count} sölur · ${s.uncollected_total==null?'ógreitt ómælt':'ógreitt '+kr(slOgr.reduce((t,r)=>t+r.amount,0))+' ('+slOgr.length+')'}`) +
       C('Staðgreitt (afgr.)', s.stadgreitt, 'green', `${s.stadgreitt_count} sölur`) +
       C('Greitt síðar', s.greitt_sidar, 'amber', `${s.greitt_sidar_count} sölur`) +
       C('Sala samtals', s.sala_total, 'blue', 'öll final sala '+YEAR);
@@ -14969,11 +15002,12 @@ async function renderKrofur(t){
     const u = (DATA.slokk&&DATA.slokk.uncollected)||[];
     const vis = u.filter(r=>!r.hidden);
     const tot = vis.reduce((t,r)=>t+r.amount,0);
-    $('kf-unc-note').textContent = `${vis.length} reikningssölur · ${kr(tot)} · greiðslustaða í dkPlus`;
+    if(!DATA.slokk || DATA.slokk.uncollected_total==null){ $('kf-unc-note').textContent='ómælt'; $('kf-uncollected').innerHTML='<div class="kf-note" style="padding:8px">Náði ekki í ógreiddar kröfur Slökkvitækis. Ýttu á Sækja til að reyna aftur.</div>'; return; }
+    $('kf-unc-note').textContent = `${vis.length} ógreiddar kröfur · ${kr(tot)} með vsk · staða úr Payday, öll ár`;
     if(!vis.length){ $('kf-uncollected').innerHTML='<div class="kf-note" style="padding:8px">Engar óinnheimtar reikningssölur.</div>'; return; }
     $('kf-uncollected').innerHTML = vis.map(r=>`<div class="kf-row ${r.flagged?'flag-r':''}" data-k="${esc(r.inv_key)}">
       <div class="kf-rn">${esc(r.customer_name)} ${r.flagged?'<span class="kf-badge kf-b-flag">⚠️ Skoða</span>':''}
-        <small>R-${esc(String(r.num||''))} · ${String(r.created_at||'').slice(0,10).split('-').reverse().join('/')}${r.kt?(' · '+esc(r.kt)):''} · ${r.sent_to_dk?'✓ í dkPlus':'ekki í dkPlus'}</small>
+        <small>R-${esc(String(r.num||''))} · ${String(r.created_at||'').slice(0,10).split('-').reverse().join('/')}${r.kt?(' · '+esc(r.kt)):''} ${r.krafa_sent?' · krafa send '+r.krafa_sent.split('-').reverse().join('/'):''}${r.dagar!=null?' · '+r.dagar+' dagar':''}${r.i_bid?' · í bið':''}</small>
         ${r.note?`<div class="kf-note-l">📝 ${esc(r.note)}</div>`:''}
       </div>
       <div class="kf-amt"><input type="text" value="${num(r.amount)}" data-amt></div>
@@ -15025,7 +15059,7 @@ async function renderKrofur(t){
       let t=0; (invs||[]).forEach(i=>{ const st=String(i.status||'').toLowerCase(); if(st.includes('cancel')||st.includes('credit')||st.includes('kredit')||Number(i.amount)<0) return;
         if(String(i.tilvisun).includes('.') && pk.has(String(i.tilvisun).replace(/\.0+$/,''))) return; t+=Number(i.amount)||0; }); return t; };
     const RATE=9951*1.24;
-    const all=(WSD.worksites||[]).filter(w=>!NB.test(w.project||'') && ((w.hours||0)>0 || (w.invoice_count||0)>0))
+    const all=(WSD.worksites||[]).filter(w=>!NB.test(w.project||'') && ((w.hours||0)>0 && w.rukkanlegt!==false || (w.invoice_count||0)>0))   // rukkanlegt: eigið félag og innri fötur út (js/tima-flokkar.js)
       .map(w=>({...w, _meta:metaOf(w), _t:cleanTot(w.invoices)}));
     const hiddenWs=all.filter(w=>w._meta.hidden);
     const shown=all.filter(w=>!w._meta.hidden);
@@ -15034,7 +15068,8 @@ async function renderKrofur(t){
     const billed=shown.filter(w=>(w.invoice_count||0)>0).sort((a,b)=>b._t-a._t);
     const unbilled=shown.filter(w=>!(w.invoice_count||0) && (w.hours||0)>0).sort((a,b)=>estOf(b)-estOf(a));
     const estU=unbilled.reduce((t,w)=>t+estOf(w),0);
-    const bTot=billed.reduce((t,w)=>t+w._t,0);
+    // Reikningur sem hangir á fleiri en einum verkstað sama greiðanda telst einu sinni í heildinni.
+    const bTot=cleanTot([...new Map(billed.flatMap(w=>w.invoices||[]).map(i=>[(i.source||'')+'|'+i.tilvisun,i])).values()]);
     $('kf-wsbill-note').textContent=`${billed.length} reikningað · ${unbilled.length} bara klst (≈ ${kr(estU)} óreikningað)`+(hiddenWs.length?` · ${hiddenWs.length} falið`:'');
     const acts=w=>`<span class="kf-wsact"><button class="kf-btn" data-ws-note="${esc(w.project)}" title="Minnispunktur">📝</button><button class="kf-btn" data-ws-hide="${esc(w.project)}" title="Fela / fjarlægja úr yfirliti">🙈</button></span>`;
     const noteL=w=> w._meta.note?`<div class="kf-note-l">📝 ${esc(w._meta.note)}</div>`:'';
@@ -15082,9 +15117,12 @@ async function renderKrofur(t){
     const bh = new Map((DATA.byMonth||[]).map(m=>[m.month,m]));
     const sl = new Map(((DATA.slokk&&DATA.slokk.byMonth)||[]).map(m=>[m.month,m]));
     const all = [...new Set([...bh.keys(), ...sl.keys()])].sort();
-    if(!all.length){ $('kf-months').innerHTML='<div class="kf-note">Engin gögn.</div>'; return; }
+    // Ógreitt frá öðrum árum fær eigin línu: mánuðirnir eru valda árið, en skuldin er til þótt árið sé nýtt.
+    const annadAr = [(DATA.onnur_ar||[]).filter(r=>!r.hidden&&!r.paid).reduce((t,r)=>t+r.amount,0),
+      ((DATA.slokk&&DATA.slokk.uncollected)||[]).filter(r=>!r.hidden && String(r.created_at||'').slice(0,4)!==String(DATA.year)).reduce((t,r)=>t+r.amount,0)];
+    if(!all.length && !annadAr[0] && !annadAr[1]){ $('kf-months').innerHTML='<div class="kf-note">Engin gögn.</div>'; return; }
     const pick = (b,s)=> moMode==='received' ? [b.received||0, s.stadgreitt||0]
-                       : moMode==='unpaid'   ? [b.outstanding||0, s.reikningur||0]
+                       : moMode==='unpaid'   ? [b.outstanding||0, s.ogreitt||0]
                        : [b.invoiced||0, s.revenue||0];
     // Mockup 08: „mánaðarspjöldin verða tafla" — raðir: mánuður · klofin súla
     // (navy Brunahólf / gull Slökkvitæki) · Brunahólf · Slökkvitæki · ógreitt,
@@ -15093,7 +15131,7 @@ async function renderKrofur(t){
     const rows = all.map(m=>{
       const b = bh.get(m)||{}, s = sl.get(m)||{};
       const [bhV, slV] = pick(b,s);
-      const un = (b.outstanding||0) + (s.reikningur||0);
+      const un = (b.outstanding||0) + (s.ogreitt||0);
       tBh+=bhV; tSl+=slV; tUn+=un;
       const sum = bhV+slV;
       const bhPct = sum>0 ? Math.round(bhV/sum*100) : 0;
@@ -15112,6 +15150,13 @@ async function renderKrofur(t){
         <span class="kf-monum">Slökkvitæki</span>
         <span class="kf-monum">Ógreitt</span>
       </div>`;
+    const annad = (annadAr[0]||annadAr[1]) ? `<div class="kf-mo" style="cursor:default" title="Ógreiddar kröfur með gjalddaga á öðru ári">
+        <span class="kf-mo-l">Önnur ár</span><span class="kf-mobar" style="background:none"></span>
+        <span class="kf-monum ky-num">${moMode==='unpaid'&&annadAr[0]?kr(annadAr[0]):'—'}</span>
+        <span class="kf-monum ky-num">${moMode==='unpaid'&&annadAr[1]?kr(annadAr[1]):'—'}</span>
+        <span class="kf-monum kf-mo-un ky-num">${kr(annadAr[0]+annadAr[1])}</span>
+      </div>` : '';
+    tUn += annadAr[0]+annadAr[1]; if(moMode==='unpaid'){ tBh += annadAr[0]; tSl += annadAr[1]; }
     const totals = `<div class="kf-mototals">
         <span class="kf-mo-l" style="color:var(--gold)">Samtals</span>
         <span class="kf-mobar" style="background:none"></span>
@@ -15119,8 +15164,8 @@ async function renderKrofur(t){
         <span class="kf-monum ky-num">${kr(tSl)}</span>
         <span class="kf-monum ky-num">${tUn?kr(tUn):'—'}</span>
       </div>`;
-    $('kf-months').innerHTML = `<div class="kf-motbl">${head}${rows}${totals}</div>`;
-    $('kf-months').querySelectorAll('.kf-mo').forEach(el=> el.onclick=()=>{ moSel = (moSel===el.dataset.mo)?null:el.dataset.mo; months(); });
+    $('kf-months').innerHTML = `<div class="kf-motbl">${head}${annad}${rows}${totals}</div>`;
+    $('kf-months').querySelectorAll('.kf-mo[data-mo]').forEach(el=> el.onclick=()=>{ moSel = (moSel===el.dataset.mo)?null:el.dataset.mo; months(); });
     moDetail();
   }
 
@@ -15135,7 +15180,7 @@ async function renderKrofur(t){
       : (r.month===mo)));
     bhRows.sort((a,b)=>b.amount-a.amount);
     const bhTot = bhRows.reduce((t,r)=>t+r.amount,0);
-    let slRows = ((DATA.slokk&&DATA.slokk.sales)||[]).filter(r=> r.month===mo && (rec ? r.method!=='reikningur' : unp ? r.method==='reikningur' : true));
+    let slRows = ((DATA.slokk&&DATA.slokk.sales)||[]).filter(r=> r.month===mo && (rec ? r.method!=='reikningur' : unp ? r.ogreitt : true));
     slRows.sort((a,b)=>b.amount-a.amount);
     const slTot = slRows.reduce((t,r)=>t+r.amount,0);
     const METH = {reikningur:'reikningur',stadgreitt:'staðgreitt',greitt_sidar:'greitt síðar'};
@@ -15145,7 +15190,7 @@ async function renderKrofur(t){
     const slList = slRows.length ? slRows.map(r=>`<div class="kf-mod-r"><span>${esc(r.customer||'—')} <small>R-${esc(String(r.num||''))} · ${METH[r.method]||esc(r.method||'')} · ${r.date ? r.date.split('-').reverse().join('/') : ''}</small></span><b>${kr(r.amount)}</b></div>`).join('') : '<div class="kf-note">Engar sölur.</div>';
     host.innerHTML = `<div class="kf-mod">
       <h4>${esc(mlabel(mo))} — ${rec?'innkomið (greitt í mánuðinum)':unp?'ógreitt (bíður greiðslu)':'útgefið'}</h4>
-      <div class="kf-note">${rec?'Eftir greiðsludegi · Slökkvitæki staðgreitt':unp?'Ógreiddar kröfur mánaðarins · Slökkvitæki reikningssölur (bíða dkPlus)':'Brunahólf eftir gjalddaga · Slökkvitæki eftir söludegi'} · ✓ greitt / ● ógreitt sýnir hver hefur borgað</div>
+      <div class="kf-note">${rec?'Eftir greiðsludegi · Slökkvitæki staðgreitt':unp?'Ógreiddar kröfur mánaðarins · bæði félög, staða úr Payday':'Brunahólf eftir gjalddaga · Slökkvitæki eftir söludegi'} · ✓ greitt / ● ógreitt sýnir hver hefur borgað</div>
       <div class="kf-mod-cols">
         <div class="kf-mod-col"><h5>🔥 Brunahólf (${bhRows.length})</h5>${bhList}<div class="kf-mod-tot"><span>Samtals</span><span>${kr(bhTot)}</span></div></div>
         <div class="kf-mod-col"><h5>🧯 Slökkvitæki (${slRows.length})</h5>${slList}<div class="kf-mod-tot"><span>Samtals</span><span>${kr(slTot)}</span></div></div>
@@ -15154,7 +15199,8 @@ async function renderKrofur(t){
 
   function rowHtml(r){
     const badges = [];
-    if(r.dup) badges.push('<span class="kf-badge kf-b-credit">Tvítekning · Landsbanki</span>');
+    if(r.dup) badges.push('<span class="kf-badge kf-b-credit">Tvítekning · '+(r.source==='landsbankinn_krafnir'?'Landsbanki':'handskráð')+'</span>');
+    else if(r.draft) badges.push('<span class="kf-badge kf-b-credit">Drög</span>');
     else if(r.cancelled) badges.push('<span class="kf-badge kf-b-credit">Afturkallað</span>');
     else if(r.credit) badges.push('<span class="kf-badge kf-b-credit">Kreditfært</span>');
     else if(r.bank_paid) badges.push('<span class="kf-badge kf-b-bank">Greitt í banka</span>');
@@ -15182,7 +15228,7 @@ async function renderKrofur(t){
 
   function list(){
     const today = DATA.today;
-    let rows = (DATA.rows||[]).slice();
+    let rows = allar();
     if(filter==='paid') rows = rows.filter(r=>!r.hidden && r.paid && !r.excluded);
     else if(filter==='open') rows = rows.filter(r=>!r.hidden && !r.paid && !r.excluded);
     else if(filter==='overdue') rows = rows.filter(r=>!r.hidden && !r.paid && !r.excluded && r.gjalddagi && r.gjalddagi<today);
@@ -15195,9 +15241,9 @@ async function renderKrofur(t){
     $('kf-list').querySelectorAll('.kf-row').forEach(el=>{
       const k = el.dataset.k;
       const inp = el.querySelector('[data-amt]');
-      inp.addEventListener('change', ()=>{ const v = Number(String(inp.value).replace(/[^\d-]/g,'')); const row=(DATA.rows||[]).find(x=>x.inv_key===k); const base=row?row.base_amount:0; save(k, {amount_override: (v===base||!v&&!base)?null:v}); });
-      el.querySelector('[data-hide]').onclick = ()=>{ const row=(DATA.rows||[]).find(x=>x.inv_key===k); save(k,{hidden:!row.hidden}); };
-      el.querySelector('[data-flag]').onclick = ()=>{ const row=(DATA.rows||[]).find(x=>x.inv_key===k); save(k,{flagged:!row.flagged}); };
+      inp.addEventListener('change', ()=>{ const v = Number(String(inp.value).replace(/[^\d-]/g,'')); const row=allar().find(x=>x.inv_key===k); const base=row?row.base_amount:0; save(k, {amount_override: (v===base||!v&&!base)?null:v}); });
+      el.querySelector('[data-hide]').onclick = ()=>{ const row=allar().find(x=>x.inv_key===k); save(k,{hidden:!row.hidden}); };
+      el.querySelector('[data-flag]').onclick = ()=>{ const row=allar().find(x=>x.inv_key===k); save(k,{flagged:!row.flagged}); };
     });
   }
 
@@ -23918,7 +23964,7 @@ function renderYfirlit(t){
         <div class="tile tile-refined" id="yf-obilled" style="cursor:pointer" title="Smelltu til að opna Verkstaðir">
           <span class="lbl">Verkstaðir án reiknings</span>
           <span class="num" id="yf-obilled-num">·</span>
-          <span class="ft">vinna skráð en enginn reikningur — gleymt að rukka?</span>
+          <span class="ft">vinna síðustu 12 mánuði en enginn reikningur — gleymt að rukka?</span>
         </div>
       </div>
     </div>`;

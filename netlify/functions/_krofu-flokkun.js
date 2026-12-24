@@ -232,6 +232,25 @@ function sjalfvirkTenging({ drafts, invoices, resolvePayer, metaBy }) {
   return out;
 }
 
+/* REIKNINGSFÆRÐ DRÖG ÁN PAYDAY-NÚMERS (24.12.2026): 55 af 77 drögum með stöðuna 'invoiced' bera ekki payday_invoice_id, svo ekkert sagði
+ * hvaða verkstaður átti reikninginn. Tengt AÐEINS þegar nákvæmlega einn SENT/PAID Payday-reikningur kemur til greina (upphæð ±1 kr eða
+ * öryggisfjár-hlutfall, sama kt sé hún þekkt, gjalddagi ekki fyrir vinnumánuðinum) og engin önnur drög eiga hann. Þar sem reikningurinn
+ * bar líka worksite_match bar þeim saman (mælt á 27 pörum). Skilar Map: id reiknings → drögin. `fratekin`: id sem eiga þegar drög. */
+function reikningsfaerdDrog({ drafts, invoices, resolvePayer, fratekin }) {
+  const lausir = (invoices || []).filter((r) => lc(r.source) === 'payday' && /^(sent|paid)$/.test(lc(r.status)) && r.gjalddagi && !(fratekin && fratekin.has(String(r.id))));
+  const ut = new Map(), tvitekid = new Set();
+  for (const d of (drafts || []).filter(gilturDragi)) {
+    if (String(d.status || '') !== 'invoiced' || !(+d.total_m_vsk > 1)) continue;
+    const s = dragStadreyndir(d, resolvePayer);
+    const c = lausir.filter((r) => ekkiFyrirManud(r, s.manudur) && (!s.kt || digits(r.kt_greidanda) === s.kt) && s.faktorar.some((f) => Math.abs((+r.upphaed_total || 0) - s.amt * f) <= 1));
+    if (c.length !== 1) continue;
+    const id = String(c[0].id);
+    if (ut.has(id)) tvitekid.add(id); else ut.set(id, d);
+  }
+  for (const id of tvitekid) ut.delete(id);
+  return ut;
+}
+
 /* TILLÖGUR fyrir sent drög sem parast ekki sjálfkrafa (og drög sem notandinn aftengdi): í mesta lagi þrír Payday-reikningar sem GÆTU
  * verið reikningurinn. Ekkert parast fyrr en ýtt er á „Þetta er reikningurinn". Tegundir:
  *   'sama'            sama kt og upphæð (fleiri en einn kemur til greina, eða dagsetningin passar ekki)
@@ -589,6 +608,58 @@ function bankaTenging({ greidd, fratekid, ogreidd, innborganir }) {
   return { greidd: outG, fratekid: outF, ogreidd: outO };
 }
 
+/* ÓGREITT — EIN HEIMILD (24.12.2026). Reglan bjó í debtors.js (Skuldunautar) og fjórar aðrar síður höfðu hver sína: sama dag sýndu
+ * Skuldunautar 5.969.053 kr, Verkstaðir 164.185 (gamla bankataflan dregin frá, óháð dagsetningu), Hreyfingar 10.140.380 (faldir taldir
+ * með) og Kröfur & Tekjur 0 fyrir næsta ár. Allir lesarar kalla nú hingað; ný síða sem sýnir ógreitt á að gera það líka.
+ *
+ * REGLAN: Payday-staðan ræður. Reikningur er opinn þegar hann er hvorki greiddur, drög, ógiltur né kredit og upphæðin er yfir núlli.
+ * Speglar úr kröfuskrá Landsbankans (tvifarar) teljast aldrei. Af opnum detta svo út: `uppgert` (✓ Greitt eða falið í Kröfu
+ * yfirliti / Skuldunautum), kreditfærðir (kreditadirOpnir) og þeir sem fundust greiddir beint í banka (bankaTenging, sterk tenging).
+ * Greiðsla frá öðrum greiðanda ('maybe') er aðeins vísbending og telst áfram ógreidd.
+ *
+ * invoices: ALLAR raðir (öll ár) — sía á ár hér tapar bæði eldri skuldum og kreditpörum. uppgert: Set af inv_key.
+ * Skilar { stada: Map(id → { tegund: 'open'|'maybe'|'bank'|'credited'|'uppgert', banki }), opnir, ogreitt (raðirnar sem teljast),
+ * kr (með vsk), an_vsk, n, tvifarar, kreditad, innborganir }. Röð sem er ekki í `stada` var aldrei opin. Skrifar ekkert. */
+const erGreiddStada = (st) => !/[óo]grei/i.test(st) && /paid|greitt|greidd|greid/i.test(st);   // „ógreidd" inniheldur „greidd"
+const erOgildStada = (st) => /cancel|afturk|felld|[óo]gild|void/i.test(st);
+const erDragaStada = (st) => /draft|dr[öo]g/i.test(st);
+const erKreditStada = (st) => /credit|kredit/i.test(st);
+const medVsk = (r) => +r.upphaed_total || +r.hofudstoll || 0;
+const anVsk = (r) => +r.hofudstoll || +r.upphaed_total || 0;
+function utistandandi({ invoices, uppgert, bok, bank }) {
+  const allir = invoices || [], merkt = uppgert || new Set();
+  const innborganir = bankaInnborganir(bok, bank);
+  const speglar = tvifarar(allir);
+  const opnir = [], afgreiddir = [];
+  for (const r of allir) {
+    if (speglar.has(invKey(r))) continue;
+    const st = lc(r.status), amt = medVsk(r);
+    if (erKreditStada(st) && amt < 0) continue;
+    if (erDragaStada(st) || erOgildStada(st) || erGreiddStada(st)) continue;
+    if (amt <= 0) continue;
+    (merkt.has(invKey(r)) ? afgreiddir : opnir).push(r);
+  }
+  // Kreditfærðir fara fyrst, svo þeir grípi enga innborgun; greiddir og handmerktir taka sína innborgun á undan opnum.
+  const kreditad = kreditadirOpnir(allir.filter((r) => !speglar.has(invKey(r))), opnir);
+  const lina = (r) => ({ lykill: r.id, kt: digits(r.kt_greidanda), amount: medVsk(r), gjalddagi: r.gjalddagi, greidsla_date: r.greidsla_date });
+  const tenging = bankaTenging({
+    greidd: allir.filter((r) => lc(r.source) === 'payday' && PAID.has(lc(r.status)) && r.greidsla_date && medVsk(r) > 0).map(lina),
+    fratekid: afgreiddir.map(lina),
+    ogreidd: opnir.filter((r) => !kreditad.has(r)).map(lina),
+    innborganir,
+  });
+  const stada = new Map(), ogreitt = [];
+  for (const r of afgreiddir) stada.set(r.id, { tegund: 'uppgert', banki: null });
+  for (const r of opnir) {
+    const b = kreditad.has(r) ? null : tenging.ogreidd.get(r.id) || null;
+    const tegund = kreditad.has(r) ? 'credited' : b ? (b.annar_greidandi ? 'maybe' : 'bank') : 'open';
+    stada.set(r.id, { tegund, banki: b });
+    if (tegund === 'open' || tegund === 'maybe') ogreitt.push(r);
+  }
+  return { stada, opnir, ogreitt, tvifarar: speglar, kreditad, innborganir, n: ogreitt.length,
+    kr: ogreitt.reduce((a, r) => a + medVsk(r), 0), an_vsk: ogreitt.reduce((a, r) => a + anVsk(r), 0) };
+}
+
 /* Greiðsludagur fyrir „Greitt ÁR''. Handmerkt greitt án greiðsludags: merkingardagurinn segir ekki hvenær var greitt, svo
  * eldri gjalddagi ræður (16.12.2026: sex kröfur frá 2022–2025, merktar 2026, töldust til ársins). */
 function greidsluAr(r, mt, ar) {
@@ -613,4 +684,4 @@ function beitaHandvirkum(rows, metaBy) {
   return rows || [];
 }
 
-module.exports = { beitaHandvirkum, greidsluAr, digits, lc, PAID, CREDIT, DRAFT, EKKI_OSENT, ORUKKANLEGT, GATA, invKey, draftKey, greidendur, sjalfvirkTenging, porunTillogur, tvitekinPaydayDrog, flokkaReikning, grunnOsent, erOsent, erSentIBokun, iSummu, tvifarar, kreditPor, bankaInnborganir, bankaTenging, samanlagdarGreidslur, kreditadirOpnir };
+module.exports = { beitaHandvirkum, greidsluAr, digits, lc, PAID, CREDIT, DRAFT, EKKI_OSENT, ORUKKANLEGT, GATA, invKey, draftKey, greidendur, sjalfvirkTenging, porunTillogur, tvitekinPaydayDrog, flokkaReikning, grunnOsent, erOsent, erSentIBokun, iSummu, tvifarar, kreditPor, bankaInnborganir, bankaTenging, samanlagdarGreidslur, kreditadirOpnir, reikningsfaerdDrog, utistandandi, medVsk, anVsk, erGreiddStada, erOgildStada, erDragaStada, erKreditStada };

@@ -33,12 +33,8 @@ const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 // (Greitt/Greidd/Ógreidd/Drög). Match by SUBSTRING, and define "open" as the
 // COMPLEMENT (not paid/credited/cancelled/draft) so a new status word never
 // silently drops real AR — an exact-string OPEN set had dropped all 41 SENT
-// invoices (~130M). Keep in sync with hreyfingar.js + krofur-yfirlit.js.
-// NB the „ó/o" negation prefix: „ógreitt/ógreidd" = UNPAID, must NOT match paid.
-const isPaid = (st) => !/[óo]grei/i.test(st) && /paid|greitt|greidd|greid/i.test(st);
-const isCancelled = (st) => /cancel|afturk|felld|[óo]gild/i.test(st);
-const isDraft = (st) => /draft|dr[öo]g/i.test(st);
-const isCreditWord = (st) => /credit|kredit/i.test(st);
+// invoices (~130M). 24.12.2026: the whole rule moved to K.utistandandi
+// (_krofu-flokkun.js), shared with worksites, krofur-yfirlit, hreyfingar and verkkaupar.
 
 const digits = (s) => String(s || '').replace(/\D/g, '');
 const lc = (s) => String(s || '').trim().toLowerCase();
@@ -75,48 +71,19 @@ exports.handler = async (event) => {
   const today = new Date().toISOString().slice(0, 10);
   const todayMs = Date.parse(today);
 
+  // Opnir reikningar, kredit og bankatenging: ein regla fyrir allar síður (K.utistandandi).
+  const U = K.utistandandi({ invoices, uppgert: metaCleared, bok, bank });
+
   // ---- bank inflows (Bókhald + eldri skrá), indexed by kt for the per-debtor figures ----
-  const innborganir = K.bankaInnborganir(bok, bank);
+  const innborganir = U.innborganir;
   const inflowByKt = new Map();   // kt -> [{amount,date,text}]
   for (const b of innborganir) if (b.kt) (inflowByKt.get(b.kt) || inflowByKt.set(b.kt, []).get(b.kt)).push(b);
 
-  // ---- split invoices ----
-  const open = [], handmerkt = [];
-  // Speglar Payday-reikninga úr kröfuskrá Landsbankans (skrá frá maí 2026, stöðnuð): Payday-röðin ræður, spegillinn telst ekki.
-  const tvifarar = K.tvifarar(invoices);
-  for (const r of invoices) {
-    if (tvifarar.has(K.invKey(r))) continue;
-    const st = lc(r.status);
-    const amt = +r.upphaed_total || +r.hofudstoll || 0;
-    if (isCreditWord(st) && amt < 0) continue;                       // credit note (negative leg)
-    if (isDraft(st) || isCancelled(st) || isPaid(st)) continue;      // not outstanding
-    if (amt <= 0) continue;
-    if (metaCleared.has(`${r.source}|${r.tilvisun}`)) { handmerkt.push(r); continue; }   // office marked greitt/falið í Kröfu yfirliti
-    open.push(r);   // SENT / Ógreidd / OPEN / OVERDUE, ekki handvirkt uppgert = raun-útistandandi
-  }
-
-  // ---- credit notes: fyrst á ógilta reikninginn, annars á opinn (sjá K.kreditadirOpnir) ----
-  // Kreditfærðir fara fyrst, svo þeir grípi enga innborgun.
-  const kreditad = K.kreditadirOpnir(invoices.filter((r) => !tvifarar.has(K.invKey(r))), open);
-
-  // ---- bank reconciliation: greiddir og handmerktir taka sína innborgun fyrst ----
-  const upph = (r) => +r.upphaed_total || +r.hofudstoll || 0;
-  const lina = (r) => ({ lykill: r.id, kt: digits(r.kt_greidanda), amount: upph(r), gjalddagi: r.gjalddagi, greidsla_date: r.greidsla_date });
-  const tenging = K.bankaTenging({
-    greidd: invoices.filter((r) => lc(r.source) === 'payday' && K.PAID.has(lc(r.status)) && r.greidsla_date && upph(r) > 0).map(lina),
-    fratekid: handmerkt.map(lina),
-    ogreidd: open.filter((r) => !kreditad.has(r)).map(lina),
-    innborganir,
-  });
-
   // ---- build rows ----
-  const rows = open.map(inv => {
-    const credited = kreditad.has(inv);
-    const b = tenging.ogreidd.get(inv.id);
-    const m = credited ? { type: 'credited' }
-      : b ? { type: b.annar_greidandi ? 'maybe' : 'bank', amount: b.amount, date: b.date, text: b.text }
-      : { type: 'open' };
-    const amt = +inv.upphaed_total || +inv.hofudstoll || 0;
+  const rows = U.opnir.map(inv => {
+    const { tegund, banki } = U.stada.get(inv.id);
+    const m = banki ? { type: tegund, amount: banki.amount, date: banki.date, text: banki.text } : { type: tegund };
+    const amt = K.medVsk(inv);
     const dueMs = inv.gjalddagi ? Date.parse(inv.gjalddagi) : null;
     const days_overdue = dueMs != null ? Math.round((todayMs - dueMs) / 864e5) : null;
     const kt = digits(inv.kt_greidanda);
@@ -126,7 +93,7 @@ exports.handler = async (event) => {
     const is_new = !!(cp && inv.gjalddagi && Date.parse(inv.gjalddagi) > Date.parse(cp.confirmed_at));
     return {
       id: inv.id, tilvisun: inv.tilvisun, source: inv.source,
-      inv_key: `${inv.source}|${inv.tilvisun}`,   // key for POST mark (shared with Kröfu yfirlit meta)
+      inv_key: K.invKey(inv),   // key for POST mark (shared with Kröfu yfirlit meta)
       kt, customer: inv.customer_name || '(óþekkt)',
       gjalddagi: inv.gjalddagi, days_overdue, amount: amt,
       status: m.type,            // open | bank | maybe | credited

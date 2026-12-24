@@ -61,7 +61,7 @@ const source=(sl,m)=>m==='hreyfingar'?link(oldSl+'hreyfingarlisti','Hreyfingarli
 function claims(sl,data,bh){
  if(!sl){
   const issued=new Map(data.radir.map(r=>[r.id,r]))
-  return bh.rows.filter(r=>!r.excluded&&!r.hidden).map(r=>{
+  return bh.rows.concat(bh.onnur_ar||[]).filter(r=>!r.excluded&&!r.hidden).map(r=>{
    const orig=issued.get('b'+r.id)
    return {...orig,id:'b'+r.id,n:r.tilvisun,src:orig?.src||(r.source==='payday'?'payday':'bank'),name:r.customer_name,kt:r.kt,
     gross:r.amount,net:r.amount_override!=null?null:orig?.net,d:r.gjalddagi,due:r.gjalddagi,issue:orig?.d,paid:r.bank_date||r.greidsla_date,
@@ -326,7 +326,7 @@ function report({host,mast,rep,live,data,prev,bh,sl,firm,year,state,go,pc}){
  const actions=`<section class="ht-box ht-overview-section"><div class="ht-section-head"><div><small>02 · Eftirlit</small><h2>Frávik og aðgerðir</h2></div><span class="ht-chip">Lesaðgangur</span></div>
  ${action('Óreikningsfærð vinna',sl?'Ekki staðfest í þessu yfirliti':'Liðnir mánuðir · vinna án draga'+(liveOld?' · eldri staða':''),unbilled,null,legacy,null,'ht-action-warm')}
  ${action('Ósendar kröfur','Núverandi staða · öll ár',current?.osent,current?.osent_n,legacy,null,'ht-action-warm')}
- ${action('Vanskil',sl?'Gjalddagi liðinn · sölur ársins':'Gjalddagi liðinn · gjalddagar ársins'+(bh?.warnings?.length?' · athuga gögn':''),overdue,overdueN,null,'exception:late','ht-action-danger')}
+ ${action('Vanskil',sl?'Gjalddagi liðinn · sölur ársins':'Gjalddagi liðinn · öll ár'+(bh?.warnings?.length?' · athuga gögn':''),overdue,overdueN,null,'exception:late','ht-action-danger')}
  ${action('Ógreitt','Núverandi staða · öll ár',current?.ogreitt,current?.ogreitt_n,legacy,null)}
  <div class="ht-section-note">Óreikningsfærð vinna getur þegar verið inni í ósendum kröfum. Liðirnir eru ekki lagðir saman. Nettó er óstaðfest ef frumgögn vantar.</div></section>`
  host.innerHTML=mast+`<section class="ht-box ht-overview-section ht-flow-shell"><div class="ht-section-head"><div><small>01 · Flæði fjármála</small><h2>${stageTitle} → reikningsfært → innheimt</h2></div><span class="ht-chip">${year}</span></div><div class="ht-flow">

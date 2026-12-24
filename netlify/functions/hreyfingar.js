@@ -13,9 +13,10 @@
 //              negative = kreditnóta (Kreditreikningur). A Kreditfærður is the
 //              positive twin that the kreditnóta reverses (net 0).
 //   • KREDIT = Payday-registered payments (status Greitt/Greidd) on greidsla_date.
-//   • STAÐA  = Σdebet − Σkredit  ==  Σ ógreiddir reikningar (m.vsk). This equals
-//              the customer's Lokastaða in the accounting system (verified: ÞG
-//              verktakar 4.410.930 = reikn. 319; Eykt 22.799.337).
+//   • STAÐA  = Σdebet − Σkredit  ==  Σ ógreiddir reikningar (m.vsk), sama tala og Skuldunautar.
+//              24.12.2026: hvað telst ógreitt kemur úr K.utistandandi (_krofu-flokkun.js). Reikningur sem er
+//              falinn í Kröfu yfirliti sést áfram, en fær eigin mótfærslu (via 'falid') í stað þess að hanga inni
+//              í stöðunni; sama gildir um „✓ Greitt“ ('handvirkt') og greiðslu sem fannst í banka ('bankatenging').
 //
 // Dagsetning hverrar reikningslínu er ÚTGÁFUDAGUR, ekki gjalddagi (13.12.2026 —
 // sbr. reference_invoices_landsbankinn_spegill: gjalddagi færir des.-reikninga yfir
@@ -29,6 +30,7 @@
 // `bok_bankafaerslur`, sem er lifandi heimildin núna (sjá project_email_body_backfill/
 // project_brunaholf_uppgjor_20261211 minni).
 
+const K = require('./_krofu-flokkun');
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -60,13 +62,19 @@ exports.handler = async (event) => {
     invoices = await fetchAll('invoices',
       'select=id,tilvisun,kt_greidanda,customer_name,utgafudagur,gjalddagi,hofudstoll,upphaed_total,status,greidsla_date,source');
     bank = await fetchAll('bok_bankafaerslur',
-      'select=motadili_kt,upphaed,bokunardagur,skyring,skyring_greidslu&felag=eq.brunaholf&upphaed=gt.0');
+      'select=id,motadili,motadili_kt,upphaed,bokunardagur,skyring,skyring_greidslu,tilvisunarnr&felag=eq.brunaholf&upphaed=gt.0');
   } catch (e) { return json(502, { error: e.message }); }
   // 15.12.2026 (Agnar: „ósamræmi á hreyfingarlista"): handvirkt „✓ Greitt" úr Kröfu yfirliti (krofur_yfirlit_meta.paid) ræður líka hér —
   // sama regla og Kröfu yfirlit, Skuldunautar (debtors.js) og Hreyfingarlisti verkkaupa. Án þess sýndi þessi listi reikning sem ógreiddan
   // (Payday segir SENT) meðan Hreyfingarlistinn á verkkaupa sýndi hann greiddan, og staðan á sama fyrirtæki var tvær tölur.
   // Lestur má bregðast: þá gildir Payday-staðan ein og sér, eins og áður.
-  const handGreitt = new Set(await fetchAll('krofur_yfirlit_meta', 'select=inv_key&paid=eq.true').then((rs) => rs.map((x) => x.inv_key)).catch(() => []));
+  // 24.12.2026: líka `hidden`. Skuldunautar telja falda ekki, en hér héngu þeir inni (10.140.380 á móti 5.969.053 sama dag).
+  const [meta, eldriBanki] = await Promise.all([
+    fetchAll('krofur_yfirlit_meta', 'select=inv_key,paid,hidden&or=(paid.is.true,hidden.is.true)').catch(() => []),
+    fetchAll('bank_transactions', 'select=trans_date,amount,text,description,kt_counterparty&amount=gt.0').catch(() => []),
+  ]);
+  const falid = new Set(meta.filter((x) => x.hidden && !x.paid).map((x) => x.inv_key));
+  const U = K.utistandandi({ invoices, uppgert: new Set(meta.map((x) => x.inv_key)), bok: bank, bank: eldriBanki });
 
   const today = new Date().toISOString().slice(0, 10);
   const cust = new Map(); // kt -> { kt, names{}, mv:[] }
@@ -83,7 +91,7 @@ exports.handler = async (event) => {
   // Skip Landsbanki kröfur as DEBITS (they are the bank-claim twin of a Payday
   // invoice — same money, would double-bill); their cash shows via bank inflows.
   for (const r of invoices) {
-    if (!INV_SOURCES.has(lc(r.source))) continue;
+    if (!INV_SOURCES.has(lc(r.source)) || U.tvifarar.has(K.invKey(r))) continue;   // handskráð röð sem er sami reikningur og Payday-röðin
     const st = lc(r.status);
     if (isDraft(st)) continue;
     const kt = digits(r.kt_greidanda); if (!kt) continue;
@@ -100,9 +108,15 @@ exports.handler = async (event) => {
     c.mv.push({ date: r.utgafudagur || r.gjalddagi || r.greidsla_date || null, kind, ref: refOf(r), delta: amt, via: null, text: null, cancelled, src: lc(r.source) || null });
     if (isPaid(st) && amt > 0) {
       c.mv.push({ date: r.greidsla_date || r.utgafudagur || r.gjalddagi || null, kind: 'greidsla', ref: refOf(r), delta: -amt, via: 'payday', text: null, src: lc(r.source) || null });
-    } else if (amt > 0 && !credit && !cancelled && handGreitt.has(`${r.source || 'x'}|${r.tilvisun || r.id}`)) {
-      // Merkt greitt handvirkt þótt Payday segi enn SENT. Greiðsludagurinn er óþekktur: sama varaleið og Hreyfingarlisti verkkaupa (gjalddagi).
-      c.mv.push({ date: r.greidsla_date || r.gjalddagi || r.utgafudagur || null, kind: 'greidsla', ref: refOf(r), delta: -amt, via: 'handvirkt', text: 'Merkt greitt handvirkt — Payday segir enn ' + (r.status || 'ógreitt'), src: lc(r.source) || null });
+    } else if (amt > 0 && !credit && !cancelled) {
+      // Payday segir enn ógreitt en krafan er ekki útistandandi: mótfærsla með skýringu, svo reikningurinn sjáist og staðan stemmi við Skuldunauta.
+      // Greiðsludagur handmerktra er óþekktur: sama varaleið og Hreyfingarlisti verkkaupa (gjalddagi). Kreditfærður fær enga: kreditnótan er mótfærslan.
+      const s = U.stada.get(r.id) || {}, enn = 'Payday segir enn ' + (r.status || 'ógreitt');
+      const dags = r.greidsla_date || r.gjalddagi || r.utgafudagur || null;
+      const mot = s.tegund === 'uppgert' && falid.has(K.invKey(r)) ? { date: dags, via: 'falid', text: 'Falinn í Kröfu yfirliti, ekki talinn útistandandi — ' + enn }
+        : s.tegund === 'uppgert' ? { date: dags, via: 'handvirkt', text: 'Merkt greitt handvirkt — ' + enn }
+        : s.tegund === 'bank' ? { date: s.banki.date || dags, via: 'bankatenging', text: 'Greiðsla fannst í banka — ' + enn } : null;
+      if (mot) c.mv.push({ kind: 'greidsla', ref: refOf(r), delta: -amt, src: lc(r.source) || null, ...mot });
     }
   }
 
@@ -118,7 +132,7 @@ exports.handler = async (event) => {
   const ym = (d) => (d ? String(d).slice(0, 7) : null);
   const yearOf = (d) => (d ? String(d).slice(0, 4) : null);
   const customers = [];
-  let allBalanceToday = 0;
+  let allBalanceToday = 0, inneign = 0;
   for (const c of cust.values()) {
     let best = '', bestN = -1;
     for (const [n, k] of Object.entries(c.names)) if (k > bestN) { best = n; bestN = k; }
@@ -134,6 +148,7 @@ exports.handler = async (event) => {
       m.balance = Math.round(invCumAll - payCumAll);
     }
     const balanceToday = Math.round(invCumAll - payCumAll);
+    if (balanceToday < 0) inneign += -balanceToday;   // kreditnóta án reiknings í skránni: inneign kúnnans, ekki frádráttur af skuldum annarra
     allBalanceToday += balanceToday;   // heildarskuld ALLRA fyrirtækja — talið ÁÐUR en ársían fellir einhver þeirra burt
 
     // ?ar=ÁÁÁÁ: aðeins hreyfingar þess árs birtast; opening_balance = staðan sem fylgdi inn í árið.
@@ -186,12 +201,14 @@ exports.handler = async (event) => {
     paid: customers.reduce((s, c) => s + c.paid, 0),
     bank_paid: customers.reduce((s, c) => s + c.bank_paid, 0),
     balance: Math.round(allBalanceToday),   // heildarstaða í DAG, YFIR ÖLL FYRIRTÆKI — óháð ?ar= (líka þau sem ársían felur úr listanum)
+    ogreitt: Math.round(U.kr), ogreitt_n: U.n,   // sama tala og /api/debtors; balance = ogreitt − inneign
+    inneign: Math.round(inneign),
     unmatched_inflow: Math.round(unmatchedInflow),
   };
 
   return json(200, {
     generated_at: new Date().toISOString(), today, ar, totals, customers,
-    note: 'Staða = ógreiddir reikningar (m.vsk) — eins og bókhaldið/Payday. Bankainnborganir eru sýndar með í listanum til upplýsinga en breyta EKKI stöðu (séu þær ekki enn skráðar greiddar í Payday er það merki um að uppfæra þurfi stöðuna).'
+    note: 'Staða = ógreiddir reikningar (m.vsk), sama regla og Skuldunautar: reikningur sem er falinn eða merktur greiddur í Kröfu yfirliti fær eigin mótfærslu. Bankainnborganir eru sýndar með í listanum til upplýsinga en breyta EKKI stöðu (séu þær ekki enn skráðar greiddar í Payday er það merki um að uppfæra þurfi stöðuna).'
       + (ar ? ' Síað á ' + ar + ' — opening_balance er staðan sem fylgdi inn í árið; balance er staðan í lok þess (eða í dag ef árið er yfirstandandi); balance_today er alltaf raunveruleg staða núna.' : ''),
   });
 };
