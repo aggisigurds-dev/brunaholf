@@ -45,5 +45,6 @@ test('hnútur og varðahnappur bera skill-merki þegar færslan er skill', () =>
 
 test('jarvis.html sækir nýja útgáfu (skyndiminni)', () => {
   const html = fs.readFileSync(path.join(ROT, 'jarvis.html'), 'utf8');
-  assert.match(html, /\/js\/agentanet\.js\?v=2026111[7-9]|\/js\/agentanet\.js\?v=202611[2-3]\d|\/js\/agentanet\.js\?v=2026121/);
+  const v = /\/js\/agentanet\.js\?v=(\d{8})/.exec(html);
+  assert.ok(v && +v[1] >= 20261117, "útgáfumerki agentanet.js er eldra en 17.11.2026 eða vantar");
 });
