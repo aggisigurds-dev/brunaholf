@@ -40,6 +40,7 @@
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const { skra } = require('./_keyrsluskra');
 
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return resp(204, '', cors());
@@ -104,10 +105,13 @@ exports.handler = async (event) => {
     // Cap felag so a slow view can never push the whole function past Netlify's
     // ~10s limit — if it doesn't answer in time, green falls back to the in-JS
     // single-site matches below (function stays fast and always returns 200).
-    const histPromise = Promise.race([
-      rpcHistorySites(days),
-      new Promise((res) => setTimeout(() => res(null), 6000)),
-    ]).catch(() => null);
+    // 24.12.2026: bilunin var gleypt og sást hvergi. Svarið er áfram óskert af henni, en hún er skráð (sjá saga_villa neðar).
+    const soguvillur = [];
+    const soguset = (dagar, ms) => Promise.race([
+      rpcHistorySites(dagar),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('tv_history_sites: ekkert svar innan ' + ms / 1000 + ' s')), ms)),
+    ]).catch((e) => { soguvillur.push(dagar + ' dagar: ' + String((e && e.message) || e).slice(0, 160)); return null; });
+    const histPromise = soguset(days, 6000);
 
     // ALL-TIME availability set (up to tv_history_sites' own 1095-day ceiling — a
     // SUPERSET of the recent green above). Drives the „email-availability" sort +
@@ -115,10 +119,7 @@ exports.handler = async (event) => {
     // customers whose history is older than the green window (or matched a sibling)
     // stop being invisible. Separate + capped + best-effort: if it doesn't answer
     // in time we just omit histIds and the client falls back to the recent set.
-    const histAllPromise = Promise.race([
-      rpcHistorySites(1095),
-      new Promise((res) => setTimeout(() => res(null), 6500)),
-    ]).catch(() => null);
+    const histAllPromise = soguset(1095, 6500);
 
     // ---- service companies (live sites in service) ----
     const sites = await fetchAll('fyrirtaeki',
@@ -422,6 +423,8 @@ exports.handler = async (event) => {
     try {
       const ha = await histAllPromise;
       if (ha && Array.isArray(ha.ids)) ha.ids.forEach(id => histIdSet.add(Number(id)));
+      // Bregðist kallið: halda því sem var síðast vitað, svo lélegt svar yfirskrifi ekki gott í skyndiminninu.
+      else if (cached && cached.payload && Array.isArray(cached.payload.histIds)) cached.payload.histIds.forEach(id => histIdSet.add(Number(id)));
     } catch (_) { /* best-effort — omit older ids on failure */ }
     charlizeSiteIds.forEach(id => histIdSet.add(Number(id))); // tengiliðaskrá links → „has history"
 
@@ -489,6 +492,10 @@ exports.handler = async (event) => {
     };
     // 21.09.2026 (úttekt): merkið fylgir svarinu inn í skyndiminnið — hverfur við næsta heila endurreikning.
     if (degradedReason) { payload.degraded = true; payload.degraded_reason = degradedReason; }
+    if (soguvillur.length) {
+      payload.saga_villa = soguvillur.join(' · ');
+      await skra('company-mail-upphitun', { status: 'error', detail: 'póstsagan brást: ' + payload.saga_villa, source: 'company-mail' });
+    }
     try { await kvSet(CACHE_KEY, { t: Date.now(), payload }); } catch (_) { /* cache er best-effort */ }
     return json(200, payload);
   } catch (e) {

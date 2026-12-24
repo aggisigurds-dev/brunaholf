@@ -81,3 +81,35 @@ test('bilun í upphituninni skráist í automation_runs', async () => {
     assert.strictEqual(skrad[0].status, 'error');
   } finally { global.fetch = upphaflegt; }
 });
+
+// ── póstsögufallið (tv_history_sites) bregst ──
+const medSogubilun = async (f) => {
+  const upphaflegt = global.fetch;
+  global.fetch = async (url, init) => (String(url).includes('/rpc/tv_history_sites')
+    ? { ok: false, status: 500, text: async () => '{"code":"57014","message":"canceling statement due to statement timeout"}', headers: { get: () => null } }
+    : upphaflegt(url, init));
+  try { return await f(); } finally { global.fetch = upphaflegt; }
+};
+const fyrirMin = (m, status) => ({ status, finished_at: new Date(Date.now() - m * 60000).toISOString() });
+
+test('bregðist póstsagan er það skráð einu sinni, svarið stendur og eldri póstsaga hverfur ekki', () => medSogubilun(async () => {
+  kv = { [KEY]: { t: Date.now(), payload: { byId: {}, histIds: [77, 78] } } }; lesnir = []; skrad = []; keyrslur = [];
+  const r = await upphitun.handler();
+  assert.strictEqual(r.statusCode, 500);
+  assert.strictEqual(skrad.length, 1);
+  assert.strictEqual(skrad[0].job_name, 'company-mail-upphitun');
+  assert.strictEqual(skrad[0].status, 'error');
+  assert.match(skrad[0].detail, /póstsagan brást: .*tv_history_sites: 500.*statement timeout/);
+  assert.ok(kv[KEY].payload.byId[1], 'merkin sjálf eiga áfram að uppfærast');
+  assert.deepStrictEqual(kv[KEY].payload.histIds.filter((x) => x > 70).sort(), [77, 78]);
+}));
+
+test('þrjár villur í röð: upphitunin hvílir í klukkustund og reynir svo aftur', async () => {
+  const keyrt = async (l) => { kv = {}; lesnir = []; skrad = []; keyrslur = l; await upphitun.handler(); return lesnir.includes('email_digest'); };
+  assert.strictEqual(await keyrt([fyrirMin(15, 'error'), fyrirMin(30, 'error'), fyrirMin(45, 'error')]), false);
+  assert.strictEqual(skrad.length, 0, 'hvíldin skrifar ekkert');
+  assert.strictEqual(await keyrt([fyrirMin(60, 'error'), fyrirMin(75, 'error'), fyrirMin(90, 'error')]), true);
+  assert.deepStrictEqual(skrad.map((x) => x.status), ['success'], 'fyrsta heppnaða keyrslan er skráð og rýfur röðina');
+  assert.strictEqual(await keyrt([fyrirMin(15, 'error'), fyrirMin(30, 'error'), fyrirMin(45, 'success')]), true);
+  assert.strictEqual(await keyrt([fyrirMin(15, 'error'), fyrirMin(30, 'error')]), true);
+});
