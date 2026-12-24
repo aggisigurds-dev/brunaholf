@@ -48,6 +48,8 @@ const passar = (gildi, op) => {
 global.fetch = async (url, opts = {}) => {
   assert.equal(String(opts.method || 'GET').toUpperCase(), 'GET', 'prófið má aðeins lesa');
   const u = new URL(url);
+  // Fjármála-yfirlit spyr Kröfu yfirlit á sama vef: raunverulega fallið svarar hér, á sömu gögnum.
+  if (u.pathname === '/api/krofu-yfirlit-bru') { const d = await kalla('krofu-yfirlit-bru'); return { ok: true, status: 200, json: async () => d, text: async () => JSON.stringify(d) }; }
   let rows = GOGN[u.pathname.split('/').pop()] || [];
   for (const [k, v] of u.searchParams) {
     if (['select', 'order', 'limit', 'offset', 'on_conflict'].includes(k)) continue;
@@ -61,7 +63,7 @@ global.fetch = async (url, opts = {}) => {
 };
 const kalla = async (fall, q = {}) => {
   const M = require(F + fall + '.js');
-  const r = await (M._innra || M.handler)({ httpMethod: 'GET', headers: {}, queryStringParameters: q });
+  const r = await (M._innra || M.handler)({ httpMethod: 'GET', headers: { host: 'x.invalid' }, queryStringParameters: q });
   assert.equal(r.statusCode, 200, fall + ': ' + r.body);
   return JSON.parse(r.body);
 };

@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=IBM+Plex+Mono:wght@500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/theme.css?v=20261224s">
-<link rel="stylesheet" href="/css/fjarmalyfirlit.css?v=13">
+<link rel="stylesheet" href="/css/fjarmalyfirlit.css?v=14">
   <script src="/js/dags-snid.js?v=20260918b"></script>
 <style>
   /* Tekjur eftir ári — söguleg reikninguð tekjusamantekt, bæði félög */
@@ -241,19 +241,21 @@
       '<div class="note">Uppfært '+new Date(d.generated_at).toLocaleString('is-IS')+'. Taxti '+kr(d.taxti_mvsk)+'/klst m/vsk (9.951 × 1,24). Rukkanlegir Tímavera-verkstaðir (án Slökkvitæki-innri / NLSH).</div>';
   }
 
+  // Svar án talna (24.12.2026: bregðist kjarnalestur sendir fallið villu í stað rangrar tölu): ástæðan og takki til að reyna aftur.
+  function villaHtml(t){ return '<div class="warn">'+esc(t)+' <button type="button" onclick="load()" style="min-height:44px;padding:0 16px;margin-left:8px;font:inherit;font-weight:700;cursor:pointer">Reyna aftur</button></div>'; }
   function load(silent){
     if(silent === true){ document.querySelectorAll('.sh-r').forEach(function(b){ b.classList.add('snuning'); }); }
     else document.getElementById('app').innerHTML = '<div class="loading"><span class="boss-medallion ghost">🔥</span><span>Sæki tölur…</span></div>';
     Promise.all([
-      fetch(API).then(function(r){ return r.json(); }),
+      fetch(API).then(function(r){ return r.json().catch(function(){ return { error:'Þjónninn svaraði ekki (villa '+r.status+').' }; }); }),
       fetch('/api/nlsh-dashboard').then(function(r){ return r.json(); }).catch(function(){ return null; })
     ]).then(function(res){
       var d=res[0], nlsh=res[1];
-      if(d.error){ document.getElementById('app').innerHTML='<div class="warn">Villa: '+d.error+'</div>'; return; }
+      if(d.error){ document.getElementById('app').innerHTML=villaHtml(d.error); return; }
       render(d, nlsh, Date.now());
       fyReksturHlada();
     }).catch(function(e){
-      document.querySelectorAll('.sh-r').forEach(function(b){ b.classList.remove('snuning'); }); document.getElementById('app').innerHTML='<div class="warn">Netvilla: '+e.message+'</div>'; });
+      document.querySelectorAll('.sh-r').forEach(function(b){ b.classList.remove('snuning'); }); document.getElementById('app').innerHTML=villaHtml('Netvilla: '+e.message); });
   }
   // ---- Hvernig gengur reksturinn? (úr /api/rekstur-yfirlit = gegnumstreymi á slokkvitaeki; reglurnar búa þar) ----
   // Ómælt með ástæðu ef eitthvað bregst — aldrei 0. Hvort félag sér, aldrei lögð saman. Allt úr svarinu fer gegnum esc().

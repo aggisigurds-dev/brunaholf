@@ -205,5 +205,13 @@ section{display:flex;flex-direction:column;gap:10px}
 @media (max-width:560px){
   .fyl-tbl td small{display:block;margin:1px 0 0;text-align:right}
 }
+/* 24.12.2026: undir 400 px skrunaði taflan til hliðar þegar Áunnið var gamalt eða vantaði. Passar nú frá 360 px. */
+@media (max-width:400px){
+  .fyl-tbl{font-size:11.5px}
+  .fyl-tbl thead th{padding:5px 3px;font-size:10px;letter-spacing:0;text-transform:none}
+  .fyl-tbl td{padding:6px 3px}
+  .fyl-tbl thead th:first-child,.fyl-tbl tbody th,.fyl-tbl tfoot th{padding-left:8px;padding-right:2px;font-size:11.5px}
+  .fyl-tbl thead th:last-child,.fyl-tbl td:last-child{padding-right:8px}
+}
 .fyl-bilun{border-top-color:#8f5500}
 .fyl-bilun .fyl-v{color:#51607d;font-style:italic;font-size:20px}

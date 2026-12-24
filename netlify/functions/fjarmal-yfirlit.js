@@ -41,11 +41,23 @@ function sbHeaders() { return { apikey: SUPABASE_KEY, Authorization: `Bearer ${S
 const digits = (s) => String(s || '').replace(/\D/g, '');
 const lc = (s) => String(s || '').trim().toLowerCase();
 
-// Sótt allt með Range-blaðsíðun (PostgREST hámark 1000 per kall).
+// Ein síða lesin, tvisvar bregðist netið eða svari grunnurinn 408, 429 eða 5xx (24.12.2026: lestur sem brást einu sinni undir álagi gaf
+// 40 m of háa tölu). Villa í fyrirspurninni sjálfri (4xx) er ekki endurtekin: hún svarar eins aftur.
+async function sidaMedTilraun(url, opt) {
+  for (let i = 1; ; i++) {
+    let r = null, villa = null;
+    try { r = await fetch(url, opt); } catch (e) { villa = e; }
+    if (r && (r.ok || i > 1 || !(r.status >= 500 || r.status === 408 || r.status === 429))) return r;
+    if (villa && i > 1) throw villa;
+    await new Promise((ok) => setTimeout(ok, 250));
+  }
+}
+// Sótt allt með Range-blaðsíðun (PostgREST hámark 1000 per kall). qs verður að bera order á einkvæmum lykli ef raðirnar geta orðið
+// fleiri en 1000: án þess getur röð lent á tveimur síðum eða engri.
 async function sbAll(table, qs) {
   const out = [];
   for (let from = 0; ; from += 1000) {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${qs}`, {
+    const r = await sidaMedTilraun(`${SUPABASE_URL}/rest/v1/${table}?${qs}`, {
       headers: { ...sbHeaders(), Range: `${from}-${from + 999}`, 'Range-Unit': 'items', Prefer: 'count=exact' },
     });
     if (!r.ok) throw new Error(`${table} ${r.status}: ${(await r.text()).slice(0, 200)}`);
@@ -80,53 +92,45 @@ exports.handler = async (event) => {
     const host = (event.headers && (event.headers.host || event.headers.Host)) || '';
     const base = host ? `https://${host}` : (process.env.URL || process.env.DEPLOY_URL || '');
     if (!base) throw new Error('fann ekki grunnslóð');
-    const r = await fetch(`${base}/api/krofu-yfirlit-bru`, { headers: { 'cache-control': 'no-store' } });
+    const r = await sidaMedTilraun(`${base}/api/krofu-yfirlit-bru`, { headers: { 'cache-control': 'no-store' } });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
     if (j && j.error) throw new Error(j.error);
     return j;
   })().then(v => ({ ok: true, v }), e => ({ ok: false, e }));
 
-  let solur = [], invoices = [], drafts = [], meta = [], tv = [], verk = [], fjLive = [], cgRows = [], bokInn = [], bankInn = [];
-  try {
-    solur = await sbAll('solur', 'select=id,samtals,greitt_med,paid_at,krafa_sent_at,invoiced_at,dk_invoice_id,is_credit,credit_of,created_at,status,num,customer_nafn&greitt_med=eq.reikningur');
-  } catch (e) { lVillur.push('solur'); warnings.push('solur lestur mistókst — Slökkvitæki-kröfur gætu vantað: ' + e.message); }
-  try {
-    invoices = await sbAll('invoices', 'select=upphaed_total,hofudstoll,status,source,tilvisun,id,kt_greidanda,customer_name,utgafudagur,gjalddagi,greidsla_date&order=id.asc');
-  } catch (e) { lVillur.push('invoices'); warnings.push('invoices lestur mistókst — Brunahólf Payday-ógreitt gæti vantað: ' + e.message); }
-  try {
-    [bokInn, bankInn] = await Promise.all([
-      sbAll('bok_bankafaerslur', 'select=id,bokunardagur,motadili,motadili_kt,skyring,skyring_greidslu,tilvisunarnr,upphaed&felag=eq.brunaholf&upphaed=gt.0&order=id.asc'),
-      sbAll('bank_transactions', 'select=kt_counterparty,amount,trans_date,text,description&amount=gt.0&order=id.asc'),
-    ]);
-  } catch (e) { warnings.push('bankafærslur lestur mistókst — krafa sem er greidd í banka gæti talist ógreidd'); }
-  try {
-    drafts = await sbAll('invoice_drafts', 'select=worksite_name,work_month,total_m_vsk,status,hours_dagvinna,hours_eftirvinna');
-  } catch (e) { warnings.push('invoice_drafts lestur mistókst — ósendir reikningar gætu vantað'); }
-  try {
-    meta = await sbAll('krofur_yfirlit_meta', 'select=inv_key,hidden,paid,sent,done');
-  } catch (e) { lVillur.push('krofur_yfirlit_meta'); warnings.push('krofur_yfirlit_meta lestur mistókst — faldar og greiddar kröfur gætu talist með'); }   // mælt 20.12.2026: undir álagi sást þetta ekki og Brunahólf-ógreitt varð ~40 m of hátt
-  try {
-    // Tímavera: núverandi mánuður + 4 mánuðir á undan (nóg fyrir „eldra"-áunnið).
-    const from = ymOf(addMonths(new Date(month + '-01T00:00:00Z'), -4)) + '-01';
-    tv = await sbAll('timavera_entries', `select=date,hours,project&date=gte.${from}&date=lt.${mEnd}`);
-  } catch (e) { warnings.push('timavera_entries lestur mistókst — áunnið tímagjald gæti vantað'); }
-  try {
+  // Allir lestrar samhliða (24.12.2026): þeir fóru áður hver á eftir öðrum og svarið tók 2–4 s.
+  // Bregðist lestur í KJARNA er engu svarað nema villunni: án hans er ógreitt annaðhvort of lágt (reikningar vantar) eða of hátt (greitt,
+  // falið eða bankagreitt telst með). Mælt 20.12.2026: krofur_yfirlit_meta brást og ógreitt Brunahólfs varð um 40 m of hátt á spjöldunum.
+  // Aðrir lestrar skila tómu með viðvörun; lVillur merkir þá heildina „Á leiðinni inn“ ófullkomna.
+  const KJARNI = [];
+  const les = (heiti, loford, tomt, vidvorun, iHeild) => loford.catch((e) => {
+    if (iHeild) lVillur.push(heiti);
+    warnings.push(vidvorun + ': ' + e.message);
+    return tomt;
+  });
+  const kjarni = (heiti, loford) => loford.catch((e) => { KJARNI.push(heiti); console.warn('[fjarmal-yfirlit]', heiti, e && e.message); return []; });
+  const tvFra = ymOf(addMonths(new Date(month + '-01T00:00:00Z'), -4)) + '-01';   // núverandi mánuður + 4 á undan (nóg fyrir „eldra"-áunnið)
+  const [solur, invoices, bokInn, bankInn, meta, drafts, tv, verk, fjLive, cgRows] = await Promise.all([
+    kjarni('sölur Slökkvitækis', sbAll('solur', 'select=id,samtals,greitt_med,paid_at,krafa_sent_at,invoiced_at,dk_invoice_id,is_credit,credit_of,created_at,status,num,customer_nafn&greitt_med=eq.reikningur&order=id.asc')),
+    kjarni('reikninga Brunahólfs', sbAll('invoices', 'select=upphaed_total,hofudstoll,status,source,tilvisun,id,kt_greidanda,customer_name,utgafudagur,gjalddagi,greidsla_date&order=id.asc')),
+    kjarni('bankafærslur', sbAll('bok_bankafaerslur', 'select=id,bokunardagur,motadili,motadili_kt,skyring,skyring_greidslu,tilvisunarnr,upphaed&felag=eq.brunaholf&upphaed=gt.0&order=id.asc')),
+    kjarni('eldri bankafærslur', sbAll('bank_transactions', 'select=kt_counterparty,amount,trans_date,text,description&amount=gt.0&order=id.asc')),
+    kjarni('merkingar á kröfum (greitt, falið)', sbAll('krofur_yfirlit_meta', 'select=inv_key,hidden,paid,sent,done&order=inv_key.asc')),
+    les('invoice_drafts', sbAll('invoice_drafts', 'select=worksite_name,work_month,total_m_vsk,status,hours_dagvinna,hours_eftirvinna&order=id.asc'), [], 'invoice_drafts lestur mistókst — ósendir reikningar gætu vantað'),
+    les('timavera_entries', sbAll('timavera_entries', `select=date,hours,project&date=gte.${tvFra}&date=lt.${mEnd}&order=id.asc`), [], 'timavera_entries lestur mistókst — áunnið tímagjald gæti vantað'),
     // Verkstæðið + Afgreiðslan (ósk Agnars 8.8.): opin verk beint úr verkbeidnir.
-    verk = await sbAll('verkbeidnir', 'select=id,num,status,customer,verd&status=in.(received,inprogress,ready)');
-  } catch (e) { lVillur.push('verkbeidnir'); warnings.push('verkbeidnir lestur mistókst — verkstæði/afgreiðsla gæti vantað: ' + e.message); }
-  try {
+    les('verkbeidnir', sbAll('verkbeidnir', 'select=id,num,status,customer,verd&status=in.(received,inprogress,ready)&order=id.asc'), [], 'verkbeidnir lestur mistókst — verkstæði/afgreiðsla gæti vantað', true),
     // Skýrslur í vinnslu: reiknað CLIENT-megin í slokkvitaeki-appinu (patch 304 —
     // verðvélin (153) býr þar; endursmíði hér væri drift-gildra) og gefið út í
     // fjarmal_live. Hér er talan aðeins LESIN.
-    fjLive = await sbAll('fjarmal_live', 'select=key,kr,n,n2,list,updated_at');
-  } catch (e) { warnings.push('fjarmal_live lestur mistókst — skýrslur í vinnslu gæti vantað'); }
-  try {
+    les('fjarmal_live', sbAll('fjarmal_live', 'select=key,kr,n,n2,list,updated_at'), [], 'fjarmal_live lestur mistókst — skýrslur í vinnslu gæti vantað'),
     // 15.12.2026 (Agnar: „þetta á allt að vera samræmt og rétt“): Kröfu yfirlit reiknar „Ósent“ (CG-02) = drög FYRRI mánaða + unnin vinna
     // án draga (þrep 3, reiknað í vafranum) og skrifar töluna í cg_entries (cgPushShared). Fjármála-yfirlit las áður ÖLL drög (líka líðandi
     // mánaðar, sem Kröfu yfirlit telur í Áunnið) og sýndi því aðra tölu undir sama heiti. Nú er talan SÚ SAMA og á Kröfu yfirliti.
-    cgRows = await sbAll('cg_entries', 'select=id,value,updated_at&id=in.(CG-02,CG-03,CG-04)');
-  } catch (e) { lVillur.push('cg_entries'); warnings.push('cg_entries lestur mistókst — Ósent sýnir aðeins drög liðinna mánaða: ' + e.message); }
+    les('cg_entries', sbAll('cg_entries', 'select=id,value,updated_at&id=in.(CG-02,CG-03,CG-04)'), [], 'cg_entries lestur mistókst — Ósent sýnir aðeins drög liðinna mánaða', true),
+  ]);
+  if (KJARNI.length) return json(503, { error: 'Náði ekki að lesa ' + KJARNI.join(', ') + '. Engin tala er sýnd því hún yrði röng. Reyndu aftur eftir augnablik.', brast: KJARNI });
 
   // ── A) Slökkvitæki-kröfur ────────────────────────────────────────────────
   // Reikningar sem á móti þeim hefur verið gefið kredit-nóta eru ekki lengur
@@ -150,8 +154,6 @@ exports.handler = async (event) => {
   }
 
   // ── B) Brunahólf Payday-ógreitt (tier-1) ─────────────────────────────────
-  const metaBy = new Map(meta.map((m) => [m.inv_key, m]));
-  const DRAFT_ST = new Set(['drög', 'drog', 'draft']);
   // 24.12.2026: ein regla um ógreitt á öllum síðum (K.utistandandi). Kredit, speglar úr kröfuskrá Landsbankans og greiðslur sem fundust í banka fara frá.
   const B = n0();
   const U = K.utistandandi({ invoices, uppgert: new Set(meta.filter((m) => m.paid || m.hidden).map((m) => m.inv_key)), bok: bokInn, bank: bankInn });
@@ -169,10 +171,9 @@ exports.handler = async (event) => {
   // Núna er aðeins EIN heimild: /api/krofu-yfirlit-bru skilar tier2 fullbúnu
   // með `hidden`-merkingunni sem borðið sjálft notar. Við leggjum saman sömu
   // raðir og spjaldið sýnir (allt sem er ekki hidden) — engin endurtekin regla.
-  const cutoff = require('../../js/manudir.js').fyrir(3, now);
   const C_osendar = n0();
   const C_prior = n0(), C_cur = n0();    // drög liðinna mánaða (= Ósent í Kröfu yfirliti) · drög líðandi mánaðar (= Áunnið)
-  let osent_heimild = 'krofu-yfirlit-bru';
+  const osent_heimild = 'krofu-yfirlit-bru';
   try {
     const kyRes = await kyPromise;                   // ræst efst — bíður sjaldnast
     if (!kyRes.ok) throw kyRes.e;
@@ -208,30 +209,10 @@ exports.handler = async (event) => {
       add(B, amt, { label: iv.worksite || iv.customer || '—', sub: (iv.work_month || 'sent í bókun') + ' · bíður pörunar', kr: Math.round(amt) });
     }
   } catch (e) {
-    // Kröfu yfirlit náðist ekki — fallum aftur á gömlu staðbundnu regluna svo
-    // spjaldið standi ekki tómt, en SEGJUM frá: talan getur þá vikið frá CG-02.
-    osent_heimild = 'staðbundin varaleið'; lVillur.push('Kröfu yfirlit (ósent)');
-    warnings.push('Ósent: náði ekki í Kröfu yfirlit (' + e.message + ') — reiknað staðbundið, getur vikið frá CG-02.');
-    C_osendar.kr = 0; C_osendar.n = 0; C_osendar.list = [];
-    for (const d of drafts) {
-      const wm = String(d.work_month || '');
-      const amt = +d.total_m_vsk || 0;
-      if (lc(d.status) === 'skipped') continue;
-      if (amt <= 0 || wm < cutoff) continue;
-      const mt = metaBy.get(`draftinv|${d.worksite_name}|${wm}`) || {};
-      if (mt.paid || mt.hidden || mt.done) continue;
-      if (mt.sent) { add(B, amt, { label: d.worksite_name || '—', sub: wm + ' · sent í bókun', kr: Math.round(amt) }); continue; }
-      add(C_osendar, amt, { label: d.worksite_name || '—', sub: wm, kr: Math.round(amt) });
-    }
-    for (const r of invoices) {
-      const st = lc(r.status);
-      if (!DRAFT_ST.has(st)) continue;
-      const amt = +r.upphaed_total || +r.hofudstoll || 0;
-      if (amt <= 0) continue;
-      const mt = metaBy.get(`${r.source || 'x'}|${r.tilvisun || r.id}`) || {};
-      if (mt.paid || mt.hidden) continue;
-      add(C_osendar, amt, { label: r.customer_name || '—', sub: r.tilvisun != null ? 'drög ' + r.tilvisun : 'drög', kr: Math.round(amt) });
-    }
+    // 24.12.2026: hér var varaleið sem reiknaði ósent sjálf og lagði „sent í bókun“-drög ofan á ógreitt, líka þau sem voru þegar orðin að
+    // reikningi. Mælt á raungögnum: ógreitt Brunahólfs 47,99 m í stað 5,97 m. Svari Kröfu yfirlit ekki er engin tala sýnd.
+    console.warn('[fjarmal-yfirlit] Kröfu yfirlit', e && e.message);
+    return json(503, { error: 'Náði ekki í Kröfu yfirlit. Engin tala er sýnd því hún yrði röng. Reyndu aftur eftir augnablik.', brast: ['Kröfu yfirlit'] });
   }
   C_osendar.heimild = osent_heimild;
 
