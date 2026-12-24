@@ -1,9 +1,9 @@
 // Fjármála-yfirlit: lestur sem bregst má ALDREI verða að rangri tölu (24.12.2026).
 //   node --test test/fjarmal-lestur-brestur.test.js
 // AF HVERJU: 20.12.2026 brást lestur á krofur_yfirlit_meta undir álagi og ógreitt Brunahólfs varð um 40 m of hátt, án þess að sæist.
-// Það sem má aldrei bila: (1) stakur brestur breytir engu, (2) bregðist kjarnalestur tvisvar kemur villa og engin tala,
+// Það sem má aldrei bila: (1) stakur brestur breytir engu, (2) bregðist lestur tvisvar kemur villa og engin tala, líka 0,
 //     Sama gildir svari Kröfu yfirlit ekki: varaleið sem reiknaði sjálf gaf 42 m of hátt á raungögnum (mælt 24.12.2026),
-// (3) aukalestur sem bregst fellir ekki síðuna en segir frá, (4) listar sem geta farið yfir 1000 raðir bera fasta röðun.
+// (3) sama gildir segi Kröfu yfirlit að eigin lestur hafi brugðist (það svarar 200), (4) listar yfir 1000 raðir skila sér allir.
 // Gögnin eru TILBÚIN.
 'use strict';
 const test = require('node:test');
@@ -20,13 +20,14 @@ const GOGN = {
   ],
 };
 // brestur: { tafla: [fjöldi kalla sem bresta, staða eða Error] }
-async function keyra(brestur = {}) {
+async function keyra(brestur = {}, breyta = {}) {
   const koll = [], rett = global.fetch, warn = console.warn; console.warn = () => {};
-  global.fetch = async (url) => {
+  global.fetch = async (url, opt) => {
     const u = String(url), t = (/\/rest\/v1\/(\w+)\?/.exec(u) || [])[1] || 'ky'; koll.push([t, u]);
     const b = brestur[t];
     if (b && koll.filter((k) => k[0] === t).length <= b[0]) { if (b[1] instanceof Error) throw b[1]; return { ok: false, status: b[1], json: async () => ({}), text: async () => 'upstream' }; }
-    const svar = t === 'ky' ? { tier1: { debtors: [] }, tier2: { debtors: [], total: 0, n: 0 } } : (GOGN[t] || []);
+    let svar = t === 'ky' ? (breyta.ky || { tier1: { debtors: [] }, tier2: { debtors: [], total: 0, n: 0 }, brast: [] }) : ((breyta[t] || GOGN)[t] || breyta[t] || []);
+    if (Array.isArray(svar)) { const m = /^(\d+)-(\d+)/.exec(((opt || {}).headers || {}).Range || ''); if (m) svar = svar.slice(+m[1], +m[2] + 1); }
     return { ok: true, status: 200, json: async () => svar, text: async () => JSON.stringify(svar) };
   };
   try {
@@ -35,19 +36,19 @@ async function keyra(brestur = {}) {
   } finally { global.fetch = rett; console.warn = warn; }
 }
 const fjoldi = (r, t) => r.koll.filter((k) => k[0] === t).length;
-const KJARNI = ['solur', 'invoices', 'bok_bankafaerslur', 'bank_transactions', 'krofur_yfirlit_meta'];
+const TOFLUR = ['solur', 'invoices', 'bok_bankafaerslur', 'bank_transactions', 'krofur_yfirlit_meta', 'invoice_drafts', 'timavera_entries', 'verkbeidnir', 'fjarmal_live', 'cg_entries'];
 
-test('stakur brestur í kjarnalestri er reyndur aftur og talan er sú sama', async () => {
+test('stakur brestur er reyndur aftur og talan er sú sama', async () => {
   const rett = await keyra(); assert.equal(rett.stada, 200); assert.equal(rett.d.bru_payday_ogreitt.kr, 1000000, 'mælirinn sér tölu');
-  for (const t of KJARNI) for (const v of [503, 429, new Error('socket hang up')]) {
+  for (const t of TOFLUR) for (const v of [503, 429, new Error('socket hang up')]) {
     const r = await keyra({ [t]: [1, v] });
     assert.equal(r.stada, 200, t); assert.equal(fjoldi(r, t), 2, t + ' lesin aftur');
     assert.equal(r.d.grand_total, rett.d.grand_total, t); assert.deepEqual(r.d.warnings, rett.d.warnings, t);
   }
 });
 
-test('bregðist kjarnalestur tvisvar kemur villa með ástæðu og engin tala', async () => {
-  for (const t of KJARNI) {
+test('bregðist lestur tvisvar kemur villa með ástæðu og engin tala', async () => {
+  for (const t of TOFLUR) {
     const r = await keyra({ [t]: [9, 500] });
     assert.equal(r.stada, 503, t); assert.match(r.d.error, /Náði ekki að lesa /); assert.equal(r.d.brast.length, 1);
     assert.equal(r.d.grand_total, undefined); assert.equal(r.d.bru_payday_ogreitt, undefined);
@@ -66,15 +67,34 @@ test('villa í fyrirspurninni sjálfri (400) er ekki endurtekin', async () => {
   assert.equal(r.stada, 503); assert.equal(fjoldi(r, 'solur'), 1);
 });
 
-test('aukalestur sem bregst fellir ekki síðuna en segir frá; liðir heildarinnar merkja hana ófullkomna', async () => {
-  for (const [t, iHeild] of [['timavera_entries', false], ['invoice_drafts', false], ['fjarmal_live', false], ['verkbeidnir', true], ['cg_entries', true]]) {
-    const r = await keyra({ [t]: [9, 500] });
-    assert.equal(r.stada, 200, t); assert.ok(r.d.warnings.some((w) => w.startsWith(t + ' lestur mistókst')), t);
-    assert.equal(r.d.leidinni.villur.includes(t), iHeild, t);
+test('Kröfu yfirlit svarar 200 en segir eigin lestur hafa brugðist, eða svarið er hálft: villa, engin tala', async () => {
+  const tomt = { debtors: [], total: 0, n: 0 };
+  for (const ky of [{ tier1: tomt, tier2: tomt, brast: ['customer_worksite_map'] }, {}, { tier1: tomt }, { tier2: tomt }]) {
+    const r = await keyra({}, { ky });
+    assert.equal(r.stada, 503, JSON.stringify(ky).slice(0, 80)); assert.equal(r.d.grand_total, undefined);
+  }
+});
+
+test('raðir 1001 og aftar skila sér', async () => {
+  const invoices = Array.from({ length: 2300 }, (_, i) => ({ ...GOGN.invoices[0], id: i + 1, tilvisun: String(i + 1), upphaed_total: 1000, customer_name: 'Aðili ' + i }));
+  const r = await keyra({}, { invoices });
+  assert.equal(r.d.bru_payday_ogreitt.n, 2300); assert.equal(r.d.bru_payday_ogreitt.kr, 2300000);
+});
+
+test('síðan: villa í svari sýnir ástæðu og takka, aldrei tölur', async () => {
+  const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+  const s = fs.readFileSync(path.join(__dirname, '..', 'fjarmalyfirlit.html'), 'utf8').replace(/\r\n/g, '\n');
+  const kodi = s.slice(s.indexOf('  function villaHtml(t)'), s.indexOf('  // ---- Hvernig gengur reksturinn?'));
+  for (const [svar, von] of [[async () => ({ error: 'Náði ekki <b>', brast: [] }), 'Náði ekki &lt;b>'], [async () => { throw new Error('ekki JSON'); }, 'villa 504']]) {
+    const app = { innerHTML: '' }; let teiknad = 0;
+    const w = vm.createContext({ API: '/api/x', Promise, Date, esc: (t) => String(t).replace(/</g, '&lt;'), render: () => { teiknad++; }, fyReksturHlada: () => {},
+      document: { getElementById: () => app, querySelectorAll: () => [] }, fetch: async () => ({ status: 504, json: svar }) });
+    vm.runInContext(kodi + '\nload();', w); await new Promise((ok) => setTimeout(ok, 20));
+    assert.ok(app.innerHTML.includes(von), app.innerHTML); assert.ok(app.innerHTML.includes('Reyna aftur')); assert.equal(teiknad, 0);
   }
 });
 
 test('listar sem geta farið yfir 1000 raðir bera fasta röðun, svo blaðsíður skarist ekki', async () => {
   const r = await keyra();
-  for (const t of [...KJARNI, 'timavera_entries', 'invoice_drafts', 'verkbeidnir']) assert.match(r.koll.find((k) => k[0] === t)[1], /[?&]order=(id|inv_key)\.asc/, t);
+  for (const t of TOFLUR.filter((t) => !['fjarmal_live', 'cg_entries'].includes(t))) assert.match(r.koll.find((k) => k[0] === t)[1], /[?&]order=(id|inv_key)\.asc/, t);
 });

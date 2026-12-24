@@ -93,16 +93,8 @@ test('leidinni: vanti CG-03 er Áunnið ómælt og heildin merkt ófullkomin (al
   assert.strictEqual(gamalt.ofullkomid, false);
 });
 
-// 24.12.2026: krofur_yfirlit_meta (atvikið 20.12: 63,9 m) er nú kjarnalestur og gefur villu í stað svars, sjá fjarmal-lestur-brestur.test.js.
-test('leidinni: brást lestur sem heildin byggir á (t.d. verkbeidnir) → villur og ófullkomið, svo síðan sýnir „ómælt“ en ekki ranga tölu', async () => {
-  const rett = global.fetch; const g = gervifetch([{ id: 'CG-02', value: '770000', updated_at: new Date().toISOString() }]);
-  global.fetch = async (url, o) => String(url).includes('/rest/v1/verkbeidnir') ? { ok: false, status: 500, json: async () => ({}), text: async () => 'Internal Server Error' } : g(url, o);
-  try {
-    const r = await handler({ httpMethod: 'GET', headers: { host: 'x.invalid' }, queryStringParameters: { month: '2026-12' } });
-    const d = JSON.parse(r.body);
-    assert.ok(d.leidinni.villur.includes('verkbeidnir')); assert.strictEqual(d.leidinni.ofullkomid, true);
-    assert.ok(d.warnings.some((w) => /verkbeidnir/.test(w)), 'sést líka á viðvörunarborðanum, ekki þögult');
-  } finally { global.fetch = rett; }
+// Lestur sem bregst gefur villu og enga tölu: sjá fjarmal-lestur-brestur.test.js.
+test('leidinni: allt lesið → engar villur og heildin fullkomin', async () => {
   const heilt = (await keyra([{ id: 'CG-02', value: '770000', updated_at: new Date().toISOString() }, { id: 'CG-03', value: '1', updated_at: new Date().toISOString() }])).leidinni;
   assert.deepStrictEqual(heilt.villur, []); assert.strictEqual(heilt.ofullkomid, false);
 });

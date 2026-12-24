@@ -35,6 +35,7 @@ async function krofurBrunaholfs() {
   if (!r || r.statusCode !== 200) throw new Error('Kröfu yfirlit svaraði ' + (r && r.statusCode));
   const j = JSON.parse(r.body);
   if (!j || !j.tier1 || !Number.isFinite(Number(j.tier1.total))) throw new Error('óvænt snið');
+  if ((j.brast || []).length) throw new Error('Kröfu yfirlit las ekki ' + j.brast.join(', '));
   return { kr_m_vsk: Math.round(j.tier1.total), n: Number(j.tier1.n) || 0, osent_kr: j.tier2 ? Math.round(Number(j.tier2.total) || 0) : null, osent_n: j.tier2 ? Number(j.tier2.n) || 0 : null, generated_at: j.generated_at || null, warnings: Array.isArray(j.warnings) ? j.warnings.slice(0, 4).map((w) => String(w).slice(0, 140)) : [] };
 }
 

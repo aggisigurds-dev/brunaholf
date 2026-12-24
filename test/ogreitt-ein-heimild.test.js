@@ -45,11 +45,13 @@ const passar = (gildi, op) => {
         : s != null && ({ gt: (a, b) => a > b, gte: (a, b) => a >= b, lt: (a, b) => a < b, lte: (a, b) => a <= b })[h](isNaN(v) ? s : Number(s), isNaN(v) ? v : Number(v));
   return nei ? !r : r;
 };
+let BRESTUR = null;   // tafla sem svarar alltaf 500
 global.fetch = async (url, opts = {}) => {
   assert.equal(String(opts.method || 'GET').toUpperCase(), 'GET', 'prófið má aðeins lesa');
   const u = new URL(url);
   // Fjármála-yfirlit spyr Kröfu yfirlit á sama vef: raunverulega fallið svarar hér, á sömu gögnum.
   if (u.pathname === '/api/krofu-yfirlit-bru') { const d = await kalla('krofu-yfirlit-bru'); return { ok: true, status: 200, json: async () => d, text: async () => JSON.stringify(d) }; }
+  if (BRESTUR && u.pathname.endsWith('/' + BRESTUR)) return { ok: false, status: 500, headers: { get: () => null }, json: async () => ({}), text: async () => 'x' };
   let rows = GOGN[u.pathname.split('/').pop()] || [];
   for (const [k, v] of u.searchParams) {
     if (['select', 'order', 'limit', 'offset', 'on_conflict'].includes(k)) continue;
@@ -136,4 +138,17 @@ test('Kröfu yfirlit: þrep 1 er sama tala, og bankagreiddi reikningurinn er mer
 test('Fjármála-yfirlit: ógreitt Brunahólfs er sama tala; greitt í banka, spegill og falið telst ekki', async () => {
   const d = await kalla('fjarmal-yfirlit');
   assert.equal(d.bru_payday_ogreitt ? d.bru_payday_ogreitt.kr : d.leidinni.bh.ogreitt, OGREITT);
+});
+
+test('bregðist tafla að baki Kröfu yfirliti segir það frá í brast, og Fjármála-yfirlit sýnir enga tölu', async () => {
+  const F1 = require(F + 'fjarmal-yfirlit.js'), warn = console.warn; console.warn = () => {};
+  try {
+    for (const t of ['invoice_drafts', 'krofur_yfirlit_meta', 'bank_transactions', 'bok_bankafaerslur', 'customer_worksite_map', 'pricing_guide']) {
+      BRESTUR = t;
+      assert.deepEqual((await kalla('krofu-yfirlit-bru')).brast, [t]);
+      const r = await F1._innra({ httpMethod: 'GET', headers: { host: 'x.invalid' }, queryStringParameters: {} });
+      assert.equal(r.statusCode, 503, t + ': ' + r.body.slice(0, 120));
+    }
+  } finally { BRESTUR = null; console.warn = warn; }
+  assert.deepEqual((await kalla('krofu-yfirlit-bru')).brast, []);
 });
