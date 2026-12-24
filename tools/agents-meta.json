@@ -653,6 +653,34 @@
         ]
       }
     },
+    "anastasia": {
+      "emoji": "✉️",
+      "rodd": "Anastasia",
+      "flokkur": "personulaus",
+      "svid": null,
+      "serhaefing": [
+        "Póstsvör til viðskiptavina Slökkvitækis úr hólfunum þremur (eldklar@, bokhald@eldklar, slokkvitaeki@brunaholf)",
+        "Flokkar erindið og setur verkferli flokksins af stað hjá réttum sérfræðingi",
+        "Semur drög eftir því sem Agnar hefur kennt (anastasia_kennsla); drögin fara í Tilbúin verk",
+        "Síðan Anastasia (#anastasia, 562) og flipinn í Stjórnstöð"
+      ],
+      "aldrei": [
+        "Senda póst: Agnar ýtir alltaf sjálfur",
+        "Svara keppinaut eða birgja sem kúnna",
+        "Lofa verði eða dagsetningu sem er ekki í gögnunum"
+      ],
+      "tengsl": {
+        "kallar_a": [
+          "postur",
+          "sala-reikningar",
+          "sara-coworker",
+          "kunnaskra",
+          "samthykktir"
+        ],
+        "a_undan": [],
+        "svid": null
+      }
+    },
     "thjonustugatt": {
       "emoji": "🌈",
       "rodd": "Heimdall (Idris Elba)",

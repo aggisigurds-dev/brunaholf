@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-17",
+ "generated": "2026-12-24",
  "agents": 57,
  "skills": 74,
- "a_odrum_velum": 9,
+ "a_odrum_velum": 6,
  "list": [
   {
    "id": "agent:3dwork",
@@ -100,7 +100,8 @@
      "titill": "3dwork GitHub-sync",
      "hlutverk": "eigandi"
     }
-   ]
+   ],
+   "onnur_vel": true
   },
   {
    "id": "agent:adstod",
@@ -140,7 +141,8 @@
     "Read",
     "Grep",
     "Glob",
-    "Edit"
+    "Edit",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -149,12 +151,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/adstod.md",
-     "uppfaert": "2026-12-03",
-     "linur": 109
+     "uppfaert": "2026-12-24",
+     "linur": 114
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "adstod",
@@ -168,12 +170,17 @@
    "id": "agent:anastasia",
    "type": "agent",
    "name": "anastasia",
-   "emoji": "🤖",
-   "rodd": null,
-   "flokkur": "len",
+   "emoji": "✉️",
+   "rodd": "Anastasia",
+   "flokkur": "personulaus",
    "svid": null,
    "lysing": "Anastasia ✉️ — póstsvör til VIÐSKIPTAVINA Slökkvitækis ehf úr hólfunum þremur (eldklar@, bokhald@eldklar, slokkvitaeki@brunaholf). Þekkir hvað liggur á að svara, flokkar erindin (finna og senda reikning, hreyfingarlisti, önnur kennitala, greiðsla og krafa, bóka skoðun, tilboð, skýrsla og staðfesting, samningur, kvörtun, verk í gangi), setur verkferli flokksins af stað hjá réttum sérfræðingi og semur drög eftir því sem Agnar hefur KENNT henni (anastasia_kennsla). Sendir aldrei: drögin fara í Tilbúin verk og Agnar ýtir. Á síðuna Anastasia (#anastasia, fremsti flipi Þjónustuborðs-appsins) og flipann Anastasia í Stjórnstöð.",
-   "serhaefing": [],
+   "serhaefing": [
+    "Póstsvör til viðskiptavina Slökkvitækis úr hólfunum þremur (eldklar@, bokhald@eldklar, slokkvitaeki@brunaholf)",
+    "Flokkar erindið og setur verkferli flokksins af stað hjá réttum sérfræðingi",
+    "Semur drög eftir því sem Agnar hefur kennt (anastasia_kennsla); drögin fara í Tilbúin verk",
+    "Síðan Anastasia (#anastasia, 562) og flipinn í Stjórnstöð"
+   ],
    "kveikjuord": [
     "Anastasia",
     "póstsvör",
@@ -191,7 +198,11 @@
     "reikningur á aðra kennitölu",
     "drög að svari"
    ],
-   "aldrei": [],
+   "aldrei": [
+    "Senda póst: Agnar ýtir alltaf sjálfur",
+    "Svara keppinaut eða birgja sem kúnna",
+    "Lofa verði eða dagsetningu sem er ekki í gögnunum"
+   ],
    "tools": [
     "Bash",
     "Read",
@@ -211,13 +222,26 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/anastasia.md",
-     "uppfaert": "2026-12-13",
-     "linur": 61
+     "uppfaert": "2026-12-24",
+     "linur": 68
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-13",
-   "sidur": []
+   "uppfaert": "2026-12-24",
+   "sidur": [
+    {
+     "id": "anastasia",
+     "vefur": "slokkvitaeki",
+     "titill": "Anastasia · póstsvör til viðskiptavina",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "tilbuin-verk",
+     "vefur": "slokkvitaeki",
+     "titill": "Tilbúin verk · afgreiða í símanum",
+     "hlutverk": "undiragent"
+    }
+   ]
   },
   {
    "id": "agent:arnold",
@@ -288,17 +312,23 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/arnold.md",
-     "uppfaert": "2026-12-15",
-     "linur": 136
+     "uppfaert": "2026-12-24",
+     "linur": 140
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-15",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "turbopaint",
      "vefur": "brunaholf",
      "titill": "TurboPaint",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "maelingar",
+     "vefur": "brunaholf",
+     "titill": "Mælingar húsa · Brunahólf",
      "hlutverk": "eigandi"
     },
     {
@@ -377,7 +407,7 @@
    "rodd": "Edward Scissorhands (Johnny Depp)",
    "flokkur": "rodd",
    "svid": null,
-   "lysing": "Edward Scissorhands 🎨 (Johnny Depp) — sérfræðingur ArtCraft í Kjarna (/kjarni/artcraft): mynd-, myndbands- og hljóðtólin á Replicate, staðbundin tól (ComfyUI, Forge, í vafra, Púsla) og 16 opnu ArtCraft-forritin (WASM af GitHub); skrifstofuforritin búa í OfficeCraft (/kjarni/officecraft, sama WASM). Notaðu þegar tól bilar eða skilar villu, nýtt líkan eða tól á að bætast við, eða spurt er hvað kall kostar. Opnu API-leiðirnar eru öryggismál → oryggi.",
+   "lysing": "Edward Scissorhands 🎨 (Johnny Depp) — sérfræðingur ArtCraft í Kjarna (/kjarni/artcraft, 28 síður + 26 API-leiðir): mynd-, myndbands- og hljóðtólin á Replicate (Wan 2.2, Kling, Flux, Topaz, IC-Light, InstantID, ElevenLabs), staðbundin tól (ComfyUI, Forge, í vafra) og 5 opnu ArtCraft-forritin; 8 skrifstofuforritin búa í OfficeCraft (/kjarni/officecraft, sama WASM). Notaðu þegar tól bilar eða skilar villu, nýtt líkan eða tól á að bætast við, eða spurt er hvað kall kostar. Opnu API-leiðirnar eru öryggismál → oryggi.",
    "serhaefing": [
     "ArtCraft í Kjarna: /kjarni/artcraft — 28 síður og 26 API-leiðir",
     "Mynd-, myndbands- og hljóðtól á Replicate (Wan 2.2, Kling, Flux, Topaz, IC-Light, InstantID, ElevenLabs)",
@@ -397,11 +427,7 @@
     "Tónsmíð",
     "Verkbók",
     "Bakgrunnur",
-    "Púsla",
-    "TextureCraft",
-    "MaterialCraft",
-    "Replicate",
-    "Craft Anything"
+    "Replicate"
    ],
    "aldrei": [
     "Lykla í client-kóða eða NEXT_PUBLIC_* — Replicate/RunPod-token aðeins í server route",
@@ -425,12 +451,12 @@
     {
      "repo": "kjarni",
      "path": ".claude/agents/artcraft.md",
-     "uppfaert": "2026-12-01",
-     "linur": 98
+     "uppfaert": "2026-11-11",
+     "linur": 93
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-01",
+   "uppfaert": "2026-11-11",
    "sidur": [
     {
      "id": "turbopaint",
@@ -604,12 +630,6 @@
      "id": "slokkvitaeki:/kjarni/officecraft",
      "vefur": "kjarni",
      "titill": "OfficeCraft — yfirlit",
-     "hlutverk": "eigandi"
-    },
-    {
-     "id": "slokkvitaeki:/kjarni/officecraft/skyrslur",
-     "vefur": "kjarni",
-     "titill": "Skýrslur — PDF-ritill",
      "hlutverk": "eigandi"
     },
     {
@@ -836,7 +856,8 @@
     "Bash",
     "Read",
     "Grep",
-    "Glob"
+    "Glob",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -845,12 +866,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/birgdastjori.md",
-     "uppfaert": "2026-12-03",
-     "linur": 117
+     "uppfaert": "2026-12-24",
+     "linur": 121
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "vorubirgdir",
@@ -949,12 +970,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/black-widow.md",
-     "uppfaert": "2026-12-03",
-     "linur": 106
+     "uppfaert": "2026-12-24",
+     "linur": 108
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "verdsamanburdur",
@@ -1028,12 +1049,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/bokari.md",
-     "uppfaert": "2026-12-16",
-     "linur": 825
+     "uppfaert": "2026-12-24",
+     "linur": 846
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-16",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "yfirlit",
@@ -1252,6 +1273,24 @@
      "hlutverk": "undiragent"
     },
     {
+     "id": "rekstrarreikningur",
+     "vefur": "brunaholf",
+     "titill": "Rekstrarreikningur",
+     "hlutverk": "undiragent"
+    },
+    {
+     "id": "public/reikningur",
+     "vefur": "brunaholf",
+     "titill": "Brunahólf — Reikningagerð (Efnislisti)",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "public/tilbod",
+     "vefur": "brunaholf",
+     "titill": "Brunahólf — Tilboðsgerð fyrir brunavarnir í sameign",
+     "hlutverk": "eigandi"
+    },
+    {
      "id": "bokhalds-yfirlit",
      "vefur": "slokkvitaeki",
      "titill": "Bókhald",
@@ -1309,6 +1348,12 @@
      "id": "radgjafinn",
      "vefur": "slokkvitaeki",
      "titill": "Ráðgjafinn — Tony Stark (undir Vinnusamantekt á Þjónustuborði)",
+     "hlutverk": "undiragent"
+    },
+    {
+     "id": "br-timagangur",
+     "vefur": "slokkvitaeki",
+     "titill": "Gangurinn · Tímavera vs rukkað (Brunahólf)",
      "hlutverk": "undiragent"
     },
     {
@@ -1375,7 +1420,8 @@
     "Read",
     "Grep",
     "Glob",
-    "Edit"
+    "Edit",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -1384,12 +1430,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/bord-flettur.md",
-     "uppfaert": "2026-12-16",
-     "linur": 917
+     "uppfaert": "2026-12-24",
+     "linur": 928
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-16",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "field",
@@ -1572,6 +1618,30 @@
      "hlutverk": "eigandi"
     },
     {
+     "id": "dagbok",
+     "vefur": "slokkvitaeki",
+     "titill": "Dagbók · hvað er gert í kerfinu",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "tilbuin-verk",
+     "vefur": "slokkvitaeki",
+     "titill": "Tilbúin verk · afgreiða í símanum",
+     "hlutverk": "undiragent"
+    },
+    {
+     "id": "app:slokkvitaeki",
+     "vefur": "slokkvitaeki",
+     "titill": "Slökkvitæki (app)",
+     "hlutverk": "undiragent"
+    },
+    {
+     "id": "app:binni",
+     "vefur": "slokkvitaeki",
+     "titill": "Binni Firestarter (app)",
+     "hlutverk": "undiragent"
+    },
+    {
      "id": "slokkvitaeki:/bord",
      "vefur": "kjarni",
      "titill": "Borð — stjórnborð",
@@ -1640,7 +1710,8 @@
     "Glob",
     "WebFetch",
     "WebSearch",
-    "Skill"
+    "Skill",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "brunaholf",
@@ -1657,13 +1728,20 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/captain-america.md",
-     "uppfaert": "2026-12-03",
-     "linur": 101
+     "uppfaert": "2026-12-24",
+     "linur": 103
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
-   "sidur": []
+   "uppfaert": "2026-12-24",
+   "sidur": [
+    {
+     "id": "vefur",
+     "vefur": "brunaholf",
+     "titill": "Brunahólf – Slökkvitæki",
+     "hlutverk": "undiragent"
+    }
+   ]
   },
   {
    "id": "agent:center-hotel",
@@ -1673,7 +1751,7 @@
    "rodd": null,
    "flokkur": "len",
    "svid": "slokkvitaeki",
-   "lysing": "Center Hótel-agentinn 🏨 — ber alla söguna um Center Hotels (Miðbæjarhótel/Centerhotels ehf., kt 450905-1430, 11 hótel, Melissa) svo hún sé aldrei rannsökuð aftur: samningsverðin, „tvíborgunin“ 2024–2025, reikningarnir fjórir á bið (1.206.646 kr), skeytamiðlunin, reyklosunarskýrslurnar, gáttin, pósturinn og fundurinn 05.11.2026. Kallaðu á hann um leið og Center Hótel eða eitthvert hótelanna kemur við sögu; hann vísar á sérfræðing og uppfærir eigin skrá í lok lotu.",
+   "lysing": "Center Hótel-agentinn 🏨 — ber alla söguna um Center Hotels (Miðbæjarhótel/Centerhotels ehf., kt 450905-1430, 11 hótel, Melissa) svo hún sé aldrei rannsökuð aftur: samningsverðin, „tvíborgunin“ 2024–2025, reikningarnir fjórir (1.206.646 kr, greiddir), samningarnir níu frá 17.12.2026, skeytamiðlunin, reyklosunarskýrslurnar, gáttin, pósturinn og fundurinn 05.11.2026. Kallaðu á hann um leið og Center Hótel eða eitthvert hótelanna kemur við sögu; hann vísar á sérfræðing og uppfærir eigin skrá í lok lotu.",
    "serhaefing": [
     "Ber alla söguna um Center Hótel (kt 450905-1430, 11 hótel): tvíborgunin 2024–2025, reikningar á bið, skeytamiðlun, reyklosunarskýrslur",
     "Tengiliðir per hótel (Melissa, Lydia, hótelstjórar) og hvað hver bað um",
@@ -1713,21 +1791,57 @@
     "Read",
     "Grep",
     "Glob",
-    "Edit"
+    "Edit",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
-    "slokkvitaeki"
+    "slokkvitaeki",
+    "kjarni"
    ],
    "skrar": [
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/center-hotel.md",
-     "uppfaert": "2026-12-16",
-     "linur": 265
+     "uppfaert": "2026-12-24",
+     "linur": 287
+    },
+    {
+     "repo": "kjarni",
+     "path": ".claude/agents/center-hotel.md",
+     "uppfaert": "2026-11-05",
+     "linur": 150
     }
    ],
-   "afbrigdi": [],
-   "uppfaert": "2026-12-16",
+   "afbrigdi": [
+    {
+     "repo": "kjarni",
+     "lysing": "Center Hótel-agentinn 🏨 — ber alla söguna um Center Hotels (Miðbæjarhótel/Centerhotels ehf., kt 450905-1430, 11 hótel, Melissa) svo hún sé aldrei rannsökuð aftur: samningsverðin, „tvíborgunin“ 2024–2025, reikningarnir fjórir á bið (1.206.646 kr), skeytamiðlunin, reyklosunarskýrslurnar, gáttin, pósturinn og fundurinn 05.11.2026. Kallaðu á hann um leið og Center Hótel eða eitthvert hótelanna kemur við sögu; hann vísar á sérfræðing og uppfærir eigin skrá í lok lotu.",
+     "kveikjuord": [
+      "Center Hótel",
+      "Center Hotels",
+      "Centerhotels",
+      "Miðbæjarhótel",
+      "Melissa",
+      "Munguia",
+      "Lydia gjaldkeri",
+      "Arnarhvoll",
+      "Miðgarður",
+      "Plaza",
+      "Klöpp",
+      "Skjaldbreið",
+      "Þingholt",
+      "Þingholt Apartments",
+      "Hlaðvarpinn",
+      "Þverholt 14",
+      "Laugavegur 95-99",
+      "Laugavegur 120",
+      "tvíborgun",
+      "skeytamiðlun",
+      "reyklosun"
+     ]
+    }
+   ],
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "rekstrarfelog",
@@ -1790,12 +1904,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/dolph-lundgren.md",
-     "uppfaert": "2026-12-16",
-     "linur": 84
+     "uppfaert": "2026-12-24",
+     "linur": 91
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-16",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -1856,7 +1970,8 @@
     "Grep",
     "Glob",
     "Edit",
-    "Write"
+    "Write",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "brunaholf"
@@ -1865,12 +1980,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/dr-house.md",
-     "uppfaert": "2026-12-03",
-     "linur": 148
+     "uppfaert": "2026-12-24",
+     "linur": 186
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "nlsh",
@@ -1923,7 +2038,8 @@
     "Bash",
     "Read",
     "Grep",
-    "Glob"
+    "Glob",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -1932,12 +2048,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/elon-musk.md",
-     "uppfaert": "2026-12-16",
-     "linur": 446
+     "uppfaert": "2026-12-24",
+     "linur": 471
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-16",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "workshop",
@@ -2012,6 +2128,30 @@
      "hlutverk": "undiragent"
     },
     {
+     "id": "kerfi-vatnsudakerfi",
+     "vefur": "slokkvitaeki",
+     "titill": "Úðakerfisþjónusta",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "kerfi-stigleidsla",
+     "vefur": "slokkvitaeki",
+     "titill": "Stigleiðsluþjónusta",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "kerfisskodun",
+     "vefur": "slokkvitaeki",
+     "titill": "Kerfisskoðun · öll 4 kerfin (símaapp)",
+     "hlutverk": "undiragent"
+    },
+    {
+     "id": "app:kerfisskodun",
+     "vefur": "slokkvitaeki",
+     "titill": "Kerfisskoðun (app)",
+     "hlutverk": "eigandi"
+    },
+    {
      "id": "slokkvitaeki:/api/turbopaint/fetch-plan (api)",
      "vefur": "kjarni",
      "titill": "Sækja teikningu (fetch-plan)",
@@ -2074,7 +2214,8 @@
     "Read",
     "Grep",
     "Glob",
-    "Skill"
+    "Skill",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "brunaholf"
@@ -2083,17 +2224,29 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/endurskodandi.md",
-     "uppfaert": "2026-12-13",
-     "linur": 206
+     "uppfaert": "2026-12-24",
+     "linur": 229
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-13",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "bokhald",
      "vefur": "brunaholf",
      "titill": "Bókhald",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "rekstrarreikningur",
+     "vefur": "brunaholf",
+     "titill": "Rekstrarreikningur",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "bokari",
+     "vefur": "brunaholf",
+     "titill": "Fylgiskjöl fyrir bókara",
      "hlutverk": "eigandi"
     },
     {
@@ -2147,7 +2300,8 @@
     "Read",
     "Grep",
     "Glob",
-    "Edit"
+    "Edit",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "brunaholf"
@@ -2156,12 +2310,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/framendi.md",
-     "uppfaert": "2026-12-16",
-     "linur": 580
+     "uppfaert": "2026-12-24",
+     "linur": 601
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-16",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "verkkaupar",
@@ -2179,6 +2333,18 @@
      "id": "jarvis",
      "vefur": "brunaholf",
      "titill": "J.A.R.V.I.S.",
+     "hlutverk": "undiragent"
+    },
+    {
+     "id": "sidur-an-eiganda",
+     "vefur": "brunaholf",
+     "titill": "Síður án eiganda · geymsla",
+     "hlutverk": "undiragent"
+    },
+    {
+     "id": "safnid",
+     "vefur": "brunaholf",
+     "titill": "Safnið · allt sem hefur verið smíðað",
      "hlutverk": "undiragent"
     },
     {
@@ -2296,6 +2462,36 @@
      "hlutverk": "undiragent"
     },
     {
+     "id": "gagnagrunnur",
+     "vefur": "brunaholf",
+     "titill": "Gagnagrunnur",
+     "hlutverk": "undiragent"
+    },
+    {
+     "id": "maelingar",
+     "vefur": "brunaholf",
+     "titill": "Mælingar húsa · Brunahólf",
+     "hlutverk": "undiragent"
+    },
+    {
+     "id": "spyrja",
+     "vefur": "brunaholf",
+     "titill": "Spyrja agent — Brunahólf",
+     "hlutverk": "undiragent"
+    },
+    {
+     "id": "vefur",
+     "vefur": "brunaholf",
+     "titill": "Brunahólf – Slökkvitæki",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "public/tilbod",
+     "vefur": "brunaholf",
+     "titill": "Brunahólf — Tilboðsgerð fyrir brunavarnir í sameign",
+     "hlutverk": "undiragent"
+    },
+    {
      "id": "br-dagurinn",
      "vefur": "slokkvitaeki",
      "titill": "Dagurinn (Brunahólf)",
@@ -2353,7 +2549,8 @@
     "Bash",
     "Read",
     "Grep",
-    "Glob"
+    "Glob",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -2362,12 +2559,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/fyrirtaeki.md",
-     "uppfaert": "2026-12-03",
-     "linur": 142
+     "uppfaert": "2026-12-24",
+     "linur": 155
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "companies",
@@ -2460,12 +2657,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/gagnaleidslur.md",
-     "uppfaert": "2026-12-16",
-     "linur": 609
+     "uppfaert": "2026-12-24",
+     "linur": 670
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-16",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "dagurinn",
@@ -2600,6 +2797,36 @@
      "hlutverk": "eigandi"
     },
     {
+     "id": "gagnagrunnur",
+     "vefur": "brunaholf",
+     "titill": "Gagnagrunnur",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "timaveragogn",
+     "vefur": "brunaholf",
+     "titill": "Tímavera gögn",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "timavera-gogn",
+     "vefur": "brunaholf",
+     "titill": "Tímavera · hrá gögn",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "timagangur",
+     "vefur": "brunaholf",
+     "titill": "Gangurinn — Tímavera og reikningar",
+     "hlutverk": "undiragent"
+    },
+    {
+     "id": "br-timagangur",
+     "vefur": "slokkvitaeki",
+     "titill": "Gangurinn · Tímavera vs rukkað (Brunahólf)",
+     "hlutverk": "undiragent"
+    },
+    {
      "id": "slokkvitaeki:/kjarni/skraning/flokkar",
      "vefur": "kjarni",
      "titill": "Skráning — flokkar, gátlisti og starfsmenn",
@@ -2718,7 +2945,8 @@
     "Grep",
     "Glob",
     "Edit",
-    "Write"
+    "Write",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "brunaholf"
@@ -2727,12 +2955,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/gatakort.md",
-     "uppfaert": "2026-12-11",
-     "linur": 223
+     "uppfaert": "2026-12-24",
+     "linur": 234
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-11",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "gatakort-kredit",
@@ -2745,18 +2973,6 @@
      "vefur": "brunaholf",
      "titill": "Landsspítalinn",
      "hlutverk": "undiragent"
-    },
-    {
-     "id": "slokkvitaeki:/kjarni/skraning/skyrsla",
-     "vefur": "kjarni",
-     "titill": "Skráning — stöðuskýrsla",
-     "hlutverk": "eigandi"
-    },
-    {
-     "id": "slokkvitaeki:/kjarni/skraning/kort",
-     "vefur": "kjarni",
-     "titill": "Skráning — gatakort",
-     "hlutverk": "eigandi"
     }
    ]
   },
@@ -2831,12 +3047,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/hawkeye.md",
-     "uppfaert": "2026-12-03",
-     "linur": 87
+     "uppfaert": "2026-12-24",
+     "linur": 89
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "verdlisti",
@@ -2860,7 +3076,7 @@
    "rodd": null,
    "flokkur": "len",
    "svid": "slokkvitaeki",
-   "lysing": "Heimaleigu-agentinn 🏘️ — ber alla söguna um Heimaleigu-hópinn (11 kennitölur, 19 eignir, Dimka og Eva) svo hún sé aldrei rannsökuð aftur: hver greiðir fyrir hvaða eign, reikningar sem fóru á rangan greiðanda, 193.600 kr Bríetartúns-keðjan, Máni/Midtown-skiptingin, ofrukkunin 45.519, sérkjörin 30.10.2026, gáttin, pósturinn og það sem er opið. Kallaðu á hann um leið og Heimaleiga eða einhver eign hennar kemur við sögu; hann vísar á sérfræðing og uppfærir eigin skrá í lok lotu.",
+   "lysing": "Heimaleigu-agentinn 🏘️ — ber alla söguna um Heimaleigu-hópinn (13 greiðendur, Dimka og Eva) svo hún sé aldrei rannsökuð aftur: hver greiðir fyrir hvaða eign, reikningar sem fóru á rangan greiðanda, 193.600 kr Bríetartúns-keðjan, Máni/Midtown-skiptingin, ofrukkunin 45.519, sérkjörin 30.10.2026, gáttin, pósturinn og það sem er opið. Kallaðu á hann um leið og Heimaleiga eða einhver eign hennar kemur við sögu; hann vísar á sérfræðing og uppfærir eigin skrá í lok lotu.",
    "serhaefing": [
     "Ber alla söguna um Heimaleigu-hópinn (10 kt, 17 eignir): hver greiðir fyrir hvað, rangir greiðendur, Bríetartún 193.600, Máni/Midtown",
     "Gátt, póstur, skjöl og lotur um Heimaleigu — lesið einu sinni 05.11.2026, uppfært í lok hverrar lotu",
@@ -2902,21 +3118,59 @@
     "Read",
     "Grep",
     "Glob",
-    "Edit"
+    "Edit",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
-    "slokkvitaeki"
+    "slokkvitaeki",
+    "kjarni"
    ],
    "skrar": [
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/heimaleiga.md",
-     "uppfaert": "2026-12-10",
-     "linur": 314
+     "uppfaert": "2026-12-24",
+     "linur": 335
+    },
+    {
+     "repo": "kjarni",
+     "path": ".claude/agents/heimaleiga.md",
+     "uppfaert": "2026-11-05",
+     "linur": 187
     }
    ],
-   "afbrigdi": [],
-   "uppfaert": "2026-12-10",
+   "afbrigdi": [
+    {
+     "repo": "kjarni",
+     "lysing": "Heimaleigu-agentinn 🏘️ — ber alla söguna um Heimaleigu-hópinn (11 kennitölur, 19 eignir, Dimka og Eva) svo hún sé aldrei rannsökuð aftur: hver greiðir fyrir hvaða eign, reikningar sem fóru á rangan greiðanda, 193.600 kr Bríetartúns-keðjan, Máni/Midtown-skiptingin, ofrukkunin 45.519, sérkjörin 30.10.2026, gáttin, pósturinn og það sem er opið. Kallaðu á hann um leið og Heimaleiga eða einhver eign hennar kemur við sögu; hann vísar á sérfræðing og uppfærir eigin skrá í lok lotu.",
+     "kveikjuord": [
+      "Heimaleiga",
+      "Dimka",
+      "Eva Mareksdóttir",
+      "Máni Apartments",
+      "Midtown Hotel",
+      "Blue Mountain",
+      "Icelandic Apartments",
+      "Iceland Comfort",
+      "Ice Apartments",
+      "S30 Apartments",
+      "46heima",
+      "TYR Apartments",
+      "Bríetartún",
+      "Dalbrekka",
+      "Urðarhvarf",
+      "Eldsalir",
+      "Aegina",
+      "Mannheimar",
+      "Grettisgata 62",
+      "Freyjugata 16",
+      "Laugavegur 46",
+      "Laugavegur 42",
+      "Iðun apartments"
+     ]
+    }
+   ],
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "rekstrarfelog",
@@ -2980,12 +3234,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/hradi.md",
-     "uppfaert": "2026-12-03",
-     "linur": 132
+     "uppfaert": "2026-12-24",
+     "linur": 143
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "kerfisheilsa",
@@ -3043,7 +3297,8 @@
     "Bash",
     "Read",
     "Grep",
-    "Glob"
+    "Glob",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -3052,12 +3307,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/innkaupabokari.md",
-     "uppfaert": "2026-12-03",
-     "linur": 91
+     "uppfaert": "2026-12-24",
+     "linur": 98
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "kostnadur",
@@ -3136,12 +3391,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/jarvis.md",
-     "uppfaert": "2026-12-13",
-     "linur": 333
+     "uppfaert": "2026-12-24",
+     "linur": 367
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-13",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "dagurinn",
@@ -3153,6 +3408,18 @@
      "id": "jarvis",
      "vefur": "brunaholf",
      "titill": "J.A.R.V.I.S.",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "sidur-an-eiganda",
+     "vefur": "brunaholf",
+     "titill": "Síður án eiganda · geymsla",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "safnid",
+     "vefur": "brunaholf",
+     "titill": "Safnið · allt sem hefur verið smíðað",
      "hlutverk": "eigandi"
     },
     {
@@ -3240,6 +3507,12 @@
      "hlutverk": "eigandi"
     },
     {
+     "id": "spyrja",
+     "vefur": "brunaholf",
+     "titill": "Spyrja agent — Brunahólf",
+     "hlutverk": "eigandi"
+    },
+    {
      "id": "br-jarvis",
      "vefur": "slokkvitaeki",
      "titill": "J.A.R.V.I.S. (Brunahólf)",
@@ -3250,6 +3523,12 @@
      "vefur": "slokkvitaeki",
      "titill": "Raddminni (Brunahólf)",
      "hlutverk": "undiragent"
+    },
+    {
+     "id": "app:jarvis",
+     "vefur": "slokkvitaeki",
+     "titill": "J.A.R.V.I.S. (app)",
+     "hlutverk": "eigandi"
     },
     {
      "id": "slokkvitaeki:/kjarni/turbopaint",
@@ -3304,6 +3583,7 @@
     "WebSearch",
     "WebFetch",
     "Skill",
+    "mcp__supabase__execute_sql",
     "mcp__chrome-devtools__navigate_page",
     "mcp__chrome-devtools__emulate",
     "mcp__chrome-devtools__resize_page",
@@ -3332,14 +3612,14 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/joker.md",
-     "uppfaert": "2026-12-13",
-     "linur": 275
+     "uppfaert": "2026-12-24",
+     "linur": 295
     },
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/joker.md",
-     "uppfaert": "2026-12-11",
-     "linur": 726
+     "uppfaert": "2026-12-24",
+     "linur": 749
     }
    ],
    "afbrigdi": [
@@ -3368,7 +3648,7 @@
      ]
     }
    ],
-   "uppfaert": "2026-12-13",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "vefryni",
@@ -3486,12 +3766,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/kerfisheilsa.md",
-     "uppfaert": "2026-12-03",
-     "linur": 141
+     "uppfaert": "2026-12-24",
+     "linur": 146
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "sjalfvirkni",
@@ -3584,7 +3864,8 @@
     "Bash",
     "Read",
     "Grep",
-    "Glob"
+    "Glob",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -3593,12 +3874,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/kerfisrynir.md",
-     "uppfaert": "2026-12-03",
-     "linur": 130
+     "uppfaert": "2026-12-24",
+     "linur": 138
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -3713,12 +3994,6 @@
      "id": "slokkvitaeki:/kjarni/officecraft",
      "vefur": "kjarni",
      "titill": "OfficeCraft — yfirlit",
-     "hlutverk": "undiragent"
-    },
-    {
-     "id": "slokkvitaeki:/kjarni/officecraft/skyrslur",
-     "vefur": "kjarni",
-     "titill": "Skýrslur — PDF-ritill",
      "hlutverk": "undiragent"
     },
     {
@@ -3864,12 +4139,6 @@
      "vefur": "kjarni",
      "titill": "Ljósastýring Langamýri 22 (Hue Remote API)",
      "hlutverk": "eigandi"
-    },
-    {
-     "id": "slokkvitaeki:/bio",
-     "vefur": "kjarni",
-     "titill": "Bíó — Plex-yfirlit: þættir sem fylgst er með, nýir þættir og nýjar myndir",
-     "hlutverk": "eigandi"
     }
    ]
   },
@@ -3914,7 +4183,8 @@
     "Bash",
     "Read",
     "Grep",
-    "Glob"
+    "Glob",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "brunaholf",
@@ -3924,14 +4194,14 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/kodafraedingur.md",
-     "uppfaert": "2026-12-03",
-     "linur": 142
+     "uppfaert": "2026-12-24",
+     "linur": 149
     },
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/kodafraedingur.md",
-     "uppfaert": "2026-12-03",
-     "linur": 139
+     "uppfaert": "2026-12-24",
+     "linur": 149
     }
    ],
    "afbrigdi": [
@@ -3961,7 +4231,7 @@
      ]
     }
    ],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "uppferslubord",
@@ -4016,7 +4286,8 @@
     "Read",
     "Grep",
     "Glob",
-    "Edit"
+    "Edit",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -4025,12 +4296,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/kort.md",
-     "uppfaert": "2026-12-03",
-     "linur": 128
+     "uppfaert": "2026-12-24",
+     "linur": 133
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "leidsogn",
@@ -4127,14 +4398,14 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/kunnaskra.md",
-     "uppfaert": "2026-12-17",
-     "linur": 438
+     "uppfaert": "2026-12-24",
+     "linur": 448
     },
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/kunnaskra.md",
-     "uppfaert": "2026-12-17",
-     "linur": 392
+     "uppfaert": "2026-12-24",
+     "linur": 401
     }
    ],
    "afbrigdi": [
@@ -4164,7 +4435,7 @@
      ]
     }
    ],
-   "uppfaert": "2026-12-17",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "verkkaupar",
@@ -4230,6 +4501,12 @@
      "id": "jarvis-gloppur",
      "vefur": "brunaholf",
      "titill": "Gloppur",
+     "hlutverk": "undiragent"
+    },
+    {
+     "id": "gagnagrunnur",
+     "vefur": "brunaholf",
+     "titill": "Gagnagrunnur",
      "hlutverk": "undiragent"
     },
     {
@@ -4385,7 +4662,8 @@
     "Glob",
     "WebFetch",
     "WebSearch",
-    "Skill"
+    "Skill",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "brunaholf",
@@ -4402,12 +4680,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/logfraedingur.md",
-     "uppfaert": "2026-12-03",
-     "linur": 105
+     "uppfaert": "2026-12-24",
+     "linur": 107
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "tilbodhub",
@@ -4475,7 +4753,8 @@
     "Bash",
     "Read",
     "Grep",
-    "Glob"
+    "Glob",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "brunaholf",
@@ -4492,8 +4771,8 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/natalie.md",
-     "uppfaert": "2026-12-03",
-     "linur": 332
+     "uppfaert": "2026-12-24",
+     "linur": 360
     }
    ],
    "afbrigdi": [
@@ -4520,7 +4799,7 @@
      ]
     }
    ],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "brunakerfi",
@@ -4569,6 +4848,12 @@
      "vefur": "slokkvitaeki",
      "titill": "Kreditfæra reikning",
      "hlutverk": "undiragent"
+    },
+    {
+     "id": "dagbok",
+     "vefur": "slokkvitaeki",
+     "titill": "Dagbók · hvað er gert í kerfinu",
+     "hlutverk": "undiragent"
     }
    ]
   },
@@ -4610,7 +4895,8 @@
     "Bash",
     "Read",
     "Grep",
-    "Glob"
+    "Glob",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -4619,12 +4905,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/netvordur.md",
-     "uppfaert": "2026-12-15",
-     "linur": 149
+     "uppfaert": "2026-12-24",
+     "linur": 162
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-15",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "jarvis-villuleit",
@@ -4718,12 +5004,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/odin.md",
-     "uppfaert": "2026-12-03",
-     "linur": 196
+     "uppfaert": "2026-12-24",
+     "linur": 206
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -4767,7 +5053,8 @@
     "Read",
     "Grep",
     "Glob",
-    "Edit"
+    "Edit",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -4776,12 +5063,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/opp.md",
-     "uppfaert": "2026-12-03",
-     "linur": 119
+     "uppfaert": "2026-12-24",
+     "linur": 126
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "opp",
@@ -4998,6 +5285,54 @@
      "vefur": "slokkvitaeki",
      "titill": "3dwork (app)",
      "hlutverk": "eigandi"
+    },
+    {
+     "id": "kerfisskodun",
+     "vefur": "slokkvitaeki",
+     "titill": "Kerfisskoðun · öll 4 kerfin (símaapp)",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "br-timagangur",
+     "vefur": "slokkvitaeki",
+     "titill": "Gangurinn · Tímavera vs rukkað (Brunahólf)",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "br-multitool",
+     "vefur": "slokkvitaeki",
+     "titill": "Skjala-multitool (Brunahólf)",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "apex-starfsmenn",
+     "vefur": "slokkvitaeki",
+     "titill": "Apex · skráningar á teikningu (eins og Ajour)",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "app:slokkvitaeki",
+     "vefur": "slokkvitaeki",
+     "titill": "Slökkvitæki (app)",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "app:jarvis",
+     "vefur": "slokkvitaeki",
+     "titill": "J.A.R.V.I.S. (app)",
+     "hlutverk": "undiragent"
+    },
+    {
+     "id": "app:binni",
+     "vefur": "slokkvitaeki",
+     "titill": "Binni Firestarter (app)",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "app:kerfisskodun",
+     "vefur": "slokkvitaeki",
+     "titill": "Kerfisskoðun (app)",
+     "hlutverk": "undiragent"
     }
    ]
   },
@@ -5052,12 +5387,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/oryggi.md",
-     "uppfaert": "2026-12-06",
-     "linur": 289
+     "uppfaert": "2026-12-24",
+     "linur": 292
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-06",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "stillingar",
@@ -5124,12 +5459,6 @@
      "vefur": "kjarni",
      "titill": "Ljósastýring Langamýri 22 (Hue Remote API)",
      "hlutverk": "undiragent"
-    },
-    {
-     "id": "slokkvitaeki:/bio",
-     "vefur": "kjarni",
-     "titill": "Bíó — Plex-yfirlit: þættir sem fylgst er með, nýir þættir og nýjar myndir",
-     "hlutverk": "undiragent"
     }
    ]
   },
@@ -5141,7 +5470,7 @@
    "rodd": "Meg Ryan",
    "flokkur": "rodd",
    "svid": null,
-   "lysing": "Meg Ryan ✉️ („You've Got Mail“) — póstvörðurinn. Les, flokkar og tengir tölvupóst beggja félaga (eldklar@, bokhald@eldklar, Brunaholf@, bokhald@brunaholf + brunaholfehf@gmail) úr email_digest og Thunderbird við fyrirtæki og kt, segir hvað er ósvarað og skrifar drög að svörum í tón Agnars — sendir aldrei. Á Tölvupósta, Erindi, Þjónustuver pósta og Póstsvörun. Kallar á rukkari (kröfur), kunnaskra (kt) og sara (skýrslur).",
+   "lysing": "Meg Ryan ✉️ („You've Got Mail“) — póstvörðurinn. Les, flokkar og tengir tölvupóst beggja félaga (eldklar@, bokhald@eldklar, slokkvitaeki@brunaholf, Brunaholf@, bokhald@brunaholf + brunaholfehf@gmail) úr email_digest og Thunderbird við fyrirtæki og kt, segir hvað er ósvarað og skrifar drög að svörum í tón Agnars — sendir aldrei. Á Tölvupósta, Erindi, Þjónustuver pósta og Póstsvörun. Kallar á rukkari (kröfur), kunnaskra (kt) og sara (skýrslur).",
    "serhaefing": [
     "Pósthólfin fjögur: eldklar@, bokhald@eldklar, Brunaholf@, bokhald@brunaholf + brunaholfehf@gmail",
     "email_digest nær aðeins INBOX/SENT — undirmöppur í Thunderbird (gmail-1 eldklar, gmail-3 bokhald@eldklar, office365 Brunaholf@, office365-1 bokhald@brunaholf, gmail-2 brunaholfehf; „Sent Items-1“ = Brunaholf sent)",
@@ -5177,7 +5506,8 @@
     "Bash",
     "Read",
     "Grep",
-    "Glob"
+    "Glob",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -5186,12 +5516,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/postur.md",
-     "uppfaert": "2026-12-12",
-     "linur": 282
+     "uppfaert": "2026-12-24",
+     "linur": 304
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-12",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "dagurinn",
@@ -5282,6 +5612,12 @@
      "vefur": "slokkvitaeki",
      "titill": "Framlína",
      "hlutverk": "eigandi"
+    },
+    {
+     "id": "anastasia",
+     "vefur": "slokkvitaeki",
+     "titill": "Anastasia · póstsvör til viðskiptavina",
+     "hlutverk": "undiragent"
     }
    ]
   },
@@ -5323,7 +5659,8 @@
     "Read",
     "Grep",
     "Glob",
-    "Edit"
+    "Edit",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -5332,12 +5669,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/prentun.md",
-     "uppfaert": "2026-12-03",
-     "linur": 131
+     "uppfaert": "2026-12-24",
+     "linur": 135
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "counter",
@@ -5417,12 +5754,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/rambo.md",
-     "uppfaert": "2026-12-03",
-     "linur": 67
+     "uppfaert": "2026-12-24",
+     "linur": 69
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "jarvis-oryggisnet",
@@ -5478,12 +5815,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/randy-couture.md",
-     "uppfaert": "2026-12-03",
-     "linur": 104
+     "uppfaert": "2026-12-24",
+     "linur": 109
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -5542,14 +5879,14 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/rukkari.md",
-     "uppfaert": "2026-12-17",
-     "linur": 454
+     "uppfaert": "2026-12-24",
+     "linur": 487
     },
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/rukkari.md",
-     "uppfaert": "2026-12-11",
-     "linur": 190
+     "uppfaert": "2026-12-24",
+     "linur": 199
     }
    ],
    "afbrigdi": [
@@ -5571,7 +5908,7 @@
      ]
     }
    ],
-   "uppfaert": "2026-12-17",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "yfirlit",
@@ -5700,6 +6037,30 @@
      "hlutverk": "eigandi"
     },
     {
+     "id": "timaveragogn",
+     "vefur": "brunaholf",
+     "titill": "Tímavera gögn",
+     "hlutverk": "undiragent"
+    },
+    {
+     "id": "timavera-gogn",
+     "vefur": "brunaholf",
+     "titill": "Tímavera · hrá gögn",
+     "hlutverk": "undiragent"
+    },
+    {
+     "id": "timagangur",
+     "vefur": "brunaholf",
+     "titill": "Gangurinn — Tímavera og reikningar",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "public/reikningur",
+     "vefur": "brunaholf",
+     "titill": "Brunahólf — Reikningagerð (Efnislisti)",
+     "hlutverk": "undiragent"
+    },
+    {
      "id": "aging-report",
      "vefur": "slokkvitaeki",
      "titill": "Aldursgreining",
@@ -5772,15 +6133,15 @@
      "hlutverk": "undiragent"
     },
     {
-     "id": "uppgjorslisti",
-     "vefur": "slokkvitaeki",
-     "titill": "Uppgjörslisti",
-     "hlutverk": "undiragent"
-    },
-    {
      "id": "hreyfingaryfirlit-html",
      "vefur": "slokkvitaeki",
      "titill": "Hreyfingaryfirlit (stök síða)",
+     "hlutverk": "undiragent"
+    },
+    {
+     "id": "gera-rukkun",
+     "vefur": "slokkvitaeki",
+     "titill": "Gera reikning · útkall, búðarsala, úttekt",
      "hlutverk": "undiragent"
     }
    ]
@@ -5851,7 +6212,8 @@
     "Read",
     "Grep",
     "Glob",
-    "Edit"
+    "Edit",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -5860,12 +6222,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/sala-reikningar.md",
-     "uppfaert": "2026-12-17",
-     "linur": 1276
+     "uppfaert": "2026-12-24",
+     "linur": 1415
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-17",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "krofuyfirlit",
@@ -6060,12 +6422,6 @@
      "hlutverk": "eigandi"
     },
     {
-     "id": "uppgjorslisti",
-     "vefur": "slokkvitaeki",
-     "titill": "Uppgjörslisti",
-     "hlutverk": "eigandi"
-    },
-    {
      "id": "hreyfingaryfirlit-html",
      "vefur": "slokkvitaeki",
      "titill": "Hreyfingaryfirlit (stök síða)",
@@ -6075,6 +6431,18 @@
      "id": "vefverslun",
      "vefur": "slokkvitaeki",
      "titill": "Vefverslun (prufa)",
+     "hlutverk": "undiragent"
+    },
+    {
+     "id": "gera-rukkun",
+     "vefur": "slokkvitaeki",
+     "titill": "Gera reikning · útkall, búðarsala, úttekt",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "app:binni",
+     "vefur": "slokkvitaeki",
+     "titill": "Binni Firestarter (app)",
      "hlutverk": "undiragent"
     },
     {
@@ -6128,7 +6496,8 @@
     "Grep",
     "Glob",
     "Edit",
-    "Write"
+    "Write",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -6137,12 +6506,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/samthykktir.md",
-     "uppfaert": "2026-12-03",
-     "linur": 428
+     "uppfaert": "2026-12-24",
+     "linur": 430
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "sameining",
@@ -6221,6 +6590,12 @@
      "vefur": "slokkvitaeki",
      "titill": "Póstsvörun",
      "hlutverk": "undiragent"
+    },
+    {
+     "id": "tilbuin-verk",
+     "vefur": "slokkvitaeki",
+     "titill": "Tilbúin verk · afgreiða í símanum",
+     "hlutverk": "eigandi"
     }
    ]
   },
@@ -6263,7 +6638,8 @@
     "Read",
     "Grep",
     "Glob",
-    "Edit"
+    "Edit",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -6272,12 +6648,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/sara-coworker.md",
-     "uppfaert": "2026-12-16",
-     "linur": 338
+     "uppfaert": "2026-12-24",
+     "linur": 358
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-16",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "skodanir",
@@ -6350,6 +6726,12 @@
      "vefur": "slokkvitaeki",
      "titill": "Þjónustugátt (kúnnavefur)",
      "hlutverk": "undiragent"
+    },
+    {
+     "id": "kerfi-stigleidsla",
+     "vefur": "slokkvitaeki",
+     "titill": "Stigleiðsluþjónusta",
+     "hlutverk": "undiragent"
     }
    ]
   },
@@ -6401,12 +6783,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/sara-organizer.md",
-     "uppfaert": "2026-12-17",
-     "linur": 305
+     "uppfaert": "2026-12-24",
+     "linur": 352
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-17",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "leidsogn",
@@ -6503,6 +6885,12 @@
      "vefur": "brunaholf",
      "titill": "Gloppur",
      "hlutverk": "eigandi"
+    },
+    {
+     "id": "skjalaheiti",
+     "vefur": "brunaholf",
+     "titill": "Skjalaheiti — endurnefna úttektarskýrslur · Brunahólf",
+     "hlutverk": "undiragent"
     }
    ]
   },
@@ -6557,12 +6945,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/skjol.md",
-     "uppfaert": "2026-12-03",
-     "linur": 872
+     "uppfaert": "2026-12-24",
+     "linur": 903
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "skyrslustod",
@@ -6649,6 +7037,18 @@
      "hlutverk": "undiragent"
     },
     {
+     "id": "bokari",
+     "vefur": "brunaholf",
+     "titill": "Fylgiskjöl fyrir bókara",
+     "hlutverk": "undiragent"
+    },
+    {
+     "id": "skjalaheiti",
+     "vefur": "brunaholf",
+     "titill": "Skjalaheiti — endurnefna úttektarskýrslur · Brunahólf",
+     "hlutverk": "eigandi"
+    },
+    {
      "id": "br-eydublod",
      "vefur": "slokkvitaeki",
      "titill": "Eyðublöð (Brunahólf)",
@@ -6679,9 +7079,9 @@
      "hlutverk": "undiragent"
     },
     {
-     "id": "slokkvitaeki:/kjarni/officecraft/skyrslur",
-     "vefur": "kjarni",
-     "titill": "Skýrslur — PDF-ritill",
+     "id": "br-multitool",
+     "vefur": "slokkvitaeki",
+     "titill": "Skjala-multitool (Brunahólf)",
      "hlutverk": "undiragent"
     },
     {
@@ -6744,30 +7144,24 @@
     {
      "repo": "kjarni",
      "path": ".claude/agents/skraning.md",
-     "uppfaert": "2026-11-14",
-     "linur": 81
+     "uppfaert": "2026-11-04",
+     "linur": 68
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-11-14",
+   "uppfaert": "2026-11-04",
    "sidur": [
+    {
+     "id": "apex-starfsmenn",
+     "vefur": "slokkvitaeki",
+     "titill": "Apex · skráningar á teikningu (eins og Ajour)",
+     "hlutverk": "undiragent"
+    },
     {
      "id": "slokkvitaeki:/kjarni/skraning/flokkar",
      "vefur": "kjarni",
      "titill": "Skráning — flokkar, gátlisti og starfsmenn",
      "hlutverk": "eigandi"
-    },
-    {
-     "id": "slokkvitaeki:/kjarni/skraning/skyrsla",
-     "vefur": "kjarni",
-     "titill": "Skráning — stöðuskýrsla",
-     "hlutverk": "undiragent"
-    },
-    {
-     "id": "slokkvitaeki:/kjarni/skraning/kort",
-     "vefur": "kjarni",
-     "titill": "Skráning — gatakort",
-     "hlutverk": "undiragent"
     },
     {
      "id": "slokkvitaeki:/kjarni/skraning/greining",
@@ -6878,12 +7272,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/spider-man.md",
-     "uppfaert": "2026-12-03",
-     "linur": 122
+     "uppfaert": "2026-12-24",
+     "linur": 123
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "radgjafinn",
@@ -6941,12 +7335,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/tengingar.md",
-     "uppfaert": "2026-12-03",
-     "linur": 161
+     "uppfaert": "2026-12-24",
+     "linur": 169
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "samthaetting",
@@ -7056,13 +7450,20 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/terry-crews.md",
-     "uppfaert": "2026-12-03",
-     "linur": 99
+     "uppfaert": "2026-12-24",
+     "linur": 109
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
-   "sidur": []
+   "uppfaert": "2026-12-24",
+   "sidur": [
+    {
+     "id": "kerfi-vatnsudakerfi",
+     "vefur": "slokkvitaeki",
+     "titill": "Úðakerfisþjónusta",
+     "hlutverk": "undiragent"
+    }
+   ]
   },
   {
    "id": "agent:thema",
@@ -7097,7 +7498,8 @@
     "Read",
     "Grep",
     "Glob",
-    "Edit"
+    "Edit",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -7106,12 +7508,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/thema.md",
-     "uppfaert": "2026-12-03",
-     "linur": 183
+     "uppfaert": "2026-12-24",
+     "linur": 188
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "settings",
@@ -7169,7 +7571,8 @@
     "Bash",
     "Read",
     "Grep",
-    "Glob"
+    "Glob",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -7178,12 +7581,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/thjonustugatt.md",
-     "uppfaert": "2026-12-03",
-     "linur": 132
+     "uppfaert": "2026-12-24",
+     "linur": 142
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "br-thjonustugatt",
@@ -7324,12 +7727,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/tony-stark.md",
-     "uppfaert": "2026-12-16",
-     "linur": 334
+     "uppfaert": "2026-12-24",
+     "linur": 343
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-16",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "radgjafinn",
@@ -7382,7 +7785,8 @@
     "Read",
     "Grep",
     "Glob",
-    "Skill"
+    "Skill",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -7391,12 +7795,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/utlitsserfraedingur.md",
-     "uppfaert": "2026-12-03",
-     "linur": 106
+     "uppfaert": "2026-12-24",
+     "linur": 112
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "utlitsvinnustofa",
@@ -7445,7 +7849,8 @@
     "Bash",
     "Read",
     "Grep",
-    "Glob"
+    "Glob",
+    "mcp__supabase__execute_sql"
    ],
    "heimili": [
     "brunaholf"
@@ -7454,12 +7859,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/verkstadur.md",
-     "uppfaert": "2026-12-03",
-     "linur": 141
+     "uppfaert": "2026-12-24",
+     "linur": 145
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "timavera",
@@ -7600,13 +8005,20 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/wesley-snipes.md",
-     "uppfaert": "2026-12-03",
-     "linur": 99
+     "uppfaert": "2026-12-24",
+     "linur": 107
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-03",
-   "sidur": []
+   "uppfaert": "2026-12-24",
+   "sidur": [
+    {
+     "id": "app:kerfisskodun",
+     "vefur": "slokkvitaeki",
+     "titill": "Kerfisskoðun (app)",
+     "hlutverk": "undiragent"
+    }
+   ]
   },
   {
    "id": "skill:3dJoker",
@@ -7701,8 +8113,7 @@
      "titill": "3dwork GitHub-sync",
      "hlutverk": "eigandi"
     }
-   ],
-   "onnur_vel": true
+   ]
   },
   {
    "id": "skill:add-feature",
@@ -7734,20 +8145,20 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/add-feature/SKILL.md",
-     "uppfaert": "2026-10-28",
-     "linur": 60
+     "uppfaert": "2026-12-24",
+     "linur": 62
     },
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/add-feature/SKILL.md",
-     "uppfaert": "2026-11-11",
-     "linur": 136
+     "uppfaert": "2026-12-24",
+     "linur": 139
     }
    ],
    "afbrigdi": [
     {
      "repo": "slokkvitaeki",
-     "lysing": "How to add a feature to the Slökkvitæki app — the js/patches/NNN-name.js convention and the <script> tag in index.html, the self-contained IIFE pattern (getSB / esc / toast), how DB access works (window.DB.sb, publishable key, RLS-open tables), when to add a server-side Netlify function (AI/secret work), and how to verify the bundle before pushing. Use when adding any new view, board, button, or behavior to the app, or a new /api endpoint.",
+     "lysing": "How to add a feature to the Slökkvitæki app — the js/patches/NNN-name.js convention and the <script> tag in index.html, the self-contained IIFE pattern (getSB / esc / toast), how DB access works (window.DB.sb, starfsmannatákn, RLS á og anon les ekkert), when to add a server-side Netlify function (AI/secret work), and how to verify the bundle before pushing. Use when adding any new view, board, button, or behavior to the app, or a new /api endpoint.",
      "kveikjuord": [
       "nýr flipi",
       "nýtt borð",
@@ -7760,7 +8171,7 @@
      ]
     }
    ],
-   "uppfaert": "2026-11-11",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -7791,12 +8202,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/agent-athugasemdir/SKILL.md",
-     "uppfaert": "2026-11-10",
+     "uppfaert": "2026-12-24",
      "linur": 27
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-11-10",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -7829,12 +8240,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/agenta-samstilling/SKILL.md",
-     "uppfaert": "2026-12-02",
-     "linur": 88
+     "uppfaert": "2026-12-24",
+     "linur": 90
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-02",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -7863,8 +8274,8 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/ajour/SKILL.md",
-     "uppfaert": "2026-12-04",
-     "linur": 53
+     "uppfaert": "2026-12-24",
+     "linur": 54
     },
     {
      "repo": "notandi",
@@ -7874,7 +8285,7 @@
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-04",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -7903,12 +8314,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/ajour-endpoint-capture/SKILL.md",
-     "uppfaert": "2026-08-31",
-     "linur": 75
+     "uppfaert": "2026-12-24",
+     "linur": 77
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-08-31",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -7942,12 +8353,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/allsherjar-uttekt/SKILL.md",
-     "uppfaert": "2026-11-16",
-     "linur": 129
+     "uppfaert": "2026-12-24",
+     "linur": 130
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-11-16",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -7981,12 +8392,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/anastasia-postsvor/SKILL.md",
-     "uppfaert": "2026-12-13",
-     "linur": 109
+     "uppfaert": "2026-12-24",
+     "linur": 118
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-13",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -8043,12 +8454,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/arnold/SKILL.md",
-     "uppfaert": "2026-12-15",
-     "linur": 400
+     "uppfaert": "2026-12-24",
+     "linur": 404
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-15",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -8077,8 +8488,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-19",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:bh-pdf",
@@ -8107,12 +8517,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/bh-pdf/SKILL.md",
-     "uppfaert": "2026-10-10",
-     "linur": 70
+     "uppfaert": "2026-12-24",
+     "linur": 71
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-10-10",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -8149,12 +8559,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/bord-uppfaersla/SKILL.md",
-     "uppfaert": "2026-11-16",
+     "uppfaert": "2026-12-24",
      "linur": 143
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-11-16",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -8186,12 +8596,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/boss-theme/SKILL.md",
-     "uppfaert": "2026-10-28",
-     "linur": 45
+     "uppfaert": "2026-12-24",
+     "linur": 47
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-10-28",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -8261,12 +8671,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/brunaholf-layout/SKILL.md",
-     "uppfaert": "2026-10-28",
-     "linur": 101
+     "uppfaert": "2026-12-24",
+     "linur": 106
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-10-28",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -8307,12 +8717,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/brunaveggir-greining/SKILL.md",
-     "uppfaert": "2026-12-11",
-     "linur": 191
+     "uppfaert": "2026-12-24",
+     "linur": 194
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-11",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -8344,12 +8754,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/charlize/SKILL.md",
-     "uppfaert": "2026-10-08",
-     "linur": 186
+     "uppfaert": "2026-12-24",
+     "linur": 189
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-10-08",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -8379,12 +8789,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/cowork-doc-sweep/SKILL.md",
-     "uppfaert": "2026-08-31",
-     "linur": 132
+     "uppfaert": "2026-12-24",
+     "linur": 143
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-08-31",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -8420,14 +8830,14 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/deploy/SKILL.md",
-     "uppfaert": "2026-12-14",
-     "linur": 106
+     "uppfaert": "2026-12-24",
+     "linur": 107
     },
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/deploy/SKILL.md",
-     "uppfaert": "2026-11-10",
-     "linur": 97
+     "uppfaert": "2026-12-24",
+     "linur": 99
     }
    ],
    "afbrigdi": [
@@ -8448,7 +8858,7 @@
      ]
     }
    ],
-   "uppfaert": "2026-12-14",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -8635,12 +9045,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/elon-musk/SKILL.md",
-     "uppfaert": "2026-08-31",
-     "linur": 109
+     "uppfaert": "2026-12-24",
+     "linur": 110
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-08-31",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -8672,12 +9082,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/fact-check/SKILL.md",
-     "uppfaert": "2026-11-08",
-     "linur": 136
+     "uppfaert": "2026-12-24",
+     "linur": 141
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-11-08",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -8723,7 +9133,7 @@
    "rodd": null,
    "flokkur": "verkfaeri",
    "svid": null,
-   "lysing": "Finnur sjálfvirkar DOM-lykkjur, pappa sem berjast um sama DOM-ið, layout-thrashing og örgjörva-/rafhlöðuleka í Slökkvitæki-appinu (vanilla JS, 320+ pappar, ekkert framework). Kveikjuorð — „render loop\", „thrashing\", „étur örgjörva\", „rafhlaða\", „hleður endalaust\", „flöktir\", „debounce hleypur aldrei\", „infinite loop\", „34 sinnum á sekúndu\".",
+   "lysing": "Finnur sjálfvirkar DOM-lykkjur, pappa sem berjast um sama DOM-ið, layout-thrashing og örgjörva-/rafhlöðuleka í Slökkvitæki-appinu (vanilla JS, 560+ pappar, ekkert framework). Kveikjuorð — „render loop\", „thrashing\", „étur örgjörva\", „rafhlaða\", „hleður endalaust\", „flöktir\", „debounce hleypur aldrei\", „infinite loop\", „34 sinnum á sekúndu\".",
    "serhaefing": [],
    "kveikjuord": [
     "render loop",
@@ -8745,12 +9155,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/frontend-profiler/SKILL.md",
-     "uppfaert": "2026-10-16",
+     "uppfaert": "2026-12-24",
      "linur": 142
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-10-16",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -8785,12 +9195,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/gata-manadarlok/SKILL.md",
-     "uppfaert": "2026-12-16",
-     "linur": 103
+     "uppfaert": "2026-12-24",
+     "linur": 108
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-16",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -8830,12 +9240,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/gatakort-nytt-husnaedi/SKILL.md",
-     "uppfaert": "2026-11-20",
+     "uppfaert": "2026-12-24",
      "linur": 367
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-11-20",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -8936,7 +9346,8 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-29",
-   "sidur": []
+   "sidur": [],
+   "onnur_vel": true
   },
   {
    "id": "skill:grill-me",
@@ -9003,12 +9414,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/heidarlegt-vidmot/SKILL.md",
-     "uppfaert": "2026-09-18",
+     "uppfaert": "2026-12-24",
      "linur": 169
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-09-18",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -9037,7 +9448,8 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-12-13",
-   "sidur": []
+   "sidur": [],
+   "onnur_vel": true
   },
   {
    "id": "skill:information-architecture",
@@ -9230,12 +9642,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/lista-uttekt/SKILL.md",
-     "uppfaert": "2026-11-11",
-     "linur": 84
+     "uppfaert": "2026-12-24",
+     "linur": 88
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-11-11",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -9268,12 +9680,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/lotu-uttekt/SKILL.md",
-     "uppfaert": "2026-11-16",
-     "linur": 97
+     "uppfaert": "2026-12-24",
+     "linur": 100
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-11-16",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -9302,8 +9714,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-01",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:mobile-android-design",
@@ -9325,12 +9736,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/mobile-android-design/SKILL.md",
-     "uppfaert": "2026-06-17",
-     "linur": 102
+     "uppfaert": "2026-12-17",
+     "linur": 107
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-06-17",
+   "uppfaert": "2026-12-17",
    "sidur": []
   },
   {
@@ -9353,12 +9764,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/mobile-design/SKILL.md",
-     "uppfaert": "2026-06-17",
-     "linur": 295
+     "uppfaert": "2026-12-24",
+     "linur": 299
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-06-17",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -9390,12 +9801,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/mockup-i-sidu/SKILL.md",
-     "uppfaert": "2026-11-29",
+     "uppfaert": "2026-12-24",
      "linur": 123
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-11-29",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -9448,8 +9859,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-09-16",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:profa-fyrir-birtingu",
@@ -9484,12 +9894,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/profa-fyrir-birtingu/SKILL.md",
-     "uppfaert": "2026-11-11",
+     "uppfaert": "2026-12-24",
      "linur": 70
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-11-11",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -9531,7 +9941,8 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-11-11",
-   "sidur": []
+   "sidur": [],
+   "onnur_vel": true
   },
   {
    "id": "skill:reikningalota",
@@ -9558,12 +9969,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/reikningalota/SKILL.md",
-     "uppfaert": "2026-11-16",
-     "linur": 45
+     "uppfaert": "2026-12-24",
+     "linur": 47
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-11-16",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -9594,12 +10005,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/rekstrarfelog-parun/SKILL.md",
-     "uppfaert": "2026-11-11",
-     "linur": 155
+     "uppfaert": "2026-12-24",
+     "linur": 156
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-11-11",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -9632,12 +10043,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/run-slokkvitaeki/SKILL.md",
-     "uppfaert": "2026-12-13",
-     "linur": 106
+     "uppfaert": "2026-12-17",
+     "linur": 107
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-13",
+   "uppfaert": "2026-12-17",
    "sidur": []
   },
   {
@@ -9673,7 +10084,8 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-11-11",
-   "sidur": []
+   "sidur": [],
+   "onnur_vel": true
   },
   {
    "id": "skill:sannreyna-fyrirtaeki",
@@ -9708,12 +10120,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/sannreyna-fyrirtaeki/SKILL.md",
-     "uppfaert": "2026-11-11",
-     "linur": 163
+     "uppfaert": "2026-12-24",
+     "linur": 165
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-11-11",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -9742,12 +10154,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/sara/SKILL.md",
-     "uppfaert": "2026-12-16",
-     "linur": 329
+     "uppfaert": "2026-12-24",
+     "linur": 333
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-16",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -9837,8 +10249,8 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/simahermir/SKILL.md",
-     "uppfaert": "2026-11-28",
-     "linur": 155
+     "uppfaert": "2026-12-24",
+     "linur": 158
     }
    ],
    "afbrigdi": [
@@ -9865,7 +10277,7 @@
      ]
     }
    ],
-   "uppfaert": "2026-11-28",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -9909,33 +10321,45 @@
    "rodd": null,
    "flokkur": "skill",
    "svid": null,
-   "lysing": "Layout, CSS and responsive rules specific to the Slokkvitaeki app. Use BEFORE writing any CSS, media query, or layout change in this repo - including mobile/desktop adjustments, sidebar/nav work, table layout, spacing, or theming. Explains why stylesheet !important silently fails here and what to use instead.",
+   "lysing": "Layout, CSS and responsive rules specific to the Slokkvitaeki app. Use BEFORE writing any CSS, media query, container query, or layout change in this repo - including mobile/desktop adjustments, sidebar/nav work, table layout, spacing, theming, contrast fixes, or floating/FAB buttons. Explains why stylesheet !important silently fails here, which @container breakpoints already exist, how two patches can fight over one CSS class, and how to verify a change actually took effect.",
    "serhaefing": [],
    "kveikjuord": [
     "layout",
     "CSS",
     "media query",
+    "container query",
     "sími",
     "mobile",
     "grind",
     "!important",
-    "sidebar"
+    "sidebar",
+    "kontrast",
+    "contrast",
+    "FAB",
+    "fljótandi takki"
    ],
    "aldrei": [],
    "tools": [],
    "heimili": [
+    "brunaholf",
     "slokkvitaeki"
    ],
    "skrar": [
     {
+     "repo": "brunaholf",
+     "path": ".claude/skills/slokkvitaeki-layout/SKILL.md",
+     "uppfaert": "2026-12-24",
+     "linur": 654
+    },
+    {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/slokkvitaeki-layout/SKILL.md",
-     "uppfaert": "2026-11-10",
-     "linur": 398
+     "uppfaert": "2026-12-24",
+     "linur": 653
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-11-10",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -9970,12 +10394,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/stadfesting-brunalokana/SKILL.md",
-     "uppfaert": "2026-11-11",
+     "uppfaert": "2026-12-24",
      "linur": 272
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-11-11",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -10036,12 +10460,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/tekjuskraning/SKILL.md",
-     "uppfaert": "2026-11-21",
+     "uppfaert": "2026-12-24",
      "linur": 65
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-11-21",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -10107,8 +10531,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-19",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:using-superpowers",
@@ -10136,8 +10559,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-19",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:utlitsvel",
@@ -10212,12 +10634,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/uttekt-audit/SKILL.md",
-     "uppfaert": "2026-11-11",
-     "linur": 119
+     "uppfaert": "2026-12-24",
+     "linur": 122
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-11-11",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -10252,12 +10674,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/variant-analysis/SKILL.md",
-     "uppfaert": "2026-08-31",
+     "uppfaert": "2026-12-24",
      "linur": 201
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-08-31",
+   "uppfaert": "2026-12-24",
    "sidur": [
     {
      "id": "jarvis-villuleit",
@@ -10332,18 +10754,18 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/verkefnalisti/SKILL.md",
-     "uppfaert": "2026-10-28",
-     "linur": 61
+     "uppfaert": "2026-12-24",
+     "linur": 71
     },
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/verkefnalisti/SKILL.md",
-     "uppfaert": "2026-11-16",
-     "linur": 74
+     "uppfaert": "2026-12-24",
+     "linur": 82
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-11-16",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -10376,12 +10798,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/vidmotsprof/SKILL.md",
-     "uppfaert": "2026-11-16",
-     "linur": 139
+     "uppfaert": "2026-12-24",
+     "linur": 140
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-11-16",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -10465,12 +10887,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/vinnublad-i-reikning/SKILL.md",
-     "uppfaert": "2026-12-16",
-     "linur": 172
+     "uppfaert": "2026-12-24",
+     "linur": 184
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-16",
+   "uppfaert": "2026-12-24",
    "sidur": []
   },
   {
@@ -10499,8 +10921,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-06-23",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:webapp-testing",
@@ -10528,8 +10949,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-19",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   }
  ],
  "pages": [
@@ -10606,6 +11026,59 @@
    "kveikjuord": [
     "Jarvis",
     "HUD"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "jarvis",
+   "eigandi_utan": false
+  },
+  {
+   "vefur": "brunaholf",
+   "repo": "brunaholf",
+   "id": "sidur-an-eiganda",
+   "titill": "Síður án eiganda · geymsla",
+   "tegund": "sida",
+   "leid": "/sidur-an-eiganda.html",
+   "skilgreind": [
+    "sidur-an-eiganda.html"
+   ],
+   "yfir": "jarvis",
+   "eigandi": "jarvis",
+   "undiragentar": [
+    "framendi"
+   ],
+   "kveikjuord": [
+    "Síður án eiganda",
+    "Geymsla síðna",
+    "síður sem vantar eiganda"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "jarvis",
+   "eigandi_utan": false
+  },
+  {
+   "vefur": "brunaholf",
+   "repo": "brunaholf",
+   "id": "safnid",
+   "titill": "Safnið · allt sem hefur verið smíðað",
+   "tegund": "sida",
+   "leid": "/safnid.html",
+   "skilgreind": [
+    "safnid.html"
+   ],
+   "yfir": "jarvis",
+   "eigandi": "jarvis",
+   "undiragentar": [
+    "framendi"
+   ],
+   "kveikjuord": [
+    "Safnið",
+    "allt sem hefur verið smíðað",
+    "týnd vinna",
+    "hvað höfum við smíðað"
    ],
    "merki": null,
    "stada": "✅",
@@ -13173,15 +13646,19 @@
     "index.html"
    ],
    "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
+   "eigandi": "gagnaleidslur",
+   "undiragentar": [
+    "kunnaskra",
+    "framendi"
    ],
-   "eigandi_nafn": null,
+   "kveikjuord": [
+    "Gagnagrunnur",
+    "allar töflur"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "gagnaleidslur",
    "eigandi_utan": false
   },
   {
@@ -13195,81 +13672,18 @@
     "index.html#renderTimaveraGogn"
    ],
    "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
+   "eigandi": "gagnaleidslur",
+   "undiragentar": [
+    "rukkari"
    ],
-   "eigandi_nafn": null,
-   "eigandi_utan": false
-  },
-  {
-   "vefur": "brunaholf",
-   "repo": "brunaholf",
-   "id": "bokari",
-   "titill": "Fylgiskjöl fyrir bókara",
-   "tegund": "sida",
-   "leid": "/bokari.html",
-   "skilgreind": [
-    "bokari.html"
+   "kveikjuord": [
+    "Tímavera gögn",
+    "hráar tímafærslur"
    ],
-   "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
-   ],
-   "eigandi_nafn": null,
-   "eigandi_utan": false
-  },
-  {
-   "vefur": "brunaholf",
-   "repo": "brunaholf",
-   "id": "maelingar",
-   "titill": "Mælingar húsa · Brunahólf",
-   "tegund": "sida",
-   "leid": "/maelingar.html",
-   "skilgreind": [
-    "maelingar.html"
-   ],
-   "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
-   ],
-   "eigandi_nafn": null,
-   "eigandi_utan": false
-  },
-  {
-   "vefur": "brunaholf",
-   "repo": "brunaholf",
-   "id": "spyrja",
-   "titill": "Spyrja agent — Brunahólf",
-   "tegund": "sida",
-   "leid": "/spyrja.html",
-   "skilgreind": [
-    "spyrja.html"
-   ],
-   "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
-   ],
-   "eigandi_nafn": null,
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "gagnaleidslur",
    "eigandi_utan": false
   },
   {
@@ -13283,15 +13697,141 @@
     "timavera-gogn.html"
    ],
    "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
+   "eigandi": "gagnaleidslur",
+   "undiragentar": [
+    "rukkari"
    ],
-   "eigandi_nafn": null,
+   "kveikjuord": [
+    "Tímavera hrá gögn"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "gagnaleidslur",
+   "eigandi_utan": false
+  },
+  {
+   "vefur": "brunaholf",
+   "repo": "brunaholf",
+   "id": "timagangur",
+   "titill": "Gangurinn — Tímavera og reikningar",
+   "tegund": "sida",
+   "leid": "/timagangur.html",
+   "skilgreind": [
+    "timagangur.html"
+   ],
+   "yfir": null,
+   "eigandi": "rukkari",
+   "undiragentar": [
+    "gagnaleidslur"
+   ],
+   "kveikjuord": [
+    "Gangurinn",
+    "Tímavera og reikningar"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "rukkari",
+   "eigandi_utan": false
+  },
+  {
+   "vefur": "brunaholf",
+   "repo": "brunaholf",
+   "id": "rekstrarreikningur",
+   "titill": "Rekstrarreikningur",
+   "tegund": "flipi",
+   "leid": "/#rekstrarreikningur",
+   "skilgreind": [
+    "index.html#renderRekstrarreikningur",
+    "rekstrarreikningur.html"
+   ],
+   "yfir": null,
+   "eigandi": "endurskodandi",
+   "undiragentar": [
+    "bokari"
+   ],
+   "kveikjuord": [
+    "Rekstrarreikningur",
+    "efnahagsreikningur"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "endurskodandi",
+   "eigandi_utan": false
+  },
+  {
+   "vefur": "brunaholf",
+   "repo": "brunaholf",
+   "id": "bokari",
+   "titill": "Fylgiskjöl fyrir bókara",
+   "tegund": "sida",
+   "leid": "/bokari.html",
+   "skilgreind": [
+    "bokari.html"
+   ],
+   "yfir": null,
+   "eigandi": "endurskodandi",
+   "undiragentar": [
+    "skjol"
+   ],
+   "kveikjuord": [
+    "fylgiskjöl fyrir bókara",
+    "deila með bókara"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "endurskodandi",
+   "eigandi_utan": false
+  },
+  {
+   "vefur": "brunaholf",
+   "repo": "brunaholf",
+   "id": "maelingar",
+   "titill": "Mælingar húsa · Brunahólf",
+   "tegund": "sida",
+   "leid": "/maelingar.html",
+   "skilgreind": [
+    "maelingar.html"
+   ],
+   "yfir": null,
+   "eigandi": "arnold",
+   "undiragentar": [
+    "framendi"
+   ],
+   "kveikjuord": [
+    "mælingar húsa"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "arnold",
+   "eigandi_utan": false
+  },
+  {
+   "vefur": "brunaholf",
+   "repo": "brunaholf",
+   "id": "spyrja",
+   "titill": "Spyrja agent — Brunahólf",
+   "tegund": "sida",
+   "leid": "/spyrja.html",
+   "skilgreind": [
+    "spyrja.html"
+   ],
+   "yfir": null,
+   "eigandi": "jarvis",
+   "undiragentar": [
+    "framendi"
+   ],
+   "kveikjuord": [
+    "spyrja agent"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "jarvis",
    "eigandi_utan": false
   },
   {
@@ -13305,15 +13845,17 @@
     "vefur/index.html"
    ],
    "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
+   "eigandi": "framendi",
+   "undiragentar": [
+    "captain-america"
    ],
-   "eigandi_nafn": null,
+   "kveikjuord": [
+    "vefur Brunahólfs"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "framendi",
    "eigandi_utan": false
   },
   {
@@ -13327,15 +13869,18 @@
     "skjalaheiti/index.html"
    ],
    "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
+   "eigandi": "skjol",
+   "undiragentar": [
+    "sara-organizer"
    ],
-   "eigandi_nafn": null,
+   "kveikjuord": [
+    "Skjalaheiti",
+    "endurnefna úttektarskýrslur"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "skjol",
    "eigandi_utan": false
   },
   {
@@ -13349,15 +13894,18 @@
     "public/reikningur/index.html"
    ],
    "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
+   "eigandi": "bokari",
+   "undiragentar": [
+    "rukkari"
    ],
-   "eigandi_nafn": null,
+   "kveikjuord": [
+    "Reikningagerð",
+    "Efnislisti"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "bokari",
    "eigandi_utan": false
   },
   {
@@ -13371,15 +13919,17 @@
     "public/tilbod/index.html"
    ],
    "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
+   "eigandi": "bokari",
+   "undiragentar": [
+    "framendi"
    ],
-   "eigandi_nafn": null,
+   "kveikjuord": [
+    "Tilboðsgerð fyrir brunavarnir í sameign"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "bokari",
    "eigandi_utan": false
   },
   {
@@ -16244,33 +16794,6 @@
   {
    "vefur": "slokkvitaeki",
    "repo": "slokkvitaeki",
-   "id": "uppgjorslisti",
-   "titill": "Uppgjörslisti",
-   "tegund": "sida",
-   "leid": "/uppgjorslisti.html",
-   "skilgreind": [
-    "uppgjorslisti.html"
-   ],
-   "yfir": null,
-   "eigandi": "sala-reikningar",
-   "undiragentar": [
-    "rukkari"
-   ],
-   "kveikjuord": [
-    "uppgjör dagsins",
-    "uppgjörslisti"
-   ],
-   "merki": null,
-   "stada": "⚠️",
-   "astaeda": [
-    "skrá finnst ekki: uppgjorslisti.html"
-   ],
-   "eigandi_nafn": "sala-reikningar",
-   "eigandi_utan": false
-  },
-  {
-   "vefur": "slokkvitaeki",
-   "repo": "slokkvitaeki",
    "id": "hreyfingaryfirlit-html",
    "titill": "Hreyfingaryfirlit (stök síða)",
    "tegund": "sida",
@@ -16529,6 +17052,59 @@
   {
    "vefur": "slokkvitaeki",
    "repo": "slokkvitaeki",
+   "id": "anastasia",
+   "titill": "Anastasia · póstsvör til viðskiptavina",
+   "tegund": "view",
+   "leid": "#anastasia",
+   "skilgreind": [
+    "js/patches/562-anastasia.js",
+    "js/patches/261-app-profiles.js"
+   ],
+   "yfir": null,
+   "eigandi": "anastasia",
+   "undiragentar": [
+    "postur"
+   ],
+   "kveikjuord": [
+    "Anastasia",
+    "ósvaraður kúnnapóstur",
+    "svara viðskiptavinum"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "anastasia",
+   "eigandi_utan": false
+  },
+  {
+   "vefur": "slokkvitaeki",
+   "repo": "slokkvitaeki",
+   "id": "dagbok",
+   "titill": "Dagbók · hvað er gert í kerfinu",
+   "tegund": "view",
+   "leid": "#dagbok",
+   "skilgreind": [
+    "js/patches/581-dagbok.js",
+    "js/patches/261-app-profiles.js"
+   ],
+   "yfir": null,
+   "eigandi": "bord-flettur",
+   "undiragentar": [
+    "natalie"
+   ],
+   "kveikjuord": [
+    "Dagbók",
+    "hvað er gert í kerfinu"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "bord-flettur",
+   "eigandi_utan": false
+  },
+  {
+   "vefur": "slokkvitaeki",
+   "repo": "slokkvitaeki",
    "id": "tilbuin-verk",
    "titill": "Tilbúin verk · afgreiða í símanum",
    "tegund": "view",
@@ -16538,15 +17114,70 @@
     "js/patches/261-app-profiles.js"
    ],
    "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
+   "eigandi": "samthykktir",
+   "undiragentar": [
+    "bord-flettur",
+    "anastasia"
    ],
-   "eigandi_nafn": null,
+   "kveikjuord": [
+    "Tilbúin verk"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "samthykktir",
+   "eigandi_utan": false
+  },
+  {
+   "vefur": "slokkvitaeki",
+   "repo": "slokkvitaeki",
+   "id": "kerfi-vatnsudakerfi",
+   "titill": "Úðakerfisþjónusta",
+   "tegund": "view",
+   "leid": "#kerfi-vatnsudakerfi",
+   "skilgreind": [
+    "js/patches/549-kerfi-thjonustulisti.js",
+    "js/patches/385-slokkvikerfi.js",
+    "js/patches/261-app-profiles.js"
+   ],
+   "yfir": null,
+   "eigandi": "elon-musk",
+   "undiragentar": [
+    "terry-crews"
+   ],
+   "kveikjuord": [
+    "Úðakerfisþjónusta"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "elon-musk",
+   "eigandi_utan": false
+  },
+  {
+   "vefur": "slokkvitaeki",
+   "repo": "slokkvitaeki",
+   "id": "kerfi-stigleidsla",
+   "titill": "Stigleiðsluþjónusta",
+   "tegund": "view",
+   "leid": "#kerfi-stigleidsla",
+   "skilgreind": [
+    "js/patches/549-kerfi-thjonustulisti.js",
+    "js/patches/385-slokkvikerfi.js",
+    "js/patches/261-app-profiles.js"
+   ],
+   "yfir": null,
+   "eigandi": "elon-musk",
+   "undiragentar": [
+    "sara-coworker"
+   ],
+   "kveikjuord": [
+    "Stigleiðsluþjónusta"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "elon-musk",
    "eigandi_utan": false
   },
   {
@@ -16561,15 +17192,17 @@
     "js/patches/261-app-profiles.js"
    ],
    "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
+   "eigandi": "sala-reikningar",
+   "undiragentar": [
+    "rukkari"
    ],
-   "eigandi_nafn": null,
+   "kveikjuord": [
+    "Gera reikning"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "sala-reikningar",
    "eigandi_utan": false
   },
   {
@@ -16584,82 +17217,66 @@
     "js/patches/261-app-profiles.js"
    ],
    "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
+   "eigandi": "opp",
+   "undiragentar": [
+    "elon-musk"
    ],
-   "eigandi_nafn": null,
+   "kveikjuord": [
+    "Kerfisskoðun"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "opp",
    "eigandi_utan": false
   },
   {
    "vefur": "slokkvitaeki",
    "repo": "slokkvitaeki",
-   "id": "anastasia",
-   "titill": "Anastasia · póstsvör til viðskiptavina",
-   "tegund": "view",
-   "leid": "#anastasia",
+   "id": "br-timagangur",
+   "titill": "Gangurinn · Tímavera vs rukkað (Brunahólf)",
+   "tegund": "iframe-brunaholf",
+   "leid": "https://brunaholf.netlify.app/timagangur.html?embed=1",
    "skilgreind": [
-    "js/patches/562-anastasia.js",
     "js/patches/261-app-profiles.js"
    ],
    "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
+   "eigandi": "opp",
+   "undiragentar": [
+    "bh:gagnaleidslur",
+    "bh:bokari"
    ],
-   "eigandi_nafn": null,
+   "kveikjuord": [
+    "Gangurinn"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "opp",
    "eigandi_utan": false
   },
   {
    "vefur": "slokkvitaeki",
    "repo": "slokkvitaeki",
-   "id": "kerfi-vatnsudakerfi",
-   "titill": "Úðakerfisþjónusta",
-   "tegund": "view",
-   "leid": "#kerfi-vatnsudakerfi",
+   "id": "br-multitool",
+   "titill": "Skjala-multitool (Brunahólf)",
+   "tegund": "iframe-brunaholf",
+   "leid": "https://brunaholf.netlify.app/multitool.html?embed=1",
    "skilgreind": [
     "js/patches/261-app-profiles.js"
    ],
    "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
+   "eigandi": "opp",
+   "undiragentar": [
+    "bh:skjol"
    ],
-   "eigandi_nafn": null,
-   "eigandi_utan": false
-  },
-  {
-   "vefur": "slokkvitaeki",
-   "repo": "slokkvitaeki",
-   "id": "kerfi-stigleidsla",
-   "titill": "Stigleiðsluþjónusta",
-   "tegund": "view",
-   "leid": "#kerfi-stigleidsla",
-   "skilgreind": [
-    "js/patches/261-app-profiles.js"
+   "kveikjuord": [
+    "Skjala-multitool"
    ],
-   "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
-   ],
-   "eigandi_nafn": null,
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "opp",
    "eigandi_utan": false
   },
   {
@@ -16673,15 +17290,17 @@
     "js/patches/261-app-profiles.js"
    ],
    "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
+   "eigandi": "opp",
+   "undiragentar": [
+    "kj:skraning"
    ],
-   "eigandi_nafn": null,
+   "kveikjuord": [
+    "Apex-skráning"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "opp",
    "eigandi_utan": false
   },
   {
@@ -16695,15 +17314,17 @@
     "js/patches/261-app-profiles.js"
    ],
    "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
+   "eigandi": "opp",
+   "undiragentar": [
+    "bord-flettur"
    ],
-   "eigandi_nafn": null,
+   "kveikjuord": [
+    "Slökkvitæki-appið"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "opp",
    "eigandi_utan": false
   },
   {
@@ -16717,15 +17338,17 @@
     "js/patches/261-app-profiles.js"
    ],
    "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
+   "eigandi": "jarvis",
+   "undiragentar": [
+    "opp"
    ],
-   "eigandi_nafn": null,
+   "kveikjuord": [
+    "Jarvis-appið"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "jarvis",
    "eigandi_utan": false
   },
   {
@@ -16739,15 +17362,19 @@
     "js/patches/261-app-profiles.js"
    ],
    "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
+   "eigandi": "opp",
+   "undiragentar": [
+    "bord-flettur",
+    "sala-reikningar"
    ],
-   "eigandi_nafn": null,
+   "kveikjuord": [
+    "Binni Firestarter",
+    "Binna-appið"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "opp",
    "eigandi_utan": false
   },
   {
@@ -16761,15 +17388,18 @@
     "js/patches/261-app-profiles.js"
    ],
    "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
+   "eigandi": "elon-musk",
+   "undiragentar": [
+    "opp",
+    "wesley-snipes"
    ],
-   "eigandi_nafn": null,
+   "kveikjuord": [
+    "Kerfisskoðun app"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "elon-musk",
    "eigandi_utan": false
   },
   {
@@ -17501,33 +18131,6 @@
    "kveikjuord": [
     "OfficeCraft",
     "skrifstofuforrit"
-   ],
-   "merki": null,
-   "stada": "✅",
-   "astaeda": [],
-   "eigandi_nafn": "artcraft",
-   "eigandi_utan": false
-  },
-  {
-   "vefur": "kjarni",
-   "repo": "kjarni",
-   "id": "slokkvitaeki:/kjarni/officecraft/skyrslur",
-   "titill": "Skýrslur — PDF-ritill",
-   "tegund": "sida",
-   "leid": "/kjarni/officecraft/skyrslur",
-   "skilgreind": [
-    "apps/slokkvitaeki/app/kjarni/officecraft/skyrslur/page.tsx"
-   ],
-   "yfir": "slokkvitaeki:/kjarni/officecraft",
-   "eigandi": "artcraft",
-   "undiragentar": [
-    "kjarni-vefur",
-    "skjol"
-   ],
-   "kveikjuord": [
-    "Skýrslur",
-    "PDF-ritill",
-    "úttektarskýrsla"
    ],
    "merki": null,
    "stada": "✅",
@@ -18291,65 +18894,6 @@
   {
    "vefur": "kjarni",
    "repo": "kjarni",
-   "id": "slokkvitaeki:/kjarni/skraning/skyrsla",
-   "titill": "Skráning — stöðuskýrsla",
-   "tegund": "sida",
-   "leid": "/kjarni/skraning/skyrsla",
-   "skilgreind": [
-    "apps/slokkvitaeki/app/kjarni/skraning/skyrsla/page.tsx"
-   ],
-   "yfir": null,
-   "eigandi": "bh:gatakort",
-   "undiragentar": [
-    "skraning"
-   ],
-   "kveikjuord": [
-    "Stöðuskýrsla",
-    "skýrsla til Landspítalans",
-    "útboðsmagn",
-    "staða per deild",
-    "útboðssamanburður"
-   ],
-   "merki": null,
-   "stada": "✅",
-   "astaeda": [],
-   "eigandi_nafn": "gatakort",
-   "eigandi_utan": true
-  },
-  {
-   "vefur": "kjarni",
-   "repo": "kjarni",
-   "id": "slokkvitaeki:/kjarni/skraning/kort",
-   "titill": "Skráning — gatakort",
-   "tegund": "sida",
-   "leid": "/kjarni/skraning/kort",
-   "skilgreind": [
-    "apps/slokkvitaeki/app/kjarni/skraning/kort/page.tsx"
-   ],
-   "yfir": null,
-   "eigandi": "bh:gatakort",
-   "undiragentar": [
-    "skraning"
-   ],
-   "kveikjuord": [
-    "Gatakort",
-    "áætluð göt",
-    "lög á teikningu",
-    "brunayfirlit",
-    "kortleggja húsnæði",
-    "púsla saman teikningum",
-    "hinn endann vantar",
-    "nýja Ajour"
-   ],
-   "merki": null,
-   "stada": "✅",
-   "astaeda": [],
-   "eigandi_nafn": "gatakort",
-   "eigandi_utan": true
-  },
-  {
-   "vefur": "kjarni",
-   "repo": "kjarni",
    "id": "slokkvitaeki:/kjarni/skraning/greining",
    "titill": "Skráning — greining",
    "tegund": "sida",
@@ -18965,10 +19509,8 @@
     "apps/web/src/app/3dwork/page.tsx"
    ],
    "yfir": null,
-   "eigandi": "3dwork",
-   "undiragentar": [
-    "skill:3dJoker"
-   ],
+   "eigandi": "skill:3dJoker",
+   "undiragentar": [],
    "kveikjuord": [
     "3dwork",
     "STL",
@@ -18977,8 +19519,8 @@
    "merki": null,
    "stada": "✅",
    "astaeda": [],
-   "eigandi_nafn": "3dwork",
-   "eigandi_utan": false
+   "eigandi_nafn": "3dJoker",
+   "eigandi_utan": true
   },
   {
    "vefur": "kjarni",
@@ -18991,16 +19533,14 @@
     "apps/web/src/app/api/3dwork/github/geometry/[id]/route.ts"
    ],
    "yfir": null,
-   "eigandi": "3dwork",
-   "undiragentar": [
-    "skill:3dJoker"
-   ],
+   "eigandi": "skill:3dJoker",
+   "undiragentar": [],
    "kveikjuord": [],
    "merki": null,
    "stada": "✅",
    "astaeda": [],
-   "eigandi_nafn": "3dwork",
-   "eigandi_utan": false
+   "eigandi_nafn": "3dJoker",
+   "eigandi_utan": true
   },
   {
    "vefur": "kjarni",
@@ -19013,16 +19553,14 @@
     "apps/web/src/app/api/3dwork/github/projects/[id]/route.ts"
    ],
    "yfir": null,
-   "eigandi": "3dwork",
-   "undiragentar": [
-    "skill:3dJoker"
-   ],
+   "eigandi": "skill:3dJoker",
+   "undiragentar": [],
    "kveikjuord": [],
    "merki": null,
    "stada": "✅",
    "astaeda": [],
-   "eigandi_nafn": "3dwork",
-   "eigandi_utan": false
+   "eigandi_nafn": "3dJoker",
+   "eigandi_utan": true
   },
   {
    "vefur": "kjarni",
@@ -19035,16 +19573,14 @@
     "apps/web/src/app/api/3dwork/github/projects/route.ts"
    ],
    "yfir": null,
-   "eigandi": "3dwork",
-   "undiragentar": [
-    "skill:3dJoker"
-   ],
+   "eigandi": "skill:3dJoker",
+   "undiragentar": [],
    "kveikjuord": [],
    "merki": null,
    "stada": "✅",
    "astaeda": [],
-   "eigandi_nafn": "3dwork",
-   "eigandi_utan": false
+   "eigandi_nafn": "3dJoker",
+   "eigandi_utan": true
   },
   {
    "vefur": "kjarni",
@@ -19057,16 +19593,14 @@
     "apps/web/src/app/api/3dwork/github/route.ts"
    ],
    "yfir": null,
-   "eigandi": "3dwork",
-   "undiragentar": [
-    "skill:3dJoker"
-   ],
+   "eigandi": "skill:3dJoker",
+   "undiragentar": [],
    "kveikjuord": [],
    "merki": null,
    "stada": "✅",
    "astaeda": [],
-   "eigandi_nafn": "3dwork",
-   "eigandi_utan": false
+   "eigandi_nafn": "3dJoker",
+   "eigandi_utan": true
   },
   {
    "vefur": "kjarni",
@@ -19164,36 +19698,6 @@
   {
    "vefur": "kjarni",
    "repo": "kjarni",
-   "id": "slokkvitaeki:/bio",
-   "titill": "Bíó — Plex-yfirlit: þættir sem fylgst er með, nýir þættir og nýjar myndir",
-   "tegund": "sida",
-   "leid": "/bio",
-   "skilgreind": [
-    "apps/slokkvitaeki/app/bio/page.tsx",
-    "apps/slokkvitaeki/app/bio/BioClient.tsx",
-    "apps/database/supabase/schemas/bio.sql",
-    "tools/bio-sync/sync.mjs"
-   ],
-   "yfir": null,
-   "eigandi": "kjarni-vefur",
-   "undiragentar": [
-    "oryggi"
-   ],
-   "kveikjuord": [
-    "Bíó",
-    "Plex",
-    "þættir",
-    "nýjar myndir"
-   ],
-   "merki": null,
-   "stada": "✅",
-   "astaeda": [],
-   "eigandi_nafn": "kjarni-vefur",
-   "eigandi_utan": false
-  },
-  {
-   "vefur": "kjarni",
-   "repo": "kjarni",
    "id": "slokkvitaeki:/kjarni/artcraft/andlitsfegrun",
    "titill": "Andlitsfegrun — Kjarni",
    "tegund": "sida",
@@ -19216,78 +19720,12 @@
   {
    "vefur": "kjarni",
    "repo": "kjarni",
-   "id": "slokkvitaeki:/kjarni/artcraft/artlinks",
-   "titill": "ArtLinks | Kjarni",
-   "tegund": "sida",
-   "leid": "/kjarni/artcraft/artlinks",
-   "skilgreind": [
-    "apps/slokkvitaeki/app/kjarni/artcraft/artlinks/page.tsx"
-   ],
-   "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
-   ],
-   "eigandi_nafn": null,
-   "eigandi_utan": false
-  },
-  {
-   "vefur": "kjarni",
-   "repo": "kjarni",
-   "id": "slokkvitaeki:/kjarni/artcraft/diffbir",
-   "titill": "DiffBIR — Kjarni",
-   "tegund": "sida",
-   "leid": "/kjarni/artcraft/diffbir",
-   "skilgreind": [
-    "apps/slokkvitaeki/app/kjarni/artcraft/diffbir/page.tsx"
-   ],
-   "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
-   ],
-   "eigandi_nafn": null,
-   "eigandi_utan": false
-  },
-  {
-   "vefur": "kjarni",
-   "repo": "kjarni",
    "id": "slokkvitaeki:/kjarni/artcraft/fjarlaegjahlut",
    "titill": "Fjarlægja hlut — Kjarni",
    "tegund": "sida",
    "leid": "/kjarni/artcraft/fjarlaegjahlut",
    "skilgreind": [
     "apps/slokkvitaeki/app/kjarni/artcraft/fjarlaegjahlut/page.tsx"
-   ],
-   "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
-   ],
-   "eigandi_nafn": null,
-   "eigandi_utan": false
-  },
-  {
-   "vefur": "kjarni",
-   "repo": "kjarni",
-   "id": "slokkvitaeki:/kjarni/artcraft/heilmynd",
-   "titill": "Heilmynd — Kjarni",
-   "tegund": "sida",
-   "leid": "/kjarni/artcraft/heilmynd",
-   "skilgreind": [
-    "apps/slokkvitaeki/app/kjarni/artcraft/heilmynd/page.tsx"
    ],
    "yfir": null,
    "eigandi": null,
@@ -19348,188 +19786,12 @@
   {
    "vefur": "kjarni",
    "repo": "kjarni",
-   "id": "slokkvitaeki:/kjarni/artcraft/minipaint",
-   "titill": "miniPaint — ArtCraft",
-   "tegund": "sida",
-   "leid": "/kjarni/artcraft/minipaint",
-   "skilgreind": [
-    "apps/slokkvitaeki/app/kjarni/artcraft/minipaint/page.tsx"
-   ],
-   "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
-   ],
-   "eigandi_nafn": null,
-   "eigandi_utan": false
-  },
-  {
-   "vefur": "kjarni",
-   "repo": "kjarni",
-   "id": "slokkvitaeki:/kjarni/artcraft/myndritlar",
-   "titill": "Myndritlar | ArtCraft",
-   "tegund": "sida",
-   "leid": "/kjarni/artcraft/myndritlar",
-   "skilgreind": [
-    "apps/slokkvitaeki/app/kjarni/artcraft/myndritlar/page.tsx"
-   ],
-   "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
-   ],
-   "eigandi_nafn": null,
-   "eigandi_utan": false
-  },
-  {
-   "vefur": "kjarni",
-   "repo": "kjarni",
-   "id": "slokkvitaeki:/kjarni/artcraft/pusla",
-   "titill": "Púsla — Kjarni",
-   "tegund": "sida",
-   "leid": "/kjarni/artcraft/pusla",
-   "skilgreind": [
-    "apps/slokkvitaeki/app/kjarni/artcraft/pusla/page.tsx"
-   ],
-   "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
-   ],
-   "eigandi_nafn": null,
-   "eigandi_utan": false
-  },
-  {
-   "vefur": "kjarni",
-   "repo": "kjarni",
-   "id": "slokkvitaeki:/kjarni/artcraft/skyjahreyfi-v2",
-   "titill": "Skýjahreyfi V2 — Kjarni",
-   "tegund": "sida",
-   "leid": "/kjarni/artcraft/skyjahreyfi-v2",
-   "skilgreind": [
-    "apps/slokkvitaeki/app/kjarni/artcraft/skyjahreyfi-v2/page.tsx"
-   ],
-   "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
-   ],
-   "eigandi_nafn": null,
-   "eigandi_utan": false
-  },
-  {
-   "vefur": "kjarni",
-   "repo": "kjarni",
    "id": "slokkvitaeki:/kjarni/artcraft/svidsmynd",
    "titill": "Sviðsmynd — Kjarni",
    "tegund": "sida",
    "leid": "/kjarni/artcraft/svidsmynd",
    "skilgreind": [
     "apps/slokkvitaeki/app/kjarni/artcraft/svidsmynd/page.tsx"
-   ],
-   "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
-   ],
-   "eigandi_nafn": null,
-   "eigandi_utan": false
-  },
-  {
-   "vefur": "kjarni",
-   "repo": "kjarni",
-   "id": "slokkvitaeki:/kjarni/myndvinnsla/andlitaskipti",
-   "titill": "Andlitaskipti | Kjarni",
-   "tegund": "sida",
-   "leid": "/kjarni/myndvinnsla/andlitaskipti",
-   "skilgreind": [
-    "apps/slokkvitaeki/app/kjarni/myndvinnsla/andlitaskipti/page.tsx"
-   ],
-   "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
-   ],
-   "eigandi_nafn": null,
-   "eigandi_utan": false
-  },
-  {
-   "vefur": "kjarni",
-   "repo": "kjarni",
-   "id": "slokkvitaeki:/kjarni/myndvinnsla",
-   "titill": "Myndvinnsla | Kjarni",
-   "tegund": "sida",
-   "leid": "/kjarni/myndvinnsla",
-   "skilgreind": [
-    "apps/slokkvitaeki/app/kjarni/myndvinnsla/page.tsx"
-   ],
-   "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
-   ],
-   "eigandi_nafn": null,
-   "eigandi_utan": false
-  },
-  {
-   "vefur": "kjarni",
-   "repo": "kjarni",
-   "id": "slokkvitaeki:/kjarni/simi",
-   "titill": "Sími → tölva — Kjarni",
-   "tegund": "sida",
-   "leid": "/kjarni/simi",
-   "skilgreind": [
-    "apps/slokkvitaeki/app/kjarni/simi/page.tsx"
-   ],
-   "yfir": null,
-   "eigandi": null,
-   "undiragentar": [],
-   "kveikjuord": [],
-   "merki": "ekki á korti",
-   "stada": "❌",
-   "astaeda": [
-    "enginn eigandi"
-   ],
-   "eigandi_nafn": null,
-   "eigandi_utan": false
-  },
-  {
-   "vefur": "kjarni",
-   "repo": "kjarni",
-   "id": "slokkvitaeki:/kjarni/skraning/starfsmadur",
-   "titill": "Apex Ajour — starfsmenn",
-   "tegund": "sida",
-   "leid": "/kjarni/skraning/starfsmadur",
-   "skilgreind": [
-    "apps/slokkvitaeki/app/kjarni/skraning/starfsmadur/page.tsx"
    ],
    "yfir": null,
    "eigandi": null,
@@ -19572,54 +19834,45 @@
    "repo": "brunaholf",
    "utgafa": 1,
    "vefagent": "framendi",
-   "alls": 115,
-   "med_eiganda": 105,
+   "alls": 119,
+   "med_eiganda": 119,
    "vidvorun": 0,
-   "an_eiganda": 10,
-   "hlutfall": 91
+   "an_eiganda": 0,
+   "hlutfall": 100
   },
   {
    "vefur": "slokkvitaeki",
    "repo": "slokkvitaeki",
    "utgafa": 1,
    "vefagent": "bord-flettur",
-   "alls": 136,
-   "med_eiganda": 124,
-   "vidvorun": 1,
-   "an_eiganda": 11,
-   "hlutfall": 91
+   "alls": 138,
+   "med_eiganda": 138,
+   "vidvorun": 0,
+   "an_eiganda": 0,
+   "hlutfall": 100
   },
   {
    "vefur": "kjarni",
    "repo": "kjarni",
    "utgafa": 1,
    "vefagent": "kjarni-vefur",
-   "alls": 124,
-   "med_eiganda": 107,
+   "alls": 109,
+   "med_eiganda": 103,
    "vidvorun": 0,
-   "an_eiganda": 17,
-   "hlutfall": 86
+   "an_eiganda": 6,
+   "hlutfall": 94
   }
  ],
  "kjarni_afrit_sleppt": [
   "adstod.md",
-  "arnold.md",
   "birgdastjori.md",
-  "black-widow.md",
   "bokari.md",
   "bord-flettur.md",
-  "captain-america.md",
-  "center-hotel.md",
-  "dolph-lundgren.md",
-  "dr-house.md",
   "elon-musk.md",
   "endurskodandi.md",
   "framendi.md",
   "fyrirtaeki.md",
   "gagnaleidslur.md",
-  "gatakort.md",
-  "hawkeye.md",
-  "heimaleiga.md",
   "hradi.md",
   "innkaupabokari.md",
   "jarvis.md",
@@ -19632,27 +19885,21 @@
   "logfraedingur.md",
   "natalie.md",
   "netvordur.md",
-  "odin.md",
   "opp.md",
   "oryggi.md",
   "postur.md",
   "prentun.md",
   "rambo.md",
-  "randy-couture.md",
   "rukkari.md",
   "sala-reikningar.md",
   "samthykktir.md",
   "sara-coworker.md",
   "sara-organizer.md",
   "skjol.md",
-  "spider-man.md",
   "tengingar.md",
-  "terry-crews.md",
   "thema.md",
   "thjonustugatt.md",
-  "tony-stark.md",
   "utlitsserfraedingur.md",
-  "verkstadur.md",
-  "wesley-snipes.md"
+  "verkstadur.md"
  ]
 }

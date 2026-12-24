@@ -243,7 +243,8 @@
    "tegund": "flipi",
    "leid": "/#timagreining",
    "skilgreind": [
-    "js/timagreining.js", "index.html#renderTimagreining"
+    "js/timagreining.js",
+    "index.html#renderTimagreining"
    ],
    "yfir": null,
    "eigandi": "gagnaleidslur",
@@ -251,7 +252,12 @@
     "bokari",
     "verkstadur"
    ],
-   "kveikjuord": ["Tímagreining", "gleymt að rukka", "rukkað vs Tímavera", "frávik í Tímaveru"]
+   "kveikjuord": [
+    "Tímagreining",
+    "gleymt að rukka",
+    "rukkað vs Tímavera",
+    "frávik í Tímaveru"
+   ]
   },
   {
    "id": "tvmaeting",
@@ -1958,6 +1964,232 @@
     "draga til",
     "breytingalisti"
    ]
+  },
+  {
+   "id": "gagnagrunnur",
+   "titill": "Gagnagrunnur",
+   "tegund": "flipi",
+   "leid": "/#gagnagrunnur",
+   "skilgreind": [
+    "index.html"
+   ],
+   "yfir": null,
+   "eigandi": "gagnaleidslur",
+   "undiragentar": [
+    "kunnaskra",
+    "framendi"
+   ],
+   "kveikjuord": [
+    "Gagnagrunnur",
+    "allar töflur"
+   ],
+   "athugasemd": "Eigandi skráður 24.12.2026 (agenta-samstilling)"
+  },
+  {
+   "id": "timaveragogn",
+   "titill": "Tímavera gögn",
+   "tegund": "flipi",
+   "leid": "/#timaveragogn",
+   "skilgreind": [
+    "index.html#renderTimaveraGogn"
+   ],
+   "yfir": null,
+   "eigandi": "gagnaleidslur",
+   "undiragentar": [
+    "rukkari"
+   ],
+   "kveikjuord": [
+    "Tímavera gögn",
+    "hráar tímafærslur"
+   ],
+   "athugasemd": "Eigandi skráður 24.12.2026 (agenta-samstilling)"
+  },
+  {
+   "id": "timavera-gogn",
+   "titill": "Tímavera · hrá gögn",
+   "tegund": "sida",
+   "leid": "/timavera-gogn.html",
+   "skilgreind": [
+    "timavera-gogn.html"
+   ],
+   "yfir": null,
+   "eigandi": "gagnaleidslur",
+   "undiragentar": [
+    "rukkari"
+   ],
+   "kveikjuord": [
+    "Tímavera hrá gögn"
+   ],
+   "athugasemd": "Eigandi skráður 24.12.2026 (agenta-samstilling)"
+  },
+  {
+   "id": "timagangur",
+   "titill": "Gangurinn — Tímavera og reikningar",
+   "tegund": "sida",
+   "leid": "/timagangur.html",
+   "skilgreind": [
+    "timagangur.html"
+   ],
+   "yfir": null,
+   "eigandi": "rukkari",
+   "undiragentar": [
+    "gagnaleidslur"
+   ],
+   "kveikjuord": [
+    "Gangurinn",
+    "Tímavera og reikningar"
+   ],
+   "athugasemd": "Eigandi skráður 24.12.2026 (agenta-samstilling)"
+  },
+  {
+   "id": "rekstrarreikningur",
+   "titill": "Rekstrarreikningur",
+   "tegund": "flipi",
+   "leid": "/#rekstrarreikningur",
+   "skilgreind": [
+    "index.html#renderRekstrarreikningur",
+    "rekstrarreikningur.html"
+   ],
+   "yfir": null,
+   "eigandi": "endurskodandi",
+   "undiragentar": [
+    "bokari"
+   ],
+   "kveikjuord": [
+    "Rekstrarreikningur",
+    "efnahagsreikningur"
+   ],
+   "athugasemd": "Eigandi skráður 24.12.2026 (agenta-samstilling)"
+  },
+  {
+   "id": "bokari",
+   "titill": "Fylgiskjöl fyrir bókara",
+   "tegund": "sida",
+   "leid": "/bokari.html",
+   "skilgreind": [
+    "bokari.html"
+   ],
+   "yfir": null,
+   "eigandi": "endurskodandi",
+   "undiragentar": [
+    "skjol"
+   ],
+   "kveikjuord": [
+    "fylgiskjöl fyrir bókara",
+    "deila með bókara"
+   ],
+   "athugasemd": "Eigandi skráður 24.12.2026 (agenta-samstilling)"
+  },
+  {
+   "id": "maelingar",
+   "titill": "Mælingar húsa · Brunahólf",
+   "tegund": "sida",
+   "leid": "/maelingar.html",
+   "skilgreind": [
+    "maelingar.html"
+   ],
+   "yfir": null,
+   "eigandi": "arnold",
+   "undiragentar": [
+    "framendi"
+   ],
+   "kveikjuord": [
+    "mælingar húsa"
+   ],
+   "athugasemd": "Eigandi skráður 24.12.2026 (agenta-samstilling)"
+  },
+  {
+   "id": "spyrja",
+   "titill": "Spyrja agent — Brunahólf",
+   "tegund": "sida",
+   "leid": "/spyrja.html",
+   "skilgreind": [
+    "spyrja.html"
+   ],
+   "yfir": null,
+   "eigandi": "jarvis",
+   "undiragentar": [
+    "framendi"
+   ],
+   "kveikjuord": [
+    "spyrja agent"
+   ],
+   "athugasemd": "Eigandi skráður 24.12.2026 (agenta-samstilling)"
+  },
+  {
+   "id": "vefur",
+   "titill": "Brunahólf – Slökkvitæki",
+   "tegund": "sida",
+   "leid": "/vefur/",
+   "skilgreind": [
+    "vefur/index.html"
+   ],
+   "yfir": null,
+   "eigandi": "framendi",
+   "undiragentar": [
+    "captain-america"
+   ],
+   "kveikjuord": [
+    "vefur Brunahólfs"
+   ],
+   "athugasemd": "Eigandi skráður 24.12.2026 (agenta-samstilling)"
+  },
+  {
+   "id": "skjalaheiti",
+   "titill": "Skjalaheiti — endurnefna úttektarskýrslur · Brunahólf",
+   "tegund": "sida",
+   "leid": "/skjalaheiti/",
+   "skilgreind": [
+    "skjalaheiti/index.html"
+   ],
+   "yfir": null,
+   "eigandi": "skjol",
+   "undiragentar": [
+    "sara-organizer"
+   ],
+   "kveikjuord": [
+    "Skjalaheiti",
+    "endurnefna úttektarskýrslur"
+   ],
+   "athugasemd": "Eigandi skráður 24.12.2026 (agenta-samstilling)"
+  },
+  {
+   "id": "public/reikningur",
+   "titill": "Brunahólf — Reikningagerð (Efnislisti)",
+   "tegund": "sida",
+   "leid": "/public/reikningur/",
+   "skilgreind": [
+    "public/reikningur/index.html"
+   ],
+   "yfir": null,
+   "eigandi": "bokari",
+   "undiragentar": [
+    "rukkari"
+   ],
+   "kveikjuord": [
+    "Reikningagerð",
+    "Efnislisti"
+   ],
+   "athugasemd": "Eigandi skráður 24.12.2026 (agenta-samstilling)"
+  },
+  {
+   "id": "public/tilbod",
+   "titill": "Brunahólf — Tilboðsgerð fyrir brunavarnir í sameign",
+   "tegund": "sida",
+   "leid": "/public/tilbod/",
+   "skilgreind": [
+    "public/tilbod/index.html"
+   ],
+   "yfir": null,
+   "eigandi": "bokari",
+   "undiragentar": [
+    "framendi"
+   ],
+   "kveikjuord": [
+    "Tilboðsgerð fyrir brunavarnir í sameign"
+   ],
+   "athugasemd": "Eigandi skráður 24.12.2026 (agenta-samstilling)"
   }
- ]
+ ],
+ "uppfaert": "2026-12-24"
 }
