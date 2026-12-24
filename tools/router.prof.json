@@ -1,5 +1,5 @@
 {
-  "_athugasemd": "Próf fyrir tools/router.cjs --test. vaent = agentar sem VERÐA að koma; ekki = mega ekki koma; fremstur = fyrsti agent; tomt = routerinn á að þegja; kt = kennitölur sem eiga að finnast; gat = vænt gildi; sida = id síðu sem á að passa; krefst = staðbundnar skrár (data/<x>.json, ekki í git) — tilvikinu er sleppt ef þær vantar. _profsidur bætast við síðukortið AÐEINS í prófinu, svo síðu-reglurnar (eigandi fær 3 stig, gat á síðu án eiganda) séu prófaðar áður en raunveruleg síðukort eru til.",
+  "_athugasemd": "Próf fyrir tools/router.cjs --test. vaent = agentar sem VERÐA að koma; ekki = mega ekki koma; fremstur = fyrsti agent; tomt = routerinn á að þegja; kt = kennitölur sem eiga að finnast; gat = vænt gildi; sida = id síðu sem á að passa; krefst = staðbundnar skrár (data/<x>.json, ekki í git) — tilvikinu er sleppt ef þær vantar. _profsidur bætast við síðukortið AÐEINS í prófinu, svo síðu-reglurnar (eigandi fær 3 stig, gat á síðu án eiganda) séu prófaðar áður en raunveruleg síðukort eru til. _proffelog eru tilbúin félög (ógildar kennitölur) sem bætast við data/felog.json AÐEINS í prófinu, svo nafnapörunin sé prófuð líka þar sem felog.json vantar.",
   "_profsidur": [
     {
       "vefur": "slokkvitaeki",
@@ -27,6 +27,36 @@
       "undiragentar": [],
       "kveikjuord": []
     }
+  ],
+  "_proffelog": [
+    [
+      "400000-0010",
+      "Hellishólar ehf"
+    ],
+    [
+      "400000-0029",
+      "Productiva ehf"
+    ],
+    [
+      "400000-0037",
+      "Granítafl ehf"
+    ],
+    [
+      "400000-0045",
+      "Grjótsteypan ehf"
+    ],
+    [
+      "400000-0053",
+      "Hraunkotsbær ehf"
+    ],
+    [
+      "400000-0061",
+      "Fjallastöðin ehf"
+    ],
+    [
+      "400000-0079",
+      "Húsfélagið Skýjaborg 7"
+    ]
   ],
   "tilvik": [
     {
@@ -330,6 +360,87 @@
       "cwd": "C:projectsslokkvitaeki",
       "ekki": [
         "sala-reikningar"
+      ]
+    },
+    {
+      "prompt": "þetta er alveg hellish dagur í dag",
+      "cwd": "C:\\projects\\brunaholf",
+      "ekki": [
+        "fyrirtaeki"
+      ]
+    },
+    {
+      "prompt": "this product is ready to ship today",
+      "cwd": "C:\\projects\\brunaholf",
+      "ekki": [
+        "fyrirtaeki"
+      ]
+    },
+    {
+      "prompt": "steinninn er úr graníti og stendur fyrir utan",
+      "cwd": "C:\\projects\\brunaholf",
+      "ekki": [
+        "fyrirtaeki"
+      ]
+    },
+    {
+      "prompt": "hvað skuldar Grjótsteypa okkur mikið núna",
+      "cwd": "C:\\projects\\brunaholf",
+      "vaent": [
+        "fyrirtaeki"
+      ],
+      "kt": [
+        "400000-0045"
+      ]
+    },
+    {
+      "prompt": "skoðaðu hvað við gerðum hjá Grjótsteypu í haust",
+      "cwd": "C:\\projects\\brunaholf",
+      "vaent": [
+        "fyrirtaeki"
+      ],
+      "kt": [
+        "400000-0045"
+      ]
+    },
+    {
+      "prompt": "við vorum í Hraunkotsbæ í gær að mæla",
+      "cwd": "C:\\projects\\brunaholf",
+      "vaent": [
+        "fyrirtaeki"
+      ],
+      "kt": [
+        "400000-0053"
+      ]
+    },
+    {
+      "prompt": "reikningur Fjallastöðvarinnar er kominn til baka",
+      "cwd": "C:\\projects\\brunaholf",
+      "vaent": [
+        "fyrirtaeki"
+      ],
+      "kt": [
+        "400000-0061"
+      ]
+    },
+    {
+      "prompt": "sendu mér allt um Hellishóla frá í fyrra",
+      "cwd": "C:\\projects\\brunaholf",
+      "vaent": [
+        "fyrirtaeki"
+      ],
+      "kt": [
+        "400000-0010"
+      ]
+    },
+    {
+      "prompt": "hvað er að frétta frá Húsfél. Skýjaborg 7 núna",
+      "cwd": "C:\\projects\\brunaholf",
+      "vaent": [
+        "fyrirtaeki"
+      ],
+      "kt": [
+        "400000-0079"
       ]
     }
   ]
