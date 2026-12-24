@@ -260,7 +260,7 @@ exports.handler = async (event) => {
       try {
         const chunk = await sbAll('verklidur', `select=job_id,status&job_id=in.(${ids.slice(i, i + 80).join(',')})`);
         for (const u of chunk) { if (lc(u.status) !== 'eytt') liveUnits[u.job_id] = (liveUnits[u.job_id] || 0) + 1; }
-      } catch (e) { warnings.push('verklidur lestur mistókst — tækjafjöldi gæti vantað'); break; }
+      } catch (e) { BRAST.push('tæki á verkbeiðnum'); break; }   // án þeirra teldist verk á verkstæði ekki með
     }
     const parentNum = (n) => String(n || '').replace(/-V\d+$/, '');
     const nums = [...new Set(verk.map((j) => parentNum(j.num)).filter(Boolean))];

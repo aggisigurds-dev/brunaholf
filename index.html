@@ -17257,7 +17257,7 @@ async function renderKrofuyfirlit(t){
    *   company / likely → sjálfstæðir hamir (ein sýn í einu, óbreytt)
    *   tiers            → þrepin, og tierSel segir hver þeirra eru hökuð
    * „Allt" er því ekki lengur sérstakt ástand heldur „öll þrjú hökuð". */
-  const state = { data:null, tier3:null, sort:'amount_desc', search:'', tierFilter:'company', tierSel:new Set(['t1','t2','t3']), newest:null, showHidden:false, pgFailed:false, wsFailed:false, t3ok:false, opid:{ porun:false, greitt:false } };
+  const state = { data:null, tier3:null, sort:'amount_desc', search:'', tierFilter:'company', tierSel:new Set(['t1','t2','t3']), newest:null, showHidden:false, pgFailed:false, wsFailed:false, nlFailed:false, t3ok:false, opid:{ porun:false, greitt:false } };
   // ── Sameina drög (tier 2): valstaða ──────────────────────────────────────
   let t2SelectMode = false;
   const t2Selected = new Map();  // inv_key → invoice object (tier-2 gerd-drög only)
@@ -17398,16 +17398,16 @@ async function renderKrofuyfirlit(t){
   async function computeTier3(){
     // Aðgreina raunverulega sóknar-villu (net/HTTP) frá löglega tómu svari svo
     // við föllum ekki hljóðlega á sjálfgefna taxta og sýnum rangar áætlanir.
-    let pgFail=false, wsFail=false;
+    let pgFail=false, wsFail=false, nlFail=false;
     const [ws, pg, nl, rd] = await Promise.all([
       fetch('/api/worksites?year=combined',{cache:'no-store'}).then(r=>{ if(!r.ok) throw 0; return r.json(); }).catch(()=>{ wsFail=true; return {worksites:[]}; }),
       fetch('/api/pricing-guide',{cache:'no-store'}).then(r=>{ if(!r.ok) throw 0; return r.json(); }).catch(()=>{ pgFail=true; return {rows:[]}; }),
       // NLSH (04.12.2026): SAMA regla og Efnislisti · NLSH — /api/nlsh-stada (staðan núna − síðasti efnislisti).
       // Áður /api/nlsh-dashboard byMonth (Done eftir framkvæmdardegi × verð) — önnur regla sem gaf aðra tölu.
-      fetch('/api/nlsh-stada?til='+encodeURIComponent(CUR_MONTH),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
+      fetch('/api/nlsh-stada?til='+encodeURIComponent(CUR_MONTH),{cache:'no-store'}).then(r=>{ if(!r.ok) throw 0; return r.json(); }).catch(()=>{ nlFail=true; return null; }),
       fetch('/api/redder-invoices',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
     ]);
-    state.pgFailed = pgFail; state.wsFailed = wsFail;
+    state.pgFailed = pgFail; state.wsFailed = wsFail; state.nlFailed = nlFail;
     // Verðskrá náðist ekki → sjálfgefnir taxtar (9.951/14.927) hefðu skekkt hverja
     // áætlun → EKKI sýna tilbúnar tölur; fela þrep 3 og láta bannerinn útskýra.
     if(pgFail){ PG = {}; return groupTier3([]); }
@@ -17606,7 +17606,7 @@ async function renderKrofuyfirlit(t){
     // 29.10.2026 (664205fc): CG-01…04 fara líka í sameiginlega safnið (cg_entries) svo Skýrslur sjái þau á hverri tölvu.
     // Aðeins eftir FULLA hleðslu (t3ok = þrep 3 reiknað í þessari opnun) og þegar ekkert mistókst — annars færi hálf tala
     // í safnið (t.d. „Tími eftir" = 0 við fyrstu málun, eða tóm þrep 3 þegar verðskrá náðist ekki).
-    if(window.cgPushShared && state.t3ok && state.data && state.tier3 && !state.pgFailed && !state.wsFailed && !window.__KYF_VILLA
+    if(window.cgPushShared && state.t3ok && state.data && state.tier3 && !state.pgFailed && !state.wsFailed && !state.nlFailed && !window.__KYF_VILLA
        && !((state.data.warnings||[]).length)){
       window.cgPushShared('CG-01', tot1); window.cgPushShared('CG-02', tot2);
       window.cgPushShared('CG-03', tot3); window.cgPushShared('CG-04', tot1+tot2+tot3);
@@ -18335,6 +18335,7 @@ async function renderKrofuyfirlit(t){
     for(const m of ((state.data && state.data.warnings) || [])) if(m) msgs.push(String(m));
     if(state.pgFailed) msgs.push('Verðskrá náðist ekki — sjálfgefnir taxtar (9.951/14.927) hefðu verið notaðir, svo „Áunnið"-áætlanir eru faldar því þær gætu verið rangar.');
     else if(state.wsFailed) msgs.push('Verkstaða-gögn náðust ekki — „Áunnið"-áætlanir gætu verið ófullkomnar.');
+    if(state.nlFailed) msgs.push('Staðan á Landspítalanum náðist ekki — hún vantar í „Áunnið" og „Samtals í pípunni". Ýttu á „↻ Sækja" til að reyna aftur.');
     if(!msgs.length){ box.innerHTML = ''; return; }
     box.innerHTML = '<div class="kyf-warnbox">'
       + msgs.map(m=>'<div style="display:flex;gap:8px;align-items:flex-start"><span style="font-size:15px;flex-shrink:0">⚠</span><span>'+esc(m)+'</span></div>').join('')

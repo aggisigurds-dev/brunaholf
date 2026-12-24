@@ -98,3 +98,18 @@ test('listar sem geta farið yfir 1000 raðir bera fasta röðun, svo blaðsíð
   const r = await keyra();
   for (const t of TOFLUR.filter((t) => !['fjarmal_live', 'cg_entries'].includes(t))) assert.match(r.koll.find((k) => k[0] === t)[1], /[?&]order=(id|inv_key)\.asc/, t);
 });
+
+test('tæki eða sala á bak við verkbeiðni næst ekki: villa, ekki verkstæði upp á 0 kr', async () => {
+  const verkbeidnir = [{ id: 7, num: 'R-1-V1', status: 'inprogress', customer: 'Aðili A', verd: 40000 }], verklidur = [{ job_id: 7, status: 'nytt' }];
+  const rett = await keyra({}, { verkbeidnir, verklidur });
+  assert.equal(rett.stada, 200); assert.equal(rett.d.slokk_verkstaedi.kr, 40000, 'mælirinn sér verkið');
+  const r = await keyra({ verklidur: [9, 500] }, { verkbeidnir, verklidur });
+  assert.equal(r.stada, 503); assert.deepEqual(r.d.brast, ['tæki á verkbeiðnum']); assert.equal(fjoldi(r, 'verklidur'), 2);
+});
+
+test('Kröfu yfirlit í vafranum: náist staða Landspítalans ekki fer engin tala í sameiginlega safnið og borðinn segir frá', () => {
+  const s = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(s, /nlsh-stada\?til='\+encodeURIComponent\(CUR_MONTH\)[^\n]*nlFail=true/);
+  assert.match(s, /if\(window\.cgPushShared && [^\n]*!state\.nlFailed/);
+  assert.match(s, /if\(state\.nlFailed\) msgs\.push\(/);
+});

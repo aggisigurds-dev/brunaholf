@@ -52,7 +52,7 @@ exports.handler = async (event) => {
     // meta carries the manual greitt/falið/staðfest flags — without it, hidden or
     // paid krófur reappear and the outstanding totals are wrong.
     meta = await fetchAll('krofur_yfirlit_meta', 'select=inv_key,hidden,paid,paid_at,amount_override,note,confirmed,sent,done,sent_at,confirmed_at,done_at,confirmed_by,sent_by,done_by,wf_state,syna_alltaf&order=inv_key.asc')
-      .catch(() => { brast.push('krofur_yfirlit_meta'); warnings.push('krofur_yfirlit_meta lestur mistókst — handvirkar merkingar (greitt/falið) vantar, tölur gætu verið rangar'); return []; });
+      .catch(() => { brast.push('krofur_yfirlit_meta'); warnings.push('Merkingar á kröfum náðust ekki (krofur_yfirlit_meta) — faldar og greiddar kröfur teljast með og tölurnar eru rangar. Sæktu aftur'); return []; });
     // Bank cross-ref only flags likely-paid krófur (does not change the total) — still surface a failure.
     bank = await fetchAll('bank_transactions',
       'select=kt_counterparty,amount,trans_date,text,description&amount=gt.0&order=id.asc')
@@ -64,7 +64,7 @@ exports.handler = async (event) => {
     // Worksite→payer map only affects grouping (optional) — record but stay resilient.
     cwmap = await fetchAll('customer_worksite_map',
       'select=customer_name,worksite_name,kt_greidanda,confidence,tilvisun,retention_pct&order=id.asc')
-      .catch(() => { brast.push('customer_worksite_map'); warnings.push('customer_worksite_map lestur mistókst — greiðanda-hópun gæti verið ónákvæm'); return []; });
+      .catch(() => { brast.push('customer_worksite_map'); warnings.push('Tengingar verkstaða við greiðendur náðust ekki (customer_worksite_map) — ógreitt gæti verið of hátt því greidd drög teljast þá með. Sæktu aftur'); return []; });
     // Verðskráin ber líka greiðanda per verkstað (Viðskiptavinir-flipinn skrifar hann þangað).
     // Án hennar tvístruðust mánuðir sama verkstaðar: sá sem hafði fengið greiðanda í
     // Efnislistanum lenti undir greiðandanum, hinn stóð eftir undir verkstaðarnafninu
