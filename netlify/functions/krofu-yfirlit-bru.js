@@ -377,11 +377,8 @@ function rollup(rows) {
   };
 }
 
-function monthsAgo(n) {
-  // ISO YYYY-MM cutoff n months before today (no Date.now()-free needed; server ok).
-  const d = new Date(); d.setMonth(d.getMonth() - n);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-}
+// ISO YYYY-MM, n mánuðum fyrr
+const monthsAgo = require('../../js/manudir.js').fyrir;
 async function newestTimavera() {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/timavera_entries?select=date&order=date.desc&limit=1`, {
     headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },

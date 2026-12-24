@@ -171,7 +171,7 @@ exports.handler = async (event) => {
   // Núna er aðeins EIN heimild: /api/krofu-yfirlit-bru skilar tier2 fullbúnu
   // með `hidden`-merkingunni sem borðið sjálft notar. Við leggjum saman sömu
   // raðir og spjaldið sýnir (allt sem er ekki hidden) — engin endurtekin regla.
-  const cutoff = ymOf(addMonths(now, -3));
+  const cutoff = require('../../js/manudir.js').fyrir(3, now);
   const C_osendar = n0();
   const C_prior = n0(), C_cur = n0();    // drög liðinna mánaða (= Ósent í Kröfu yfirliti) · drög líðandi mánaðar (= Áunnið)
   let osent_heimild = 'krofu-yfirlit-bru';
