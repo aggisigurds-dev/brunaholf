@@ -491,3 +491,11 @@ test('tekjur m. vsk Brunahólfs: upphaed_total; vanti hún í mánuði er árið
   assert.equal(t2.mvsk.manudir[6], null);
   assert.equal(t2.mvsk.ar, null);
 });
+
+test('m. vsk: heilt ár fyrir appið (2025) = Stólpi m. vsk, ekki null', () => {
+  const p25 = M.timabilAr(2025, '2026-12-24');
+  const rows = [{ dags: '2025-03-10', upphaed: 2480 }, { dags: '2025-11-02', upphaed: 1240 }];
+  const r = M.reksturFelags('slokkvitaeki', p25, { solur: [], voidIds: [], frumsolur: [], vorur: [], stolpi: rows, kostnadur: [], villur: {} });
+  const tek = r.linur.find((l) => l.id === 'tekjur');
+  assert.equal(tek.mvsk.ar, 3720);
+});

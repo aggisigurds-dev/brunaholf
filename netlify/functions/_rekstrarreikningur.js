@@ -131,6 +131,12 @@ function gildarSolur(g) {
 }
 
 function tekjurSlokkvitaekiApp(per, g) {
+  const f = tekjurSlokkvitaekiAppGrunnur(per, g);
+  // fyrir APP_FRA er app-salan 0 m. vsk (salan var í Stólpa); annars ómæld ef m. vsk var ekki reiknuð
+  if (!Array.isArray(f.mvsk)) f.mvsk = per.map((p) => (p.til < APP_FRA ? 0 : null));
+  return f;
+}
+function tekjurSlokkvitaekiAppGrunnur(per, g) {
   const naMan = (p) => p.til < APP_FRA;
   if (per.every(naMan)) return per.map(() => naHola('Appið tók við sölunni 04.05.2026; fyrir það er salan í Stólpa'));
   if (!Array.isArray(g.solur)) return per.map((p) => (naMan(p) ? naHola('Appið tók við sölunni 04.05.2026; fyrir það er salan í Stólpa') : omaeltHola(g.villur && g.villur.solur ? 'lestur á sölum brást: ' + g.villur.solur : 'sölulesturinn vantar')));
