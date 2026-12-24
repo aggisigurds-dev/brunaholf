@@ -5,6 +5,7 @@
      boot-kóðanum. `defer` hefði látið hana ræsast Á EFTIR inline-
      scriptunum og þá sæist einmitt versta tegundin ekki. -->
 <script src="/js/villuvakt.js?v=20260918c"></script>
+<script src="/js/islenskt-snid.js?v=20261224a"></script>
 <!-- Innskráningarkrafa (19.10.2026, Agnar: „hafa það að þurfi alltaf að skrá sig inn … rofi á meðan allir eru að aðlagast").
      Rofinn býr á adgangar.html (stilling krefjast í hub_adgangar_stilling) og er SLÖKKT sjálfgefið. Kveikt + óinnskráður →
      sendur á adgangar.html?next=… og aftur hingað eftir innskráningu. Bilar OPIÐ: svari þjónninn ekki innan 3,5 s eða villa
@@ -839,6 +840,17 @@ body[data-tab="reikningatenglar"] #luna-fab{display:none !important}
 .rg-grid tbody tr:hover{background:var(--row-hover)}
 .rg-grid .rg-row-gata{background:var(--bg-2)}
 .rg-grid .rg-row-gata:hover{background:var(--hover)}
+/* 24.12.2026 — taflan skrunar í eigin kassa (var 1.583 px og ýtti allri síðunni út í síma); Verkstaður stendur kyrr vinstra megin. */
+#rg-grid-host{overflow-x:auto;overscroll-behavior-x:contain;border-radius:var(--radius)}
+#rg-grid-host .rg-grid{overflow:visible}
+#rg-grid-host .rg-col-name{position:sticky;left:0;z-index:2;background:var(--card);box-shadow:1px 0 0 var(--line-2)}
+#rg-grid-host thead .rg-col-name{z-index:3;background:var(--tbl-header)}
+#rg-grid-host .rg-row-gata .rg-col-name{background:var(--bg-2)}
+#rg-grid-host tbody tr:hover .rg-col-name{background:var(--row-hover)}
+@media(max-width:700px){#rg-grid-host .rg-col-name{min-width:132px;max-width:150px}#rg-window{max-width:calc(100% - 96px)}}
+/* .tv-select er hvítt letur fyrir dökkan haus; í Reikningagerð er hausinn ljós (birtuskil voru 1,13). */
+.rg-wrap .tv-select{background:var(--card);color:var(--ink);border-color:var(--line-2);max-width:100%}
+.rg-wrap .tv-select option{background:var(--card);color:var(--ink)}
 .rg-month-amt{transition:all 100ms ease}
 .rg-month:hover .rg-month-amt{transform:scale(1.04)}
 .rg-section-row td{background:var(--bg);font-weight:700;font-family:var(--font-display);font-size:14px;padding:10px 8px}
@@ -908,6 +920,7 @@ body[data-tab="reikningatenglar"] #luna-fab{display:none !important}
 .rg-link:hover{background:var(--bg-2);color:var(--text)}
 .rg-link[disabled],.rg-link.rg-link-empty{opacity:.2;pointer-events:none}
 .rg-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:14px}
+@media(max-width:560px){.rg-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* ===== Forecast banner — bluish workplace palette ===== */
 /* Gull þema (mockup 04): samantektarborðinn er navy með gullu topp-borði —
@@ -1360,17 +1373,30 @@ body[data-tab="reikningatenglar"] #luna-fab{display:none !important}
 .yf-list-item .meta{font-size:11px;color:var(--muted);font-weight:500;letter-spacing:.01em}
 
 /* ======= FAB ======= */
-.fab{
-  position:fixed;right:16px;bottom:18px;z-index:25;width:54px;height:54px;border-radius:50%;
-  background:linear-gradient(135deg,var(--red) 0%,var(--red-dark) 100%);color:#fff;border:0;font-size:26px;line-height:1;
-  box-shadow:0 6px 22px rgba(209,69,40,.55);
+/* 24.12.2026 — 📷 og + búa í hausnum, sem fylgir skruninu: sem fljótandi bólur lágu þær yfir tökkum og upphæðum neðst til hægri. */
+header.topbar .fab,header.topbar .fab-screenshot{
+  order:1;flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;
+  border:1px solid #000;border-radius:var(--radius);color:#fff;line-height:1;cursor:pointer;
 }
-.fab-screenshot{
-  position:fixed;right:16px;bottom:82px;z-index:25;width:48px;height:48px;border-radius:50%;
-  background:linear-gradient(135deg,var(--ink),var(--blue-deep));color:#fff;border:0;font-size:20px;line-height:1;
-  box-shadow:0 4px 16px rgba(15,17,23,.4);cursor:pointer;
+header.topbar .fab{background:linear-gradient(135deg,var(--red) 0%,var(--red-dark) 100%);font-size:26px}
+header.topbar .fab-screenshot{background:var(--obsidian-bg);box-shadow:var(--obsidian-shadow);font-size:19px}
+@media(min-width:781px) and (max-width:1100px){
+  /* Spjaldtölva og appið (um 820 px): takkarnir þrír sýna táknið, heitið er í title. Hausinn var 958 px breiður í 820 px glugga. */
+  header.topbar{gap:8px;padding:0 14px}
+  header.topbar #bhSkinToggle,header.topbar #editToggle,header.topbar #themeToggle{width:40px;height:44px;padding:0 0 0 12px;overflow:hidden;white-space:nowrap;text-align:left;word-spacing:30px;flex:none}
+  header.topbar .bh-brand .boss-wordmark-sub{display:none}
+  header.topbar .sync-badge{padding:0 8px;font-size:0;gap:0;flex:none}
 }
-.fab-screenshot:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(15,17,23,.5)}
+@media(max-width:780px){
+  /* Hausinn rúmar báða í 360 px þegar „Breyta" er táknið eitt (heitið er áfram í title). */
+  header.topbar #editToggle{font-size:0;width:36px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+  header.topbar #editToggle::before{content:"✎";font-size:17px}
+  header.topbar #editToggle.on::before{content:"✓"}
+  header.topbar #bhSkinToggle{width:36px;height:44px;padding:0;overflow:hidden}
+  header.topbar .menu-btn{height:44px}
+  header.topbar .bh-brand .bh-merki-gull{flex:0 1 auto;min-width:0}
+  header.topbar .bh-brand .bh-merki-gull img{max-width:100%}
+}
 .ss-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:none;flex-direction:column;padding:14px;gap:10px}
 .ss-overlay.open{display:flex}
 .ss-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:#fff}
@@ -1556,6 +1582,8 @@ html.embedded .vb-scroll-wrap .vb-th-sum{font-size:17px !important}
     <span class="bh-merki-gull"><img class="bh-logo-boss" src="/img/brunaholf-logo-gull.png?v=1" alt="Brunahólf" width="164" height="30"><img class="bh-logo-bru" src="/img/brunaholf-logo.webp?v=1" alt="Brunahólf" width="164" height="30"><span class="boss-wordmark-sub">Stjórnstöð · Slökkvitæki ehf.</span></span>
   </a>
   <div class="boss-lcd bh-lcd" title="Klukka · dagur · hver þú ert"><div class="boss-lcd-time" id="bh-lcd-time">--:--</div><div class="boss-lcd-sub" id="bh-lcd-sub"></div></div>
+  <button class="fab-screenshot" id="fabSs" title="Taka skjáskot" aria-label="Taka skjáskot">📷</button>
+  <button class="fab" id="fab" title="Bæta við" aria-label="Bæta við">+</button>
   <button class="editToggle bhSkinToggle" id="bhSkinToggle" onclick="bhCycleSkin()" title="Skipta um þema: 🎩 Boss ↔ 🔷 Brunahólf">🎩 Boss</button>
   <button class="editToggle" id="editToggle" title="Breyta">✎ Breyta</button>
   <button class="themeToggle" id="themeToggle" onclick="this.textContent=({light:'☀ Ljóst',dark:'🌙 Dökkt',auto:'◐ Sjálfvirkt'})[cycleTheme()]" title="Útlit: ljóst / dökkt / sjálfvirkt">◐ Sjálfvirkt</button>
@@ -1599,8 +1627,6 @@ html.embedded .vb-scroll-wrap .vb-th-sum{font-size:17px !important}
   <main id="view"></main>
 </div>
 
-<button class="fab" id="fab" title="Bæta við">+</button>
-<button class="fab-screenshot" id="fabSs" title="Taka skjáskot">📷</button>
 <div class="ss-overlay" id="ssOverlay">
   <div class="ss-toolbar">
     <span class="ss-title" id="ssTitle">📷 Skjáskot</span>
@@ -4702,9 +4728,10 @@ function renderVidskiptavinir(t) {
       const T = d.timavera || {}, tot = T.totals || {};
       if (!tot.entries) return '<div class="vk-sec" style="border-top:0"><div class="vk-sec-h">Tímavera-samantekt — ' + escapeHtml(name) + '</div><div class="vk-muted">Engin Tímaveru-skráning á verkstaði þessa greiðanda (parað gegnum verkheiti og project_aliases — liggi tímarnir undir öðru verkheiti vantar alias).</div></div>';
       const by = T.byWorksite || [], be = T.byEmployee || [], bm = T.byMonth || [];
-      const k26 = Math.round(bm.filter(m => String(m.month) >= '2026-01').reduce((a, m) => a + (Number(m.hours) || 0), 0) * 10) / 10;
+      const arNu = String(new Date().getFullYear());
+      const kAr = Math.round(bm.filter(m => String(m.month).startsWith(arNu)).reduce((a, m) => a + (Number(m.hours) || 0), 0) * 10) / 10;
       const rs = [...new Set(by.map(w => w.rate))];
-      const kp = [['', 'Heildartímar', vkKlst(tot.hours) + ' klst', tot.entries + ' færslur · ' + vkKlst(k26) + ' klst árið 2026'],
+      const kp = [['', 'Heildartímar', vkKlst(tot.hours) + ' klst', tot.entries + ' færslur · ' + vkKlst(kAr) + ' klst árið ' + arNu],
         ['vk-tv-kpi', 'Virði á taxta', vkMoney(tot.worth) + ' kr', 'tímar × dagvinnutaxti, án vsk'],
         ['', 'Tímaverð', rs.length === 1 ? fmtKr(rs[0]) + ' kr/klst' : rs.length ? 'mismunandi' : '—', rs.length > 1 ? rs.map(r => fmtKr(r)).join(' · ') : 'dagvinna']]
         .map(k => '<div class="boss-kpi ' + k[0] + '"><div class="k-label">' + k[1] + '</div><div class="k-num">' + k[2] + '</div><div class="k-sub">' + k[3] + '</div></div>').join('');
@@ -4724,7 +4751,7 @@ function renderVidskiptavinir(t) {
     // aðeins það sem er um ÞENNAN greiðanda.
     if (pt) {
       pt.innerHTML = tvSam + '<div class="vk-sec"><button type="button" class="boss-btn ivory" data-vk-tg>Opna Tímagreiningu</button>'
-        + ' <span class="vk-muted" style="font-size:12px">öll Tímavera 2026, frávik og „gleymt að rukka?" fyrir alla verkstaði</span></div>';
+        + ' <span class="vk-muted" style="font-size:12px">öll Tímavera, frávik og „gleymt að rukka?" fyrir alla verkstaði</span></div>';
       const tgb = pt.querySelector('[data-vk-tg]');
       if (tgb) tgb.addEventListener('click', () => { try { window.state.ui.activeTab = 'timagreining'; save({ nav: true }); render(); } catch (_) { location.hash = '#timagreining'; } });
     }
@@ -8046,7 +8073,7 @@ function renderReikningagerd(t){
         </div>
         <div class="rg-controls">
           <select id="rg-window" class="tv-select">
-            <option value="8" selected>Síðustu 8 mánuðir (Okt–Maí)</option>
+            <option value="8" selected>Síðustu 8 mánuðir</option>
             <option value="6">Síðustu 6 mánuðir</option>
             <option value="12">Síðustu 12 mánuðir</option>
             <option value="ytd">Á þessu ári</option>
@@ -8189,8 +8216,7 @@ function renderReikningagerd(t){
     }
   }
 
-  function buildMonthList(){
-    const winVal = $win.value;
+  function buildMonthList(winVal = $win.value){
     const today = new Date();
     const out = [];
     if(winVal === 'ytd'){
@@ -8211,6 +8237,12 @@ function renderReikningagerd(t){
     const [y,m] = ym.split('-');
     const names = ['Jan','Feb','Mar','Apr','Maí','Jún','Júl','Ágú','Sep','Okt','Nóv','Des'];
     return `${names[parseInt(m,10)-1]} ${y.slice(2)}`;
+  }
+
+  // Mánuðirnir í valinu eru reiknaðir úr sama lista og dálkahausarnir (24.12.2026: þar stóð fast „Okt–Maí"). Gildin (value) eru óbreytt.
+  for(const o of $win.options){
+    const m = buildMonthList(o.value), fra = monthLabel(m[0]), til = monthLabel(m[m.length-1]);
+    o.textContent = `${o.textContent.trim()} (${fra === til ? fra : fra + '–' + til})`;
   }
 
   function bucketInvoicesByMonth(invoices){
@@ -9627,7 +9659,7 @@ async function renderGerdReikninga(t){
   const isNlsh = name => /landssp[ií]tal|nlsh/i.test(name||'');
 
   state.ui = state.ui || {};
-  if(!/^\d{4}-\d{2}$/.test(state.ui.gr_month||'')) state.ui.gr_month = '2026-05';
+  if(!/^\d{4}-\d{2}$/.test(state.ui.gr_month||'')) state.ui.gr_month = (d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'))(new Date());
   // Sýn: spjöld (default) eða listi. Vistast í state.ui → /api/app-state (samstillist
   // milli tækja), EKKI localStorage.
   if(state.ui.gr_view!=='list') state.ui.gr_view = 'card';
@@ -18460,7 +18492,7 @@ async function renderKrofuyfirlit(t){
   }
   function kyVidbotGluggi(p, ws, m, athugaAftur){
     const gamall = document.getElementById('ky-vidbot-modal'); if(gamall) gamall.remove();
-    const kl = v => (Math.round((Number(v)||0)*100)/100).toLocaleString('is-IS').replace('.', ',') + ' klst';
+    const kl = v => (Math.round((Number(v)||0)*100)/100).toLocaleString('is-IS') + ' klst';
     const bg = document.createElement('div'); bg.className = 'mm-bg'; bg.id = 'ky-vidbot-modal';
     const samr = p.samreikningur ? p.samreikningur.manudir.map(x=>monthLbl(x)).join(' + ') : '';
     const rod = (a, b, c, feitt) => `<div class="mm-r"><span>${a}</span><span class="ky-num" style="color:var(--muted)">${b}</span><span class="ky-num" style="font-weight:${feitt?'800':'700'}">${c}</span></div>`;
@@ -19733,6 +19765,7 @@ async function renderSkuldunautar(t){
     <style>
       /* nl-* stílarnir bjuggu aðeins í <style> Landsspítala-flipans, svo þessi síða var óstíluð ein og sér */
       .nl-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0 8px}
+      @media(max-width:560px){.nl-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
       .nl-card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--line-2);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow-sm)}
       .nl-card-l{font-size:10.5px;text-transform:uppercase;letter-spacing:2px;color:var(--muted-2);font-weight:600}
       .nl-card-v{font-family:var(--font-display);font-size:22px;font-weight:600;margin-top:6px;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -21507,6 +21540,7 @@ async function renderNLSH(t){
     </div>
     <style>
       .nl-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0 8px}
+      @media(max-width:560px){.nl-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
       .nl-card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--line-2);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow-sm)}
       .nl-card-l{font-size:10.5px;text-transform:uppercase;letter-spacing:2px;color:var(--muted-2);font-weight:600}
       .nl-card-v{font-family:var(--font-display);font-size:22px;font-weight:600;margin-top:6px;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -21704,7 +21738,7 @@ async function renderNLSH(t){
       card('Heildartekjur (m. vsk)', kr(d.totals.revenue_m_vsk), num(d.totals.heilar)+' heildir'),
       card('Göt kláruð', num(d.totals.holes), d.totals.unmapped_stakar?num(d.totals.unmapped_stakar)+' óflokkuð':''),
       card('Vinnustundir', num(d.totals.hours)+' klst', ''),
-      card('Afköst', (d.totals.holes_per_hour??'—')+' göt/klst', '', 'var(--green)')
+      card('Afköst', (d.totals.holes_per_hour!=null?Number(d.totals.holes_per_hour).toLocaleString('is-IS'):'—')+' göt/klst', '', 'var(--green)')
     ].join('');
     if (typeof window.mountNlshSections === 'function') window.mountNlshSections();
 
@@ -23761,18 +23795,24 @@ function leidRenderList(){
   }).join('') + (rows.length>400?`<div class="empty" style="padding:10px;color:var(--muted,var(--muted))">Sýni fyrstu 400 af ${rows.length} — þrengdu síurnar.</div>`:'');
 }
 
+// Forsíðan: tala sem næst ekki í er „ómælt", aldrei 0 (24.12.2026 — áður stóðu hér fastar tölur frá apríl 2026).
+const YF_MAN = ['janúar','febrúar','mars','apríl','maí','júní','júlí','ágúst','september','október','nóvember','desember'];
+function yfTala(n){ return (n === null || n === undefined || n === '' || !Number.isFinite(Number(n))) ? 'ómælt' : Number(n).toLocaleString('is-IS'); }
+// Drög að reikningum í mánuðinum sem er og þeim síðasta: aðeins raðir sem eru enn drög og ekki orðnar að reikningi í Payday.
+function yfDrog(rows, nu){
+  const ym = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+  const man = ym(nu), fyrri = ym(new Date(nu.getFullYear(), nu.getMonth()-1, 1));
+  const opin = (rows||[]).filter(x => (x.status === 'draft' || x.status === 'overdue') && !x.payday_invoice_id && !x.merged_into);
+  return { man, fyrri, manNafn: YF_MAN[+man.slice(5)-1], fyrriNafn: YF_MAN[+fyrri.slice(5)-1],
+    nuna: opin.filter(x => x.work_month === man), sidast: opin.filter(x => x.work_month === fyrri) };
+}
+
 function renderYfirlit(t){
   // ----- pull stats from state -----
-  const aprilBtns = state.buttons.filter(b=>b.tab==='april');
-  const aprilSent = aprilBtns.filter(b=>b.group && b.group.toLowerCase().includes('sent') && !b.group.toLowerCase().includes('eftir')).length;
-  const aprilPending = aprilBtns.filter(b=>b.group && b.group.toLowerCase().includes('eftir')).length;
-  const projectCount = state.buttons.filter(x=>x.group==='Verkefnamöppur').length;
   const checklistTabs = state.tabs.filter(x=>Array.isArray(x.checklist));
   const allTodos = checklistTabs.flatMap(t=>t.checklist||[]);
   const todosOpen = allTodos.filter(x=>!x.done).length;
-  const todosDone = allTodos.filter(x=>x.done).length;
-  const tmpls = loadTemplates();
-  const tmplCount = Object.keys(tmpls).length;
+  const nuna = new Date(), manNafn = YF_MAN[nuna.getMonth()];
   const epWired = !!state.ui.appsScriptUrl;
 
   // ----- HERO: greeting + key stat -----
@@ -23790,7 +23830,7 @@ function renderYfirlit(t){
       <div class="greet">
         <div class="eyebrow">${escapeHtml(dateLine)}</div>
         <div class="headline">${greet}, <em>Aggi</em></div>
-        <div class="sub">${todosOpen} verkefni opin · ${aprilPending} reikningar eftir í apríl · 68 úttektir bíða</div>
+        <div class="sub">${todosOpen} verkefni opin · drög að reikningum í ${manNafn}: <span id="yf-drog-n">…</span> · <span id="yf-uttektir-t">úttektir sem bíða</span>: <span id="yf-uttektir-n">…</span></div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Mæting í vinnu — núna</div>
@@ -23818,49 +23858,15 @@ function renderYfirlit(t){
           <div style="display:flex;justify-content:space-between"><span>Apps Script tenging</span>
             <span style="color:${epWired?'var(--green)':'var(--gold-800)'};font-weight:700">${epWired?'✓ Tengt':'⚠ Ekki stillt'}</span></div>
           <div style="display:flex;justify-content:space-between"><span>Tímavera scraper</span><span id="yf-kerfis-cron" style="color:var(--muted);font-weight:700">? sæki…</span></div>
-          <div style="display:flex;justify-content:space-between"><span>Bokhald forwarding</span><span style="color:var(--gold-800);font-weight:700">⏳ Bíður lykilorðs</span></div>
-          <div style="display:flex;justify-content:space-between"><span>Mæting sheet</span><span style="color:var(--green);font-weight:700">✓ Live CSV</span></div>
+          <div style="display:flex;justify-content:space-between"><span>Póstur í kerfið</span><span id="yf-kerfis-postur" style="color:var(--muted);font-weight:700">? sæki…</span></div>
+          <div style="display:flex;justify-content:space-between"><span>Ajour skráningar</span><span id="yf-kerfis-ajour" style="color:var(--muted);font-weight:700">? sæki…</span></div>
         </div>
       </div>
     </div>`;
 
-  // ----- BAND 2 · stats tiles, refined -----
-  const tilesHtml = `
-    <div class="section-head">
-      <span class="num">02</span>
-      <span class="title">Tölfræði</span>
-      <span class="rule"></span>
-      <span class="meta">apríl–maí 2026</span>
-    </div>
-    <div class="section">
-      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
-        <div class="tile tile-refined ${aprilPending>0?'tile-warn':'tile-ok'}">
-          <span class="lbl">Apríl reikningar</span>
-          <span class="num">${aprilSent}<small> / ${aprilSent+aprilPending}</small></span>
-          <span class="ft">${aprilPending>0?aprilPending+' eftir':'allt sent ✓'}</span>
-        </div>
-        <div class="tile tile-refined tile-warn" id="yf-slokkvi" style="cursor:pointer">
-          <span class="lbl">Slökkvitæki úttektir</span>
-          <span class="num">68<small> á eftir</small></span>
-          <span class="ft">Jan-Apr 2026 · 21 á dagskrá í maí</span>
-        </div>
-        <div class="tile tile-refined">
-          <span class="lbl">Mín verkefni</span>
-          <span class="num">${todosOpen}<small> opin</small></span>
-          <span class="ft">${todosDone} kláruð · ${allTodos.length} alls</span>
-        </div>
-        <div class="tile tile-refined">
-          <span class="lbl">Verkstaðir</span>
-          <span class="num">${projectCount}</span>
-          <span class="ft">${tmplCount} reikningasniðmát</span>
-        </div>
-      </div>
-    </div>`;
-
-  // ----- BAND 3 · next steps (todos + apríl pending) -----
+  // ----- BAND 3 · next steps (todos + drög mánaðarins) -----
   const topTodos = allTodos.filter(x=>!x.done).slice(0,6);
-  const aprilPendingBtns = aprilBtns.filter(b=>b.group && b.group.toLowerCase().includes('eftir'));
-  const nextStepsBand = (topTodos.length || aprilPendingBtns.length) ? `
+  const nextStepsBand = `
     <div class="section-head">
       <span class="num">01</span>
       <span class="title">Næstu skref</span>
@@ -23881,21 +23887,12 @@ function renderYfirlit(t){
             `).join('')}
           </div>
         </div>` : ''}
-      ${aprilPendingBtns.length ? `
-        <div class="panel">
-          <h3>Apríl reikningar — eftir <span style="font-size:11px;color:var(--red);font-weight:700;letter-spacing:.02em">${aprilPendingBtns.length} eftir</span></h3>
-          <div class="yf-list">
-            ${aprilPendingBtns.slice(0,6).map(b=>`
-              <div class="yf-list-item" onclick="window.open('${escapeHtml(b.url||'#')}','_blank')" style="cursor:pointer">
-                <span class="dot" style="background:var(--gold);box-shadow:0 0 0 3px rgba(212,162,79,.18)"></span>
-                <span class="txt">${escapeHtml(b.label||'')}</span>
-                <span class="meta">${escapeHtml(b.initials||'')}</span>
-              </div>
-            `).join('')}
-          </div>
-          <button class="btn ghost" id="yf-go-april" style="margin-top:10px;padding:5px 12px;font-size:11px">Opna alla ›</button>
-        </div>` : ''}
-    </div>` : '';
+      <div class="panel">
+        <h3>Drög að reikningum <span id="yf-drog-m" style="font-size:11px;color:var(--red);font-weight:700;letter-spacing:.02em"></span></h3>
+        <div class="yf-list" id="yf-drog-listi"><div class="empty" style="padding:14px">Sæki…</div></div>
+        <button class="btn ghost" id="yf-go-drog" style="margin-top:10px;padding:5px 12px;font-size:11px">Opna alla ›</button>
+      </div>
+    </div>`;
 
   // ----- BAND · Útistandandi (óinnheimt + óbilluð vinna) -----
   // Útistandandi kemur úr /api/debtors — SAMA tala og Skuldunautar og J.A.R.V.I.S. (16.12.2026: áður lögð
@@ -23988,51 +23985,80 @@ function renderYfirlit(t){
           <div class="ico">U6</div>
           <div style="min-width:0;flex:1">
             <div class="lbl">Úttektir 2026 — Áætlun</div>
-            <div class="sub">204 línur · 65 raun + 139 áætlun · 682 tæki</div>
+            <div class="sub">áætlun ársins 2026 · Google Sheets</div>
           </div>
         </a>
         <a class="kbtn t-red size-l" href="https://docs.google.com/spreadsheets/d/134BtLc0gq3kH6-J6nz_VhF6xW3KY8tYXTLy0S32hzyY/edit" target="_blank" rel="noopener">
           <div class="ico">ÞA</div>
           <div style="min-width:0;flex:1">
             <div class="lbl">Þjónustuáætlun 2026 — Samningar</div>
-            <div class="sub">178 samningar · 68 á eftir · 21 í maí</div>
+            <div class="sub">samningar 2026 · Google Sheets</div>
           </div>
         </a>
         <a class="kbtn t-dark" href="https://docs.google.com/spreadsheets/d/1Yr6N2UPSddFJQKR542FbtP4ZsiGB8vf7vqevj7vqNMk/edit" target="_blank" rel="noopener">
           <div class="ico">BS</div>
-          <div style="min-width:0;flex:1"><div class="lbl">Bera saman 2025 → 2026</div><div class="sub">245 → 65 · 79 á eftir</div></div>
+          <div style="min-width:0;flex:1"><div class="lbl">Bera saman 2025 → 2026</div><div class="sub">samanburður · Google Sheets</div></div>
         </a>
       </div>
     </div>`;
 
   // 2026-05-20: reordered bands.
   //   1. Hero (greeting + key live stat)
-  //   2. Næstu skref — what to DO today (todos + apríl pending)
+  //   2. Næstu skref — what to DO today (todos + drög mánaðarins)
   //   3. Hraðaðgangur — the tools you click most (Email + Þjónustur + Drive + sheets)
   //   4. Í dag (live state) — Mæting + Kerfisstaða moved DOWN; informational, not actionable.
   //   Tiles-band removed — its counts are already in the hero sub-line.
   $view.innerHTML = heroHtml + nextStepsBand + outstandingBand + hradadgangur + todayBand;
+
+  // ----- async: drög mánaðarins, úttektir sem bíða og kerfisstaða -----
+  const yfSetja = (id, texti) => { const el = document.getElementById(id); if(el) el.textContent = texti; };
+  const yfJson = url => fetch(url,{cache:'no-store'}).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); });
+  yfJson('/api/invoice-drafts?status=draft,overdue').then(d=>{
+    if(!Array.isArray(d.rows)) throw new Error('engar raðir');
+    const D = yfDrog(d.rows, nuna), listi = D.nuna.concat(D.sidast);
+    yfSetja('yf-drog-n', yfTala(D.nuna.length));
+    yfSetja('yf-drog-m', `${D.nuna.length} í ${D.manNafn} · ${D.sidast.length} í ${D.fyrriNafn}`);
+    const el = document.getElementById('yf-drog-listi'); if(!el) return;
+    el.innerHTML = listi.length ? listi.slice(0,6).map((x,i)=>`
+      <div class="yf-list-item" data-yf-drog="${i}" style="cursor:pointer" title="Opna í Gerð Reikninga">
+        <span class="dot" style="background:var(--gold);box-shadow:0 0 0 3px rgba(212,162,79,.18)"></span>
+        <span class="txt">${escapeHtml(x.worksite_name||'')}</span>
+        <span class="meta">${escapeHtml(x.work_month === D.man ? D.manNafn : D.fyrriNafn)}</span>
+      </div>`).join('') : `<div class="empty" style="padding:14px">Engin drög í ${D.fyrriNafn} eða ${D.manNafn}.</div>`;
+    el.querySelectorAll('[data-yf-drog]').forEach(b=> b.onclick = ()=> grOpenWorksite(listi[+b.dataset.yfDrog].worksite_name, listi[+b.dataset.yfDrog].work_month));
+  }).catch(()=>{
+    yfSetja('yf-drog-n', 'ómælt'); yfSetja('yf-drog-m', 'ómælt');
+    const el = document.getElementById('yf-drog-listi'); if(el) el.innerHTML = '<div class="empty" style="padding:14px">Náði ekki í drögin.</div>';
+  });
+  yfJson('/api/veidin?tolur=uttektir').then(d=>{ if(d.ar && d.ar !== nuna.getFullYear()) yfSetja('yf-uttektir-t', 'úttektir ' + d.ar + ' sem bíða enn'); yfSetja('yf-uttektir-n', yfTala(d.eftir)); }).catch(()=> yfSetja('yf-uttektir-n', 'ómælt'));
+  yfJson('/api/data-sources-status').then(d=>{
+    for(const [id, key] of [['yf-kerfis-postur','email'],['yf-kerfis-ajour','ajour']]){
+      const x = (d.sources||[]).find(q=>q.key===key), el = document.getElementById(id); if(!el) continue;
+      const dags = x && x.last_import ? new Date(x.last_import) : null;
+      const ferskt = !!dags && x.status !== 'stale';
+      el.textContent = dags ? `${ferskt ? '✓' : '⚠'} síðast ${dags.toLocaleDateString('is-IS')}` : 'ómælt';
+      el.style.color = dags ? (ferskt ? 'var(--green)' : 'var(--warn)') : 'var(--muted)';
+    }
+  }).catch(()=>{ yfSetja('yf-kerfis-postur','ómælt'); yfSetja('yf-kerfis-ajour','ómælt'); });
 
   // ----- async: útistandandi (óinnheimt + óbilluð vinna) -----
   fetch('/api/debtors',{cache:'no-store'})
     .then(r=>r.json()).then(d=>{
       const T = d && d.totals; if(!T) throw new Error('engin gögn');
       const upn = document.getElementById('yf-uninnheimt-num');
-      if(upn) upn.textContent = Math.round(T.outstanding_kr||0).toLocaleString('is-IS') + ' kr';
+      if(upn) upn.textContent = yfTala(T.outstanding_kr == null ? null : Math.round(T.outstanding_kr)) + (T.outstanding_kr == null ? '' : ' kr');
       const sub = document.getElementById('yf-uninnheimt-sub');
-      if(sub) sub.textContent = (T.outstanding_n||0) + ' reikningar m. vsk · sama tala og Skuldunautar';
+      if(sub) sub.textContent = yfTala(T.outstanding_n) + ' reikningar m. vsk · sama tala og Skuldunautar';
     }).catch(()=>{
       const upn = document.getElementById('yf-uninnheimt-num');
-      if(upn) upn.innerHTML = '—';
+      if(upn) upn.textContent = 'ómælt';
       const sub = document.getElementById('yf-uninnheimt-sub');
       if(sub) sub.textContent = 'náði ekki í gögn';
     });
   fetch('/api/worksites?year=combined&tolur=1',{cache:'no-store'})
     .then(r=>r.json()).then(d=>{
-      const s = d && d.summary; if(!s) return;
-      const ob = document.getElementById('yf-obilled-num');
-      if(ob) ob.textContent = (s.worksites_with_no_invoice||0);
-    }).catch(()=>{});
+      yfSetja('yf-obilled-num', yfTala(d && d.summary && d.summary.worksites_with_no_invoice));
+    }).catch(()=> yfSetja('yf-obilled-num', 'ómælt'));
   const goUn = document.getElementById('yf-uninnheimt');
   if(goUn) goUn.onclick = ()=>{ state.ui.activeTab='skuldunautar'; save(); render(); };
   const goOb = document.getElementById('yf-obilled');
@@ -24138,10 +24164,8 @@ function renderYfirlit(t){
   // ----- wire shortcuts -----
   const goM = document.getElementById('yf-go-maeting');
   if(goM) goM.onclick = ()=>{ state.ui.activeTab='maeting'; save(); render(); };
-  const goA = document.getElementById('yf-go-april');
-  if(goA) goA.onclick = ()=>{ state.ui.activeTab='april'; save(); render(); };
-  const goS = document.getElementById('yf-slokkvi');
-  if(goS) goS.onclick = ()=>{ state.ui.activeTab='slokkvitaeki'; save(); render(); };
+  const goD = document.getElementById('yf-go-drog');
+  if(goD) goD.onclick = ()=>{ state.ui.gr_month = nuna.getFullYear()+'-'+String(nuna.getMonth()+1).padStart(2,'0'); state.ui.activeTab='gerdreikninga'; save(); render(); };
 
   bindEditButtons();
 }

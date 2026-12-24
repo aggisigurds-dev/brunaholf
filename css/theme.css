@@ -689,7 +689,16 @@ body .hub-sync select{background:transparent;border:0;box-shadow:none;padding:2p
 .kyf-syncs{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
 .kyf-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 @media(max-width:1100px){.kyf-cards{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:560px){.kyf-cards{grid-template-columns:1fr}}
+/* 24.12.2026 — lykiltölur alltaf í 2 dálkum í síma (voru ein í röð og ýttu fyrstu línu listans niður á annan skjá). */
+@media(max-width:560px){
+  .kyf-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kyf-cards .boss-kpi{padding:11px 11px 10px}
+  .kyf-cards .boss-kpi .k-head{padding-right:52px;min-height:30px}
+  .kyf-cards .boss-kpi .k-num{font-size:20px;margin-top:8px;white-space:nowrap}
+  .kyf-cards .boss-kpi .k-num .boss-kr{font-size:12px}
+  .kyf-cards .boss-kpi .k-meta{margin-top:5px}
+  .kyf-help:not([open]) summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
 .kyf-toolbar{padding:12px 18px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 .kyf-toolbar .kyf-search{flex:none;width:250px;height:34px;padding:0 11px;font-size:13px}
 .kyf-toolbar .kyf-right{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}

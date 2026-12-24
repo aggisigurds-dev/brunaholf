@@ -8,6 +8,7 @@
 //   GET /api/veidin?tolur=1 → { baseline, nuna, delta, tolur:true }  ~1,3 KB
 //     Talningin er reiknuð Í SQL (count=exact + HEAD), engar raðir sóttar.
 //     Notað af Jarvis og hubbinum, sem sýna FJÖLDA en aldrei listana sjálfa.
+//   GET /api/veidin?tolur=uttektir → { ar, i_arsskodun, buid, eftir }  ein sýn (v_thjonustu_tolur), fyrir forsíðu hubbsins.
 //
 // 17.12.2026 — `listar.gleymd` (raðirnar á bak við „Gleymd félög", úr v_service_gaps: nafn, kennitala, ástæða) fylgir
 //   fulla svarinu AÐEINS þegar kallarinn er innskráður starfsmaður (_vord.hver: hub_user-kaka eða gildur tóki).
@@ -196,10 +197,20 @@ async function tolurHamur(){
   return json(200, { baseline: BASELINE, nuna, delta, tolur: true });
 }
 
+// Úttektir sem bíða — ein létt sýn, fyrir forsíðu hubbsins (24.12.2026). Sama tala og kortið í Slökkvitæki-appinu.
+// Dálkarnir heita *_2026. Beri sýnin dálkinn `ar` ræður hann hvaða ár þeir lýsa; annars er það 2026. Svarið ber alltaf
+// árið sem talan á við, svo óskoðaðir staðir 2026 sjást áfram sem 2026 eftir áramót: hvorki núllstilltir né sýndir sem nýtt ár.
+async function uttektirHamur(){
+  const t = (await sbGet('v_thjonustu_tolur?select=*'))[0] || {};
+  const tala = (v) => v != null ? Number(v) : null;
+  return json(200, { ar: Number(t.ar) || 2026, i_arsskodun: tala(t.i_arsskodun), buid: tala(t.buid_2026), eftir: tala(t.eftir_2026) });
+}
+
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: cors() };
   if (event.httpMethod !== 'GET') return json(405, { error: 'GET only' });
   try {
+    if ((event.queryStringParameters || {}).tolur === 'uttektir') return await uttektirHamur();
     if ((event.queryStringParameters || {}).tolur) return await tolurHamur();
     const curYear = new Date().getFullYear();
     // 17.12.2026: „Gleymd félög" — listinn sýnir nöfn og kennitölur, svo hann er sóttur AÐEINS ef kallarinn er innskráður

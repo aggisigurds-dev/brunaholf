@@ -23,7 +23,7 @@
 
   // v_veidin_amber og v_veidin_rukkud_an_skyrslu lesa yfirstandandi ár (sql/2026-12-23_veidin_listar_heimildir.sql);
   // bundle-pörin bera sitt eigið ár (yr). Ástæðutextinn fylgir því sem sýnin mæla í raun.
-  const VIEW_AR = 2026;
+  const VIEW_AR = new Date().getFullYear();
   const PROFIL_APP = 'https://slokkvitaeki.netlify.app';
 
   // Kortin fimm. Lykillinn er `k` á skotmarkakortinu í jarvis.html. `listi` er lykillinn í svari.listar.
@@ -42,11 +42,11 @@
     },
     bundle_reikn_vantar: {
       listi: 'bundle_gloppur', filt: 'vantar_reikning', eining: 'pör', einingEt: 'par',
-      skyring: 'Skýrsla 2026 er til en enginn reikningur — órukkuð vinna, nema þegar búið er að ákveða að rukka ekki (skoðun fyrir yfirtöku, kreditfærður reikningur).',
+      skyring: 'Skýrsla ' + VIEW_AR + ' er til en enginn reikningur — órukkuð vinna, nema þegar búið er að ákveða að rukka ekki (skoðun fyrir yfirtöku, kreditfærður reikningur).',
     },
     bundle_skyrsla_vantar: {
       listi: 'bundle_gloppur', filt: 'vantar_skyrslu', eining: 'pör', einingEt: 'par',
-      skyring: 'Reikningur 2026 er til en engin skýrsla er á skrá.',
+      skyring: 'Reikningur ' + VIEW_AR + ' er til en engin skýrsla er á skrá.',
     },
   };
 
@@ -83,19 +83,21 @@
   // ── ástæðurnar (ein setning, venjulegt mál; aldrei „líklega") ─────────────────────────────────────────────
   function astaedaAmber(r, nuAr) {
     const n = tala(r.taeki_skodud);
-    const hluti = ['Skoðuð ' + VIEW_AR + ': ' + (n == null ? 'tæki' : fjoldi(n, 'tæki', 'tæki'))];
+    const ar0 = nuAr || VIEW_AR;
+    const hluti = ['Skoðuð ' + ar0 + ': ' + (n == null ? 'tæki' : fjoldi(n, 'tæki', 'tæki'))];
     const d = texti(r.sidasta_skodun);
     if (d) {
       const ar = arUr(d);
       hluti[0] += ', síðast ' + dagsetning(d);
-      if (ar != null && ar > (nuAr || VIEW_AR)) hluti.push('Dagsetningin ber árið ' + ar + ' og getur ekki staðist');
+      if (ar != null && ar > ar0) hluti.push('Dagsetningin ber árið ' + ar + ' og getur ekki staðist');
     }
-    hluti.push('Engin úttektarskýrsla ' + VIEW_AR + ' er á skrá');
+    hluti.push('Engin úttektarskýrsla ' + ar0 + ' er á skrá');
     return hluti.join('. ') + '.';
   }
 
-  function astaedaRukkud() {
-    return 'Reikningur ' + VIEW_AR + ' er á skrá fyrir þennan stað en engin úttektarskýrsla ' + VIEW_AR + '.';
+  function astaedaRukkud(r, nuAr) {
+    const ar = nuAr || VIEW_AR;
+    return 'Reikningur ' + ar + ' er á skrá fyrir þennan stað en engin úttektarskýrsla ' + ar + '.';
   }
 
   function astaedaPar(r) {
@@ -161,9 +163,9 @@
   function radAmber(r, nuAr) {
     return { nafn: nafnEdaMerki(r.nafn, r.base_id), kt: snidKt(r.kennitala), astaeda: astaedaAmber(r, nuAr), auka: '', tengill: tengillBase(r.base_id) };
   }
-  function radRukkud(r) {
+  function radRukkud(r, nuAr) {
     const auka = [texti(r.heimilisfang), texti(r.felag) ? 'Félag: ' + texti(r.felag) : ''].filter(Boolean).join(' · ');
-    return { nafn: nafnEdaMerki(r.nafn, r.site_id), kt: '', astaeda: astaedaRukkud(r), auka, tengill: tengillStadur(r.site_id) };
+    return { nafn: nafnEdaMerki(r.nafn, r.site_id), kt: '', astaeda: astaedaRukkud(r, nuAr), auka, tengill: tengillStadur(r.site_id) };
   }
   function radPar(r) {
     return {
@@ -179,18 +181,18 @@
   }
 
   // Ein lína undir fyrirsögn: samtölur sem hjálpa að lesa listann.
-  function samantekt(lykill, raunradir) {
-    const rows = raunradir || [];
+  function samantekt(lykill, raunradir, nuAr) {
+    const rows = raunradir || [], ar = nuAr || VIEW_AR;
     if (lykill === 'amber_felog') {
       const t = rows.reduce((s, r) => s + (tala(r.taeki_skodud) || 0), 0);
       return fjoldi(t, 'tæki', 'tæki') + ' skoðuð alls';
     }
     if (lykill === 'gleymd_felog') {
-      const nyleg = rows.filter((r) => (tala(r.nyjasta_ar) || 0) >= VIEW_AR).length;
+      const nyleg = rows.filter((r) => (tala(r.nyjasta_ar) || 0) >= ar).length;
       const medSk = rows.filter((r) => (tala(r.skyrslur) || 0) > 0).length;
       const barSamn = rows.filter((r) => !(tala(r.skyrslur) > 0) && (tala(r.samningar) || 0) > 0).length;
       const anStadar = rows.filter((r) => !(tala(r.lifandi_stadir) > 0)).length;
-      return [nyleg + ' með skjal frá ' + VIEW_AR, medSk + ' með skýrslur', barSamn + ' aðeins samningar', anStadar + ' án nokkurs staðar'].join(' · ');
+      return [nyleg + ' með skjal frá ' + ar, medSk + ' með skýrslur', barSamn + ' aðeins samningar', anStadar + ' án nokkurs staðar'].join(' · ');
     }
     if (lykill === 'bundle_reikn_vantar' || lykill === 'bundle_skyrsla_vantar') {
       const u = rows.filter((r) => r.kind === 'uttekt').length, b = rows.filter((r) => r.kind === 'brunakerfi').length;
@@ -223,10 +225,10 @@
     rows = rows.filter((r) => r && typeof r === 'object');
     if (k.filt) rows = rows.filter((r) => r.stada === k.filt);
     const nuAr = svar.nuna && /^\d{4}/.test(String(svar.nuna.dags || '')) ? Number(String(svar.nuna.dags).slice(0, 4)) : VIEW_AR;
-    const mk = { amber: (r) => radAmber(r, nuAr), rukkud_an_skyrslu: radRukkud, bundle_gloppur: radPar, gleymd: radGleymd }[k.listi];
+    const mk = { amber: (r) => radAmber(r, nuAr), rukkud_an_skyrslu: (r) => radRukkud(r, nuAr), bundle_gloppur: radPar, gleymd: radGleymd }[k.listi];
     const radir = rows.map(mk);
     const kt = tala(kortaTala);
-    const ut = { stada: 'ok', radir, eining: einingTexti(radir.length, k), skyring: k.skyring, samantekt: radir.length ? samantekt(lykill, rows) : '', athugasemd: '', tomt: '' };
+    const ut = { stada: 'ok', radir, eining: einingTexti(radir.length, k), skyring: k.skyring, samantekt: radir.length ? samantekt(lykill, rows, nuAr) : '', athugasemd: '', tomt: '' };
     if (kt != null && kt !== radir.length) {
       ut.athugasemd = 'Talan á kortinu er ' + kt + ' en listinn sýnir ' + radir.length + ' — tölurnar eru lesnar sitt í hvoru lagi og stemma ekki núna.';
     }

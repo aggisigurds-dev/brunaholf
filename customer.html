@@ -2,6 +2,7 @@
 <html lang="is">
 <head>
 <meta charset="utf-8">
+<script src="/js/islenskt-snid.js?v=20261224a"></script>
 <script src="/js/hub-bru.js"></script><!-- lota 13: innfelld síða fær tóka frá appinu (_vord.js) -->
 <meta name="color-scheme" content="light"/>
 <!-- Chrome Android Force Dark endurlitar síður sjálfkrafa og gerði sumar
@@ -219,7 +220,7 @@ function renderHreyfingar(invoices) {
 // Pre-load service-customer dropdown
 async function loadDropdown() {
   try {
-    const r = await fetch('/api/doc-matrix?from=2023&to=2026');
+    const r = await fetch('/api/doc-matrix?from=2023&to=' + new Date().getFullYear());
     const d = await r.json();
     const opts = (d.rows || [])
       .filter(r => r.er_i_thjonustu)

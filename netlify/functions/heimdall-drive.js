@@ -9,7 +9,7 @@ const json=(code,data)=>({statusCode:code,headers:{'Content-Type':'application/j
 function fail(msg,status=400){throw Object.assign(new Error(msg),{status,publicMessage:msg})}
 const quoted=s=>"'"+String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'"
 const fields='id,name,mimeType,size,parents,trashed,ownedByMe,shared,sha256Checksum,appProperties'
-// 2026 cost folders are separated by verified buyer company. Never fall back to the mixed source folders for that year.
+// From 2026 on cost folders are separated by verified buyer company. Never fall back to the mixed source folders for those years.
 // Older years retain the previous naming convention only when there is no structured cost parent.
 async function resolveCostFolder(folder,company,year){
  if(!Object.hasOwn(named,company)||!/^20\d\d$/.test(String(year)))fail('Veldu félag og rétt reikningsár.')
@@ -17,7 +17,7 @@ async function resolveCostFolder(folder,company,year){
  if(!root)return null
  const cost=await folder(root.id,'Kostnaðarreikningar '+year)
  if(cost)return await folder(cost.id,named[company])||null
- if(String(year)==='2026')return null
+ if(Number(year)>=2026)return null
  return await folder(root.id,named[company]+' '+year)||null
 }
 exports._resolveCostFolder=resolveCostFolder
