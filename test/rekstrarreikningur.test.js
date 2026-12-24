@@ -286,17 +286,10 @@ test('kröfur: SENT telst, kreditfærð/ógild sala ekki, endurútgáfa einu sin
   assert.equal(o.kreditfaerdar_an_endurutgafu_an_vsk, 700);
   assert.equal(M.krofurSlokkvitaeki(null, s), null);
 });
-test('ósendar kröfur: aðeins sala á reikning án sendingar, ógreidd og ekki kreditfærð', () => {
-  const s = [
-    sala(1, '2026-10-01', 100, { greitt_med: 'reikningur' }),                                   // telst
-    sala(2, '2026-10-02', 200, { greitt_med: 'reikningur', krafa_sent_at: '2026-10-03T00:00:00Z' }),
-    sala(3, '2026-10-03', 300, { greitt_med: 'reikningur', paid_at: '2026-10-04T00:00:00Z' }),
-    sala(4, '2026-10-04', 400, { greitt_med: 'reikningur' }),                                   // kreditfærð
-    kredit(5, '2026-10-05', 400, 4, { greitt_med: 'reikningur' }),
-    sala(6, '2026-10-06', 500, { greitt_med: 'kort' }),
-    sala(7, '2026-10-07', 600, { greitt_med: 'reikningur', hidden: true }),
-  ];
-  assert.deepEqual(M.osendarSlokkvitaeki(s), { n: 1, m_vsk: 124 });
+test('ósendar kröfur: raðir sýnarinnar taldar og lagðar saman; náist hún ekki er talan ómæld, ekki núll', () => {
+  assert.deepEqual(M.osendarSlokkvitaeki([{ num: 'R-1', samtals: '124' }, { num: 'R-2', samtals: 1000 }]), { n: 2, m_vsk: 1124 });
+  assert.deepEqual(M.osendarSlokkvitaeki([]), { n: 0, m_vsk: 0 });
+  assert.equal(M.osendarSlokkvitaeki(null), null);
 });
 
 // ---------------------------------------------------------------- birgðir og bankar
@@ -356,7 +349,7 @@ test('skuldir: viðskiptaskuld ómæld með þekju pörunar í ástæðunni', ()
 
 // ---------------------------------------------------------------- heildarsvar
 test('heildarsvar: laun, afskriftir, hagnaður, skuldir og eigið fé eru ómæld með ástæðu; engin ómæld lína er 0', () => {
-  const g = { ...g1, solur: solurLinur, vorur, stolpi: [], paydayBh: [inv('1', 'PAID', '2026-06-04', 5000)], kostnadur: kostnadarRadir, paydaySl: [pd(10, 'R-77', 'SENT', '2026-10-01', 1000)],
+  const g = { ...g1, solur: solurLinur, vorur, osendarSl: [{ num: 'R-90', samtals: 5000 }], stolpi: [], paydayBh: [inv('1', 'PAID', '2026-06-04', 5000)], kostnadur: kostnadarRadir, paydaySl: [pd(10, 'R-77', 'SENT', '2026-10-01', 1000)],
     bank: [{ id: 1, felag: 'slokkvitaeki', reikningur: '0001-26-123456', bokunardagur: '2026-12-02', upphaed: 1, stada: 1000 }, { id: 2, felag: 'brunaholf', reikningur: '0001-26-999999', bokunardagur: '2026-12-01', upphaed: 1, stada: -4 }],
     bankGamalt: { slokkvitaeki: '2026-05-15', brunaholf: '2026-06-15' }, bhVorur: [{ id: 1, birgdir: 0, talid_at: null }], krofurBh: { kr_m_vsk: 12400, n: 3, osent_kr: 500, osent_n: 1, warnings: ['meta lestur mistókst'] },
     stolpiOpid: { n: 4, kr: 900 }, skuldaskyring: 'ómælt: x', villur: {} };

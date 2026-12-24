@@ -402,19 +402,11 @@ function krofurSlokkvitaeki(payday, solur) {
   }
   return ut;
 }
-// Sölur á reikning sem salan er í tekjum en krafan hefur ekki farið (sama skilgreining og „Ósendar kröfur“ í Fjármála-yfirliti)
-function osendarSlokkvitaeki(solur) {
-  if (!Array.isArray(solur)) return null;
-  const kreditfaerd = new Set(solur.filter((s) => s.status === 'final' && s.credit_of != null).map((s) => Number(s.credit_of)));
-  let n = 0, mvsk = 0;
-  for (const s of solur) {
-    if (s.status !== 'final' || s.is_credit === true || s.credit_of != null || s.greitt_med !== 'reikningur' || s.paid_at || s.hidden) continue;
-    if (kreditfaerd.has(Number(s.id))) continue;
-    if (s.krafa_sent_at || s.invoiced_at || s.dk_invoice_id) continue;
-    if (!(tala(s.samtals) > 0)) continue;
-    n++; mvsk += tala(s.samtals);
-  }
-  return { n, m_vsk: kr(mvsk) };
+// Ósendar kröfur Slökkvitækis = raðir sýnarinnar v_krafa_ekki_send_adgerd, sama heimild og Veiðin og borðin. Reglan var endurreiknuð hér
+// til 24.12.2026 og taldi líka sölu sem er merkt í bið (5 sölur, 112.940 kr; sýnin 4, 85.516 kr). Náist sýnin ekki er línan ekki sýnd.
+function osendarSlokkvitaeki(radir) {
+  if (!Array.isArray(radir)) return null;
+  return { n: radir.length, m_vsk: kr(radir.reduce((s, r) => s + tala(r.samtals), 0)) };
 }
 
 // Bankastaða: síðasta færsla hvers reiknings (röð: dagur, id). Staða er stada á þeirri færslu; keðjuprófið segir hvort bankalínurnar hanga saman.
@@ -484,8 +476,8 @@ function efnahagur(idag, g) {
   slSk.push(ometin('vsk', 'Virðisaukaskattur til greiðslu', 'ómælt hér: VSK-uppgjörið (reiknað, skilað, greitt) er í Bókhaldi → VSK-tímabil; innskattur vantar á skjöl án VSK-tölu svo skuldin yrði of há', 'bok-yfirlit (sjá Bókhald)'));
   slSk.push(ometin('laun_skuld', 'Ógreidd laun, launatengd gjöld og lán', 'ómælt: engin gögn', 'Engin gögn'));
   ut.felog.slokkvitaeki = { heiti: HEITI_FELAGS.slokkvitaeki, eignir: sl, skuldir: slSk, eigid_fe: ometin('eigid_fe', 'Eigið fé', 'ómælt: eignir og skuldir eru ekki allar mældar', 'Eignir − skuldir'), reikningar: b.reikningar };
-  const o = osendarSlokkvitaeki(g.solur);
-  if (o) ut.til_vidmidunar.push({ felag: 'slokkvitaeki', id: 'osendar_krofur', heiti: 'Sölur á reikning þar sem krafan hefur ekki verið send (salan er í tekjum)', kr: o.m_vsk, fjoldi: o.n, skyr: 'Ekki í samtölu eigna: krafan er ósend', heimild: 'solur: greitt_med reikningur, ógreitt, engin krafa send (sama skilgreining og Ósendar kröfur í Fjármála-yfirliti), m. vsk' });
+  const o = osendarSlokkvitaeki(g.osendarSl);
+  if (o) ut.til_vidmidunar.push({ felag: 'slokkvitaeki', id: 'osendar_krofur', heiti: 'Sölur á reikning þar sem krafan hefur ekki verið send (salan er í tekjum)', kr: o.m_vsk, fjoldi: o.n, skyr: 'Ekki í samtölu eigna: krafan er ósend', heimild: 'v_krafa_ekki_send_adgerd: sala á reikning, ógreidd, engin krafa send; kreditfærðar sölur og sölur í bið teljast ekki, m. vsk' });
   if (g.stolpiOpid && g.stolpiOpid.n) ut.til_vidmidunar.push({ felag: 'slokkvitaeki', id: 'stolpi_opid', heiti: 'Stólpi: reikningar merktir opnir við yfirtöku', kr: kr(g.stolpiOpid.kr), fjoldi: g.stolpiOpid.n, skyr: 'Ekki í samtölu eigna: greiðslustaða eftir yfirtöku er ekki skráð og óvíst að þeir tilheyri efnahag félagsins', heimild: 'stolpi_reikningar stada opid_vid_yfirtoku (opid_upphaed, m. vsk)' });
 
   // --- Brunahólf ---
