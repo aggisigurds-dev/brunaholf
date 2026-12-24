@@ -624,6 +624,16 @@ uppfærist úr Ajour með `luna-bridge/ajour-export-allt.js --project NLSH --no-
 - **Helgarþögn í `automation_triggers` er eðlileg:** verkin eru beiðnadrifin (`requested_by`) og fylgja vinnuviku. Lestu aldrei eins til tveggja daga þögn yfir helgi sem bilun. [C#2831]
 - **Teya-uppgjör má lesa úr `email_digest`** án innskráningar á teya.is: eitt á virkan dag frá skýrslunetfangi Teya í bokhald@eldklar, með dagsetningu og „Heildarupphæð“ í meginmáli. Lesari: `teyaUppgjor()` í slokkvitaeki `netlify/functions/yfirsyn.cjs`; `teya_faerslur` er enn tóm. [C#2883]
 
+## Vaktin á áætluðum störfum og afritið í Drive (24.12.2026)
+
+- **Mörk per starf** eru í `netlify/functions/_starfaaetlun.js` (lengsta bil áætlunar + svigrúm), ekki lengur 24 klst. á allt. Nýtt áætlað fall í
+  `netlify.toml` (hvoru repóinu sem er) þarf línu þar og röð í `automation_jobs`; `test/starfaaetlun.test.js` fellur annars.
+- **Skráning keyrslu:** `_keyrsluskra.js` (`.cjs` í slokkvitaeki). Starf sem keyrir oft á dag notar `sjaldan: 6`: árangur á 6 klst. fresti, villa alltaf.
+- **`warn` er staða**, ekki villa: keyrslan gekk en eitthvað bíður. Gult á Kerfisheilsu, 🟠 í morgunpóstinum með skýringunni.
+- **Vaktlistinn:** `sql/2026-12-24_automation_jobs_vaktlisti.sql` (19 störf). Aðallotan keyrir hana eftir birtingu.
+- **storage-backup** keyrir 23:05, 01:05 og 05:05, sex skrár í einu, `kostnadur` → `payday-skjol` → `samningar` → annað, nýjast fremst. Eyðir engu úr
+  afritinu. Meðan skrár bíða er staðan `warn` og fjöldinn stendur í skýringunni.
+
 ## Grunnreglur allra agenta (04.11.2026)
 1. Enginn ber of mikið: ef verk snertir annað svið → kallaðu á forráðamann þess (sjá Tengsl), ekki giska.
 2. Veiddu úr þínum töflum (gagnakortið í docs/AGENTASKRA.md) og skráðu reglur sem bíta í charlize_knowledge (topic = þitt heiti).

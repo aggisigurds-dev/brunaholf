@@ -19,13 +19,21 @@
 // `?days=N` má nota til að keyra hana handvirkt með öðrum glugga.
 
 const base = require('./timavera-pull.js');
+const { skra } = require('./_keyrsluskra');
 
 exports.handler = async (event) => {
   const days = ((event && event.queryStringParameters) || {}).days || '60';
-  return (base._innra || base.handler)({
+  const started_at = new Date().toISOString();
+  const svar = await (base._innra || base.handler)({
     ...(event || {}),
     httpMethod: 'GET',
     body: null,
     queryStringParameters: { days: String(days) },
   });
+  // timavera-pull skráir sömu keyrslu undir sínu nafni; þessi lína sýnir að breiða speglunin hafi keyrt.
+  let b = {};
+  try { b = JSON.parse((svar && svar.body) || '{}'); } catch (_) {}
+  const villa = !svar || svar.statusCode >= 400 || b.error;
+  await skra('timavera-reconcile', { status: villa ? 'error' : 'success', started_at, detail: villa ? b.error || 'HTTP ' + (svar && svar.statusCode) : 'speglun ' + days + ' daga' });
+  return svar;
 };

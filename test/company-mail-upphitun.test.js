@@ -7,7 +7,7 @@ process.env.SUPABASE_URL = 'https://supabase.test';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'prof';
 
 const KEY = 'company_mail_v2_365';
-let kv, lesnir;
+let kv, lesnir, skrad = [], keyrslur = [];
 const svar = (j, hausar) => ({ ok: true, status: 200, json: async () => j, text: async () => JSON.stringify(j),
   headers: { get: (n) => (hausar || {})[String(n).toLowerCase()] || null } });
 global.fetch = async (url, init = {}) => {
@@ -17,6 +17,10 @@ global.fetch = async (url, init = {}) => {
     if ((init.method || 'GET') === 'POST') { for (const r of JSON.parse(init.body)) kv[r.key] = r.value; return svar([]); }
     const k = (u.searchParams.get('key') || '').replace('eq.', '');
     return svar(kv[k] ? [{ value: kv[k] }] : []);
+  }
+  if (slod === 'automation_runs') {
+    if (init.method === 'POST') { skrad.push(JSON.parse(init.body)); return svar([]); }
+    return svar(keyrslur);
   }
   lesnir.push(slod);
   if (slod === 'fyrirtaeki') return svar([{ id: 1, nafn: 'Prófun', kennitala: '0000000000', netfang: 'hus@example.is', customer_base_id: 10 }]);
@@ -36,7 +40,10 @@ test('upphitunin reiknar og skrifar skyndiminnið, þótt ferskt svar sé til', 
   assert.strictEqual(r.statusCode, 200);
   assert.ok(lesnir.includes('email_digest'), 'reiknaði ekki');
   assert.ok(kv[KEY].payload.byId[1], 'nýtt svar ekki vistað');
-  assert.strictEqual(lesnir.includes('automation_runs'), false, 'árangur er ekki skráður');
+  assert.deepStrictEqual(skrad.map((x) => x.status), ['success'], 'árangur er skráður svo stopp sjáist');
+  keyrslur = [{ status: 'success', finished_at: new Date(Date.now() - 3600e3).toISOString() }];
+  await upphitun.handler();
+  assert.strictEqual(skrad.length, 1, 'en ekki í hverri keyrslu (68 á dag)');
 });
 
 test('notandinn fær geymda svarið strax þótt það sé eldra en 15 mín (nóttin)', async () => {
