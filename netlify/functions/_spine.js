@@ -209,6 +209,8 @@ async function vidskiptategundSkjals(opts) {
       const skyrsla = /skýrslugerð|skyrslugerd/i.test(t);
       const akstur = /\bakstur/i.test(t);
       const taeki = /yfirferð|yfirferd|hleðsla|hledsla|slökkvitæki|slokkvitaeki|reykskynjar|léttvatn|lettvatn|\bduft |co₂|co2/i.test(t);
+      // Ársskoðun brunakerfis er brunakerfi þótt skýrslugerð og akstur séu á sama reikningi (24.12.2026; sama regla og vidskiptategund_ur_linum í grunninum).
+      if (/[áa]rssko[ðd]un.{0,12}bruna(kerf|vi[ðd]v)/i.test(t)) return 'brunakerfi';
       if (skyrsla && akstur) return 'uttekt';
       if (taeki && !skyrsla && !akstur) return 'bud';
     }
