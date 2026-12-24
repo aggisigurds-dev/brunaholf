@@ -43,7 +43,7 @@ const lc = (s) => String(s || '').trim().toLowerCase();
 // up to gross invoiced). Keep these in sync with debtors.js + krofur-yfirlit.js.
 const isDraft = (st) => /draft|dr[öo]g/i.test(st);
 // NB the „ó/o" negation prefix: „ógreitt/ógreidd" = UNPAID, must NOT match paid.
-const isPaid = (st) => !/[óo]grei/i.test(st) && /paid|greitt|greidd|greid/i.test(st);
+const isPaid = (st) => K.erGreiddStada(st);   // sama próf og allar peningasíður (UNPAID og hlutagreitt er ekki greitt)
 const isCancelled = (st) => /cancel|afturk|felld|[óo]gild/i.test(st); // CANCELLED / afturkallað
 const isCredit = (st, amt) => /credit|kredit/i.test(st) || amt < 0;  // CREDIT / kreditnóta
 const INV_SOURCES = new Set(['payday', 'tekjur_sheet_manual']);
@@ -157,8 +157,8 @@ exports.handler = async (event) => {
     // ?ar=ÁÁÁÁ: aðeins hreyfingar þess árs birtast; opening_balance = staðan sem fylgdi inn í árið.
     const mvYear = ar ? mvAll.filter(m => yearOf(m.date) === ar) : mvAll;
     if (!mvYear.length) continue;   // ekkert hjá þessu fyrirtæki þetta ár — balance þess er samt talið að ofan
-    let openingInv = 0, openingPay = 0;
-    if (ar) for (const m of mvAll) { if (yearOf(m.date) >= ar) break; if (m.kind === 'greidsla') openingPay += -m.delta; else if (m.kind !== 'banki') openingInv += m.delta; }
+    let openingInv = 0, openingPay = 0, openingFalid = 0;
+    if (ar) for (const m of mvAll) { if (yearOf(m.date) >= ar) break; if (m.kind === 'greidsla') { openingPay += -m.delta; if (erFalid(m)) openingFalid += -m.delta; } else if (m.kind !== 'banki') openingInv += m.delta; }
     const opening_balance = Math.round(openingInv - openingPay);
 
     // staða = Σinvoiced − Σpaid (Payday), AÐEINS innan valda árs (eða alls ef ekkert ár valið); bank rows upplýsing.
@@ -177,7 +177,7 @@ exports.handler = async (event) => {
       }
       const k = ym(m.date); const mo = monthsMap[k] || (monthsMap[k] = { ym: k });
       mo.cum_invoiced = Math.round(openingInv + invCum);
-      mo.cum_paid = Math.round(openingPay + payCum);
+      mo.cum_paid = Math.round(openingPay - openingFalid + payCum - falidCum);
     }
     const months = Object.values(monthsMap).sort((a, b) => a.ym < b.ym ? -1 : 1);
 

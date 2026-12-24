@@ -639,8 +639,16 @@ body[data-tab="reikningatenglar"] #luna-fab{display:none !important}
 }
 .ws-h1{margin:0;font-family:var(--font-display);font-weight:600;font-size:24px;letter-spacing:-.01em;color:#fff}
 .ws-h1-year{color:var(--gold);font-weight:500;margin-left:6px;font-size:20px}
-.ws-sub{margin-top:6px;font-size:12px;color:var(--muted-2)}
-.ws-controls{display:flex;gap:8px;align-items:center}
+.ws-sub{margin-top:6px;font-size:12px;color:rgba(255,255,255,.88)}
+.ws-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}
+@media(max-width:700px){.ws-header{flex-direction:column;align-items:stretch}.ws-controls>*{flex:1 1 auto;min-height:44px;max-width:100%}.ws-google-pill{overflow-wrap:anywhere}}
+/* Talnaspjöld Skuldunauta, Hreyfingaryfirlits og Landsspítalans: áður í stíl tveggja flipa, svo þau voru óstíluð á þeim þriðja (24.12.2026) */
+.nl-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0 8px}
+@media(max-width:560px){.nl-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nl-card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--line-2);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow-sm)}
+.nl-card-l{font-size:10.5px;text-transform:uppercase;letter-spacing:2px;color:var(--muted-2);font-weight:600}
+.nl-card-v{font-family:var(--font-display);font-size:22px;font-weight:600;margin-top:6px;color:var(--ink);font-variant-numeric:tabular-nums}
+.nl-card-s{font-size:11px;color:var(--text-dim,var(--muted));margin-top:3px}
 
 .ws-kpi-warn .tv-kpi-v{color:var(--red)}
 .ws-kpi-good .tv-kpi-v{color:var(--green)}
@@ -14670,7 +14678,8 @@ async function renderHreyfingar(t){
     ].join('');
 
     // overview bars (top by |balance|)
-    const ov=[...d.customers].filter(c=>Math.abs(c.balance)>1000).sort((a,b)=>Math.abs(b.balance)-Math.abs(a.balance)).slice(0,15);
+    // Neikvæð staða er aðeins inneign ef hún stendur út af földum, ógreiddum reikningum kúnnans.
+    const ov=[...d.customers].filter(c=>c.balance>1000||(c.balance<-1000&&c.balance_today+(c.falid_alls||0)<0)).sort((a,b)=>Math.abs(b.balance)-Math.abs(a.balance)).slice(0,15);
     const ovMax=Math.max(1,...ov.map(c=>Math.abs(c.balance)));
     document.getElementById('hy-overview').innerHTML = ov.map(c=>{
       const w=Math.round(Math.abs(c.balance)/ovMax*100), col=balCol(c.balance);
@@ -14710,7 +14719,7 @@ async function renderHreyfingar(t){
       return `<div class="hy-c${isHid?' hid':''}" data-kt="${c.kt}" data-name="${esc((c.name||'').toLowerCase())} ${c.kt}" data-hidden="${isHid?1:0}">
         <div class="hy-ch">
           <div><div class="hy-nm">${esc(c.name)}<span class="kt">${c.kt}</span></div>
-            <div class="hy-sub">${c.n_invoices} reikningar · ${c.n_payments} greiðslur${c.falid_n?' · 🙈 falið '+kr(c.falid_kr):''} · ${c.first_date ? c.first_date.split('-').reverse().join('/') : ''} → ${c.last_date ? c.last_date.split('-').reverse().join('/') : ''}</div></div>
+            <div class="hy-sub">${c.n_invoices} reikningar · ${c.n_payments} greiðslur${c.falid_alls?' · 🙈 falið '+kr(c.falid_alls):''} · ${c.first_date ? c.first_date.split('-').reverse().join('/') : ''} → ${c.last_date ? c.last_date.split('-').reverse().join('/') : ''}</div></div>
           <div class="hy-stat">
             <div><div class="l">Reikningað</div><div class="v">${krM(c.invoiced)}</div></div>
             <div><div class="l">Greitt</div><div class="v" style="color:var(--green)">${krM(c.paid)}</div></div>
@@ -19811,12 +19820,6 @@ async function renderSkuldunautar(t){
     </div>
     <style>
       /* nl-* stílarnir bjuggu aðeins í <style> Landsspítala-flipans, svo þessi síða var óstíluð ein og sér */
-      .nl-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0 8px}
-      @media(max-width:560px){.nl-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-      .nl-card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--line-2);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow-sm)}
-      .nl-card-l{font-size:10.5px;text-transform:uppercase;letter-spacing:2px;color:var(--muted-2);font-weight:600}
-      .nl-card-v{font-family:var(--font-display);font-size:22px;font-weight:600;margin-top:6px;color:var(--ink);font-variant-numeric:tabular-nums}
-      .nl-card-s{font-size:11px;color:var(--text-dim,var(--muted));margin-top:3px}
       .nl-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}
       @media (max-width:980px){.nl-grid{grid-template-columns:1fr}}
       .nl-h3{font-family:var(--font-display);font-size:16px;font-weight:600;letter-spacing:.2px;margin:16px 0 8px;color:var(--ink)}
@@ -21586,12 +21589,6 @@ async function renderNLSH(t){
       <div id="nl-notes" class="nl-notes"></div>
     </div>
     <style>
-      .nl-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0 8px}
-      @media(max-width:560px){.nl-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-      .nl-card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--line-2);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow-sm)}
-      .nl-card-l{font-size:10.5px;text-transform:uppercase;letter-spacing:2px;color:var(--muted-2);font-weight:600}
-      .nl-card-v{font-family:var(--font-display);font-size:22px;font-weight:600;margin-top:6px;color:var(--ink);font-variant-numeric:tabular-nums}
-      .nl-card-s{font-size:11px;color:var(--text-dim,var(--muted));margin-top:3px}
       .nl-charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:4px 0 8px}
       @media (max-width:980px){.nl-charts{grid-template-columns:1fr}}
       .nl-chart{background:var(--card-bg,#fff);border:1px solid var(--border,var(--line));border-radius:10px;padding:12px 14px 6px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
