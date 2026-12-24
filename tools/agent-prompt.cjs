@@ -17,6 +17,7 @@ const SL = process.env.SL_REPO ? path.resolve(process.env.SL_REPO) : path.resolv
 const AGENTAR = { postur: SL, rukkari: SL, fyrirtaeki: SL };
 
 function hreinsa(text) {
+  text = text.replace(/\r\n/g, '\n');   // Windows-eintak: annars finnst hausinn ekki og lýsing agentsins týnist (24.12.2026)
   const fm = /^---\n([\s\S]*?)\n---\n?/.exec(text);
   const meta = {};
   if (fm) { for (const l of fm[1].split('\n')) { const m = /^(\w+):\s*(.*)$/.exec(l); if (m) meta[m[1]] = m[2]; } text = text.slice(fm[0].length); }
@@ -47,16 +48,18 @@ function skrifa() {
 // Allir agentar allra þriggja repóa → netlify/functions/_agent-prompts-all.json (EKKI birt opinberlega: /netlify/* er lokað í
 // netlify.toml). Lesið af netlify/functions/spyrja-agent.js (fasi 6 G, „Spyrja agent“ á hverri síðu). Frumrit ráða: slokkvitaeki
 // fyrst, svo brunaholf, kjarni aðeins fyrir agenta sem eru hvergi annars staðar (kjarni-vefur, artcraft, skraning).
+const SPEGILL_RE = /— spegill í slokkvitaeki af heimaagentinum/;   // t.d. rukkari
 function skrifaAll() {
-  const KJ = path.resolve(BH, '..', 'kjarni');
+  const KJ = process.env.KJ_REPO ? path.resolve(process.env.KJ_REPO) : path.resolve(BH, '..', 'kjarni');
   let meta = {}; try { meta = require(path.join(BH, 'tools', 'agents-meta.json')).agents || {}; } catch (_) {}
   const agents = {};
-  for (const repo of [SL, BH, KJ]) {
+  for (const [heiti, repo] of [['slokkvitaeki', SL], ['brunaholf', BH], ['kjarni', KJ]]) {
     const dir = path.join(repo, '.claude', 'agents'); if (!fs.existsSync(dir)) continue;
     for (const f of fs.readdirSync(dir)) {
       if (!/\.md$/.test(f)) continue; const nafn = f.replace(/\.md$/, ''); if (agents[nafn]) continue;
       const { meta: fm, texti } = hreinsa(fs.readFileSync(path.join(dir, f), 'utf8'));
-      agents[nafn] = { nafn, repo: path.basename(repo), lysing: (fm.description || '').slice(0, 400), rodd: (meta[nafn] && meta[nafn].rodd) || null, stafir: texti.length, texti: texti.slice(0, 14000) };
+      if (repo !== BH && SPEGILL_RE.test(fm.description || '') && fs.existsSync(path.join(BH, '.claude', 'agents', f))) continue;   // heimaagentinn ræður
+      agents[nafn] = { nafn, repo: heiti, lysing: (fm.description || '').slice(0, 400), rodd: (meta[nafn] && meta[nafn].rodd) || null, stafir: texti.length, texti: texti.slice(0, 14000) };
     }
   }
   const out = { generated: new Date().toISOString().slice(0, 10), _athugasemd: 'GENERATED af tools/agent-prompt.cjs — allir agentar, system-prompt fyrir /api/spyrja-agent. Ekki birt (netlify.toml lokar /netlify/*).', agents };

@@ -397,4 +397,5 @@ for (const e of list) {
 }
 
 // 04.11.2026 (fasi 6 B): agent-skrár → data/agent-prompts.json fyrir Netlify-föllin (svardrog.js) — sama heimild, tvö svið.
-try { require('./agent-prompt.cjs').skrifa(); } catch (e) { console.warn('agent-prompt.cjs:', e.message); }
+// 24.12.2026: skrifaAll líka. Án þess stóð „Spyrja agent“ á textum frá 04.11 og þekkti 39 agenta af 57.
+try { const ap = require('./agent-prompt.cjs'); ap.skrifa(); ap.skrifaAll(); } catch (e) { console.warn('agent-prompt.cjs:', e.message); }
