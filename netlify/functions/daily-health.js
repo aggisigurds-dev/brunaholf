@@ -60,7 +60,9 @@ exports.handler = async (event) => {
     const data = await r.json();
     sources = Array.isArray(data.sources) ? data.sources : [];
     for (const s of sources) {
-      const label = s.label || s.key || 'gagnaból';
+      // Banki: aldurinn er þess virka reiknings sem er lengst á eftir, svo hann er nefndur.
+      const elstur = (s.reikningar || []).find((r) => r.virkur);
+      const label = (s.label || s.key || 'gagnaból') + (elstur ? ` (${elstur.reikningur})` : '');
       const age = s.age_days;
       if (s.status === 'stale') {
         alerts.push(`🔴 ${label} ${ageTxt(age)} — uppfæra${hint(s)}`);
