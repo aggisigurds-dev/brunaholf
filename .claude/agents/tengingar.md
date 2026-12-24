@@ -82,13 +82,13 @@ lykill sannanlega virkar en hefur ekki verið skipt út.
 - Ef eitthvað er rautt: athugaðu fyrst hvort þjónustan sjálf sé niðri (→ `kerfisheilsa`
   agentinn) áður en þú ferð að endurnýja lykla að óþörfu.
 
-## Supabase-lyklarnir — kynslóðaskipti fyrir árslok 2026
+## Supabase-lyklarnir — kynslóðaskipti snemma árs 2027
 
 Supabase er að leggja niður gömlu lyklana. Þetta á beinlínis við okkur:
 
 | Kynslóð | Form | Staða |
 |---|---|---|
-| Gamli | `anon` / `service_role` — JWT sem byrjar á `eyJhbGciOiJIUzI1NiIs…` | **fellur úr gildi fyrir árslok 2026** |
+| Gamli | `anon` / `service_role` — JWT sem byrjar á `eyJhbGciOiJIUzI1NiIs…` | **fellur úr gildi snemma árs 2027** (leiðrétt 24.12.2026: hér stóð „fyrir árslok 2026"; nákvæmur dagur er ÓMÆLDUR, lestu tilkynningu Supabase) |
 | Nýi | `sb_publishable_…` (framendi) · `sb_secret_…` (bakendi) | í notkun hjá okkur |
 
 **Mælt 30.08.2026:** 11 skrár nota nýja formið. **Ein situr eftir á gamla
