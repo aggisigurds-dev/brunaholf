@@ -4644,7 +4644,7 @@ function renderVidskiptavinir(t) {
           kpi('', 'Reikningsfært', vkMoney(S.reikningsfaert) + ' kr', (S.reikningar_n || 0) + ' reikningar · ' + vkMoney(S.reikningsfaert_net) + ' án vsk'),
           kpi('greitt', 'Greitt', vkMoney(S.greitt) + ' kr', S.payday_urelt ? '⚠ ' + S.payday_urelt + ' greitt í banka, ógreitt í Payday' : 'Payday + banki'),
           kpi('ogreitt', 'Ógreitt', vkMoney(S.ogreitt) + ' kr', [S.ogreitt_falid ? '+ ' + vkMoney(S.ogreitt_falid) + ' kr falið í Kröfu yfirliti' : '', S.oparad_innborgun ? 'ópöruð innborgun ' + vkMoney(S.oparad_innborgun) + ' kr' : ''].filter(Boolean).join(' · ')),
-          kpi('', 'Tímavera', vkKlst(S.timavera_klst) + ' klst', vkKlst(S.timavera_klst_2026) + ' klst árið 2026'),
+          kpi('', 'Tímavera', vkKlst(S.timavera_klst) + ' klst', vkKlst(S.timavera_klst_i_ar) + ' klst árið ' + S.timavera_ar),
           kpi('', 'Rukkaðir tímar', vkKlst(S.rukkadir_klst) + ' klst', S.reikningar_an_draga ? S.reikningar_an_draga + ' reikn. án draga (tímar óþekktir)' : 'úr drögum reikninganna'),
           kpi('', 'Rukkað efni', vkMoney(S.rukkad_efni) + ' kr', 'án vsk · úr drögum'),
           kpi('', 'Redder kostnaður', vkMoney(S.redder_an_vsk) + ' kr', (S.redder_n || 0) + ' reikn. · endurrukkað ' + vkMoney(S.redder_endurrukkad) + ' kr'),

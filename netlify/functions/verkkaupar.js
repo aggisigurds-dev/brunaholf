@@ -1055,7 +1055,10 @@ async function detail(name, medPost) {
         reikningar_n: reik.filter((r) => r.upphaed > 0).length,
         oparad_innborgun: bank.filter((b) => !bankUsed.has(b.id)).reduce((a, b) => a + kr(b.upphaed), 0),
         timavera_klst: timavera.totals ? timavera.totals.hours : 0,
-        timavera_klst_2026: Math.round(tvM.filter((m) => String(m.month) >= '2026-01').reduce((a, m) => a + (Number(m.hours) || 0), 0) * 10) / 10,
+        // Líðandi ár (24.12.2026): áður taldi timavera_klst_2026 allt frá janúar 2026, svo tímar 2027 hefðu lent undir „árið 2026".
+        // Gamli lykillinn stendur og ber aðeins 2026.
+        timavera_ar: new Date().getUTCFullYear(), timavera_klst_i_ar: klstAArinu(tvM, new Date().getUTCFullYear()),
+        timavera_klst_2026: klstAArinu(tvM, 2026),
         rukkadir_klst: Math.round(s((r) => (r.drog ? r.drog.timar : 0)) * 10) / 10,
         rukkad_efni: s((r) => (r.drog ? r.drog.efni : 0)),
         reikningar_an_draga: reik.filter((r) => r.upphaed > 0 && !r.drog).length,
@@ -1221,4 +1224,9 @@ async function sb(qs) {
 function resp(code, body, extra) { return { statusCode: code, headers: Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, extra || {}), body }; }
 function json(code, obj) { return resp(code, JSON.stringify(obj)); }
 
+// Tímaveru-tímar á einu ári úr mánaðalistanum [{ month: 'ÁÁÁÁ-MM', hours }], einn aukastafur.
+function klstAArinu(manudir, ar) {
+  return Math.round((manudir || []).filter((m) => String(m.month).slice(0, 4) === String(ar)).reduce((a, m) => a + (Number(m.hours) || 0), 0) * 10) / 10;
+}
+exports._klstAArinu = klstAArinu;   // prófað í test/aramot.test.js
 exports._rukkadTimabil = rukkadTimabil;   // prófað í test/verkkaupar-rukkad-ar.test.js
