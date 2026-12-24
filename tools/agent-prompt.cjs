@@ -24,7 +24,7 @@ function hreinsa(text) {
   const out = []; let sleppa = false;
   for (const l of text.split(/\r?\n/)) {
     if (/^##\s*Charlize/i.test(l)) { sleppa = true; continue; }
-    if (sleppa && /^##\s/.test(l)) sleppa = false;
+    if (sleppa && /^(##\s|Þú ert )/.test(l)) sleppa = false;   // kynning agentsins stendur oft beint undir Charlize-kaflanum
     if (sleppa) continue;
     if (/execute_sql|anon-lykli|js\/config\.js|Supabase MCP|REST með/i.test(l)) continue;
     out.push(l);
@@ -52,9 +52,12 @@ const SPEGILL_RE = /— spegill í slokkvitaeki af heimaagentinum/;   // t.d. ru
 function skrifaAll() {
   const KJ = process.env.KJ_REPO ? path.resolve(process.env.KJ_REPO) : path.resolve(BH, '..', 'kjarni');
   let meta = {}; try { meta = require(path.join(BH, 'tools', 'agents-meta.json')).agents || {}; } catch (_) {}
+  // Vanti eitt repó (t.d. í skýjalotu) færi hálf skrá á vefinn. Þá stendur sú gamla.
+  const vantar = [SL, BH, KJ].filter((r) => !fs.existsSync(path.join(r, '.claude', 'agents')));
+  if (vantar.length) { console.warn('_agent-prompts-all.json óbreytt, vantar: ' + vantar.join(', ')); return null; }
   const agents = {};
   for (const [heiti, repo] of [['slokkvitaeki', SL], ['brunaholf', BH], ['kjarni', KJ]]) {
-    const dir = path.join(repo, '.claude', 'agents'); if (!fs.existsSync(dir)) continue;
+    const dir = path.join(repo, '.claude', 'agents');
     for (const f of fs.readdirSync(dir)) {
       if (!/\.md$/.test(f)) continue; const nafn = f.replace(/\.md$/, ''); if (agents[nafn]) continue;
       const { meta: fm, texti } = hreinsa(fs.readFileSync(path.join(dir, f), 'utf8'));
