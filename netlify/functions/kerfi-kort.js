@@ -3,6 +3,7 @@
 //
 //   GET /api/kerfi-kort              → { customers:[…] }  (v_kerfi_kort, one row per base)
 //   GET /api/kerfi-kort?base=ID      → { base, sites:[…], docs:[…], payday:[…] }
+//   GET /api/kerfi-kort?tobill=1     → { ids:[…], ar:{base_id:[ár]}, fra, til }  (skýrsla án reiknings, frá 2026)
 //   GET /api/kerfi-kort?counts=1     → { tables:{…}, health:{…} }  (schema graphic)
 //
 // Read-only. Service role (customer_documents / solur / payday are RLS-off but we
@@ -41,6 +42,19 @@ function anBudarsolu(customers, budRadir){
   return customers.map(c=> n.has(c.id) ? Object.assign({}, c, { n_unlinked: Math.max(0, (+c.n_unlinked||0) - n.get(c.id)) }) : c);
 }
 
+// Órukkuð vinna er talin frá árinu sem Slökkvitæki kom í kerfið. Hvert ár er talið sér, svo 2026 stendur áfram eftir áramót.
+const RUKK_FRA = 2026;
+const yy = (ar) => String(ar).slice(2);
+// Skýrslur og reikningar per viðskiptavin og ár, sama skilgreining og r##/i## í v_kerfi_kort (sýnin nær til 2026).
+async function skjolPerAr(fra, til){
+  const radir = await sbGet(`customer_documents?doc_type=in.(uttektarskyrsla,reikningur)&year=gte.${fra}&year=lte.${til}&customer_base_id=not.is.null&or=(is_duplicate.is.null,is_duplicate.is.false)&select=customer_base_id,doc_type,year&order=id`);
+  const m = new Map();
+  radir.forEach(x=>{ const o = m.get(x.customer_base_id) || {}; const k = (x.doc_type==='reikningur'?'i':'r')+yy(x.year); o[k]=(o[k]||0)+1; m.set(x.customer_base_id,o); });
+  return m;
+}
+// Dagsettar sölur: ár y nær út janúar á eftir, því desemberskoðun er oft rukkuð í janúar.
+const innanArs = (dags, ar) => { const d=String(dags||'').slice(0,10); return d >= `${ar}-01-01` && d < `${ar+1}-02-01`; };
+
 exports.handler = async (event) => {
   if(event.httpMethod==='OPTIONS') return { statusCode:204, headers:cors(), body:'' };
   if(!SUPABASE_URL||!SUPABASE_KEY) return json(500,{ error:'Supabase env missing' });
@@ -69,18 +83,26 @@ exports.handler = async (event) => {
       });
     }
 
-    // ── to-bill: 2026 úttektarskýrsla done but NO invoice in any channel ──
-    // (customer_documents reikningur 2026 · solur 2026 · payday 2026). This is
+    // ── to-bill: úttektarskýrsla done but NO invoice in any channel, per year from 2026 ──
+    // (customer_documents reikningur · solur · payday). This is
     // real uninvoiced annual-inspection work — the office's bill-me queue.
     if(p.tobill){
-      const cand = await sbGet('v_kerfi_kort?select=id,kennitala,r26,i26&r26=gt.0&i26=eq.0');
-      const sol = await sbGet('solur?status=eq.final&created_at=gte.2026-01-01&created_at=lt.2027-01-01&select=customer_kt');
-      const pd  = await sbGet('payday_invoices_slokk?created_date=gte.2026-01-01&created_date=lt.2027-01-01&select=kt');
-      const billed = new Set();
-      sol.forEach(s=>{ const d=digits(s.customer_kt); if(d.length===10) billed.add(d); });
-      pd.forEach(x=>{ const d=digits(x.kt); if(d.length===10) billed.add(d); });
-      const ids = cand.filter(c=> !billed.has(digits(c.kennitala))).map(c=>c.id);
-      return json(200,{ ids });
+      const til = Math.max(RUKK_FRA, new Date().getFullYear());
+      const skjol = await skjolPerAr(RUKK_FRA, til);
+      const kt = new Map((await sbGet('customers_base?select=id,kennitala&order=id')).map(b=>[b.id, digits(b.kennitala)]));
+      const sol = await sbGet(`solur?status=eq.final&created_at=gte.${RUKK_FRA}-01-01&select=customer_kt,created_at&order=id`);
+      const pd  = await sbGet(`payday_invoices_slokk?created_date=gte.${RUKK_FRA}-01-01&select=kt,created_date&order=id`);
+      const rukkad = new Map();
+      const baeta = (k, dags)=>{ const d=digits(k); if(d.length===10) rukkad.set(d, (rukkad.get(d)||[]).concat(dags)); };
+      sol.forEach(s=> baeta(s.customer_kt, s.created_at));
+      pd.forEach(x=> baeta(x.kt, x.created_date));
+      const ar = {};
+      for(let y=RUKK_FRA; y<=til; y++) skjol.forEach((o,id)=>{
+        if(!kt.has(id) || !(o['r'+yy(y)]>0) || o['i'+yy(y)]>0) return;
+        if((rukkad.get(kt.get(id))||[]).some(d=>innanArs(d,y))) return;
+        (ar[id]=ar[id]||[]).push(y);
+      });
+      return json(200,{ ids:Object.keys(ar).map(Number), ar, fra:RUKK_FRA, til });
     }
 
     // ── one customer: sites + docs + payday ──
@@ -100,6 +122,13 @@ exports.handler = async (event) => {
     // ── the whole map ──
     const customers = await sbGet('v_kerfi_kort?select=*&order=nafn.asc');
     const bud = await sbGet('customer_documents?fyrirtaeki_id=is.null&vidskiptategund=eq.bud&customer_base_id=not.is.null&or=(is_duplicate.is.null,is_duplicate.is.false)&select=customer_base_id&order=id');
+    // Ár sem sýnin ber ekki enn (r27/i27 …) eru lögð við hér, svo nýtt ár birtist án breytingar á grunninum.
+    const til = new Date().getFullYear(), ny = [];
+    for(let y=2023; y<=til; y++) if(customers.length && !(('r'+yy(y)) in customers[0]) && y>2026) ny.push(y);
+    if(ny.length){
+      const m = await skjolPerAr(ny[0], til);
+      customers.forEach(c=>{ const o=m.get(c.id)||{}; ny.forEach(y=>{ c['r'+yy(y)]=o['r'+yy(y)]||0; c['i'+yy(y)]=o['i'+yy(y)]||0; }); });
+    }
     return json(200,{ customers: anBudarsolu(customers, bud), generated_at:null });
   }catch(e){
     return json(500,{ error:String(e.message||e) });

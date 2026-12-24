@@ -2,6 +2,7 @@
 <html lang="is">
 <head>
 <meta charset="utf-8">
+<script src="/js/islenskt-snid.js?v=20261224a"></script>
 <script src="/js/hub-bru.js"></script><!-- lota 13: innfelld síða fær tóka frá appinu (_vord.js) -->
 <meta name="color-scheme" content="light"/>
 <!-- Chrome Android Force Dark endurlitar síður sjálfkrafa og gerði sumar
@@ -830,7 +831,7 @@
   // customers_base) · kennitala LAS þó úr skjalinu · ár 2025/2026.
   // Kennitalan er skilyrði — án hennar væri stofnun hrein ágiskun, og
   // /api/kt-create er einkvæmt á kennitölu (stofnar aldrei tvítak).
-  var NEW_CO_YEARS = [2025, 2026];
+  var NEW_CO_YEARS = [new Date().getFullYear() - 1, new Date().getFullYear()];
   function newCoInfo(){
     var byKt = {};
     rows.forEach(function(r, i){
@@ -838,7 +839,7 @@
       if (r.base_id) return;                                   // þekkt fyrirtæki
       var kt = String(r.kt || '').replace(/\D/g, '');
       if (kt.length !== 10) return;                            // engin kt → ekki giskað
-      if (NEW_CO_YEARS.indexOf(+r.year) === -1) return;         // aðeins 2025/2026
+      if (NEW_CO_YEARS.indexOf(+r.year) === -1) return;         // aðeins árið í ár og í fyrra
       (byKt[kt] = byKt[kt] || { kt: kt, nafn: '', idxs: [], years: {}, files: [] });
       byKt[kt].files.push({ i: i, id: r.id, name: r.name || '' });
       byKt[kt].idxs.push(i);

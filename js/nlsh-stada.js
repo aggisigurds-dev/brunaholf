@@ -52,10 +52,12 @@
       </div><div id="nl-stada-t" class="nl-tw"></div>`;
     box.querySelector('#nl-stada-man').addEventListener('change', loadStada);
     box.querySelector('#nl-stada-vista').onclick=stadaVista;
-    box.querySelector('#nl-stada-ajour').onclick=()=>{ document.querySelectorAll('#nl-stada-t input.nl-lok').forEach(i=>{ i.value=i.dataset.ajour; }); stadaSamtala(); msgSet('Ajour-tölur settar í reitina — ýttu á Vista til að geyma'); };
+    box.querySelector('#nl-stada-ajour').onclick=()=>{ document.querySelectorAll('#nl-stada-t input.nl-lok').forEach(i=>{ i.value=innTala(i.dataset.ajour); }); stadaSamtala(); msgSet('Ajour-tölur settar í reitina — ýttu á Vista til að geyma'); };
     box.querySelector('#nl-stada-afrita').onclick=()=>stadaAfrita(false);
     box.querySelector('#nl-stada-afrita2').onclick=()=>stadaAfrita(true);
   }
+  // Reiturinn er lesinn með kommu sem tugabroti og punkti sem þúsundaskilum: hrátt „216.63" úr grunninum yrði 21.663 metrar við vistun (24.12.2026).
+  function innTala(v){ return v==null?'':String(v).replace('.',','); }
   function lokGildi(i){ const v=String(i.value).trim().replace(/\./g,'').replace(',','.'); if(v==='') return null; const n=+v; return Number.isFinite(n)&&n>=0?n:null; }
   function stadaLinur(){ return [...document.querySelectorAll('#nl-stada-t input.nl-lok')].map(i=>({ verk_nr:i.dataset.verk, lokatala:lokGildi(i) })); }
   // Lifandi endurreikningur línu: staða → heilar → upphæð → Δ → upphæð í mánuði.
@@ -136,7 +138,7 @@
       return `<tr data-verk="${esc(l.verk_nr)}" data-rate="${v.rate}" data-studull="${v.studull!=null?v.studull:(v.full?1:0.5)}" data-metrar="${v.metrar?1:0}" data-prevstada="${prev.stada}" data-prevheilar="${prev.heilar}" data-prevupph="${prev.upphaed||0}"${l.fryst?` data-fryst="1" data-fdelta="${l.delta}" data-fdh="${l.delta_heilar}" data-fum="${l.upphaed_man}"`:''}>
         <td>${esc(l.verk_nr)}</td><td style="text-align:left">${esc(v.label)}${v.metrar?' <span class="nl-note">(m)</span>':''}${v.full?' <span class="nl-note">1=1</span>':''}</td>
         <td>${v.fjoldi==null?'—':num(v.fjoldi)}</td><td>${kr(v.rate)}</td>${manCells}
-        <td class="c-stada"><input class="nl-lok" inputmode="decimal"${l.fryst?' disabled':''} data-verk="${esc(l.verk_nr)}" data-ajour="${l.tillaga!=null?l.tillaga:l.ajour_cum}" value="${l.lokatala==null?'':l.lokatala}" placeholder="${nf1(l.tillaga!=null?l.tillaga:l.ajour_cum)}" title="Tillaga ${nf1(l.tillaga!=null?l.tillaga:l.ajour_cum)} = staða fyrri mánaðar + ${nf1(l.ny_ajour||0)} nýjar í Ajour (Ajour alls: ${nf1(l.ajour_cum)}) — auður reitur = tillagan gildir"></td>
+        <td class="c-stada"><input class="nl-lok" inputmode="decimal"${l.fryst?' disabled':''} data-verk="${esc(l.verk_nr)}" data-ajour="${l.tillaga!=null?l.tillaga:l.ajour_cum}" value="${innTala(l.lokatala)}" placeholder="${nf1(l.tillaga!=null?l.tillaga:l.ajour_cum)}" title="Tillaga ${nf1(l.tillaga!=null?l.tillaga:l.ajour_cum)} = staða fyrri mánaðar + ${nf1(l.ny_ajour||0)} nýjar í Ajour (Ajour alls: ${nf1(l.ajour_cum)}) — auður reitur = tillagan gildir"></td>
         <td class="c-delta"></td><td class="c-heilar"></td><td class="c-upphaed"></td><td class="c-um"></td></tr>`; }).join('');
     t.innerHTML=`<div class="nl-skyrsla-h"><b>Landsspítalinn 5.–6. hæð — staða í lok ${esc(mLabel(d.month))}</b> <span class="nl-note">· ${valinn.fryst?'🔒 sendur og læstur — leiðréttingar fara í lokastöðu næsta mánaðar og mismunurinn rukkast þar':d.vistad_at?'lokatölur vistaðar '+esc(fmtTs(d.vistad_at)):'engar lokatölur vistaðar fyrir þennan mánuð — Ajour-tölur sýndar'}</span></div>
       ${oryggisfeHtml(d.oryggisfe)}
