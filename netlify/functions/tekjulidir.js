@@ -23,7 +23,9 @@ exports.handler = async (event) => {
   if (!m) return RS._hafnad(401);
   try {
     const sig = typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined;
-    const r = await fetch(`${SL()}/api/tekjulidir`, { headers: { cookie: `hub_user=${m[1]}`, accept: 'application/json' }, signal: sig });
+    // 24.12.2026 (Agnar: „sett allt 2025 tekjuliðina líka“): ?ar=YYYY fer áfram — aðeins gilt ártal, ekkert annað úr slóðinni
+    const ar = String((event.queryStringParameters && event.queryStringParameters.ar) || '');
+    const r = await fetch(`${SL()}/api/tekjulidir${/^20\d\d$/.test(ar) ? '?ar=' + ar : ''}`, { headers: { cookie: `hub_user=${m[1]}`, accept: 'application/json' }, signal: sig });
     let j = null;
     try { j = await r.json(); } catch (e) { j = null; }
     if (!r.ok) return RS._svar(502, { villa: 'Tekjuliðir ómældir — Slökkvitækjavefurinn svaraði ' + r.status + (j && j.error ? ': ' + String(j.error).slice(0, 160) : '') });
