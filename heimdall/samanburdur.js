@@ -43,8 +43,8 @@ function sulur(nafn, merki, a, b, A, B, fmt, yfirtaka) {
   }));
   return svg(g, s, nafn);
 }
-function linur(nafn, a, b, A, B, fmt, fjoldiB) {
-  const g = ramma(Math.max(1, ...a, ...b.slice(0, fjoldiB)), MAN, fmt, true), x = (i) => g.L + g.bw * (i + 0.5);
+function linur(nafn, a, b, A, B, fmt, fjoldiB, yfirtaka) {
+  const g = ramma(Math.max(1, ...a, ...b.slice(0, fjoldiB)), MAN, fmt, yfirtaka), x = (i) => g.L + g.bw * (i + 0.5);
   let s = '';
   [[a, 'var(--a)', 12, A], [b, 'var(--b)', fjoldiB, B]].forEach(([v, lit, n, ar]) => {
     const p = v.slice(0, n);
@@ -102,15 +102,15 @@ function teikna() {
     const hl = (v) => [sum(v.slice(0, 3)), sum(v.slice(3))];
     const kassi = (n, x, y) => '<div class="kort"><h3>' + n + '</h3>' + skyr(A, B) + sulur(n + ' fyrir og eftir 1. apríl', ['jan–mar', 'apr–des'], hl(x), hl(y), A, B, f, false) +
       tafla(['Tímabil', A, B, 'Breyting'], [['jan–mar', f(hl(x)[0]), f(hl(y)[0]), breyt(hl(x)[0], hl(y)[0])], ['apr–des', f(hl(x)[1]), f(hl(y)[1]), breyt(hl(x)[1], hl(y)[1])], ['Samtals', f(sum(x)), f(sum(y)), breyt(sum(x), sum(y))]]) + '</div>';
-    $('#yfirtaka').innerHTML = '<h2>Fyrir og eftir yfirtökuna</h2><p>Sömu mánuðir bornir saman milli ára. Janúar–mars er fyrir yfirtöku, apríl–desember eftir.</p><div class="tveir">' +
+    $('#yfirtaka').innerHTML = '<h2>Fyrir og eftir 1. apríl</h2><p>Sömu mánuðir bornir saman milli ára. Slökkvitæki tókum við 1. apríl 2026; hjá Brunahólfi er þetta aðeins tímaskipting.</p><div class="tveir">' +
       kassi('Slökkvitæki', sl.a, sl.b) + kassi('Brunahólf', bh.a, bh.b) + kassi('Bæði félög', a, b) + '</div>';
   }
-  const mk = (n, x) => '<div class="kort"><h3>' + n + ' eftir mánuðum</h3>' + skyr(A, B) + sulur(n + ' eftir mánuðum', MAN, x.a, x.b, A, B, f, true) +
-    '<h3>Uppsafnað frá áramótum</h3>' + linur(n + ' uppsafnað', uppsafn(x.a), uppsafn(x.b), A, B, f, man) + '</div>';
+  const mk = (n, x, sl1) => '<div class="kort"><h3>' + n + ' eftir mánuðum</h3>' + skyr(A, B) + sulur(n + ' eftir mánuðum', MAN, x.a, x.b, A, B, f, sl1) +
+    '<h3>Uppsafnað frá áramótum</h3>' + linur(n + ' uppsafnað', uppsafn(x.a), uppsafn(x.b), A, B, f, man, sl1) + '</div>';
   if (sl || bh) {
     const radir = MAN.map((m, i) => [m].concat(sl ? [f(sl.a[i]), f(sl.b[i])] : ['—', '—'], bh ? [f(bh.a[i]), f(bh.b[i])] : ['—', '—']));
     radir.push(['Samtals'].concat(sl ? [f(sum(sl.a)), f(sum(sl.b))] : ['—', '—'], bh ? [f(sum(bh.a)), f(sum(bh.b))] : ['—', '—']));
-    $('#manudir').innerHTML = '<h2>Mánuðir</h2><div class="tveir">' + (sl ? mk('Slökkvitæki', sl) : '') + (bh ? mk('Brunahólf', bh) : '') + '</div>' +
+    $('#manudir').innerHTML = '<h2>Mánuðir</h2><div class="tveir">' + (sl ? mk('Slökkvitæki', sl, true) : '') + (bh ? mk('Brunahólf', bh, false) : '') + '</div>' +
       nanar('Tafla: allir mánuðir', tafla(['Mánuður', 'Slökkv. ' + A, 'Slökkv. ' + B, 'Brunah. ' + A, 'Brunah. ' + B], radir));
   }
   if (t) {
@@ -149,12 +149,12 @@ function teikna() {
       tl('Unnið (virði vinnu)', sum(h[0].unnid) * k, sum(h[1].unnid) * k, f), tl('Reikningsfært', sum(h[0].man) * k, sum(h[1].man) * k, f), tl('Greitt', sum(h[0].greitt) * k, sum(h[1].greitt) * k, f),
       tl('Tímavinna (virði)', h[0].tima * k, h[1].tima * k, f), tl('Göt (virði)', h[0].gotkr * k, h[1].gotkr * k, f),
       tl('Tímar', h[0].klst, h[1].klst, (v) => nf(v)), tl('Skráð göt', h[0].got, h[1].got, (v) => nf(v))]) + '</div>' +
-      '<div class="tveir"><div class="kort"><h3>Unnið eftir mánuðum</h3>' + skyr(A, B) + sulur('Unnið eftir mánuðum', MAN, h[0].unnid.map((v) => v * k), h[1].unnid.map((v) => v * k), A, B, f, true) + '</div>' +
+      '<div class="tveir"><div class="kort"><h3>Unnið eftir mánuðum</h3>' + skyr(A, B) + sulur('Unnið eftir mánuðum', MAN, h[0].unnid.map((v) => v * k), h[1].unnid.map((v) => v * k), A, B, f, false) + '</div>' +
       '<div class="kort"><h3>Unnið eftir verkstöðum</h3>' + skyr(A, B) + strik(topp, A, B, (v) => f(v) + ' kr.') + '</div></div>';
   }
   $('#skyringar').innerHTML = '<h2>Hvernig á að lesa</h2><div class="kort">' +
     '<p>Upphæðir eru ' + (vsk ? 'með' : 'án') + ' VSK. „m“ = milljónir króna, „þ“ = þúsund.' + (idagAr ? ' ' + B + ' nær til dagsins í dag, ' + A + ' er heilt ár.' : '') + '</p>' +
-    '<p>Við tökum við 1. apríl á línunni í gröfunum; reikningar eru skráðir í appið frá 4. maí 2026. Fyrir þann tíma koma tölur Slökkvitækis úr Stólpa.</p>' +
+    '<p>Brotalínan í gröfum Slökkvitækja sýnir 1. apríl, þegar við tókum við; reikningar eru skráðir í appið frá 4. maí 2026. Fyrir þann tíma koma tölur Slökkvitækis úr Stólpa.</p>' +
     '<p>Úttektir í appinu teljast í skoðunarmánuðinum í tekjuliðum, en í fjöldatalningunni á söludegi. Úttekt = reikningur með akstri eða skýrslugerð.</p>' +
     '<p>Brunahólf skráði ekki göt fyrr en í september 2025, svo vöxtur í götum og unnu virði er ofmetinn.</p>' +
     (s && s[1].utan ? '<p>Utan mánaða hjá Slökkvitækjum (á verkstæði eða skoðun fyrir yfirtöku): ' + kr(s[1].utan * k) + '</p>' : '') + '</div>';
@@ -181,8 +181,8 @@ async function hladaAllt() {
   $('#stada').innerHTML = villur.length ? '<span class="villa">Vantar hluta: ' + esc(villur.join(' · ')) + '. Ýttu á Uppfæra.</span>' : 'Sótt ' + new Date().toLocaleString('is-IS') + '. Ýttu á Uppfæra eftir að nýir reikningar eru komnir inn.';
 }
 
-// í janúar er enn verið að ljúka árinu á undan
-const sjalfgefid = Math.max(2026, nu.getMonth() === 0 ? nu.getFullYear() - 1 : nu.getFullYear());
+// fyrstu þrjá mánuði ársins er enn verið að ljúka árinu á undan
+const sjalfgefid = Math.max(2026, nu.getMonth() < 3 ? nu.getFullYear() - 1 : nu.getFullYear());
 for (let y = Math.max(2026, nu.getFullYear()); y >= 2026; y--) $('#ar').add(new Option(y, y, y === sjalfgefid, y === sjalfgefid));
 $('#ar').addEventListener('change', hladaAllt);
 $('#uppfaera').addEventListener('click', hladaAllt);
