@@ -17581,9 +17581,11 @@ async function renderKrofuyfirlit(t){
   const adilaFj = (...listar) => new Set(listar.flat().map(d => ktDigits(d.kt) || String(d.customer||'').trim().toLowerCase())).size;
 
   // Töflur sem RÁÐA tölunni á spjaldinu. Brást lestur á þeim í /api/krofu-yfirlit-bru (reiturinn `brast`) er talan röng og spjaldið
-  // segir „ómælt" (25.12.2026; sama regla og Fjármála-yfirlit og Þjónustuborðið). Banki og verðskrá breyta ekki tölunni.
+  // segir „ómælt" (25.12.2026; sama regla og Fjármála-yfirlit og Þjónustuborðið). Bankafærslur breyta ekki tölunni. Greiðandatengingar
+  // og verðskrá gera það: drög án kennitölu fá hana þaðan (K.greidendur) og án hennar teljast þegar rukkuð drög aftur með.
   function kyfOmaelt(cg, brast){
-    const rada = { 'CG-01':['krofur_yfirlit_meta','customer_worksite_map'], 'CG-02':['krofur_yfirlit_meta','invoice_drafts'] };
+    const greidandi = ['customer_worksite_map','pricing_guide'];
+    const rada = { 'CG-01':['krofur_yfirlit_meta'].concat(greidandi), 'CG-02':['krofur_yfirlit_meta','invoice_drafts'].concat(greidandi) };
     rada['CG-04'] = rada['CG-01'].concat(rada['CG-02']);
     return (rada[cg]||[]).some(t => (brast||[]).includes(t));
   }

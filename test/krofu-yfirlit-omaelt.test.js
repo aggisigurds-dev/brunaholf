@@ -12,15 +12,16 @@ test('talan víkur þegar taflan sem ræður henni las ekki', () => {
   assert.equal(omaelt('CG-02', ['invoice_drafts']), true);
   assert.equal(omaelt('CG-01', ['invoice_drafts']), false, 'ósend drög breyta ekki ógreiddu');
   for (const cg of ['CG-01', 'CG-02', 'CG-04']) assert.equal(omaelt(cg, ['krofur_yfirlit_meta']), true, cg);
-  assert.equal(omaelt('CG-04', ['customer_worksite_map']), true);
+  // drög án kennitölu fá greiðandann úr þessum töflum; án þeirra teljast þegar rukkuð drög aftur með
+  for (const cg of ['CG-01', 'CG-02', 'CG-04']) for (const t of ['customer_worksite_map', 'pricing_guide']) assert.equal(omaelt(cg, [t]), true, cg + ' ' + t);
 });
 test('eðlileg svör og aukagögn breyta engu', () => {
   for (const cg of ['CG-01', 'CG-02', 'CG-03', 'CG-04']) {
     assert.equal(omaelt(cg, []), false); assert.equal(omaelt(cg, undefined), false);
-    assert.equal(omaelt(cg, ['bank_transactions', 'bok_bankafaerslur', 'pricing_guide']), false);
+    assert.equal(omaelt(cg, ['bank_transactions', 'bok_bankafaerslur']), false);
   }
 });
 test('heitin eru þau sömu og fallið skrifar í brast, og öll spjöldin nota regluna', () => {
-  for (const t of ['krofur_yfirlit_meta', 'customer_worksite_map', 'invoice_drafts']) assert.ok(F.includes("brast.push('" + t + "')"), t);
+  for (const t of ['krofur_yfirlit_meta', 'customer_worksite_map', 'pricing_guide', 'invoice_drafts']) assert.ok(F.includes("brast.push('" + t + "')"), t);
   assert.match(H, /kyfOmaelt\(cg,brast\)\?'ómælt':fmtNum\(value\)/);
 });
