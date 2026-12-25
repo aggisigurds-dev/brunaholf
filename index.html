@@ -89,7 +89,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://osfdzskyvisifcwyjkuk.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=IBM+Plex+Mono:wght@500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/theme.css?v=20261224s">
+<link rel="stylesheet" href="/css/theme.css?v=20261225c">
 <script src="/js/verkstadur.js?v=20261216a"></script>
 <style>
 *{box-sizing:border-box}
@@ -1001,7 +1001,7 @@ body[data-tab="reikningatenglar"] #luna-fab{display:none !important}
 .ef-vl-al{display:inline-block;min-width:52px;padding:2px 7px;border-radius:3px;font-weight:700;font-size:11.5px;text-align:center}
 .ef-vl-al.ok{background:var(--green-bg);color:var(--green);border:1px solid var(--green-line)}
 .ef-vl-al.lag{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-line)}
-.ef-vl-al.tap{background:var(--red-bg);color:var(--red);border:1px solid var(--red-line)}
+.ef-vl-al.tap{background:var(--red-bg);color:var(--red-dark);border:1px solid var(--red-line)}
 .ef-vl-al.ein{background:var(--bg-2);color:var(--muted);border:1px solid var(--line-2);font-weight:600}
 .ef-vl-tafla tr.ef-vl-flokkur td{background:#f7f4ee;color:var(--ink);font-family:var(--font-display);font-size:13.5px;font-weight:700;padding:10px 10px 6px;border-bottom:1px solid var(--line-2);border-top:2px solid transparent;border-image:var(--gold-line) 1;border-image-width:2px 0 0 0;white-space:normal}
 .ef-vl-tafla tr.ef-vl-flokkur td small{font-family:var(--font-ui);font-size:11px;font-weight:500;color:var(--muted);margin-left:8px}
@@ -1039,7 +1039,7 @@ body[data-tab="reikningatenglar"] #luna-fab{display:none !important}
 .rg-fc-item summary::-webkit-details-marker{display:none}
 .rg-fc-item summary:hover{background:var(--warn-bg)}
 .rg-fc-tag{font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:3px;text-transform:uppercase;letter-spacing:.04em}
-.rg-fc-tag-over{background:var(--red-bg);color:var(--red)}
+.rg-fc-tag-over{background:var(--red-bg);color:var(--red-dark)}
 .rg-fc-tag-draft{background:var(--info-bg);color:var(--blue)}
 .rg-fc-item-name{font-weight:600;color:var(--text)}
 .rg-fc-item-cust{font-size:11px;color:var(--muted-2)}
@@ -1116,7 +1116,7 @@ body[data-tab="reikningatenglar"] #luna-fab{display:none !important}
 .vs-item-meta{font-size:11.5px;color:var(--muted-2)}
 .vs-pill{font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:4px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
 .vs-pill-red{background:var(--red-bg);color:var(--red-dark)}
-.vs-pill-amber{background:var(--warn-line);color:var(--warn)}
+.vs-pill-amber{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-line)}
 .vs-item-body{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:10px;padding:6px 0;border-top:1px dashed var(--border);border-bottom:1px dashed var(--border)}
 .vs-item-num-l{font-size:10px;color:var(--muted-2);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
 .vs-item-num-v{font-size:14px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
@@ -1441,7 +1441,7 @@ header.topbar .fab-screenshot{background:var(--obsidian-bg);box-shadow:var(--obs
 .btn-row{display:flex;gap:8px;margin-top:14px}
 .btn{flex:1;padding:12px 14px;border-radius:11px;border:0;font-weight:700;background:var(--input-bg);color:var(--ink)}
 .btn.primary{background:linear-gradient(135deg,var(--red) 0%,var(--red-dark) 100%);color:#fff;box-shadow:0 2px 10px rgba(209,69,40,.4)}
-.btn.danger{background:transparent;color:var(--red-line);border:1px solid var(--red-dark)}
+.btn.danger{background:transparent;color:var(--red-dark);border:1px solid var(--red-dark)}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink-2)}
 
 /* swatch picker */
@@ -1478,8 +1478,8 @@ header.topbar .fab-screenshot{background:var(--obsidian-bg);box-shadow:var(--obs
 <script src="/js/tima-flokkar.js?v=20261213a"></script>
 <script src="/js/vidbot-regla.js?v=20261216b"></script>
 <script src="/js/timagreining.js?v=20261219a" defer></script>
-<script src="/js/nlsh-sections.js?v=20261111b" defer></script>
-<script src="/js/nlsh-stada.js?v=20261224s" defer></script>
+<script src="/js/nlsh-sections.js?v=20261225c" defer></script>
+<script src="/js/nlsh-stada.js?v=20261225c" defer></script>
 <script src="/js/viewmode.js?v=20261213h" defer></script>
 <!-- 16.11.2026: útgáfuvakt — gylltur borði þegar ný útgáfa er komin í loftið (opinn flipi keyrði gamlan kóða allan daginn) -->
 <script src="/js/utgafuvakt.js?v=20261116a" defer></script>
@@ -1493,15 +1493,15 @@ header.topbar .fab-screenshot{background:var(--obsidian-bg);box-shadow:var(--obs
 <script src="/js/bokhald-tekjur.js?v=20261213e" defer></script>
 <script src="/js/bokhald-deiling.js?v=20261207c" defer></script>
 <script src="/js/bokhald-banki.js?v=20261205c" defer></script>
-<script src="/js/bokhald-stada.js?v=20261224s" defer></script>
-<script src="/js/bokhald-birgdir.js?v=20261217" defer></script>
+<script src="/js/bokhald-stada.js?v=20261225c" defer></script>
+<script src="/js/bokhald-birgdir.js?v=20261225c" defer></script>
 <script src="/js/bokhald-bhskra.js?v=20261203b" defer></script>
 <script src="/js/bokhald-teya.js?v=20261209nota" defer></script>
 <script src="/js/bokhald-hragogn.js?v=20261220sk" defer></script>
-<script src="/js/bokhald.js?v=20261220teya" defer></script>
+<script src="/js/bokhald.js?v=20261225c" defer></script>
 <!-- 11.12.2026: Gagnagrunnur — Excel ↔ kerfi stemming per ár; window.renderGagnagrunnur(t) -->
 <script src="/js/gagnagrunnur.js?v=20261211b" defer></script>
-<script src="/js/kerfisheilsa-widget.js?v=20260805a" defer></script>
+<script src="/js/kerfisheilsa-widget.js?v=20261225c" defer></script>
   <script src="/js/dags-snid.js?v=20260918b"></script>
 <!-- PWA service worker: clears all caches on install, ensures fresh content.
      Without this the installed PWA on Android served stale HTML (02.12.2026).
@@ -3536,7 +3536,7 @@ function renderVidskiptavinir(t) {
       .vk-yf-k .k-label{font-family:var(--font-mono,ui-monospace,monospace);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
       .vk-yf-k .k-num{font-family:var(--font-display,Georgia,serif);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);margin-top:2px;white-space:nowrap}
       .vk-yf-k .k-meta{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.3}
-      .vk-yf-k.osent .k-num{color:#b5522a}.vk-yf-k.ogreitt .k-num{color:#8a6a1c}.vk-yf-k.greitt .k-num{color:#2f7a4a}
+      .vk-yf-k.osent .k-num{color:#b5522a}.vk-yf-k.ogreitt .k-num{color:#7a5a12}.vk-yf-k.greitt .k-num{color:#2f7a4a}
       .vk-yf-k .k-meta b{color:#b5522a;font-weight:600}
       .vk-yf-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line,#e6e1d6)}
       .vk-yf-col{min-width:0;padding:12px 14px 12px 18px;border-left:1px solid var(--line,#e6e1d6)}
@@ -3550,7 +3550,7 @@ function renderVidskiptavinir(t) {
       .vk-yf-r .a b{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       .vk-yf-r .a i{flex:none;font-style:normal;font-family:var(--font-mono,ui-monospace,monospace);font-size:10px;padding:1px 6px;border-radius:3px;font-variant-numeric:tabular-nums}
       .vk-yf-r .a i.ny{background:#1a1813;color:#e2c46f}.vk-yf-r .a i.os{background:#f6dcd8;color:#8a3b12}.vk-yf-r .a i.fj{background:var(--bg-2,#ece7dc);color:var(--ink-2,#4a463f)}
-      .vk-yf-r .a i.gr{background:#dcefe2;color:#23613a}.vk-yf-r .a i.se{background:#fbf3d9;color:#8a6a1c}
+      .vk-yf-r .a i.gr{background:#dcefe2;color:#23613a}.vk-yf-r .a i.se{background:#fbf3d9;color:#7a5a12}
       .vk-yf-r .b{font-size:12.5px;color:var(--ink-2,#4a463f);margin-top:1px}
       .vk-yf-r .b .warn{color:#b5522a;font-weight:600}
       .vk-yf-r .c{font-family:var(--font-mono,ui-monospace,monospace);font-size:11px;color:var(--muted,#6f685c);margin-top:1px}
@@ -3575,7 +3575,7 @@ function renderVidskiptavinir(t) {
       .vk-row.sel .m{color:#b9b19f}
       .vk-row .s{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
       .vk-row .s span{font-family:var(--font-mono,ui-monospace,monospace);font-size:10.5px;padding:1px 7px;border-radius:3px;background:var(--bg-2,#ece7dc);color:var(--ink-2,#4a463f);font-variant-numeric:tabular-nums}
-      .vk-row .s span.osent{background:#f6dcd8;color:#8a3b12}.vk-row .s span.ibokun{background:#e6eef5;color:#2c4a73}.vk-row .s span.ogreitt{background:#fbf3d9;color:#8a6a1c}
+      .vk-row .s span.osent{background:#f6dcd8;color:#8a3b12}.vk-row .s span.ibokun{background:#e6eef5;color:#2c4a73}.vk-row .s span.ogreitt{background:#fbf3d9;color:#7a5a12}
       .vk-row.sel .s span{background:rgba(255,255,255,.12);color:#f4f1ea}
       .vk-row .ath{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:5px;padding:2px 8px;border-left:3px solid #d97706;background:#fdf4df;color:#6b4100;font-size:12px;line-height:1.35;text-align:left}
       .vk-row.sel .ath{background:rgba(255,255,255,.14);color:#fff}
@@ -3657,7 +3657,7 @@ function renderVidskiptavinir(t) {
       .vk-tbl td{padding:6px 8px;border-top:1px solid var(--line,#e6e1d6);vertical-align:top}
       .vk-tbl td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       .vk-pill{display:inline-block;padding:1px 8px;border-radius:3px;font-family:var(--font-mono,ui-monospace,monospace);font-size:10.5px;font-weight:600;white-space:nowrap}
-      .vk-pill.greitt{background:#dfeee4;color:#2f7a4a}.vk-pill.ogreitt{background:#fbf3d9;color:#8a6a1c}.vk-pill.kredit{background:var(--bg-2,#ece7dc);color:var(--muted)}.vk-pill.osent{background:#f6dcd8;color:#8a3b12}.vk-pill.drog{background:#f6dcd8;color:#8a3b12}.vk-pill.ogilt{background:var(--bg-2,#ece7dc);color:var(--muted)}
+      .vk-pill.greitt{background:#dfeee4;color:#2f7a4a}.vk-pill.ogreitt{background:#fbf3d9;color:#7a5a12}.vk-pill.kredit{background:var(--bg-2,#ece7dc);color:var(--muted)}.vk-pill.osent{background:#f6dcd8;color:#8a3b12}.vk-pill.drog{background:#f6dcd8;color:#8a3b12}.vk-pill.ogilt{background:var(--bg-2,#ece7dc);color:var(--muted)}
       .vk-tbl .nr{font-family:var(--font-mono,ui-monospace,monospace);font-weight:600;white-space:nowrap}
       .vk-tbl .ws{display:block;font-size:11px;color:var(--muted)}
       .vk-tbl tr.ogilt td{color:var(--muted)}.vk-tbl tr.ogilt td.upp{text-decoration:line-through}
@@ -3703,7 +3703,7 @@ function renderVidskiptavinir(t) {
       .vk-mail .full{display:none;margin-top:6px;padding:10px 12px;border:1px solid var(--line-2,#d9d3c6);border-radius:4px;background:#fff;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;color:var(--ink);max-height:520px;overflow:auto}
       .vk-mail.opinn .full{display:block}.vk-mail.opinn .snip{display:none}
       .vk-mail .full .meta{font-family:var(--font-mono,ui-monospace,monospace);font-size:11px;color:var(--muted);margin-bottom:8px;white-space:normal}
-      .vk-mail .full .ath{font-size:11.5px;color:#8a6a1c;margin-top:10px;white-space:normal;font-style:italic}
+      .vk-mail .full .ath{font-size:11.5px;color:#7a5a12;margin-top:10px;white-space:normal;font-style:italic}
       .vk-mails:not(.allir) .vk-mail.meira{display:none}
       .vk-um{display:grid;grid-template-columns:minmax(120px,max-content) minmax(0,1fr);gap:7px 16px;margin:0;font-size:13px;line-height:1.45}
       .vk-um dt{font-family:var(--font-mono,ui-monospace,monospace);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-top:3px}
@@ -3723,7 +3723,7 @@ function renderVidskiptavinir(t) {
       .vk-sv-r .a .upp{font-family:var(--font-mono,ui-monospace,monospace);font-size:11.5px;color:var(--ink-2,#4a463f);font-variant-numeric:tabular-nums}
       .vk-sv-r .a .sp{flex:1}
       .vk-sv-st{height:30px;padding:0 6px;border:1px solid var(--edge,#c9c2b3);border-radius:4px;background:#fff;font:inherit;font-size:12px;font-weight:600}
-      .vk-sv-st.s-fyrirspurn{background:#e3ecf7;color:#2c4a73}.vk-sv-st.s-tilbod_sent{background:#fbf3d9;color:#8a6a1c}.vk-sv-st.s-i_vidraedum{background:#f6dcd8;color:#8a3b12}
+      .vk-sv-st.s-fyrirspurn{background:#e3ecf7;color:#2c4a73}.vk-sv-st.s-tilbod_sent{background:#fbf3d9;color:#7a5a12}.vk-sv-st.s-i_vidraedum{background:#f6dcd8;color:#8a3b12}
       .vk-sv-st.s-samthykkt{background:#dfeee4;color:#2f7a4a}.vk-sv-st.s-hafnad{background:var(--bg-2,#ece7dc);color:var(--muted)}
       .vk-sv-r .b{font-size:12.5px;color:var(--ink-2,#4a463f);margin-top:4px}
       .vk-sv-r .c{font-family:var(--font-mono,ui-monospace,monospace);font-size:11px;color:var(--muted,#6f685c);margin-top:3px;overflow-wrap:anywhere}
@@ -5113,7 +5113,7 @@ function renderVidskiptavinir(t) {
       loadNytt();   // yfirlitið efst: verk, samskipti, kröfur og beiðnir (16.11.2026)
       loadSamningar();   // verk í samningsviðræðum + punktar (16.11.2026)
     } catch(e) {
-      wrap.innerHTML = '<p style="color:var(--red-line);padding:20px">Villa: '+escapeHtml(String(e.message||e))+'</p>';
+      wrap.innerHTML = '<p style="color:var(--red-dark);padding:20px">Villa: '+escapeHtml(String(e.message||e))+'</p>';
     }
   }
 
@@ -9913,8 +9913,8 @@ async function renderGerdReikninga(t){
        * ATH: engin bakstrik í þessari athugasemd — þau slíta strenginn. */
       .gb-athuga{display:none;margin:0 0 12px;padding:9px 12px;border:1px solid #d9b25a;border-radius:5px;background:linear-gradient(180deg,#fbf3d9,#f4e6b8);font-size:12.5px;color:#3e2c06;box-shadow:inset 0 1px 0 #fff}
       .gb-athuga.on{display:block}
-      .gb-athuga .t{font-family:var(--font-mono,ui-monospace,monospace);font-size:10px;letter-spacing:.14em;color:#8f6a1c;margin-bottom:5px}
-      .gb-athuga .w{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer}.gb-athuga .w::after{content:"›";margin-left:auto;color:#8f6a1c}
+      .gb-athuga .t{font-family:var(--font-mono,ui-monospace,monospace);font-size:10px;letter-spacing:.14em;color:#7a5a12;margin-bottom:5px}
+      .gb-athuga .w{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer}.gb-athuga .w::after{content:"›";margin-left:auto;color:#7a5a12}
       .gb-sec{background:var(--card,#fff);border:1px solid var(--line-2,#cfc8b9);border-radius:5px;box-shadow:var(--panel-shadow,0 1px 2px rgba(22,21,19,.12),0 6px 10px -6px rgba(22,21,19,.2));margin-bottom:12px}
       .gb-sec-h{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;user-select:none;border-bottom:1px solid transparent;border-image:var(--gold-line,linear-gradient(90deg,#7a5a12,#f5d76e,#7a5a12)) 1;border-image-width:0 0 1px 0;background:linear-gradient(180deg,#fbf9f5,#f1ede4);border-radius:5px 5px 0 0}
       .gb-sec.collapsed .gb-sec-h{border-image:none;border-bottom-color:transparent;border-radius:5px}
@@ -9996,9 +9996,9 @@ async function renderGerdReikninga(t){
       .gr-modal-bg.boss .gb-notes-grow.more{border-color:#5a4410;background:var(--gold-face,linear-gradient(180deg,#f3dc95,#b8892e));color:#161513;font-weight:800}
       .gr-modal-bg.boss #gr-notes.big{min-height:160px;resize:vertical}
       .gr-modal-bg.boss .gb-field{margin:0 0 10px;padding:10px 12px;border:1px solid #d9b25a;border-radius:5px;background:linear-gradient(180deg,#fbf3d9,#f4e6b8);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(22,21,19,.08);font-size:12.5px;color:#3e2c06}
-      .gb-field .k{font-family:var(--font-mono,ui-monospace,monospace);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#8f6a1c;margin-bottom:6px;display:flex;gap:8px;align-items:center}.gb-field .k .n{margin-left:auto;letter-spacing:0;text-transform:none;font-size:11px}
-      .gb-field .fl{padding:3px 0;border-top:1px dashed rgba(143,106,28,.35)}.gb-field .fl small{color:#8f6a1c;margin-left:6px;font-size:11px}.gb-field .fl.p{white-space:pre-wrap}
-      .gb-field .fb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.gb-field .fb .h{font-size:10.5px;color:#8f6a1c;flex:1 1 100%}.gb-field .fb .h a{color:#8f6a1c}
+      .gb-field .k{font-family:var(--font-mono,ui-monospace,monospace);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#7a5a12;margin-bottom:6px;display:flex;gap:8px;align-items:center}.gb-field .k .n{margin-left:auto;letter-spacing:0;text-transform:none;font-size:11px}
+      .gb-field .fl{padding:3px 0;border-top:1px dashed rgba(143,106,28,.35)}.gb-field .fl small{color:#7a5a12;margin-left:6px;font-size:11px}.gb-field .fl.p{white-space:pre-wrap}
+      .gb-field .fb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.gb-field .fb .h{font-size:10.5px;color:#7a5a12;flex:1 1 100%}.gb-field .fb .h a{color:#7a5a12}
       .gr-modal-bg.boss .gb-kragar{background:linear-gradient(180deg,#fbfaf6,#f1ede3);border-color:var(--edge,#c9c2b3);color:#2b2a27}.gr-modal-bg.boss .gb-kragar.vantar{background:linear-gradient(180deg,#fbf3d9,#f4e6b8);border-color:#d9b25a;color:#3e2c06}
       .gb-field-btn{height:30px;padding:0 10px;border:1px solid #5a4410;border-top-color:#f7e6b8;border-bottom-color:#2e2004;border-radius:4px;background:var(--gold-face,linear-gradient(180deg,#f3dc95,#b8892e));font:inherit;font-size:12px;font-weight:800;color:#161513;cursor:pointer}.gb-field-btn.ivory{border-color:var(--edge,#c9c2b3);border-bottom-color:#a89f8c;background:linear-gradient(180deg,#fff,#efeae0);font-weight:700}.gb-field-btn[disabled]{opacity:.6;cursor:default}
       .gr-modal-bg.boss .gb-samr{display:inline-block;padding:1px 7px;margin-right:6px;border-radius:2px;border:1px solid #5a4410;background:var(--gold-face,linear-gradient(180deg,#f3dc95,#b8892e));color:#2e2004;font-family:var(--font-mono,ui-monospace,monospace);font-size:10px;letter-spacing:.08em}
@@ -10060,7 +10060,7 @@ async function renderGerdReikninga(t){
       .gb2 .gb-head{gap:12px;padding:10px 14px 13px 20px}
       .gb2 .gb-sep{width:1px;height:22px;background:#3a3732;flex:none}
       .gb2 .gb-crumb{display:flex;align-items:center;gap:8px;min-width:0;font-size:13.5px;color:#c8c1b1;white-space:nowrap}
-      .gb2 .gb-crumb i{font-style:normal;color:#8f8776}.gb2 .gb-crumb b{color:#f4f1ea;font-weight:600}
+      .gb2 .gb-crumb i{font-style:normal;color:#b0a898}.gb2 .gb-crumb b{color:#f4f1ea;font-weight:600}
       .gb2 .gb-plate{padding:4px 9px;border-radius:4px;border:1px solid #5a4410;color:#1e1502;font-weight:600;letter-spacing:.1em;background:var(--gold-face,linear-gradient(180deg,#f3dc95 0%,#d9b25a 14%,#b8892e 46%,#8f6a1c 52%,#a87b1f 74%,#cfa54a 92%,#e8cb7a 100%));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 2px rgba(60,40,0,.4)}
       .gb2 .gb-tt{grid-area:tt;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:16px 20px;background:linear-gradient(180deg,#faf8f4,#f1ede4);border-bottom:1px solid #d9d3c6}
       .gb2 .gb-h1{margin:0;font-family:var(--font-display,Georgia,serif);font-size:32px;font-weight:800;line-height:1;letter-spacing:-.02em;color:#161513}
@@ -10090,8 +10090,8 @@ async function renderGerdReikninga(t){
       .gr-modal-bg.boss.gb2 .gb-vrow .gr-f input{width:100%;box-sizing:border-box;height:40px;padding:0 12px;font-size:14px}
       .gb2 .gb-dates2{display:flex;align-items:center;gap:4px;height:40px;box-sizing:border-box;padding:0 4px 0 8px;border:1px solid var(--edge,#c9c2b3);border-radius:4px;background:var(--input-bg,#f6f3ec);box-shadow:var(--well-shadow,inset 0 2px 3px rgba(22,21,19,.12))}
       .gr-modal-bg.boss.gb2 .gb-vrow .gb-dates2 input{flex:1;width:auto;min-width:0;height:36px;padding:0 2px;border:0;background:transparent;box-shadow:none;text-align:center;font-family:var(--font-mono,ui-monospace,monospace);font-weight:600;font-variant-numeric:tabular-nums}
-      .gb2 .gb-dash{color:#6f685c}
-      .gb2 .gb-dates2 .gr-datepick{display:inline-flex;align-items:center;justify-content:center;width:30px;height:32px;padding:0;border:0;border-radius:6px;background:transparent;color:#6f685c;cursor:pointer;flex:none}
+      .gb2 .gb-dash{color:#5f594e}
+      .gb2 .gb-dates2 .gr-datepick{display:inline-flex;align-items:center;justify-content:center;width:30px;height:32px;padding:0;border:0;border-radius:6px;background:transparent;color:#5f594e;cursor:pointer;flex:none}
       .gb2 .gb-dates2 .gr-datepick:hover{background:#ece7dc;color:#161513}
       .gb2 .gb-manual{margin-top:14px;padding:14px;border:1px solid #e6e1d6;border-radius:8px;background:#f6f3ec}
       .gr-modal-bg.boss.gb2 .gb-dmode{margin:12px 0 0}
@@ -10101,13 +10101,13 @@ async function renderGerdReikninga(t){
       .gb2 .gb-tabbox{background:var(--card,#fff);box-shadow:var(--panel-shadow,0 1px 2px rgba(22,21,19,.12),0 6px 10px -6px rgba(22,21,19,.2))}
       .gb2 .gb-tabbar{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:2px 16px 0 6px;background:linear-gradient(180deg,#fbf9f5,#f1ede4);border-bottom:1px solid #d9d3c6;border-radius:10px 10px 0 0}
       .gb2 .gb-tab{position:relative;display:inline-flex;align-items:center;gap:8px;height:50px;padding:0 14px;border:0;background:transparent;font:inherit;font-size:14px;font-weight:600;color:#4a463f;cursor:pointer;white-space:nowrap}
-      .gb2 .gb-tab i{font-style:normal;font-family:var(--font-mono,ui-monospace,monospace);font-size:10.5px;letter-spacing:.06em;color:#8f6a1c}
+      .gb2 .gb-tab i{font-style:normal;font-family:var(--font-mono,ui-monospace,monospace);font-size:10.5px;letter-spacing:.06em;color:#7a5a12}
       .gb2 .gb-tab:hover{color:#161513}.gb2 .gb-tab.on{color:#161513}
       .gb2 .gb-tab.on::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:3px;border-radius:2px;background:var(--gold-line,linear-gradient(90deg,#7a5a12,#f5d76e,#7a5a12))}
       .gb2 .gb-tc{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#ece7dc;font-family:var(--font-mono,ui-monospace,monospace);font-size:11px;color:#4a463f}
       .gb2 .gb-tc:empty{display:none}
       .gb2 .gb-tdot{width:8px;height:8px;border-radius:50%;background:#b5522a;box-shadow:0 0 0 3px rgba(181,82,42,.16)}.gb2 .gb-tdot[hidden]{display:none}
-      .gb2 .gb-lock{color:#6f685c}
+      .gb2 .gb-lock{color:#5f594e}
       .gb2 .gb-tsum{margin-left:auto;padding:8px 0;font-family:var(--font-mono,ui-monospace,monospace);font-size:14px;font-weight:600;color:#161513;font-variant-numeric:tabular-nums}
       .gb2 .gb-tabbox>.gb-sec{margin:0;border:0;border-radius:0 0 10px 10px;box-shadow:none;background:transparent}
       .gb2 .gb-tabbox>.gb-sec::before{display:none}
@@ -10115,7 +10115,7 @@ async function renderGerdReikninga(t){
       .gb2 .gb-tabbox>.gb-sec>.gb-sec-b{display:block;padding:16px}
       .gb2 .gb-tabbox>.gb-sec:not(.gb-act){display:none}
       .gb2 .gb-hstrip{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 14px;padding:12px 14px;border-radius:10px;border:1px solid #d9d3c6;background:#f6f3ec;color:#4a463f;font-size:13.5px}
-      .gb2 .gb-hstrip .gb-hs-i{flex:none;color:#6f685c}
+      .gb2 .gb-hstrip .gb-hs-i{flex:none;color:#5f594e}
       .gb2 #gr-hstrip-t{flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:3px}
       .gb2 #gr-hstrip-t b{font-size:14px;font-weight:600;color:#161513}
       .gb2 .gb-hs-d{font-family:var(--font-mono,ui-monospace,monospace);font-size:12.5px;line-height:1.5;color:#4a463f}
@@ -10132,7 +10132,7 @@ async function renderGerdReikninga(t){
       .gb2 .gb-yf{margin:12px 0 0;padding:10px 12px;border-radius:8px}
       .gr-modal-bg.boss.gb2 .gr-tbk{margin-top:16px;background:#fff;border:1px solid #e6e1d6;border-radius:10px;box-shadow:none}
       .gr-modal-bg.boss.gb2 .gr-tbk-head{padding:10px 12px;font-size:14.5px;color:#161513;border-bottom:1px solid #e6e1d6}
-      .gb2 .gr-tbk-sum{margin-left:6px;font-family:var(--font-mono,ui-monospace,monospace);font-size:12px;font-weight:500;color:#6f685c}
+      .gb2 .gr-tbk-sum{margin-left:6px;font-family:var(--font-mono,ui-monospace,monospace);font-size:12px;font-weight:500;color:#5f594e}
       .gb2 .gr-tbk-tools{gap:6px}
       .gb2 .gr-tbk-ic{width:36px;height:36px;border-radius:8px;border:1px solid #c9c2b3;border-bottom-color:#a89f8c;background:linear-gradient(180deg,#fff,#f1ede4);font-size:15px;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(22,21,19,.14)}
       .gb2 #gr-tbk-expand{display:none}
@@ -10140,53 +10140,53 @@ async function renderGerdReikninga(t){
       .gb2 .gr-tbk-tbl{width:100%;max-width:none}
       .gb2 .gr-tbk-r{grid-template-columns:118px minmax(110px,1fr) 70px 70px 76px 34px;gap:8px;padding:5px 12px;border-bottom:1px solid #efebe3}
       .gb2 .gr-tbk-r.on{grid-template-columns:118px minmax(100px,1fr) 66px 66px 70px 64px 64px 34px}
-      .gb2 .gr-tbk-r.head{position:sticky;top:0;z-index:1;padding:9px 12px;background:#f6f3ec;border-bottom:1px solid #e6e1d6;font-family:var(--font-mono,ui-monospace,monospace);font-size:10px;letter-spacing:.12em;color:#6f685c}
+      .gb2 .gr-tbk-r.head{position:sticky;top:0;z-index:1;padding:9px 12px;background:#f6f3ec;border-bottom:1px solid #e6e1d6;font-family:var(--font-mono,ui-monospace,monospace);font-size:10px;letter-spacing:.12em;color:#5f594e}
       .gr-modal-bg.boss.gb2 .gr-tbk-r input{height:34px;padding:0 8px;font-size:13px;border-radius:6px}
       .gb2 .gr-tbk-r input[data-tf="date"],.gb2 .gr-tbk-r input[data-tf="time_in"],.gb2 .gr-tbk-r input[data-tf="time_out"],.gb2 .gr-tbk-r input.num{font-family:var(--font-mono,ui-monospace,monospace);font-variant-numeric:tabular-nums}
       .gb2 .gr-tbk-r .dv,.gb2 .gr-tbk-r .yf{font-family:var(--font-mono,ui-monospace,monospace);font-size:13px}
       .gb2 .gr-tbk-r .yf{color:#8a4a1c;font-weight:600}
-      .gb2 .gr-tbk-del{width:34px;height:34px;font-size:14px;color:#8f8776}
+      .gb2 .gr-tbk-del{width:34px;height:34px;font-size:14px;color:#5f594e}
       .gb2 .gr-tbk-foot{margin:0;padding:10px 12px;border-top:1px solid #e6e1d6;background:#faf8f4;border-radius:0 0 10px 10px}
       .gb2 .gr-tbk-foot label,.gb2 #gr-tbk-thr{display:none}
       .gb2 .gr-tbk-foot .tot{font-family:var(--font-mono,ui-monospace,monospace);font-size:12.5px}
       .gr-modal-bg.boss.gb2 .gb-kpi{grid-area:kpi;position:relative;margin:16px 20px 14px 0;padding:0;display:flex;flex-direction:column;align-items:stretch;gap:0;background:var(--card,#fff);color:#161513;border:1px solid #cfc8b9;border-image:none;border-radius:10px;box-shadow:var(--panel-shadow,0 1px 2px rgba(22,21,19,.12),0 6px 10px -6px rgba(22,21,19,.2));overflow:hidden}
       .gb2 .gb-kh{display:flex;align-items:center;gap:10px;padding:12px 16px;background:linear-gradient(180deg,#fbf9f5,#f1ede4);border-bottom:1px solid #d9d3c6;font-family:var(--font-display,Georgia,serif);font-size:17px;font-weight:700}
-      .gb2 .gb-kh span+span{margin-left:auto;font-family:var(--font-mono,ui-monospace,monospace);font-size:12px;font-weight:500;color:#6f685c}
+      .gb2 .gb-kh span+span{margin-left:auto;font-family:var(--font-mono,ui-monospace,monospace);font-size:12px;font-weight:500;color:#5f594e}
       .gr-modal-bg.boss.gb2 .gb-kpi .k{flex-direction:row;align-items:baseline;justify-content:space-between;gap:10px;margin:0;padding:6px 16px;border:0;box-shadow:none}
       .gb2 .gb-kh+.k{padding-top:12px}
       /* 16.10.2026 (Verkefnaspjald Agnars): efnishlutfall í samantekt, Redder-línur + viðvörun í Efni, Hreyfingar-takki */
       .gb2 .gb-saga-h,.gb2 .gb-saga-r{display:grid;grid-template-columns:minmax(150px,1.4fr) .7fr .9fr .55fr 1.15fr 1.35fr 212px;gap:4px 12px;align-items:center;padding:8px 10px;border-top:1px solid #e6e1d6}
-      .gb2 .gb-saga-h{font-family:var(--font-mono,ui-monospace,monospace);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6f685c;border-top:0;padding-top:0}
+      .gb2 .gb-saga-h{font-family:var(--font-mono,ui-monospace,monospace);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#5f594e;border-top:0;padding-top:0}
       .gb2 .gb-saga-r.hasd{cursor:pointer}.gb2 .gb-saga-r.hasd:hover{background:#f6f3ec}
-      .gb2 .gb-saga-r .c{font-size:12.5px;min-width:0;color:#161513}.gb2 .gb-saga-r .c small{display:block;font-family:var(--font-mono,ui-monospace,monospace);font-size:10.5px;color:#6f685c;font-weight:400}
+      .gb2 .gb-saga-r .c{font-size:12.5px;min-width:0;color:#161513}.gb2 .gb-saga-r .c small{display:block;font-family:var(--font-mono,ui-monospace,monospace);font-size:10.5px;color:#5f594e;font-weight:400}
       .gb2 .gb-saga-r .c .l{display:none}
       .gb2 .gb-saga-r .c.k,.gb2 .gb-saga-r .c.e,.gb2 .gb-saga-r .c.p,.gb2 .gb-saga-r .c.a{font-family:var(--font-mono,ui-monospace,monospace);font-variant-numeric:tabular-nums;white-space:nowrap}
       .gb2 .gb-saga-r .c.s{font-family:var(--font-mono,ui-monospace,monospace);font-size:11.5px;font-weight:600}
-      .gb2 .gb-saga-r .c.s.ok{color:#2f7a4a}.gb2 .gb-saga-r .c.s.warn{color:#8a6a1c}.gb2 .gb-saga-r .c.s.bad{color:#b5522a}.gb2 .gb-saga-r .c.s.drog{color:#6f685c}
+      .gb2 .gb-saga-r .c.s.ok{color:#2f7a4a}.gb2 .gb-saga-r .c.s.warn{color:#7a5a12}.gb2 .gb-saga-r .c.s.bad{color:#b5522a}.gb2 .gb-saga-r .c.s.drog{color:#5f594e}
       .gb2 .gb-saga-r .c.t{display:flex;gap:6px;white-space:nowrap;justify-content:flex-end}
       .gb2 .gb-saga-btn{height:28px;padding:0 9px;border:1px solid var(--edge,#c9c2b3);border-bottom-color:#a89f8c;border-radius:4px;background:linear-gradient(180deg,#fff,#efeae0);font:inherit;font-size:11.5px;font-weight:600;color:#161513;cursor:pointer}
       .gb2 .gb-saga-btn:disabled{opacity:.45;cursor:default}
       .gb2 .gb-saga-f{display:flex;justify-content:space-between;gap:10px 18px;flex-wrap:wrap;padding:10px;border-top:2px solid #cfc8b9;font-family:var(--font-mono,ui-monospace,monospace);font-size:12px;color:#161513}.gb2 .gb-saga-f .bad{color:#b5522a}
-      .gb2 .gb-saga-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 10px 0;font-size:11px;color:#6f685c}
-      .gb2 .gb-saga-bidur{padding:14px 10px;font-size:12.5px;color:#6f685c}
-      .gb2 .gb-link{font:inherit;font-size:12.5px;font-weight:600;color:#161513;background:none;border:0;border-bottom:1px dotted #8f8776;padding:0 1px;cursor:pointer}.gb2 .gb-link:hover{color:#8f6a1c}.gb2 .gb-link:disabled{opacity:.5;cursor:default}
+      .gb2 .gb-saga-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 10px 0;font-size:11px;color:#5f594e}
+      .gb2 .gb-saga-bidur{padding:14px 10px;font-size:12.5px;color:#5f594e}
+      .gb2 .gb-link{font:inherit;font-size:12.5px;font-weight:600;color:#161513;background:none;border:0;border-bottom:1px dotted #8f8776;padding:0 1px;cursor:pointer}.gb2 .gb-link:hover{color:#7a5a12}.gb2 .gb-link:disabled{opacity:.5;cursor:default}
       @media (max-width:860px){
         .gb2 .gb-saga-h{display:none}
         .gb2 .gb-saga-r{grid-template-columns:1fr 1fr 1fr;grid-template-areas:"m m s" "k e p" "a a t";padding:10px 8px}
         .gb2 .gb-saga-r .c.m{grid-area:m}.gb2 .gb-saga-r .c.k{grid-area:k}.gb2 .gb-saga-r .c.e{grid-area:e}.gb2 .gb-saga-r .c.p{grid-area:p}.gb2 .gb-saga-r .c.a{grid-area:a}.gb2 .gb-saga-r .c.s{grid-area:s;text-align:right}.gb2 .gb-saga-r .c.t{grid-area:t;justify-content:flex-end}
-        .gb2 .gb-saga-r .c .l{display:block;font-family:var(--font-mono,ui-monospace,monospace);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:#8f8776}
+        .gb2 .gb-saga-r .c .l{display:block;font-family:var(--font-mono,ui-monospace,monospace);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:#5f594e}
       }
       .gb2 .gb-tt .gb-meta .gb-custlink{font:inherit;font-size:inherit;color:#161513;font-weight:600;background:none;border:0;border-bottom:1px dotted #8f8776;padding:0 1px;cursor:pointer}
-      .gb2 .gb-tt .gb-meta .gb-custlink:hover{color:#8f6a1c;border-bottom-color:#8f6a1c}
-      .gr-modal-bg.boss.gb2 .gb-kpi .kv small.gb-pct{font-size:11px;font-weight:400;color:#8f8776;margin-left:7px;font-family:var(--font-mono,ui-monospace,monospace)}
+      .gb2 .gb-tt .gb-meta .gb-custlink:hover{color:#7a5a12;border-bottom-color:#7a5a12}
+      .gr-modal-bg.boss.gb2 .gb-kpi .kv small.gb-pct{font-size:11px;font-weight:400;color:#b0a898;margin-left:7px;font-family:var(--font-mono,ui-monospace,monospace)}
       .gb2 .gb-redder-lines{grid-column:1/-1;display:flex;flex-direction:column;gap:3px;margin-top:4px;border-top:1px solid #c9d4e6;padding-top:7px}
       .gb2 .gb-redder-lines .rl{display:grid;grid-template-columns:1fr auto auto auto 28px;gap:4px 12px;align-items:center;font-size:12px;line-height:1.3}
-      .gb2 .gb-redder-lines .rl .n small{color:#6f685c;font-size:11px}
+      .gb2 .gb-redder-lines .rl .n small{color:#5f594e;font-size:11px}
       .gb2 .gb-redder-lines .rl .q,.gb2 .gb-redder-lines .rl .u,.gb2 .gb-redder-lines .rl .a{font-family:var(--font-mono,ui-monospace,monospace);font-variant-numeric:tabular-nums;white-space:nowrap}
-      .gb2 .gb-redder-lines .rl .u{color:#6f685c}
+      .gb2 .gb-redder-lines .rl .u{color:#5f594e}
       .gb2 .gb-redder-lines .rl.miss .n{color:#8a3b12;font-weight:600}
       .gb2 .gb-redder-lines .rl .ok{color:#2e7d32;text-align:center}
-      .gb2 .gb-redder-lines .rl.dim{color:#6f685c;grid-template-columns:1fr}
+      .gb2 .gb-redder-lines .rl.dim{color:#5f594e;grid-template-columns:1fr}
       .gb2 .gb-redder-add{height:24px;width:28px;padding:0;border:1px solid #a89f8c;border-radius:4px;background:#fff;cursor:pointer;font-size:12px;line-height:1}
       .gb2 .gb-redder-add:hover{background:#f6f0e4}
       .gb2 .gb-redder-warn{grid-column:1/-1;margin-top:6px;padding:8px 10px;border-radius:4px;background:#fff3e6;border:1px solid #e3b98a;color:#7a3e0e;font-size:12px;display:flex;flex-direction:column;gap:5px}
@@ -10205,7 +10205,7 @@ async function renderGerdReikninga(t){
       .gb2 .gb-fr{margin-left:auto}
       .gr-modal-bg.boss.gb2 .gr-actions .gr-btn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:8px;font-size:13px}
       .gr-modal-bg.boss.gb2 .gr-actions .gr-btn.gb-obs{border:1px solid #0a0a09;background:linear-gradient(180deg,#3a3732 0%,#23211e 50%,#161513 51%,#1d1b18 100%);color:#f4f1ea;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(0,0,0,.6),0 3px 6px rgba(22,21,19,.35)}
-      .gb2 #gr-save-st{font-size:12px;color:#6f685c}
+      .gb2 #gr-save-st{font-size:12px;color:#5f594e}
       @media(min-width:861px){.gb2 .gb-verk .gb-sec-sub{display:none}.gb2 .gb-verk .gb-caret{display:none}.gb2 .gb-verk .gb-sec-h{cursor:default}}
       @media(max-width:860px){
         .gr-modal-bg.boss.gb2 .gr-modal{grid-template-columns:1fr;grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"hd" "tt" "kpi" "main" "ft";height:100vh;max-height:100vh;border-radius:0}
@@ -12066,7 +12066,7 @@ async function renderGerdReikninga(t){
         .hk-tbl td{padding:5px 6px;border-bottom:1px solid var(--line,#e6e1d6);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
         .hk-tbl td.l{text-align:left;white-space:normal}
         .hk-tbl td.aj{color:var(--muted,#6f685c);font-family:var(--font-mono,ui-monospace,monospace);font-size:12px}
-        .hk-tbl tr.hk-diff td.aj{color:#8f6a1c;font-weight:700}
+        .hk-tbl tr.hk-diff td.aj{color:#7a5a12;font-weight:700}
         .hk-tbl input{width:64px;text-align:right;padding:5px 6px;font:inherit;font-variant-numeric:tabular-nums;background:var(--input-bg,#f6f3ec);border:1px solid var(--edge,#c9c2b3);border-radius:4px;box-shadow:var(--well-shadow,inset 0 2px 3px rgba(22,21,19,.12))}
         .hk-tbl tr.hk-zero td{color:var(--muted-2,#8f8776)}
         .hk-tbl tfoot td{border-bottom:0;font-weight:700;padding-top:8px}
@@ -12603,7 +12603,7 @@ async function renderGerdReikninga(t){
       const skipt = M.rows.some(r => eftir(r));   // einhver vinna er dagsett eftir valinn mánuð
       const ajT = r => (r.l.regla==='fryst' ? '·' : r.v.metrar ? (r.l.stada_nu!=null ? nf(r.l.stada_nu)+' m' : '—') : (r.l.ajour_nu!=null ? nf(r.l.ajour_nu) : '—'))
         + (eftir(r) ? ` <small style="color:var(--muted);font-weight:500" title="Dagsett í Ajour eftir mánaðamót — telst á næsta mánuði">(+${nf(eftir(r))} síðar)</small>` : '')
-        + (r.l.vantar>0 ? ` <small style="color:#8f6a1c;font-weight:600" title="Ajour sýnir færri en síðasti listi. Fyrri talan stendur (Δ 0) og þetta vinnst upp áður en nýtt rukkast.">(${nf(r.l.vantar)} vantar upp)</small>` : '');
+        + (r.l.vantar>0 ? ` <small style="color:#7a5a12;font-weight:600" title="Ajour sýnir færri en síðasti listi. Fyrri talan stendur (Δ 0) og þetta vinnst upp áður en nýtt rukkast.">(${nf(r.l.vantar)} vantar upp)</small>` : '');
       const tip = r => r.l.vantar>0 ? `Ajour sýnir ${nf(r.l.hra)} en síðasti listi ${nf(r.p.stada)} — fyrri talan stendur (Δ 0) og ${nf(r.l.vantar)} vinnast upp áður en nýtt rukkast`
         : r.l.regla==='nu' ? (r.v.metrar ? `Tillaga ${nf(r.l.tillaga)} m = metraskrá stokka + Ajour utan hennar${eftir(r)?', án '+nf(eftir(r))+' m sem eru dagsettir eftir mánaðamót':''}` : `Tillaga ${nf(r.l.tillaga)} = ${nf(r.l.ajour_nu)} kláraðar í Ajour ${eftir(r)?'í lok mánaðar ('+nf(eftir(r))+' dagsettar síðar ekki taldar)':'núna'}${r.l.leidr?' '+pm(r.l.leidr)+' leiðrétting':''}`)
         : r.l.regla==='seinni' ? 'Seinni mánuður er þegar vistaður með þessa línu — ekkert nýtt hér'
@@ -12612,7 +12612,7 @@ async function renderGerdReikninga(t){
         <thead><tr><th class="l">Verk</th><th class="l">Verkliður</th><th>Verð/heild</th><th title="Staðan á síðasta efnislista">Efnislisti ${escapeHtml(fy)}</th><th title="Kláraðar skráningar í Ajour í dag, án þeirra sem eru dagsettar eftir mánuðinn — 2.11: metrar úr metraskrá stokka">${skipt ? 'Ajour í lok mán.' : 'Ajour núna'}</th><th title="Föst leiðrétting á stöðu línunnar">Leiðr.</th><th class="st">Staða í lok ${escapeHtml(manNafn(month))}</th><th>Δ stakar</th><th>Δ heilar</th><th>Upphæð í ${escapeHtml(manNafn(month))}</th></tr></thead>
         <tbody>${M.rows.map(r => `<tr class="${r.sett!=null&&r.sett!==r.l.tillaga?'nle-ed':''}">
           <td class="l">${escapeHtml(r.v.verk_nr)}</td>
-          <td class="l">${escapeHtml(r.v.label)}${r.stud===1?' <span style="color:#8f6a1c;font-size:10.5px">1=1</span>':''}${r.v.metrar?` <button type="button" class="nle-link" data-nle-metrar="1" title="Metrar úr metraskrá stokka og ummálum Ajour-skráninga">📐 metrar</button>`:''}</td>
+          <td class="l">${escapeHtml(r.v.label)}${r.stud===1?' <span style="color:#7a5a12;font-size:10.5px">1=1</span>':''}${r.v.metrar?` <button type="button" class="nle-link" data-nle-metrar="1" title="Metrar úr metraskrá stokka og ummálum Ajour-skráninga">📐 metrar</button>`:''}</td>
           <td>${fmt(r.v.rate)}</td>
           <td class="mut">${nf(r.p.stada)}</td>
           <td class="now">${ajT(r)}</td>
@@ -15395,7 +15395,7 @@ async function renderVerkstadapostur(t){
   const PLATE = 'display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:20px;padding:0 6px;border-radius:2px;border:1px solid #5a4410;background:var(--gold-face,linear-gradient(180deg,#f3dc95,#b8892e));color:#2e2004;font-family:var(--font-mono);font-size:10px;font-weight:700';
   const TITLE = 'font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--ink)';
   const KEY = 'height:30px;padding:0 10px;border:1px solid var(--edge);border-bottom-color:#a89f8c;border-radius:4px;background:linear-gradient(180deg,#fff,#efeae0);box-shadow:inset 0 1px 0 #fff,0 2px 0 #cfc8b9;font:inherit;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer;white-space:nowrap';
-  const chipCss = kind => kind==='red' ? 'background:var(--red-bg);color:var(--red);border:1px solid var(--red-line)' : kind==='green' ? 'background:var(--green-bg,#dfeee4);color:var(--green);border:1px solid #bfd9c8' : kind==='blue' ? 'background:var(--info-bg,#e3ebf7);color:var(--blue);border:1px solid #b9c9df' : 'background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-line)';
+  const chipCss = kind => kind==='red' ? 'background:var(--red-bg);color:var(--red-dark);border:1px solid var(--red-line)' : kind==='green' ? 'background:var(--green-bg,#dfeee4);color:var(--green);border:1px solid #bfd9c8' : kind==='blue' ? 'background:var(--info-bg,#e3ebf7);color:var(--blue);border:1px solid #b9c9df' : 'background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-line)';
   const chip = (txt, kind) => '<span style="display:inline-block;border-radius:3px;padding:2px 8px;font-size:11.5px;font-weight:600;white-space:nowrap;'+chipCss(kind)+'">'+esc(txt)+'</span>';
   $view.innerHTML = '<div style="max-width:980px">'
     + '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px">'
@@ -15584,7 +15584,7 @@ async function renderDrogstod(t){
       '.ds-pk-list{margin-top:6px;border-top:1px dashed var(--line-2)}.ds-pk{display:flex;gap:6px;align-items:flex-start;padding:5px 0;border-top:1px solid var(--line);font-size:12.5px;line-height:1.35}.ds-pk:first-child{border-top:0}.ds-pk-t{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);flex:0 0 auto;padding-top:2px}.ds-pk-x{flex:1;min-width:0;word-break:break-word}.ds-pk button{flex:0 0 auto;height:24px;padding:0 7px;font-size:12px;cursor:pointer}',   // punktar á kúnna-spjaldinu (06.09.2026)
       '@media (max-width:720px){.ds-wrap{padding-bottom:120px}.ds-cap{flex-wrap:wrap}.ds-cap #ds-in{flex:1 1 100%;order:-1;min-width:0}.ds-cap #ds-felag{order:0}.ds-cap #ds-add,.ds-cap #ds-karfa{flex:1 1 auto}}',   // simi: reiturinn a fullri breidd, takkarnir i rod fyrir nedan   // simi: fljotandi takkar (Simi/Tolva-rofi, FAB) hylja ekki sidasta spjaldid
       '.ds-teng{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 12px}',
-      '.ds-chip.bad{background:var(--red-bg);color:var(--red);border-color:var(--red-line)}',
+      '.ds-chip.bad{background:var(--red-bg);color:var(--red-dark);border-color:var(--red-line)}',
       '.ds-empty{padding:22px 14px;text-align:center;color:var(--muted-2);font-style:italic;font-size:12.5px;line-height:1.5}',
       '@media(max-width:900px){.ds-cols{grid-template-columns:1fr}.ds-head h1{font-size:24px}}',
     ].join('\n');
@@ -15805,7 +15805,7 @@ async function renderDrogstod(t){
     const rod = { bad:0, warn:1, ok:2 };
     chips.sort((a,b) => rod[a.k]-rod[b.k]);
     el.innerHTML = '<span style="font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-right:2px">Tengingar</span>'
-      + chips.map(c => '<span class="ds-chip '+c.k+'" title="'+esc(c.tit)+'">'+esc(c.t)+' <small style="font-weight:500;opacity:.85">'+esc(c.s)+'</small></span>').join('');
+      + chips.map(c => '<span class="ds-chip '+c.k+'" title="'+esc(c.tit)+'">'+esc(c.t)+' <small style="font-weight:500">'+esc(c.s)+'</small></span>').join('');
   }
 
   function teikna(){
@@ -20065,7 +20065,7 @@ async function renderDagurinn(t){
       .dg-list li{padding:8px 0;border-bottom:1px solid var(--border,var(--line));font-size:13px;color:var(--text,var(--ink))}
       .dg-list li:last-child{border-bottom:none}
       .dg-li-sub{display:block;font-size:11.5px;color:var(--text-dim,var(--muted));margin-top:2px}
-      .dg-skv{margin:12px 0 0;padding:10px 14px;border:1px solid var(--red);background:var(--red-bg);border-radius:var(--radius-sm);font-size:13px;color:var(--red);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+      .dg-skv{margin:12px 0 0;padding:10px 14px;border:1px solid var(--red);background:var(--red-bg);border-radius:var(--radius-sm);font-size:13px;color:var(--red-dark);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
       .dg-reco-act{cursor:pointer;color:var(--gold-deep);text-decoration:none;font-weight:600}
       .dg-reco-act:hover{text-decoration:underline}
       .dg-ok{color:var(--green);font-weight:600;font-size:13px}
@@ -20074,7 +20074,7 @@ async function renderDagurinn(t){
       .dg-m-from{font-weight:600}
       .dg-m-time{color:var(--text-dim,var(--muted));font-size:11.5px;float:right;font-weight:400}
       .dg-foot{margin-top:10px}
-      .dg-foot a{color:var(--accent,var(--blue));text-decoration:none;font-weight:600;font-size:12.5px;cursor:pointer}
+      .dg-foot a{color:var(--gold-deep,var(--blue-deep));text-decoration:none;font-weight:600;font-size:12.5px;cursor:pointer}
       .dg-foot a:hover{text-decoration:underline}
       .dg-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
       @media (max-width:900px){.dg-grid{grid-template-columns:1fr}}
@@ -20915,7 +20915,7 @@ async function renderVorubirgdir(t){
       .vb-name{font-weight:600;color:var(--text,var(--ink))}
       .vb-desc{font-size:11px;color:var(--text-dim,var(--muted));margin-top:1px}
       .vb-cat{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--bg-2);color:var(--ink-2);white-space:nowrap}
-      .vb-cat.bruna{background:var(--red-bg);color:var(--red)}
+      .vb-cat.bruna{background:var(--red-bg);color:var(--red-dark)}
       .vb-mono{font-variant-numeric:tabular-nums;white-space:nowrap}
       .vb-marg{font-weight:700;font-variant-numeric:tabular-nums}
       .vb-marg.pos{color:var(--green)} .vb-marg.neg{color:var(--red-dark)} .vb-marg.na{color:var(--text-dim,var(--muted-2));font-weight:400}
@@ -21663,7 +21663,7 @@ async function renderNLSH(t){
       .nl-note-send{align-self:flex-start}
       .nl-day-range{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px}
       .nl-range-btn{padding:5px 12px;border-radius:7px;border:1px solid var(--border,var(--edge));background:var(--card-bg,#fff);color:var(--text,var(--ink));font:inherit;font-size:12px;font-weight:600;cursor:pointer}
-      .nl-range-btn.active{background:var(--accent,var(--blue));color:#fff;border-color:var(--accent,var(--blue))}
+      .nl-range-btn.active{background:var(--gold-deep,var(--blue-deep));color:#fff;border-color:var(--gold-deep,var(--blue-deep))}
       .nl-week-details summary::-webkit-details-marker{display:none}
       .nl-week-details summary:before{content:'▸ ';color:var(--text-dim,var(--muted))}
       .nl-week-details[open] summary:before{content:'▾ '}
@@ -22021,7 +22021,7 @@ async function renderVerdskra(t){
     <style>
       .vs-tabs{display:flex;gap:6px;margin:14px 0 12px;flex-wrap:wrap}
       .vs-tab{padding:8px 14px;background:var(--card-bg,#fff);border:1px solid var(--border,var(--edge));border-radius:8px;color:var(--text,var(--ink));cursor:pointer;font-size:13px;font-weight:600}
-      .vs-tab-active{background:var(--accent,var(--blue));color:#fff;border-color:var(--accent,var(--blue))}
+      .vs-tab-active{background:var(--gold-deep,var(--blue-deep));color:#fff;border-color:var(--gold-deep,var(--blue-deep))}
       .vs-table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card-bg,#fff);border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
       /* wide tables (e.g. 14-col Per verkstað) overflowed and overlapped — scroll instead */
       .vs-table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:12px}
@@ -24180,7 +24180,7 @@ function renderYfirlit(t){
         const subEl = document.getElementById('yf-maett-sub');
         if (stale) {
           const ageDays = Math.floor(ageHours / 24);
-          subEl.innerHTML = `<span style="color:var(--red-line);font-weight:700">⚠ Gögn ${ageDays} daga gömul</span> · scraper liggur niðri`;
+          subEl.innerHTML = `<span style="color:var(--red-dark);font-weight:700">⚠ Gögn ${ageDays} daga gömul</span> · scraper liggur niðri`;
         } else {
           subEl.textContent = mætt.length ? mætt.length+' í vinnu núna' : (hætt.length+' lokuðu deginum');
         }
@@ -26258,7 +26258,7 @@ function renderStillingar(){
     <div class="card tab-row" data-tabid="${t.id}" style="margin-bottom:8px;padding:10px 12px">
       <div style="display:flex;align-items:center;gap:10px">
         <button class="tab-drag" title="Færa" style="background:transparent;border:0;color:var(--muted);font-size:18px;cursor:grab;padding:0 4px;line-height:1">⋮⋮</button>
-        <strong style="flex:1;${t.hidden?'opacity:.4;text-decoration:line-through':''}">${escapeHtml(t.icon||'•')} ${escapeHtml(t.label)}</strong>
+        <strong style="flex:1;${t.hidden?'color:var(--muted);text-decoration:line-through':''}">${escapeHtml(t.icon||'•')} ${escapeHtml(t.label)}</strong>
         <button class="btn ghost" data-vistab="${t.id}" title="${t.hidden?'Sýna':'Fela'}" style="padding:6px 10px;min-width:44px">${t.hidden?'🙈':'👁'}</button>
         <button class="btn ghost" data-edittab="${t.id}" style="padding:6px 10px">Breyta</button>
         ${state.tabs.length>1?`<button class="btn danger" data-deltab="${t.id}" style="padding:6px 10px">Eyða</button>`:''}

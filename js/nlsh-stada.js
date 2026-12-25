@@ -156,7 +156,7 @@
   async function loadStada(){
     stadaGrind();
     const sel=document.getElementById('nl-stada-man'), t=document.getElementById('nl-stada-t'); if(!sel||!t) return;
-    t.innerHTML='<div style="padding:10px;color:#94a3b8;font-size:12px">Sækir…</div>';
+    t.innerHTML='<div style="padding:10px;color:#4b5568;font-size:12px">Sækir…</div>';
     try{ const r=await fetch('/api/nlsh-stada?til='+encodeURIComponent(sel.value)); const d=await r.json(); if(!r.ok||d.error) throw new Error(d.error||('HTTP '+r.status)); stadaTeikna(d); msgSet(''); }
     catch(e){ t.innerHTML='<div style="padding:10px;color:#b91c1c;font-size:12px">Villa: '+String(e.message).replace(/[<>]/g,'')+'</div>'; stadaGogn=null; }
   }

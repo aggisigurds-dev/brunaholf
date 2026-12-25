@@ -48,12 +48,12 @@
   --ink:#161513;
   --ink-2:#4a463f;
   --text:#161513;
-  --muted:#6f685c;         /* 5.3:1 — gólf fyrir gagnatexta */
-  --muted-2:#8f8776;       /* AÐEINS placeholders/skil, aldrei gögn */
-  --text-dim:#6f685c;      /* 18.11.2026: var #8f8776 = 3,56:1 á hvítu. Sama gildi og --muted, gólf fyrir gagnatexta. */
+  --muted:#5f594e;         /* ≥ 5.4:1 á rjóma/gráum flötum — gólf fyrir gagnatexta */
+  --muted-2:#656056;       /* placeholders og dauf texti; ≥ 4.9:1 á ljósum flötum */
+  --text-dim:#5f594e;      /* sama gólf og --muted */
   --on-dark:#f4f1ea;
   --on-dark-soft:#c8c1b1;
-  --on-dark-mute:#8f8776;
+  --on-dark-mute:#b0a898;  /* ≥ 6.2:1 á svörtu stáli, líka á #2a2823 */
 
   /* --- svart stál (umgjörð: topbar, hliðarstika, dökk spjöld) --- */
   --black-950:#050505; --black-900:#0a0a09; --black-800:#0f0f0e;
@@ -68,8 +68,8 @@
   --gold-500:#c9a54a; --gold-600:#b8892e; --gold-700:#a87b1f; --gold-800:#8f6a1c;
   --gold-900:#5a4410; --gold-950:#3e2c06;
   --gold:#c9a54a;          /* gull sem litur (LED, kicker á dökku) */
-  --gold-deep:#8f6a1c;     /* gull sem TEXTI á rjóma (4.6:1) */
-  --gold-ink:#8a6a1c;
+  --gold-deep:#7a5a12;     /* gull sem TEXTI á rjóma (≥ 5.6:1) */
+  --gold-ink:#7a5a12;
   --accent:#b8892e;
   --ember:#ff4a17;         /* lógó-logi. AÐEINS lógó. */
 
@@ -79,9 +79,10 @@
   --red-dark:#8a3d1e;
   --green:#2f7a4a;
   --green-lit:#4fc47a;     /* LED á dökku */
-  --blue:#5980a6;          /* stálblár: vistað / í vinnslu */
+  --blue:#5980a6;          /* stálblár: vistað / í vinnslu — FLÖTUR og rammi, ekki texti á ljósu (3,8:1) */
+  --blue-text:#3d6488;     /* stálblár sem TEXTI á ljósu: ≥ 5:1 á rjóma og --blue-bg */
   --blue-deep:#2a4763;
-  --warn:#8a6a1c;          /* ósent / bíður (gull-blek) */
+  --warn:#7a5a12;          /* ósent / bíður (gull-blek) */
   --warn-bg:#fdf6e8;
   --warn-line:#e2c887;
   --red-bg:#fdeceb;
@@ -322,7 +323,7 @@ button:focus-visible{outline:2px solid var(--gold-500);outline-offset:2px}
 .boss-plate{display:inline-flex;align-items:center;font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:.14em;padding:2px 7px;border:1px solid #7a5a12;border-radius:var(--radius-xs);color:#3e2c06;text-shadow:0 1px 0 rgba(255,255,255,.45);background:var(--gold-plate);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 0 rgba(60,40,0,.4),0 1px 2px rgba(60,40,0,.3);line-height:1.4}
 .boss-plate.dark{color:#e2c46f;background:linear-gradient(180deg,#2a2823,#161513);border-color:rgba(201,165,74,.5);text-shadow:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .boss-tag{display:inline-flex;align-items:center;font-family:var(--font-mono);font-size:9.5px;font-weight:600;padding:2px 6px;border:1px solid var(--line-2);border-radius:var(--radius-xs);color:var(--muted);line-height:1.4;background:transparent}
-.boss-tag.dark{border-color:#3a372f;color:#8f8776}
+.boss-tag.dark{border-color:#3a372f;color:var(--on-dark-mute)}
 .boss-slab{background:var(--slab-bg);border:1px solid #000;border-top:3px solid transparent;border-image:var(--gold-line) 1;border-image-width:3px 0 0 0;border-radius:var(--radius);color:var(--on-dark);box-shadow:var(--slab-shadow)}
 .boss-kpi{position:relative;padding:16px 18px 15px;background:var(--kpi-bg);border:1px solid var(--line-2);border-top:3px solid transparent;border-image:var(--gold-line) 1;border-image-width:3px 0 0 0;border-radius:var(--radius-sm);box-shadow:var(--kpi-shadow)}
 .boss-kpi .k-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -334,7 +335,7 @@ button:focus-visible{outline:2px solid var(--gold-500);outline-offset:2px}
 .boss-kpi.dark .k-label{color:var(--gold-500)}
 .boss-kpi.dark .k-num{color:var(--gold-300);text-shadow:0 1px 0 rgba(0,0,0,.9)}
 .boss-kpi.dark .k-meta{color:var(--on-dark-soft)}
-.boss-kpi.dark .boss-tag{border-color:#3a372f;color:#8f8776}
+.boss-kpi.dark .boss-tag{border-color:#3a372f;color:var(--on-dark-mute)}
 
 /* Takkar — ivory / obsidian / gold (+ sm / lg) */
 .boss-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:var(--btn-h);padding:0 14px;border-radius:var(--radius-sm);font-family:var(--font-ui);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;line-height:1;text-decoration:none;box-sizing:border-box}
@@ -476,7 +477,7 @@ aside.sidebar::-webkit-scrollbar-thumb{background:#2a2823;border-radius:3px}
 .tab-v.active .tc{color:var(--ink)}
 .nav-section-label{font-family:var(--font-ui);font-weight:700;font-size:9.5px;color:var(--gold-500);letter-spacing:.2em;text-transform:uppercase;padding:14px 18px 6px;margin:0}
 .nav-sep{height:1px;background:rgba(255,255,255,.06);margin:8px 12px;box-shadow:0 1px 0 rgba(0,0,0,.8)}
-.tab-sep{color:#8f8776;padding:9px 18px 5px}
+.tab-sep{color:var(--on-dark-mute);padding:9px 18px 5px}
 .tab-sep .sep-line{opacity:.12}
 /* Flokka-yfirlína (07.10.2026, ósk Agnars: „svona flokka yfirlínur eins og á Slökkvitæki")
    — gull ◆ + hástafir með .2em bili, sama snið og .nav-section-label (SALA · VIÐSKIPTAVINIR).
@@ -660,7 +661,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--gold-600)}
 /* CG-merki (reikni-auðkenni) → mono-plata í horni KPI-spjalds */
 body .cg-badge{position:absolute;top:13px;right:14px;z-index:4;font:600 9.5px/1.4 var(--font-mono);letter-spacing:.02em;color:var(--muted);background:transparent;border:1px solid var(--line-2);border-radius:var(--radius-xs);padding:2px 6px;cursor:pointer;opacity:1;transition:color .12s,border-color .12s}
 body .cg-badge:hover{color:var(--gold-deep);border-color:var(--gold-500)}
-body .cg-hero .cg-badge,body .boss-kpi.dark .cg-badge{color:#8f8776;background:transparent;border-color:#3a372f}
+body .cg-hero .cg-badge,body .boss-kpi.dark .cg-badge{color:var(--on-dark-mute);background:transparent;border-color:#3a372f}
 body .cg-hero .cg-badge:hover,body .boss-kpi.dark .cg-badge:hover{color:var(--gold-300);border-color:var(--gold-500)}
 body .cg-row-focus{outline:2px solid var(--gold-500);outline-offset:-2px}
 
@@ -757,7 +758,7 @@ body .hub-sync select{background:transparent;border:0;box-shadow:none;padding:2p
    fara 60px lengra inn svo lanan sé laus. Litir: rautt = eina merkið sem kallar á viðbrögð. */
 .ky-st{display:inline-flex;align-items:center;gap:5px;height:19px;padding:0 8px 0 7px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--ink-2);font-size:10px;font-weight:600;letter-spacing:.01em;white-space:nowrap;line-height:1;flex:0 0 auto;max-width:112px;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;cursor:default}
 .ky-st b{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
-.ky-st-ogreitt{border-color:var(--red-line);background:var(--red-bg);color:var(--red)}
+.ky-st-ogreitt{border-color:var(--red-line);background:var(--red-bg);color:var(--red-dark)}
 .ky-st-liklega{border-color:var(--green-line);border-style:dashed;color:var(--green)}
 .ky-st-payday{border-color:var(--warn-line);background:var(--warn-bg);color:var(--gold-800)}
 .ky-st-osent{border-color:var(--line-2);background:var(--blue-bg);color:var(--blue-deep)}
@@ -1123,7 +1124,7 @@ body[data-skin="brunaholf"][data-v3] .nl-card-l{font-size:12px;letter-spacing:0;
 body[data-skin="brunaholf"][data-v3] .nl-dk-b{background:#eef3fb}
 body[data-skin="brunaholf"][data-v3] .nl-dk-r.na span, body[data-skin="brunaholf"][data-v3] .nl-dk-r.na em, body[data-skin="brunaholf"][data-v3] .nl-um td.nl-um-na{color:#51607d}
 body[data-skin="brunaholf"][data-v3] .nl-range-btn.active{background:#071c3e;border-color:#071c3e;color:#fff}
-body[data-skin="brunaholf"][data-v3] .nl-sec-st[style*="#94a3b8"]{color:#51607d!important}
+body[data-skin="brunaholf"][data-v3] .nl-sec-st[style*="#94a3b8"],body[data-skin="brunaholf"][data-v3] .nl-sec-st[style*="#4b5568"]{color:#51607d!important}
 body[data-skin="brunaholf"][data-v3] .nl-sec-st[style*="#16a34a"]{color:#0b7a3b!important}
 body[data-skin="brunaholf"][data-v3] .boss-monotag, body[data-skin="brunaholf"][data-v3] .boss-perotag, body[data-skin="brunaholf"][data-v3] .boss-badge.ky-num:not(.ogreitt):not(.osent):not(.greitt), body[data-skin="brunaholf"][data-v3] .lbl{background:#eef3fb;color:#334a70;border-color:#dce5f2}
 body[data-skin="brunaholf"][data-v3] .ky-wsm.ky-wsb, body[data-skin="brunaholf"][data-v3] .kyf-hidden-toggle{background:#fff;border-color:#dce5f2;color:#334a70}
@@ -1133,7 +1134,7 @@ body[data-skin="brunaholf"][data-v3] .boss-btn.obsidian{color:#fff}
 body[data-skin="brunaholf"][data-v3] .card.card--hero, body[data-skin="brunaholf"][data-v3] .card.card--sub{background:#fff}
 body[data-skin="brunaholf"][data-v3] .sh-r{font-family:inherit}
 body[data-skin="brunaholf"][data-v3] .genlysing{background:#f6faff}
-body[data-skin="brunaholf"][data-v3] [style^="color:#8f6a1c"], body[data-skin="brunaholf"][data-v3] [style*=";color:#8f6a1c"]{color:#8f5500!important}
+body[data-skin="brunaholf"][data-v3] :is([style^="color:#7a5a12"],[style*=";color:#7a5a12"],[style^="color:#8f6a1c"],[style*=";color:#8f6a1c"]){color:#8f5500!important}
 body[data-skin="brunaholf"][data-v3] td[style*="JetBrains"]{font-family:inherit!important}
 body[data-skin="brunaholf"][data-v3] .nl-kort-t, body[data-skin="brunaholf"][data-v3] .nl-kort-b, body[data-skin="brunaholf"][data-v3] .nl-kort-notch, body[data-skin="brunaholf"][data-v3] .nl-kort-map{border-color:#dce5f2}
 body[data-skin="brunaholf"][data-v3] .nl-kort-t, body[data-skin="brunaholf"][data-v3] .nl-kort-t small, body[data-skin="brunaholf"][data-v3] .nl-kort-b{font-family:Poppins,system-ui,sans-serif}

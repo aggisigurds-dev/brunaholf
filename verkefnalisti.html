@@ -15,7 +15,7 @@
 <style>
   :root {
     --bg:var(--blue-bg); --panel:#fff; --panel-2:var(--blue-bg); --line:var(--blue-bg);
-    --fg:var(--blue-deep); --muted:var(--blue);
+    --fg:var(--blue-deep); --muted:var(--blue-text);
     --ok:var(--green); --amber:var(--red); --red:var(--red); --brand:var(--red); --blue:var(--blue);
   }
   * { box-sizing:border-box; }
@@ -152,7 +152,7 @@
   .cat-chip { display:inline-flex; align-items:center; gap:5px; padding:5px 11px; border:1px solid var(--line); border-radius:99px; font-size:12px; font-weight:600; color:var(--muted); background:#fff; cursor:pointer; user-select:none; transition:all .12s; }
   .cat-chip:hover { border-color:var(--blue-bg); background:var(--blue-bg); }
   .cat-chip.active { background:var(--fg); color:#fff; border-color:var(--fg); }
-  .cat-chip .cnt { font-variant-numeric:tabular-nums; opacity:.7; font-size:11px; }
+  .cat-chip .cnt { font-variant-numeric:tabular-nums; font-size:11px; }
 
   /* Vefur-flipar (29.10.2026, verk 809627e5): Brunahólf / Slökkvitæki / Sameiginlegt fyrir ofan
      flokkasíuna. Eigin flokkur (ekki .cat-chip) því applyCatFilter slekkur á „active" á öllu .cat-chip. */
@@ -163,7 +163,7 @@
   .vefur-tab:hover { border-color:var(--blue-bg); background:var(--blue-bg); }
   .vefur-tab.active { background:var(--fg); color:#fff; border-color:var(--fg); }
   .vefur-tab:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
-  .vefur-tab .cnt { font-variant-numeric:tabular-nums; opacity:.7; font-size:11.5px; font-weight:600; }
+  .vefur-tab .cnt { font-variant-numeric:tabular-nums; font-size:11.5px; font-weight:600; }
 
   /* Short request-id badge — so a project can be pointed at directly ("check #94295522")
      instead of describing it in prose. Click to copy the full id. */
@@ -172,16 +172,16 @@
 
   /* Category badge on task row */
   .cat-badge { display:inline-block; padding:1.5px 7px; border-radius:99px; font-size:10px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; margin-right:6px; vertical-align:middle; }
-  .cat-utlit    { background:var(--blue-bg); color:var(--red); }
+  .cat-utlit    { background:var(--blue-bg); color:var(--red-dark); }
   .cat-customer { background:var(--blue-bg); color:var(--blue-deep); }
   .cat-skjol    { background:var(--warn-bg); color:var(--red-dark); }
-  .cat-reikning { background:var(--green-bg); color:var(--green); }
+  .cat-reikning { background:var(--green-bg); color:#1e5c34; }
   .cat-bakendi  { background:var(--blue-bg); color:var(--blue-deep); }
-  .cat-oryggi   { background:var(--red-bg); color:var(--red); }
+  .cat-oryggi   { background:var(--red-bg); color:var(--red-dark); }
   .cat-vefryni  { background:var(--blue-bg); color:var(--blue-deep); }
   .cat-listi    { background:var(--blue-bg); color:var(--blue-deep); }
   .cat-allt     { background:var(--blue-bg); color:var(--blue-deep); }
-  .cat-sala     { background:var(--green-bg); color:var(--green); }
+  .cat-sala     { background:var(--green-bg); color:#1e5c34; }
   .cat-utkall   { background:var(--warn-bg); color:var(--red-dark); }
   .cat-gagnaheilbrigdi { background:var(--warn-bg); color:var(--red-dark); }
   .cat-frontend { background:var(--blue-bg); color:var(--blue-deep); }
@@ -189,7 +189,7 @@
   .cat-kerfi    { background:var(--blue-bg); color:var(--blue-deep); }
   /* 08.11.2026: 24 verk báru `villa` án þess að flokkurinn væri til hér — merkið birtist
      ómerkt og datt úr síunni. Rauður eins og oryggi, því hvort tveggja er „eitthvað er að". */
-  .cat-villa    { background:var(--red-bg); color:var(--red); }
+  .cat-villa    { background:var(--red-bg); color:var(--red-dark); }
   /* Vefur-merki á röð (aðeins Brunahólf / Slökkvitæki; „Sameiginlegt" er sjálfgefið og fær ekkert merki) */
   .vef-brunaholf    { background:var(--blue-bg); color:var(--blue-deep); }
   .vef-slokkvitaeki { background:var(--warn-bg); color:var(--red-dark); }
@@ -210,7 +210,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/theme.css?v=20261224s">
+<link rel="stylesheet" href="/css/theme.css?v=20261225c">
   <script src="/js/dags-snid.js?v=20260918b"></script>
 </head>
 <body>
