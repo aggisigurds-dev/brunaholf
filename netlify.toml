@@ -161,6 +161,11 @@
   status = 200
 
 [[redirects]]
+  from = "/api/tekju-talning"
+  to = "/.netlify/functions/tekju-talning"
+  status = 200
+
+[[redirects]]
   from = "/api/maeting"
   to = "/.netlify/functions/timavera-maeting"
   status = 200

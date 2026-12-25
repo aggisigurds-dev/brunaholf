@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#edf4fc">
+<meta name="referrer" content="same-origin">
+<link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png">
+<title>Tekjusamanburður · Heimdall</title>
+<link rel="icon" href="./icon-192.png">
+<link rel="stylesheet" href="./samanburdur.css">
+<script src="/js/vistun-taekja.js?v=20261217b"></script>
+<script type="module" src="./samanburdur.js"></script>
+</head>
+<body>
+<header class="top">
+<a class="btn" href="./">← Heimdall</a>
+<div class="stillingar">
+<label>Ár <select id="ar"></select></label>
+<button type="button" id="vsk" aria-pressed="true">Með VSK</button>
+<button type="button" id="uppfaera" class="adal">Uppfæra</button>
+</div>
+</header>
+<main>
+<h1 id="titill">Tekjusamanburður</h1>
+<p id="stada" role="status">Sæki tölur…</p>
+<div id="heild"></div>
+<div id="yfirtaka"></div>
+<div id="manudir"></div>
+<div id="talning"></div>
+<div id="lidir"></div>
+<div id="bh"></div>
+<div id="skyringar"></div>
+</main>
+<div id="tip" hidden></div>
+</body></html>

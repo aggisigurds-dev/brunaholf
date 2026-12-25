@@ -1,5 +1,5 @@
-const cacheName='heimdall-shell-12', base=self.registration.scope;
-const core=['./','app.js','uppsetning.js','gogn.js','drive.js','bokhald.js','seljendur.js','style.css','icons.js','reader.js','bifrost.webp','icon-192.png','icon-512.png','app.webmanifest','vendor/ui.woff2','vendor/title.woff2','vendor/tesseract.min.js'];
+const cacheName='heimdall-shell-13', base=self.registration.scope;
+const core=['./','app.js','uppsetning.js','gogn.js','drive.js','bokhald.js','seljendur.js','samanburdur.js','samanburdur.css','style.css','icons.js','reader.js','bifrost.webp','icon-192.png','icon-512.png','app.webmanifest','vendor/ui.woff2','vendor/title.woff2','vendor/tesseract.min.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(core)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  for(const k of await caches.keys()) if(k.startsWith('heimdall-shell-')&&k!==cacheName)await caches.delete(k);

@@ -1,0 +1,43 @@
+/* Tekjusamanburður — ljós grunnur, árið á undan appelsínugult, valda árið blátt (litapar sannreynt fyrir litblindu) */
+:root{--ink:#102749;--mid:#516b8a;--line:#e2eaf4;--border:#ccdaeb;--a:#eb6834;--b:#2a78d6;--upp:#0b6b2c;--nidur:#a32d2d}
+*{box-sizing:border-box}
+body{margin:0;background:#eff4fb;color:var(--ink);font:14px/1.45 Inter,Arial,sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+.top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:8px 12px;background:#fff;border-bottom:1px solid var(--border)}
+.stillingar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn,button,select{font:inherit;color:var(--ink);background:#fff;border:1px solid #bfcee2;border-radius:9px;padding:8px 12px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.adal{background:#0754ba;border-color:#0754ba;color:#fff;font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:16px 12px 60px}
+h1{font:600 26px/1.15 Georgia,serif;margin:6px 0 4px}
+h2{font:600 20px/1.2 Georgia,serif;margin:28px 0 8px}
+h3{font-size:14px;margin:0 0 6px}
+p{margin:6px 0;color:var(--mid);font-size:13px}
+.kort{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;box-shadow:0 2px 6px #203f6e0a}
+.flisar{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.flisar .kort{margin:0}
+.flis b{display:block;font-size:28px;line-height:1.15;font-weight:650}
+.flis .fyrra{color:var(--mid);font-size:13px}
+.upp{color:var(--upp);font-weight:650}.nidur{color:var(--nidur);font-weight:650}
+.tveir{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px}
+.tveir .kort{margin:0;min-width:0}
+.skyring{display:flex;gap:14px;font-size:12.5px;color:var(--mid);margin:0 0 6px;flex-wrap:wrap}
+.skyring i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+svg.graf{display:block;width:100%;height:auto;overflow:visible}
+svg.graf text{font-size:11px;fill:var(--mid)}
+svg.graf .net{stroke:var(--line);stroke-width:1}
+svg.graf .grunn{stroke:#9db0c8;stroke-width:1}
+svg.graf .yfirtaka{stroke:var(--mid);stroke-width:1;stroke-dasharray:3 3}
+svg.graf .fl:hover{opacity:.8}
+.strik{margin:10px 0;border-bottom:1px solid var(--line);padding-bottom:8px}
+.strik .haus{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.strik .rond{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mid);margin-top:3px}
+.strik .rond span{height:10px;border-radius:0 4px 4px 0;min-width:1px;flex:none}
+.skrun{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--mid);font-weight:600}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff}
+tr.alls td{font-weight:700;border-top:2px solid var(--border)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.villa{color:var(--nidur)}
+#tip{position:fixed;z-index:20;background:#102749;color:#fff;padding:6px 9px;border-radius:8px;font-size:12px;pointer-events:none;white-space:pre-line;max-width:260px}

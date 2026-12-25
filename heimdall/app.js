@@ -5,7 +5,8 @@ import icons from './icons.js'
 import {firmKey,firms,isExpenseDocument} from './gogn.js'
 let shared={}
 const invoiceLink=()=>'<a class="financeLink" href="./fjarmal.html?tab=sala'+(firmKey(prefs.company)?'&company='+firmKey(prefs.company):'')+'">'+ic('FileText',20)+' Sölureikningar '+ic('ArrowRight',16)+'</a>'
-const finance=()=>invoiceLink()+'<a class="financeLink" href="./fjarmal.html'+(firmKey(prefs.company)?'?company='+firmKey(prefs.company):'')+'">'+ic('BookOpen',20)+' Fjármál '+ic('ArrowRight',16)+'</a>'
+const compareLink=()=>'<a class="financeLink" href="./samanburdur.html">'+ic('BookOpen',20)+' Tekjusamanburður ára '+ic('ArrowRight',16)+'</a>'
+const finance=()=>compareLink()+invoiceLink()+'<a class="financeLink" href="./fjarmal.html'+(firmKey(prefs.company)?'?company='+firmKey(prefs.company):'')+'">'+ic('BookOpen',20)+' Fjármál '+ic('ArrowRight',16)+'</a>'
 function partyLink(d){
  const firm=firmKey(d.company),year=Number(d.date?.slice(0,4)),now=new Date().getFullYear()
  return !d.demo&&isExpenseDocument(d)&&firm&&(year===now||year===now-1)?'./fjarmal.html?tab=adilar&company='+firm+'&year='+year+'#local:'+encodeURIComponent(d.id):''
