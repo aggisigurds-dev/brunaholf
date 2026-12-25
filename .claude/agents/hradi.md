@@ -51,7 +51,7 @@ grep -n -A3 "setInterval" <síða>.html      # …og hvað kallar það á?
 
 | Fyrirbæri | Mæling | Athugasemd |
 |---|---|---|
-| `brunaholf/index.html` | **2,08 MB**, 0,55 MB á vírnum (mælt 24.12.2026) | Ein skrá, 27.141 lína (leiðrétt 24.12.2026: hér stóð 1,29 MB, mælt 01.08) |
+| `brunaholf/index.html` | **225 KB** eftir klofninginn 25.12.2026 (var 2,08 MB) | Föllin eru í `hub/*.js` og geymast í vafranum. Óbreytt forsíða svaraði 304 (0 bætum) ÁÐUR líka: ávinningurinn er eftir birtingu, ekki í hverri opnun |
 | slokkvitaeki JS alls | **3,13 MB** á vírnum í 7 bundlum (mælt 24.12.2026) | `_bundle-4` 1,28 MB · `_bundle-3` 1,14 MB · `_bundle-1` 0,51 MB (leiðrétt 24.12.2026: hér stóð 964 KB í 6 bundlum, mælt 01.08) |
 | `/api/data-sources-status` | **3,05 s** | Hægasti endapunkturinn — ~12 fyrirspurnir + HEAD-talningar |
 | `/api/veidin` | 1,26 s | Les 5 sýnir sem víkka í `customer_documents` |
@@ -65,7 +65,8 @@ grep -n -A3 "setInterval" <síða>.html      # …og hvað kallar það á?
 2. **Ósíuð Realtime-áskrift.** Var áður á ÖLLU `schema:'public'` — hver Slökkvitæki-flipi
    fékk hverja breytingu í Brunahólfs-töflum líka. **Lagað 2026-08-01** (`js/db.js`,
    skorðað við töflurnar í `RT_TABLES`, 7 talsins 24.12.2026, + veldisvaxandi endurtenging). (leiðrétt 24.12.2026: hér stóð „5 töflur“)
-3. **Risaskrár.** `index.html` berst í heilu lagi til hvers notanda: 2,08 MB (mælt 24.12.2026; 2,17 MB 03.12, 1,95 MB 16.10, 1,29 MB 01.08). (leiðrétt 24.12.2026: hér stóð 2,17 MB sem gildandi tala)
+3. **Risaskrár.** `index.html` barst í heilu lagi eftir hverja birtingu sem breytti henni (162 af 311 birtingum á 30 dögum til 25.12.2026). Klofin 25.12.2026 með
+   `tools/kljufa-hub.cjs`; prófið `test/kljufa-hub.test.js` fellur fari hún aftur yfir 400 KB.
 4. **Sýnir sem víkka út.** `v_veidin_*` og `v_bundle_coverage` byggja á
    `customer_documents` — verða hægar undir álagi. Endurbyggðu úr grunntöflum ef þarf.
 5. **Aðallykill sem nýtist ekki.** Samanburður á tveimur bigint-dálkum sem `::text` slekkur á lyklinum: `v_thjonusta_stada` las
@@ -97,8 +98,8 @@ meðaltali.
 INP leysti FID af hólmi í mars 2024; þröskuldarnir hafa staðið óbreyttir síðan.
 Til að standast þarf **75 % heimsókna** að vera í græna flokknum.
 
-**Af hverju þetta á sérstaklega við hér:** `brunaholf/index.html` er 2,08 MB (mælt 24.12.2026) í
-einni skrá og slokkvitaeki hleður 3,13 MB af JS á vírnum í sjö bundlum (leiðrétt 24.12.2026: hér stóð 2,17 MB og 964 KB í sex). Það er LCP-vandi,
+**Af hverju þetta á sérstaklega við hér:** hubbinn þáttar 2,08 MB af kóða við opnun (í `hub/*.js` síðan 25.12.2026)
+og slokkvitaeki hleður 3,13 MB af JS á vírnum í sjö bundlum (leiðrétt 24.12.2026: hér stóð 2,17 MB og 964 KB í sex). Það er LCP-vandi,
 ekki TTFB-vandi — endapunkturinn getur svarað á 200 ms og síðan samt verið
 fjórar sekúndur að teiknast á síma yfir 5G. **Mældu á síma, ekki á PC-inum.**
 Agnar vinnur á Samsung S26 úti á vettvangi; það er viðmiðunartækið.

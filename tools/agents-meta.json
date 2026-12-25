@@ -200,11 +200,11 @@
       "flokkur": "len",
       "serhaefing": [
         "Hvaða síður og flipar eru til í hub-num og hvernig þær tengjast",
-        "Hvar eitthvað í viðmótinu býr (index.html)",
+        "Hvar eitthvað í viðmótinu býr (hub/*.js, index.html)",
         "Bæta við flipa eða breyta síðu"
       ],
       "aldrei": [
-        "Lesa index.html í heilu lagi"
+        "Lesa index.html eða hub/sameiginlegt.js í heilu lagi"
       ]
     },
     "joker": {

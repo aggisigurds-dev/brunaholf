@@ -3,7 +3,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
-const H = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').replace(/\r\n/g, '\n');
+const H = require('../tools/kljufa-hub.cjs').hubTexti();   // allur kóði hubbsins, líka hub/
 const F = fs.readFileSync(path.join(__dirname, '..', 'netlify', 'functions', 'krofu-yfirlit-bru.js'), 'utf8');
 const a = H.indexOf('  function kyfOmaelt('), b = H.indexOf('\n  }\n', a);
 const omaelt = vm.runInNewContext('(' + H.slice(a, b + 4).trim() + ')');

@@ -48,7 +48,7 @@ test('enginn dregur mánuði frá deginum í dag með setMonth án þess að set
   const rot = path.join(__dirname, '..');
   const skrar = ['index.html', ...fs.readdirSync(path.join(rot, 'netlify/functions')).filter((f) => f.endsWith('.js')).map((f) => 'netlify/functions/' + f)];
   for (const f of skrar) {
-    const t = fs.readFileSync(path.join(rot, f), 'utf8');
+    const t = f === 'index.html' ? require('../tools/kljufa-hub.cjs').hubTexti() : fs.readFileSync(path.join(rot, f), 'utf8');
     for (const m of t.matchAll(/set(?:UTC)?Month\([^;\n]{0,60}?get(?:UTC)?Month\(\) - /g)) {
       const lina = t.slice(t.lastIndexOf('\n', m.index) + 1, t.indexOf('\n', m.index));
       assert.match(lina, /set(UTC)?Date\(1\)/, f + ': ' + lina.trim().slice(0, 160));

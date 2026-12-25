@@ -14,14 +14,14 @@ description: >
 
 # Add a feature — Brunahólf hub
 
-No framework, no build step. A feature is edits to `index.html` (a tab) and/or a new
-`netlify/functions/*.js` (an endpoint). `index.html` is ~2.08 MB (24.12.2026; leiðrétt 24.12.2026: hér stóð 1.29) — **grep first,
-never read it whole.**
+No framework, no build step. A feature is edits to `index.html` + `hub/*.js` (a tab) and/or a new
+`netlify/functions/*.js` (an endpoint). Since 25.12.2026 the hub's functions live in `hub/` (CLAUDE.md, „Hvar kóði hubbsins býr“);
+find one with `node tools/kljufa-hub.cjs --hvar <name>` — **grep first, never read the big files whole.**
 
 ## New tab
-1. Add an entry to **`DEFAULT_STATE.tabs`** (`grep DEFAULT_STATE`, index.html:1677 on 24.12.2026): `{ id, label, … }`.
-2. Write a **`renderXxx(t)`** function further down.
-3. Hook it into the dispatcher **`render()`** (`if(t.id==='xxx') return renderXxx(t)`, index.html:3070) so the id routes to your
+1. Add an entry to **`DEFAULT_STATE.tabs`** (`grep DEFAULT_STATE index.html`): `{ id, label, … }`.
+2. Write a **`renderXxx(t)`** function in the core script in `index.html`, then run `node tools/kljufa-hub.cjs`: it moves the function to `hub/`.
+3. Hook it into the dispatcher **`render()`** (`if(t.id==='xxx') return renderXxx(t)`, `node tools/kljufa-hub.cjs --hvar render`) so the id routes to your
    renderer (leiðrétt 24.12.2026: hér stóð `renderTab(t)`, that function does not exist). A tab under Daglegt or Vinna also needs its id in
    the `data-v3` list there, or it shows the old Boss look.
 4. Deep-link is `/#<id>` (also works inside `?embed=1`).

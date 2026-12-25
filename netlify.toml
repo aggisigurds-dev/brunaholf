@@ -8,7 +8,9 @@
   # 16.12.2026 (a66d3547): þáttunarprófið keyrir FYRST. 15.12. fór index.html með ómerktum árekstrarmerkjum (<<<<<<<) í
   # loftið og hubbinn var auður þar til næsta commit (villur #2302/#2303); CI keyrir samhliða og stöðvar ekki birtingu.
   # Falli prófið birtist ekkert nýtt og síðasta góða útgáfa stendur — sama regla og build-dist.js hjá slokkvitaeki.
-  command = "node tools/check-inline-js.cjs && printf '{\"commit\":\"%s\",\"time\":\"%s\"}\\n' \"$(git rev-parse --short=7 HEAD)\" \"$(date -u +%Y-%m-%dT%H:%MZ)\" > build.json"
+  # 25.12.2026 (cf048d58): --merkja endurreiknar ?v=<efnis-hass> á hub/*.js í index.html, svo skrá sem breyttist fær alltaf nýja
+  # slóð þótt höfundurinn gleymi því. Hausinn á /hub/* hér neðar treystir á það.
+  command = "node tools/check-inline-js.cjs && node tools/kljufa-hub.cjs --merkja && printf '{\"commit\":\"%s\",\"time\":\"%s\"}\\n' \"$(git rev-parse --short=7 HEAD)\" \"$(date -u +%Y-%m-%dT%H:%MZ)\" > build.json"
   # 07.09.2026 (Agnar: „næstum 10$ á dag"): Netlify byggir AÐEINS þegar haus-commit segir [deploy]
   # (exit 1 = byggja, exit 0 = sleppa). Hvert framleiðslu-deploy kostar 15 krítur; 218 ýtingar á 20
   # dögum hefðu verið ~3.300 krítur. Ýtingar samstilla vélarnar áfram; birting = `git commit -m
@@ -412,6 +414,15 @@
   for = "/js/*"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
+
+# 25.12.2026 (cf048d58): kóði hubbsins, klofinn úr index.html. Slóðin ber hass af efninu (?v=, reiknað í byggingunni), svo
+# vafrinn má geyma skrána: breytt skrá = ný slóð. EKKI undir /js/: skjöl Netlify segja ekki hvor reglan ræður þegar tvær
+# eiga við sömu slóð. Viljandi ekki „immutable“: þá sækja
+# Firefox og Safari hana aftur við endurhleðslu. Chrome gerir það aðeins við harða endurhleðslu (Ctrl+Shift+R).
+[[headers]]
+  for = "/hub/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000"
 
 [[headers]]
   for = "/css/*"

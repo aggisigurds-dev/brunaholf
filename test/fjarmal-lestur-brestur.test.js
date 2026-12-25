@@ -108,7 +108,7 @@ test('tæki eða sala á bak við verkbeiðni næst ekki: villa, ekki verkstæð
 });
 
 test('Kröfu yfirlit í vafranum: náist staða Landspítalans ekki fer engin tala í sameiginlega safnið og borðinn segir frá', () => {
-  const s = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  const s = require('../tools/kljufa-hub.cjs').hubTexti();   // allur kóði hubbsins, líka hub/
   assert.match(s, /nlsh-stada\?til='\+encodeURIComponent\(CUR_MONTH\)[^\n]*nlFail=true/);
   assert.match(s, /if\(window\.cgPushShared && [^\n]*!state\.nlFailed/);
   assert.match(s, /if\(state\.nlFailed\) msgs\.push\(/);

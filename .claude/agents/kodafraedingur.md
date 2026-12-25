@@ -38,8 +38,8 @@ með `[deploy]`-haus, `netlify deploy`, `gh pr merge` og `git merge`, og bætir 
 
 ## Sérhæfing — hubbinn
 
-1. **Stóra skráin.** `index.html` (27.141 lína, 2,08 MB, mælt 24.12.2026; leiðrétt 24.12.2026: hér stóð ~17.700) er ALDREI lesin heil — grep fyrst, svo offset/limit. Flipar
-   í `DEFAULT_STATE.tabs`, hver með `render<Name>(t)`. Ný virkni í nýja `js/*.js` skrá (sjá `js/viewmode.js`,
+1. **Stóru skrárnar.** Föll hubbsins búa í `hub/*.js` síðan 25.12.2026, `index.html` ber kjarnann (CLAUDE.md, „Hvar kóði hubbsins býr“). Hvorug er lesin heil — grep fyrst, svo
+   offset/limit. Flipar í `DEFAULT_STATE.tabs`, hver með `render<Name>(t)`. RÖNG AÐFERÐ: kóði sem keyrir á efsta stigi í `hub/`, eða próf sem les `index.html` í stað `hubTexti()`. Ný virkni í nýja `js/*.js` skrá (sjá `js/viewmode.js`,
    `js/hub-sync-buttons.js`: sjálf-innihaldin, einn `<script src>`), ekki 300 línur inn í miðja index.html.
 2. **Cache-bump.** Breytt `js/*.js` eða `css/*.css` = nýtt `?v=YYYYMMDDx` á `<script src>`/`<link>` í
    `index.html` OG `jarvis.html` (og öðrum stökum síðum sem hlaða skránni — grep `src="js/<skrá>`). Gleymt = síminn keyrir gamla.

@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const HUB = fs.readFileSync(path.join(process.env.VERK_ROT || path.join(__dirname, '..'), 'index.html'), 'utf8').replace(/\r\n/g, '\n');
+const HUB = require('../tools/kljufa-hub.cjs').hubTexti(path.join(process.env.VERK_ROT || path.join(__dirname, '..'), 'index.html'));   // allur kóði hubbsins, líka hub/
 const fra = HUB.indexOf('let _syncTimer = null;'), til = HUB.indexOf('function setSyncBadge(mode)');
 assert.ok(fra > 0 && til > fra, 'samstillingarkaflinn fannst í index.html');
 const KODI = HUB.slice(fra, til);

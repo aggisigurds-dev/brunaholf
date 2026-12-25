@@ -43,7 +43,7 @@ globalThis.fetch = async (input, init = {}) => {
 };
 const AS = require(path.join(ROT, 'netlify', 'functions', 'app-state'));
 const MODULE = fs.readFileSync(path.join(ROT, 'js', 'vistun-taekja.js'), 'utf8');
-const HUB = fs.readFileSync(path.join(ROT, 'index.html'), 'utf8');
+const HUB = require('../tools/kljufa-hub.cjs').hubTexti(path.join(ROT, 'index.html'));   // allur kóði hubbsins, líka hub/
 
 function kaka(uid) {
   const gogn = Buffer.from(JSON.stringify({ uid, exp: Math.floor(Date.now() / 1000) + 3600, v: PW })).toString('base64url');

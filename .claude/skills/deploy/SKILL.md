@@ -52,7 +52,7 @@ undir honum — berst aldrei í loftið þótt `git push` hafi „heppnast“. *
 
 ## The flow
 ```bash
-# edit index.html and/or netlify/functions/*.js directly
+# edit index.html, hub/*.js and/or netlify/functions/*.js directly (?v= on hub/ is recomputed by the Netlify build)
 git push origin <branch>     # Netlify builds a deploy-preview for the PR
 # merge to main              # → production at brunaholf.netlify.app
 ```
@@ -75,8 +75,8 @@ publicly fetchable. Lock-downs are **redirect rules that must stay FIRST** in
 `netlify.toml` — don't reorder them below other rules, or the guard stops applying.
 
 ## The big file
-`index.html` is 2.08 MB, 27,141 lines (mælt 24.12.2026; leiðrétt 24.12.2026: hér stóð ~1.29 MB). **Never read it whole** — `grep` first,
-then `offset`/`limit`. Same for `graphify-out/graph.json`.
+`index.html` is ~225 KB since 25.12.2026; the hub's functions live in `hub/*.js` (`node tools/kljufa-hub.cjs --hvar <name>`).
+`hub/sameiginlegt.js` is big: **never read it whole** — `grep` first, then `offset`/`limit`. Same for `graphify-out/graph.json`.
 
 ## Verify a deploy
 - **Function/logic**: hit the `/api/*` route directly (curl through the proxy works).

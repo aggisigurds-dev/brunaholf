@@ -30,7 +30,7 @@
    "tegund": "flipi",
    "leid": "/#dagurinn",
    "skilgreind": [
-    "index.html#renderDagurinn"
+    "hub/renderDagurinn.js"
    ],
    "yfir": null,
    "eigandi": "framendi",
@@ -52,7 +52,7 @@
    "tegund": "flipi",
    "leid": "/#jarvis",
    "skilgreind": [
-    "index.html#renderJarvis",
+    "hub/sameiginlegt.js#renderJarvis",
     "jarvis.html"
    ],
    "yfir": null,
@@ -110,7 +110,7 @@
    "tegund": "flipi",
    "leid": "/#turbopaint",
    "skilgreind": [
-    "index.html#renderTurbopaint"
+    "hub/sameiginlegt.js#renderTurbopaint"
    ],
    "yfir": null,
    "eigandi": "arnold",
@@ -130,7 +130,7 @@
    "tegund": "flipi",
    "leid": "/#yfirlit",
    "skilgreind": [
-    "index.html#renderYfirlit"
+    "hub/renderYfirlit.js"
    ],
    "yfir": null,
    "eigandi": "framendi",
@@ -149,7 +149,7 @@
    "tegund": "flipi",
    "leid": "/#stjornbord",
    "skilgreind": [
-    "index.html#renderStjornbord"
+    "hub/sameiginlegt.js#renderStjornbord"
    ],
    "yfir": null,
    "eigandi": "framendi",
@@ -166,7 +166,7 @@
    "tegund": "flipi",
    "leid": "/#leidsogn",
    "skilgreind": [
-    "index.html#renderLeidsogn"
+    "hub/sameiginlegt.js#renderLeidsogn"
    ],
    "yfir": null,
    "eigandi": "sara-organizer",
@@ -185,7 +185,7 @@
    "tegund": "flipi",
    "leid": "/#inbox",
    "skilgreind": [
-    "index.html#renderInbox"
+    "hub/sameiginlegt.js#renderInbox"
    ],
    "yfir": null,
    "eigandi": "postur",
@@ -205,7 +205,7 @@
    "tegund": "flipi",
    "leid": "/#spurningar",
    "skilgreind": [
-    "index.html#renderSpurningar"
+    "hub/sameiginlegt.js#renderSpurningar"
    ],
    "yfir": null,
    "eigandi": "postur",
@@ -224,7 +224,7 @@
    "tegund": "flipi",
    "leid": "/#timavera",
    "skilgreind": [
-    "index.html#renderTimavera"
+    "hub/renderTimavera.js"
    ],
    "yfir": null,
    "eigandi": "gagnaleidslur",
@@ -244,7 +244,7 @@
    "leid": "/#timagreining",
    "skilgreind": [
     "js/timagreining.js",
-    "index.html#renderTimagreining"
+    "hub/sameiginlegt.js#renderTimagreining"
    ],
    "yfir": null,
    "eigandi": "gagnaleidslur",
@@ -265,7 +265,7 @@
    "tegund": "flipi",
    "leid": "/#tvmaeting",
    "skilgreind": [
-    "index.html#renderTvMaeting"
+    "hub/renderTvMaeting.js"
    ],
    "yfir": null,
    "eigandi": "verkstadur",
@@ -283,7 +283,7 @@
    "tegund": "flipi",
    "leid": "/#verkstadapostur",
    "skilgreind": [
-    "index.html#renderVerkstadapostur"
+    "hub/renderVerkstadapostur.js"
    ],
    "yfir": null,
    "eigandi": "verkstadur",
@@ -343,7 +343,7 @@
    "tegund": "flipi",
    "leid": "/#skuldunautar",
    "skilgreind": [
-    "index.html#renderSkuldunautar"
+    "hub/renderSkuldunautar.js"
    ],
    "yfir": null,
    "eigandi": "rukkari",
@@ -361,7 +361,7 @@
    "tegund": "flipi",
    "leid": "/#skyrslur",
    "skilgreind": [
-    "index.html#renderSkyrslur"
+    "hub/renderSkyrslur.js"
    ],
    "yfir": null,
    "eigandi": "rukkari",
@@ -381,7 +381,7 @@
    "tegund": "flipi",
    "leid": "/#skyrslustod",
    "skilgreind": [
-    "index.html#renderSkyrslustod"
+    "hub/sameiginlegt.js#renderSkyrslustod"
    ],
    "yfir": null,
    "eigandi": "skjol",
@@ -400,7 +400,7 @@
    "tegund": "flipi",
    "leid": "/#afkost",
    "skilgreind": [
-    "index.html#renderAfkost"
+    "hub/sameiginlegt.js#renderAfkost"
    ],
    "yfir": null,
    "eigandi": "jarvis",
@@ -417,7 +417,7 @@
    "tegund": "flipi",
    "leid": "/#krofuyfirlit",
    "skilgreind": [
-    "index.html#renderKrofuyfirlit"
+    "hub/renderKrofuyfirlit.js"
    ],
    "yfir": null,
    "eigandi": "rukkari",
@@ -437,7 +437,7 @@
    "tegund": "flipi",
    "leid": "/#drogstod",
    "skilgreind": [
-    "index.html#renderDrogstod"
+    "hub/renderDrogstod.js"
    ],
    "yfir": null,
    "eigandi": "rukkari",
@@ -484,7 +484,7 @@
    "tegund": "flipi",
    "leid": "/#rekstrarskyrsla",
    "skilgreind": [
-    "index.html#renderRekstrarskyrsla",
+    "hub/sameiginlegt.js#renderRekstrarskyrsla",
     "rekstrarskyrsla.html",
     "netlify/functions/rekstrarskyrsla.js",
     "netlify/functions/rekstur-manudir.js",
@@ -510,7 +510,7 @@
    "tegund": "flipi",
    "leid": "/#fjarmalyfirlit",
    "skilgreind": [
-    "index.html#renderFjarmalyfirlit",
+    "hub/sameiginlegt.js#renderFjarmalyfirlit",
     "fjarmalyfirlit.html"
    ],
    "yfir": null,
@@ -529,7 +529,7 @@
    "tegund": "flipi",
    "leid": "/#vidskiptavinir",
    "skilgreind": [
-    "index.html#renderVidskiptavinir",
+    "hub/renderVidskiptavinir.js",
     "vidskiptavinir.html"
    ],
    "yfir": null,
@@ -548,7 +548,7 @@
    "tegund": "flipi",
    "leid": "/#krofur",
    "skilgreind": [
-    "index.html#renderKrofur"
+    "hub/renderKrofur.js"
    ],
    "yfir": null,
    "eigandi": "rukkari",
@@ -607,7 +607,7 @@
    "tegund": "flipi",
    "leid": "/#nlsh",
    "skilgreind": [
-    "index.html#renderNLSH",
+    "hub/renderNLSH.js",
     "nlsh.html"
    ],
    "yfir": null,
@@ -634,7 +634,7 @@
    "tegund": "flipi",
    "leid": "/#ajour",
    "skilgreind": [
-    "index.html#renderAjour"
+    "hub/renderAjour.js"
    ],
    "yfir": null,
    "eigandi": "gagnaleidslur",
@@ -652,7 +652,7 @@
    "tegund": "flipi",
    "leid": "/#maeting",
    "skilgreind": [
-    "index.html#renderMaeting",
+    "hub/sameiginlegt.js#renderMaeting",
     "maeting.html"
    ],
    "yfir": null,
@@ -778,7 +778,7 @@
    "tegund": "flipi",
    "leid": "/#okkarVerkefni",
    "skilgreind": [
-    "index.html#renderOkkarVerkefni"
+    "hub/sameiginlegt.js#renderOkkarVerkefni"
    ],
    "yfir": null,
    "eigandi": "jarvis",
@@ -794,7 +794,7 @@
    "tegund": "flipi",
    "leid": "/#verkefnaskra",
    "skilgreind": [
-    "index.html#renderVerkefnaskra"
+    "hub/renderVerkefnaskra.js"
    ],
    "yfir": null,
    "eigandi": "jarvis",
@@ -824,7 +824,7 @@
    "tegund": "flipi",
    "leid": "/#kvittanir",
    "skilgreind": [
-    "index.html#renderKvittanir"
+    "hub/sameiginlegt.js#renderKvittanir"
    ],
    "yfir": null,
    "eigandi": "skjol",
@@ -856,7 +856,7 @@
    "tegund": "flipi",
    "leid": "/#reikningatenglar",
    "skilgreind": [
-    "index.html#renderReikningatenglar"
+    "hub/sameiginlegt.js#renderReikningatenglar"
    ],
    "yfir": null,
    "eigandi": "rukkari",
@@ -871,7 +871,7 @@
    "tegund": "flipi",
    "leid": "/#pdftools",
    "skilgreind": [
-    "index.html#renderPdfTools",
+    "hub/sameiginlegt.js#renderPdfTools",
     "pdftools.html"
    ],
    "yfir": null,
@@ -888,7 +888,7 @@
    "tegund": "flipi",
    "leid": "/#eydublod",
    "skilgreind": [
-    "index.html#renderEydublod",
+    "hub/sameiginlegt.js#renderEydublod",
     "eydublod.html"
    ],
    "yfir": null,
@@ -920,7 +920,7 @@
    "tegund": "flipi",
    "leid": "/#gerdreikninga",
    "skilgreind": [
-    "index.html#renderGerdReikninga"
+    "hub/renderGerdReikninga.js"
    ],
    "yfir": null,
    "eigandi": "bokari",
@@ -941,7 +941,7 @@
    "tegund": "flipi",
    "leid": "/#tilbunirReikningar",
    "skilgreind": [
-    "index.html#renderTilbunirReikningar"
+    "hub/renderTilbunirReikningar.js"
    ],
    "yfir": null,
    "eigandi": "bokari",
@@ -958,7 +958,7 @@
    "tegund": "flipi",
    "leid": "/#vinnubok",
    "skilgreind": [
-    "index.html#renderVinnubok"
+    "hub/renderVinnubok.js"
    ],
    "yfir": null,
    "eigandi": "bokari",
@@ -973,7 +973,7 @@
    "tegund": "flipi",
    "leid": "/#vinnustofa",
    "skilgreind": [
-    "index.html#renderVinnustofa"
+    "hub/renderVinnustofa.js"
    ],
    "yfir": null,
    "eigandi": "framendi",
@@ -993,7 +993,7 @@
    "tegund": "flipi",
    "leid": "/#verdskra",
    "skilgreind": [
-    "index.html#renderVerdskra"
+    "hub/renderVerdskra.js"
    ],
    "yfir": null,
    "eigandi": "bokari",
@@ -1010,7 +1010,7 @@
    "tegund": "flipi",
    "leid": "/#efniskostnadur",
    "skilgreind": [
-    "index.html#renderEfniskostnadur"
+    "hub/renderEfniskostnadur.js"
    ],
    "yfir": null,
    "eigandi": "bokari",
@@ -1031,7 +1031,7 @@
    "tegund": "flipi",
    "leid": "/#verdlisti",
    "skilgreind": [
-    "index.html#renderVerdlisti"
+    "hub/sameiginlegt.js#renderVerdlisti"
    ],
    "yfir": null,
    "eigandi": "bokari",
@@ -1051,7 +1051,7 @@
    "tegund": "flipi",
    "leid": "/#vorubirgdir",
    "skilgreind": [
-    "index.html#renderVorubirgdir"
+    "hub/renderVorubirgdir.js"
    ],
    "yfir": null,
    "eigandi": "bokari",
@@ -1087,7 +1087,7 @@
    "tegund": "flipi",
    "leid": "/#sjalfvirkni",
    "skilgreind": [
-    "index.html#renderSjalfvirkni"
+    "hub/sameiginlegt.js#renderSjalfvirkni"
    ],
    "yfir": null,
    "eigandi": "gagnaleidslur",
@@ -1106,7 +1106,7 @@
    "tegund": "flipi",
    "leid": "/#vefryni",
    "skilgreind": [
-    "index.html#renderVefryni"
+    "hub/renderVefryni.js"
    ],
    "yfir": null,
    "eigandi": "framendi",
@@ -1125,7 +1125,7 @@
    "tegund": "flipi",
    "leid": "/#skodanir",
    "skilgreind": [
-    "index.html#renderSkodanir"
+    "hub/renderSkodanir.js"
    ],
    "yfir": null,
    "eigandi": "sara-coworker",
@@ -1176,7 +1176,7 @@
    "tegund": "flipi",
    "leid": "/#multitool",
    "skilgreind": [
-    "index.html#renderMultitool",
+    "hub/sameiginlegt.js#renderMultitool",
     "multitool.html"
    ],
    "yfir": null,
@@ -1193,7 +1193,7 @@
    "tegund": "flipi",
    "leid": "/#skraalisti",
    "skilgreind": [
-    "index.html#renderSkraalisti",
+    "hub/sameiginlegt.js#renderSkraalisti",
     "skraalisti.html"
    ],
    "yfir": null,
@@ -1210,7 +1210,7 @@
    "tegund": "flipi",
    "leid": "/#driveleit",
    "skilgreind": [
-    "index.html#renderDriveLeit"
+    "hub/renderDriveLeit.js"
    ],
    "yfir": null,
    "eigandi": "skjol",
@@ -1228,7 +1228,7 @@
    "tegund": "flipi",
    "leid": "/#postleit",
    "skilgreind": [
-    "index.html#renderPostleit"
+    "hub/renderPostleit.js"
    ],
    "yfir": null,
    "eigandi": "postur",
@@ -1266,7 +1266,7 @@
    "tegund": "flipi",
    "leid": "/#stillingar",
    "skilgreind": [
-    "index.html#renderStillingar"
+    "hub/sameiginlegt.js#renderStillingar"
    ],
    "yfir": null,
    "eigandi": "tengingar",
@@ -1991,7 +1991,7 @@
    "tegund": "flipi",
    "leid": "/#timaveragogn",
    "skilgreind": [
-    "index.html#renderTimaveraGogn"
+    "hub/sameiginlegt.js#renderTimaveraGogn"
    ],
    "yfir": null,
    "eigandi": "gagnaleidslur",
@@ -2047,7 +2047,7 @@
    "tegund": "flipi",
    "leid": "/#rekstrarreikningur",
    "skilgreind": [
-    "index.html#renderRekstrarreikningur",
+    "hub/sameiginlegt.js#renderRekstrarreikningur",
     "rekstrarreikningur.html"
    ],
    "yfir": null,

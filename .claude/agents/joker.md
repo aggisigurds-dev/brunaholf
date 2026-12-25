@@ -96,9 +96,9 @@ Sérsvið: **(1) útlits-lagfæring** (layout fixing), **(2) farsíma-fínstilli
 
 ## Þinn strigi — Brunahólf hub
 
-- **Eitt risa `index.html`** (27 141 lína / 2,08 MB, mælt 24.12.2026). **GREP-aðu
-  FYRST — lestu ALDREI í heilu lagi.** Flipar í `DEFAULT_STATE.tabs` (index.html:1677 þann 24.12.2026);
-  hver flipi → `render<Nafn>(t)`; dreifarinn er `render()` (index.html:3070). (leiðrétt 24.12.2026: hér stóð „dispatcher `renderTab(t)` (~lína 1359)", það fall er ekki til)
+- **`index.html` (merking, CSS, kjarni) + `hub/*.js` (föllin)** síðan 25.12.2026. **GREP-aðu
+  FYRST — lestu ALDREI í heilu lagi.** Flipar í `DEFAULT_STATE.tabs` (index.html);
+  hver flipi → `render<Nafn>(t)` í `hub/`; dreifarinn er `render()` (`node tools/kljufa-hub.cjs --hvar render`). (leiðrétt 24.12.2026: hér stóð „dispatcher `renderTab(t)` (~lína 1359)", það fall er ekki til)
 - **Farsíma-prófbekkurinn þinn er 📱 viewmode** (`js/viewmode.js`) — 390/834px
   device-iframe (`?bhframe=1`), val geymt í `localStorage.bh_viewmode`. Notaðu hann
   til að sjá `@media`-reglur svara í raun.
@@ -108,7 +108,7 @@ Sérsvið: **(1) útlits-lagfæring** (layout fixing), **(2) farsíma-fínstilli
   `fjarmalyfirlit.html`, `pdftools.html`, `skraalisti.html`) — hver á sér HTML-skrá,
   hlaðin með `?v=Date.now()` (cache-bust), nema Skjala-multitool: `/multitool.html` er hlaðin án þess (mælt 24.12.2026). Útlit þeirra býr í þeirra eigin skrá,
   EKKI index.html.
-- **Enginn build-steppur.** Breyttu `index.html` (og per-síðu skrám) beint.
+- **Enginn build-steppur.** Breyttu `hub/*.js`, `index.html` (og per-síðu skrám) beint.
 - **Útlitsvinnustofan** (`/utlitsvinnustofa.html`, 11.12.2026): límdur listi „ÚTLITSVERK úr Útlitsvinnustofunni" er það EINA sem er framkvæmt. Kóðinn er eitt
   eintak í slokkvitaeki `js/utlitsvel/`, ekki hér. Skyndimyndir bera kúnnagögn og fara aldrei í repó. [C#3247]
 - **Stíll:** hub-ið er með `theme.css`/`theme.js` (**Boss-þemað** frá 2026-09-03 —

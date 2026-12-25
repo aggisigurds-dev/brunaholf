@@ -65,18 +65,35 @@ Uppskrift og þak: `C:projectsslokkvitaekiCLAUDE.md`, kaflinn FORGANGSMÁL.
 (passive fire protection — brunavarnir í sameign). Single static HTML
 page (`index.html`) with a tab-driven UI, backed by Netlify serverless
 functions and a Supabase Postgres database. There is no build step —
-edit `index.html` directly.
+edit the files directly. The hub's own code lives in **`hub/*.js`**, not in
+`index.html` (see „Hvar kóði hubbsins býr“ right below).
 
 The hub consolidates: email triage, Tímavera (hour tracking),
 worksite billing audit, competitor pricing, fire-stop registration
 data from Ajour, Google Drive/Sheets/Gmail integration, and a tilbod
 (quote/offer) generator.
 
+## Hvar kóði hubbsins býr (25.12.2026, cf048d58)
+
+`index.html` var 2,08 MB og vafrinn sótti hana alla aftur eftir hverja birtingu. Nú er hún ~225 KB og föllin eru í `hub/`:
+
+- **`hub/<fall>.js`** — hvert fall yfir 10 KB á sína skrá (`hub/renderGerdReikninga.js`). **`hub/sameiginlegt.js`** — öll hin.
+- **`index.html`** — merking, `<style>` og KJARNINN: `DEFAULT_STATE`, allt `const`/`let`, `window.x = …`, `render()` ræst. Þar sem fall
+  stóð er merkið `/*§nafn*/`; láttu það standa.
+- **Finna fall:** `node tools/kljufa-hub.cjs --hvar renderNLSH`, eða `grep -rn "function renderNLSH" index.html hub/ js/`.
+- **Breyta falli:** breyttu `hub/`-skránni beint. `?v=` er endurreiknað í birtingunni (`--merkja`), þú þarft ekki að hnika því.
+- **Nýtt fall:** skrifaðu það í kjarnann í `index.html` eða í `hub/`-skrá. `node tools/kljufa-hub.cjs` færir föll úr kjarnanum á sinn stað.
+- **Í `hub/` mega aðeins vera föll.** Ekkert keyrir þar á efsta stigi, `state` er ekki til enn. `tools/check-inline-js.cjs` fellir
+  bygginguna ef því er ekki fylgt, ef skrá vantar eða ef sama fall er á tveimur stöðum.
+- **Próf og verðir lesa kóðann með `require('../tools/kljufa-hub.cjs').hubTexti()`**, aldrei með `readFileSync('index.html')`: kóðinn er ekki
+  þar og próf sem leitar að einhverju sem „má ekki vera til“ yrði grænt af því að finna ekkert.
+- **Gömul grein sem breytti `index.html`:** á main `node tools/kljufa-hub.cjs --saman`, commit, `git merge <grein>`, `node tools/kljufa-hub.cjs`, commit.
+
 ## Stack
 
-- **Frontend**: `index.html` — single ~17.700-line / 1,1 MB file, vanilla JS, no
-  framework. Tabs defined in `DEFAULT_STATE.tabs` around line 1052.
-  Each tab id maps to a `render<Name>(t)` function further down.
+- **Frontend**: `index.html` + `hub/*.js`, vanilla JS, no framework. Tabs defined in
+  `DEFAULT_STATE.tabs` (`grep DEFAULT_STATE index.html`). Each tab id maps to a
+  `render<Name>(t)` function in `hub/`.
 - **Viewmode-rofi (`js/viewmode.js`, 2026-07-07):** fljótandi 📱 Sími · 📲
   Spjaldtölva · 🖥 Tölva rofi (neðst til vinstri í Tölvu-ham). „Sími"/„Spjaldtölva"
   birta appið í miðjuðum **device-ramma (iframe í 390/834px)** svo ALLAR `@media`-reglur
@@ -176,7 +193,7 @@ mánuðir, drög, PDF) · `bh-pdf` (jsPDF-útlit: haus, Playfair, töflustílar)
 gegnum viðmótið án þess að skrifa í lifandi gögn; PDF fangað og opnað með pdf.js) · `deploy` ·
 `reikningalota` · `stadfesting-brunalokana` (Staðfesting brunalokana í Eyðublöð — reitir, sjálfvirkar setningar, útgáfur, aldrei skálda „Hvað var gert"). Samþykkismál á Þjónustuborðið: skill `samthykki-a-bord` (í `~/.claude/skills`).
 
-⚠️ **Um stórar skrár:** `index.html` er 1,29 MB ≈ **323.000 tokens**. Lestu hana
+⚠️ **Um stórar skrár:** `hub/sameiginlegt.js` og `index.html` eru hvor um sig hundruð KB. Lestu þær
 ALDREI í heilu lagi — `grep` fyrst, svo `offset`/`limit`. Sama gildir um
 `graphify-out/graph.json` (392k tokens).
 
@@ -226,10 +243,10 @@ eitthvað er óbirt (live `/build.json` ≠ HEAD). Sjá `.claude/skills/deploy/S
 - **Money**: ISK, no decimals. Format with `Math.round` + locale.
 - **Dates**: ISO `YYYY-MM-DD` for storage; `dd.mm.yyyy` for display
   when shown to user.
-- **No build step**: edit `index.html` and Netlify functions directly.
-- **Tab pattern**: add to `DEFAULT_STATE.tabs`, add `renderXxx(t)`
-  function, hook it into the dispatcher around `renderTab(t)`
-  (~line 1359).
+- **No build step**: edit `hub/*.js`, `index.html` and Netlify functions directly.
+- **Tab pattern**: add to `DEFAULT_STATE.tabs` (index.html), add `renderXxx(t)`
+  in `hub/`, hook it into the dispatcher `render()`
+  (`node tools/kljufa-hub.cjs --hvar render`).
 - **Endpoint pattern**: GET returns JSON, POST writes; always include
   CORS, always paginate Supabase reads via `Range` header.
 - **Icelandic worksite names**: case + diacritics + naming are
@@ -429,9 +446,9 @@ Before merging customers, moving a kennitala, or assuming who owns a record: rea
 
 **Screenshots / browser:** use Cursor Playwright MCP or computer use. `tools/bh-browser.cjs` is a Claude Code remote-egress workaround (see `docs/BROWSER-MCP-SETUP.md`). Do not use bh-browser unless Playwright fails.
 
-Never read `index.html` or `graphify-out/` whole. Grep first, then Read with offset/limit.
+Never read `index.html`, `hub/sameiginlegt.js` or `graphify-out/` whole. The hub's functions live in `hub/*.js` (`node tools/kljufa-hub.cjs --hvar <name>`). Grep first, then Read with offset/limit.
 
-No build step: edit `index.html` and Netlify functions directly. Always-allow-save (Vista never blocks on validation). UI text is Icelandic.
+No build step: edit `hub/*.js`, `index.html` and Netlify functions directly. Always-allow-save (Vista never blocks on validation). UI text is Icelandic.
 
 graphify hooks in `.claude/settings.json` will not exist on most Cloud VMs. Ignore them; do not install graphify here.
 

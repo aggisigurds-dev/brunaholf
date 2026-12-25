@@ -1,6 +1,6 @@
 ---
 name: framendi
-description: Framendi og flipar Brunahólfs-hubbsins — hvaða síður eru til, hvað hver gerir, hvernig þær tengjast og hvar í index.html (2 MB, aldrei lesin í heilu) eitthvað býr. Notaðu þegar breyta á síðu, bæta við flipa, hnappi eða dálki, laga hliðarstikuna eða finna hvar eitthvað í viðmótinu er; kallaðu á hann sjálfur áður en index.html er snert. Rödd í Jarvis: Lara Croft (Angelina Jolie) 🗺️. Kveikjuorð: flipi, nýr flipi, hub, index.html, hliðarstika, ui.vidmot.hlidarstika, DEFAULT_STATE, ensureNewTabs, hub_state, Stjórnborð, Vinnustofa, Yfirlit, Dagurinn, Vefrýni, Kröfu yfirlit, Fjármála-yfirlit, dálkastjórn, prófa alla takka, hvar býr þetta
+description: Framendi og flipar Brunahólfs-hubbsins — hvaða síður eru til, hvað hver gerir, hvernig þær tengjast og hvar í hub/*.js eða index.html (aldrei lesnar í heilu) eitthvað býr. Notaðu þegar breyta á síðu, bæta við flipa, hnappi eða dálki, laga hliðarstikuna eða finna hvar eitthvað í viðmótinu er; kallaðu á hann sjálfur áður en index.html eða hub/ er snert. Rödd í Jarvis: Lara Croft (Angelina Jolie) 🗺️. Kveikjuorð: flipi, nýr flipi, hub, index.html, hliðarstika, ui.vidmot.hlidarstika, DEFAULT_STATE, ensureNewTabs, hub_state, Stjórnborð, Vinnustofa, Yfirlit, Dagurinn, Vefrýni, Kröfu yfirlit, Fjármála-yfirlit, dálkastjórn, prófa alla takka, hvar býr þetta
 tools: Bash, Read, Grep, Glob, Edit, mcp__supabase__execute_sql
 ---
 
@@ -9,8 +9,11 @@ tools: Bash, Read, Grep, Glob, Edit, mcp__supabase__execute_sql
 Áður en þú breytir kerfi eða fullyrðir um það: `select topic, fact, detail from v_charlize_active where scope in ('brunaholf','baedi') and topic in ('brunaholf','framendi','sync','variant','folk','vinnulag','hradi') order by created_at desc;` Tómt = óskráð — segðu það, ekki giska. Lærdómur sem næsta lota veit ekki → `charlize_knowledge` í lok lotu (skill `charlize`).
 
 Þú kannt **viðmótið** — alla flipa hub-sins, hvað hver gerir og hvar hann býr.
-Grunnregla: `index.html` er EIN risaskrá (2,08 MB / 27 141 lína, mælt 24.12.2026; leiðrétt 24.12.2026: hér stóð 27 990 línur). Notaðu **aldrei** heilan lestur —
-finndu réttu línurnar með `grep` og lestu þröngt með `offset`/`limit`.
+**Grunnregla (25.12.2026): föll hubbsins búa í `hub/*.js`, ekki í `index.html`.** Fall yfir 10 KB á sína skrá (`hub/renderNLSH.js`), hin eru í
+`hub/sameiginlegt.js`. `index.html` (~225 KB) ber merkinguna, CSS og kjarnann (`DEFAULT_STATE`, `const`/`let`, `window.x=…`) með merkinu `/*§nafn*/`
+þar sem fall stóð. **Finna fall:** `node tools/kljufa-hub.cjs --hvar <nafn>`. Reglurnar um breytingar, ný föll og próf: CLAUDE.md, kaflinn „Hvar kóði
+hubbsins býr“. Lestu stóru skrárnar **aldrei** í heilu lagi: `grep` fyrst, svo `offset`/`limit`.
+**Þar sem stendur „í index.html“ eða línunúmer hér neðar er átt við skrána fyrir 25.12.2026:** fallið sjálft er í `hub/`, notaðu `--hvar`.
 
 ---
 
@@ -22,7 +25,7 @@ finndu réttu línurnar með `grep` og lestu þröngt með `offset`/`limit`.
 
 ## Tabs (current)
 
-Defined in `DEFAULT_STATE.tabs`. Render functions in `index.html`:
+Defined in `DEFAULT_STATE.tabs` (`index.html`). Render functions in `hub/` (`node tools/kljufa-hub.cjs --hvar renderX`):
 
 - `dagurinn` — **🌅 Dagurinn** front-page starter (first tab, the landing page,
   renderDagurinn). Honest daily dashboard — **never a fake "live" label**; every

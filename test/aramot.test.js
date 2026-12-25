@@ -17,7 +17,7 @@ test('tímar hvers árs teljast aðeins á því ári', () => {
 });
 
 test('svarið ber árið með tölunni og spjaldið les hvort tveggja', () => {
-  const fn = les('netlify/functions/verkkaupar.js'), index = les('index.html');
+  const fn = les('netlify/functions/verkkaupar.js'), index = require('../tools/kljufa-hub.cjs').hubTexti();   // allur kóði hubbsins, líka hub/
   assert.match(fn, /timavera_ar: new Date\(\)\.getUTCFullYear\(\), timavera_klst_i_ar: klstAArinu\(tvM, new Date\(\)\.getUTCFullYear\(\)\)/);
   assert.ok(index.includes("vkKlst(S.timavera_klst_i_ar) + ' klst árið ' + S.timavera_ar"));
   assert.doesNotMatch(index, /klst árið 20\d\d/);

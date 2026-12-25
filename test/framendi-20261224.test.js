@@ -6,7 +6,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const ROT = path.join(__dirname, '..');
 const les = (f) => fs.readFileSync(path.join(ROT, f), 'utf8');
-const INDEX = les('index.html'), THEME = les('css/theme.css');
+const INDEX = require('../tools/kljufa-hub.cjs').hubTexti(),   // allur kóði hubbsins, líka hub/
+  THEME = les('css/theme.css');
 
 // Klippir út `function nafn(...) { … }` með því að telja slaufur.
 function fall(kodi, nafn) {
@@ -105,7 +106,7 @@ test('lykiltölur standa í 2 dálkum í síma', () => {
   const simi = THEME.slice(THEME.indexOf('@media(max-width:560px){\n  .kyf-cards'.replace('\n', THEME.includes('\r\n') ? '\r\n' : '\n')));
   assert.match(simi.slice(0, 200), /\.kyf-cards\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.doesNotMatch(THEME, /\.kyf-cards\{grid-template-columns:1fr\}/);
-  for (const f of ['index.html', 'nlsh.html']) assert.match(les(f), /max-width:560px\)\{\.nl-cards\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  for (const f of ['index.html', 'nlsh.html']) assert.match(f === 'index.html' ? INDEX : les(f), /max-width:560px\)\{\.nl-cards\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 });
 
 // ── b7 ──

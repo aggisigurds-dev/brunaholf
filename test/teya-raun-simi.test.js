@@ -11,7 +11,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const SRC = fs.readFileSync(process.env.VERK_INDEX || path.join(__dirname, '..', 'index.html'), 'utf8').replace(/\r\n/g, '\n');
+const SRC = require('../tools/kljufa-hub.cjs').hubTexti(process.env.VERK_INDEX || path.join(__dirname, '..', 'index.html'));   // allur kóði hubbsins, líka hub/
 
 // Síma-reglurnar fyrir dagatöfluna: @media-blokkin sem byrjar á .kf-dhead,.kf-drow
 function simaReglur() {

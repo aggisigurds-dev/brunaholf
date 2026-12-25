@@ -242,73 +242,73 @@ Byggt 2026-12-24 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/si
 | Vefur | Síða | Leið | Skilgreind | Eigandi | Undiragentar | Staða |
 |---|---|---|---|---|---|---|
 | brunaholf | Verkkaupar | `/verkkaupar.html` | `index.html` · `verkkaupar.html` | `kunnaskra` | `framendi` | ✅ |
-| brunaholf | Dagurinn | `/#dagurinn` | `index.html#renderDagurinn` | `framendi` | `postur` · `gagnaleidslur` · `jarvis` | ✅ |
-| brunaholf | J.A.R.V.I.S. | `/#jarvis` | `index.html#renderJarvis` · `jarvis.html` | `jarvis` | `framendi` | ✅ |
+| brunaholf | Dagurinn | `/#dagurinn` | `hub/renderDagurinn.js` | `framendi` | `postur` · `gagnaleidslur` · `jarvis` | ✅ |
+| brunaholf | J.A.R.V.I.S. | `/#jarvis` | `hub/sameiginlegt.js#renderJarvis` · `jarvis.html` | `jarvis` | `framendi` | ✅ |
 | brunaholf | Síður án eiganda · geymsla | `/sidur-an-eiganda.html` | `sidur-an-eiganda.html` | `jarvis` | `framendi` | ✅ |
 | brunaholf | Safnið · allt sem hefur verið smíðað | `/safnid.html` | `safnid.html` | `jarvis` | `framendi` | ✅ |
-| brunaholf | TurboPaint | `/#turbopaint` | `index.html#renderTurbopaint` | `arnold` | `framendi` · `artcraft` | ✅ |
-| brunaholf | Yfirlit | `/#yfirlit` | `index.html#renderYfirlit` | `framendi` | `bokari` · `rukkari` | ✅ |
-| brunaholf | Stjórnborð | `/#stjornbord` | `index.html#renderStjornbord` | `framendi` | `gagnaleidslur` | ✅ |
-| brunaholf | Leiðsögn | `/#leidsogn` | `index.html#renderLeidsogn` | `sara-organizer` | `kort` | ✅ |
-| brunaholf | Inbox | `/#inbox` | `index.html#renderInbox` | `postur` | `gagnaleidslur` · `rukkari` | ✅ |
-| brunaholf | Spurningar | `/#spurningar` | `index.html#renderSpurningar` | `postur` | `rukkari` | ✅ |
-| brunaholf | Tímavera | `/#timavera` | `index.html#renderTimavera` | `gagnaleidslur` | `bokari` · `verkstadur` | ✅ |
-| brunaholf | Tímagreining | `/#timagreining` | `js/timagreining.js` · `index.html#renderTimagreining` | `gagnaleidslur` | `bokari` · `verkstadur` | ✅ |
-| brunaholf | Mæting · verkstaðir | `/#tvmaeting` | `index.html#renderTvMaeting` | `verkstadur` | `gagnaleidslur` | ✅ |
-| brunaholf | Frá verkstað | `/#verkstadapostur` | `index.html#renderVerkstadapostur` | `verkstadur` | `bokari` · `framendi` | ✅ |
+| brunaholf | TurboPaint | `/#turbopaint` | `hub/sameiginlegt.js#renderTurbopaint` | `arnold` | `framendi` · `artcraft` | ✅ |
+| brunaholf | Yfirlit | `/#yfirlit` | `hub/renderYfirlit.js` | `framendi` | `bokari` · `rukkari` | ✅ |
+| brunaholf | Stjórnborð | `/#stjornbord` | `hub/sameiginlegt.js#renderStjornbord` | `framendi` | `gagnaleidslur` | ✅ |
+| brunaholf | Leiðsögn | `/#leidsogn` | `hub/sameiginlegt.js#renderLeidsogn` | `sara-organizer` | `kort` | ✅ |
+| brunaholf | Inbox | `/#inbox` | `hub/sameiginlegt.js#renderInbox` | `postur` | `gagnaleidslur` · `rukkari` | ✅ |
+| brunaholf | Spurningar | `/#spurningar` | `hub/sameiginlegt.js#renderSpurningar` | `postur` | `rukkari` | ✅ |
+| brunaholf | Tímavera | `/#timavera` | `hub/renderTimavera.js` | `gagnaleidslur` | `bokari` · `verkstadur` | ✅ |
+| brunaholf | Tímagreining | `/#timagreining` | `js/timagreining.js` · `hub/sameiginlegt.js#renderTimagreining` | `gagnaleidslur` | `bokari` · `verkstadur` | ✅ |
+| brunaholf | Mæting · verkstaðir | `/#tvmaeting` | `hub/renderTvMaeting.js` | `verkstadur` | `gagnaleidslur` | ✅ |
+| brunaholf | Frá verkstað | `/#verkstadapostur` | `hub/renderVerkstadapostur.js` | `verkstadur` | `bokari` · `framendi` | ✅ |
 | brunaholf | Verðsamanburður | `/#verdsamanburdur` | `index.html` | `black-widow` | `bokari` | ✅ |
 | brunaholf | Verkstaðir | `/#verkstadir` | `index.html` | `bokari` | `gagnaleidslur` · `verkstadur` | ✅ |
-| brunaholf | Skuldunautar | `/#skuldunautar` | `index.html#renderSkuldunautar` | `rukkari` | `bokari` | ✅ |
-| brunaholf | Skýrslur | `/#skyrslur` | `index.html#renderSkyrslur` | `rukkari` | `bokari` | ✅ |
-| brunaholf | Skýrslu-stöð | `/#skyrslustod` | `index.html#renderSkyrslustod` | `skjol` | `sara-organizer` · `kunnaskra` | ✅ |
-| brunaholf | Afköst | `/#afkost` | `index.html#renderAfkost` | `jarvis` | `bokari` | ✅ |
-| brunaholf | Kröfu yfirlit | `/#krofuyfirlit` | `index.html#renderKrofuyfirlit` | `rukkari` | `bokari` · `sala-reikningar` | ✅ |
-| brunaholf | Drög-stöð | `/#drogstod` | `index.html#renderDrogstod` | `rukkari` | — | ✅ |
+| brunaholf | Skuldunautar | `/#skuldunautar` | `hub/renderSkuldunautar.js` | `rukkari` | `bokari` | ✅ |
+| brunaholf | Skýrslur | `/#skyrslur` | `hub/renderSkyrslur.js` | `rukkari` | `bokari` | ✅ |
+| brunaholf | Skýrslu-stöð | `/#skyrslustod` | `hub/sameiginlegt.js#renderSkyrslustod` | `skjol` | `sara-organizer` · `kunnaskra` | ✅ |
+| brunaholf | Afköst | `/#afkost` | `hub/sameiginlegt.js#renderAfkost` | `jarvis` | `bokari` | ✅ |
+| brunaholf | Kröfu yfirlit | `/#krofuyfirlit` | `hub/renderKrofuyfirlit.js` | `rukkari` | `bokari` · `sala-reikningar` | ✅ |
+| brunaholf | Drög-stöð | `/#drogstod` | `hub/renderDrogstod.js` | `rukkari` | — | ✅ |
 | brunaholf | Ekki brunaveggur · kredit | `/gatakort-kredit.html` | `gatakort-kredit.html` · `netlify/functions/gatakort-kredit.js` · `netlify/functions/_gatakort-kredit.js` | `bokari` | `gatakort` · `rukkari` | ✅ |
-| brunaholf | Rekstrarskýrsla | `/#rekstrarskyrsla` | `index.html#renderRekstrarskyrsla` · `rekstrarskyrsla.html` · `netlify/functions/rekstrarskyrsla.js` · `netlify/functions/rekstur-manudir.js` · `netlify/functions/tekjulidir-bh.js` · `netlify/functions/_rekstur.js` | `bokari` | `rukkari` · `framendi` | ✅ |
-| brunaholf | Fjármála-yfirlit | `/#fjarmalyfirlit` | `index.html#renderFjarmalyfirlit` · `fjarmalyfirlit.html` | `bokari` | `rukkari` | ✅ |
-| brunaholf | Viðskiptavinir | `/#vidskiptavinir` | `index.html#renderVidskiptavinir` · `vidskiptavinir.html` | `kunnaskra` | `bokari` | ✅ |
-| brunaholf | Kröfur & Tekjur | `/#krofur` | `index.html#renderKrofur` | `rukkari` | `bokari` | ✅ |
+| brunaholf | Rekstrarskýrsla | `/#rekstrarskyrsla` | `hub/sameiginlegt.js#renderRekstrarskyrsla` · `rekstrarskyrsla.html` · `netlify/functions/rekstrarskyrsla.js` · `netlify/functions/rekstur-manudir.js` · `netlify/functions/tekjulidir-bh.js` · `netlify/functions/_rekstur.js` | `bokari` | `rukkari` · `framendi` | ✅ |
+| brunaholf | Fjármála-yfirlit | `/#fjarmalyfirlit` | `hub/sameiginlegt.js#renderFjarmalyfirlit` · `fjarmalyfirlit.html` | `bokari` | `rukkari` | ✅ |
+| brunaholf | Viðskiptavinir | `/#vidskiptavinir` | `hub/renderVidskiptavinir.js` · `vidskiptavinir.html` | `kunnaskra` | `bokari` | ✅ |
+| brunaholf | Kröfur & Tekjur | `/#krofur` | `hub/renderKrofur.js` | `rukkari` | `bokari` | ✅ |
 | brunaholf | Hreyfingaryfirlit | `/#hreyfingaryfirlit` | `index.html` | `rukkari` | `bokari` | ✅ |
 | brunaholf | Bókhald | `/#bokhald` | `js/bokhald.js#renderBokhald` · `netlify/functions/bok-lyklar.js` | `endurskodandi` | `bokari` · `rukkari` · `gagnaleidslur` | ✅ |
-| brunaholf | Landsspítalinn | `/#nlsh` | `index.html#renderNLSH` · `nlsh.html` | `dr-house` | `bokari` · `gagnaleidslur` · `verkstadur` · `gatakort` | ✅ |
-| brunaholf | Ajour | `/#ajour` | `index.html#renderAjour` | `gagnaleidslur` | `bokari` | ✅ |
-| brunaholf | Mæting | `/#maeting` | `index.html#renderMaeting` · `maeting.html` | `verkstadur` | `gagnaleidslur` · `framendi` | ✅ |
+| brunaholf | Landsspítalinn | `/#nlsh` | `hub/renderNLSH.js` · `nlsh.html` | `dr-house` | `bokari` · `gagnaleidslur` · `verkstadur` · `gatakort` | ✅ |
+| brunaholf | Ajour | `/#ajour` | `hub/renderAjour.js` | `gagnaleidslur` | `bokari` | ✅ |
+| brunaholf | Mæting | `/#maeting` | `hub/sameiginlegt.js#renderMaeting` · `maeting.html` | `verkstadur` | `gagnaleidslur` · `framendi` | ✅ |
 | brunaholf | Verkefnastaða | `/#verkefnastada` | `index.html` | `framendi` | — | ✅ |
 | brunaholf | Apríl reikningar | `/#april` | `index.html` | `framendi` | `bokari` | ✅ |
 | brunaholf | Todo | `/#todo` | `index.html` | `framendi` | `jarvis` | ✅ |
 | brunaholf | Slökkvitæki gögn | `/#slokkvitaeki` | `index.html` | `framendi` | `gagnaleidslur` | ✅ |
 | brunaholf | Gögn & geymslur | `/#gogn` | `index.html` | `framendi` | `gagnaleidslur` | ✅ |
 | brunaholf | Samþætting | `/#samthaetting` | `index.html` | `tengingar` | `gagnaleidslur` | ✅ |
-| brunaholf | Anni & Aggi | `/#okkarVerkefni` | `index.html#renderOkkarVerkefni` | `jarvis` | — | ✅ |
-| brunaholf | Verkefnaskrá | `/#verkefnaskra` | `index.html#renderVerkefnaskra` | `jarvis` | — | ✅ |
+| brunaholf | Anni & Aggi | `/#okkarVerkefni` | `hub/sameiginlegt.js#renderOkkarVerkefni` | `jarvis` | — | ✅ |
+| brunaholf | Verkefnaskrá | `/#verkefnaskra` | `hub/renderVerkefnaskra.js` | `jarvis` | — | ✅ |
 | brunaholf | Mín verkefni | `/#minverkefni` | `index.html` | `jarvis` | — | ✅ |
-| brunaholf | Kvittanir & PDF | `/#kvittanir` | `index.html#renderKvittanir` | `skjol` | `bokari` | ✅ |
+| brunaholf | Kvittanir & PDF | `/#kvittanir` | `hub/sameiginlegt.js#renderKvittanir` | `skjol` | `bokari` | ✅ |
 | brunaholf | Tenglar | `/#tenglar` | `index.html` | `framendi` | — | ✅ |
-| brunaholf | Reikningatenglar | `/#reikningatenglar` | `index.html#renderReikningatenglar` | `rukkari` | — | ✅ |
-| brunaholf | PDF verkfæri | `/#pdftools` | `index.html#renderPdfTools` · `pdftools.html` | `skjol` | — | ✅ |
-| brunaholf | Staðf. Brunalokana | `/#eydublod` | `index.html#renderEydublod` · `eydublod.html` | `skjol` | — | ✅ |
+| brunaholf | Reikningatenglar | `/#reikningatenglar` | `hub/sameiginlegt.js#renderReikningatenglar` | `rukkari` | — | ✅ |
+| brunaholf | PDF verkfæri | `/#pdftools` | `hub/sameiginlegt.js#renderPdfTools` · `pdftools.html` | `skjol` | — | ✅ |
+| brunaholf | Staðf. Brunalokana | `/#eydublod` | `hub/sameiginlegt.js#renderEydublod` · `eydublod.html` | `skjol` | — | ✅ |
 | brunaholf | Reikningagerð | `/#reikningar` | `index.html` | `bokari` | — | ✅ |
-| brunaholf | Gerð Reikninga | `/#gerdreikninga` | `index.html#renderGerdReikninga` | `bokari` | `verkstadur` · `rukkari` · `framendi` | ✅ |
-| brunaholf | Tilbúnir reikningar | `/#tilbunirReikningar` | `index.html#renderTilbunirReikningar` | `bokari` | `rukkari` | ✅ |
-| brunaholf | Vinnubók | `/#vinnubok` | `index.html#renderVinnubok` | `bokari` | — | ✅ |
-| brunaholf | Vinnustofa | `/#vinnustofa` | `index.html#renderVinnustofa` | `framendi` | `bokari` · `rukkari` · `jarvis` | ✅ |
-| brunaholf | Verðskrá | `/#verdskra` | `index.html#renderVerdskra` | `bokari` | — | ✅ |
-| brunaholf | Efniskostnaður | `/#efniskostnadur` | `index.html#renderEfniskostnadur` | `bokari` | `rukkari` · `verkstadur` · `gagnaleidslur` | ✅ |
-| brunaholf | Verðlisti | `/#verdlisti` | `index.html#renderVerdlisti` | `bokari` | `gagnaleidslur` · `hawkeye` | ✅ |
-| brunaholf | Vörubirgðir | `/#vorubirgdir` | `index.html#renderVorubirgdir` | `bokari` | `birgdastjori` | ✅ |
+| brunaholf | Gerð Reikninga | `/#gerdreikninga` | `hub/renderGerdReikninga.js` | `bokari` | `verkstadur` · `rukkari` · `framendi` | ✅ |
+| brunaholf | Tilbúnir reikningar | `/#tilbunirReikningar` | `hub/renderTilbunirReikningar.js` | `bokari` | `rukkari` | ✅ |
+| brunaholf | Vinnubók | `/#vinnubok` | `hub/renderVinnubok.js` | `bokari` | — | ✅ |
+| brunaholf | Vinnustofa | `/#vinnustofa` | `hub/renderVinnustofa.js` | `framendi` | `bokari` · `rukkari` · `jarvis` | ✅ |
+| brunaholf | Verðskrá | `/#verdskra` | `hub/renderVerdskra.js` | `bokari` | — | ✅ |
+| brunaholf | Efniskostnaður | `/#efniskostnadur` | `hub/renderEfniskostnadur.js` | `bokari` | `rukkari` · `verkstadur` · `gagnaleidslur` | ✅ |
+| brunaholf | Verðlisti | `/#verdlisti` | `hub/sameiginlegt.js#renderVerdlisti` | `bokari` | `gagnaleidslur` · `hawkeye` | ✅ |
+| brunaholf | Vörubirgðir | `/#vorubirgdir` | `hub/renderVorubirgdir.js` | `bokari` | `birgdastjori` | ✅ |
 | brunaholf | Útgjöld | `/#utgjold` | `index.html` | `framendi` | `bokari` | ✅ |
-| brunaholf | Sjálfvirkni | `/#sjalfvirkni` | `index.html#renderSjalfvirkni` | `gagnaleidslur` | `kerfisheilsa` | ✅ |
-| brunaholf | Vefrýni | `/#vefryni` | `index.html#renderVefryni` | `framendi` | `kerfisheilsa` · `joker` | ✅ |
-| brunaholf | Skoðanir | `/#skodanir` | `index.html#renderSkodanir` | `sara-coworker` | `sara-organizer` | ✅ |
+| brunaholf | Sjálfvirkni | `/#sjalfvirkni` | `hub/sameiginlegt.js#renderSjalfvirkni` | `gagnaleidslur` | `kerfisheilsa` | ✅ |
+| brunaholf | Vefrýni | `/#vefryni` | `hub/renderVefryni.js` | `framendi` | `kerfisheilsa` · `joker` | ✅ |
+| brunaholf | Skoðanir | `/#skodanir` | `hub/renderSkodanir.js` | `sara-coworker` | `sara-organizer` | ✅ |
 | brunaholf | Brunakerfi yfirlit | `/#brunayfirlit` | `index.html` | `sara-organizer` | `sara-coworker` | ✅ |
 | brunaholf | Verkfæri | `https://verkfaeri.netlify.app` | `index.html` | `framendi` | — | ✅ |
-| brunaholf | Skjala-multitool | `/#multitool` | `index.html#renderMultitool` · `multitool.html` | `skjol` | — | ✅ |
-| brunaholf | Skráalisti | `/#skraalisti` | `index.html#renderSkraalisti` · `skraalisti.html` | `skjol` | — | ✅ |
-| brunaholf | Drive-leit | `/#driveleit` | `index.html#renderDriveLeit` | `skjol` | `rukkari` | ✅ |
-| brunaholf | Póstleit | `/#postleit` | `index.html#renderPostleit` | `postur` | — | ✅ |
+| brunaholf | Skjala-multitool | `/#multitool` | `hub/sameiginlegt.js#renderMultitool` · `multitool.html` | `skjol` | — | ✅ |
+| brunaholf | Skráalisti | `/#skraalisti` | `hub/sameiginlegt.js#renderSkraalisti` · `skraalisti.html` | `skjol` | — | ✅ |
+| brunaholf | Drive-leit | `/#driveleit` | `hub/renderDriveLeit.js` | `skjol` | `rukkari` | ✅ |
+| brunaholf | Póstleit | `/#postleit` | `hub/renderPostleit.js` | `postur` | — | ✅ |
 | brunaholf | Bakendi | `/#bakendi` | `js/tabs/bakendi.js` | `skjol` | `kunnaskra` · `gagnaleidslur` · `sara-organizer` | ✅ |
-| brunaholf | Stillingar | `/#stillingar` | `index.html#renderStillingar` | `tengingar` | `oryggi` · `framendi` | ✅ |
+| brunaholf | Stillingar | `/#stillingar` | `hub/sameiginlegt.js#renderStillingar` | `tengingar` | `oryggi` · `framendi` | ✅ |
 | brunaholf | Aðgangar — Brunahólf | `/adgangar.html` | `adgangar.html` | `oryggi` | `tengingar` | ✅ |
 | brunaholf | Afkastavakt — Vélarrými | `/afkastavakt.html` | `afkastavakt.html` | `jarvis` | `bokari` · `rukkari` | ✅ |
 | brunaholf | Skoðunarskýrsla Brunaviðvörunarkerfis · Slökkvitæki ehf | `/brunakerfi-skodun.html` | `brunakerfi-skodun.html` | `sara-organizer` | `sara-coworker` | ✅ |
@@ -349,10 +349,10 @@ Byggt 2026-12-24 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/si
 | brunaholf | Póstmöppur | `/postmoppur.html` | `postmoppur.html` · `netlify/functions/postmoppur.js` | `gagnaleidslur` | `postur` | ✅ |
 | brunaholf | Útlitsvinnustofa — frysta síðu, draga til, breytingalisti | `/utlitsvinnustofa.html` | `utlitsvinnustofa.html` | `sl:joker` | `framendi` | ✅ |
 | brunaholf | Gagnagrunnur | `/#gagnagrunnur` | `index.html` | `gagnaleidslur` | `kunnaskra` · `framendi` | ✅ |
-| brunaholf | Tímavera gögn | `/#timaveragogn` | `index.html#renderTimaveraGogn` | `gagnaleidslur` | `rukkari` | ✅ |
+| brunaholf | Tímavera gögn | `/#timaveragogn` | `hub/sameiginlegt.js#renderTimaveraGogn` | `gagnaleidslur` | `rukkari` | ✅ |
 | brunaholf | Tímavera · hrá gögn | `/timavera-gogn.html` | `timavera-gogn.html` | `gagnaleidslur` | `rukkari` | ✅ |
 | brunaholf | Gangurinn — Tímavera og reikningar | `/timagangur.html` | `timagangur.html` | `rukkari` | `gagnaleidslur` | ✅ |
-| brunaholf | Rekstrarreikningur | `/#rekstrarreikningur` | `index.html#renderRekstrarreikningur` · `rekstrarreikningur.html` | `endurskodandi` | `bokari` | ✅ |
+| brunaholf | Rekstrarreikningur | `/#rekstrarreikningur` | `hub/sameiginlegt.js#renderRekstrarreikningur` · `rekstrarreikningur.html` | `endurskodandi` | `bokari` | ✅ |
 | brunaholf | Fylgiskjöl fyrir bókara | `/bokari.html` | `bokari.html` | `endurskodandi` | `skjol` | ✅ |
 | brunaholf | Mælingar húsa · Brunahólf | `/maelingar.html` | `maelingar.html` | `arnold` | `framendi` | ✅ |
 | brunaholf | Spyrja agent — Brunahólf | `/spyrja.html` | `spyrja.html` | `jarvis` | `framendi` | ✅ |

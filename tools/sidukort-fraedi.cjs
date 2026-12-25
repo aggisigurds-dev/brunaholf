@@ -42,10 +42,16 @@ function brunaholf() {
     const k = lykill(m[2]); if (!render.has(k)) render.set(k, m[1]);
   }
   // 16.12.2026 (cf048d58): flipar sem eru klofnir úr index.html búa í js/tabs/<flipi>.js — skráin sjálf er skilgreiningin.
+  // 25.12.2026: restin í hub/. Stórt render-fall á sína eigin skrá (hub/renderX.js); minni föll deila hub/sameiginlegt.js#renderX.
   const tabSkrar = new Map();
   const tabMappa = path.join(repo, 'js', 'tabs');
   for (const f of fs.existsSync(tabMappa) ? fs.readdirSync(tabMappa).filter(x => x.endsWith('.js')).sort() : []) {
     for (const m of (les('js/tabs/' + f) || '').matchAll(/^function (render([A-Z][A-Za-z0-9]*))\s*\(/gm)) tabSkrar.set(lykill(m[2]), 'js/tabs/' + f);
+  }
+  const hubMappa = path.join(repo, 'hub');
+  for (const f of fs.existsSync(hubMappa) ? fs.readdirSync(hubMappa).filter(x => x.endsWith('.js')).sort() : []) {
+    for (const m of (les('hub/' + f) || '').matchAll(/^(?:async )?function (render([A-Z][A-Za-z0-9]*))\s*\(/gm))
+      if (!tabSkrar.has(lykill(m[2]))) tabSkrar.set(lykill(m[2]), 'hub/' + f + (f === m[1] + '.js' ? '' : '#' + m[1]));
   }
   // DEFAULT_STATE.tabs — flipar hubsins
   const ds = idx.indexOf('const DEFAULT_STATE');
