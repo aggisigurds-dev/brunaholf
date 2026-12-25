@@ -4,8 +4,8 @@
  */
 (function () {
   const STATUS = {
-    vantar_teikningu: { lab: 'Bíður teikningar', col: '#94a3b8' },
-    oskrad: { lab: 'Óskráð áætlun', col: '#94a3b8' },
+    vantar_teikningu: { lab: 'Bíður teikningar', col: '#4b5568' },
+    oskrad: { lab: 'Óskráð áætlun', col: '#4b5568' },
     ohafid: { lab: 'Óhafið', col: '#e11d48' },
     i_vinnu: { lab: 'Í vinnu', col: '#2563eb' },
     lokid: { lab: 'Lokið', col: '#16a34a' },
@@ -21,7 +21,7 @@
       .nl-sec-note{font-size:12px;color:var(--text-dim,#5a6473);margin:0 0 10px;max-width:720px;line-height:1.45}
       .nl-sec-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 8px}
       @media (max-width:900px){.nl-sec-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-      .nl-sec-cell{background:var(--card-bg,#fff);border:1px solid var(--border,#e3e7ec);border-top:3px solid #94a3b8;border-radius:10px;padding:10px 12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+      .nl-sec-cell{background:var(--card-bg,#fff);border:1px solid var(--border,#e3e7ec);border-top:3px solid #4b5568;border-radius:10px;padding:10px 12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
       .nl-sec-h{font-size:13px;font-weight:700;color:var(--text,#1f2933);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
       .nl-sec-st{font-size:10.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
       .nl-sec-row{display:flex;justify-content:space-between;font-size:12.5px;margin-top:4px;color:var(--text,#1f2933)}
@@ -89,7 +89,7 @@
       .nl-kort-skil{width:1px;align-self:stretch;background:#cfc8b9;margin:0 4px}
       .nl-kort-leg{gap:5px 6px!important;margin-top:0!important}
       .nl-kort-t{display:inline-flex;align-items:center;gap:5px;border:1px solid #e2ddd0;background:#fff;color:#1f2933;border-radius:20px;padding:3px 9px 3px 7px;font:500 11.5px -apple-system,'Segoe UI',Roboto,sans-serif;cursor:pointer;line-height:1.3}
-      .nl-kort-t small{color:#6f685c;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10.5px}
+      .nl-kort-t small{color:#5f594e;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10.5px}
       .nl-kort-t.af{opacity:.38;text-decoration:line-through}
       .nl-kort-t.opid{cursor:default;border-style:dashed}
       button.nl-kort-t:hover{background:#faf8f4}
@@ -143,11 +143,11 @@
       .nl-dk-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
       .nl-dk-h b{font:700 15px 'Playfair Display',Georgia,serif}
       .nl-dk-p{font:800 26px/1 'Playfair Display',Georgia,serif;font-variant-numeric:tabular-nums}
-      .nl-dk-s{font-size:11.5px;color:#6f685c;margin:3px 0 9px;font-variant-numeric:tabular-nums}
+      .nl-dk-s{font-size:11.5px;color:#5f594e;margin:3px 0 9px;font-variant-numeric:tabular-nums}
       .nl-dk-r{display:grid;grid-template-columns:78px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:11.5px;padding:3px 0;font-variant-numeric:tabular-nums}
       .nl-dk-r span{color:#44505e}
       .nl-dk-r em{font-style:normal;font-weight:700;white-space:nowrap}
-      .nl-dk-r em small{font-weight:400;color:#6f685c}
+      .nl-dk-r em small{font-weight:400;color:#5f594e}
       .nl-dk-r.na span,.nl-dk-r.na em{color:#9aa1ab;font-weight:400}
       .nl-dk-b{height:7px;border-radius:4px;background:#ece7dc;overflow:hidden}
       .nl-dk-b i{display:block;height:100%;border-radius:4px}
@@ -167,7 +167,7 @@
       .nl-fl-det>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:13px 18px;background:var(--nl-paper);font:700 15.5px 'Playfair Display',Georgia,serif;color:var(--nl-ink);cursor:pointer;user-select:none}
       .nl-fl-det>summary::-webkit-details-marker{display:none}
       .nl-fl-det>summary::before{content:counter(nlsec,decimal-leading-zero);font:600 11px 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.06em;color:#3e2c06;padding:3px 8px;border-radius:5px;background:linear-gradient(180deg,#f5d76e,#c9a54a);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
-      .nl-fl-det>summary::after{content:'▾';margin-left:auto;color:#8f8776;font-size:12px}
+      .nl-fl-det>summary::after{content:'▾';margin-left:auto;color:#5f594e;font-size:12px}
       .nl-fl-det:not([open])>summary::after{content:'▸'}
       .nl-fl-det[open]>summary{border-bottom:1px solid var(--nl-line)}
       .nl-fl-det>:not(summary){margin-left:18px!important;margin-right:18px!important}
@@ -190,7 +190,7 @@
       .nl-kort-n{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11.5px!important}
       .nl-kort-map{border:1px solid #cfc8b9!important;border-radius:12px!important;box-shadow:0 2px 10px rgba(22,21,19,.08)}
       .nl-kort-notch{border-color:#cfc8b9!important;border-radius:7px!important;box-shadow:0 2px 8px rgba(22,21,19,.14);font-size:min(10.5px,.8vw)}
-      .nl-kort-notch b{font-family:'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;font-size:9px!important;color:#8f6a1c}
+      .nl-kort-notch b{font-family:'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;font-size:9px!important;color:#7a5a12}
       .nl-sec-note{color:var(--nl-mute)}
     `;
     document.head.appendChild(st);

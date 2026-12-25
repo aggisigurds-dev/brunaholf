@@ -8,7 +8,7 @@
   const dagur = (d) => (d ? String(d).slice(8, 10) + '.' + String(d).slice(5, 7) + '.' + String(d).slice(0, 4) : '—');
   const hl = (p) => (p == null ? '—' : p + ' %');
   const MAN = ['janúar', 'febrúar', 'mars', 'apríl', 'maí', 'júní', 'júlí', 'ágúst', 'september', 'október', 'nóvember', 'desember'];
-  const KASSAR = [['vantar', '✗', 'Vantar skjal', '#a32d2d'], ['skyring', '!', 'Þarf skýringu', '#6d3f8c'], ['tillaga', '?', 'Tillögur', '#8f6a1c'], ['parad', '✓', 'Skjal tengt', '#2f6b1f']];
+  const KASSAR = [['vantar', '✗', 'Vantar skjal', '#a32d2d'], ['skyring', '!', 'Þarf skýringu', '#6d3f8c'], ['tillaga', '?', 'Tillögur', '#7a5a12'], ['parad', '✓', 'Skjal tengt', '#2f6b1f']];
   const s = { ar: new Date().getFullYear(), gogn: null, allir: {} };
   let view = null, hausar = '', krokar = {};
 
@@ -17,7 +17,7 @@
   const hluti = (titill, innihald) => '<h2 style="font-size:15px;margin:18px 0 8px">' + titill + '</h2>' + innihald;
 
   const valid = () => (window.bokFelag ? window.bokFelag.get() : 'brunaholf');
-  const rammi = (f) => 'flex:1 1 360px;padding:14px;min-width:0' + (f.felag === valid() ? ';border:3px solid ' + (f.felag === 'brunaholf' ? 'var(--bk-bh,#17140f)' : '#9b1c1c') : ';opacity:.85');
+  const rammi = (f) => 'flex:1 1 360px;padding:14px;min-width:0' + (f.felag === valid() ? ';border:3px solid ' + (f.felag === 'brunaholf' ? 'var(--bk-bh,#17140f)' : '#9b1c1c') : ';border:1px solid var(--line,var(--border))');
   function spjald(f) {
     const t = f.stada;
     if (!f.faerslur_n) {
@@ -76,7 +76,7 @@
         '<span style="flex:0 0 120px;text-align:left">' + MAN[+m.man - 1] + (vsk ? ' <b>· VSK</b>' : '') + '</span>'
         + '<span style="flex:1 1 80px">' + sula(m.pct_kr) + '</span><span style="flex:0 0 46px;text-align:right;font-weight:700">' + hl(m.pct_kr) + '</span>'
         + '<span style="flex:0 1 210px;text-align:right;font-size:12px">' + (m.alls_n ? m.vantar_n + ' vantar · ' + m.skyring_n + ' skýra · ' + m.tillaga_n + ' tillögur' : 'engar færslur') + '</span>',
-        'display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%;box-sizing:border-box;margin:3px 0;padding:7px 8px' + (vsk ? ';outline:2px solid var(--gold-deep,#8f6a1c)' : ''), 'Opna mánuðinn í Banka');
+        'display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%;box-sizing:border-box;margin:3px 0;padding:7px 8px' + (vsk ? ';outline:2px solid var(--gold-deep,#7a5a12)' : ''), 'Opna mánuðinn í Banka');
     }).join('') + (vskAr ? '<div class="rg-sub" style="margin-top:6px">VSK = tímabilið ' + V.man.map((x) => MAN[+x - 1]).join('–') + ', gjalddagi ' + V.gjalddagi.split('-').reverse().map(Number).join('.') + '.</div>' : '') + '</div>';
   }
 

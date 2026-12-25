@@ -28,9 +28,9 @@
     s.textContent = [
       '.gg-wrap{max-width:1180px;margin:0 auto;padding:4px 0 56px;color:var(--ink,#161513)}',
       '.gg-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:6px 0 20px}',
-      '.gg-kick{font-family:var(--font-mono,monospace);font-size:11px;letter-spacing:.18em;color:var(--gold-deep,#8f6a1c);font-weight:600}',
+      '.gg-kick{font-family:var(--font-mono,monospace);font-size:11px;letter-spacing:.18em;color:var(--gold-deep,#7a5a12);font-weight:600}',
       '.gg-h1{font-family:var(--font-display,Georgia,serif);font-weight:800;font-size:30px;line-height:1.05;margin:3px 0 4px}',
-      '.gg-sub{font-size:13px;color:var(--muted,#6f685c);max-width:620px}',
+      '.gg-sub{font-size:13px;color:var(--muted,#5f594e);max-width:620px}',
       '.gg-yrseg{display:flex;gap:4px;background:var(--bg-2,#ece7dc);border:1px solid var(--border,#cfc8b9);border-radius:11px;padding:4px}',
       '.gg-yr{appearance:none;border:0;background:transparent;font-family:var(--font-mono,monospace);font-weight:600;font-size:14px;color:var(--ink-2,#4a463f);padding:7px 15px;border-radius:8px;cursor:pointer;transition:.12s}',
       '.gg-yr:hover{background:rgba(201,165,74,.14)}',
@@ -40,14 +40,14 @@
       '.gg-sh .n{font-family:var(--font-mono,monospace);font-size:11px;font-weight:700;color:#fff;background:var(--navy,#161513);border-radius:5px;padding:2px 6px}',
       '.gg-sh .t{font-family:var(--font-display,Georgia,serif);font-weight:700;font-size:16px}',
       '.gg-sh .r{flex:1;height:1px;background:var(--line,#e6e1d6)}',
-      '.gg-sh .m{font-size:11px;color:var(--muted,#6f685c)}',
+      '.gg-sh .m{font-size:11px;color:var(--muted,#5f594e)}',
       // top strip
       '.gg-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}',
       '.gg-kpi{background:var(--card,#fff);border:1px solid var(--line,#e6e1d6);border-radius:13px;padding:15px 16px;box-shadow:var(--kpi-shadow,0 1px 2px rgba(0,0,0,.05));display:flex;flex-direction:column;gap:3px;min-width:0}',
-      '.gg-kpi .lbl{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#6f685c);font-weight:600}',
+      '.gg-kpi .lbl{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#5f594e);font-weight:600}',
       '.gg-kpi .num{font-family:var(--font-display,Georgia,serif);font-weight:800;font-size:30px;line-height:1;letter-spacing:-.01em}',
-      '.gg-kpi .num small{font-family:var(--font-ui,system-ui);font-size:13px;font-weight:600;color:var(--muted,#6f685c);letter-spacing:0}',
-      '.gg-kpi .ft{font-size:11.5px;color:var(--muted,#6f685c)}',
+      '.gg-kpi .num small{font-family:var(--font-ui,system-ui);font-size:13px;font-weight:600;color:var(--muted,#5f594e);letter-spacing:0}',
+      '.gg-kpi .ft{font-size:11.5px;color:var(--muted,#5f594e)}',
       '.gg-kpi.warn{border-color:#e4c892;background:linear-gradient(180deg,#fdf7e9,#fff)}',
       '.gg-kpi.warn .num{color:var(--red,#b5522a)}',
       '.gg-kpi.gauge{align-items:center;flex-direction:row;gap:14px}',
@@ -72,7 +72,7 @@
       '.gg-stk{display:flex;height:26px;border-radius:7px;overflow:hidden;border:1px solid var(--line,#e6e1d6)}',
       '.gg-stk>span{display:block;height:100%}',
       '.gg-seg-ut{background:var(--green,#2f7a4a)}',
-      '.gg-seg-bud{background:var(--blue,#5980a6)}',
+      '.gg-seg-bud{background:var(--blue,#3d6488)}',
       '.gg-seg-br{background:var(--gold,#c9a54a)}',
       '.gg-seg-ov{background:#b8b0a1}',
       '.gg-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:11px;font-size:11.5px;color:var(--ink-2,#4a463f)}',
@@ -81,19 +81,19 @@
       // small tiles grid
       '.gg-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}',
       '.gg-tile{background:var(--card,#fff);border:1px solid var(--line,#e6e1d6);border-radius:12px;padding:13px 15px;box-shadow:var(--kpi-shadow,0 1px 2px rgba(0,0,0,.05))}',
-      '.gg-tile .lbl{font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted,#6f685c);font-weight:600}',
+      '.gg-tile .lbl{font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted,#5f594e);font-weight:600}',
       '.gg-tile .num{font-family:var(--font-display,Georgia,serif);font-weight:800;font-size:24px;line-height:1.05;margin-top:3px}',
-      '.gg-tile .num small{font-family:var(--font-ui,system-ui);font-size:12px;font-weight:600;color:var(--muted,#6f685c)}',
-      '.gg-tile .ft{font-size:11px;color:var(--muted,#6f685c);margin-top:2px}',
+      '.gg-tile .num small{font-family:var(--font-ui,system-ui);font-size:12px;font-weight:600;color:var(--muted,#5f594e)}',
+      '.gg-tile .ft{font-size:11px;color:var(--muted,#5f594e);margin-top:2px}',
       '.gg-tile.red{border-color:#e6c2b4}.gg-tile.red .num{color:var(--red,#b5522a)}',
       // tri-match + note
       '.gg-tri{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}',
       '@media(max-width:560px){.gg-tri{grid-template-columns:1fr}}',
       '.gg-tri .big{font-family:var(--font-display,Georgia,serif);font-weight:800;font-size:34px;line-height:1}',
-      '.gg-tri .big small{font-family:var(--font-ui,system-ui);font-size:15px;font-weight:600;color:var(--muted,#6f685c)}',
+      '.gg-tri .big small{font-family:var(--font-ui,system-ui);font-size:15px;font-weight:600;color:var(--muted,#5f594e)}',
       '.gg-note{background:var(--bg-2,#ece7dc);border:1px solid var(--border,#cfc8b9);border-left:3px solid var(--gold,#c9a54a);border-radius:9px;padding:11px 14px;font-size:12.5px;color:var(--ink-2,#4a463f);line-height:1.5}',
       '.gg-note b{color:var(--ink,#161513)}',
-      '.gg-empty{padding:50px 20px;text-align:center;color:var(--muted,#6f685c)}',
+      '.gg-empty{padding:50px 20px;text-align:center;color:var(--muted,#5f594e)}',
     ].join('\n');
     document.head.appendChild(s);
   }
@@ -150,7 +150,7 @@
       return '<div style="margin:0 0 15px">' +
         '<div style="display:flex;justify-content:space-between;font-size:12px;margin:0 0 5px">' +
           '<b style="font-family:var(--font-mono,monospace);font-size:13px">' + r.ar + '</b>' +
-          '<span style="color:var(--muted,#6f685c)">' + fmt(tot) + ' í kerfinu</span></div>' +
+          '<span style="color:var(--muted,#5f594e)">' + fmt(tot) + ' í kerfinu</span></div>' +
         '<div class="gg-stk">' +
           '<span class="gg-seg-ut" style="width:' + w(r.k_uttekt) + '" title="Úttekt ' + fmt(r.k_uttekt) + '"></span>' +
           '<span class="gg-seg-bud" style="width:' + w(r.k_bud) + '" title="Búð ' + fmt(r.k_bud) + '"></span>' +
@@ -160,7 +160,7 @@
     }).join('') +
     '<div class="gg-legend">' +
       '<span><i style="background:var(--green,#2f7a4a)"></i>Úttekt</span>' +
-      '<span><i style="background:var(--blue,#5980a6)"></i>Búð</span>' +
+      '<span><i style="background:var(--blue,#3d6488)"></i>Búð</span>' +
       '<span><i style="background:var(--gold,#c9a54a)"></i>Brunakerfi</span>' +
       '<span><i style="background:#b8b0a1"></i>Óvíst</span>' +
     '</div>';
@@ -195,7 +195,7 @@
     const p = pct(ok, haveTk);
     return '<div class="gg-tri">' +
       '<div><div class="big">' + fmt(ok) + '<small> / ' + fmt(haveTk) + '</small></div>' +
-        '<div style="font-size:11.5px;color:var(--muted,#6f685c);margin-top:4px">' + p + '% af pörum með tækjatölu</div></div>' +
+        '<div style="font-size:11.5px;color:var(--muted,#5f594e);margin-top:4px">' + p + '% af pörum með tækjatölu</div></div>' +
       '<div class="gg-note">Aðeins <b>' + fmt(haveTk) + ' pör</b> bera tækjatölu skýrslunnar — þrísamræmið (tæki = skýrsla = reikningur) er reiknað af þeim, ekki af öllum ' +
         fmt(r.full_par) + ' pörunum. Full T=S=I-úttekt (þ.m.t. úttektartölur) er á Veiðinni / factcheck, ekki hér.</div>' +
     '</div>';

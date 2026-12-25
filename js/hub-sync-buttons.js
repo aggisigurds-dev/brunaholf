@@ -155,7 +155,7 @@
     .hub-sync button{background:transparent;color:var(--ink-2,#2c3a49);border:0;border-radius:var(--radius-sm,4px);padding:4px 7px;font-weight:600;font-size:12px;cursor:pointer;font-family:inherit}
     .hub-sync button:hover{color:var(--gold-deep,#b48d4c)}
     .hub-sync button:disabled{opacity:.7;cursor:default}
-    .hub-sync .d{color:var(--muted-2,#8b95a1);font-weight:500;font-size:11px;white-space:nowrap}
+    .hub-sync .d{color:var(--muted,#5f594e);font-weight:500;font-size:11px;white-space:nowrap}
     .hub-sync.fresh .d{color:var(--green,#2e7d43)}
     .hub-sync.ok .d{color:var(--green,#2e7d43)}
     .hub-sync.err .d{color:var(--red,#a8442c)}

@@ -48,7 +48,7 @@
       return { numer: r.numer, heiti: r.heiti, kort: erKort(r.numer), sidasta, kaup, n: timabil.length, vantar: timabil.filter((f) => f.stada_skjals === 'vantar').length };
     });
     const spjald = (v, titill, stada, undir) => '<button class="rg-tool" data-bk-reikn="' + esc(v) + '" aria-pressed="' + (s.reikningur === v) + '" style="display:block;flex:0 0 auto;text-align:left;padding:8px 12px;line-height:1.4;min-width:176px'
-      + (s.reikningur === v ? ';outline:2px solid var(--gold-deep,#8f6a1c);background:rgba(143,106,28,.10)' : '') + '"><span style="display:block;font-weight:700">' + titill + '</span><span style="display:block;font-size:16px;font-variant-numeric:tabular-nums">' + stada + '</span><span style="display:block;font-size:11.5px;color:var(--muted)">' + undir + '</span></button>';
+      + (s.reikningur === v ? ';outline:2px solid var(--gold-deep,#7a5a12);background:rgba(143,106,28,.10)' : '') + '"><span style="display:block;font-weight:700">' + titill + '</span><span style="display:block;font-size:16px;font-variant-numeric:tabular-nums">' + stada + '</span><span style="display:block;font-size:11.5px;color:var(--muted)">' + undir + '</span></button>';
     const samtals = (l, k) => l.reduce((a, t) => a + t[k], 0);
     const undir = (l) => samtals(l, 'n') + ' færslur · ' + samtals(l, 'vantar') + ' vantar skjal';
     const hopur = (heiti, spjold) => '<div role="group" aria-label="' + heiti + '" style="margin-bottom:8px"><div class="rg-sub" style="font-weight:600;margin-bottom:3px">' + heiti + '</div><div class="bk-bk-rod" style="display:flex;gap:8px;overflow-x:auto;padding:3px">' + spjold + '</div></div>';
@@ -77,7 +77,7 @@
     g.forEach((f) => { const x = t[f.stada_skjals] || (t[f.stada_skjals] = { n: 0, kr: 0 }); x.n++; x.kr += f.upphaed < 0 ? -f.upphaed : 0; });
     // „Á að hafa skjal“ = parað + tillaga + vantar; hlutfallið segir hve langt bókhaldið er komið.
     const alls = ['parad', 'tillaga', 'vantar'].reduce((a, k) => a + (t[k] ? t[k].kr : 0), 0);
-    const still = (v) => 'class="rg-tool" style="text-align:left;padding:8px 12px;line-height:1.5' + (s.syna === v ? ';outline:2px solid var(--gold-deep,#8f6a1c)' : '') + '"';
+    const still = (v) => 'class="rg-tool" style="text-align:left;padding:8px 12px;line-height:1.5' + (s.syna === v ? ';outline:2px solid var(--gold-deep,#7a5a12)' : '') + '"';
     const kassi = (k) => '<button ' + still(k) + ' data-bk-syna="' + k + '" aria-pressed="' + (s.syna === k) + '"><span style="color:' + MERKI[k][2] + ';font-weight:700">' + MERKI[k][0] + '</span> ' + MERKI[k][1]
       + '<br><b>' + (t[k] ? t[k].n : 0) + '</b> færslur' + (k === 'tharf_ekki' ? '' : ' · ' + kr(t[k] ? t[k].kr : 0) + ' kr.') + '</button>';
     host.innerHTML = g.length ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' + kassi('vantar') + kassi('skyring') + kassi('tillaga') + kassi('parad')

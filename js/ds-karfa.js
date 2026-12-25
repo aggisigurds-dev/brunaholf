@@ -231,7 +231,7 @@
       '.dk-t{width:100%;border-collapse:collapse}.dk-t th{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;padding:2px 4px;font-weight:600}',
       '.dk-t td{padding:3px 4px;vertical-align:middle;border-top:1px solid var(--line,#e6e1d6)}.dk-t td.r{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}',
       '.dk-t input{height:30px;padding:0 7px;border:1px solid var(--edge,#c9c2b3);border-radius:4px;background:var(--input-bg,#f6f3ec);font:inherit;font-size:12.5px;color:var(--ink);width:100%;box-sizing:border-box;min-width:0}',
-      '.dk-t input:focus{outline:none;border-color:var(--gold-deep,#8f6a1c);background:#fff}.dk-t input.n{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums}',
+      '.dk-t input:focus{outline:none;border-color:var(--gold-deep,#7a5a12);background:#fff}.dk-t input.n{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums}',
       '.dk-t .dk-pid{display:block;font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:1px}.dk-t .dk-pid.ny{color:var(--warn,#8a6a1c)}',
       '.dk-x{font:inherit;font-size:13px;border:0;background:transparent;color:var(--muted);cursor:pointer;padding:4px 6px}.dk-x:hover{color:var(--red,#b5522a)}',
       '.dk-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}.dk-tools .sp{flex:1}.dk-tools label{font-size:11.5px;color:var(--muted);display:inline-flex;align-items:center;gap:5px}',
@@ -249,7 +249,7 @@
       '.dk-kinv-h input[data-kf="birgir"]{flex:2 1 150px}.dk-kinv-h input[data-kf="nr"]{flex:1 1 84px}.dk-kinv-h input[data-kf="dags"]{flex:1 1 130px}.dk-kinv-h label{font-size:11.5px;color:var(--muted);display:inline-flex;align-items:center;gap:5px}.dk-kinv-h label input{width:56px;text-align:right}',
       '.dk-kt-wrap{overflow-x:auto;margin-top:6px}.dk-kt{width:100%;min-width:560px;border-collapse:collapse}.dk-kt th{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:2px 4px;font-weight:600}',
       '.dk-kt td{padding:3px 4px;vertical-align:middle;border-top:1px solid var(--line,#e6e1d6)}.dk-kt td.r{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}',
-      '.dk-kt input{height:30px;padding:0 6px;border:1px solid var(--edge,#c9c2b3);border-radius:4px;background:var(--input-bg,#f6f3ec);font:inherit;font-size:12.5px;color:var(--ink);width:100%;box-sizing:border-box;min-width:0}.dk-kt input.n{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums}.dk-kt input.sell.manual{border-color:var(--gold-deep,#8f6a1c);background:#fff}',
+      '.dk-kt input{height:30px;padding:0 6px;border:1px solid var(--edge,#c9c2b3);border-radius:4px;background:var(--input-bg,#f6f3ec);font:inherit;font-size:12.5px;color:var(--ink);width:100%;box-sizing:border-box;min-width:0}.dk-kt input.n{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums}.dk-kt input.sell.manual{border-color:var(--gold-deep,#7a5a12);background:#fff}',
       '.dk-kinv-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}.dk-kinv-tools .sp{flex:1}.dk-kinv-tot{font-family:var(--font-mono);font-size:11px;color:var(--muted)}.dk-kinv-tot b{color:var(--ink)}',
       '.dk-kpaste{width:100%;box-sizing:border-box;margin-top:6px;min-height:72px;padding:6px 8px;border:1px dashed var(--edge,#c9c2b3);border-radius:4px;background:#fff;font:inherit;font-size:12px}',
       '.ds-karfa.compact .dk-kost{display:none}',
@@ -257,11 +257,11 @@
       // Yfirlit (Agnar 05.09.2026): „smækka svo ég sjái allt á einum skjá — skjáskot og senda áfram"
       '.ds-karfa.compact .dk-t,.ds-karfa.compact .dk-tools,.ds-karfa.compact .dk-nota,.ds-karfa.compact .dk-tot,.ds-karfa.compact .dk-cta,.ds-karfa.compact .dk-head{display:none}',
       '.dk-yfirlit{background:#fff;color:#161513;border:1px solid #d9d3c6;border-radius:6px;padding:10px 12px;font-size:12px;line-height:1.3}',
-      '.dk-yfirlit .y-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:2px solid #161513;padding-bottom:5px;margin-bottom:6px}.dk-yfirlit .y-head b{font-family:var(--font-display,serif);font-size:15px}.dk-yfirlit .y-head span{font-family:var(--font-mono);font-size:10.5px;color:#6f685c}',
-      '.dk-yfirlit .y-kunni{font-size:12px;margin-bottom:6px}.dk-yfirlit .y-kunni small{color:#6f685c;font-family:var(--font-mono);font-size:10.5px}',
-      '.dk-yfirlit table{width:100%;border-collapse:collapse}.dk-yfirlit td{padding:3px 0;border-top:1px solid #ece7dc;vertical-align:top}.dk-yfirlit td.r{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:8px}.dk-yfirlit td.n{color:#6f685c;font-family:var(--font-mono);font-size:10.5px;white-space:nowrap;padding-right:6px}',
+      '.dk-yfirlit .y-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:2px solid #161513;padding-bottom:5px;margin-bottom:6px}.dk-yfirlit .y-head b{font-family:var(--font-display,serif);font-size:15px}.dk-yfirlit .y-head span{font-family:var(--font-mono);font-size:10.5px;color:#5f594e}',
+      '.dk-yfirlit .y-kunni{font-size:12px;margin-bottom:6px}.dk-yfirlit .y-kunni small{color:#5f594e;font-family:var(--font-mono);font-size:10.5px}',
+      '.dk-yfirlit table{width:100%;border-collapse:collapse}.dk-yfirlit td{padding:3px 0;border-top:1px solid #ece7dc;vertical-align:top}.dk-yfirlit td.r{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:8px}.dk-yfirlit td.n{color:#5f594e;font-family:var(--font-mono);font-size:10.5px;white-space:nowrap;padding-right:6px}',
       '.dk-yfirlit .y-tot td{border-top:1px solid #161513;font-weight:600}.dk-yfirlit .y-tot.big td{font-size:14px;border-top:0;padding-top:2px}.dk-yfirlit .y-tot.big td.r{font-family:var(--font-display,serif);font-size:16px}',
-      '.dk-yfirlit .y-note{margin-top:7px;font-size:10.5px;color:#6f685c;border-top:1px dashed #d9d3c6;padding-top:5px}',
+      '.dk-yfirlit .y-note{margin-top:7px;font-size:10.5px;color:#5f594e;border-top:1px dashed #d9d3c6;padding-top:5px}',
       '.dk-yfirlit .y-bar{display:flex;gap:6px;margin-top:8px}.dk-yfirlit .y-bar button{flex:1;height:34px;font:inherit;font-size:12px;font-weight:700;border:1px solid #c9c2b3;border-radius:4px;background:#f6f3ec;color:#161513;cursor:pointer}',
       // Sími (Agnar 05.09.2026, „can you make it fit"): hver lína verður spjald — vöruheitið á fullri
       // breidd, svo magn · verð · afsl · samtals · ✕ í einni röð með smá-merkjum; takkar á fullri breidd.
@@ -325,7 +325,7 @@
     const k = note.karfa || { lines: [] }; const ku = k.kunni || {}; const t = totals(k);
     const d = new Date(); const dags = pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
     const rows = (k.lines || []).filter(l => num(l.qty) > 0 || num(l.unit_price_ex_vat) > 0).map(l =>
-      '<tr><td class="n">' + esc(tala(l.qty)) + ' ×</td><td>' + esc(l.desc || '') + (num(l.disc_pct) ? ' <small style="color:#6f685c">−' + esc(tala(l.disc_pct)) + '%</small>' : '') + '</td><td class="r">' + fmt(l.unit_price_ex_vat) + '</td><td class="r">' + fmt(linuSum(l)) + '</td></tr>').join('');
+      '<tr><td class="n">' + esc(tala(l.qty)) + ' ×</td><td>' + esc(l.desc || '') + (num(l.disc_pct) ? ' <small style="color:#5f594e">−' + esc(tala(l.disc_pct)) + '%</small>' : '') + '</td><td class="r">' + fmt(l.unit_price_ex_vat) + '</td><td class="r">' + fmt(linuSum(l)) + '</td></tr>').join('');
     return '<div class="y-head"><b>Slökkvitæki ehf.</b><span>Drög að reikningi · ' + dags + '</span></div>'
       + '<div class="y-kunni"><b>' + esc(ku.nafn || note.worksite_name || '—') + '</b>' + (ku.kt ? ' <small>kt ' + esc(ku.kt) + '</small>' : '') + '</div>'
       + '<table><tbody>' + rows

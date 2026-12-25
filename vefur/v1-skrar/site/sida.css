@@ -85,7 +85,7 @@
 .c-uttekt h2{margin:0 0 24px;font:600 clamp(26px,3vw,36px)/1.14 var(--font-sans);letter-spacing:-.02em;text-wrap:balance}
 .c-steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .c-steps li{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.07);border-radius:var(--r-tab);padding:14px 16px;font-weight:500;font-size:15.5px;line-height:1.5}
-.c-steps i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r-icon);background:var(--orange);color:var(--white);font:700 19px/1 var(--font-sans);font-style:normal}
+.c-steps i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r-icon);background:var(--orange-ink);color:var(--white);font:700 19px/1 var(--font-sans);font-style:normal}
 
 /* services */
 .c-checks{list-style:none;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,4vw,56px)}

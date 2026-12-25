@@ -34,7 +34,7 @@
       var on = o[0] === active;
       b.type = 'button'; b.title = o[2];
       b.style.cssText = 'display:inline-flex;flex-direction:column;align-items:center;gap:1px;min-width:46px;padding:5px 8px;border:0;border-radius:8px;cursor:pointer;font:inherit;font-size:9px;font-weight:700;' +
-        (on ? 'background:#2563eb;color:#fff' : 'background:transparent;color:#94a3b8');
+        (on ? 'background:#2563eb;color:#fff' : 'background:transparent;color:#4b5568');
       b.innerHTML = '<span style="font-size:15px;line-height:1">' + o[1] + '</span><span>' + o[2] + '</span>';
       b.onclick = function () { onPick(o[0]); };
       wrap.appendChild(b);
@@ -126,7 +126,7 @@
     bar.style.cssText = 'display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center';
     bar.appendChild(seg(m, pick));
     var cap = document.createElement('span');
-    cap.style.cssText = 'color:#94a3b8;font-size:12px;font-weight:600';
+    cap.style.cssText = 'color:#4b5568;font-size:12px;font-weight:600';
     cap.textContent = (m === 'mobile' ? '📱 Sími' : '📲 Spjaldtölva') + ' · ' + w + 'px forskoðun';
     bar.appendChild(cap);
     overlay.appendChild(bar);

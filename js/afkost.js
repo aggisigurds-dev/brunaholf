@@ -20,7 +20,7 @@
   const pct = (now, prev) => { if (!prev) return now ? 'nýtt' : '±0%'; const p = Math.round((now - prev) / prev * 100); return (p > 0 ? '+' : '') + p + '%'; };
 
   // Gagnalitir (ekki gull): blár = inn/verslun, grænn = klárað/yfirfarið, terra = hlaðið, stál = CO₂/annað, dökkblár = úttektir
-  const C = { bla: '#5980a6', blaDj: '#2a4763', graen: '#2f7a4a', terra: '#b5522a', stal: '#8f8776', ink: '#161513', gull: '#8a6a1c', ljos: '#c9c2b3' };
+  const C = { bla: '#3d6488', blaDj: '#2a4763', graen: '#2f7a4a', terra: '#b5522a', stal: '#5f594e', ink: '#161513', gull: '#7a5a12', ljos: '#c9c2b3' };
   const FLOKK_LITIR = [C.graen, C.terra, C.stal, C.bla, C.blaDj, '#6f685c', '#a89f8c', '#3f3a33', C.ljos, '#d9d3c6', '#7a5a12', '#4a463f', '#bfb7a6', '#e6e1d6'];
 
   const S = { data: null, months: 6, greining: 'thjonusta', view: null };
