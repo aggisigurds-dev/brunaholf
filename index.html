@@ -1606,7 +1606,7 @@ html.embedded .vb-scroll-wrap .vb-th-sum{font-size:17px !important}
   function tick(){
     var t=document.getElementById('bh-lcd-time'), sub=document.getElementById('bh-lcd-sub'); if(!t||!sub) return;
     var d=new Date(); t.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-    var me=''; try{ me=(localStorage.getItem('bh_me')||'').trim(); }catch(_){}
+    var me=''; try{ me=typeof bhMe==='function' ? bhMe() : (localStorage.getItem('bh_me')||'').trim(); }catch(_){}
     sub.textContent=WD[d.getDay()]+' '+d.getDate()+'. '+MN[d.getMonth()]+(me?' · '+me.toUpperCase():'');
   }
   tick(); setInterval(tick,15000); window.bhLcdTick=tick;
@@ -1673,7 +1673,7 @@ function hubVantar(s){ // án þessara falla er síðan hálf — betra að segj
   b.onclick=function(){ location.reload(); }; d.appendChild(b); document.body.appendChild(d);
 }
 </script>
-<script src="/hub/sameiginlegt.js?v=a83d0965b9" onerror="hubVantar(this)"></script>
+<script src="/hub/sameiginlegt.js?v=3946094ca8" onerror="hubVantar(this)"></script>
 <script src="/hub/ensureNewTabs.js?v=78d295a8bf" onerror="hubVantar(this)"></script>
 <script src="/hub/renderTabs.js?v=663be83c23" onerror="hubVantar(this)"></script>
 <script src="/hub/renderVidskiptavinir.js?v=1bde97586a" onerror="hubVantar(this)"></script>
