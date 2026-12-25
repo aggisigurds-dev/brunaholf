@@ -118,6 +118,14 @@ function lyklaSetja(faerslur, grunnur) {
   faerslur.forEach((f) => { const g = grunnur(f), n = teljari.get(g) || 0; teljari.set(g, n + 1); f.lykill = n ? g + '|' + n : g; });
 }
 
+// 25.12.2026: Íslandsbanki skilar tilvísun ýmist „276“ eða „0000276“. Lykillinn skiptist þá og sama færslan kom tvisvar inn.
+// Vistaðir lyklar mega ekki breytast (þá tvítækist allt eldra), svo ný færsla tekur upp lykilinn sem er þegar til.
+const lykillAnNulla = (l) => { const p = String(l).split('|'); if (p[0] === 'isb' && p[5] != null) p[5] = p[5].replace(/^0+/, ''); return p.join('|'); };
+function samlykla(faerslur, tilLyklar) {
+  const til = new Map(tilLyklar.map((l) => [lykillAnNulla(l), l]));
+  return faerslur.map((f) => { const l = til.get(lykillAnNulla(f.lykill)); return l && l !== f.lykill ? Object.assign({}, f, { lykill: l }) : f; });
+}
+
 /* Íslandsbanka-reikningsyfirlit (.xlsx). Haus: Dagsetning og tími · Mótaðili · Kennitala mótaðila · Tilvísun · Textalykill · Upphæð. */
 function lesaYfirlitISB(radir) {
   const r = radir || [];
@@ -434,5 +442,5 @@ async function safna(sb, ar) {
   return { ar, reikningar: reikningar || [], faerslur, skjol: skj, tegundir: TEGUND_HEITI };
 }
 
-module.exports = { samraemi, erKortayfirlit, lesaKortayfirlit, merkjaKort, erKort, dagur, lesaYfirlit, tegundFaerslu, TEGUND_HEITI, nafnPassar, para, stadaFaerslu, summuLausnir, EIGIN_KT, safna,
+module.exports = { samlykla, samraemi, erKortayfirlit, lesaKortayfirlit, merkjaKort, erKort, dagur, lesaYfirlit, tegundFaerslu, TEGUND_HEITI, nafnPassar, para, stadaFaerslu, summuLausnir, EIGIN_KT, safna,
   erIslandsbankiReikn, erIslandsbankiKort, lesaYfirlitISB, lesaKortayfirlitISB };

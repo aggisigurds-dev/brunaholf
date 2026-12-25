@@ -32,6 +32,17 @@ function excel(g) {
 
 async function setjaInn(felag, nafn, faerslur) {
   let nyjar = 0;
+  const isb = faerslur.filter((f) => String(f.lykill).startsWith('isb|'));
+  if (isb.length) {
+    const dagar = isb.map((f) => f.bokunardagur).sort();
+    const til = [];
+    for (let o = 0; ; o += 1000) {
+      const r = (await B.sb('bok_bankafaerslur?select=lykill&felag=eq.' + felag + '&lykill=like.isb*&bokunardagur=gte.' + dagar[0] + '&bokunardagur=lte.' + dagar[dagar.length - 1] + '&order=id&limit=1000&offset=' + o)) || [];
+      til.push(...r.map((x) => x.lykill));
+      if (r.length < 1000) break;
+    }
+    faerslur = K.samlykla(faerslur, til);
+  }
   for (let i = 0; i < faerslur.length; i += 400) {
     const h = faerslur.slice(i, i + 400).map((f) => Object.assign({ felag, flutt_af: nafn }, f));
     const r = await B.sb('bok_bankafaerslur?on_conflict=lykill&select=id', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' }, body: JSON.stringify(h) });

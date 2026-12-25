@@ -104,3 +104,13 @@ test('hakið: parað, tillaga, vantar eða þarf ekki', () => {
   assert.strictEqual(K.stadaFaerslu(F(1, { handvirk_merking: 'tharf_ekki' }), null), 'tharf_ekki');
   assert.strictEqual(K.stadaFaerslu(F(1, { skyring: 'Laun', motadili_kt: null, motadili: null }), null), 'tharf_ekki');
 });
+
+require('node:test')('Íslandsbanki: núll fremst í tilvísun býr ekki til nýja færslu', () => {
+  const a = require('node:assert'), K2 = require('../netlify/functions/_bok-banki');
+  const til = ['isb|0528-26-006005|2026-10-22 11:07:16|4421|4712992439|0000276'];
+  const inn = [{ lykill: 'isb|0528-26-006005|2026-10-22 11:07:16|4421|4712992439|276' }, { lykill: 'isb|0528-26-006005|2026-10-22 11:07:16|4421|4712992439|277' }, { lykill: 'kort|007' }];
+  const ut = K2.samlykla(inn, til).map((f) => f.lykill);
+  a.strictEqual(ut[0], til[0]);
+  a.strictEqual(ut[1], inn[1].lykill);
+  a.strictEqual(ut[2], 'kort|007');
+});
