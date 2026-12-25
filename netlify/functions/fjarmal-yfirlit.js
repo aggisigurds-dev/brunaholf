@@ -105,7 +105,8 @@ exports.handler = async (event) => {
     // 25.12.2026 (verk f6da76ab): krafa á bið er ekki „ósend“ — sama sýn og Kröfu yfirlit Slökkvitækja (CG-S02), Þjónustuborðið og Rekstrarreikningur.
     les('kröfur sem má senda', sbAll('v_krafa_ekki_send_adgerd', 'select=num&order=num.asc')),
     // Reikningur sem er enn drög í Payday hefur ekki farið til kúnnans: ekki „ógreiddur“ (sama og Kröfu yfirlit Slökkvitækja og Þjónustuborðið).
-    les('drög Slökkvitækis í Payday', sbAll('payday_invoices_slokk', 'select=payday_id&status=eq.DRAFT&order=payday_id.asc')),
+    // 25.12.2026: felld eða kreditfærð í Payday er ekki heldur krafa (R-000418, 39.638 kr. taldist ógreidd hér en ekki á Kröfu yfirliti).
+    les('drög og felldar kröfur Slökkvitækis í Payday', sbAll('payday_invoices_slokk', 'select=payday_id&status=in.(DRAFT,CANCELLED,CREDIT)&order=payday_id.asc')),
     les('reikninga Brunahólfs', sbAll('invoices', 'select=upphaed_total,hofudstoll,status,source,tilvisun,id,kt_greidanda,customer_name,utgafudagur,gjalddagi,greidsla_date&order=id.asc')),
     les('bankafærslur', sbAll('bok_bankafaerslur', 'select=id,bokunardagur,motadili,motadili_kt,skyring,skyring_greidslu,tilvisunarnr,upphaed&felag=eq.brunaholf&upphaed=gt.0&order=id.asc')),
     les('eldri bankafærslur', sbAll('bank_transactions', 'select=kt_counterparty,amount,trans_date,text,description&amount=gt.0&order=id.asc')),
