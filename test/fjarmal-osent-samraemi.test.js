@@ -99,10 +99,11 @@ test('leidinni: allt lesið → engar villur og heildin fullkomin', async () => 
   assert.deepStrictEqual(heilt.villur, []); assert.strictEqual(heilt.ofullkomid, false);
 });
 
-test('leidinni: munur_bord_kr = vinna án draga í CG-02 (Þjónustuborðið telur aðeins drög liðinna mánaða); námundun (≤ 1 kr) er enginn munur', async () => {
+test('leidinni: vinna án draga í CG-02 er enginn munur á borðinu og síðunni (ein regla í _leidinni.cjs frá 25.12.2026)', async () => {
   const nu = new Date().toISOString();
   const mun = (await keyra([{ id: 'CG-02', value: '770000', updated_at: nu }, { id: 'CG-03', value: '9', updated_at: nu }])).leidinni;
-  assert.strictEqual(mun.munur_bord_kr, 420000, 'CG-02 770.000 − drög liðinna mánaða 350.000');
+  assert.strictEqual(mun.munur_bord_kr, 0);
+  assert.strictEqual(mun.bh.osent, 770000);
   const nanast = (await keyra([{ id: 'CG-02', value: '350001', updated_at: nu }, { id: 'CG-03', value: '9', updated_at: nu }])).leidinni;
   assert.strictEqual(nanast.munur_bord_kr, 0);
 });
