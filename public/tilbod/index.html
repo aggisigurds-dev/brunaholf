@@ -347,6 +347,21 @@
     cursor: pointer;
     margin-top: 6px;
   }
+
+  /* Sími og mjór gluggi (25.12.2026): formið ofar, skjalið neðar. `screen` svo útprentun og PDF haldist óbreytt. */
+  @media screen and (max-width: 900px) {
+    header { flex-wrap: wrap; padding: 12px 14px; }
+    header .toolbar { flex-wrap: wrap; width: 100%; }
+    header .toolbar button { flex: 1 1 auto; min-height: 44px; }
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .form-panel { position: static; max-height: none; overflow: visible; border-right: 0; border-bottom: 1px solid var(--line); padding: 14px; }
+    .field input, .field select { min-height: 44px; }
+    .preview-panel { max-height: none; padding: 14px 10px; }
+    .preview-doc { padding: 22px 16px; overflow-x: auto; }
+    header .brand { flex-wrap: wrap; }
+    .doc-logo { max-width: 100%; }
+    .signatures { gap: 16px; }
+  }
 </style>
 <script src="/js/islenskt-snid.js?v=20261224s"></script>
 </head>
@@ -391,28 +406,28 @@
     </div>
 
     <div class="section-title">Fyrirtækið mitt</div>
-    <div class="field"><label>Nafn fyrirtækis</label><input id="f-fyrirtaeki" placeholder="Brunavarnaþjónusta ehf." /></div>
+    <div class="field"><label for="f-fyrirtaeki">Nafn fyrirtækis</label><input id="f-fyrirtaeki" placeholder="Brunavarnaþjónusta ehf." /></div>
     <div class="field inline">
-      <div><label>Kennitala</label><input id="f-kt" placeholder="XXXXXX-XXXX" /></div>
-      <div><label>Sími</label><input id="f-simi" placeholder="555-0000" /></div>
+      <div><label for="f-kt">Kennitala</label><input id="f-kt" placeholder="XXXXXX-XXXX" /></div>
+      <div><label for="f-simi">Sími</label><input id="f-simi" placeholder="555-0000" /></div>
     </div>
-    <div class="field"><label>Heimilisfang</label><input id="f-fyrirt-adr" placeholder="Götuheiti 1, 105 Reykjavík" /></div>
-    <div class="field"><label>Netfang</label><input id="f-netfang" placeholder="netfang@fyrirtaki.is" type="email" /></div>
+    <div class="field"><label for="f-fyrirt-adr">Heimilisfang</label><input id="f-fyrirt-adr" placeholder="Götuheiti 1, 105 Reykjavík" /></div>
+    <div class="field"><label for="f-netfang">Netfang</label><input id="f-netfang" placeholder="netfang@fyrirtaki.is" type="email" /></div>
     <div class="field inline">
-      <div><label>Tengiliður</label><input id="f-tengilidur" placeholder="Nafn" /></div>
-      <div><label>Starfsheiti</label><input id="f-starf" placeholder="Brunavörður" /></div>
+      <div><label for="f-tengilidur">Tengiliður</label><input id="f-tengilidur" placeholder="Nafn" /></div>
+      <div><label for="f-starf">Starfsheiti</label><input id="f-starf" placeholder="Brunavörður" /></div>
     </div>
 
     <div class="section-title">Bygging (verkkaupi)</div>
-    <div class="field"><label>Nafn húsfélags</label><input id="f-husfelag" placeholder="Húsfélag Birkimelur 10, 10A og 10B" /></div>
-    <div class="field"><label>Heimilisfang byggingar</label><input id="f-bygg-adr" placeholder="Birkimelur 10, 107 Reykjavík" /></div>
+    <div class="field"><label for="f-husfelag">Nafn húsfélags</label><input id="f-husfelag" placeholder="Húsfélag Birkimelur 10, 10A og 10B" /></div>
+    <div class="field"><label for="f-bygg-adr">Heimilisfang byggingar</label><input id="f-bygg-adr" placeholder="Birkimelur 10, 107 Reykjavík" /></div>
     <div class="field inline">
-      <div><label>Fjöldi stigaganga</label><input id="f-stiga" type="number" min="1" max="10" value="3" /></div>
-      <div><label>Fjöldi íbúða (samtals)</label><input id="f-ibudir" type="number" min="1" value="31" /></div>
+      <div><label for="f-stiga">Fjöldi stigaganga</label><input id="f-stiga" type="number" min="1" max="10" value="3" /></div>
+      <div><label for="f-ibudir">Fjöldi íbúða (samtals)</label><input id="f-ibudir" type="number" min="1" value="31" /></div>
     </div>
     <div class="field inline">
-      <div><label>Hæðir (ofan jarðar)</label><input id="f-haedir" type="number" min="1" max="20" value="4" /></div>
-      <div><label>Jarðhæð?</label>
+      <div><label for="f-haedir">Hæðir (ofan jarðar)</label><input id="f-haedir" type="number" min="1" max="20" value="4" /></div>
+      <div><label for="f-jardhaed">Jarðhæð?</label>
         <select id="f-jardhaed"><option value="yes">Já</option><option value="no">Nei</option></select>
       </div>
     </div>
@@ -424,45 +439,45 @@
       <div class="hint" id="kjallari-hint">Geymslur, þvottahús eða sorpgeymsla í sameign</div>
     </div>
     <div class="field inline">
-      <div><label>Slökkvitæki per hæð per stigi</label><input id="f-slok-per" type="number" min="0" step="1" value="1" /></div>
-      <div><label>Reykskynjarar per hæð per stigi</label><input id="f-skyn-per" type="number" min="0" step="1" value="1" /></div>
+      <div><label for="f-slok-per">Slökkvitæki per hæð per stigi</label><input id="f-slok-per" type="number" min="0" step="1" value="1" /></div>
+      <div><label for="f-skyn-per">Reykskynjarar per hæð per stigi</label><input id="f-skyn-per" type="number" min="0" step="1" value="1" /></div>
     </div>
 
     <div class="tegund-only samningur">
       <div class="section-title">Verðskrá — Þjónustusamningur (kr. án vsk.)</div>
       <div class="pricing-grid">
-        <label>Akstur (per ferð)</label><input id="v-akstur" type="number" value="3000" />
-        <label>Skýrslugerð í þjónustuskoðun</label><input id="v-skyrsla" type="number" value="3500" />
-        <label>Slökkvitæki léttvatn 6kg / stk</label><input id="v-lettvatn" type="number" value="6500" />
-        <label>Slökkvitæki ABC duft 6kg / stk</label><input id="v-duft" type="number" value="5500" />
-        <label>Reykskynjari / stk</label><input id="v-skynjari" type="number" value="2500" />
-        <label>Eldvarnarhurðir / flóttaleiðir</label><input id="v-hurdir" type="number" value="20000" />
-        <label>Neyðarlýsing</label><input id="v-neydar" type="number" value="15000" />
+        <label for="v-akstur">Akstur (per ferð)</label><input id="v-akstur" type="number" value="3000" />
+        <label for="v-skyrsla">Skýrslugerð í þjónustuskoðun</label><input id="v-skyrsla" type="number" value="3500" />
+        <label for="v-lettvatn">Slökkvitæki léttvatn 6kg / stk</label><input id="v-lettvatn" type="number" value="6500" />
+        <label for="v-duft">Slökkvitæki ABC duft 6kg / stk</label><input id="v-duft" type="number" value="5500" />
+        <label for="v-skynjari">Reykskynjari / stk</label><input id="v-skynjari" type="number" value="2500" />
+        <label for="v-hurdir">Eldvarnarhurðir / flóttaleiðir</label><input id="v-hurdir" type="number" value="20000" />
+        <label for="v-neydar">Neyðarlýsing</label><input id="v-neydar" type="number" value="15000" />
       </div>
     </div>
 
     <div class="tegund-only uppsetning">
       <div class="section-title">Verðskrá — Uppsetning ár 1 (kr. án vsk.)</div>
       <div class="pricing-grid">
-        <label>Slökkvitæki léttvatn 6 kg (nýtt) / stk</label><input id="v-nytt-lettv6kg" type="number" value="11693" />
-        <label>Slökkvitæki léttvatn 6 L kjallari (nýtt) / stk</label><input id="v-nytt-lettv6L" type="number" value="11693" />
-        <label>Slökkvitæki CO₂ 5 kg (nýtt) / stk</label><input id="v-nytt-co2" type="number" value="23790" />
-        <label>Samtengdur reykskynjari (nýr) / stk</label><input id="v-nytt-skyn" type="number" value="5363" />
-        <label>Slökkvitækjamerki 150×150 / stk</label><input id="v-skilti" type="number" value="1650" />
-        <label>Uppsetningarvinna / klst</label><input id="v-upps-klst" type="number" value="16500" />
+        <label for="v-nytt-lettv6kg">Slökkvitæki léttvatn 6 kg (nýtt) / stk</label><input id="v-nytt-lettv6kg" type="number" value="11693" />
+        <label for="v-nytt-lettv6L">Slökkvitæki léttvatn 6 L kjallari (nýtt) / stk</label><input id="v-nytt-lettv6L" type="number" value="11693" />
+        <label for="v-nytt-co2">Slökkvitæki CO₂ 5 kg (nýtt) / stk</label><input id="v-nytt-co2" type="number" value="23790" />
+        <label for="v-nytt-skyn">Samtengdur reykskynjari (nýr) / stk</label><input id="v-nytt-skyn" type="number" value="5363" />
+        <label for="v-skilti">Slökkvitækjamerki 150×150 / stk</label><input id="v-skilti" type="number" value="1650" />
+        <label for="v-upps-klst">Uppsetningarvinna / klst</label><input id="v-upps-klst" type="number" value="16500" />
       </div>
       <div class="field inline" style="margin-top: 8px;">
-        <div><label>Áætlaðar klst í uppsetningu</label><input id="f-upps-klst" type="number" min="0" value="5" /></div>
-        <div><label>Sérkjör afsláttur (%)</label><input id="f-serkjor" type="number" min="0" max="100" value="20" /></div>
+        <div><label for="f-upps-klst">Áætlaðar klst í uppsetningu</label><input id="f-upps-klst" type="number" min="0" value="5" /></div>
+        <div><label for="f-serkjor">Sérkjör afsláttur (%)</label><input id="f-serkjor" type="number" min="0" max="100" value="20" /></div>
       </div>
     </div>
 
-    <div class="field" style="margin-top: 8px;"><label>Vsk. (%)</label><input id="v-vsk" type="number" value="24" /></div>
+    <div class="field" style="margin-top: 8px;"><label for="v-vsk">Vsk. (%)</label><input id="v-vsk" type="number" value="24" /></div>
 
     <div class="section-title">Tilboð</div>
     <div class="field inline">
-      <div><label>Tilboð nr.</label><input id="f-tilbnr" value="2026-001" /></div>
-      <div><label>Dagsetning</label><input id="f-dags" type="date" /></div>
+      <div><label for="f-tilbnr">Tilboð nr.</label><input id="f-tilbnr" value="2026-001" /></div>
+      <div><label for="f-dags">Dagsetning</label><input id="f-dags" type="date" /></div>
     </div>
 
     <div class="luna-hook">

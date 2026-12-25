@@ -176,6 +176,18 @@
 
   .small-link { font-size: 11px; color: var(--blue); cursor: pointer; }
   .small-link:hover { text-decoration: underline; }
+
+  /* Sími og mjór gluggi (25.12.2026): formið ofar, skjalið neðar. `screen` svo útprentun og PDF haldist óbreytt. */
+  @media screen and (max-width: 900px) {
+    header { flex-wrap: wrap; padding: 12px 14px; }
+    header .toolbar { flex-wrap: wrap; width: 100%; }
+    header .toolbar button { flex: 1 1 auto; min-height: 44px; }
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .form-panel { position: static; max-height: none; overflow: visible; border-right: 0; border-bottom: 1px solid var(--line); padding: 14px; }
+    .field input, .field select { min-height: 44px; }
+    .preview-panel { max-height: none; padding: 14px 10px; }
+    .preview-doc { padding: 22px 16px; overflow-x: auto; }
+  }
 </style>
   <script src="/js/islenskt-snid.js?v=20261224s"></script>
 <script src="/js/dags-snid.js?v=20260918b"></script>

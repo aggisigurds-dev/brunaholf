@@ -17580,17 +17580,26 @@ async function renderKrofuyfirlit(t){
   // Fjöldi aðila þegar sami greiðandi á bæði drög og mánuð án draga — talinn einu sinni.
   const adilaFj = (...listar) => new Set(listar.flat().map(d => ktDigits(d.kt) || String(d.customer||'').trim().toLowerCase())).size;
 
+  // Töflur sem RÁÐA tölunni á spjaldinu. Brást lestur á þeim í /api/krofu-yfirlit-bru (reiturinn `brast`) er talan röng og spjaldið
+  // segir „ómælt" (25.12.2026; sama regla og Fjármála-yfirlit og Þjónustuborðið). Banki og verðskrá breyta ekki tölunni.
+  function kyfOmaelt(cg, brast){
+    const rada = { 'CG-01':['krofur_yfirlit_meta','customer_worksite_map'], 'CG-02':['krofur_yfirlit_meta','invoice_drafts'] };
+    rada['CG-04'] = rada['CG-01'].concat(rada['CG-02']);
+    return (rada[cg]||[]).some(t => (brast||[]).includes(t));
+  }
+
   function renderCards(l1,l2,l3){
     // Boss-þema: KPI-spjöld með gull-línu efst, CG-plata í horni, Playfair-tala;
     // fjórða spjaldið er dökk slab með gulltölu. Litur segir stöðuna (terra ógreitt).
     // 03.12.2026 (Agnar: „hálf leiðinleg ennþá" — útlits-pússun, engin virkni breytt): hvert spjald fær
     // lítinn lit-punkt (.k-dot) sem endurómar merkingarlitinn af röðunum sjálfum (rautt/gull/blátt/gull-hetja)
     // svo spjöldin fjögur sjáist í sundur á svip, ekki bara á tölu-lit.
+    const brast = (state.data && state.data.brast) || [];
     const kpi = (label,value,sub,numColor,cg,dark,accent)=>
-      `<div class="boss-kpi${dark?' dark cg-hero':''}${accent?' k-acc-'+accent:''}">${cg?cgBadge(cg,value):''}
+      `<div class="boss-kpi${dark?' dark cg-hero':''}${accent?' k-acc-'+accent:''}">${cg&&!kyfOmaelt(cg,brast)?cgBadge(cg,value):''}
         <div class="k-head">${accent?'<span class="k-dot"></span>':''}<span class="k-label">${esc(label)}</span></div>
-        <div class="k-num ky-num"${numColor?' style="color:'+numColor+'"':''}>${fmtNum(value)}<span class="boss-kr">kr</span></div>
-        <div class="k-meta">${esc(sub)}</div>
+        <div class="k-num ky-num"${numColor?' style="color:'+numColor+'"':''}>${kyfOmaelt(cg,brast)?'ómælt':fmtNum(value)+'<span class="boss-kr">kr</span>'}</div>
+        <div class="k-meta">${esc(kyfOmaelt(cg,brast)?'Gögn náðust ekki. Ýttu á „↻ Sækja"':sub)}</div>
       </div>`;
     const n1=countN(l1), n2=countN(l2), n3=countN(l3);
     const tot1=sumKr(l1), tot2=sumKr(l2), tot3=sumKr(l3);

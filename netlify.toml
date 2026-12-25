@@ -441,3 +441,14 @@
   [headers.values]
     Content-Type = "application/manifest+json; charset=utf-8"
     Cache-Control = "public, max-age=0, must-revalidate"
+
+# Netlify sendir .webmanifest annars sem application/octet-stream og þá hunsa sumir vafrar skrána (25.12.2026).
+[[headers]]
+  for = "/keepit-manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json; charset=utf-8"
+
+[[headers]]
+  for = "/vefur/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json; charset=utf-8"

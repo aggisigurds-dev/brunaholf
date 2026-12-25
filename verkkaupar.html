@@ -290,7 +290,7 @@ button:active{transform:translateY(1px)}
   <div class="toolbar">
     <div class="search">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#9aa3b5" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
-      <input id="q" placeholder="Leita að verkkaupa / kennitölu…">
+      <input id="q" aria-label="Leita að verkkaupa eða kennitölu" placeholder="Leita að verkkaupa / kennitölu…">
     </div>
     <button class="fchip is-active" data-f="all">Allir</button>
     <button class="fchip" data-f="out">Útistandandi</button>
@@ -300,7 +300,7 @@ button:active{transform:translateY(1px)}
     <button class="fchip" data-f="tim">Með tíma</button>
     <button class="fchip" data-f="q">Þarf svar</button>
     <button class="fchip" data-f="prospect">Hugsanlegir</button>
-    <select id="sort"><option value="out">Röð: mest útistandandi</option><option value="tot">Röð: mest velta</option><option value="tim">Röð: mest tímar</option><option value="name">Röð: nafn A–Ö</option></select>
+    <select id="sort" aria-label="Röðun"><option value="out">Röð: mest útistandandi</option><option value="tot">Röð: mest velta</option><option value="tim">Röð: mest tímar</option><option value="name">Röð: nafn A–Ö</option></select>
     <button class="btn-mini" onclick="openAll()">⌄ Opna allt</button>
     <button class="btn-mini" onclick="closeAll()">⌃ Loka öllu</button>
   </div>
@@ -532,7 +532,7 @@ function cardHTML(c){
     } else if(r>0&&!c.tim.eftir){ uppRow=`<div class="uppgjor"><div class="uppgjor__kpis"><div><div class="uppgjor__val uppgjor__val--red">${kr(ubh*r)}</div><div class="uppgjor__lab">eftir að senda · ${ubh} klst × ${kr(r)}</div></div><div><div class="uppgjor__val">${kr(phrs*r)}</div><div class="uppgjor__lab">greitt (${phrs} klst)</div></div></div></div>`; }
     timBox=`<div class="info-box"><div class="info-box__head">⏱ TÍMAVERA — ${klst(c.tim.total)} KLST ${AR} · ${esc((c.tim.projects||[]).join(', '))}</div><div class="month-row">${tiles}</div>${uppRow}</div>`;
   }
-  const f=(label,field,val,area)=>{const el=area?`<textarea rows="2" oninput="crmChange('${c.kt}',nafnAf('${c.kt}'),'${field}',this.value,this.nextElementSibling)">${esc(val)}</textarea>`:`<input value="${esc(val)}" oninput="crmChange('${c.kt}',nafnAf('${c.kt}'),'${field}',this.value,this.nextElementSibling)">`;return `<div class="fld${area?' fld--wide':''}"><label>${label}</label>${el}<span class="save-ind">✓ vistað</span></div>`};
+  const f=(label,field,val,area)=>{const el=area?`<textarea rows="2" aria-label="${label}" oninput="crmChange('${c.kt}',nafnAf('${c.kt}'),'${field}',this.value,this.nextElementSibling)">${esc(val)}</textarea>`:`<input aria-label="${label}" value="${esc(val)}" oninput="crmChange('${c.kt}',nafnAf('${c.kt}'),'${field}',this.value,this.nextElementSibling)">`;return `<div class="fld${area?' fld--wide':''}"><label>${label}</label>${el}<span class="save-ind">✓ vistað</span></div>`};
   const editPanel=`<div class="panel"><div class="panel__head">✏️ SKRÁ / BREYTA (vistast sjálfkrafa)</div><div class="panel__body panel__body--edit">${f('Staðsetning','stadsetning',cr.stadsetning||'')}${f('Tímagjald (kr/klst)','timagjald',cr.timagjald||'')}${f('Verðtilboð','tilbod_info',cr.tilbod_info||'')}${f('Sími','simi',simi)}${f('Netfang','netfang',net)}${f('Lýsing á verki','verk_lysing',cr.verk_lysing||'',1)}${f('Næsta aðgerð','next_action',cr.next_action||'')}${f('Nótur','notes',cr.notes||'',1)}</div></div>`;
   return `<div class="acc${isOpen?' is-open':''}">
     <div class="acc__head" onclick="toggleCard('${esc(c.kt)}')">
@@ -543,7 +543,7 @@ function cardHTML(c){
     </div>
     <div class="acc__status">
       <span class="acc__status-ic">📝</span>
-      <input class="acc__status-in" value="${esc(cr.stada_note||'')}" placeholder="Skrifa stöðu / stutta skýrslu…" oninput="crmChange('${esc(c.kt)}',nafnAf('${esc(c.kt)}'),'stada_note',this.value,this.nextElementSibling)">
+      <input class="acc__status-in" aria-label="Staða" value="${esc(cr.stada_note||'')}" placeholder="Skrifa stöðu / stutta skýrslu…" oninput="crmChange('${esc(c.kt)}',nafnAf('${esc(c.kt)}'),'stada_note',this.value,this.nextElementSibling)">
       <span class="save-ind">✓ vistað</span>
     </div>
     <div class="acc__body"><div class="acc__pad">

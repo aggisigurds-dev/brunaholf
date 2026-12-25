@@ -55,6 +55,18 @@ async function telja(path) {
   } catch (_) { return null; }
 }
 
+// Allar raðir fyrirspurnar, síða fyrir síðu. Bregðist ein síða er VILLA betri en hálfur listi sem lítur út fyrir að vera heill.
+async function lesaOll(path, sida = 500) {
+  const ut = [];
+  for (let fra = 0; ; fra += sida) {
+    const r = await sb(path, { headers: { Range: `${fra}-${fra + sida - 1}`, 'Range-Unit': 'items' } });
+    if (!r.ok) throw new Error('verkefnalisti: las ekki síðu frá ' + fra + ' (' + r.status + ')');
+    const radir = await r.json();
+    ut.push(...radir);
+    if (radir.length < sida) return ut;
+  }
+}
+
 function decodeImageB64(b64) {
   if (!b64) return null;
   let s = String(b64);
@@ -219,6 +231,15 @@ exports.handler = async (event) => {
         });
       }
 
+      // ?stimpill=1 — fjöldi og nýjasta breyting, ein smá röð. Opin síða spyr um þetta á 45 s fresti og sækir listann
+      // (1,7 MB) aðeins þegar eitthvað breyttist (25.12.2026).
+      if (q.stimpill) {
+        const r = await sb('verkefnalisti?select=updated_at&order=updated_at.desc.nullslast&limit=1', { headers: { Prefer: 'count=exact' } });
+        if (!r.ok) return json(r.status, { error: await r.text() });
+        const n = String(r.headers.get('content-range') || '').split('/')[1] || '?';
+        return json(200, { stimpill: n + '|' + (((await r.json())[0] || {}).updated_at || '') });
+      }
+
       // Röðun: staða → forgangs-merki (rautt=3 efst) → handvirk röð (priority) → nýjast.
       // Liturinn er þannig aðal-forgangurinn; drag fínstillir innan sama litar.
       //
@@ -227,10 +248,11 @@ exports.handler = async (event) => {
       const dalkar = q.slim
         ? 'id,title,status,category,flag,priority,assigned_agent,vakt,created_at,updated_at,completed_at'
         : '*';
-      const r = await sb('verkefnalisti?select=' + dalkar +
-        '&order=status.asc,flag.desc,priority.desc,created_at.desc&limit=500');
-      if (!r.ok) return json(r.status, { error: await r.text() });
-      const tasks = await r.json();
+      // BLAÐSÍÐUFLETT (25.12.2026): hér stóð limit=500. Listinn var orðinn 727 verk, svo öll „sleppt" og elstu
+      // kláruðu verkin hurfu þegjandi úr listanum og leitinni. id í lok röðunar: annars gæti röð lent á tveimur síðum.
+      // ?an_sleppt=1: borðið sýnir aldrei slepptu verkin, svo það sækir þau ekki heldur.
+      const tasks = await lesaOll('verkefnalisti?select=' + dalkar + (q.an_sleppt ? '&status=neq.sleppt' : '') +
+        '&order=status.asc,flag.desc,priority.desc,created_at.desc,id.asc');
       return json(200, { tasks });
     }
 

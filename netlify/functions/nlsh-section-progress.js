@@ -15,7 +15,7 @@ const {
   tallyBySection,
   sectionStatus,
   crewCopy,
-} = require('./nlsh-section-map');
+} = require('./_nlsh-section-map');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;

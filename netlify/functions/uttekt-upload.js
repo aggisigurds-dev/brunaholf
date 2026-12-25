@@ -50,7 +50,7 @@ exports.handler = async (event) => {
   const address = sanitize(body.address || '');
   const year = parseInt(body.year, 10);
   const month = body.month ? sanitize(String(body.month)).toLowerCase() : '';
-  const fyrirtaekiId = body.fyrirtaeki_id ? parseInt(body.fyrirtaeki_id, 10) : null;
+  let fyrirtaekiId = body.fyrirtaeki_id ? parseInt(body.fyrirtaeki_id, 10) : null;
   // 2026-07-18: brúin tekur nú LÍKA app-gerða REIKNINGA (doc_type='reikningur'
   // + invoice_number [R-nr, dedup-lykillinn] + amount/doc_date valkvætt) —
   // lenda í Reikningar-master möppunni undir reikningar-rename nafnavenjunni

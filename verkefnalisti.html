@@ -779,7 +779,7 @@ function hoppaAVerk() {
 
 async function load() {
   try {
-    const r = await fetch('/api/verkefnalisti');
+    const r = await fetch('/api/verkefnalisti?an_sleppt=1');
     const data = await r.json();
     if (!r.ok || !Array.isArray(data.tasks)) throw new Error(data.error || 'kunni ekki að hlaða');
     $('load-status').textContent = '';
@@ -1104,8 +1104,19 @@ load();
 // rip out from under the user mid-drag. (Ritill opinn → load() teiknar ekki yfir.)
 // 21.09.2026 (úttekt): sótti á 15 s fresti líka í földum flipa. Nú aðeins sýnilegur flipi,
 // 45 s, og ferskt sótt strax þegar flipinn verður sýnilegur aftur.
-setInterval(() => { if (!isDragging && document.visibilityState === 'visible') load(); }, 45000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !isDragging) load(); });
+// 25.12.2026: listinn er 1,7 MB. Fyrst er spurt um stimpil (fjöldi + nýjasta breyting) og listinn aðeins sóttur hafi hann
+// breyst. Á 5 mín. fresti er hann sóttur óháð því: breyting beint í grunni hreyfir ekki alltaf updated_at.
+let sidastiStimpill = null, sidastSott = Date.now();
+async function uppfaera() {
+  if (isDragging || document.visibilityState !== 'visible') return;
+  let st = null;
+  try { const r = await fetch('/api/verkefnalisti?stimpill=1'); if (r.ok) st = (await r.json()).stimpill || null; } catch (_) {}
+  if (st && st === sidastiStimpill && Date.now() - sidastSott < 300000) return;
+  sidastiStimpill = st; sidastSott = Date.now();
+  await load();
+}
+setInterval(uppfaera, 45000);
+document.addEventListener('visibilitychange', uppfaera);
 </script>
 </body>
 </html>

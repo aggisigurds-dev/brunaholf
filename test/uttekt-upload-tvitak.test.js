@@ -12,7 +12,7 @@ require.cache[GOOGLE] = { id: GOOGLE, filename: GOOGLE, loaded: true, exports: {
 const fall = require(path.join('..', 'netlify', 'functions', 'uttekt-upload.js'));
 
 // `radir` = það sem er í customer_documents. Hermirinn síar og raðar eftir slóðinni eins og PostgREST.
-async function keyra(radir) {
+async function keyra(radir, { beidni = {}, stadir = [] } = {}) {
   const skrif = [];
   const upprunalegt = global.fetch;
   const svar = (g, status = 200) => ({ ok: status < 300, status, json: async () => g, text: async () => JSON.stringify(g), headers: { get: () => null } });
@@ -21,6 +21,7 @@ async function keyra(radir) {
     const adf = (o.method || 'GET').toUpperCase();
     if (u.host === 'www.googleapis.com') return adf === 'GET' ? svar({ files: [] }) : svar({ id: 'ny-skra' });
     if (u.pathname.endsWith('/customers_base')) return svar([{ id: 5 }]);
+    if (u.pathname.endsWith('/fyrirtaeki')) return svar(stadir.map((s) => ({ customer_base_id: 5, ...s })));
     if (u.pathname.endsWith('/customer_documents')) {
       if (adf !== 'GET') { skrif.push({ adf, id: (u.searchParams.get('id') || '').replace('eq.', ''), g: JSON.parse(o.body) }); return svar([{ id: 777 }], adf === 'POST' ? 201 : 200); }
       if (u.searchParams.get('drive_file_id')) return svar([]);
@@ -32,7 +33,7 @@ async function keyra(radir) {
     throw new Error('óvænt kall: ' + adf + ' ' + u);
   };
   try {
-    const r = await fall._innra({ httpMethod: 'POST', body: JSON.stringify({ kt: '1111111119', company: 'Prófun ehf', year: 2026, fyrirtaeki_id: 9, pdf_base64: Buffer.from('%PDF-1.4 prof').toString('base64') }) });
+    const r = await fall._innra({ httpMethod: 'POST', body: JSON.stringify({ kt: '1111111119', company: 'Prófun ehf', year: 2026, fyrirtaeki_id: 9, pdf_base64: Buffer.from('%PDF-1.4 prof').toString('base64'), ...beidni }) });
     return { kodi: r.statusCode, skrif };
   } finally { global.fetch = upprunalegt; }
 }
@@ -52,4 +53,17 @@ test('aðeins tvítak er til: ný röð verður til og tvítakið er ósnert', a
 test('tvær gildar raðir: sú nýjasta er uppfærð, eins og í 168', async () => {
   const { skrif } = await keyra([{ id: 3, is_duplicate: null, created_at: '2026-01-01' }, { id: 4, is_duplicate: null, created_at: '2026-10-01' }]);
   assert.deepEqual(skrif.map((s) => s.id), ['4']);
+});
+
+// 25.12.2026: `fyrirtaekiId` var `const`, svo staðurinn sem fannst komst aldrei í breytuna (TypeError sem catch gleypti)
+// og skýrslan vistaðist án staðar. Leitin hafði því aldrei virkað.
+const STADIR = [{ id: 31, nafn: 'Prófun A', heimilisfang: 'Prófgata 4' }, { id: 32, nafn: 'Prófun B', heimilisfang: 'Reynsluvegur 12' }];
+test('skýrsla án staðar: heimilisfangið finnur rétta staðinn', async () => {
+  const { kodi, skrif } = await keyra([], { stadir: STADIR, beidni: { fyrirtaeki_id: null, address: 'Reynsluvegur 12' } });
+  assert.equal(kodi, 200);
+  assert.equal(skrif[0].g.fyrirtaeki_id, 32);
+});
+test('skýrsla án staðar og heimilisfangið passar hvergi: ekkert giskað', async () => {
+  const { skrif } = await keyra([], { stadir: STADIR, beidni: { fyrirtaeki_id: null, address: 'Annarsstaðar 7' } });
+  assert.ok(skrif[0].g.fyrirtaeki_id == null);
 });

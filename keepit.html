@@ -19,7 +19,7 @@
 <meta name="apple-mobile-web-app-title" content="Keepit">
 <link rel="manifest" href="/keepit-manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="/keepit-icon.svg">
-<link rel="apple-touch-icon" href="/keepit-icon.svg">
+<link rel="apple-touch-icon" href="/keepit-icon-192.png">
 <title>Keepit — persónulegt</title>
 <style>
   :root{
@@ -388,7 +388,7 @@
           <input class="tag-in" id="cmpTags" type="text" placeholder="#merki kommuaðskilið" list="tagListDL" autocomplete="off">
         </div>
         <div style="display:flex;gap:6px;align-items:center">
-          <select id="cmpType" class="btn" style="padding:7px 9px">
+          <select id="cmpType" aria-label="Tegund" class="btn" style="padding:7px 9px">
             <option value="note">📝 Glósa</option>
             <option value="checklist">☑️ Listi</option>
             <option value="bookmark">🔖 Bókmerki</option>
@@ -414,7 +414,7 @@
   <h2>⚙ Stillingar <button class="x" id="drawerX">✕</button></h2>
   <div class="grp">
     <div class="grp-title">Útlit</div>
-    <div class="row"><label>Layout</label>
+    <div class="row"><label for="sLayout">Layout</label>
       <select id="sLayout">
         <option value="masonry">▦ Masonry</option>
         <option value="grid">▣ Hnit</option>
@@ -423,31 +423,31 @@
         <option value="kanban-color">🎨 Kanban — litur</option>
       </select>
     </div>
-    <div class="row"><label>Dálkar (masonry/hnit)</label>
+    <div class="row"><label for="sCols">Dálkar (masonry/hnit)</label>
       <select id="sCols">
         <option value="2">2</option><option value="3">3</option><option value="4">4</option>
         <option value="5">5</option><option value="6">6</option>
       </select>
     </div>
-    <div class="row"><label>Þéttleiki</label>
+    <div class="row"><label for="sDens">Þéttleiki</label>
       <select id="sDens"><option value="compact">Þétt</option><option value="">Venjul.</option><option value="comfy">Rúmt</option></select>
     </div>
-    <div class="row"><label>Letur</label>
+    <div class="row"><label for="sFs">Letur</label>
       <select id="sFs"><option value="s">Lítil</option><option value="">Venjul.</option><option value="l">Stór</option></select>
     </div>
-    <div class="row"><label>Dökk útlit</label>
+    <div class="row"><label for="sDark">Dökk útlit</label>
       <input id="sDark" type="checkbox" style="transform:scale(1.3)">
     </div>
   </div>
   <div class="grp">
     <div class="grp-title">Hvað á að sýna á spjöldum</div>
-    <div class="row"><label>Bara titlar</label><input id="sTitleOnly" type="checkbox" style="transform:scale(1.3)"></div>
-    <div class="row"><label>Fela myndir</label><input id="sHideImgs" type="checkbox" style="transform:scale(1.3)"></div>
-    <div class="row"><label>Fela merki</label><input id="sHideTags" type="checkbox" style="transform:scale(1.3)"></div>
+    <div class="row"><label for="sTitleOnly">Bara titlar</label><input id="sTitleOnly" type="checkbox" style="transform:scale(1.3)"></div>
+    <div class="row"><label for="sHideImgs">Fela myndir</label><input id="sHideImgs" type="checkbox" style="transform:scale(1.3)"></div>
+    <div class="row"><label for="sHideTags">Fela merki</label><input id="sHideTags" type="checkbox" style="transform:scale(1.3)"></div>
   </div>
   <div class="grp">
     <div class="grp-title">Sjálfgefið</div>
-    <div class="row"><label>Tegund við nýtt</label>
+    <div class="row"><label for="sDefType">Tegund við nýtt</label>
       <select id="sDefType"><option value="note">📝 Glósa</option><option value="checklist">☑️ Listi</option><option value="bookmark">🔖 Bókmerki</option><option value="image">🖼 Mynd</option><option value="company">🏢 Fyrirtæki</option></select>
     </div>
     <div class="row"><label>Litur sjálfgefið</label>
@@ -994,12 +994,12 @@ function openEditor(c){
   bg.innerHTML = `<div class="modal" id="km">
     <h3>Breyta spjaldi</h3>
     <div class="mf">
-      <div><label>Tegund</label>
+      <div><label for="km-type">Tegund</label>
         <select id="km-type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${k===c.type?'selected':''}>${v}</option>`).join('')}</select>
       </div>
-      <div><label>Titill</label><input id="km-title" type="text" value="${esc(c.title||'')}"></div>
-      <div id="km-body-wrap" style="${c.type==='checklist'?'display:none':''}"><label>Texti</label><textarea id="km-body">${esc(c.body||'')}</textarea></div>
-      <div id="km-url-wrap" style="${c.type==='bookmark'?'':'display:none'}"><label>URL</label><input id="km-url" type="url" value="${esc(c.url||'')}"></div>
+      <div><label for="km-title">Titill</label><input id="km-title" type="text" value="${esc(c.title||'')}"></div>
+      <div id="km-body-wrap" style="${c.type==='checklist'?'display:none':''}"><label for="km-body">Texti</label><textarea id="km-body">${esc(c.body||'')}</textarea></div>
+      <div id="km-url-wrap" style="${c.type==='bookmark'?'':'display:none'}"><label for="km-url">URL</label><input id="km-url" type="url" value="${esc(c.url||'')}"></div>
       <div id="km-co-wrap" style="${c.type==='company'?'':'display:none'}">
         <label>Fyrirtæki</label>
         <div id="km-co-show" style="display:flex;align-items:center;gap:9px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px">
@@ -1013,7 +1013,7 @@ function openEditor(c){
         <button class="btn" id="km-add-item" type="button">+ Bæta línu</button>
       </div>
       <div class="mf-row">
-        <div><label>Merki</label><input id="km-tags" type="text" value="${esc((c.tags||[]).join(', '))}" placeholder="t.d. hugmynd, kaupa" list="tagListDL" autocomplete="off"></div>
+        <div><label for="km-tags">Merki</label><input id="km-tags" type="text" value="${esc((c.tags||[]).join(', '))}" placeholder="t.d. hugmynd, kaupa" list="tagListDL" autocomplete="off"></div>
         <div><label>Litur</label>
           <div class="swatches" id="km-swatches">${COLORS.map(cl => `<div class="swatch ${c.color===cl.id?'sel':''}" data-c="${cl.id}" style="background:${cl.hex}"></div>`).join('')}</div>
         </div>
@@ -1053,7 +1053,7 @@ function openEditor(c){
   }
   function drawItems(){
     const $ck = document.getElementById('km-items');
-    $ck.innerHTML = items.map((it,i) => `<div class="ck-row"><input type="checkbox" ${it.done?'checked':''} data-d="${i}"><input type="text" value="${esc(it.text)}" data-t="${i}"><button class="x" data-x="${i}">×</button></div>`).join('');
+    $ck.innerHTML = items.map((it,i) => `<div class="ck-row"><input type="checkbox" ${it.done?'checked':''} data-d="${i}" aria-label="Lokið"><input type="text" aria-label="Atriði" value="${esc(it.text)}" data-t="${i}"><button class="x" data-x="${i}">×</button></div>`).join('');
     $ck.querySelectorAll('input[data-d]').forEach(cb => cb.onchange = () => { items[+cb.dataset.d].done = cb.checked; });
     $ck.querySelectorAll('input[data-t]').forEach(tx => tx.oninput = () => { items[+tx.dataset.t].text = tx.value; });
     $ck.querySelectorAll('button[data-x]').forEach(bx => bx.onclick = () => { items.splice(+bx.dataset.x,1); drawItems(); });

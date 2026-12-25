@@ -123,13 +123,13 @@
   <!-- Haus: örm nr / staður / dags / starfsmaður -->
   <div class="panel">
     <div class="grid3">
-      <div class="info-row"><label>Örm nr / verknúmer</label><input type="text" id="f_orm"></div>
-      <div class="info-row"><label>Staður</label><input type="text" id="f_stadur"></div>
-      <div class="info-row"><label>Dagsetning</label><input type="date" id="f_dags"></div>
+      <div class="info-row"><label for="f_orm">Örm nr / verknúmer</label><input type="text" id="f_orm"></div>
+      <div class="info-row"><label for="f_stadur">Staður</label><input type="text" id="f_stadur"></div>
+      <div class="info-row"><label for="f_dags">Dagsetning</label><input type="date" id="f_dags"></div>
     </div>
     <div class="grid2">
-      <div class="info-row"><label>Skoðunarmaður (F.h. Slökkvitæki ehf)</label><input type="text" id="f_starfsmadur"></div>
-      <div class="info-row"><label>Starfsmannanúmer</label><input type="text" id="f_starfsnr"></div>
+      <div class="info-row"><label for="f_starfsmadur">Skoðunarmaður (F.h. Slökkvitæki ehf)</label><input type="text" id="f_starfsmadur"></div>
+      <div class="info-row"><label for="f_starfsnr">Starfsmannanúmer</label><input type="text" id="f_starfsnr"></div>
     </div>
   </div>
 
@@ -137,12 +137,12 @@
   <div class="panel">
     <h2>Viðskiptavinur</h2>
     <div class="grid2">
-      <div class="info-row"><label>Viðskiptavinur</label><input type="text" id="f_vidskiptavinur"></div>
-      <div class="info-row"><label>Umbeðið af (nafn / netfang)</label><input type="text" id="f_umbedid"></div>
-      <div class="info-row"><label>Tengiliður á verkstað</label><input type="text" id="f_tengilidur"></div>
-      <div class="info-row"><label>Aðsetur / heimilisfang</label><input type="text" id="f_adsetur"></div>
-      <div class="info-row"><label>Póstnúmer og staður</label><input type="text" id="f_postnr"></div>
-      <div class="info-row"><label>Sími</label><input type="tel" id="f_simi"></div>
+      <div class="info-row"><label for="f_vidskiptavinur">Viðskiptavinur</label><input type="text" id="f_vidskiptavinur"></div>
+      <div class="info-row"><label for="f_umbedid">Umbeðið af (nafn / netfang)</label><input type="text" id="f_umbedid"></div>
+      <div class="info-row"><label for="f_tengilidur">Tengiliður á verkstað</label><input type="text" id="f_tengilidur"></div>
+      <div class="info-row"><label for="f_adsetur">Aðsetur / heimilisfang</label><input type="text" id="f_adsetur"></div>
+      <div class="info-row"><label for="f_postnr">Póstnúmer og staður</label><input type="text" id="f_postnr"></div>
+      <div class="info-row"><label for="f_simi">Sími</label><input type="tel" id="f_simi"></div>
     </div>
   </div>
 
@@ -168,11 +168,11 @@
   <div class="panel">
     <h2>Aðalstöð</h2>
     <div class="grid3">
-      <div class="info-row"><label>Aðalstöð (tegund)</label><input type="text" id="f_adalstod" placeholder="t.d. Rása"></div>
-      <div class="info-row"><label>Fjöldi rása / slaufa</label><input type="number" id="f_fjoldi_rasa" class="num"></div>
-      <div class="info-row"><label>Tegund búnaðar</label><input type="text" id="f_tegund"></div>
-      <div class="info-row"><label>Heiti fjargæsluaðila</label><input type="text" id="f_fjargaesla"></div>
-      <div class="info-row"><label>Yfirlitsmynd teiknuð af</label><input type="text" id="f_yfirlitsmynd"></div>
+      <div class="info-row"><label for="f_adalstod">Aðalstöð (tegund)</label><input type="text" id="f_adalstod" placeholder="t.d. Rása"></div>
+      <div class="info-row"><label for="f_fjoldi_rasa">Fjöldi rása / slaufa</label><input type="number" id="f_fjoldi_rasa" class="num"></div>
+      <div class="info-row"><label for="f_tegund">Tegund búnaðar</label><input type="text" id="f_tegund"></div>
+      <div class="info-row"><label for="f_fjargaesla">Heiti fjargæsluaðila</label><input type="text" id="f_fjargaesla"></div>
+      <div class="info-row"><label for="f_yfirlitsmynd">Yfirlitsmynd teiknuð af</label><input type="text" id="f_yfirlitsmynd"></div>
     </div>
     <table style="margin-top:10px">
       <thead><tr><th>Prófun á stöð</th><th>Í lagi</th><th>Ekki í lagi</th><th>Á ekki við</th></tr></thead>
@@ -184,17 +184,17 @@
   <div class="panel">
     <h2>Rafhlöðumælingar</h2>
     <div class="grid3">
-      <div class="info-row"><label>Stærð rafhlaðna</label><input type="text" id="rb_staerd" placeholder="t.d. 2×12 Volt"></div>
-      <div class="info-row"><label>Ástimpluð rýmd (Ah)</label><input type="text" id="rb_astimplud"></div>
-      <div class="info-row"><label>Mæld rýmd (%)</label><input type="text" id="rb_maeld_pct"></div>
-      <div class="info-row"><label>Mæld rýmd (Ah)</label><input type="text" id="rb_maeld_ah"></div>
-      <div class="info-row"><label>Árgerð rafhlaðna</label><input type="text" id="rb_argerd"></div>
-      <div class="info-row"><label>Spenna eftir prófun (V)</label><input type="text" id="rb_spenna"></div>
-      <div class="info-row"><label>Straumdráttur í rafmagnsleysi i1 (mA)</label><input type="text" id="rb_i1"></div>
-      <div class="info-row"><label>Straumdráttur í útkalli i2 (mA)</label><input type="text" id="rb_i2"></div>
-      <div class="info-row"><label>Lágmarks ending (klst)</label><input type="text" id="rb_lagmark"></div>
-      <div class="info-row"><label>Áætluð ending (klst)</label><input type="text" id="rb_aaetlud"></div>
-      <div class="info-row"><label>Lágmarks rýmd rafhlaðna (Ah)</label><input type="text" id="rb_lagmark_rymd"></div>
+      <div class="info-row"><label for="rb_staerd">Stærð rafhlaðna</label><input type="text" id="rb_staerd" placeholder="t.d. 2×12 Volt"></div>
+      <div class="info-row"><label for="rb_astimplud">Ástimpluð rýmd (Ah)</label><input type="text" id="rb_astimplud"></div>
+      <div class="info-row"><label for="rb_maeld_pct">Mæld rýmd (%)</label><input type="text" id="rb_maeld_pct"></div>
+      <div class="info-row"><label for="rb_maeld_ah">Mæld rýmd (Ah)</label><input type="text" id="rb_maeld_ah"></div>
+      <div class="info-row"><label for="rb_argerd">Árgerð rafhlaðna</label><input type="text" id="rb_argerd"></div>
+      <div class="info-row"><label for="rb_spenna">Spenna eftir prófun (V)</label><input type="text" id="rb_spenna"></div>
+      <div class="info-row"><label for="rb_i1">Straumdráttur í rafmagnsleysi i1 (mA)</label><input type="text" id="rb_i1"></div>
+      <div class="info-row"><label for="rb_i2">Straumdráttur í útkalli i2 (mA)</label><input type="text" id="rb_i2"></div>
+      <div class="info-row"><label for="rb_lagmark">Lágmarks ending (klst)</label><input type="text" id="rb_lagmark"></div>
+      <div class="info-row"><label for="rb_aaetlud">Áætluð ending (klst)</label><input type="text" id="rb_aaetlud"></div>
+      <div class="info-row"><label for="rb_lagmark_rymd">Lágmarks rýmd rafhlaðna (Ah)</label><input type="text" id="rb_lagmark_rymd"></div>
     </div>
   </div>
 
@@ -229,8 +229,8 @@
   <div class="panel">
     <h2>Undirskrift</h2>
     <div class="grid2">
-      <div class="info-row"><label>Staður</label><input type="text" id="f_sig_stadur"></div>
-      <div class="info-row"><label>Dagsetning</label><input type="date" id="f_sig_dags"></div>
+      <div class="info-row"><label for="f_sig_stadur">Staður</label><input type="text" id="f_sig_stadur"></div>
+      <div class="info-row"><label for="f_sig_dags">Dagsetning</label><input type="date" id="f_sig_dags"></div>
     </div>
     <label>Undirskrift skoðunarmanns (F.h. Slökkvitæki ehf)</label>
     <div class="sig-wrap">
@@ -269,17 +269,17 @@ fetch('/api/branding').then(r=>r.json()).then(d=>{
 const BUNADUR = ['Stjórnstöð','Boðbúnaður','Reykskynjarar','Hitaskynjarar','Handboðar','Bjöllur / Sírenur','Rafhlöður'];
 $('bunadur').innerHTML = BUNADUR.map((b,i)=>`<tr>
   <td class="lbl">${b}</td>
-  <td><input type="number" class="num" data-f="bun_${i}_samtals"></td>
-  <td><input type="number" class="num" data-f="bun_${i}_ilagi"></td>
-  <td><input type="number" class="num" data-f="bun_${i}_ekki"></td>
-  <td><input type="number" class="num" data-f="bun_${i}_vantar"></td>
+  <td><input type="number" class="num" data-f="bun_${i}_samtals" aria-label="${b}: samtals"></td>
+  <td><input type="number" class="num" data-f="bun_${i}_ilagi" aria-label="${b}: í lagi"></td>
+  <td><input type="number" class="num" data-f="bun_${i}_ekki" aria-label="${b}: ekki í lagi"></td>
+  <td><input type="number" class="num" data-f="bun_${i}_vantar" aria-label="${b}: vantar"></td>
 </tr>`).join('');
 
 // ── Hljóðstyrksmælingar (yfirlit) ──
 const HLJOD = ['Mesti hljóðst. 1M frá hljóðgjöfum','Mesti umhverfishávaði','Hljóðst. bjöllu með umhverfishávaða','Minnsti hljóðst. bjöllu í húsi','Hljóðst. í svefnherbergi'];
 $('hljod').innerHTML = HLJOD.map((h,i)=>`<tr>
   <td class="lbl">${h}</td>
-  <td><input type="text" class="num" data-f="hlj_${i}_db"></td>
+  <td><input type="text" class="num" data-f="hlj_${i}_db" aria-label="${h}"></td>
   <td colspan="2" data-seg="hlj_${i}_ok"></td>
 </tr>`).join('');
 $('hljod').querySelectorAll('[data-seg]').forEach(td=>td.appendChild(makeSeg(td.dataset.seg)));
@@ -332,6 +332,10 @@ function addRow(tbodyId, kind){
       <td><input type="text" class="txt"></td>
       <td class="no-print"><button type="button" class="delrow">✕</button></td>`;
   }
+  // Dálkhausinn er merkimiði reitsins (25.12.2026).
+  const hausar = tb.closest('table') ? tb.closest('table').querySelectorAll('thead th') : [];
+  tr.querySelectorAll('td').forEach((td,i)=>{ const inp=td.querySelector('input'), h=hausar[i] && hausar[i].textContent.trim(); if(inp && h) inp.setAttribute('aria-label', h); });
+  tr.querySelector('.delrow').setAttribute('aria-label','Eyða línu');
   tr.querySelector('.delrow').onclick=()=>{ tr.remove(); scheduleSave(); };
   tr.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',scheduleSave));
   tb.appendChild(tr);
