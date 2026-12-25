@@ -19,7 +19,7 @@
   /* Sama grásvarta málm-þema og Kerfisheilsa — þetta er sama stjórnborðið. */
   :root{
     --stal1:#3a3f45; --stal2:#23272c; --stal3:#15181c; --brd:#0a0b0d;
-    --brd-ljos:rgba(255,255,255,.09); --ink:#e8edf2; --ink2:#a3aeb9; --ink3:#6f7c88;
+    --brd-ljos:rgba(255,255,255,.09); --ink:#e8edf2; --ink2:#a3aeb9; --ink3:#93a1ae;
     --green:#3ddc7f; --amber:#f5b301; --red:#ff4d4d;
     --burst:repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px);
     --plata:linear-gradient(180deg,var(--stal1) 0%,var(--stal2) 38%,var(--stal3) 100%);
@@ -38,7 +38,7 @@
     box-shadow:inset 0 1px 0 var(--brd-ljos),0 8px 22px rgba(0,0,0,.5)}
   h1{margin:0;font-size:17px;letter-spacing:.05em;text-transform:uppercase;font-weight:800;
     text-shadow:0 1px 0 #000}
-  .sub{color:var(--ink3);font-size:12px;margin-top:2px}
+  .sub{color:var(--ink2);font-size:12px;margin-top:2px}
   a.til{margin-left:auto;color:var(--ink2);text-decoration:none;font-size:12.5px;font-weight:700}
 
   /* Hnappurinn: stór, í þumal-svæðinu, ómögulegt að missa af. */
@@ -145,7 +145,7 @@
   </div>
 
   <h2>Síðustu punktar</h2>
-  <div id="listi"><div style="color:#6f7c88;padding:10px 2px">Sæki…</div></div>
+  <div id="listi"><div style="color:#93a1ae;padding:10px 2px">Sæki…</div></div>
 
   <div class="note">
     <b>Hljóðið er alltaf geymt</b> — líka þegar talgreiningin misheyrir. Upptakan er sönnunin og
@@ -344,7 +344,7 @@ async function sakja(){
         '<button class="abtn" data-unnid="'+x.id+'" data-stada="'+(x.unnid?1:0)+'">'+
           (x.unnid?'↩ Opna aftur':'✓ Afgreitt')+'</button> '+
         '<button class="abtn" data-greina="'+x.id+'">🔁 Greina aftur</button>'+
-      '</div>').join('') : '<div style="color:#6f7c88;padding:10px 2px">Engir punktar enn.</div>';
+      '</div>').join('') : '<div style="color:#93a1ae;padding:10px 2px">Engir punktar enn.</div>';
     $('#listi').querySelectorAll('[data-unnid]').forEach(b => b.addEventListener('click', async () => {
       b.disabled=true;
       await fetch('/api/raddminni',{method:'POST',headers:{'content-type':'application/json'},

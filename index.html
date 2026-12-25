@@ -438,7 +438,7 @@ body[data-tab="reikningatenglar"] #luna-fab{display:none !important}
 }
 .tv-h1{margin:0;font-family:var(--font-display);font-weight:600;font-size:24px;letter-spacing:-.01em;line-height:1.1;color:#fff}
 .tv-h1-year{color:var(--gold);font-weight:500;margin-left:6px;font-size:20px}
-.tv-sub{margin-top:6px;font-size:12px;color:var(--muted-2);letter-spacing:.01em}
+.tv-sub{margin-top:6px;font-size:12px;color:var(--on-dark-mute);letter-spacing:.01em}
 .tv-controls{display:flex;gap:8px;align-items:center}
 .tv-select{
   padding:8px 12px;border:1px solid rgba(255,255,255,.18);border-radius:8px;background:rgba(255,255,255,.08);
@@ -937,7 +937,7 @@ body[data-tab="reikningatenglar"] #luna-fab{display:none !important}
 .rg-forecast{background:var(--navy-dark);border:1px solid var(--navy-2);border-top:3px solid var(--gold);border-radius:var(--radius);padding:18px 22px;margin-bottom:18px;box-shadow:var(--shadow-sm)}
 .rg-forecast-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
 .rg-forecast-title{font-family:var(--font-display);font-size:18px;font-weight:600;color:#fff;letter-spacing:.2px}
-.rg-forecast-sub{font-size:12px;color:var(--muted-2);margin-top:3px}
+.rg-forecast-sub{font-size:12px;color:var(--on-dark-mute);margin-top:3px}
 .rg-forecast-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
 .rg-fc-cell{background:transparent;border:0;border-left:1px solid rgba(255,255,255,.14);border-radius:0;padding:2px 0 2px 14px}
 .rg-fc-cell:first-child{border-left:0;padding-left:0}
@@ -947,7 +947,7 @@ body[data-tab="reikningatenglar"] #luna-fab{display:none !important}
 .rg-fc-l{font-size:10.5px;color:var(--gold);text-transform:uppercase;letter-spacing:.14em;font-weight:600}
 .rg-fc-v{font-family:var(--font-display);font-size:22px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums;color:#fff}
 .rg-fc-cell.rg-fc-total .rg-fc-v{color:#fff;font-size:24px}
-.rg-fc-x{font-size:11px;color:var(--muted-2);margin-top:2px}
+.rg-fc-x{font-size:11px;color:var(--on-dark-mute);margin-top:2px}
 .rg-forecast-list{margin-top:16px;max-height:480px;overflow-y:auto}
 /* 15.10.2026 — Efniskostnaður: hver mánuður rammaður inn með samtölu (Agnar: „rammað inn hvern mánuð og heildarkostnað") */
 .ef-man{border:1px solid var(--line-2);border-left:4px solid var(--blue-deep);border-radius:10px;padding:10px 12px 4px;margin-bottom:16px;background:rgba(255,255,255,.6)}
@@ -1064,7 +1064,7 @@ body[data-tab="reikningatenglar"] #luna-fab{display:none !important}
 .rg-kpi-hero{background:var(--navy-dark);border-color:var(--navy-dark);border-top-color:var(--gold)}
 .rg-kpi-hero .rg-kpi-l{color:var(--gold)}
 .rg-kpi-hero .rg-kpi-v{color:#fff}
-.rg-kpi-hero .rg-kpi-x{color:var(--muted-2)}
+.rg-kpi-hero .rg-kpi-x{color:var(--on-dark-mute)}
 .rg-kpi-good{border-color:var(--green-line);background:var(--green-bg)}
 .rg-totals-row td{background:var(--bg-2);font-weight:700;border-top:2px solid var(--text-2)}
 /* Eftirstöðvar klst column */
@@ -1661,7 +1661,7 @@ html.embedded .vb-scroll-wrap .vb-th-sum{font-size:17px !important}
 </div>
 
 <!-- 16.12.2026 (cf048d58): Bakendi-flipinn. Verður að vera á undan aðalblokkinni og án defer (sjá haus skrárinnar). -->
-<script src="/js/tabs/bakendi.js?v=20261216a"></script>
+<script src="/js/tabs/bakendi.js?v=20261225c"></script>
 <script>
 /* ====================== STATE & DEFAULTS ====================== */
 const STORAGE_KEY = 'brunaholf-app-v1';
@@ -9437,8 +9437,8 @@ async function renderTilbunirReikningar(t){
       .tr-row-done td{background:var(--green-bg)}
       .tr-row-done td:first-child{text-decoration:line-through;color:var(--muted)}
       .tr-tbl .tr-sort:hover{background:var(--bg-2)}
-      .tr-tbl .tr-del{color:var(--red)}
-      .tr-tbl .tr-del:hover{background:var(--red-bg)}
+      .tr-tbl .tr-del{color:var(--red-line)}
+      .tr-tbl .tr-del:hover{background:var(--red-bg);color:var(--red-dark)}
     </style>`;
   const host = document.getElementById('tr-host');
   let rows = [];
@@ -10315,7 +10315,7 @@ async function renderGerdReikninga(t){
         <td>${escapeHtml(d.worksite_name||'—')}</td>
         <td>${escapeHtml(d.work_month?monthLabel(d.work_month):'—')}</td>
         <td style="white-space:nowrap;color:var(--muted)">${dt(d.added_at)}</td>
-        <td style="white-space:nowrap"><a class="tv-btn" href="${view}" target="_blank" rel="noopener">🔗 Opna</a> <a class="tv-btn" href="${dl}" target="_blank" rel="noopener"${d.public_url?' download':''}>⤓ Sækja</a> ${starBtn(d)}<button class="tv-btn grp-del" data-fid="${escapeHtml(d.drive_file_id)}" data-title="${escapeHtml(d.title||'')}" title="Eyða PDF (endurheimtanlegt)" style="color:var(--red-dark);border-color:var(--red-line)">🗑</button></td>
+        <td style="white-space:nowrap"><a class="tv-btn" href="${view}" target="_blank" rel="noopener">🔗 Opna</a> <a class="tv-btn" href="${dl}" target="_blank" rel="noopener"${d.public_url?' download':''}>⤓ Sækja</a> ${starBtn(d)}<button class="tv-btn grp-del" data-fid="${escapeHtml(d.drive_file_id)}" data-title="${escapeHtml(d.title||'')}" title="Eyða PDF (endurheimtanlegt)" style="color:var(--red-line);border-color:var(--red-line)">🗑</button></td>
       </tr>`; }).join('')}</tbody></table>`;
     // ☆/⭐ smellur → /api/efnislisti-docs set_primary. Tómt drive_file_id tekur
     // merkinguna af öllum skjölum mánaðarins (bakendinn hreinsar fyrst, setur svo).
@@ -10572,7 +10572,7 @@ async function renderGerdReikninga(t){
     $host.innerHTML = `
       ${pgFailed ? grMoneyWarn('Verðskrá náðist ekki — sjálfgefnir taxtar (9.951/14.927) hefðu verið notaðir, svo áætlaðar upphæðir eru faldar (⚠ óviss) því þær gætu verið rangar. Ýttu á „↻ Sækja" til að reyna aftur.') : ''}
       <div class="gr-summary">
-        <div class="gr-sum-cell"><span class="gr-sum-l">Áætlað unnið · ${monthLabel(month)}</span><span class="gr-sum-v" style="color:var(--blue)" title="Tímavera verkstaðir ${fmt(estTim)} kr${estNlsh?(' + Landsspítalinn (Ajour) '+fmt(estNlsh)+' kr'):''}">${pgFailed?'⚠ óviss':fmt(estTotal)+' kr'}</span></div>
+        <div class="gr-sum-cell"><span class="gr-sum-l">Áætlað unnið · ${monthLabel(month)}</span><span class="gr-sum-v" style="color:#a9c6e6" title="Tímavera verkstaðir ${fmt(estTim)} kr${estNlsh?(' + Landsspítalinn (Ajour) '+fmt(estNlsh)+' kr'):''}">${pgFailed?'⚠ óviss':fmt(estTotal)+' kr'}</span></div>
         <div class="gr-sum-cell"><span class="gr-sum-l">Vistað m. vsk · ${monthLabel(month)}</span><span class="gr-sum-v">${fmt(savedTotal)} kr</span></div>
         <div class="gr-sum-cell"><span class="gr-sum-l">Reikningar vistaðir</span><span class="gr-sum-v">${savedCount}</span></div>
         <div class="gr-sum-cell"><span class="gr-sum-l">Eftir að gera</span><span class="gr-sum-v ${pending>0?'gr-sum-warn':''}">${pending}</span></div>
@@ -26018,7 +26018,7 @@ function renderKvittanir(t){
       <div class="card">
         <h3 style="margin:0 0 8px">📄 Hlaða inn PDF reikningi</h3>
         <div class="helprow" style="margin:0 0 10px">Drag-droppa PDF hér — appið les texta og lætur þig velja hvaða svæði eiga að skrifast í Sheets.</div>
-        <div id="kv-drop" style="border:2px dashed var(--line);border-radius:14px;padding:32px 14px;text-align:center;color:var(--muted);background:var(--navy);cursor:pointer">
+        <div id="kv-drop" style="border:2px dashed var(--line);border-radius:14px;padding:32px 14px;text-align:center;color:var(--muted);background:var(--bg-2);cursor:pointer">
           <div style="font-size:36px;line-height:1">📥</div>
           <div style="margin-top:6px;font-weight:700;color:var(--ink-2)">Dragðu PDF skjal hingað</div>
           <div class="helprow">eða smelltu til að velja</div>
