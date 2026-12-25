@@ -36,7 +36,7 @@ async function keyra(brestur = {}, breyta = {}) {
   } finally { global.fetch = rett; console.warn = warn; }
 }
 const fjoldi = (r, t) => r.koll.filter((k) => k[0] === t).length;
-const TOFLUR = ['solur', 'invoices', 'bok_bankafaerslur', 'bank_transactions', 'krofur_yfirlit_meta', 'invoice_drafts', 'timavera_entries', 'verkbeidnir', 'fjarmal_live', 'cg_entries'];
+const TOFLUR = ['solur', 'v_krafa_ekki_send_adgerd', 'invoices', 'bok_bankafaerslur', 'bank_transactions', 'krofur_yfirlit_meta', 'invoice_drafts', 'timavera_entries', 'verkbeidnir', 'fjarmal_live', 'cg_entries'];
 
 test('stakur brestur er reyndur aftur og talan er sú sama', async () => {
   const rett = await keyra(); assert.equal(rett.stada, 200); assert.equal(rett.d.bru_payday_ogreitt.kr, 1000000, 'mælirinn sér tölu');
@@ -96,7 +96,7 @@ test('síðan: villa í svari sýnir ástæðu og takka, aldrei tölur', async (
 
 test('listar sem geta farið yfir 1000 raðir bera fasta röðun, svo blaðsíður skarist ekki', async () => {
   const r = await keyra();
-  for (const t of TOFLUR.filter((t) => !['fjarmal_live', 'cg_entries'].includes(t))) assert.match(r.koll.find((k) => k[0] === t)[1], /[?&]order=(id|inv_key)\.asc/, t);
+  for (const t of TOFLUR.filter((t) => !['fjarmal_live', 'cg_entries'].includes(t))) assert.match(r.koll.find((k) => k[0] === t)[1], /[?&]order=(id|inv_key|num)\.asc/, t);
 });
 
 test('tæki eða sala á bak við verkbeiðni næst ekki: villa, ekki verkstæði upp á 0 kr', async () => {

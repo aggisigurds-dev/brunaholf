@@ -99,8 +99,10 @@ exports.handler = async (event) => {
   const les = (heiti, loford) => loford.catch((e) => { BRAST.push(heiti); console.warn('[fjarmal-yfirlit]', heiti, e && e.message); return []; });
   const svaraVillu = () => json(503, { error: 'Náði ekki að lesa ' + BRAST.join(', ') + '. Engin tala er sýnd því hún yrði röng. Reyndu aftur eftir augnablik.', brast: BRAST });
   const tvFra = ymOf(addMonths(new Date(month + '-01T00:00:00Z'), -4)) + '-01';   // núverandi mánuður + 4 á undan (nóg fyrir „eldra"-áunnið)
-  const [solur, invoices, bokInn, bankInn, meta, drafts, tv, verk, fjLive, cgRows] = await Promise.all([
+  const [solur, maSendaRadir, invoices, bokInn, bankInn, meta, drafts, tv, verk, fjLive, cgRows] = await Promise.all([
     les('sölur Slökkvitækis', sbAll('solur', 'select=id,samtals,greitt_med,paid_at,krafa_sent_at,invoiced_at,dk_invoice_id,is_credit,credit_of,created_at,status,num,customer_nafn&greitt_med=eq.reikningur&order=id.asc')),
+    // 25.12.2026 (verk f6da76ab): krafa á bið er ekki „ósend“ — sama sýn og Kröfu yfirlit Slökkvitækja (CG-S02), Þjónustuborðið og Rekstrarreikningur.
+    les('kröfur sem má senda', sbAll('v_krafa_ekki_send_adgerd', 'select=num&order=num.asc')),
     les('reikninga Brunahólfs', sbAll('invoices', 'select=upphaed_total,hofudstoll,status,source,tilvisun,id,kt_greidanda,customer_name,utgafudagur,gjalddagi,greidsla_date&order=id.asc')),
     les('bankafærslur', sbAll('bok_bankafaerslur', 'select=id,bokunardagur,motadili,motadili_kt,skyring,skyring_greidslu,tilvisunarnr,upphaed&felag=eq.brunaholf&upphaed=gt.0&order=id.asc')),
     les('eldri bankafærslur', sbAll('bank_transactions', 'select=kt_counterparty,amount,trans_date,text,description&amount=gt.0&order=id.asc')),
@@ -124,7 +126,8 @@ exports.handler = async (event) => {
   // Reikningar sem á móti þeim hefur verið gefið kredit-nóta eru ekki lengur
   // óuppgerðar kröfur — sía þá út þótt paid_at sé tómt.
   const creditedSolurIds = new Set(solur.filter(s => s.is_credit && s.credit_of).map(s => s.credit_of));
-  const A = { thessi_manudur: n0(), eldri: n0(), heildar: n0(), ogreitt_payday: n0(), osendar: n0() };
+  const A = { thessi_manudur: n0(), eldri: n0(), heildar: n0(), ogreitt_payday: n0(), osendar: n0(), osendar_bid: n0() };
+  const maSenda = new Set(maSendaRadir.map(r => String(r.num)));
   for (const s of solur) {
     if (s.paid_at) continue;
     if (s.is_credit) continue;
@@ -138,7 +141,7 @@ exports.handler = async (event) => {
     add(A.heildar, amt, item);
     add(inMonth ? A.thessi_manudur : A.eldri, amt, item);
     if (s.dk_invoice_id) add(A.ogreitt_payday, amt, item);
-    if (!s.krafa_sent_at && !s.invoiced_at && !s.dk_invoice_id) add(A.osendar, amt, item);
+    if (!s.krafa_sent_at && !s.invoiced_at && !s.dk_invoice_id) add(maSenda.has(String(s.num)) ? A.osendar : A.osendar_bid, amt, item);
   }
 
   // ── B) Brunahólf Payday-ógreitt (tier-1) ─────────────────────────────────
@@ -298,7 +301,7 @@ exports.handler = async (event) => {
     : null;
 
   // Raða + cap-a alla bucket-lista (kr desc, max 300).
-  [A.thessi_manudur, A.eldri, A.heildar, A.ogreitt_payday, A.osendar, B, C_osendar, C_prior, C_cur, VERKST, AFGR].forEach(finalize);
+  [A.thessi_manudur, A.eldri, A.heildar, A.ogreitt_payday, A.osendar, A.osendar_bid, B, C_osendar, C_prior, C_cur, VERKST, AFGR].forEach(finalize);
 
   // „Ósent“ eins og Kröfu yfirlit sýnir það (CG-02). Talan kemur úr cg_entries (skrifuð af Kröfu yfirliti sjálfu); sundurliðunin er drög liðinna
   // mánaða héðan + mismunurinn = unnin vinna án draga (þrep 3, sem aðeins vafrinn getur reiknað). Vanti töluna, eða sé hún minni en drögin
@@ -343,7 +346,7 @@ exports.handler = async (event) => {
   const L_SL = A.ogreitt_payday.kr + A.osendar.kr;
   const L_BH = B.kr + BRU_OSENT.kr + (cg3 ? cg3.kr : 0);
   const LEIDINNI = {
-    sl: { ogreitt: A.ogreitt_payday.kr, ogreitt_n: A.ogreitt_payday.n, osent: A.osendar.kr, osent_n: A.osendar.n, samtals: L_SL },
+    sl: { ogreitt: A.ogreitt_payday.kr, ogreitt_n: A.ogreitt_payday.n, osent: A.osendar.kr, osent_n: A.osendar.n, osent_bid: A.osendar_bid.kr, osent_bid_n: A.osendar_bid.n, samtals: L_SL },
     bh: {
       ogreitt: B.kr, ogreitt_n: B.n, osent: BRU_OSENT.kr, osent_n: BRU_OSENT.n, osent_heimild: BRU_OSENT.heimild,
       aunnid: cg3 ? cg3.kr : null, aunnid_updated_at: cg3 ? cg3.updated_at : null, aunnid_aldur_klst: cg3Aldur, aunnid_gamalt: !!(cg3Aldur != null && cg3Aldur > 24), aunnid_fyrri_manudur: cg3Fyrri,

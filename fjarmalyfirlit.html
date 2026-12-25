@@ -168,7 +168,7 @@
         : 'm. vsk · sama tala og „Á leiðinni inn“ á Þjónustuborðinu')+'</span></div>' +
       '<div class="fyl-tw"><table class="fyl-tbl"><thead><tr><th scope="col"><span class="fyl-sr">Félag</span></th><th scope="col" title="Sent og óborgað">Ógreitt</th><th scope="col" title="Ekki enn sent">Ósent</th><th scope="col" title="Áunnið í mánuðinum hjá Brunahólfi (Kröfu yfirlit)">Áunnið</th><th scope="col">Samtals</th></tr></thead><tbody>' +
         '<tr><th scope="row">Slökkvitæki</th>'+
-          '<td title="'+esc(sl.ogreitt_n+' kröfur ógreiddar')+'">'+num(sl.ogreitt)+'</td><td title="'+esc(sl.osent_n+' kröfur ósendar')+'">'+num(sl.osent)+'</td>'+nil+'<td class="fyl-sum">'+num(sl.samtals)+'</td></tr>' +
+          '<td title="'+esc(sl.ogreitt_n+' kröfur ógreiddar')+'">'+num(sl.ogreitt)+'</td><td title="'+esc(sl.osent_n+' kröfur ósendar'+(sl.osent_bid_n ? ' · á bið '+sl.osent_bid_n+' ('+num(sl.osent_bid)+' kr), ekki með' : ''))+'">'+num(sl.osent)+'</td>'+nil+'<td class="fyl-sum">'+num(sl.samtals)+'</td></tr>' +
         '<tr><th scope="row">Brunahólf</th>'+
           '<td title="'+esc(bh.ogreitt_n+' kröfur ógreiddar')+'">'+num(bh.ogreitt)+'</td><td>'+osentBh+'</td>'+aunnid+'<td class="fyl-sum">'+num(bh.samtals)+(vant?' ⚠':'')+'</td></tr>' +
         '<tr class="fyl-os"><th scope="row">Ósótt tæki</th><td colspan="3" class="fyl-skyr">'+esc(os.n+' verk tilbúin í Afgreiðslu · ekki lögð á félag')+'</td><td class="fyl-sum">'+num(os.kr)+'</td></tr>' +
@@ -203,7 +203,7 @@
       '<section>'+sh('🧯 Slökkvitæki — kröfur', A.heildar.kr) +
         '<div class="grid">' +
           card('card--amber', 'Ógreiddar í Payday', A.ogreitt_payday.kr, A.ogreitt_payday.n+' kröfur', A.ogreitt_payday.list) +
-          card('card--blue', 'Ósendar kröfur', A.osendar.kr, A.osendar.n+' kröfur', A.osendar.list, LINK_SLOKK) +
+          card('card--blue', 'Ósendar kröfur', A.osendar.kr, A.osendar.n+' kröfur'+(A.osendar_bid && A.osendar_bid.n ? ' · á bið '+A.osendar_bid.n+' ('+num(A.osendar_bid.kr)+' kr), ekki með' : ''), A.osendar.list, LINK_SLOKK) +
           card('card--sub full', 'Heildarkröfur (millisamtala)', A.heildar.kr, A.heildar.n+' sölur', A.heildar.list) +
           // Vinnan sem er ekki orðin að kröfum enn (ósk Agnars 8.8.) — til sýnis,
           // EKKI inni í heildar-pípunni (skarast við ósendar/Payday þegar rukkað er):

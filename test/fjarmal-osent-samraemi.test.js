@@ -131,3 +131,23 @@ test('mánaðamót: Áunnið og Ósent frá fyrri mánuði teljast ekki, svo dr�
   assert.strictEqual(e.leidinni.alls, 1700000, 'um leið og Kröfu yfirlit hefur reiknað aftur gildir allt');
   assert.strictEqual(e.leidinni.bh.aunnid_fyrri_manudur, false);
 });
+
+// Krafa á bið er ekki „ósend“ (25.12.2026, verk f6da76ab): sama sýn og CG-S02, Þjónustuborðið og Rekstrarreikningur. Uppdiktuð gögn.
+test('Slökkvitæki: krafa á bið telst ekki í Ósent en sést sér', async () => {
+  const sala = (id, num, kr) => ({ id, num, samtals: kr, greitt_med: 'reikningur', status: 'final', created_at: '2026-12-02T10:00:00Z', customer_nafn: 'Prufa' });
+  const undir = gervifetch([]), rett = global.fetch;
+  global.fetch = async (url) => {
+    const svar = (b) => ({ ok: true, status: 200, json: async () => b, text: async () => JSON.stringify(b) }), u = String(url);
+    if (u.includes('/rest/v1/solur')) return svar([sala(1, 'R-1', 10000), sala(2, 'R-2', 7000)]);
+    if (u.includes('/rest/v1/v_krafa_ekki_send_adgerd')) return svar([{ num: 'R-1' }]);
+    return undir(url);
+  };
+  try {
+    const r = await handler({ httpMethod: 'GET', headers: { host: 'x.invalid' }, queryStringParameters: { month: '2026-12' } });
+    const d = JSON.parse(r.body);
+    assert.strictEqual(d.leidinni.sl.osent, 10000); assert.strictEqual(d.leidinni.sl.osent_n, 1);
+    assert.strictEqual(d.leidinni.sl.osent_bid, 7000); assert.strictEqual(d.leidinni.sl.osent_bid_n, 1);
+    assert.strictEqual(d.leidinni.sl.samtals, 10000, 'biðin leggst ekki við');
+    assert.strictEqual(d.slokk.osendar_bid.kr, 7000);
+  } finally { global.fetch = rett; }
+});
