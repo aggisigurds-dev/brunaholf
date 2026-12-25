@@ -88,8 +88,8 @@ test('leidinni: vanti CG-03 er Áunnið ómælt og heildin merkt ófullkomin (al
   const vantar = (await keyra([{ id: 'CG-02', value: '770000', updated_at: new Date().toISOString() }])).leidinni;
   assert.strictEqual(vantar.bh.aunnid, null, 'ómælt, ekki 0'); assert.strictEqual(vantar.ofullkomid, true);
   assert.strictEqual(vantar.bh.samtals, vantar.bh.ogreitt + vantar.bh.osent);
-  const gamalt = (await keyra([{ id: 'CG-02', value: '770000', updated_at: new Date().toISOString() }, { id: 'CG-03', value: '900000', updated_at: '2000-01-01T00:00:00Z' }])).leidinni;
-  assert.strictEqual(gamalt.bh.aunnid, 900000); assert.strictEqual(gamalt.bh.aunnid_gamalt, true, 'meira en sólarhrings gömul tala er merkt, ekki falin');
+  const gamalt = (await keyra([{ id: 'CG-02', value: '770000', updated_at: new Date().toISOString() }, { id: 'CG-03', value: '900000', updated_at: '2026-12-01T00:00:00Z' }])).leidinni;
+  assert.strictEqual(gamalt.bh.aunnid, 900000); assert.strictEqual(gamalt.bh.aunnid_gamalt, true, 'meira en sólarhrings gömul tala úr sama mánuði er merkt, ekki falin');
   assert.strictEqual(gamalt.ofullkomid, false);
 });
 
@@ -115,4 +115,19 @@ test('leidinni: cg04.munur = Brunahólfs-talan hér − CG-04 úr Kröfu yfirlit
   assert.strictEqual(vikid.cg04.munur, vikid.bh.samtals - 1000); assert.ok(Math.abs(vikid.cg04.munur) > 1);
   const enginn = (await keyra([{ id: 'CG-02', value: '770000', updated_at: nu }, { id: 'CG-03', value: '9', updated_at: nu }])).leidinni;
   assert.strictEqual(enginn.cg04, null);
+});
+
+// MÁNAÐAMÓT: Kröfu yfirlit skrifaði tölurnar 30.11, desember er byrjaður. Nóvemberdrögin (hér 350.000) eru komin í Ósent en gamla Áunnið taldi þau líka.
+test('mánaðamót: Áunnið og Ósent frá fyrri mánuði teljast ekki, svo drög mánaðarins sem leið teljast aðeins einu sinni', async () => {
+  const d = await keyra([{ id: 'CG-02', value: '900000', updated_at: '2026-11-30T22:00:00+00:00' }, { id: 'CG-03', value: '800000', updated_at: '2026-11-30T22:00:00+00:00' }]);
+  const L = d.leidinni;
+  assert.strictEqual(L.bh.aunnid, null, 'gamla Áunnið er ómælt, ekki 0 og ekki 800.000');
+  assert.strictEqual(L.bh.aunnid_fyrri_manudur, true);
+  assert.strictEqual(L.ofullkomid, true);
+  assert.strictEqual(L.bh.osent, 350000, 'aðeins drög liðinna mánaða');
+  assert.strictEqual(L.alls, 350000, 'ekkert tvítalið');
+  assert.ok(d.warnings.some((w) => /Áunnið.*fyrri mánuði/.test(w)) && d.warnings.some((w) => /Ósent.*fyrri mánuði/.test(w)));
+  const e = await keyra([{ id: 'CG-02', value: '900000', updated_at: '2026-12-01T00:01:00+00:00' }, { id: 'CG-03', value: '800000', updated_at: '2026-12-01T00:01:00+00:00' }]);
+  assert.strictEqual(e.leidinni.alls, 1700000, 'um leið og Kröfu yfirlit hefur reiknað aftur gildir allt');
+  assert.strictEqual(e.leidinni.bh.aunnid_fyrri_manudur, false);
 });

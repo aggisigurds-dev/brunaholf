@@ -154,7 +154,7 @@
     var nil = '<td class="fyl-nil" aria-label="ekkert">–</td>';
     var t = bh.aunnid_updated_at ? Date.parse(bh.aunnid_updated_at) : null;
     var aunnid = vant
-      ? '<td class="fyl-om" title="Kröfu yfirlit hefur ekki skráð „Áunnið í mánuðinum“ (CG-03). Opnaðu Kröfu yfirlit til að reikna það.">ómælt</td>'
+      ? '<td class="fyl-om" title="'+(bh.aunnid_fyrri_manudur?'Áunnið á Kröfu yfirliti er frá fyrri mánuði og þau drög eru nú í Ósent.':'Kröfu yfirlit hefur ekki skráð „Áunnið í mánuðinum“ (CG-03).')+' Opnaðu Kröfu yfirlit til að reikna það.">ómælt</td>'
       : '<td'+(bh.aunnid_gamalt?' class="fyl-gamalt"':'')+' title="'+esc('Áunnið í mánuðinum á Kröfu yfirliti (CG-03), skráð '+dm(t)+' kl. '+hhmm(t)+(bh.aunnid_gamalt?' — meira en sólarhrings gömul, opnaðu Kröfu yfirlit til að uppfæra hana':''))+'">'+num(bh.aunnid)+(bh.aunnid_gamalt?'<small>'+dm(t)+'</small>':'')+'</td>';
     var osentBh = bh.osent_heimild==='kroufu-yfirlit-cg02' ? num(bh.osent)
       : '<span title="Vinna án draga vantar — Kröfu yfirlit hefur ekki skráð töluna, svo þetta eru aðeins drög liðinna mánaða">'+num(bh.osent)+' ⚠</span>';
@@ -162,7 +162,7 @@
     var heild = '<span class="fyl-v" title="'+esc(num(L.alls)+' kr m. vsk'+(L.ofullkomid?' — án Áunnið (vantar)':''))+'">'+mM(L.alls)+'</span>';
     return '<section class="fyl" aria-labelledby="fyl-h">' +
       '<div class="fyl-haus"><span class="fyl-t" id="fyl-h">Á leiðinni inn</span>'+heild+
-        '<span class="fyl-s">'+(L.ofullkomid ? '⚠ án Áunnið (vantar úr Kröfu yfirliti) · ekki sama tala og á Þjónustuborðinu'
+        '<span class="fyl-s">'+(L.ofullkomid ? (bh.aunnid_fyrri_manudur ? '⚠ án Áunnið: nýr mánuður er byrjaður, opnaðu Kröfu yfirlit til að reikna það' : '⚠ án Áunnið: opnaðu Kröfu yfirlit til að reikna það')
         : (L.cg04 && Math.abs(L.cg04.munur) > 1) ? '⚠ Brunahólf víkur '+mM(Math.abs(L.cg04.munur))+' frá Kröfu yfirliti (CG-04) — ýttu á ↻ uppfæra, annars gæti þetta ekki verið sama tala og á Þjónustuborðinu'
         : munur ? 'm. vsk · Þjónustuborðið sýnir '+mM(L.alls-munur)+': vinna án draga ('+mM(munur)+') er í Ósent hér en ekki þar'
         : 'm. vsk · sama tala og „Á leiðinni inn“ á Þjónustuborðinu')+'</span></div>' +

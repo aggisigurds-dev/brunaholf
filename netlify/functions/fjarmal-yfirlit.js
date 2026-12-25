@@ -108,7 +108,7 @@ exports.handler = async (event) => {
     les('reikningsdrög', sbAll('invoice_drafts', 'select=worksite_name,work_month,total_m_vsk,status,hours_dagvinna,hours_eftirvinna&order=id.asc')),
     les('tímafærslur', sbAll('timavera_entries', `select=date,hours,project&date=gte.${tvFra}&date=lt.${mEnd}&order=id.asc`)),
     // Verkstæðið + Afgreiðslan (ósk Agnars 8.8.): opin verk beint úr verkbeidnir.
-    les('verkbeiðnir', sbAll('verkbeidnir', 'select=id,num,status,customer,verd&status=in.(received,inprogress,ready)&order=id.asc')),
+    les('verkbeiðnir', sbAll('verkbeidnir', 'select=id,num,status,customer,verd&status=in.(received,inprogress,ready)&eytt_at=is.null&order=id.asc')),
     // Skýrslur í vinnslu: reiknað CLIENT-megin í slokkvitaeki-appinu (patch 304 —
     // verðvélin (153) býr þar; endursmíði hér væri drift-gildra) og gefið út í
     // fjarmal_live. Hér er talan aðeins LESIN.
@@ -258,7 +258,7 @@ exports.handler = async (event) => {
     const liveUnits = {}; // job_id → n
     for (let i = 0; i < ids.length; i += 80) {
       try {
-        const chunk = await sbAll('verklidur', `select=job_id,status&job_id=in.(${ids.slice(i, i + 80).join(',')})`);
+        const chunk = await sbAll('verklidur', `select=job_id,status&eytt_at=is.null&job_id=in.(${ids.slice(i, i + 80).join(',')})`);
         for (const u of chunk) { if (lc(u.status) !== 'eytt') liveUnits[u.job_id] = (liveUnits[u.job_id] || 0) + 1; }
       } catch (e) { BRAST.push('tæki á verkbeiðnum'); break; }   // án þeirra teldist verk á verkstæði ekki með
     }
@@ -304,9 +304,12 @@ exports.handler = async (event) => {
   // mánaða héðan + mismunurinn = unnin vinna án draga (þrep 3, sem aðeins vafrinn getur reiknað). Vanti töluna, eða sé hún minni en drögin
   // (þá er hún eldri en drögin), er sagt frá því og aðeins drögin sýnd — aldrei gömul tala sem lítur út eins og ný.
   const cgNum = (id) => { const r = cgRows.find((x) => x.id === id); return r && isFinite(+r.value) ? { kr: Math.round(+r.value), updated_at: r.updated_at || null } : null; };
+  // MÁNAÐAMÓT (25.12.2026): 1. janúar færast desemberdrögin úr Áunnið yfir í Ósent, en CG-tölurnar eru frá desember þar til Kröfu yfirlit er
+  // opnað. Ósent með drögunum + gamla Áunnið teldi þau tvisvar (mælt: 4,6 m). Tala sem var skráð í fyrri mánuði gildir því ekki.
+  const fyrriMan = (x) => !!(x && x.updated_at && String(x.updated_at).slice(0, 7) < month);
   const cg2 = cgNum('CG-02');
   let BRU_OSENT;
-  if (cg2 && cg2.kr >= C_prior.kr) {
+  if (cg2 && !fyrriMan(cg2) && cg2.kr >= C_prior.kr) {
     const rest = cg2.kr - C_prior.kr;
     BRU_OSENT = {
       kr: cg2.kr, n: C_prior.n, heimild: 'kroufu-yfirlit-cg02', updated_at: cg2.updated_at,
@@ -314,7 +317,8 @@ exports.handler = async (event) => {
       list: rest > 0 ? C_prior.list.concat([{ label: 'Unnin vinna án draga (Tímavera / Landspítalinn)', sub: 'liðnir mánuðir · reiknað í Kröfu yfirliti', kr: rest }]) : C_prior.list,
     };
   } else {
-    if (cg2) warnings.push('Ósent: talan í Kröfu yfirliti (' + cg2.kr + ' kr) er lægri en drög liðinna mánaða (' + C_prior.kr + ' kr) — hún er eldri en drögin. Opnaðu Kröfu yfirlit til að endurreikna.');
+    if (fyrriMan(cg2)) warnings.push('Ósent: talan í Kröfu yfirliti er frá fyrri mánuði — sýni aðeins drög liðinna mánaða. Opnaðu Kröfu yfirlit til að endurreikna.');
+    else if (cg2) warnings.push('Ósent: talan í Kröfu yfirliti (' + cg2.kr + ' kr) er lægri en drög liðinna mánaða (' + C_prior.kr + ' kr) — hún er eldri en drögin. Opnaðu Kröfu yfirlit til að endurreikna.');
     else warnings.push('Ósent: Kröfu yfirlit hefur ekki skrifað töluna (CG-02) — sýni aðeins drög liðinna mánaða, vinna án draga vantar.');
     BRU_OSENT = {
       kr: C_prior.kr, n: C_prior.n, heimild: 'adeins-drog', updated_at: null,
@@ -331,7 +335,9 @@ exports.handler = async (event) => {
   // heildin merkt ófullkomin (aldrei 0); eldri en sólarhringur er merkt eins og á Þjónustuborðinu.
   // Mælt 20.12.2026 á lifandi gögnum í EINU kalli: allir fjórir liðir = /api/yfirsyn (BH-ósent ±1 kr námundun) — en
   // reglurnar eru tvær aðskildar útfærslur (BH-ósent, Payday-drög á SL, ósótt), svo „sama tala“ er mæling, ekki trygging; munur_bord_kr segir frá BH-ósent.
-  const cg3 = cgNum('CG-03');
+  const cg3Skrad = cgNum('CG-03'), cg3Fyrri = fyrriMan(cg3Skrad);
+  const cg3 = cg3Fyrri ? null : cg3Skrad;
+  if (cg3Fyrri) warnings.push('Áunnið: talan í Kröfu yfirliti er frá fyrri mánuði og þau drög eru nú í Ósent. Opnaðu Kröfu yfirlit til að reikna Áunnið upp á nýtt.');
   const cg3Aldur = cg3 && cg3.updated_at ? Math.round((Date.now() - Date.parse(cg3.updated_at)) / 36e5 * 10) / 10 : null;
   const cg4 = cgNum('CG-04');   // „BH samtals í pípunni“ úr Kröfu yfirliti — óháð athugun á allri Brunahólfs-hliðinni
   const L_SL = A.ogreitt_payday.kr + A.osendar.kr;
@@ -340,7 +346,7 @@ exports.handler = async (event) => {
     sl: { ogreitt: A.ogreitt_payday.kr, ogreitt_n: A.ogreitt_payday.n, osent: A.osendar.kr, osent_n: A.osendar.n, samtals: L_SL },
     bh: {
       ogreitt: B.kr, ogreitt_n: B.n, osent: BRU_OSENT.kr, osent_n: BRU_OSENT.n, osent_heimild: BRU_OSENT.heimild,
-      aunnid: cg3 ? cg3.kr : null, aunnid_updated_at: cg3 ? cg3.updated_at : null, aunnid_aldur_klst: cg3Aldur, aunnid_gamalt: !!(cg3Aldur != null && cg3Aldur > 24),
+      aunnid: cg3 ? cg3.kr : null, aunnid_updated_at: cg3 ? cg3.updated_at : null, aunnid_aldur_klst: cg3Aldur, aunnid_gamalt: !!(cg3Aldur != null && cg3Aldur > 24), aunnid_fyrri_manudur: cg3Fyrri,
       samtals: L_BH,
     },
     osott: { kr: AFGR.kr, n: AFGR.n, n2: AFGR.n2 },
