@@ -74,7 +74,7 @@
   .nl-note-author{padding:7px 10px;border:1px solid var(--border);border-radius:7px;font:inherit;font-size:13px;max-width:220px}
   .nl-note-body{padding:9px 11px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:13px;resize:vertical;min-height:70px}
   .nl-note-send{align-self:flex-start}
-  .foot{margin-top:30px;font-size:11px;color:#9aa3b2;text-align:center}
+  .foot{margin-top:30px;font-size:11px;color:#4b5568;text-align:center}
 </style>
   <script src="/js/dags-snid.js?v=20260918b"></script>
 </head>
@@ -119,8 +119,8 @@
   <div id="nl-notes" class="nl-notes"></div>
   <div class="foot">Brunahólf ehf · gögn úr Ajour + Tímavera</div>
 </div>
-<script src="/js/nlsh-sections.js?v=20261111b"></script>
-<script src="/js/nlsh-stada.js?v=20261224s"></script>
+<script src="/js/nlsh-sections.js?v=20261225c"></script>
+<script src="/js/nlsh-stada.js?v=20261225c"></script>
 <script>
 (function(){
   const num = n => (Math.round(n||0)).toLocaleString('is-IS');
@@ -164,7 +164,7 @@
     const ml=m=>{const p=m.split('-');return ML[+p[1]-1]+'. '+p[0];};
     let prev=null;
     const trs=rows.map(r=>{ const delta=prev==null?null:r.cum-prev; prev=r.cum;
-      return `<tr><td>${ml(r.month)}</td><td>${r.locked?num(r.cum):('<b>'+num(r.cum)+'</b> <span style=\"color:#94a3b8;font-size:11px\">(lifandi)</span>')}</td><td style="font-weight:700">${delta==null?'<span style=\"color:#94a3b8\">—</span>':kr(delta)}</td><td style="color:#94a3b8;font-size:11px;text-align:left">${esc(r.note||'')}</td></tr>`;
+      return `<tr><td>${ml(r.month)}</td><td>${r.locked?num(r.cum):('<b>'+num(r.cum)+'</b> <span style=\"color:#4b5568;font-size:11px\">(lifandi)</span>')}</td><td style="font-weight:700">${delta==null?'<span style=\"color:#4b5568\">—</span>':kr(delta)}</td><td style="color:#4b5568;font-size:11px;text-align:left">${esc(r.note||'')}</td></tr>`;
     }).join('');
     box.innerHTML=`<div class="nl-tw"><table class="nl-t">
       <thead><tr><th>Mánuður</th><th>Heildarstaða m.vsk</th><th>Til að rukka (Δ)</th><th>Athugasemd</th></tr></thead>
@@ -180,7 +180,7 @@
     if(document.activeElement && document.activeElement.id==='nl-note-body') return;
     const keepA=(document.getElementById('nl-note-author')||{}).value;
     const keepB=(document.getElementById('nl-note-body')||{}).value;
-    box.innerHTML=`<div class="nl-thread" id="nl-thread">${notes.length?notes.map(n=>`<div class="nl-msg"><div class="nl-msg-h"><b>${esc(n.author)}</b> · ${fmtTs(n.created_at)}</div><div class="nl-msg-b">${esc(n.body)}</div></div>`).join(''):'<div style="color:#94a3b8;font-size:12px;padding:6px">Engin skilaboð enn — skrifaðu fyrsta skilaboðið hér að neðan.</div>'}</div>
+    box.innerHTML=`<div class="nl-thread" id="nl-thread">${notes.length?notes.map(n=>`<div class="nl-msg"><div class="nl-msg-h"><b>${esc(n.author)}</b> · ${fmtTs(n.created_at)}</div><div class="nl-msg-b">${esc(n.body)}</div></div>`).join(''):'<div style="color:#4b5568;font-size:12px;padding:6px">Engin skilaboð enn — skrifaðu fyrsta skilaboðið hér að neðan.</div>'}</div>
       <div class="nl-compose"><input id="nl-note-author" class="nl-note-author" placeholder="Nafn" value="${esc(keepA||NOTE_AUTHOR)}">
       <textarea id="nl-note-body" class="nl-note-body" placeholder="Skrifaðu skilaboð eða minnispunkt…">${esc(keepB||'')}</textarea>
       <button id="nl-note-send" class="tv-btn nl-note-send" type="button">Senda</button></div>`;
@@ -262,7 +262,7 @@
       <tfoot><tr><td colspan="2">Samtals</td><td>${num(d.totals.holes)}</td><td>${num(d.totals.hours)}</td><td>${d.totals.holes_per_hour??'—'}</td></tr></tfoot></table>`;
     const escH=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     function miniTbl(rows,key,fmtK,head){
-      if(!rows.length) return '<div style="padding:10px;color:#94a3b8;font-size:12px">Engin gögn</div>';
+      if(!rows.length) return '<div style="padding:10px;color:#4b5568;font-size:12px">Engin gögn</div>';
       return `<table class="nl-t"><thead><tr><th>${head}</th><th>Göt</th><th>Klst</th><th>Göt/klst</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${fmtK(r[key])}</td><td>${num(r.holes)}</td><td>${num(r.hours)}</td><td>${r.hours?Math.round(r.holes/r.hours*100)/100:'—'}</td></tr>`).join('')}</tbody></table>`;
     }
     function showStaffDetail(nr){
@@ -295,11 +295,11 @@
       <thead><tr><th>Starfsmaður</th>${wkeys.map(w=>`<th>${w.replace(/^\d+-W/,'v')}</th>`).join('')}<th>Samtals</th><th>Göt/klst</th></tr></thead>
       <tbody>${staffRows.map(([nr,o])=>`<tr><td>${nameByNr[nr]||('Starfsmaður '+nr)}</td>${
         wkeys.map(w=>{ const c=o.wks[w]; if(!c||(!c.holes&&!c.hours)) return '<td style="color:#d3d9e0">·</td>';
-          return `<td class="nl-wk" data-nr="${nr}" data-wk="${w}" title="${c.holes} göt · ${c.hours} klst — smelltu til að opna vikuna"><b>${c.holes||0}</b><span style="color:#94a3b8">/${Math.round(c.hours)||0}</span></td>`; }).join('')
-      }<td><b>${o.tot.holes}</b><span style="color:#94a3b8">/${Math.round(o.tot.hours)}</span></td><td>${o.tot.hours?Math.round(o.tot.holes/o.tot.hours*100)/100:'—'}</td></tr>`).join('')}</tbody>
+          return `<td class="nl-wk" data-nr="${nr}" data-wk="${w}" title="${c.holes} göt · ${c.hours} klst — smelltu til að opna vikuna"><b>${c.holes||0}</b><span style="color:#4b5568">/${Math.round(c.hours)||0}</span></td>`; }).join('')
+      }<td><b>${o.tot.holes}</b><span style="color:#4b5568">/${Math.round(o.tot.hours)}</span></td><td>${o.tot.hours?Math.round(o.tot.holes/o.tot.hours*100)/100:'—'}</td></tr>`).join('')}</tbody>
       <tfoot><tr><td>Samtals</td>${wkeys.map(w=>{ const t=inWin.filter(r=>r.week===w).reduce((a,r)=>{a.h+=r.holes;a.k+=r.hours;return a;},{h:0,k:0});
-        return `<td><b>${t.h}</b><span style="color:#94a3b8">/${Math.round(t.k)}</span></td>`; }).join('')}<td><b>${winTot.holes}</b><span style="color:#94a3b8">/${Math.round(winTot.hours)}</span></td><td>${winTot.hours?Math.round(winTot.holes/winTot.hours*100)/100:'—'}</td></tr></tfoot></table>`
-      : '<div style="padding:14px;color:#94a3b8;font-size:13px">Engin gögn í þessum mánuðum.</div>';
+        return `<td><b>${t.h}</b><span style="color:#4b5568">/${Math.round(t.k)}</span></td>`; }).join('')}<td><b>${winTot.holes}</b><span style="color:#4b5568">/${Math.round(winTot.hours)}</span></td><td>${winTot.hours?Math.round(winTot.holes/winTot.hours*100)/100:'—'}</td></tr></tfoot></table>`
+      : '<div style="padding:14px;color:#4b5568;font-size:13px">Engin gögn í þessum mánuðum.</div>';
 
     // ── 2026-09-10, ósk Agnars: „eða bara þarna að geta opnað á vikuna svo
     // ég sjái dagana" (og á undan: „að ég geti valið starfsmannanúmer, td Hamza
@@ -321,7 +321,7 @@
           '#nl-perf .nl-wk-inn{padding:10px 12px}'+
           '#nl-perf .nl-wk-h{font-size:12px;font-weight:700;color:#334155;margin-bottom:7px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}'+
           '#nl-perf table.nl-dg{width:100%;border-collapse:collapse;font-size:12px}'+
-          '#nl-perf table.nl-dg th{text-align:right;color:#64748b;font-weight:600;padding:3px 8px;border-bottom:1px solid #e2e8f0}'+
+          '#nl-perf table.nl-dg th{text-align:right;color:#475569;font-weight:600;padding:3px 8px;border-bottom:1px solid #e2e8f0}'+
           '#nl-perf table.nl-dg th:first-child{text-align:left}'+
           '#nl-perf table.nl-dg td{text-align:right;padding:3px 8px;border-bottom:1px solid #eef2f7;font-variant-numeric:tabular-nums}'+
           '#nl-perf table.nl-dg td:first-child{text-align:left}'+
@@ -374,7 +374,7 @@
         ny.className='nl-wk-dagar'; ny.dataset.wk=wk;
         ny.innerHTML=`<td colspan="${tr.children.length}"><div class="nl-wk-inn">`+
           `<div class="nl-wk-h"><span>📅 ${(nameByNr[nr]||('Starfsmaður '+nr))} — ${wk.replace(/^\d+-W/,'vika ')}</span>`+
-          `<span style="color:#64748b;font-weight:600">${sh} kláruð${so?' · '+so+' ólokin':''} · ${(Math.round(sk*10)/10).toLocaleString('is-IS')} klst · ${sk?(Math.round(sh/sk*100)/100).toLocaleString('is-IS'):'—'} göt/klst</span></div>`+
+          `<span style="color:#475569;font-weight:600">${sh} kláruð${so?' · '+so+' ólokin':''} · ${(Math.round(sk*10)/10).toLocaleString('is-IS')} klst · ${sk?(Math.round(sh/sk*100)/100).toLocaleString('is-IS'):'—'} göt/klst</span></div>`+
           `<table class="nl-dg"><thead><tr><th>Dagur</th><th title="registration_status = Done">Kláruð</th><th title="Skráð á hann þennan dag en ekki Done">Ólokið</th><th>Klst</th><th>Göt/klst</th></tr></thead><tbody>${linur.join('')}</tbody></table>`+
           '</div></td>';
         tr.after(ny);

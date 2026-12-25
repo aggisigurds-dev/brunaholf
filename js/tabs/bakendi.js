@@ -115,7 +115,7 @@ function renderBakendi(t){
           <span style="${iconSq};background:rgba(255,255,255,.1)">◉</span>
           <div style="flex:1">
             <div style="${titleStyle};color:#fff">J.A.R.V.I.S. — stjórnstöðin á einum skjá</div>
-            <p style="${descStyle};margin-top:4px;color:var(--muted-2)">Allt kerfið í einni mynd: tengingar, vélar, gagnaleiðslur og skýrsluþekjan — með hljóðnemanum í miðjunni. Talaðu og fáðu svar upphátt. Ætlað á skjá sem stendur opinn — þessi hlekkur opnar hann á sérskjá; hann er líka flipi í hliðarstikunni (J.A.R.V.I.S., undir Deginum).</p>
+            <p style="${descStyle};margin-top:4px;color:var(--on-dark-mute)">Allt kerfið í einni mynd: tengingar, vélar, gagnaleiðslur og skýrsluþekjan — með hljóðnemanum í miðjunni. Talaðu og fáðu svar upphátt. Ætlað á skjá sem stendur opinn — þessi hlekkur opnar hann á sérskjá; hann er líka flipi í hliðarstikunni (J.A.R.V.I.S., undir Deginum).</p>
           </div>
           <span style="${chipStyle('rgba(201,164,92,.18)','var(--gold)')}">Nýtt</span>
         </div>

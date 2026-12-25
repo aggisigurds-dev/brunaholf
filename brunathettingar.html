@@ -29,9 +29,9 @@
 <meta name="apple-mobile-web-app-title" content="Brunaþéttingar">
 <link rel="apple-touch-icon" href="/img/brunaholf-icon-192.png?v=flame2blue">
 <link rel="icon" href="/img/brunaholf-icon-192.png?v=flame2blue">
-<link rel="stylesheet" href="/css/theme.css?v=20261224s">
+<link rel="stylesheet" href="/css/theme.css?v=20261225c">
 <style>
-  :root{--bg:#f4f1ea;--bg-2:#ece7dc;--card:#fff;--line:#e6e1d6;--line-2:#d9d3c6;--edge:#c9c2b3;--ink:#161513;--ink-2:#4a463f;--muted:#6f685c;--muted-2:#8f8776;--gold:#c9a54a;--gold-deep:#8f6a1c;--red:#b5522a;--green:#2f7a4a;--blue:#5980a6;--warn:#8a6a1c;--font-display:'Playfair Display',Georgia,'Times New Roman',serif;--font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
+  :root{--bg:#f4f1ea;--bg-2:#ece7dc;--card:#fff;--line:#e6e1d6;--line-2:#d9d3c6;--edge:#c9c2b3;--ink:#161513;--ink-2:#4a463f;--muted:#5f594e;--muted-2:#656056;--gold:#c9a54a;--gold-deep:#7a5a12;--red:#b5522a;--green:#2f7a4a;--blue:#5980a6;--warn:#7a5a12;--font-display:'Playfair Display',Georgia,'Times New Roman',serif;--font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-text-size-adjust:100%}
   body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
@@ -59,7 +59,7 @@
   .kicker{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
   .num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-weight:600}
   .chip{display:inline-block;padding:2px 8px;border-radius:3px;background:var(--bg-2);color:var(--ink-2);font-size:11.5px;font-weight:600;white-space:nowrap}
-  .chip.warn{background:#fbf3d9;color:#8a6a1c}.chip.red{background:#f6dcd8;color:#7a2e1c}.chip.green{background:#dfeee4;color:#2f7a4a}.chip.blue{background:#e3ebf7;color:#2b4a72}.chip.gold{background:linear-gradient(180deg,#f3dc95,#b8892e);color:#2e2004}
+  .chip.warn{background:#fbf3d9;color:#7a5a12}.chip.red{background:#f6dcd8;color:#7a2e1c}.chip.green{background:#dfeee4;color:#2f7a4a}.chip.blue{background:#e3ebf7;color:#2b4a72}.chip.gold{background:linear-gradient(180deg,#f3dc95,#b8892e);color:#2e2004}
   .key{height:40px;padding:0 14px;border:1px solid var(--edge);border-bottom-color:#a89f8c;border-radius:4px;background:linear-gradient(180deg,#fff,#efeae0);box-shadow:inset 0 1px 0 #fff,0 2px 0 #cfc8b9;font:inherit;font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;justify-content:center}
   .key.gold{border-color:#5a4410;border-top-color:#f7e6b8;border-bottom-color:#2e2004;background:linear-gradient(180deg,#f3dc95,#b8892e);color:#161513;text-shadow:0 1px 0 rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 0 #5a4410}
   .key.dark{border-color:#000;background:linear-gradient(180deg,#2a2823,#0a0a09);color:#f1ecdf;box-shadow:0 2px 0 #000}
@@ -423,7 +423,7 @@
       return '<div class="wsline" data-ws="' + esc(w.name) + '"><div style="flex:1;min-width:0"><div class="wsname">' + esc(w.name) + '</div>'
         + (chips.length ? '<div class="emps">' + chips.join('') + '</div>' : '')
         + (w.note ? '<div class="note" style="color:var(--ink-2);font-size:12.5px;margin-top:2px">' + esc(w.note) + '</div>' : '')
-        + '<div class="emps">' + w.employees.slice(0, 6).map(e => '<span class="chip">' + esc(e.name) + ' <span class="num" style="font-weight:500;opacity:.7">' + hf(e.hours) + '</span></span>').join('') + (w.employees.length > 6 ? '<span class="chip">+' + (w.employees.length - 6) + '</span>' : '') + '</div>'
+        + '<div class="emps">' + w.employees.slice(0, 6).map(e => '<span class="chip">' + esc(e.name) + ' <span class="num" style="font-weight:500">' + hf(e.hours) + '</span></span>').join('') + (w.employees.length > 6 ? '<span class="chip">+' + (w.employees.length - 6) + '</span>' : '') + '</div>'
         + '<div class="cnt"><span><b>' + hf(w.hours) + '</b> ' + T.h + ' · ' + w.days + ' ' + T.days(w.days) + '</span>' + (rd ? '<span>Redder <b>' + fmt(rd.an_vsk) + '</b> kr</span>' : '') + (nE ? '<span>🧰 <b>' + nE + '</b> ' + T.efni_n(nE) + '</span>' : '') + (nK ? '<span>💳 <b>' + nK + '</b> ' + T.serkaup_n(nK) + '</span>' : '') + (nP ?'<span>📝 <b>' + nP + '</b> ' + T.punktar_n(nP) + '</span>' : '') + '</div></div><span class="arrow">›</span></div>';
     }).join('');
     $('#bt-main').innerHTML = '<div class="monthbar"><button type="button" class="key sm" id="m-prev">‹</button><b>' + esc(monthLabel(state.month)) + '</b><button type="button" class="key sm" id="m-next">›</button></div>'

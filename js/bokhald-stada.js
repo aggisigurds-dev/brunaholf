@@ -8,7 +8,7 @@
   const dagur = (d) => (d ? String(d).slice(8, 10) + '.' + String(d).slice(5, 7) + '.' + String(d).slice(0, 4) : '—');
   const hl = (p) => (p == null ? '—' : p + ' %');
   const MAN = ['janúar', 'febrúar', 'mars', 'apríl', 'maí', 'júní', 'júlí', 'ágúst', 'september', 'október', 'nóvember', 'desember'];
-  const KASSAR = [['vantar', '✗', 'Vantar skjal', '#a32d2d'], ['skyring', '!', 'Þarf skýringu', '#6d3f8c'], ['tillaga', '?', 'Tillögur', '#8f6a1c'], ['parad', '✓', 'Skjal tengt', '#2f6b1f']];
+  const KASSAR = [['vantar', '✗', 'Vantar skjal', '#a32d2d'], ['skyring', '!', 'Þarf skýringu', '#6d3f8c'], ['tillaga', '?', 'Tillögur', '#7a5a12'], ['parad', '✓', 'Skjal tengt', '#2f6b1f']];
   const s = { ar: new Date().getFullYear(), gogn: null, allir: {} };
   let view = null, hausar = '', krokar = {};
 
