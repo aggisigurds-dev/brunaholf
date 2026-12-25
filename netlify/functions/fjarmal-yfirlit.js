@@ -12,7 +12,7 @@
 //      (áður vék þetta spjald frá CG-02 — sjá athugasemd við C1).
 //      (Eldri Tímavera-mánuðir eru áfram reiknaðir til upplýsinga en hvorki
 //      birtir né í grand_total — sjá athugasemd við timavera_eldri.)
-//   D) Áunnið Tímavera-tímagjald ÞESSA mánaðar (klst × dagvinnutaxti m/vsk).
+//   D) Unnir tímar: Tímavera-tímagjald ÞESSA mánaðar (klst × dagvinnutaxti m/vsk).
 //
 //   grand_total = A.heildar + B + C(osendar) + D
 //   (A.heildar inniheldur nú þegar payday+osendar undirmengin — ekki tvítalið.)
@@ -331,7 +331,7 @@ exports.handler = async (event) => {
   // á þjónustuborðinu“). Sömu fjórir liðir og „Á leiðinni inn“ á Þjónustuborðinu (slokkvitaeki yfirsyn.cjs), allt m. vsk, og SAMA flokkun:
   //   SL = ógreitt + ósent (Payday/sölur)   BH = ógreitt + ósent (CG-02) + Áunnið í mánuðinum (CG-03 af Kröfu yfirliti)
   //   Ósótt tæki (tilbúin í Afgreiðslu) er hvorki lagt á SL né BH á Þjónustuborðinu — hér er það sér lína svo hver tala finnist þar.
-  // Áunnið er CG-03, EKKI Áunnið-spjöldin (Tímavera/NLSH) — þau eru önnur mæling og leggjast ekki við. Vanti CG-03 er það ómælt og
+  // Áunnið er CG-03, EKKI spjöldin „Unnir tímar“ og „Unnið á Landspítala“ (Tímavera/NLSH) — þau eru önnur mæling og leggjast ekki við. Vanti CG-03 er það ómælt og
   // heildin merkt ófullkomin (aldrei 0); eldri en sólarhringur er merkt eins og á Þjónustuborðinu.
   // Mælt 20.12.2026 á lifandi gögnum í EINU kalli: allir fjórir liðir = /api/yfirsyn (BH-ósent ±1 kr námundun) — en
   // reglurnar eru tvær aðskildar útfærslur (BH-ósent, Payday-drög á SL, ósótt), svo „sama tala“ er mæling, ekki trygging; munur_bord_kr segir frá BH-ósent.

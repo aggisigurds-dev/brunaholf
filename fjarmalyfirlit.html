@@ -140,7 +140,7 @@
   // 20.12.2026 (Agnar: „samantekt efst fyrir bæði félögin og heildartöluna … ættu að matcha við yfirlitið á þjónustuborðinu“):
   // „Á leiðinni inn“ — sömu tölur og á Þjónustuborðinu, reiknaðar í fjarmal-yfirlit.js (d.leidinni). Þetta er ekki plata sem endurtekur
   // spjöldin (14.12: „bara tvítalning“): hún sýnir skiptinguna á félögin og heildina, sem spjöldin sýna ekki. SL = ógreitt + ósent;
-  // BH = ógreitt + ósent + Áunnið í mánuðinum (CG-03 af Kröfu yfirliti, EKKI Áunnið-spjöldin hér neðar); ósótt tæki eru hvorugu félaginu
+  // BH = ógreitt + ósent + Áunnið í mánuðinum (CG-03 af Kröfu yfirliti, EKKI spjöldin „Unnir tímar“ og „Unnið á Landspítala“ hér neðar); ósótt tæki eru hvorugu félaginu
   // lögð á Þjónustuborðinu og standa því í sér línu. Allt m. vsk, í heilum krónum svo línur og dálkar leggist saman upp á krónu.
   function mM(n){ return (n/1e6).toFixed(2).replace('.',',')+' m'; }
   function dm(t){ var d=new Date(t); return d.getDate()+'.'+(d.getMonth()+1); }
@@ -173,14 +173,14 @@
           '<td title="'+esc(bh.ogreitt_n+' kröfur ógreiddar')+'">'+num(bh.ogreitt)+'</td><td>'+osentBh+'</td>'+aunnid+'<td class="fyl-sum">'+num(bh.samtals)+(vant?' ⚠':'')+'</td></tr>' +
         '<tr class="fyl-os"><th scope="row">Ósótt tæki</th><td colspan="3" class="fyl-skyr">'+esc(os.n+' verk tilbúin í Afgreiðslu · ekki lögð á félag')+'</td><td class="fyl-sum">'+num(os.kr)+'</td></tr>' +
       '</tbody><tfoot><tr><th scope="row">Samtals</th><td>'+num(ogrAlls)+'</td><td>'+num(osentAlls)+'</td>'+(vant?'<td class="fyl-om">ómælt</td>':'<td>'+num(bh.aunnid)+'</td>')+'<td class="fyl-sum">'+num(L.alls)+(L.ofullkomid?' ⚠':'')+'</td></tr></tfoot></table></div>' +
-      '<div class="fyl-n">Áunnið er „Áunnið í mánuðinum“ á Kröfu yfirliti'+(t?' (skráð '+dm(t)+' kl. '+hhmm(t)+')':'')+'. Áunnið-spjöldin (Tímavera, NLSH) hér fyrir neðan eru önnur mæling og leggjast ekki við. Ósótt tæki eru ekki lögð á félag á Þjónustuborðinu.</div>' +
+      '<div class="fyl-n">Áunnið er „Áunnið í mánuðinum“ á Kröfu yfirliti'+(t?' (skráð '+dm(t)+' kl. '+hhmm(t)+')':'')+'. Spjöldin „Unnir tímar“ og „Unnið á Landspítala“ hér fyrir neðan eru önnur mæling og leggjast ekki við. Ósótt tæki eru ekki lögð á félag á Þjónustuborðinu.</div>' +
     '</section>';
   }
 
   function render(d, nlsh, nlshAt){
     _cid = 0; _sec = 0;
     _gen = Date.parse(d.generated_at) || Date.now();
-    // Áunnið NLSH (Landsspítalinn) úr Ajour-samningi (/api/nlsh-dashboard byMonth).
+    // „Unnið á Landspítala“ úr Ajour-samningi (/api/nlsh-dashboard byMonth).
     // AÐEINS þessi mánuður fer í pípuna — eldri NLSH-mánuðir eru þegar rukkaðir í
     // Payday (invoices) svo þeir mega ekki tvítaljast.
     var nlshBy = (nlsh && nlsh.byMonth) || [];
@@ -231,9 +231,9 @@
             (ky.aunnid_drog_kr>0 ? '<div class="cstamp"><span class="cs-n">Drög líðandi mánaðar ('+kr(ky.aunnid_drog_kr)+', '+ky.aunnid_drog_n+' drög) eru í Áunnið, ekki hér — eins og á Kröfu yfirliti</span></div>' : '') +
             (ky.updated_at ? '<div class="cstamp">'+stampHtml(Date.parse(ky.updated_at),'úr Kröfu yfirliti (CG-02)',360,false)+'</div>' : '')) +
           card('card--sub', 'Heildarkröfur (millisamtala)', bruHeildKr, ((+d.bru_payday_ogreitt.n||0)+(+ky.n||0))+' kröfur og drög', (d.bru_payday_ogreitt.list||[]).concat(ky.list||[])) +
-          card('card--hero', 'Áunnið Tímavera — '+mlabel(d.month), d.timavera_manudur.kr,
+          card('card--hero', 'Unnir tímar (Tímavera) — '+mlabel(d.month), d.timavera_manudur.kr,
             String(d.timavera_manudur.klst).replace('.',',')+' klst · taxti '+kr(d.taxti_mvsk)+'/klst' + (d.timavera_manudur.i_drogum_klst>0 ? ' · þar af '+String(d.timavera_manudur.i_drogum_klst).replace('.',',')+' klst ('+kr(d.timavera_manudur.i_drogum_kr)+') þegar í drögum' : ''), d.timavera_manudur.list, LINK_TIMI) +
-          (nlshBy.length ? card('card--hero', 'Áunnið NLSH (Landsspítalinn)', nlshMonthKr, 'þessi mánuður · uppsafnað í ár '+kr(nlshCumKr), nlshList) : '') +
+          (nlshBy.length ? card('card--hero', 'Unnið á Landspítala', nlshMonthKr, 'þessi mánuður · uppsafnað í ár '+kr(nlshCumKr), nlshList) : '') +
         '</div></section>' +
       // 14.12.2026 (Agnar: „taka út alveg efsta boxið, bara tvítalning … færa síðan textagreininguna niður fyrir neðan kassana“):
       // „Staðan núna“-platan endurtók tölurnar á spjöldunum og er farin; „Hvernig gengur reksturinn?“ stendur nú undir köflunum.
