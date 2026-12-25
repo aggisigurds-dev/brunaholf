@@ -2503,8 +2503,13 @@ function _snapSynced(v){
 // Lyklarnir sem ÞESSI vél hefur breytt síðan síðast var samstillt. Map-lyklar: aðeins breyttu undirlyklarnir (deep).
 function _buildPatch(){
   const ui = {}, deep = {}, top = {}; const su = (state && state.ui) || {};
+  // 25.12.2026: vafri sem hefur ALDREI séð stöðu þjónsins (nýr vafri, lesturinn féll, eða síðunni lokað áður en svarið barst) veit
+  // ekki hvað er sjálfgefið og hvað notandinn valdi. Áður taldist þá ALLT breytt og sjálfgefnir flipar, hnappar og layout fóru yfir
+  // þá vistuðu við lokun (mælt í loggum: 58 sinnum á sólarhring). Nú fer aðeins vidmot upp: það er til orðið við smell og ber eigin
+  // tímastimpil, svo eldra gildi getur ekki skrifað yfir nýrra. Allt annað bíður fyrsta lesturs.
+  const osed = !_synced.has;
   for(const k of Object.keys(su)){
-    if(_PER_DEVICE.has(k) || k === 'updated_at') continue;
+    if(_PER_DEVICE.has(k) || k === 'updated_at' || (osed && k !== 'vidmot')) continue;
     const nuJ = _J(su[k]); if(_synced.ui[k] === nuJ) continue;
     let fyrra = null; try{ fyrra = _synced.ui[k] !== undefined ? JSON.parse(_synced.ui[k]) : null; }catch(_){ fyrra = null; }
     // vidmot (15.10.2026) fer ALLTAF sem deep-map — líka áður en fyrsta snapshot er til — svo ein vél með fáa
@@ -2518,7 +2523,7 @@ function _buildPatch(){
     } else ui[k] = su[k];
   }
   for(const k of Object.keys(_synced.ui)){ if(_PER_DEVICE.has(k) || k === 'updated_at') continue; if(!(k in su)) ui[k] = null; }
-  for(const k of Object.keys(state || {})){ if(k === 'ui') continue; if(_synced.top[k] !== _J(state[k])) top[k] = state[k]; }
+  if(!osed) for(const k of Object.keys(state || {})){ if(k === 'ui') continue; if(_synced.top[k] !== _J(state[k])) top[k] = state[k]; }
   return { ui, deep, top };
 }
 const _tomtPatch = p => !Object.keys(p.ui).length && !Object.keys(p.deep).length && !Object.keys(p.top).length;
@@ -2617,8 +2622,18 @@ window.addEventListener('pagehide', flushSyncNow);
 document.addEventListener('visibilitychange', function(){
   if(document.visibilityState === 'hidden') flushSyncNow();
 });
+function _reynaAftur(){
+  _syncMistokst = Math.min((_syncMistokst || 0) + 1, 6);
+  if(_syncTimer) clearTimeout(_syncTimer);
+  _syncTimer = setTimeout(syncToServer, Math.min(2000 * Math.pow(2, _syncMistokst - 1), 60000));
+}
 async function syncToServer(){
   if(_syncInFlight || _pullInFlight) { _syncTimer = setTimeout(syncToServer, 1000); return; }
+  if(!_synced.has && _serverHasRecord === null){   // staða þjónsins ósótt → sækja hana fyrst; hún sendir svo sjálf það sem eftir stendur
+    await syncFromServer();
+    if(_serverHasRecord === null) _reynaAftur();
+    return;
+  }
   _syncInFlight = true;
   try{
     /* Heilskrif (value: state) má AÐEINS fara þegar við höfum SÉÐ 404 og eigum
@@ -2665,10 +2680,7 @@ async function syncToServer(){
     // til hún kemst upp. Breytingin situr í localStorage á meðan, svo ekkert
     // glatast þótt endurtilraunin taki tíma.
     setSyncBadge('offline');
-    _syncMistokst = Math.min((_syncMistokst || 0) + 1, 6);
-    const bid = Math.min(2000 * Math.pow(2, _syncMistokst - 1), 60000);
-    if(_syncTimer) clearTimeout(_syncTimer);
-    _syncTimer = setTimeout(syncToServer, bid);
+    _reynaAftur();
   }finally{
     _syncInFlight = false;
   }
@@ -2708,7 +2720,7 @@ async function syncFromServer(){
     }
     setSyncBadge('synced'); _armPoll();
   }catch(e){
-    setSyncBadge('offline');
+    setSyncBadge('offline'); _armPoll();   // fyrsti lesturinn féll → reynt aftur á mínútu fresti (áður aldrei)
   }finally{
     _pullInFlight = false;
   }
