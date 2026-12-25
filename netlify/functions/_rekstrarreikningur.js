@@ -8,7 +8,7 @@
 // TEKJUR — ein skilgreining, ekki ný regla:
 //   • Slökkvitæki, appið = R.slokkvitaeki() úr _rekstur.js (solur final, upphaed_an_vsk, kreditnóta á mánuði FRUMSÖLUNNAR, nóta á ógilda
 //     sölu úti) — sama og Tekjur í beinni og Rekstrarskýrslan. Prófað hér: Σ mánaða = Σ gildra sala.
-//   • Slökkvitæki, Stólpi (eldra kerfi, til 07.05.2026) = stolpi_reikningar.upphaed ÷ 1,24 — ÁÆTLAÐ (aðeins heildarupphæð m. vsk til).
+//   • Slökkvitæki, Stólpi (eldra kerfi, til 07.05.2026) = stolpi_reikningar.upphaed ÷ 1,24. Reiknað frá 2025, ÁÆTLAÐ fyrir eldri ár (sjá STOLPI_SANNREYNT_FRA).
 //   • Brunahólf = invoices source 'payday' status PAID eða SENT, hofudstoll (án vsk) eftir ÚTGÁFUDEGI (varaleið gjalddagi). CANCELLED og
 //     CREDIT jafnast út í Payday (sama upphæð, sitt hvort formerki) og teljast hvorugt; endurútgáfan er SENT/PAID og telst. Salan í appinu
 //     (solur) er Slökkvitækis — hún fer aldrei á Brunahólf.
@@ -147,7 +147,11 @@ function tekjurSlokkvitaekiAppGrunnur(per, g) {
   frumur.mvsk = per.map((p, i) => (p.til < APP_FRA ? 0 : ut.mvsk_vantar[i] ? null : kr(ut.tekjur_mvsk[i])));
   return frumur;
 }
-// Stólpi: aðeins heildarupphæð m. vsk → án vsk ÁÆTLAÐ ÷ 1,24 (sama regla og R.arid / Árið-flipinn í Bókhaldi)
+// Stólpi: aðeins heildarupphæð m. vsk → án vsk = ÷ 1,24 (sama regla og R.arid / Árið-flipinn í Bókhaldi).
+// Mælt 25.12.2026 við reikningana sjálfa (reikningslestur.samtala): 2.099 af 2.131 reikningum frá 01.01.2025 eru lesnir með sömu
+// heildarupphæð, allar línur bera 24 % vsk og munurinn er alls 90 kr. Talan er því reiknuð, ekki áætluð. Stólpi er lokaður, svo
+// mælingin úreldist ekki. Fyrir eldri ár er aðeins þriðjungur reikninganna lesinn (517 af 1.605 árið 2024): þar stendur merkið.
+const STOLPI_SANNREYNT_FRA = '2025-01-01';
 function tekjurStolpi(per, rows, villa) {
   if (!Array.isArray(rows)) return per.map(() => omaeltHola('Stólpa-lesturinn brást' + (villa ? ': ' + villa : '')));
   const dagar = rows.map((r) => dagur(r.dags)).filter(Boolean).sort();
@@ -155,7 +159,9 @@ function tekjurStolpi(per, rows, villa) {
   const summa = per.map(() => 0), mvsk = per.map(() => 0);
   for (const r of rows) { const i = iManudi(per, dagur(r.dags)); if (i >= 0) { summa[i] += tala(r.upphaed) / VSK; mvsk[i] += tala(r.upphaed); } }
   const frumur = per.map((p, i) => (fyrsta && p.til >= fyrsta && p.fra <= sidasta
-    ? hola(summa[i], { a: true, skyr: 'Án vsk áætlað sem upphæð m. vsk ÷ 1,24 (Stólpi geymir ekki upphæð án vsk)' })
+    ? hola(summa[i], p.fra >= STOLPI_SANNREYNT_FRA
+      ? { skyr: 'Án vsk reiknað sem upphæð m. vsk ÷ 1,24. Borið saman við reikningana sjálfa: allir með 24 % vsk' }
+      : { a: true, skyr: 'Án vsk áætlað sem upphæð m. vsk ÷ 1,24 (Stólpi geymir ekki upphæð án vsk)' })
     : naHola('Engar færslur úr Stólpa í mánuðinum (eldra kerfið var notað til 07.05.2026)')));
   frumur.mvsk = mvsk.map(kr);   // Stólpi geymir upphæð m. vsk: hún er nákvæm, ekki áætluð
   return frumur;
@@ -289,9 +295,9 @@ function reksturFelags(felag, per, g) {
     const appF = tekjurSlokkvitaekiApp(per, g), stolpiF = tekjurStolpi(per, g.stolpi, g.villur && g.villur.stolpi);
     const app = lina('tekjur_app', 'Sala í appinu, eftir kredit', 'undir', appF,
       'solur (status final, upphaed_an_vsk, kreditnóta á mánuði frumsölunnar, nóta á ógilda sölu úti) — _rekstur.js slokkvitaeki(), sama regla og Tekjur í beinni');
-    const stolpi = lina('tekjur_stolpi', 'Sala úr Stólpa (eldra kerfi), áætluð án vsk', 'undir', stolpiF,
+    const stolpi = lina('tekjur_stolpi', 'Sala úr Stólpa (eldra kerfi)', 'undir', stolpiF,
       'stolpi_reikningar.upphaed ÷ 1,24 (kreditnótur neikvæðar, kreditfærðir reikningar á móti); aðeins heildarupphæð m. vsk er til');
-    const tek = lina('tekjur', 'Tekjur (sala eftir kredit)', 'samtals', plus(app, stolpi), 'Summa tveggja línanna að ofan; Stólpa-hluti er áætlaður');
+    const tek = lina('tekjur', 'Tekjur (sala eftir kredit)', 'samtals', plus(app, stolpi), 'Summa tveggja línanna að ofan');
     app.mvsk = mvskLina(app.manudir, appF.mvsk); stolpi.mvsk = mvskLina(stolpi.manudir, stolpiF.mvsk);
     tek.mvsk = mvskLina(tek.manudir, tek.manudir.map((_, i) => (appF.mvsk && stolpiF.mvsk && appF.mvsk[i] != null && stolpiF.mvsk[i] != null ? appF.mvsk[i] + stolpiF.mvsk[i] : null)));
     const vn = vorunotkun(per, g);

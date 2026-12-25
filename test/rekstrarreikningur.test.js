@@ -78,11 +78,14 @@ test('tekjur appsins: tómur eða brostinn lestur er ÓMÆLT, aldrei 0', () => {
 });
 
 // ---------------------------------------------------------------- Stólpi
-test('Stólpi: upphæð m. vsk ÷ 1,24, merkt áætluð; kreditröð neikvæð; mánuðir utan gagna „á ekki við“', () => {
+test('Stólpi: upphæð m. vsk ÷ 1,24, reiknuð frá 2025 en merkt áætluð fyrir eldri ár; kreditröð neikvæð; mánuðir utan gagna „á ekki við“', () => {
   const rows = [{ dags: '2026-02-10', upphaed: 1240 }, { dags: '2026-02-11', upphaed: 620 }, { dags: '2026-02-12', upphaed: -124 }, { dags: '2026-05-06', upphaed: 2480 }];
   const t = M.tekjurStolpi(per, rows);
   assert.equal(t[1].kr, Math.round((1240 + 620 - 124) / 1.24));
-  assert.equal(t[1].a, true);
+  assert.equal(t[1].a, undefined, '2026 er borið saman við reikningana sjálfa');
+  const g24 = M.tekjurStolpi(M.timabilAr(2024, '2026-12-25'), [{ dags: '2024-03-10', upphaed: 1240 }, { dags: '2024-12-02', upphaed: 1240 }]);
+  assert.equal(g24[2].kr, 1000);
+  assert.equal(g24[2].a, true, '2024 er að mestu ólesið → áfram áætlað');
   assert.equal(t[4].kr, 2000);
   assert.equal(t[5].na, true);
   assert.equal(t[6].na, true);
@@ -95,11 +98,11 @@ test('tekjur samtals = app + Stólpi; ár með hluta merkt, aldrei núll þar se
   // Stólpa-raðir eru frá 02.03. til 05.05. í þessu prófi: janúar og febrúar eru utan gagna („á ekki við“), apríl innan bils án raða (mæld 0)
   assert.deepEqual(tek.manudir.map((c) => c.kr), [null, null, 2000, 0, 1000 + 1200, 2000, 800]);
   assert.equal(tek.manudir[0].na, true);
-  assert.equal(tek.manudir[2].a, true, 'mars er eingöngu Stólpi → áætlað');
-  assert.equal(tek.manudir[4].a, true, 'maí er með Stólpa-hluta → áætlað');
+  assert.equal(tek.manudir[2].a, undefined, 'mars er eingöngu Stólpi: reiknað, ekki áætlað');
+  assert.equal(tek.manudir[4].a, undefined, 'maí er með Stólpa-hluta: reiknað, ekki áætlað');
   assert.equal(tek.manudir[5].a, undefined, 'júní er eingöngu app → ekki áætlað');
   assert.equal(tek.ar.kr, 2000 + 2200 + 2000 + 800);
-  assert.equal(tek.ar.a, true);
+  assert.equal(tek.ar.a, undefined);
 });
 
 // ---------------------------------------------------------------- tekjur Brunahólfs
@@ -447,7 +450,8 @@ test('fallið: stjórnandi fær 200, ár utan bils 400, POST 405 — og ekkert e
   assert.deepEqual(ok.body.villur, {});
   assert.deepEqual(ok.kall.filter((c) => c.metod !== 'GET'), [], 'engin skrif');
   assert.equal((await kalla(ev(toki(1), { ar: String(AR + 1) }))).status, 400);
-  assert.equal((await kalla(ev(toki(1), { ar: String(AR - 2) }))).status, 400);
+  assert.equal((await kalla(ev(toki(1), { ar: String(AR - 3) }))).status, 400);
+  assert.equal((await kalla(ev(toki(1), { ar: String(AR - 2) }))).status, 200, 'samanburðarár síðasta árs');
   assert.equal((await kalla(ev(toki(1), { ar: 'x' }))).status, 400);
   assert.equal((await kalla(ev(toki(1), {}, 'POST'))).status, 405);
 });

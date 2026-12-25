@@ -97,7 +97,7 @@ async function innra(event) {
   const nuAr = Number(idag.slice(0, 4));
   const p = event.queryStringParameters || {};
   const ar = p.ar == null || p.ar === '' ? nuAr : Number(p.ar);
-  if (!/^\d{4}$/.test(String(ar)) || ar < nuAr - 1 || ar > nuAr) return B.json(400, { error: 'Ár utan bils (síðasta ár eða þetta ár)' });
+  if (!/^\d{4}$/.test(String(ar)) || ar < nuAr - 2 || ar > nuAr) return B.json(400, { error: 'Ár utan bils (þetta ár og tvö síðustu)' });   // nuAr − 2 er samanburðarár síðasta árs (Heimdall)
   try {
     const g = await saekja(ar, idag);
     const ut = M.rekstrarreikningur(ar, idag, g);

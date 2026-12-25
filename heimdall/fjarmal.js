@@ -96,7 +96,7 @@ async function render(){
    const parts=firm==='brunaholf'?['reikningar']:['solur','stolpi']
    return cache.sales??=Promise.all(parts.map(t=>api(`bok-hragogn?ar=${year}&tafla=${t}&felag=${firm}`))).then(list=>list.flatMap(x=>x.radir||[]))
   }
-  if(key==='prev')return cache.prev??=(year===now?api('rekstrarreikningur?ar='+(year-1)):Promise.resolve(null))
+  if(key==='prev')return cache.prev??=(year>=now-1?api('rekstrarreikningur?ar='+(year-1)):Promise.resolve(null))
   return cache[key]??=api(paths[key]+'?ar='+year)
  })
  const wait=setTimeout(()=>{if(n===token)content.innerHTML=`<div class="loading"><h1>${labels[tab][0]}</h1><p>Sæki gögn fyrir ${firms[firm]}…</p><div></div><div></div></div>`},80)
