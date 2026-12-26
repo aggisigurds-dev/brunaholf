@@ -162,7 +162,7 @@ h1{margin:2px 0 0;font-family:"Playfair Display",serif;font-weight:700;font-size
     api('GET').then(function (st) {
       if (st.setupNeeded) { S.view = 'setup'; return paint(); }
       if (!st.configured) { S.view = 'unconf'; return paint(); }
-      if (!st.authed) { S.view = 'login'; return paint(); }
+      if (!st.authed) { S.heimdallGoogleLogin = !!st.heimdallGoogleLogin && nextUrl() === '/heimdall/'; S.view = 'login'; return paint(); }
       S.me = st.user;
       if (goNext()) return;
       if (st.user.rola !== 'Admin') { S.view = 'nonadmin'; return paint(); }
@@ -231,7 +231,9 @@ h1{margin:2px 0 0;font-family:"Playfair Display",serif;font-weight:700;font-size
       '<div class="fld"><label class="lbl" for="nn">Notandanafn</label><input class="reitur nn" id="nn" type="text" maxlength="6" autocomplete="username" autocapitalize="characters" placeholder="Skammstöfun" aria-describedby="nnh"><div class="meta" id="nnh">Notandanafnið er skammstöfunin þín, til dæmis AS.</div></div>' +
       pwField('pw', 'Lykilorð', 'Sláðu inn lykilorð', 'autocomplete="current-password"') +
       '<div id="e"></div><button class="go" type="submit">Skrá inn ' + I.arrow + '</button></form>' +
+      (S.heimdallGoogleLogin ? '<div style="margin-top:16px;text-align:center"><p class="meta" style="margin-bottom:10px">Eða</p><a href="/api/hub-adgangar?google=start" class="go" style="display:flex;justify-content:center;align-items:center;gap:12px;text-decoration:none;background:#fff;color:#202124;border:1px solid #c8cbd0"><span aria-hidden="true" style="color:#4285f4;font-weight:800;font-size:20px">G</span>Skrá inn með Google</a></div>' : '') +
       '<div class="foot"><button class="lnk" id="gl" type="button">Gleymt lykilorð?</button></div></main>';
+    if (S.heimdallGoogleLogin && new URLSearchParams(location.search).has('google_error')) $('#e').innerHTML = '<div class="err" role="alert">Google-innskráning tókst ekki. Prófaðu aftur eða notaðu notandanafn og lykilorð.</div>';
     wireShow($('#app'));
     $('#gl').addEventListener('click', function () { S.view = 'forgot'; paint(); });
     $('#f').addEventListener('submit', function (ev) {
