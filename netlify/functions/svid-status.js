@@ -402,7 +402,8 @@ exports.handler = async (event) => {
         headers: { 'content-type': 'application/json', 'x-api-key': ANTHROPIC, 'anthropic-version': '2023-06-01' },
         body: JSON.stringify({
           model: 'claude-sonnet-5',
-          max_tokens: 220,
+          thinking: { type: 'disabled' },   // 26.12.2026: annars telst hugsunin í max_tokens og svarið kemur tómt (nýrri módel hafna þessu)
+          max_tokens: 400,
           system:
             `You are ${s.name}, a specialist in a fire-safety business system ` +
             `(Brunahólf ehf / Slökkvitæki ehf, Iceland).\n` +
@@ -417,7 +418,8 @@ exports.handler = async (event) => {
         }),
       });
       const j = await r.json();
-      text = (j && j.content && j.content[0] && j.content[0].text || '').trim();
+      text = ((j && j.content) || []).filter((c) => c.type === 'text').map((c) => c.text).join('').trim();
+      if (!text) console.warn('[svid-status] ekkert svar frá Claude:', r.status, (j && (j.stop_reason || (j.error && j.error.message))) || '');
     } catch (_) { /* fellur á einföldu útgáfuna */ }
   }
   text = text || einfold(lykill, tolur);

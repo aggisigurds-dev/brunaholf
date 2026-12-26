@@ -107,7 +107,7 @@ exports.handler = async (event) => {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-api-key': ANTHROPIC, 'anthropic-version': '2023-06-01' },
         body: JSON.stringify({
-          model: MODEL, max_tokens: 700, system,
+          model: MODEL, max_tokens: 4000, system,   // hugsun módelsins telst með; 700 klippti svarið (26.12.2026)
           messages: [{ role: 'user', content: user }],
           output_config: { format: { type: 'json_schema', schema: SCHEMA } },
         }),
