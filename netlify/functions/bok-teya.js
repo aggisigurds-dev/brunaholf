@@ -6,12 +6,9 @@
 //   POST { action:'uppfaera', framhald? }                 sækir nýjar uppgjörsskýrslur Teya í bókhaldspóstinn, les þær
 //                                                         og parar aftur; { eftir } > 0 → kalla aftur með framhald:true
 //   POST { action:'merkja', id, stada:'stadfest'|'hunsad'|'nytt' }
-//   POST { action:'saekja_faerslur' }                      ræsir ytri sjálfvirkni sem sækir Færsluskýrslu Teya (CSV)
-//                                                         gegnum TEYA_PICKUP_WEBHOOK_URL + TEYA_PICKUP_WEBHOOK_SECRET
 //
 // Skrifar AÐEINS í bok_posafaerslur og bok_teya_skyrslur (uppfaera vistar auk þess viðhengi skýrslupóstanna í
-// postur_vidhengi). `solur` er lesin, aldrei breytt. Aðeins stjórnandi. saekja_faerslur skrifar ekkert hér —
-// webhookinn sér um sóknina og nýjar færslur birtast þegar CSV-inn hefur verið lesinn inn.
+// postur_vidhengi). `solur` er lesin, aldrei breytt. Aðeins stjórnandi.
 'use strict';
 const B = require('./_bok');
 const T = require('./_bok-teya');
@@ -121,32 +118,6 @@ async function flytjaInn(b) {
 exports.flytjaInn = flytjaInn;   // notað af bok-innholf (aðgangsstýringin er þar)
 exports.uppfaera = uppfaera;     // notað af bok-teya-uppfaera-background (áætluð keyrsla; enginn vafri, engin kaka)
 
-/* On-demand sókn á Færsluskýrslu Teya: kallar á ytri webhook. Leyndarmálin fara ALDREI í svarið eða vafrann. */
-async function saekjaFaerslur(nafn) {
-  const url = String(process.env.TEYA_PICKUP_WEBHOOK_URL || '').trim();
-  const secret = String(process.env.TEYA_PICKUP_WEBHOOK_SECRET || '').trim();
-  if (!url) return B.json(503, { error: 'TEYA_PICKUP_WEBHOOK_URL vantar í Netlify env' });
-  if (!secret) return B.json(503, { error: 'TEYA_PICKUP_WEBHOOK_SECRET vantar í Netlify env' });
-  let parsed;
-  try { parsed = new URL(url); } catch (_) { return B.json(503, { error: 'TEYA_PICKUP_WEBHOOK_URL er ógild slóð' }); }
-  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return B.json(503, { error: 'TEYA_PICKUP_WEBHOOK_URL verður að vera http eða https' });
-  const body = { source: 'brunaholf', triggered_by: String(nafn || 'óþekktur').slice(0, 120), requested_at: new Date().toISOString() };
-  let r;
-  try {
-    r = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + secret },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(9000),
-    });
-  } catch (e) {
-    return B.json(502, { error: 'Náði ekki í Teya-sóknina: ' + String(e.message || e).slice(0, 180) });
-  }
-  if (r.status < 200 || r.status >= 300) return B.json(502, { error: 'Teya-sóknin svaraði ' + r.status });
-  return B.json(200, { ok: true });
-}
-exports.saekjaFaerslur = saekjaFaerslur;
-
 exports.handler = async (event) => {
   const hl = await B.krefjastStjornanda(event);
   if (hl.svar) return hl.svar;
@@ -156,7 +127,6 @@ exports.handler = async (event) => {
       if (b.action === 'flytja_inn') return await flytjaInn(b);
       if (b.action === 'para') return B.json(200, { ok: true, breytt: await paraAftur() });
       if (b.action === 'uppfaera') return await uppfaera(b);
-      if (b.action === 'saekja_faerslur') return await saekjaFaerslur(hl.nafn);
       // 09.12.2026: „Hvað var þetta?" úr Bókhaldi — sama reitur og Hreyfingarlisti Slökkvitækja skrifar (starfs_nota).
       if (b.action === 'athugasemd') {
         const id = String(b.id || '');

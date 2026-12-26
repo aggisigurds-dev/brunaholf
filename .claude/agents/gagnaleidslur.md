@@ -438,8 +438,8 @@ ANNAÐ kerfi en „Efniskostnaður / Kostnaðarreikningar (endurrukkun)" hér a�
   - **Teya (16.12.2026, verk 12ba9ff2):** posafærslur eru í `bok_posafaerslur` (CSV), uppgjör í `bok_teya_skyrslur`;
     afstemmingin við bankann er `netlify/functions/_teya-banki.js` + `GET /api/teya-banki` (þóknun, posaleiga og
     endurgreiðslur dregnar af uppgjöri; kjörin standa í `app_kv` lyklinum `teya_kjor`, ekki í repóinu). `teya_faerslur` er ónotuð.
-    On-demand sókn á Færsluskýrslu: takkinn „Sækja Teya færslur“ í Bókhaldi → `POST /api/bok-teya` `{action:'saekja_faerslur'}`
-    kallar á `TEYA_PICKUP_WEBHOOK_URL` með `Authorization: Bearer` úr `TEYA_PICKUP_WEBHOOK_SECRET`. Vanti env-breytu svarar fallið 503.
+    Sókn á Færsluskýrslu (26.12.2026): tímasett verk `teya-faerslur` í Claude-appinu á heimavélinni, virka daga kl. 12 og 17, í Chrome Agnars;
+    útrunnin innskráning stöðvar það. Handvirkt: „Sækja Teya færslur“ í Bókhaldi (opna Teya → velja CSV → lesa inn). Gamla Cursor-sóknin er farin.
     - „Færsluskýrsla“ (CSV) ber hvorki færslunúmer, kortanúmer né reikningsvísun: pörun við sölu er á upphæð og tíma. [C#3147]
     - Uppgjörsskýrslur í pósti bera fjölda og sölu hvers söludags, engar stakar færslur; þær fást aðeins úr „Færsluskýrslu“ af
       business.teya.com. SOAP Settlement API er „Legacy“ og ekki í boði fyrir nýjar tengingar. [C#3156] [C#3149]

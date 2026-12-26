@@ -182,7 +182,7 @@ async function renderDagurinn(t){
     {key:'teya', label:'Teya kortafærslur', rows:[
       {k:'takki', t:'Uppfæra (uppgjörspóstar Teya)', st:'Bókhald › Teya-uppgjör', ep:'/api/bok-teya (POST uppfaera)', sk:'bok_posafaerslur + bok_teya_skyrslur', s:'virkar', n:'Sækir nýjar uppgjörsskýrslur í bókhaldspóstinn (bokhald@eldklar.is), les þær og parar við sölur.'},
       {k:'takki', t:'Flytja inn færsluskýrslu (CSV)', st:'Bókhald › Teya-uppgjör · Innhólf bókhaldsins', ep:'/api/bok-teya (POST flytja_inn)', sk:'bok_posafaerslur (endurtekinn innlestur tvítelur aldrei)', s:'virkar', n:'EINA leiðin fyrir einstakar kortafærslur: CSV sótt í Teya-gáttina. Uppgjörsskýrslurnar í póstinum bera aðeins dagssamtölur.'},
-      {k:'takki', t:'Sækja Teya færslur', st:'Bókhald (flipastika)', ep:'/api/bok-teya (POST saekja_faerslur)', sk:'webhook TEYA_PICKUP_WEBHOOK_URL', s:'virkar', n:'Ræsir ytri sjálfvirkni sem sækir Færsluskýrslu Teya. Krefst TEYA_PICKUP_WEBHOOK_URL og TEYA_PICKUP_WEBHOOK_SECRET í Netlify env; leyndarmálið fer aldrei í vafrann.'},
+      {k:'takki', t:'Sækja Teya færslur', st:'Bókhald (flipastika)', ep:'/api/bok-teya (POST flytja_inn)', sk:'bok_posafaerslur', s:'virkar', n:'Opnar glugga: 1) Færslur hjá Teya með réttum dögum, 2) velja CSV-skrána, 3) lesa inn. Sjálfvirk sókn virka daga kl. 12 og 17 er tímasett verk í Claude-appinu á heimavélinni (26.12.2026).'},
       {k:'sjalfvirkt', t:'Sjálfvirkur lestur uppgjörsskýrslna daglega kl. 13:30', st:'netlify.toml', ep:'bok-teya-uppfaera-background', sk:'bok_teya_skyrslur (dagssamtölur) + pörun', s:'virkar', n:'Teya sendir skýrsluna á bokhald@eldklar.is ~12:45 hvern virkan dag. Keyrslan skráist í automation_runs (bok-teya-uppfaera).'}
     ]},
     {key:'ajour', label:'Ajour skráningar', rows:[

@@ -49,7 +49,7 @@ lykill sannanlega virkar en hefur ekki verið skipt út.
 | dkPlus | Netlify env `DKPLUS_API_KEY` + `DKPLUS_COMPANY` | dkPlus → API-aðgangur |
 | Claude | Netlify env `ANTHROPIC_API_KEY` | console.anthropic.com → API keys |
 | Fish Audio (raddir) | Netlify env `FISH_API_KEY` (+ `FISH_MODEL`) | fish.audio → API Keys |
-| Teya Færsluskýrsla-sókn | Netlify env `TEYA_PICKUP_WEBHOOK_URL` + `TEYA_PICKUP_WEBHOOK_SECRET` | Ytri sjálfvirkni (webhook). Takkinn „Sækja Teya færslur“ í Bókhaldi kallar `/api/bok-teya` `{action:'saekja_faerslur'}`; leyndarmálið fer aldrei í vafrann |
+| Teya Færsluskýrsla-sókn | Innskráning Agnars á business.teya.com í Chrome á heimavélinni | Tímasett verk `teya-faerslur` í Claude-appinu, virka daga kl. 12 og 17. Rennur út → Agnar ýtir á „Skrá inn“. `TEYA_PICKUP_WEBHOOK_*` í Netlify eru ónotaðar síðan 26.12.2026 |
 | Microsoft 365 | Netlify env `MS_TENANT_ID` / `MS_CLIENT_ID` / `MS_CLIENT_SECRET` — **ósett** (borðið grátt, mælt 24.12.2026) | Entra-app með Graph `Mail.Read` (application) + admin consent frá stjórnanda tenantsins, sem er þjónustuaðilinn Tactica ehf. [C#3161] (leiðrétt 24.12.2026: hér stóð „HVERGI — ekki sett upp · Óunnið: Entra-app + Mail.Read“) |
 | Supabase JWT secret | Netlify env `SUPABASE_JWT_SECRET`, AÐEINS á Slökkvitæki. Brunahólf hefur það ekki (mælt 23.11.2026): `/api/sb-toki` sækir starfsmannatáknið til Slökkvitækis með sömu `hub_user`-köku [C#2835] | óskráð |
 | AFagmenn (`stjori_lesari`) | Netlify-verkefnið `afagmenn` (einkarepó): env `STJORI_DB_URL` og `INNLESNING_LYKILL`. Hlutverkið les allt (bypassrls) og SKRIFAR í public þrátt fyrir nafnið (Agnar 20.11.2026) [C#2802] | `alter role stjori_lesari with password …` + nýtt `STJORI_DB_URL` í Netlify |
