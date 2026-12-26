@@ -29,10 +29,10 @@
    "repo": "kjarni",
    "utgafa": 1,
    "vefagent": "kjarni-vefur",
-   "alls": 125,
+   "alls": 126,
    "med_eiganda": 108,
    "vidvorun": 0,
-   "an_eiganda": 17,
+   "an_eiganda": 18,
    "hlutfall": 86
   }
  ],
@@ -9162,6 +9162,28 @@
    "leid": "/kjarni/artcraft/skyjahreyfi-v2",
    "skilgreind": [
     "apps/slokkvitaeki/app/kjarni/artcraft/skyjahreyfi-v2/page.tsx"
+   ],
+   "yfir": null,
+   "eigandi": null,
+   "undiragentar": [],
+   "kveikjuord": [],
+   "merki": "ekki á korti",
+   "stada": "❌",
+   "astaeda": [
+    "enginn eigandi"
+   ],
+   "eigandi_nafn": null,
+   "eigandi_utan": false
+  },
+  {
+   "vefur": "kjarni",
+   "repo": "kjarni",
+   "id": "slokkvitaeki:/kjarni/artcraft/skyjahreyfi-v3",
+   "titill": "Skýjahreyfi V3 — Kjarni",
+   "tegund": "sida",
+   "leid": "/kjarni/artcraft/skyjahreyfi-v3",
+   "skilgreind": [
+    "apps/slokkvitaeki/app/kjarni/artcraft/skyjahreyfi-v3/page.tsx"
    ],
    "yfir": null,
    "eigandi": null,

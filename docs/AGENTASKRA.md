@@ -618,6 +618,7 @@ Byggt 2026-12-26 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/si
 | kjarni | Myndritlar / ArtCraft | `/kjarni/artcraft/myndritlar` | `apps/slokkvitaeki/app/kjarni/artcraft/myndritlar/page.tsx` | — | — | ❌ |
 | kjarni | Púsla — Kjarni | `/kjarni/artcraft/pusla` | `apps/slokkvitaeki/app/kjarni/artcraft/pusla/page.tsx` | — | — | ❌ |
 | kjarni | Skýjahreyfi V2 — Kjarni | `/kjarni/artcraft/skyjahreyfi-v2` | `apps/slokkvitaeki/app/kjarni/artcraft/skyjahreyfi-v2/page.tsx` | — | — | ❌ |
+| kjarni | Skýjahreyfi V3 — Kjarni | `/kjarni/artcraft/skyjahreyfi-v3` | `apps/slokkvitaeki/app/kjarni/artcraft/skyjahreyfi-v3/page.tsx` | — | — | ❌ |
 | kjarni | Sviðsmynd — Kjarni | `/kjarni/artcraft/svidsmynd` | `apps/slokkvitaeki/app/kjarni/artcraft/svidsmynd/page.tsx` | — | — | ❌ |
 | kjarni | Andlitaskipti / Kjarni | `/kjarni/myndvinnsla/andlitaskipti` | `apps/slokkvitaeki/app/kjarni/myndvinnsla/andlitaskipti/page.tsx` | — | — | ❌ |
 | kjarni | Myndvinnsla / Kjarni | `/kjarni/myndvinnsla` | `apps/slokkvitaeki/app/kjarni/myndvinnsla/page.tsx` | — | — | ❌ |
@@ -625,7 +626,7 @@ Byggt 2026-12-26 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/si
 | kjarni | Apex Ajour — starfsmenn | `/kjarni/skraning/starfsmadur` | `apps/slokkvitaeki/app/kjarni/skraning/starfsmadur/page.tsx` | — | — | ❌ |
 | kjarni | slokkvitaeki /tonklippa | `/tonklippa` | `apps/slokkvitaeki/app/tonklippa/page.tsx` | — | — | ❌ |
 
-**Samantekt:** brunaholf 119/119 með eiganda (100%), 0 ⚠️, 0 ❌ · slokkvitaeki 138/138 með eiganda (100%), 0 ⚠️, 0 ❌ · kjarni 108/125 með eiganda (86%), 0 ⚠️, 17 ❌
+**Samantekt:** brunaholf 119/119 með eiganda (100%), 0 ⚠️, 0 ❌ · slokkvitaeki 138/138 með eiganda (100%), 0 ⚠️, 0 ❌ · kjarni 108/126 með eiganda (86%), 0 ⚠️, 18 ❌
 
 ### Síður án eiganda
 
@@ -640,6 +641,7 @@ Byggt 2026-12-26 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/si
 - kjarni · Myndritlar / ArtCraft (`/kjarni/artcraft/myndritlar`)
 - kjarni · Púsla — Kjarni (`/kjarni/artcraft/pusla`)
 - kjarni · Skýjahreyfi V2 — Kjarni (`/kjarni/artcraft/skyjahreyfi-v2`)
+- kjarni · Skýjahreyfi V3 — Kjarni (`/kjarni/artcraft/skyjahreyfi-v3`)
 - kjarni · Sviðsmynd — Kjarni (`/kjarni/artcraft/svidsmynd`)
 - kjarni · Andlitaskipti / Kjarni (`/kjarni/myndvinnsla/andlitaskipti`)
 - kjarni · Myndvinnsla / Kjarni (`/kjarni/myndvinnsla`)
