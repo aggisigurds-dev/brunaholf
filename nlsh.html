@@ -96,7 +96,7 @@
   <div id="nl-day" class="nl-tw"></div>
   <h3 class="nl-h3">📈 Þróun per viku</h3>
   <div id="nl-charts" class="nl-charts"></div>
-  <h3 class="nl-h3">💰 Mánaðaruppgjör — rukkun per mánuð <span class="nl-note">(staða mánaðamóta − fyrri mánuður)</span></h3>
+  <h3 class="nl-h3">💰 Mánaðaruppgjör — rukkun per mánuð <span class="nl-note">(sömu tölur og Mánaðarlokaskýrslan)</span></h3>
   <div id="nl-monthly"></div>
   <div class="nl-grid">
     <div>
@@ -151,24 +151,21 @@
     const week=1+Math.round(((dt-firstThu)/86400000-3+((firstThu.getUTCDay()+6)%7))/7);
     return dt.getUTCFullYear()+'-W'+String(week).padStart(2,'0');
   }
-  async function loadMonthly(currentCum, canLock){
+  async function loadMonthly(){
+    // 26.12.2026: sömu tölur og Mánaðarlokaskýrslan (/api/nlsh-stada). Áður reiknað eftir dagsetningu lokana og föstum
+    // stöðum til maí: nóvember sýndi 10,1 m þegar rukkað var 7,6 m, því skráning sem færist í nýjan flokk fær nýja dagsetningu.
     const box=document.getElementById('nl-monthly'); if(!box) return;
-    const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    let snaps=[];
-    try{ const r=await fetch('/api/nlsh-monthly'); const j=await r.json(); snaps=j.snapshots||[]; }catch(_){}
     const now=new Date(), curM=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
-    const rows=snaps.map(s=>({month:s.month,cum:+s.cumulative_m_vsk,note:s.note,locked:true}));
-    if(currentCum!=null && !rows.find(r=>r.month===curM)) rows.push({month:curM,cum:Math.round(currentCum),note:'lifandi staða',locked:false});
-    rows.sort((a,b)=>a.month.localeCompare(b.month));
+    let man;
+    try{ const r=await fetch('/api/nlsh-stada?til='+curM); const j=await r.json(); if(!r.ok||j.error) throw new Error(j.error||('HTTP '+r.status)); man=j.skyrsla.manudir; }
+    catch(e){ box.textContent='Mánaðaruppgjörið náðist ekki: '+e.message; return; }
     const ML=['jan','feb','mar','apr','maí','jún','júl','ágú','sep','okt','nóv','des'];
     const ml=m=>{const p=m.split('-');return ML[+p[1]-1]+'. '+p[0];};
-    let prev=null;
-    const trs=rows.map(r=>{ const delta=prev==null?null:r.cum-prev; prev=r.cum;
-      return `<tr><td>${ml(r.month)}</td><td>${r.locked?num(r.cum):('<b>'+num(r.cum)+'</b> <span style=\"color:#4b5568;font-size:11px\">(lifandi)</span>')}</td><td style="font-weight:700">${delta==null?'<span style=\"color:#4b5568\">—</span>':kr(delta)}</td><td style="color:#4b5568;font-size:11px;text-align:left">${esc(r.note||'')}</td></tr>`;
-    }).join('');
+    const trs=man.map(m=>`<tr><td>${ml(m.month)}</td><td>${num(m.totals.upphaed)}</td><td style="font-weight:700">${kr(m.totals.upphaed_man)}</td><td style="color:#4b5568;font-size:11px;text-align:left">${m.fryst?'sendur':m.month===curM?'í vinnslu':'ósendur'}</td></tr>`).join('');
     box.innerHTML=`<div class="nl-tw"><table class="nl-t">
-      <thead><tr><th>Mánuður</th><th>Heildarstaða m.vsk</th><th>Til að rukka (Δ)</th><th>Athugasemd</th></tr></thead>
-      <tbody>${trs}</tbody></table></div>`;
+      <thead><tr><th>Mánuður</th><th>Heildarstaða m.vsk</th><th>Upphæð mánaðar m.vsk</th><th>Staða</th></tr></thead>
+      <tbody>${trs}</tbody></table></div>
+      <span class="nl-note">Sömu tölur og í Mánaðarlokaskýrslunni. 5 % geymslufé er ekki dregið frá.</span>`;
   }
   const NOTE_AUTHOR='Starfsmaður';
   function fmtTs(s){ const t=new Date(s); if(isNaN(t)) return ''; return t.toLocaleString('is-IS',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }
@@ -248,7 +245,7 @@
       }).join('')}</tbody>
       <tfoot><tr><td>Samtals (14 dagar)</td><td>${num(d.byDayTotal||0)}</td><td></td><td>${kr(d.byDayRevTotal||0)}</td></tr></tfoot></table>`;
 
-    loadMonthly(d.totals.revenue_m_vsk, false);
+    loadMonthly();
     document.getElementById('nl-month').innerHTML = `<table class="nl-t">
       <thead><tr><th>Mánuður</th><th>Göt</th><th>Tekjur m.vsk</th><th>Uppsafnað</th><th>Klst</th></tr></thead>
       <tbody>${d.byMonth.map(m=>`<tr><td>${mLabel(m.month)}</td><td>${num(m.holes)}</td><td>${kr(m.revenue_m_vsk)}</td><td>${kr(m.cum_revenue_m_vsk)}</td><td>${num(m.hours)}</td></tr>`).join('')}</tbody></table>`;

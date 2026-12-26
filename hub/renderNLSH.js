@@ -56,7 +56,7 @@ async function renderNLSH(t){
       <div id="nl-day" class="nl-tw"></div>
       <h3 class="nl-h3">Þróun per viku</h3>
       <div id="nl-charts" class="nl-charts"></div>
-      <h3 class="nl-h3">Mánaðaruppgjör — rukkun per mánuð <span class="nl-note">(staða mánaðamóta − fyrri mánuður)</span></h3>
+      <h3 class="nl-h3">Mánaðaruppgjör — rukkun per mánuð <span class="nl-note">(sömu tölur og Mánaðarlokaskýrslan)</span></h3>
       <div id="nl-monthly"></div>
       <div class="nl-grid">
         <div class="nl-col">
@@ -186,45 +186,21 @@ async function renderNLSH(t){
   }
   let nlDayRange = 'this_week';
 
-  // --- Mánaðaruppgjör: month-end cumulative snapshots → charge = delta ---
-  // byMonth (úr /api/nlsh-dashboard) gefur lifandi uppsafnaða stöðu FYRIR HVERN
-  // mánuð sem til er gögn um — svo hægt er að festa (loka) HVAÐA fyrri mánuð
-  // sem er, ekki bara núverandi, sem bakfyllir mánuði sem gleymdist að loka
-  // (t.d. júní/júlí — ósk Agnars) án þess að þurfa að giska á töluna.
-  async function loadMonthly(currentCum, canLock, byMonth){
+  async function loadMonthly(){
+    // 26.12.2026: sömu tölur og Mánaðarlokaskýrslan (/api/nlsh-stada). Áður reiknað eftir dagsetningu lokana og föstum
+    // stöðum til maí: nóvember sýndi 10,1 m þegar rukkað var 7,6 m, því skráning sem færist í nýjan flokk fær nýja dagsetningu.
     const box=document.getElementById('nl-monthly'); if(!box) return;
-    const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    let snaps=[];
-    try{ const r=await fetch('/api/nlsh-monthly'); const j=await r.json(); snaps=j.snapshots||[]; }catch(_){}
-    const lockedMonths=new Set(snaps.map(s=>s.month));
     const now=new Date(), curM=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
-    const rows=snaps.map(s=>({month:s.month,cum:+s.cumulative_m_vsk,note:s.note,locked:true}));
-    // Bæta við ÖLLUM mánuðum úr byMonth sem eiga enga föstu (locked) færslu enn —
-    // ekki bara núverandi mánuð — svo eldri ólokaðir mánuðir birtist líka.
-    for(const m of (byMonth||[])){
-      if(lockedMonths.has(m.month)) continue;
-      rows.push({month:m.month, cum:Math.round(m.cum_revenue_m_vsk), note:m.month===curM?'lifandi staða':'ólokað — smelltu til að festa', locked:false});
-    }
-    // Núverandi mánuður án nokkurra kláraðra gata enn (byMonth tómt) — sýna samt.
-    if(currentCum!=null && !lockedMonths.has(curM) && !rows.find(r=>r.month===curM)) rows.push({month:curM,cum:Math.round(currentCum),note:'lifandi staða',locked:false});
-    rows.sort((a,b)=>a.month.localeCompare(b.month));
+    let man;
+    try{ const r=await fetch('/api/nlsh-stada?til='+curM); const j=await r.json(); if(!r.ok||j.error) throw new Error(j.error||('HTTP '+r.status)); man=j.skyrsla.manudir; }
+    catch(e){ box.textContent='Mánaðaruppgjörið náðist ekki: '+e.message; return; }
     const ML=['jan','feb','mar','apr','maí','jún','júl','ágú','sep','okt','nóv','des'];
     const ml=m=>{const p=m.split('-');return ML[+p[1]-1]+'. '+p[0];};
-    let prev=null;
-    const trs=rows.map(r=>{ const delta=prev==null?null:r.cum-prev; prev=r.cum;
-      const lockBtn=r.locked?'':`<button type="button" class="tv-btn nl-lock-month" data-month="${r.month}" data-cum="${r.cum}" style="padding:2px 9px;font-size:11px">📸 Loka</button>`;
-      return `<tr><td>${ml(r.month)}</td><td>${r.locked?num(r.cum):('<b>'+num(r.cum)+'</b> <span style=\"color:var(--muted-2);font-size:11px\">(ólæst)</span>')}</td><td style="font-weight:700">${delta==null?'<span style=\"color:var(--muted-2)\">—</span>':kr(delta)}</td><td style="color:var(--muted-2);font-size:11px;text-align:left">${esc(r.note||'')}</td><td>${lockBtn}</td></tr>`;
-    }).join('');
+    const trs=man.map(m=>`<tr><td>${ml(m.month)}</td><td>${num(m.totals.upphaed)}</td><td style="font-weight:700">${kr(m.totals.upphaed_man)}</td><td style="color:var(--muted-2);font-size:11px;text-align:left">${m.fryst?'sendur':m.month===curM?'í vinnslu':'ósendur'}</td></tr>`).join('');
     box.innerHTML=`<div class="nl-tw"><table class="nl-t">
-      <thead><tr><th>Mánuður</th><th>Heildarstaða m.vsk</th><th>Til að rukka (Δ)</th><th>Athugasemd</th><th></th></tr></thead>
+      <thead><tr><th>Mánuður</th><th>Heildarstaða m.vsk</th><th>Upphæð mánaðar m.vsk</th><th>Staða</th></tr></thead>
       <tbody>${trs}</tbody></table></div>
-      <span class="nl-note">Smelltu „📸 Loka" á hvaða ólæstan mánuð sem er (líka eldri, gleymda) til að festa stöðuna — rukkun reiknast sem breyting frá fyrri mánuði.</span>`;
-    box.querySelectorAll('.nl-lock-month').forEach(btn=>{
-      btn.onclick=async()=>{ btn.disabled=true; btn.textContent='Vista…';
-        try{ await fetch('/api/nlsh-monthly',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({month:btn.dataset.month,cumulative_m_vsk:Math.round(Number(btn.dataset.cum)),note:'Lokað af notanda'})}); }catch(_){}
-        loadMonthly(currentCum,canLock,byMonth);
-      };
-    });
+      <span class="nl-note">Sömu tölur og í Mánaðarlokaskýrslunni. 5 % geymslufé er ekki dregið frá.</span>`;
   }
 
   // --- shared notes / messages (manager ↔ staff) ---
@@ -300,8 +276,8 @@ async function renderNLSH(t){
       }).join('')}</tbody>
       <tfoot><tr><td>Samtals (14 dagar)</td><td>${num(d.byDayTotal||0)}</td><td></td><td>${kr(d.byDayRevTotal||0)}</td></tr></tfoot></table>`;
 
-    // Mánaðaruppgjör (snapshot-delta billing) — uses the live cumulative
-    loadMonthly(d.totals.revenue_m_vsk, true, d.byMonth);
+    // Mánaðaruppgjör — sömu tölur og Mánaðarlokaskýrslan
+    loadMonthly();
 
     // Per month
     document.getElementById('nl-month').innerHTML = `<table class="nl-t">
