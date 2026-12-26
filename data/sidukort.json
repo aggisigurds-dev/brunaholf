@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24",
+ "generated": "2026-12-26",
  "_athugasemd": "GENERATED af tools/build-agents-registry.cjs úr <repo>/.claude/sidukort.json — breyttu síðukortunum, ekki hér.",
  "vefir": [
   {
@@ -29,8 +29,8 @@
    "repo": "kjarni",
    "utgafa": 1,
    "vefagent": "kjarni-vefur",
-   "alls": 124,
-   "med_eiganda": 107,
+   "alls": 125,
+   "med_eiganda": 108,
    "vidvorun": 0,
    "an_eiganda": 17,
    "hlutfall": 86
@@ -8084,6 +8084,34 @@
    "stada": "✅",
    "astaeda": [],
    "eigandi_nafn": "skraning",
+   "eigandi_utan": false
+  },
+  {
+   "vefur": "kjarni",
+   "repo": "kjarni",
+   "id": "slokkvitaeki:/kjarni/apex-constructions",
+   "titill": "Apex Constructions — Kjarni",
+   "tegund": "sida",
+   "leid": "/kjarni/apex-constructions",
+   "skilgreind": [
+    "apps/slokkvitaeki/app/kjarni/apex-constructions/page.tsx"
+   ],
+   "yfir": null,
+   "eigandi": "johnny",
+   "undiragentar": [
+    "arnold",
+    "hawkeye"
+   ],
+   "kveikjuord": [
+    "Apex Constructions",
+    "kostnaðaráætlun",
+    "efnislisti framkvæmda",
+    "smíðaframkvæmd"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "johnny",
    "eigandi_utan": false
   },
   {
