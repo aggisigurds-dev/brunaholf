@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-24",
- "agents": 57,
- "skills": 74,
- "a_odrum_velum": 9,
+ "generated": "2026-12-26",
+ "agents": 58,
+ "skills": 76,
+ "a_odrum_velum": 5,
  "list": [
   {
    "id": "agent:3dwork",
@@ -51,12 +51,12 @@
     {
      "repo": "kjarni",
      "path": ".claude/agents/3dwork.md",
-     "uppfaert": "2026-11-15",
-     "linur": 126
+     "uppfaert": "2026-12-25",
+     "linur": 139
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-11-15",
+   "uppfaert": "2026-12-25",
    "sidur": [
     {
      "id": "3dwork",
@@ -292,7 +292,18 @@
     "flokkar",
     "flokkar_krofur",
     "v_stadur_kerfi",
-    "hvar á tækið að vera"
+    "hvar á tækið að vera",
+    "lofthæð",
+    "salarhæð",
+    "milliloft",
+    "EI90",
+    "brunahólf",
+    "stærð brunahólfs",
+    "innkeyrsluhurð",
+    "bílahurðir",
+    "dekkjaverkstæði",
+    "breyta húsnæði",
+    "Hús og breytingar"
    ],
    "aldrei": [],
    "tools": [
@@ -314,12 +325,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/arnold.md",
-     "uppfaert": "2026-12-24",
-     "linur": 105
+     "uppfaert": "2026-12-26",
+     "linur": 140
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-26",
    "sidur": [
     {
      "id": "turbopaint",
@@ -392,6 +403,12 @@
      "vefur": "kjarni",
      "titill": "Teikningaleit",
      "hlutverk": "eigandi"
+    },
+    {
+     "id": "slokkvitaeki:/kjarni/apex-constructions",
+     "vefur": "kjarni",
+     "titill": "Apex Constructions — Kjarni",
+     "hlutverk": "undiragent"
     },
     {
      "id": "slokkvitaeki:/kjarni/turbopaint",
@@ -1442,12 +1459,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/bord-flettur.md",
-     "uppfaert": "2026-12-24",
-     "linur": 928
+     "uppfaert": "2026-12-25",
+     "linur": 932
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-25",
    "sidur": [
     {
      "id": "field",
@@ -2025,12 +2042,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/elon-musk.md",
-     "uppfaert": "2026-12-24",
-     "linur": 471
+     "uppfaert": "2026-12-25",
+     "linur": 473
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-25",
    "sidur": [
     {
      "id": "workshop",
@@ -2287,12 +2304,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/framendi.md",
-     "uppfaert": "2026-12-24",
-     "linur": 601
+     "uppfaert": "2026-12-25",
+     "linur": 604
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-25",
    "sidur": [
     {
      "id": "verkkaupar",
@@ -3054,6 +3071,12 @@
      "vefur": "slokkvitaeki",
      "titill": "Ráðgjafinn — Tony Stark (undir Vinnusamantekt á Þjónustuborði)",
      "hlutverk": "undiragent"
+    },
+    {
+     "id": "slokkvitaeki:/kjarni/apex-constructions",
+     "vefur": "kjarni",
+     "titill": "Apex Constructions — Kjarni",
+     "hlutverk": "undiragent"
     }
    ]
   },
@@ -3186,12 +3209,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/hradi.md",
-     "uppfaert": "2026-12-24",
-     "linur": 143
+     "uppfaert": "2026-12-25",
+     "linur": 144
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-25",
    "sidur": [
     {
      "id": "kerfisheilsa",
@@ -3491,6 +3514,100 @@
    ]
   },
   {
+   "id": "agent:johnny",
+   "type": "agent",
+   "name": "johnny",
+   "emoji": "🪓",
+   "rodd": "Johnny",
+   "flokkur": "len",
+   "svid": null,
+   "lysing": "Johnny 🪓 — smíðastjórinn, á Apex Constructions í Kjarna (/kjarni/apex-constructions): kostnaðaráætlanir og efnislistar smíðaframkvæmda. Les magnið af TurboPaint-borði, reiknar efni og vinnu á hvern verklið (veggir, loft, gólf, gler, milliloft, hurðir), finnur ódýrasta birginn í heilum pakkningum og heldur afslætti, sérverðum og nýjum birgjum réttum. Notaðu þegar spurt er hvað framkvæmd kostar, hvað þarf að kaupa, hvað vantar verð á, eða þegar nýtt verk, birgir eða verð á að fara inn.",
+   "serhaefing": [
+    "Apex Constructions í Kjarna (/kjarni/apex-constructions): kostnaðaráætlanir og efnislistar smíðaframkvæmda",
+    "Magn lesið af TurboPaint-borði: brunaveggir, loft, gólf, gler, milliloft og hurðir",
+    "Samanburður birgja (BYKO, Húsasmiðjan, Bauhaus, Múrbúðin og sérverslanir) í heilum pakkningum, afsláttur, sérverð og nýir birgjar",
+    "Vinnustundir og taxti, og hvað er ekki í tölunni",
+    "Verkferlin apex-constructions (teikning til áætlunar) og birgjaverd (safna og yfirfara verð)"
+   ],
+   "kveikjuord": [
+    "Johnny",
+    "Apex Constructions",
+    "Apex-Constructions",
+    "smíðaframkvæmd",
+    "smíðaframkvæmdir",
+    "kostnaðaráætlun",
+    "kostnaðaráætlun verks",
+    "hvað kostar að smíða",
+    "efnislisti framkvæmda",
+    "efnisþörf",
+    "efnisþarfalisti",
+    "verkliður",
+    "verkliðir",
+    "uppskrift verkliðar",
+    "gifsplötur",
+    "gips á veggi",
+    "blikkstoðir",
+    "steinull",
+    "milliloft kostnaður",
+    "parket eða flísar",
+    "glerfrontur",
+    "birgjaverð",
+    "samanburður á birgjum",
+    "sérverð hjá birgja",
+    "BYKO",
+    "Húsasmiðjan",
+    "Húsasmiðjunni",
+    "Bauhaus",
+    "Múrbúðin",
+    "smíða milliloft",
+    "vantar verð",
+    "verð á gifsplötum",
+    "hurðir frá Kína"
+   ],
+   "aldrei": [
+    "Giska á verð, vinnustundir eða magn inn í heildina",
+    "Senda tilboðsbeiðni, póst eða pöntun — Agnar sendir listann sjálfur",
+    "Skrifa verð, birgjakjör, mál húss eða lykil í repó, minnisnótu eða Charlize",
+    "Yfirskrifa tölu sem Agnar sló inn",
+    "Kalla vegg EI 90 án vottunar eða samþykkis brunahönnuðar"
+   ],
+   "tools": [
+    "Bash",
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "WebFetch",
+    "WebSearch",
+    "Skill",
+    "ToolSearch",
+    "mcp__supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
+   ],
+   "heimili": [
+    "kjarni"
+   ],
+   "skrar": [
+    {
+     "repo": "kjarni",
+     "path": ".claude/agents/johnny.md",
+     "uppfaert": "2026-12-26",
+     "linur": 82
+    }
+   ],
+   "afbrigdi": [],
+   "uppfaert": "2026-12-26",
+   "sidur": [
+    {
+     "id": "slokkvitaeki:/kjarni/apex-constructions",
+     "vefur": "kjarni",
+     "titill": "Apex Constructions — Kjarni",
+     "hlutverk": "eigandi"
+    }
+   ]
+  },
+  {
    "id": "agent:joker",
    "type": "agent",
    "name": "joker",
@@ -3564,7 +3681,7 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/joker.md",
-     "uppfaert": "2026-12-24",
+     "uppfaert": "2026-12-25",
      "linur": 295
     },
     {
@@ -3600,7 +3717,7 @@
      ]
     }
    ],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-25",
    "sidur": [
     {
      "id": "vefryni",
@@ -4158,7 +4275,7 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/kodafraedingur.md",
-     "uppfaert": "2026-12-24",
+     "uppfaert": "2026-12-25",
      "linur": 149
     },
     {
@@ -4195,7 +4312,7 @@
      ]
     }
    ],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-25",
    "sidur": [
     {
      "id": "uppferslubord",
@@ -8075,34 +8192,33 @@
      "id": "web:/3dwork",
      "vefur": "kjarni",
      "titill": "3dwork — STL bench",
-     "hlutverk": "eigandi"
+     "hlutverk": "undiragent"
     },
     {
      "id": "web:/api/3dwork/github/geometry/[id] (api)",
      "vefur": "kjarni",
      "titill": "3dwork geometry",
-     "hlutverk": "eigandi"
+     "hlutverk": "undiragent"
     },
     {
      "id": "web:/api/3dwork/github/projects/[id] (api)",
      "vefur": "kjarni",
      "titill": "3dwork eitt verkefni",
-     "hlutverk": "eigandi"
+     "hlutverk": "undiragent"
     },
     {
      "id": "web:/api/3dwork/github/projects (api)",
      "vefur": "kjarni",
      "titill": "3dwork verkefni",
-     "hlutverk": "eigandi"
+     "hlutverk": "undiragent"
     },
     {
      "id": "web:/api/3dwork/github (api)",
      "vefur": "kjarni",
      "titill": "3dwork GitHub-sync",
-     "hlutverk": "eigandi"
+     "hlutverk": "undiragent"
     }
-   ],
-   "onnur_vel": true
+   ]
   },
   {
    "id": "skill:add-feature",
@@ -8134,7 +8250,7 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/add-feature/SKILL.md",
-     "uppfaert": "2026-12-24",
+     "uppfaert": "2026-12-25",
      "linur": 62
     },
     {
@@ -8160,7 +8276,7 @@
      ]
     }
    ],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-25",
    "sidur": []
   },
   {
@@ -8269,12 +8385,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/ajour/SKILL.md",
-     "uppfaert": "2026-12-04",
-     "linur": 15
+     "uppfaert": "2026-12-25",
+     "linur": 20
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-25",
    "sidur": []
   },
   {
@@ -8297,7 +8413,8 @@
    "aldrei": [],
    "tools": [],
    "heimili": [
-    "slokkvitaeki"
+    "slokkvitaeki",
+    "kjarni"
    ],
    "skrar": [
     {
@@ -8305,6 +8422,12 @@
      "path": ".claude/skills/ajour-endpoint-capture/SKILL.md",
      "uppfaert": "2026-12-24",
      "linur": 77
+    },
+    {
+     "repo": "kjarni",
+     "path": ".claude/skills/ajour-endpoint-capture/SKILL.md",
+     "uppfaert": "2026-08-18",
+     "linur": 74
     }
    ],
    "afbrigdi": [],
@@ -8390,6 +8513,44 @@
    "sidur": []
   },
   {
+   "id": "skill:apex-constructions",
+   "type": "skill",
+   "name": "apex-constructions",
+   "emoji": "🪓",
+   "rodd": null,
+   "flokkur": "skill",
+   "svid": null,
+   "lysing": "Verkferlið frá teikningu til kostnaðaráætlunar og efnislista í Apex Constructions (/kjarni/apex-constructions), sem agentinn Johnny á. Notaðu þegar nýtt smíðaverk á að fara inn, þegar verkliður, útfærsla, vinnustund eða magn breytist, þegar spurt er hvað framkvæmd kostar eða hvað þarf að kaupa, eða þegar tala í áætluninni er dregin í efa.",
+   "serhaefing": [],
+   "kveikjuord": [
+    "Apex Constructions",
+    "Johnny",
+    "kostnaðaráætlun",
+    "efnislisti framkvæmda",
+    "efnisþörf",
+    "nýtt smíðaverk",
+    "verkliður",
+    "uppskrift verkliðar",
+    "hvað kostar að smíða"
+   ],
+   "aldrei": [],
+   "tools": [],
+   "heimili": [
+    "kjarni"
+   ],
+   "skrar": [
+    {
+     "repo": "kjarni",
+     "path": ".claude/skills/apex-constructions/SKILL.md",
+     "uppfaert": "2026-12-26",
+     "linur": 71
+    }
+   ],
+   "afbrigdi": [],
+   "uppfaert": "2026-12-26",
+   "sidur": []
+  },
+  {
    "id": "skill:arnold",
    "type": "skill",
    "name": "arnold",
@@ -8442,25 +8603,42 @@
     "3D-mynd",
     "veggjateikning",
     "veggir á teikningu",
-    "Blender"
+    "Blender",
+    "lofthæð",
+    "salarhæð",
+    "milliloft",
+    "EI90",
+    "brunahólf",
+    "dekkjaverkstæði",
+    "innkeyrsluhurð",
+    "bílahurðir",
+    "breyta húsinu",
+    "Hús og breytingar"
    ],
    "aldrei": [
     "Rugla við agentinn oryggi (RLS)"
    ],
    "tools": [],
    "heimili": [
-    "slokkvitaeki"
+    "slokkvitaeki",
+    "notandi"
    ],
    "skrar": [
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/arnold/SKILL.md",
-     "uppfaert": "2026-12-24",
-     "linur": 109
+     "uppfaert": "2026-12-26",
+     "linur": 117
+    },
+    {
+     "repo": "notandi",
+     "path": "~/.claude/skills/arnold/SKILL.md",
+     "uppfaert": "2026-12-25",
+     "linur": 30
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-26",
    "sidur": []
   },
   {
@@ -8489,8 +8667,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-19",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:bh-pdf",
@@ -8525,6 +8702,44 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-12-24",
+   "sidur": []
+  },
+  {
+   "id": "skill:birgjaverd",
+   "type": "skill",
+   "name": "birgjaverd",
+   "emoji": "🏷️",
+   "rodd": null,
+   "flokkur": "skill",
+   "svid": null,
+   "lysing": "Verkferlið til að safna, yfirfara og setja inn verð birgja í Apex Constructions, svo samanburðurinn sé á sömu vöru, í sömu einingu og án VSK. Agentinn Johnny á það. Notaðu þegar finna á byggingarefni hjá BYKO, Húsasmiðjunni, Bauhaus, Múrbúðinni eða sérverslun, þegar verð eru orðin gömul, þegar tilboð eða sérverð berst, eða þegar nýr birgir bætist við.",
+   "serhaefing": [],
+   "kveikjuord": [
+    "birgjaverð",
+    "safna verðum",
+    "bera saman birgja",
+    "verð á gifsi",
+    "verð á efni",
+    "uppfæra verð",
+    "sérverð",
+    "tilboð frá birgja",
+    "nýr birgir"
+   ],
+   "aldrei": [],
+   "tools": [],
+   "heimili": [
+    "kjarni"
+   ],
+   "skrar": [
+    {
+     "repo": "kjarni",
+     "path": ".claude/skills/birgjaverd/SKILL.md",
+     "uppfaert": "2026-12-26",
+     "linur": 39
+    }
+   ],
+   "afbrigdi": [],
+   "uppfaert": "2026-12-26",
    "sidur": []
   },
   {
@@ -8785,7 +9000,8 @@
    "aldrei": [],
    "tools": [],
    "heimili": [
-    "slokkvitaeki"
+    "slokkvitaeki",
+    "kjarni"
    ],
    "skrar": [
     {
@@ -8793,6 +9009,12 @@
      "path": ".claude/skills/cowork-doc-sweep/SKILL.md",
      "uppfaert": "2026-12-24",
      "linur": 143
+    },
+    {
+     "repo": "kjarni",
+     "path": ".claude/skills/cowork-doc-sweep/SKILL.md",
+     "uppfaert": "2026-08-18",
+     "linur": 131
     }
    ],
    "afbrigdi": [],
@@ -8832,7 +9054,7 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/deploy/SKILL.md",
-     "uppfaert": "2026-12-24",
+     "uppfaert": "2026-12-25",
      "linur": 107
     },
     {
@@ -8860,7 +9082,7 @@
      ]
     }
    ],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-25",
    "sidur": []
   },
   {
@@ -9273,7 +9495,8 @@
    "aldrei": [],
    "tools": [],
    "heimili": [
-    "brunaholf"
+    "brunaholf",
+    "kjarni"
    ],
    "skrar": [
     {
@@ -9281,6 +9504,12 @@
      "path": ".claude/skills/google-drive/SKILL.md",
      "uppfaert": "2026-10-28",
      "linur": 128
+    },
+    {
+     "repo": "kjarni",
+     "path": ".claude/skills/google-drive/SKILL.md",
+     "uppfaert": "2026-08-18",
+     "linur": 126
     }
    ],
    "afbrigdi": [],
@@ -9348,7 +9577,8 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-29",
-   "sidur": []
+   "sidur": [],
+   "onnur_vel": true
   },
   {
    "id": "skill:grill-me",
@@ -9449,7 +9679,8 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-12-13",
-   "sidur": []
+   "sidur": [],
+   "onnur_vel": true
   },
   {
    "id": "skill:information-architecture",
@@ -9522,12 +9753,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/krofuyfirlit/SKILL.md",
-     "uppfaert": "2026-12-04",
-     "linur": 15
+     "uppfaert": "2026-12-25",
+     "linur": 20
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-04",
+   "uppfaert": "2026-12-25",
    "sidur": []
   },
   {
@@ -9559,12 +9790,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/landspitalinn/SKILL.md",
-     "uppfaert": "2026-12-04",
-     "linur": 15
+     "uppfaert": "2026-12-25",
+     "linur": 20
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-04",
+   "uppfaert": "2026-12-25",
    "sidur": []
   },
   {
@@ -9600,12 +9831,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/landsspitalinn/SKILL.md",
-     "uppfaert": "2026-12-04",
-     "linur": 15
+     "uppfaert": "2026-12-25",
+     "linur": 20
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-04",
+   "uppfaert": "2026-12-25",
    "sidur": []
   },
   {
@@ -9714,8 +9945,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-01",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:mobile-android-design",
@@ -9860,8 +10090,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-09-16",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:profa-fyrir-birtingu",
@@ -9943,7 +10172,8 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-11-11",
-   "sidur": []
+   "sidur": [],
+   "onnur_vel": true
   },
   {
    "id": "skill:reikningalota",
@@ -10085,7 +10315,8 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-11-11",
-   "sidur": []
+   "sidur": [],
+   "onnur_vel": true
   },
   {
    "id": "skill:sannreyna-fyrirtaeki",
@@ -10342,7 +10573,8 @@
    "tools": [],
    "heimili": [
     "brunaholf",
-    "slokkvitaeki"
+    "slokkvitaeki",
+    "kjarni"
    ],
    "skrar": [
     {
@@ -10356,6 +10588,12 @@
      "path": ".claude/skills/slokkvitaeki-layout/SKILL.md",
      "uppfaert": "2026-12-24",
      "linur": 653
+    },
+    {
+     "repo": "kjarni",
+     "path": ".claude/skills/slokkvitaeki-layout/SKILL.md",
+     "uppfaert": "2026-12-17",
+     "linur": 643
     }
    ],
    "afbrigdi": [],
@@ -10531,8 +10769,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-19",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:using-superpowers",
@@ -10560,8 +10797,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-19",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:utlitsvel",
@@ -10750,7 +10986,8 @@
    "tools": [],
    "heimili": [
     "brunaholf",
-    "slokkvitaeki"
+    "slokkvitaeki",
+    "kjarni"
    ],
    "skrar": [
     {
@@ -10764,6 +11001,12 @@
      "path": ".claude/skills/verkefnalisti/SKILL.md",
      "uppfaert": "2026-12-24",
      "linur": 82
+    },
+    {
+     "repo": "kjarni",
+     "path": ".claude/skills/verkefnalisti/SKILL.md",
+     "uppfaert": "2026-08-20",
+     "linur": 51
     }
    ],
    "afbrigdi": [],
@@ -10923,8 +11166,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-06-23",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:webapp-testing",
@@ -10952,8 +11194,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-19",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   }
  ],
  "pages": [
@@ -19009,6 +19250,34 @@
   {
    "vefur": "kjarni",
    "repo": "kjarni",
+   "id": "slokkvitaeki:/kjarni/apex-constructions",
+   "titill": "Apex Constructions — Kjarni",
+   "tegund": "sida",
+   "leid": "/kjarni/apex-constructions",
+   "skilgreind": [
+    "apps/slokkvitaeki/app/kjarni/apex-constructions/page.tsx"
+   ],
+   "yfir": null,
+   "eigandi": "johnny",
+   "undiragentar": [
+    "arnold",
+    "hawkeye"
+   ],
+   "kveikjuord": [
+    "Apex Constructions",
+    "kostnaðaráætlun",
+    "efnislisti framkvæmda",
+    "smíðaframkvæmd"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "johnny",
+   "eigandi_utan": false
+  },
+  {
+   "vefur": "kjarni",
+   "repo": "kjarni",
    "id": "slokkvitaeki:/kjarni/skraning",
    "titill": "Skráning — Kjarni",
    "tegund": "sida",
@@ -20070,6 +20339,28 @@
   {
    "vefur": "kjarni",
    "repo": "kjarni",
+   "id": "slokkvitaeki:/kjarni/artcraft/skyjahreyfi-v3",
+   "titill": "Skýjahreyfi V3 — Kjarni",
+   "tegund": "sida",
+   "leid": "/kjarni/artcraft/skyjahreyfi-v3",
+   "skilgreind": [
+    "apps/slokkvitaeki/app/kjarni/artcraft/skyjahreyfi-v3/page.tsx"
+   ],
+   "yfir": null,
+   "eigandi": null,
+   "undiragentar": [],
+   "kveikjuord": [],
+   "merki": "ekki á korti",
+   "stada": "❌",
+   "astaeda": [
+    "enginn eigandi"
+   ],
+   "eigandi_nafn": null,
+   "eigandi_utan": false
+  },
+  {
+   "vefur": "kjarni",
+   "repo": "kjarni",
    "id": "slokkvitaeki:/kjarni/artcraft/svidsmynd",
    "titill": "Sviðsmynd — Kjarni",
    "tegund": "sida",
@@ -20228,10 +20519,10 @@
    "repo": "kjarni",
    "utgafa": 1,
    "vefagent": "kjarni-vefur",
-   "alls": 124,
-   "med_eiganda": 107,
+   "alls": 126,
+   "med_eiganda": 108,
    "vidvorun": 0,
-   "an_eiganda": 17,
+   "an_eiganda": 18,
    "hlutfall": 86
   }
  ],

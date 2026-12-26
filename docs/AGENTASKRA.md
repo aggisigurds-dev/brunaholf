@@ -80,6 +80,7 @@ Teljarinn **153/187** (tilbúið-staða) er **óbreyttur**. Hann er ekki hluti a
 | `kjarni-vefur` | 🕶️ Neo | kjarni | `.claude/agents/kjarni-vefur.md` (NÝR 04.11) | `Kjarni` · `Vercel` · `404 í Kjarna` · `Stjórnstöðin /kjarni` · `kjarni_*` · `tólaskrá` | Deploy án build-prófs. Ný tafla án RLS. |
 | `artcraft` | ✂️ Edward Scissorhands | kjarni | `.claude/agents/artcraft.md` (NÝR 04.11) | `ArtCraft` · `Skýjastúdíó` · `Replicate` · `myndvinnsla` · `hvað kostar kallið` | Opna API-leið án auðkenningar. Kalla á greitt líkan án verðs. |
 | `skraning` | 📚 Hermione | kjarni | `.claude/agents/skraning.md` (NÝR 04.11) | `Skráning` · `Skráning & QA` · `skr_*` · `Ajour-innflutningur` · `pinni` · `gátlisti` | Skrifa í `skr_ajour_lesid` (fer framhjá RLS í `ajour_registrations`). Keyra innflutning án leyfis. |
+| `johnny` | 🪓 Johnny | kjarni | `.claude/agents/johnny.md` (NÝR 26.12) | `Apex Constructions` · `kostnaðaráætlun` · `efnislisti framkvæmda` · `smíðaframkvæmd` · `birgjaverð` · `sérverð hjá birgja` | Giska á verð eða stundir í heildina. Senda birgja póst eða pöntun. Verð, kjör eða lykil í repó. |
 | `kerfisrynir` | 🌌 Stephen Hawking *(ekkert HUD-sæti)* | slokkvitaeki | `.claude/agents/kerfisrynir.md` (NÝR 05.11) | kallaður af `kodafraedingur` á undan deploy · `þolir þetta síma` · `kontrast mældur` · `snertimörk` · `PWA` · `RLS` | Skrifa/breyta kóða eða keyra deploy. ÞOLIR án skjámyndar í síma OG tölvu. Samþykkja töflu/view án RLS. |
 | `heimaleiga` | 🏘️ Heimaleigu-agentinn *(kúnna-agent, engin rödd)* | slokkvitaeki | `.claude/agents/heimaleiga.md` (NÝR 05.11) | `Heimaleiga` · eignir og félög hópsins · `Dimka` · `Eva` · `Bríetartún` · `Máni` · `Midtown` | Sameina/tengja staði eða kt sjálfur. Reikningur á Heimaleigu ehf fyrir eign með annan greiðanda. Senda póst — drög aðeins. |
 | `center-hotel` | 🏨 Center Hótel-agentinn *(kúnna-agent, engin rödd)* | slokkvitaeki | `.claude/agents/center-hotel.md` (NÝR 05.11) | `Center Hótel` · `Center Hotels` · hótelin 11 · `Melissa` · `Miðgarður` · `Skjaldbreið` · `Plaza` | Láta skýrslu eins hótels gilda fyrir annað. Senda póst til Melissu — drög aðeins. Kreditfæra eða lofa afturvirkri leiðréttingu. |
@@ -237,7 +238,7 @@ Bæði slökkvitæki og brunahólf lesa sama Supabase `osfdzskyvisifcwyjkuk`.
 <!-- SIDUKORT:BEGIN -->
 ## Síðukort — hver á hverja síðu (búið til af `node tools/build-agents-registry.cjs`)
 
-Byggt 2026-12-24 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/sidukort.json`, `kjarni/.claude/sidukort.json`. Staða: ✅ eigandi til · ⚠️ eigandi ekki í registry eða skilgreind-skrá finnst ekki · ❌ enginn eigandi. Breyttu síðukortinu, ekki hér.
+Byggt 2026-12-26 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/sidukort.json`, `kjarni/.claude/sidukort.json`. Staða: ✅ eigandi til · ⚠️ eigandi ekki í registry eða skilgreind-skrá finnst ekki · ❌ enginn eigandi. Breyttu síðukortinu, ekki hér.
 
 | Vefur | Síða | Leið | Skilgreind | Eigandi | Undiragentar | Staða |
 |---|---|---|---|---|---|---|
@@ -569,6 +570,7 @@ Byggt 2026-12-24 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/si
 | kjarni | Skráning — stöðuskýrsla | `/kjarni/skraning/skyrsla` | `apps/slokkvitaeki/app/kjarni/skraning/skyrsla/page.tsx` | `bh:gatakort` | `skraning` | ✅ |
 | kjarni | Skráning — gatakort | `/kjarni/skraning/kort` | `apps/slokkvitaeki/app/kjarni/skraning/kort/page.tsx` | `bh:gatakort` | `skraning` | ✅ |
 | kjarni | Skráning — greining | `/kjarni/skraning/greining` | `apps/slokkvitaeki/app/kjarni/skraning/greining/page.tsx` | `skraning` | `gagnaleidslur` | ✅ |
+| kjarni | Apex Constructions — Kjarni | `/kjarni/apex-constructions` | `apps/slokkvitaeki/app/kjarni/apex-constructions/page.tsx` | `johnny` | `arnold` · `hawkeye` | ✅ |
 | kjarni | Skráning — Kjarni | `/kjarni/skraning` | `apps/slokkvitaeki/app/kjarni/skraning/page.tsx` | `skraning` | `gagnaleidslur` · `bokari` | ✅ |
 | kjarni | Skráning — prenta teikningu | `/kjarni/skraning/prenta` | `apps/slokkvitaeki/app/kjarni/skraning/prenta/page.tsx` | `skraning` | `gagnaleidslur` | ✅ |
 | kjarni | Skráning — byggingar og teikningar | `/kjarni/skraning/verk` | `apps/slokkvitaeki/app/kjarni/skraning/verk/page.tsx` | `skraning` | `gagnaleidslur` | ✅ |
@@ -616,6 +618,7 @@ Byggt 2026-12-24 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/si
 | kjarni | Myndritlar / ArtCraft | `/kjarni/artcraft/myndritlar` | `apps/slokkvitaeki/app/kjarni/artcraft/myndritlar/page.tsx` | — | — | ❌ |
 | kjarni | Púsla — Kjarni | `/kjarni/artcraft/pusla` | `apps/slokkvitaeki/app/kjarni/artcraft/pusla/page.tsx` | — | — | ❌ |
 | kjarni | Skýjahreyfi V2 — Kjarni | `/kjarni/artcraft/skyjahreyfi-v2` | `apps/slokkvitaeki/app/kjarni/artcraft/skyjahreyfi-v2/page.tsx` | — | — | ❌ |
+| kjarni | Skýjahreyfi V3 — Kjarni | `/kjarni/artcraft/skyjahreyfi-v3` | `apps/slokkvitaeki/app/kjarni/artcraft/skyjahreyfi-v3/page.tsx` | — | — | ❌ |
 | kjarni | Sviðsmynd — Kjarni | `/kjarni/artcraft/svidsmynd` | `apps/slokkvitaeki/app/kjarni/artcraft/svidsmynd/page.tsx` | — | — | ❌ |
 | kjarni | Andlitaskipti / Kjarni | `/kjarni/myndvinnsla/andlitaskipti` | `apps/slokkvitaeki/app/kjarni/myndvinnsla/andlitaskipti/page.tsx` | — | — | ❌ |
 | kjarni | Myndvinnsla / Kjarni | `/kjarni/myndvinnsla` | `apps/slokkvitaeki/app/kjarni/myndvinnsla/page.tsx` | — | — | ❌ |
@@ -623,7 +626,7 @@ Byggt 2026-12-24 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/si
 | kjarni | Apex Ajour — starfsmenn | `/kjarni/skraning/starfsmadur` | `apps/slokkvitaeki/app/kjarni/skraning/starfsmadur/page.tsx` | — | — | ❌ |
 | kjarni | slokkvitaeki /tonklippa | `/tonklippa` | `apps/slokkvitaeki/app/tonklippa/page.tsx` | — | — | ❌ |
 
-**Samantekt:** brunaholf 119/119 með eiganda (100%), 0 ⚠️, 0 ❌ · slokkvitaeki 138/138 með eiganda (100%), 0 ⚠️, 0 ❌ · kjarni 107/124 með eiganda (86%), 0 ⚠️, 17 ❌
+**Samantekt:** brunaholf 119/119 með eiganda (100%), 0 ⚠️, 0 ❌ · slokkvitaeki 138/138 með eiganda (100%), 0 ⚠️, 0 ❌ · kjarni 108/126 með eiganda (86%), 0 ⚠️, 18 ❌
 
 ### Síður án eiganda
 
@@ -638,6 +641,7 @@ Byggt 2026-12-24 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/si
 - kjarni · Myndritlar / ArtCraft (`/kjarni/artcraft/myndritlar`)
 - kjarni · Púsla — Kjarni (`/kjarni/artcraft/pusla`)
 - kjarni · Skýjahreyfi V2 — Kjarni (`/kjarni/artcraft/skyjahreyfi-v2`)
+- kjarni · Skýjahreyfi V3 — Kjarni (`/kjarni/artcraft/skyjahreyfi-v3`)
 - kjarni · Sviðsmynd — Kjarni (`/kjarni/artcraft/svidsmynd`)
 - kjarni · Andlitaskipti / Kjarni (`/kjarni/myndvinnsla/andlitaskipti`)
 - kjarni · Myndvinnsla / Kjarni (`/kjarni/myndvinnsla`)
