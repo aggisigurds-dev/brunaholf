@@ -113,3 +113,21 @@ test('þrjár villur í röð: upphitunin hvílir í klukkustund og reynir svo a
   assert.strictEqual(await keyrt([fyrirMin(15, 'error'), fyrirMin(30, 'error'), fyrirMin(45, 'success')]), true);
   assert.strictEqual(await keyrt([fyrirMin(15, 'error'), fyrirMin(30, 'error')]), true);
 });
+
+test('upphitunin sækir póstsögurnar hvora á eftir annarri, notandinn samtímis (26.12.2026)', async () => {
+  const mesta = async (kall) => {
+    let iGangi = 0, mest = 0; const fyrra = global.fetch;
+    global.fetch = async (url, init) => {
+      if (!String(url).includes('rpc/tv_history_sites')) return fyrra(url, init);
+      iGangi++; mest = Math.max(mest, iGangi); await new Promise((r) => setTimeout(r, 30)); iGangi--;
+      return fyrra(url, init);
+    };
+    try { await kall(); } finally { global.fetch = fyrra; }
+    return mest;
+  };
+  kv = {}; keyrslur = []; lesnir = [];
+  assert.strictEqual(await mesta(() => upphitun.handler()), 1);
+  assert.strictEqual(lesnir.filter((s) => s === 'rpc/tv_history_sites').length, 2);
+  kv = {};
+  assert.strictEqual(await mesta(() => sækja({ fresh: '1' })), 2);
+});

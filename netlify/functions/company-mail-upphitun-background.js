@@ -26,7 +26,7 @@ exports.handler = async () => {
   const started_at = new Date().toISOString();
   let villa = null, skrad = false;
   try {
-    const res = await reikna({ httpMethod: 'GET', queryStringParameters: { fresh: '1' } }, {});
+    const res = await reikna({ _upphitun: true, httpMethod: 'GET', queryStringParameters: { fresh: '1' } }, {});
     let body = {};
     try { body = JSON.parse((res && res.body) || '{}'); } catch (_) {}
     if (!res || res.statusCode >= 400 || body.error) villa = body.error || ('HTTP ' + (res && res.statusCode));

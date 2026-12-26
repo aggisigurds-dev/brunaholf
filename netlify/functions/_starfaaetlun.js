@@ -45,6 +45,7 @@ const STORF = {
   'redder-bridge':              { max: DAGLEGA },
   'skra-stada':                 { max: DAGLEGA },
   'ajour-vakandi':              { max: null },
+  'lunabridge-watcher':         { max: null },   // heartbeat.js skráir aðeins frost og bata
   'ajour-nlsh':                 { max: null },
   'felag-endurlestur':          { max: null },
 };

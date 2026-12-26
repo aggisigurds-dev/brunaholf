@@ -111,7 +111,10 @@ exports.handler = async (event) => {
       rpcHistorySites(dagar),
       new Promise((_, rej) => setTimeout(() => rej(new Error('tv_history_sites: ekkert svar innan ' + ms / 1000 + ' s')), ms)),
     ]).catch((e) => { soguvillur.push(dagar + ' dagar: ' + String((e && e.message) || e).slice(0, 160)); return null; });
-    const histPromise = soguset(days, 6000);
+    // 26.12.2026: upphitunin er bakgrunnsfall (15 mín. þak) en erfði 6 s mörkin og tvær þungar fyrirspurnir samtímis, og féll
+    // 2–3× á klst. Þar er nú hvor sagan sótt á eftir annarri með mörkum rétt undir statement_timeout fallsins (20 s).
+    const upphitun = event._upphitun === true;   // aðeins sett í ferlinu sjálfu, HTTP-beiðni getur það ekki
+    const histPromise = soguset(days, upphitun ? 19000 : 6000);
 
     // ALL-TIME availability set (up to tv_history_sites' own 1095-day ceiling — a
     // SUPERSET of the recent green above). Drives the „email-availability" sort +
@@ -119,7 +122,7 @@ exports.handler = async (event) => {
     // customers whose history is older than the green window (or matched a sibling)
     // stop being invisible. Separate + capped + best-effort: if it doesn't answer
     // in time we just omit histIds and the client falls back to the recent set.
-    const histAllPromise = soguset(1095, 6500);
+    const histAllPromise = upphitun ? histPromise.then(() => soguset(1095, 19000)) : soguset(1095, 6500);
 
     // ---- service companies (live sites in service) ----
     const sites = await fetchAll('fyrirtaeki',
