@@ -5,9 +5,8 @@
 //
 //   POST /api/punktur-greining { id, force? }  → { ok, ai, cached, locked? }
 //
-// ÖRYGGI — fail-CLOSED: gervigreind kostar. Fallið neitar (503, locked:true) þar til
-// HUB_STAFF_PASSWORD er sett í Netlify og krefst þá gilds starfsmanna-session. Þetta er
-// viljandi öfugt við luna.js sem er opið. Auk þess: hámark 60 köll/klst (app_kv) og
+// ÖRYGGI — LOKAÐ: gervigreind kostar. Vörðurinn neðst (_vord.js, krefst: true) hafnar óinnskráðum (401).
+// 27.12.2026: áður beið fallið eftir HUB_STAFF_PASSWORD, sem var aldrei sett, og svaraði því öllum 503. Auk þess: hámark 60 köll/klst (app_kv) og
 // skyndiminni á sha256(raw + samhengi) svo sami punktur er aldrei greiddur tvisvar.
 
 const crypto = require('crypto');
@@ -48,8 +47,6 @@ exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Allow-Methods': 'POST,OPTIONS' }, body: '' };
   if (event.httpMethod !== 'POST') return P.json(405, { error: 'POST only' });
   if (!P.dbReady()) return P.json(500, { error: 'Supabase env missing' });
-  if (!P.hubConfigured()) return P.json(503, { locked: true, error: 'Flokkunin er læst þar til starfsmanna-innskráning er virk (HUB_STAFF_PASSWORD í Netlify). Þangað til: veldu verkið handvirkt.' });
-  const g = P.requireStaff(event); if (g) return g;
   if (!ANTHROPIC) return P.json(503, { locked: true, error: 'ANTHROPIC_API_KEY vantar í Netlify' });
 
   let b; try { b = JSON.parse(event.body || '{}'); } catch { return P.json(400, { error: 'Invalid JSON' }); }
@@ -148,4 +145,4 @@ async function rateLimit() {
 }
 
 // ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
-{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'punktur-greining' }); }
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'punktur-greining', krefst: true }); }
