@@ -6,6 +6,7 @@
 <style>html{color-scheme:light}html,body{color-scheme:only light}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Verkkaupar — Brunahólf</title>
+<script src="/js/sb-starfstok.js?v=20261206a"></script><!-- 27.12.2026: starfsmannatákn á bein Supabase-köll; verkkaupi_-töflurnar eru lokaðar óinnskráðum -->
 <style>
 /* ============================================================
    Brunahólf — Verkkaupar 2026 (v3) theme
@@ -386,32 +387,40 @@ function unbilledHrs(c){if(!c.tim)return 0;let s=0;for(const m in c.tim.by_month
 function eftirKr(c){const r=rate(c);if(!c.tim)return 0;if(r>0||!c.tim.eftir_kr)return unbilledHrs(c)*r;let s=0;for(const m in c.tim.by_month)if(mState(c,m)==='osent')s+=c.tim.eftir_kr[m]||0;return s}
 function paidHrs(c){if(!c.tim)return 0;let s=0;for(const m in c.tim.by_month){if(mState(c,m)==='greitt')s+=c.tim.by_month[m]}return s}
 function hasDrog(c){return c.tim && !c.ajour && unbilledHrs(c)>0}
+// 27.12.2026: köllin litu aldrei á svarið, svo vistun sem brást leit út eins og vistun. vista() segir frá og skilar false.
+async function vista(slod,rod){let v='';
+  try{const r=await fetch(SUPA+'/rest/v1/'+slod,{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rod)});if(r.ok)return true;v=(r.status===401||r.status===403)?'Skráðu þig inn og reyndu aftur.':'Villa '+r.status+'. Reyndu aftur.'}
+  catch(e){v='Náði ekki sambandi. Reyndu aftur.'}
+  alert('Breytingin vistaðist ekki. '+v);return false}
+async function lesa(slod){const r=await fetch(SUPA+'/rest/v1/'+slod,{headers:H});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
 async function saveManad(kt,m,st){const today=new Date().toISOString().slice(0,10);
-  await fetch(SUPA+'/rest/v1/verkkaupi_manad?on_conflict=kt,ar,manudur',{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates,return=minimal'},
-  body:JSON.stringify({kt,ar:AR,manudur:m,sent:st!=='osent',sent_date:st!=='osent'?today:null,greitt:st==='greitt',greitt_date:st==='greitt'?today:null,updated_at:new Date().toISOString()})})}
+  return vista('verkkaupi_manad?on_conflict=kt,ar,manudur',{kt,ar:AR,manudur:m,sent:st!=='osent',sent_date:st!=='osent'?today:null,greitt:st==='greitt',greitt_date:st==='greitt'?today:null,updated_at:new Date().toISOString()})}
 async function toggleManad(kt,m){const c=DATA.find(x=>x.kt===kt);if(!c._stM)c._stM={};
   const cur=mState(c,m);const nx=cur==='sent'?'greitt':(cur==='greitt'?'osent':'sent');
-  c._stM[m]=nx;await saveManad(kt,m,nx);render()}
+  if(await saveManad(kt,m,nx))c._stM[m]=nx;render()}
 
+function overlayVilla(){if(document.getElementById('ovilla'))return;const d=document.createElement('div');d.id='ovilla';d.setAttribute('role','alert');
+  d.style.cssText='background:#b3261e;color:#fff;padding:12px 16px;font:600 15px/1.4 system-ui,sans-serif';
+  d.textContent='Handskráðar upplýsingar (staða, tímagjald og minnispunktar) náðust ekki. Skráðu þig inn og opnaðu síðuna aftur.';document.body.prepend(d)}
 async function loadOverlay(){
   try{
     const [rc,cr,mn]=await Promise.all([
-      fetch(SUPA+'/rest/v1/verkkaupi_recon?select=tilvisun,manual_paid,note',{headers:H}).then(r=>r.json()),
-      fetch(SUPA+'/rest/v1/verkkaupi_crm?select=*',{headers:H}).then(r=>r.json()),
-      fetch(SUPA+'/rest/v1/verkkaupi_manad?select=kt,manudur,sent,greitt&ar=eq.'+AR,{headers:H}).then(r=>r.json())
+      lesa('verkkaupi_recon?select=tilvisun,manual_paid,note'),
+      lesa('verkkaupi_crm?select=*'),
+      lesa('verkkaupi_manad?select=kt,manudur,sent,greitt&ar=eq.'+AR)
     ]);
     const rm={}; rc.forEach(r=>rm[r.tilvisun]=r);
     const cm={}; cr.forEach(r=>cm[r.kt]=r);
     const mm={}; mn.forEach(r=>{(mm[r.kt]=mm[r.kt]||{})[r.manudur]=r.greitt?'greitt':(r.sent?'sent':'osent')});
     DATA.forEach(c=>{(c.inv||[]).forEach(i=>{const r=rm[i.tilvisun];if(r){i._mpaid=r.manual_paid}}); if(cm[c.kt])c._crm=cm[c.kt]; if(mm[c.kt])c._stM=mm[c.kt];});
     cr.filter(r=>r.stada==='hugsanlegur' && !DATA.find(c=>c.kt===r.kt)).forEach(r=>DATA.push({kt:r.kt,nafn:r.nafn,contact:null,_crm:r,inv:[],emails:[],_prospect:true}));
-  }catch(e){console.warn(e)}
+  }catch(e){console.warn(e);overlayVilla()}
   render();
 }
-async function saveRecon(tilv,paid){await fetch(SUPA+'/rest/v1/verkkaupi_recon?on_conflict=tilvisun',{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({tilvisun:tilv,manual_paid:paid,manual_paid_date:paid?new Date().toISOString().slice(0,10):null,updated_at:new Date().toISOString()})})}
-async function saveCrm(kt,nafn,fields){await fetch(SUPA+'/rest/v1/verkkaupi_crm?on_conflict=kt',{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({kt,nafn,...fields,updated_at:new Date().toISOString()})})}
+async function saveRecon(tilv,paid){return vista('verkkaupi_recon?on_conflict=tilvisun',{tilvisun:tilv,manual_paid:paid,manual_paid_date:paid?new Date().toISOString().slice(0,10):null,updated_at:new Date().toISOString()})}
+async function saveCrm(kt,nafn,fields){return vista('verkkaupi_crm?on_conflict=kt',{kt,nafn,...fields,updated_at:new Date().toISOString()})}
 async function togglePaid(kt,nr){const c=DATA.find(x=>x.kt===kt),i=c.inv[nr];
-  if(!i.inv_key){i._mpaid=!i._mpaid;await saveRecon(i.tilvisun,i._mpaid);render();return}
+  if(!i.inv_key){if(await saveRecon(i.tilvisun,!i._mpaid))i._mpaid=!i._mpaid;render();return}
   // Lifandi: sama merki og ✓ Greitt í Skuldunautum og Kröfu yfirliti (krofur_yfirlit_meta), svo allar síður segi það sama.
   const paid=i.stada!=='merkt', hvad='Reikningur '+i.tilvisun+' · '+nafnAf(kt)+' · '+kr(num2(i.total));
   if(!confirm(paid?hvad+'\n\nMerkja greiddan? Þá telst hann ekki lengur ógreiddur á neinni síðu.':hvad+'\n\nTaka merkinguna af? Þá telst hann aftur ógreiddur á öllum síðum.'))return;
@@ -419,13 +428,13 @@ async function togglePaid(kt,nr){const c=DATA.find(x=>x.kt===kt),i=c.inv[nr];
   catch(e){alert('Merkingin vistaðist ekki ('+e.message+'). Reyndu aftur.')}
   render()}
 function nafnAf(kt){const c=DATA.find(x=>x.kt===kt)||{};return (c._crm||{}).nafn||c.nafn||'?'}
-async function addProspect(){const nafn=p_nafn.value.trim();if(!nafn)return;const kt=p_kt.value.trim()||('HUG-'+Date.now());await saveCrm(kt,nafn,{stada:'hugsanlegur',notes:p_note.value.trim()});DATA.push({kt,nafn,contact:null,_crm:{kt,nafn,stada:'hugsanlegur',notes:p_note.value.trim()},inv:[],emails:[],_prospect:true});p_nafn.value='';p_kt.value='';p_note.value='';render()}
+async function addProspect(){const nafn=p_nafn.value.trim();if(!nafn)return;const kt=p_kt.value.trim()||('HUG-'+Date.now());if(!await saveCrm(kt,nafn,{stada:'hugsanlegur',notes:p_note.value.trim()}))return;DATA.push({kt,nafn,contact:null,_crm:{kt,nafn,stada:'hugsanlegur',notes:p_note.value.trim()},inv:[],emails:[],_prospect:true});p_nafn.value='';p_kt.value='';p_note.value='';render()}
 let T={};
 let OPEN=new Set();
 function toggleCard(kt){if(OPEN.has(kt))OPEN.delete(kt);else OPEN.add(kt);render()}
 function openAll(){DATA.forEach(c=>OPEN.add(c.kt));render()}
 function closeAll(){OPEN.clear();render()}
-function crmChange(kt,nafn,field,val,ind){clearTimeout(T[kt+field]);const c=DATA.find(x=>x.kt===kt);if(c){c._crm=c._crm||{};c._crm[field]=val}T[kt+field]=setTimeout(async()=>{await saveCrm(kt,nafn,{[field]:val});if(ind){ind.classList.add('on');setTimeout(()=>ind.classList.remove('on'),1200)};if(field==='timagjald')render()},800)}
+function crmChange(kt,nafn,field,val,ind){clearTimeout(T[kt+field]);const c=DATA.find(x=>x.kt===kt);if(c){c._crm=c._crm||{};c._crm[field]=val}T[kt+field]=setTimeout(async()=>{const ok=await saveCrm(kt,nafn,{[field]:val});if(ok&&ind){ind.classList.add('on');setTimeout(()=>ind.classList.remove('on'),1200)};if(field==='timagjald')render()},800)}
 function esc(s){return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 
 function render(){

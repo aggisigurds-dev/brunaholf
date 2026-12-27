@@ -82,3 +82,24 @@ test('✓ merkja greitt spyr fyrst (númer, nafn og upphæð); sé hætt við er
   assert.equal(skrif.length, 0); assert.equal(a.inv[nr].stada, 'ogreitt'); assert.equal(spurt.length, 1);
   assert.match(spurt[0], /^Reikningur 1 · .+ · [\d.]+ kr/); assert.match(spurt[0], /á neinni síðu/);
 });
+
+test('27.12.2026: vistun sem bregst segir frá sér og breytir engu á skjánum', async () => {
+  const skrif = []; const { s } = sida(SVAR, skrif); await bida(s);
+  const fyrra = s.fetch;
+  s.fetch = async (u, o = {}) => (o.method === 'POST' ? { ok: false, status: 401 } : fyrra(u, o));
+  const kt = '111111-1119';
+  const adur = JSON.stringify(s.__p.data().find((x) => x.kt === kt)._stM || {});
+  await vm.runInContext("toggleManad('111111-1119', 1)", s);
+  assert.equal(JSON.stringify(s.__p.data().find((x) => x.kt === kt)._stM || {}), adur);
+  assert.ok(skrif.some((x) => x[0] === 'alert' && /vistaðist ekki/.test(x[1])));
+  s.fetch = async () => ({ ok: true, status: 201 });
+  await vm.runInContext("toggleManad('111111-1119', 1)", s);
+  assert.notEqual(JSON.stringify(s.__p.data().find((x) => x.kt === kt)._stM), adur);
+});
+
+test('27.12.2026: síðurnar tvær senda starfsmannatáknið (töflurnar eru lokaðar óinnskráðum)', () => {
+  for (const f of ['verkkaupar.html', 'vidskiptavinir.html']) {
+    const h = fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), a = h.indexOf('/js/sb-starfstok.js'), b = h.indexOf('supabase-js@2');
+    assert.ok(a > 0 && (b < 0 || a < b), f);
+  }
+});

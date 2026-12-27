@@ -7,6 +7,7 @@
 <meta name=viewport content="width=device-width,initial-scale=1">
 <title>Viðskiptavinir — Brunahólf</title>
 <script src="/js/islenskt-snid.js?v=20261224s"></script>
+<script src="/js/sb-starfstok.js?v=20261206a"></script><!-- 27.12.2026: starfsmannatákn á bein Supabase-köll; verkkaupi_-töflurnar eru lokaðar óinnskráðum -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
 *{box-sizing:border-box}body{font:13px/1.5 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1a2233;margin:0;background:#0b1f42}
@@ -67,7 +68,7 @@ function stadaBadge(s){var m={'ógreitt':'o','ósent':'y','órukkað':'p'};retur
 function svarBadge(s){if(s==='ósvarað')return '<span class="b o">● ósvarað</span>';if(s==='engin póstur')return '';return '<span class="b g">✓ í lagi</span>';}
 async function load(){
  var r=await SB.from('verkkaupi_crm').select('*').eq('i_vidskiptaskra',true);
- if(r.error){document.getElementById('list').innerHTML='<div class=loading>Villa: '+r.error.message+'</div>';return;}
+ if(r.error){document.getElementById('list').innerHTML='<div class=loading>Náði ekki í viðskiptavinina. Skráðu þig inn og opnaðu síðuna aftur.</div>';return;}
  DATA=(r.data||[]).sort(function(a,b){return (b.krafa_kr||0)-(a.krafa_kr||0);});
  var tot=DATA.reduce(function(s,c){return s+(c.krafa_kr||0);},0);
  document.getElementById('sub').innerHTML='<b>'+DATA.length+'</b> fyrirtæki · útistandandi <b>'+kr(tot)+'</b>';
@@ -120,7 +121,8 @@ async function saveCur(){
  var fields=['verk_lysing','tilbod_info','work_arrangement','vandamal','next_action','draft'];
  var patch={};fields.forEach(function(f){var el=document.getElementById('f_'+f);if(el)patch[f]=el.value;});
  var st=document.getElementById('savest');st.textContent='Vista…';
- var r=await SB.from('verkkaupi_crm').update(patch).eq('kt',curKt);
+ var r=await SB.from('verkkaupi_crm').update(patch).eq('kt',curKt).select('kt');
+ if(!r.error&&!(r.data||[]).length)r.error={message:'breytingin vistaðist ekki'};
  if(r.error){st.textContent='Villa: '+r.error.message;return;}
  Object.assign(c,patch);st.textContent='✓ Vistað '+new Date().toLocaleTimeString('is-IS');
 }
