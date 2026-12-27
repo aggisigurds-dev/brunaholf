@@ -104,10 +104,9 @@ exports.handler = async (event) => {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-api-key': ANTHROPIC, 'anthropic-version': '2023-06-01' },
         body: JSON.stringify({
-          model: MODEL, max_tokens: 1500, system,
-          thinking: { type: 'disabled' },   // 27.12.2026: með hugsun tók svarið 20 s, of nálægt tímamörkunum. Sonnet 5.5 og nýrri hafna þessu
+          model: MODEL, max_tokens: 4000, system,   // hugsunin telst með; 27.12.2026: effort 'low' heldur svartímanum niðri (án hugsunar urðu spurningarnar bull)
           messages: [{ role: 'user', content: user }],
-          output_config: { format: { type: 'json_schema', schema: SCHEMA } },
+          output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
         }),
       });
       const j = await r.json().catch(() => ({}));
