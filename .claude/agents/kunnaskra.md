@@ -406,7 +406,17 @@ Spurning um Landspítalann (nýja, Hringbraut) sem snýst um stöðu, tölur eð
 | Slökkvitækjaþjónusta ÞG | `fyrirtaeki` 464 „ÞG verktakar" | ANNAÐ samband (tæki í þeirra húsum, review_note „Sannreynt 11.11.2026"). Ekki sameina við verkið |
 | Landspítali Fossvogi | `fyrirtaeki` 1911 | ANNAÐ verk (Einar, öryggisþjónusta) |
 | Verkeftirlit | COWI (Arnar Ingi Þórsson), um Hilmi hjá ÞG Verk | ekki kúnni; ekkert fer þangað nema Agnar eða Anni sendi |
+| Verkfundargerð MFK | ÞG Verk, vikulega á þriðjudögum kl. 09:00 (fundur 86 = 15.12.2026) | „Framvindukort MFK“ ber PRÓSENTUR ÞG á hverju svæði í 10.0 Brunaþéttingar. Þær eru tölur verkkaupa, ekki okkar: dr-house.md kafli C ber þær saman við stöðuskýrsluna (57 % á móti 79 % er vigtun, ekki vinna) og „Fundarblað (ÞG)“ í Skráningu býr til sama snið úr okkar talningu. Athugasemdir við fundargerðir fara ekki út án Agnars. [C#5313, C#5314, C#5315, C#5332] |
 Ekki stofna nýja kúnnaröð fyrir Landspítalann, COWI eða Nýjan Landspítala ohf. án orða Agnars: greiðandinn er ÞG verktakar.
+
+## Fjallaböðin Þjórsárdal — tímavinnuverk fyrir Jáverk (28.12.2026)
+Annað dæmi um verk sem er EKKI kúnni með eigin röð: greiðandinn er `customers_base` 850 „Jáverk ehf", kt. 701292-4809, og `fyrirtaeki` 820 er sá greiðandi
+(`er_i_thjonustu=false` þýðir hér ekki brottför — þetta er verkstaðakúnni, ekki ársskoðunarkúnni). Verkstaðurinn sjálfur er aðeins til í Tímaveru og `project_aliases`
+(„Fjallaböðin Þjórsárdal" ← „Fjallaböð JÁ Verk", id 35); ekki stofna `fyrirtaeki`-röð fyrir hann án orða Agnars (sama regla og fyrir Landspítalann).
+- Reikningurinn er mánaðardrög í `invoice_drafts` (`source=timavera`, `worksite_name` „Fjallaböðin Þjórsárdal"), tímar úr Tímaveru. Nóvember 2026 = #345, desember = #354.
+  Taxtarnir eru kúnnaminni (`scope='kunni'`, Charlize 4841), ekki í þessari skrá.
+- Mælt 28.12.2026: á #345 hangir `payday_invoice_id` 131028 þótt staðan sé `draft`. Skoðaðu það áður en nýr reikningur er gerður svo hann verði ekki tvítak.
+- Tímar úr hráu töflunni `timavera_hratt`, sjá `gagnaleidslur.md`. [C#5333]
 
 ## Breyting á kt, nafni og heimilisfangi fyrirtækis — sjálfvirk keðja og viðvörun (23.11.2026)
 Þú átt greiðandann (`customers_base`) og kt. Starfsfólk breytir aðeins reitnum á fyrirtækjaspjaldinu; kveikjur á `fyrirtaeki` (`sql/2026-11-23_kt_breyting_faerist.sql`, `sql/2026-11-23_audkenni_vidvorun.sql` í slokkvitaeki) færa `customer_base_id` og allt sem hangir á honum, nafn á skjöl/mál/CRM/tæki/eigin greiðanda og heimilisfang á eigin greiðanda. `customer_id` (fyrirtaeki.id) breytist ALDREI. Greiðandi er færður AÐEINS ef kt hans = kt staðarins og enginn annar staður deilir honum — rekstrarfélög, deildir greiðendur og „annar greiðandi“ (verkstaður → móðurfélag) eru þitt og Agnars: sjáðu `select * from v_audkenni_vidvaranir;` og `select audkenni_afleidingar(<id>, …)`. Aldrei sameina félög án Agnars. Rofi: `app_kv.kt_breyting_sjalfvirk.virkt`. Leiðarvísir og Óðinn regla 51: `docs/BREYTA-AUDKENNUM-FYRIRTAEKIS.md`.
