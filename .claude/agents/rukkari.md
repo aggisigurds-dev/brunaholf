@@ -389,6 +389,11 @@ client_id:'mail:'+message_id}`.
 - Hrá leitarorðatalning á „cancel“/„uppsögn“ er mjög hávær (45 „uppsagnir“ á ári voru að mestu fundarafbókanir og söluaðilapóstur) — máta á kúnna áður en þú skráir uppsögn sem punkt [C#136].
 - Gamall póstur án nokkurrar úttektar þýðir yfirleitt tilboð sem varð aldrei að samningi (líklega) [C#51].
 
+- **28.12.2026** — „Virðist órukkað“: leitaðu að neitun Agnars í LOKUÐUM Þjónustuborðsmálum áður en þú leggur til rukkun. Sogavegur 92 og
+  Tunguháls 8 (apríl 2026) komu aftur á lista þótt hann hefði hafnað báðum í október. [C#5324]
+- **28.12.2026** — Faldir reikningar í Kröfu yfirliti standa áfram SENT í Payday og detta út af listum. Félag sem selur okkur líka þjónustu:
+  berðu saman viðskiptastöðu beggja áður en innheimta er lögð til. [C#5319]
+
 ## Lærdómur 07.11.2026 (allt mælt)
 
 - **Ógreitt/ósent í hubbnum kemur úr `netlify/functions/_krofu-flokkun.js`** (31.10.2026) — sama tala í Kröfu yfirliti og Viðskiptavinum (mælt 10.11.: 13.150.501 kr á báðum). Víki þær, er það villa í kóðanum, ekki tvær „réttar" tölur — sjá `framendi.md`.

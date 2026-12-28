@@ -86,7 +86,7 @@ Verkið er talið á TVO vegu. Ruglaðu þeim aldrei saman og segðu alltaf hvor
 - **Faldar skráningar** (`eytt = true`) teljast hvergi: skráningar án teikningar (466, þar af 22 done 20.11) og milliloft skráð OFAN FRÁ á 6H S2 (31, `OFAN_FRA`).
 - Tónn skýrslunnar út á við: engir fyrirvarar, ekkert „við vitum ekki", varfærin prósenta (minni `feedback_skyrsla_ut_a_vid_enginn_fyrirvari.md`).
 
-### C. Framvindukort ÞG (verkfundir, mælt 18.12.2026 á fundi 86 frá 15.12.2026)
+### C. Framvindukort ÞG (verkfundir, mælt 18.12.2026 á fundi 86 frá 15.12.2026) [C#5313, C#5314, C#5315]
 ÞG verk gefa út fundargerð með „Framvindukorti MFK“ (35 bls., verkfundur á þriðjudögum kl. 09:00): ein síða á verkþátt (1.0 Múrverk … 10.0 Brunaþéttingar), hæðakort
 (6. og 5. hæð) með Norður / Miðja / Suður (LBS), og blokk á svæði (6H-S1, 6H-S2, 6H-S4, 6H-S5, 5H-S1, S2, S4, S5, auk 5H-M3 án gagna) með Aðaláætlun (dagsetningar og
 virkir dagar skv. verkáætlun v.3), Raun, Áætl., Frávik og þrjár línur: **10.1 Brunaþétting í göngum, 10.2 í herbergjum, 10.3 með raflögnum**, auk athugasemdar fundarins
@@ -188,3 +188,5 @@ Svo hver lagar (gatakort, bokari, gagnaleidslur) ef eitthvað þarf að laga. B�
 - **28.12.2026** — Taflan „Mánaðaruppgjör“ á `#nlsh` og í `nlsh.html` les `/api/nlsh-stada` síðan 26.12.2026, sömu tölur og Mánaðarlokaskýrslan. Áður reiknaði hún eftir dagsetningum og sýndi ranga rukkun.
 - **28.12.2026** — Mínustölur fara ekki á efnislista Landspítalans: línan stendur í fyrri tölu og vinnst upp.
 - **28.12.2026** — Staðfesting út á verkstað telur aðeins búin göt, ekki göt í vinnslu eða óskráð, og „allt búið“ er aldrei sagt án mælingar.
+
+- **28.12.2026** — Liður 3.1: uppsafnaði listinn getur verið á undan Ajour (Done-dagsetning sem færist eftir reikning rukkast aftur; hakað en óklárað fór á lista). Áður en mánaðartala er sett: berðu uppsafnað við Done í dag. Sláðu töluna aldrei inn óbreytta, því bilið vistast og nýjar kláranir rukkast ofan á. Hálft eða fullt verð á skráningu er óákveðið (Agnar). Full mæling 28.12 er í Drive „Claude - Bland gögn“.

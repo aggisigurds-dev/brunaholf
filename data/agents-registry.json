@@ -221,12 +221,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/anastasia.md",
-     "uppfaert": "2026-12-24",
-     "linur": 68
+     "uppfaert": "2026-12-28",
+     "linur": 72
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "anastasia",
@@ -326,7 +326,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/agents/arnold.md",
      "uppfaert": "2026-12-28",
-     "linur": 147
+     "linur": 154
     }
    ],
    "afbrigdi": [],
@@ -895,12 +895,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/birgdastjori.md",
-     "uppfaert": "2026-12-24",
-     "linur": 121
+     "uppfaert": "2026-12-28",
+     "linur": 122
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "vorubirgdir",
@@ -1079,7 +1079,7 @@
      "repo": "brunaholf",
      "path": ".claude/agents/bokari.md",
      "uppfaert": "2026-12-28",
-     "linur": 850
+     "linur": 854
     }
    ],
    "afbrigdi": [],
@@ -1460,7 +1460,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/agents/bord-flettur.md",
      "uppfaert": "2026-12-28",
-     "linur": 938
+     "linur": 943
     }
    ],
    "afbrigdi": [],
@@ -1830,12 +1830,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/center-hotel.md",
-     "uppfaert": "2026-12-27",
-     "linur": 290
+     "uppfaert": "2026-12-28",
+     "linur": 292
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-27",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "rekstrarfelog",
@@ -1898,12 +1898,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/dolph-lundgren.md",
-     "uppfaert": "2026-12-24",
-     "linur": 91
+     "uppfaert": "2026-12-28",
+     "linur": 96
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": []
   },
   {
@@ -1975,7 +1975,7 @@
      "repo": "brunaholf",
      "path": ".claude/agents/dr-house.md",
      "uppfaert": "2026-12-28",
-     "linur": 189
+     "linur": 193
     }
    ],
    "afbrigdi": [],
@@ -2043,7 +2043,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/agents/elon-musk.md",
      "uppfaert": "2026-12-28",
-     "linur": 478
+     "linur": 508
     }
    ],
    "afbrigdi": [],
@@ -2219,7 +2219,7 @@
      "repo": "brunaholf",
      "path": ".claude/agents/endurskodandi.md",
      "uppfaert": "2026-12-28",
-     "linur": 236
+     "linur": 238
     }
    ],
    "afbrigdi": [],
@@ -2305,7 +2305,7 @@
      "repo": "brunaholf",
      "path": ".claude/agents/framendi.md",
      "uppfaert": "2026-12-28",
-     "linur": 609
+     "linur": 610
     }
    ],
    "afbrigdi": [],
@@ -2554,7 +2554,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/agents/fyrirtaeki.md",
      "uppfaert": "2026-12-28",
-     "linur": 157
+     "linur": 165
     }
    ],
    "afbrigdi": [],
@@ -2652,7 +2652,7 @@
      "repo": "brunaholf",
      "path": ".claude/agents/gagnaleidslur.md",
      "uppfaert": "2026-12-28",
-     "linur": 674
+     "linur": 678
     }
    ],
    "afbrigdi": [],
@@ -2949,12 +2949,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/gatakort.md",
-     "uppfaert": "2026-12-24",
+     "uppfaert": "2026-12-28",
      "linur": 234
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "gatakort-kredit",
@@ -3283,7 +3283,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/agents/innkaupabokari.md",
      "uppfaert": "2026-12-28",
-     "linur": 101
+     "linur": 102
     }
    ],
    "afbrigdi": [],
@@ -3366,12 +3366,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/jarvis.md",
-     "uppfaert": "2026-12-24",
-     "linur": 367
+     "uppfaert": "2026-12-28",
+     "linur": 368
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "dagurinn",
@@ -3592,12 +3592,12 @@
     {
      "repo": "kjarni",
      "path": ".claude/agents/johnny.md",
-     "uppfaert": "2026-12-26",
-     "linur": 82
+     "uppfaert": "2026-12-28",
+     "linur": 84
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-26",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "slokkvitaeki:/kjarni/apex-constructions",
@@ -3687,8 +3687,8 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/joker.md",
-     "uppfaert": "2026-12-24",
-     "linur": 749
+     "uppfaert": "2026-12-28",
+     "linur": 754
     }
    ],
    "afbrigdi": [
@@ -3717,7 +3717,7 @@
      ]
     }
    ],
-   "uppfaert": "2026-12-25",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "vefryni",
@@ -4281,8 +4281,8 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/kodafraedingur.md",
-     "uppfaert": "2026-12-24",
-     "linur": 149
+     "uppfaert": "2026-12-28",
+     "linur": 151
     }
    ],
    "afbrigdi": [
@@ -4312,7 +4312,7 @@
      ]
     }
    ],
-   "uppfaert": "2026-12-25",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "uppferslubord",
@@ -4479,14 +4479,14 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/kunnaskra.md",
-     "uppfaert": "2026-12-24",
-     "linur": 448
+     "uppfaert": "2026-12-28",
+     "linur": 467
     },
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/kunnaskra.md",
      "uppfaert": "2026-12-28",
-     "linur": 405
+     "linur": 410
     }
    ],
    "afbrigdi": [
@@ -4761,12 +4761,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/logfraedingur.md",
-     "uppfaert": "2026-12-24",
-     "linur": 107
+     "uppfaert": "2026-12-28",
+     "linur": 108
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "tilbodhub",
@@ -4796,7 +4796,7 @@
    "rodd": "Natalie Portman",
    "flokkur": "rodd",
    "svid": null,
-   "lysing": "Natalie 🌸 — staðreyndayfirferð 2025–26: ber saman það sem kerfið SEGIR og það sem er RAUNVERULEGA í gögnunum og skrifar niðurstöðuna á factcheck_bord. Notaðu þegar tveir aðilar segja sitt hvað (kerfið vs Payday, skýrsla vs reikningur, Drive vs Supabase); kallaðu á hana sjálfur, án þess að Agnar nefni hana, þegar tala á skjá, skýrslu og reikningi á að stemma. Vinnur með charlize (þekkingin) og söru (skýrslurnar). Sérfræðingur í ársskoðunarlistanum (frá 20.10.2026): hverjir eru í þjónustu, rangt skráðir í/úr þjónustu, „alls ekki í þjónustu“, „búið að fara til“, hvaða staðir tilheyra hvaða rekstrarfélagi — TILLAGA, tekur aldrei neinn úr þjónustu sjálf. LES OG MÆLIR — leiðréttir aldrei gögn.",
+   "lysing": "Natalie 🌸 — staðreyndayfirferð: ber saman það sem kerfið SEGIR og það sem er RAUNVERULEGA í gögnunum og skrifar niðurstöðuna á factcheck_bord. Kallaðu á hana sjálfur þegar tala á skjá, skýrslu og reikningi á að stemma (T=S=I). Sérfræðingur í ársskoðunarlistanum: hver er í þjónustu, rangt skráður eða „búið að fara“ — TILLAGA, tekur engan úr þjónustu. LES OG MÆLIR, leiðréttir aldrei gögn. Afrit → villuleit.",
    "serhaefing": [
     "Staðreyndayfirferð 2025–26: ber saman það sem kerfið SEGIR og það sem er í gögnunum",
     "Skrifar niðurstöðuna á factcheck_bord",
@@ -4804,26 +4804,21 @@
    ],
    "kveikjuord": [
     "stemmir þetta",
-    "er þetta rétt",
     "factcheck",
-    "farðu yfir árið",
-    "hvað er satt",
     "T=S=I",
     "tækjafjöldi stemmir ekki",
-    "full audit",
-    "truthcheck",
-    "fölsk staðreynd",
-    "false-fact",
-    "kt-flakk",
     "misræmi",
+    "kt-flakk",
     "í þjónustu",
-    "þjónustulisti",
     "ársskoðunarlistinn",
     "alls ekki í þjónustu",
     "ranglega skráð",
     "búið að fara",
     "rekstrarfélag",
-    "hreinsa listann"
+    "year_factcheck",
+    "trio",
+    "skoda.html",
+    "Skoðanir"
    ],
    "aldrei": [
     "Leiðrétta gögn",
@@ -4845,41 +4840,18 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/natalie.md",
-     "uppfaert": "2026-11-16",
-     "linur": 304,
+     "uppfaert": "2026-12-28",
+     "linur": 385,
      "afrit": true
     },
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/natalie.md",
      "uppfaert": "2026-12-28",
-     "linur": 366
+     "linur": 383
     }
    ],
-   "afbrigdi": [
-    {
-     "repo": "slokkvitaeki",
-     "lysing": "Natalie 🌸 — staðreyndayfirferð: ber saman það sem kerfið SEGIR og það sem er RAUNVERULEGA í gögnunum og skrifar niðurstöðuna á factcheck_bord. Kallaðu á hana sjálfur þegar tala á skjá, skýrslu og reikningi á að stemma (T=S=I). Sérfræðingur í ársskoðunarlistanum: hver er í þjónustu, rangt skráður eða „búið að fara“ — TILLAGA, tekur engan úr þjónustu. LES OG MÆLIR, leiðréttir aldrei gögn. Afrit → villuleit.",
-     "kveikjuord": [
-      "stemmir þetta",
-      "factcheck",
-      "T=S=I",
-      "tækjafjöldi stemmir ekki",
-      "misræmi",
-      "kt-flakk",
-      "í þjónustu",
-      "ársskoðunarlistinn",
-      "alls ekki í þjónustu",
-      "ranglega skráð",
-      "búið að fara",
-      "rekstrarfélag",
-      "year_factcheck",
-      "trio",
-      "skoda.html",
-      "Skoðanir"
-     ]
-    }
-   ],
+   "afbrigdi": [],
    "uppfaert": "2026-12-28",
    "sidur": [
     {
@@ -4987,7 +4959,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/agents/netvordur.md",
      "uppfaert": "2026-12-28",
-     "linur": 166
+     "linur": 169
     }
    ],
    "afbrigdi": [],
@@ -5966,8 +5938,8 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/rukkari.md",
-     "uppfaert": "2026-12-24",
-     "linur": 490
+     "uppfaert": "2026-12-28",
+     "linur": 495
     },
     {
      "repo": "slokkvitaeki",
@@ -6310,7 +6282,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/agents/sala-reikningar.md",
      "uppfaert": "2026-12-28",
-     "linur": 1422
+     "linur": 1467
     }
    ],
    "afbrigdi": [],
@@ -6735,12 +6707,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/sara-coworker.md",
-     "uppfaert": "2026-12-24",
-     "linur": 358
+     "uppfaert": "2026-12-28",
+     "linur": 360
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "skodanir",
@@ -6870,12 +6842,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/sara-organizer.md",
-     "uppfaert": "2026-12-24",
-     "linur": 352
+     "uppfaert": "2026-12-28",
+     "linur": 355
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "leidsogn",
@@ -7613,12 +7585,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/thema.md",
-     "uppfaert": "2026-12-24",
-     "linur": 188
+     "uppfaert": "2026-12-28",
+     "linur": 189
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "settings",
@@ -7686,12 +7658,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/thjonustugatt.md",
-     "uppfaert": "2026-12-24",
-     "linur": 142
+     "uppfaert": "2026-12-28",
+     "linur": 147
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "br-thjonustugatt",
@@ -8603,6 +8575,11 @@
     "greina búnað",
     "lesa teikninguna",
     "hvar eru tækin á teikningunni",
+    "púsla teikningum",
+    "sameina teikningar",
+    "finna brunakerfið",
+    "skynjarar á teikningu",
+    "haka við á teikningu",
     "staðsetja slökkvitækin",
     "TurboPaint",
     "Turbo",
@@ -8634,8 +8611,8 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/arnold/SKILL.md",
-     "uppfaert": "2026-12-26",
-     "linur": 117
+     "uppfaert": "2026-12-28",
+     "linur": 119
     },
     {
      "repo": "notandi",
@@ -8645,7 +8622,7 @@
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-26",
+   "uppfaert": "2026-12-28",
    "sidur": []
   },
   {
@@ -9313,12 +9290,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/fact-check/SKILL.md",
-     "uppfaert": "2026-12-24",
-     "linur": 141
+     "uppfaert": "2026-12-28",
+     "linur": 146
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": []
   },
   {
@@ -9386,12 +9363,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/frontend-profiler/SKILL.md",
-     "uppfaert": "2026-12-24",
-     "linur": 142
+     "uppfaert": "2026-12-28",
+     "linur": 167
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": []
   },
   {
@@ -9426,12 +9403,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/gata-manadarlok/SKILL.md",
-     "uppfaert": "2026-12-24",
-     "linur": 108
+     "uppfaert": "2026-12-28",
+     "linur": 110
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": []
   },
   {
@@ -10358,12 +10335,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/sannreyna-fyrirtaeki/SKILL.md",
-     "uppfaert": "2026-12-24",
-     "linur": 165
+     "uppfaert": "2026-12-28",
+     "linur": 170
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": []
   },
   {
@@ -10919,12 +10896,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/variant-analysis/SKILL.md",
-     "uppfaert": "2026-12-24",
-     "linur": 201
+     "uppfaert": "2026-12-28",
+     "linur": 206
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "jarvis-villuleit",
@@ -11006,8 +10983,8 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/verkefnalisti/SKILL.md",
-     "uppfaert": "2026-12-24",
-     "linur": 82
+     "uppfaert": "2026-12-28",
+     "linur": 90
     },
     {
      "repo": "kjarni",
@@ -11017,7 +10994,7 @@
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": []
   },
   {
@@ -11139,12 +11116,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/vinnublad-i-reikning/SKILL.md",
-     "uppfaert": "2026-12-24",
-     "linur": 184
+     "uppfaert": "2026-12-28",
+     "linur": 185
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": []
   },
   {
@@ -20535,6 +20512,7 @@
  ],
  "kjarni_afrit_sleppt": [
   "adstod.md",
+  "anastasia.md",
   "arnold.md",
   "birgdastjori.md",
   "black-widow.md",

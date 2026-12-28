@@ -197,7 +197,7 @@ for several Supabase tables this app reads:
   taflan 16 úreltar raðir, 104 klst. (feb. 2026 89,2 · apr. 9,0 · maí 5,5 · jún. 0,4; mest Fjarðagata 24.–27.2., þar
   sem upphaflega stimplunin og leiðrétta færslan standa báðar). Að færa lesara yfir breytir tímum á kröfum: ákvörðun Agnars. Öryggisþak: tómt eða hálfsótt svar merkir aldrei heilan glugga horfinn (>30 % og >20
   færslur → sleppt, `stodvad` í svarinu). Skema og afturköllun: `sql/2026-12-11_timavera_hratt.sql`. Próf:
-  `test/timavera-hratt.test.js`. Gamla hrátaflan `timavera_worklogs` (júlí 2026, hrá JSON með símanúmerum) er ekki
+  `test/timavera-hratt.test.js`. [C#5329] Gamla hrátaflan `timavera_worklogs` (júlí 2026, hrá JSON með símanúmerum) er ekki
   notuð; opna lesreglan á henni var tekin af sama dag.
   **Gangurinn — hrá Tímavera vs rukkað (17.12.2026, Agnar: „analyser úr hráu Tímaveru-innsoginu fyrir allt 2026, sjá hvort eitthvað
   sé órukkað" og „sjá ganginn hjá Brunahólfi").** `GET /api/verkkaupar?timavera_orukkad=1&ar=` (opið eins og `timavera_master`, svo
@@ -673,3 +673,5 @@ uppfærist úr Ajour með `luna-bridge/ajour-export-allt.js --project NLSH --no-
 3. Villa eða gat sem þú finnur: LAGAÐU það sjálfur ef það er innan verksins sem þú ert í og lagfæringin er afturkræf (prófa, segja frá í lokasvari). Verkefnalistinn er listi Agnars — stofnaðu röð þar AÐEINS ef hann biður um það, eða mest EINA á lotu fyrir það sem er utan verksins og of stórt til að laga núna (skrá:lína og sönnun). Annað fer í lokasvarið og charlize_knowledge, ekki á listann. (Agnar 16.11.2026: „setja allt á verkefnalista í stað þess að laga það“ · „ég vil geta sett á verkefnalista en ekki að ég fái mörg hundruð atriði á móti“; mælt: 137 ný verk á 14 dögum, 21 kláruð.)
 4. Áður en lotu lýkur: hvað veit ég núna sem næsta lota veit ekki? → charlize_knowledge (1–5 færslur), kúnnafróðleikur → scope 'kunni' með kennitölu.
 5. Boðhlaup (Agnar 04.11.2026): keflið fellur ALDREI á jörðina. Fáirðu verk utan þíns sviðs vinnurðu það ekki þegjandi og sleppir því ekki — þú réttir það eiganda síðunnar/gagnanna (síðukort, gagnakort, Tengsl) með einni línu um hvað er beðið um og hvað þú veist þegar, og segir Agnari hver tók við. Finnist enginn eigandi tekur jarvis við og skráir gat.
+
+- **28.12.2026** — luna-bridge: skeyti stærra en lestrarbitinn (10 MB) hvarf þegjandi úr póstinnsoginu (lagað 28.12, próf í luna-bridge/test). Vanti póst: berðu saman Message-ID við Thunderbird áður en tala er sögð — flýtitalning sagði 29 þegar 2 vantaði.
