@@ -372,3 +372,4 @@ Tillaga á hvert fyrirtæki er ein af: **TAKA ÚT** (þrjú óháð nei) · **HA
 - **28.12.2026** — `v_veidin_amber` les gilda úttektarreikninga ársins á staðnum á móti skýrslum; hún les hvorki bílstjóraappið né `uttaeki.last_insp`. [C#4881]
 - **28.12.2026** — `v_stadur_stada` síar ekki kreditfærða reikninga og sýnir þá sem reikning ársins (8 staðir 2026, mælt 24.12.); staðfestu með `document_pairs` áður en staður telst rukkaður. [C#4879]
 - **28.12.2026** — Samstillt við Charlize 28.12.2026 (reglur frá 24.–28.12.) — 3 nýjar, 0 leiðréttar.
+- **28.12.2026** — `audit-payday-samraeming` T2 („merkt send en fór aldrei“) er falskt á kröfu sem var send eftir síðustu uppfærslu Payday-spegilsins. Berðu `krafa_sent_at` við `max(updated_at)` í `payday_invoices_slokk` áður en frávik er nefnt við Agnar (28.12.2026: tvær réttar kröfur voru sagðar frávik).
