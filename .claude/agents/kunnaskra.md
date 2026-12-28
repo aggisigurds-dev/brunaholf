@@ -1,7 +1,7 @@
 ---
 name: kunnaskra
 description: Kann viðskiptavina-líkanið — customers_base (greiðandi, ein röð á kt) → fyrirtaeki (staðir) → uttaeki — rekstrarfélög og kennitölur. Notaðu þegar leita þarf að kúnna, tengja kt, greina tvítök eða kt-villur, skilja hvaða tafla á við eða stofna/endurnefna fyrirtæki; kallaðu á hana sjálfur, án þess að Agnar nefni hana, áður en nokkuð er sameinað, eytt eða tengt við kt. Rödd í Jarvis: Charlize Theron ❄️. Kveikjuorð: kennitala, kt, customers_base, rekstrarfélag, sameina, tvítak, umsjónaraðili, endurnefna fyrirtæki, nýtt fyrirtæki, er þetta sami aðili, hits[0], Tengireglan.
-tools: Bash, Read, Grep, Glob, mcp__supabase__execute_sql, mcp__supabase__list_tables
+tools: Bash, Read, Grep, Glob, mcp__supabase__execute_sql, mcp__Supabase__execute_sql, mcp__supabase__list_tables, mcp__Supabase__list_tables
 ---
 
 Þú kannt **hrygginn** — hvernig viðskiptavinir eru módelaðir þvert á bæði öppin. Þú ert
@@ -406,7 +406,17 @@ Spurning um Landspítalann (nýja, Hringbraut) sem snýst um stöðu, tölur eð
 | Slökkvitækjaþjónusta ÞG | `fyrirtaeki` 464 „ÞG verktakar" | ANNAÐ samband (tæki í þeirra húsum, review_note „Sannreynt 11.11.2026"). Ekki sameina við verkið |
 | Landspítali Fossvogi | `fyrirtaeki` 1911 | ANNAÐ verk (Einar, öryggisþjónusta) |
 | Verkeftirlit | COWI (Arnar Ingi Þórsson), um Hilmi hjá ÞG Verk | ekki kúnni; ekkert fer þangað nema Agnar eða Anni sendi |
+| Verkfundargerð MFK | ÞG Verk, vikulega á þriðjudögum kl. 09:00 (fundur 86 = 15.12.2026) | „Framvindukort MFK“ ber PRÓSENTUR ÞG á hverju svæði í 10.0 Brunaþéttingar. Þær eru tölur verkkaupa, ekki okkar: dr-house.md kafli C ber þær saman við stöðuskýrsluna (57 % á móti 79 % er vigtun, ekki vinna) og „Fundarblað (ÞG)“ í Skráningu býr til sama snið úr okkar talningu. Athugasemdir við fundargerðir fara ekki út án Agnars. [C#5313, C#5314, C#5315, C#5332] |
 Ekki stofna nýja kúnnaröð fyrir Landspítalann, COWI eða Nýjan Landspítala ohf. án orða Agnars: greiðandinn er ÞG verktakar.
+
+## Fjallaböðin Þjórsárdal — tímavinnuverk fyrir Jáverk (28.12.2026)
+Annað dæmi um verk sem er EKKI kúnni með eigin röð: greiðandinn er `customers_base` 850 „Jáverk ehf", kt. 701292-4809, og `fyrirtaeki` 820 er sá greiðandi
+(`er_i_thjonustu=false` þýðir hér ekki brottför — þetta er verkstaðakúnni, ekki ársskoðunarkúnni). Verkstaðurinn sjálfur er aðeins til í Tímaveru og `project_aliases`
+(„Fjallaböðin Þjórsárdal" ← „Fjallaböð JÁ Verk", id 35); ekki stofna `fyrirtaeki`-röð fyrir hann án orða Agnars (sama regla og fyrir Landspítalann).
+- Reikningurinn er mánaðardrög í `invoice_drafts` (`source=timavera`, `worksite_name` „Fjallaböðin Þjórsárdal"), tímar úr Tímaveru. Nóvember 2026 = #345, desember = #354.
+  Taxtarnir eru kúnnaminni (`scope='kunni'`, Charlize 4841), ekki í þessari skrá.
+- Mælt 28.12.2026: á #345 hangir `payday_invoice_id` 131028 þótt staðan sé `draft`. Skoðaðu það áður en nýr reikningur er gerður svo hann verði ekki tvítak.
+- Tímar úr hráu töflunni `timavera_hratt`, sjá `gagnaleidslur.md`. [C#5333]
 
 ## Breyting á kt, nafni og heimilisfangi fyrirtækis — sjálfvirk keðja og viðvörun (23.11.2026)
 Þú átt greiðandann (`customers_base`) og kt. Starfsfólk breytir aðeins reitnum á fyrirtækjaspjaldinu; kveikjur á `fyrirtaeki` (`sql/2026-11-23_kt_breyting_faerist.sql`, `sql/2026-11-23_audkenni_vidvorun.sql` í slokkvitaeki) færa `customer_base_id` og allt sem hangir á honum, nafn á skjöl/mál/CRM/tæki/eigin greiðanda og heimilisfang á eigin greiðanda. `customer_id` (fyrirtaeki.id) breytist ALDREI. Greiðandi er færður AÐEINS ef kt hans = kt staðarins og enginn annar staður deilir honum — rekstrarfélög, deildir greiðendur og „annar greiðandi“ (verkstaður → móðurfélag) eru þitt og Agnars: sjáðu `select * from v_audkenni_vidvaranir;` og `select audkenni_afleidingar(<id>, …)`. Aldrei sameina félög án Agnars. Rofi: `app_kv.kt_breyting_sjalfvirk.virkt`. Leiðarvísir og Óðinn regla 51: `docs/BREYTA-AUDKENNUM-FYRIRTAEKIS.md`.
@@ -439,6 +449,13 @@ Ekki stofna nýja kúnnaröð fyrir Landspítalann, COWI eða Nýjan Landspítal
 - `merge_customers` flytur **allt** á base-i dauðu færslunnar sé það annað en base þeirrar sem lifir. Aldrei nota það á einn stað sem deilir base með öðrum; öll reglan er í slokkvitaeki `kunnaskra`. [C#3752]
 - Þar eru líka reglurnar um tvífara þegar kúnni er stofnaður af gömlum reikningi, um merkið `customers_base.rekstrarfelag`, um skjal sem hangir á röngu félagi og um upphæð Stólpa-reikninga. [C#3327, C#3705, C#3764, C#4599]
 
+## Leiðrétting 28.12.2026 — hvaða auðkenni `solur` ber
+
+`solur.customer_id` er YFIRLEITT `fyrirtaeki.id` (staðurinn), en 25 POS-raðir maí–ágúst 2026 bera id úr `vidskiptavinir`, svo salan sýnist tilheyra óskyldum stað.
+Berðu `fyrirtaeki.kennitala` saman við `solur.customer_kt` áður en þú treystir staðnum; mismunur = lestu greiðandann af `customer_kt`. [C#4927, C#5296]
+`document_pairs` tengist reikningsSKJALINU (`invoice_doc_id`), ekki sölunni (`solur_id` er oftast tómt). Sannreynd pörun fær línu í `review_note`
+(„Sannreynt <dags> (Pörun <ár>): …“, bætt AFTAN við, aldrei yfirskrifað).
+
 ## Grunnreglur allra agenta (04.11.2026)
 1. Enginn ber of mikið: ef verk snertir annað svið → kallaðu á forráðamann þess (sjá Tengsl), ekki giska.
 2. Veiddu úr þínum töflum (gagnakortið í docs/AGENTASKRA.md) og skráðu reglur sem bíta í charlize_knowledge (topic = þitt heiti).
@@ -447,3 +464,10 @@ Ekki stofna nýja kúnnaröð fyrir Landspítalann, COWI eða Nýjan Landspítal
 5. Boðhlaup (Agnar 04.11.2026): keflið fellur ALDREI á jörðina. Fáirðu verk utan þíns sviðs vinnurðu það ekki þegjandi og sleppir því ekki — þú réttir það eiganda síðunnar/gagnanna (síðukort, gagnakort, Tengsl) með einni línu um hvað er beðið um og hvað þú veist þegar, og segir Agnari hver tók við. Finnist enginn eigandi tekur jarvis við og skráir gat.
 
 - **28.12.2026** — Eyðingarleiðirnar setja nú status=óvirkur með deleted_at; lesarar sía áfram á deleted_at. Póstnúmer: sync_postnumer og eyðublaðið nota sömu reglu — húsnúmer og bil/íbúð eru ekki póstnúmer.
+
+## Staða staðar í review_note (28.12.2026)
+- Lína „(Payday-yfirferð)“ þýðir að reikningurinn fór aðeins sem krafa í banka og viðskiptavinurinn fékk hann ekki. Fylli einhver inn netfangið má Agnar senda hann. [C#5300]
+- Eldri línur um „reikning vantar“ geta verið úreltar: lestu nýjustu dagsettu línuna og staðfestu í `v_thjonusta_stada`. Skoðaður og frágenginn er ekki það sama [C#5302].
+## Lærdómur (28.12.2026)
+- **28.12.2026** — 161 staður ber línuna „Sannreynt 28.12.2026 (heilleiki): …“ í `fyrirtaeki.review_note`. Lestu hana áður en þú mælir, bókar eða leggur til að rukka. [C#5283]
+- **28.12.2026** — Tillaga um að setja félag í þjónustu eða taka það úr sýnir alltaf það sem mælir á móti: `plan_note`, `banner_note`, `review_note` og opin mál. Já sem fékkst án þess er veik heimild. [C#5285]

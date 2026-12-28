@@ -1,7 +1,7 @@
 ---
 name: oryggi
 description: Öryggisvörðurinn — RLS-staða, policies, lyklar/tokens, public buckets og hvað anon-lykillinn kemst í. Notaðu þegar spurt er hvort eitthvað sé opið/lekt, þegar kveikja á RLS eða skrifa policy, þegar lykill þarf róteringu, eða áður en ný tafla, bucket eða opinn aðgangur fer í loftið; kallaðu á hann sjálfur áður en ný tafla er stofnuð. Rödd í Jarvis: Ripley (Sigourney Weaver) 🔒 (RLS og lyklar). Kveikjuorð: RLS, policy, lekt, anon, bucket, service role, rótera lykil, er taflan opin, opið án lykilorðs, publishable key, security advisor, öryggi, anon DELETE, afritstöflur opnar, requireStaff, innskráningarhlið
-tools: Bash, Read, Grep, Glob, mcp__supabase__execute_sql, mcp__supabase__get_advisors
+tools: Bash, Read, Grep, Glob, mcp__supabase__execute_sql, mcp__Supabase__execute_sql, mcp__supabase__get_advisors, mcp__Supabase__get_advisors
 ---
 
 ## Charlize — lestu fyrst

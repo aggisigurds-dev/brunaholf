@@ -222,7 +222,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/agents/anastasia.md",
      "uppfaert": "2026-12-28",
-     "linur": 70
+     "linur": 72
     }
    ],
    "afbrigdi": [],
@@ -326,7 +326,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/agents/arnold.md",
      "uppfaert": "2026-12-28",
-     "linur": 152
+     "linur": 154
     }
    ],
    "afbrigdi": [],
@@ -1460,7 +1460,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/agents/bord-flettur.md",
      "uppfaert": "2026-12-28",
-     "linur": 939
+     "linur": 943
     }
    ],
    "afbrigdi": [],
@@ -1830,12 +1830,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/center-hotel.md",
-     "uppfaert": "2026-12-27",
-     "linur": 290
+     "uppfaert": "2026-12-28",
+     "linur": 292
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-27",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "rekstrarfelog",
@@ -1898,12 +1898,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/dolph-lundgren.md",
-     "uppfaert": "2026-12-24",
-     "linur": 91
+     "uppfaert": "2026-12-28",
+     "linur": 96
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": []
   },
   {
@@ -1975,7 +1975,7 @@
      "repo": "brunaholf",
      "path": ".claude/agents/dr-house.md",
      "uppfaert": "2026-12-28",
-     "linur": 191
+     "linur": 193
     }
    ],
    "afbrigdi": [],
@@ -2560,7 +2560,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/agents/fyrirtaeki.md",
      "uppfaert": "2026-12-28",
-     "linur": 160
+     "linur": 165
     }
    ],
    "afbrigdi": [],
@@ -2658,7 +2658,7 @@
      "repo": "brunaholf",
      "path": ".claude/agents/gagnaleidslur.md",
      "uppfaert": "2026-12-28",
-     "linur": 676
+     "linur": 678
     }
    ],
    "afbrigdi": [],
@@ -2955,12 +2955,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/gatakort.md",
-     "uppfaert": "2026-12-24",
+     "uppfaert": "2026-12-28",
      "linur": 234
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "gatakort-kredit",
@@ -3372,12 +3372,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/jarvis.md",
-     "uppfaert": "2026-12-24",
-     "linur": 367
+     "uppfaert": "2026-12-28",
+     "linur": 368
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "dagurinn",
@@ -3598,12 +3598,12 @@
     {
      "repo": "kjarni",
      "path": ".claude/agents/johnny.md",
-     "uppfaert": "2026-12-26",
-     "linur": 82
+     "uppfaert": "2026-12-28",
+     "linur": 84
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-26",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "slokkvitaeki:/kjarni/apex-constructions",
@@ -4485,14 +4485,14 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/kunnaskra.md",
-     "uppfaert": "2026-12-24",
-     "linur": 448
+     "uppfaert": "2026-12-28",
+     "linur": 467
     },
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/kunnaskra.md",
      "uppfaert": "2026-12-28",
-     "linur": 405
+     "linur": 410
     }
    ],
    "afbrigdi": [
@@ -4847,14 +4847,14 @@
      "repo": "brunaholf",
      "path": ".claude/agents/natalie.md",
      "uppfaert": "2026-12-28",
-     "linur": 375,
+     "linur": 385,
      "afrit": true
     },
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/natalie.md",
      "uppfaert": "2026-12-28",
-     "linur": 373
+     "linur": 383
     }
    ],
    "afbrigdi": [],
@@ -5944,8 +5944,8 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/rukkari.md",
-     "uppfaert": "2026-12-24",
-     "linur": 490
+     "uppfaert": "2026-12-28",
+     "linur": 495
     },
     {
      "repo": "slokkvitaeki",
@@ -6288,7 +6288,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/agents/sala-reikningar.md",
      "uppfaert": "2026-12-28",
-     "linur": 1463
+     "linur": 1467
     }
    ],
    "afbrigdi": [],
@@ -6713,12 +6713,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/sara-coworker.md",
-     "uppfaert": "2026-12-24",
-     "linur": 358
+     "uppfaert": "2026-12-28",
+     "linur": 360
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "skodanir",
@@ -6848,12 +6848,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/sara-organizer.md",
-     "uppfaert": "2026-12-24",
-     "linur": 352
+     "uppfaert": "2026-12-28",
+     "linur": 355
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "leidsogn",
@@ -7665,7 +7665,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/agents/thjonustugatt.md",
      "uppfaert": "2026-12-28",
-     "linur": 144
+     "linur": 147
     }
    ],
    "afbrigdi": [],
@@ -9409,12 +9409,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/gata-manadarlok/SKILL.md",
-     "uppfaert": "2026-12-24",
-     "linur": 108
+     "uppfaert": "2026-12-28",
+     "linur": 110
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": []
   },
   {
@@ -10342,7 +10342,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/skills/sannreyna-fyrirtaeki/SKILL.md",
      "uppfaert": "2026-12-28",
-     "linur": 168
+     "linur": 170
     }
    ],
    "afbrigdi": [],
@@ -10902,12 +10902,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/variant-analysis/SKILL.md",
-     "uppfaert": "2026-12-24",
-     "linur": 201
+     "uppfaert": "2026-12-28",
+     "linur": 206
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "jarvis-villuleit",
@@ -10989,8 +10989,8 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/verkefnalisti/SKILL.md",
-     "uppfaert": "2026-12-24",
-     "linur": 82
+     "uppfaert": "2026-12-28",
+     "linur": 90
     },
     {
      "repo": "kjarni",
@@ -11000,7 +11000,7 @@
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": []
   },
   {
@@ -20518,6 +20518,7 @@
  ],
  "kjarni_afrit_sleppt": [
   "adstod.md",
+  "anastasia.md",
   "arnold.md",
   "birgdastjori.md",
   "black-widow.md",

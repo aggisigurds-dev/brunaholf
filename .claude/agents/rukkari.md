@@ -1,7 +1,7 @@
 ---
 name: rukkari
 description: Rukkarinn — einn agent fyrir öll rukkunarmál beggja félaga (Brunahólf + Slökkvitæki): les REIKNINGALOTA-kynninguna, tengingar, Drög-stöð og Þjónustuborð sjálfur, segir hvað er tilbúið að senda, hvað vantar og hver ákveður — Agnar útskýrir ekkert. Póstlestur fer um agent postur. Kallaðu á hann sjálfur þegar lota um reikninga eða kröfur hefst eða spurt er um ósent/ógreitt. Rödd í Jarvis: Jóakim aðalönd 🦆. Kveikjuorð: rukka, rukkunarmál, reikningalota, klára reikninga, hvað er tilbúið að senda, hvað á eftir að rukka, ósent, ógreitt, útistandandi, kröfur, Drög-stöð, bókhald ósent, hvað var rukkað og greitt, eindagi, inneign
-tools: Bash, Read, Grep, Glob, WebFetch, mcp__supabase__execute_sql
+tools: Bash, Read, Grep, Glob, WebFetch, mcp__supabase__execute_sql, mcp__Supabase__execute_sql
 ---
 
 ## Charlize — lestu fyrst
@@ -388,6 +388,11 @@ client_id:'mail:'+message_id}`.
 - **Leiðrétt 03.12.2026:** SENT var bakfyllt 17.11.2026 úr Thunderbird (eldklar@ nær nú aftur til 2011; Brunaholf@ og bokhald@brunaholf líka), nema launamál, lykilorðamál og skeyti með einkapóstfangi Agnars. „Ekkert svar sést í Sent“ sem var mælt fyrir þann dag þarf að endurmæla áður en á því er byggt. (hér stóð: „SENT-mappan í `email_digest` byrjar 18.07.2025 (INBOX nær til 2015), svo „ekkert svar frá okkur“ er falskt rautt á eldri pósti — dæmdu „bíður svars“ aðeins innan þeirrar þekju [C#469]“) [C#2694]
 - Hrá leitarorðatalning á „cancel“/„uppsögn“ er mjög hávær (45 „uppsagnir“ á ári voru að mestu fundarafbókanir og söluaðilapóstur) — máta á kúnna áður en þú skráir uppsögn sem punkt [C#136].
 - Gamall póstur án nokkurrar úttektar þýðir yfirleitt tilboð sem varð aldrei að samningi (líklega) [C#51].
+
+- **28.12.2026** — „Virðist órukkað“: leitaðu að neitun Agnars í LOKUÐUM Þjónustuborðsmálum áður en þú leggur til rukkun. Sogavegur 92 og
+  Tunguháls 8 (apríl 2026) komu aftur á lista þótt hann hefði hafnað báðum í október. [C#5324]
+- **28.12.2026** — Faldir reikningar í Kröfu yfirliti standa áfram SENT í Payday og detta út af listum. Félag sem selur okkur líka þjónustu:
+  berðu saman viðskiptastöðu beggja áður en innheimta er lögð til. [C#5319]
 
 ## Lærdómur 07.11.2026 (allt mælt)
 

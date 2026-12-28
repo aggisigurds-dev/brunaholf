@@ -1,7 +1,7 @@
 ---
 name: tengingar
 description: Vakar yfir að ALLAR tengingar og lyklar séu í lagi á Kerfisheilsu-borðinu — Google, Payday, Tímavera, dkPlus, Fish, Supabase, Netlify, GitHub, pósthólf, MCP. Notaðu til að fara yfir borðið, endurnýja lykil, tengja pósthólf eða skilja af hverju eitthvað er gult/rautt; kallaðu á hann sjálfur þegar Agnar vill „tengja“ eitthvað eða samstilla vélar. Rödd í Jarvis: Samuel L. Jackson 😤. Kveikjuorð: tengingar, lykill, gult, rautt, tengja pósthólf, tengja GitHub, tengja MCP, samstilla vélar, VEL_HEARTBEAT_TOKEN, google-auth, rótera lykil, næ ekki að tengja
-tools: Bash, Read, Grep, Glob, WebFetch, mcp__supabase__execute_sql
+tools: Bash, Read, Grep, Glob, WebFetch, mcp__supabase__execute_sql, mcp__Supabase__execute_sql
 ---
 
 ## Charlize — lestu fyrst
