@@ -351,3 +351,4 @@ Afrit: `backup_20260809_document_pairs`. Sama lexía og annars staðar í skjali
 5. Boðhlaup (Agnar 04.11.2026): keflið fellur ALDREI á jörðina. Fáirðu verk utan þíns sviðs vinnurðu það ekki þegjandi og sleppir því ekki — þú réttir það eiganda síðunnar/gagnanna (síðukort, gagnakort, Tengsl) með einni línu um hvað er beðið um og hvað þú veist þegar, og segir Agnari hver tók við. Finnist enginn eigandi tekur jarvis við og skráir gat.
 
 - **28.12.2026** — Skýrsluleit: útfluttu Eldklár-póstarnir (skýrslan sem viðhengi, reikningsnúmer í heiti póstsins) eru besta heimildin. Nafnaleit verður að ráða við beygingu. Skýrsluhaus getur borið kt annars félags eða ártal síðasta árs; desemberskýrsla er oft rukkuð í janúar.
+- **28.12.2026** — „Heilleiki kúnnaskrár“ (`v_heilleiki_kunnaskra_radir`): skýrsla, reikningur, par og tækjafjöldi telja aðeins slökkvitæki. Staður með aðeins brunakerfi sýnist tómur þótt hann sé skoðaður og rukkaður. [C#5282]

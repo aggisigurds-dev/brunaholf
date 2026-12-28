@@ -451,3 +451,6 @@ Ekki stofna nýja kúnnaröð fyrir Landspítalann, COWI eða Nýjan Landspítal
 ## Staða staðar í review_note (28.12.2026)
 - Lína „(Payday-yfirferð)“ þýðir að reikningurinn fór aðeins sem krafa í banka og viðskiptavinurinn fékk hann ekki. Fylli einhver inn netfangið má Agnar senda hann. [C#5300]
 - Eldri línur um „reikning vantar“ geta verið úreltar: lestu nýjustu dagsettu línuna og staðfestu í `v_thjonusta_stada`. Skoðaður og frágenginn er ekki það sama [C#5302].
+## Lærdómur (28.12.2026)
+- **28.12.2026** — 161 staður ber línuna „Sannreynt 28.12.2026 (heilleiki): …“ í `fyrirtaeki.review_note`. Lestu hana áður en þú mælir, bókar eða leggur til að rukka. [C#5283]
+- **28.12.2026** — Tillaga um að setja félag í þjónustu eða taka það úr sýnir alltaf það sem mælir á móti: `plan_note`, `banner_note`, `review_note` og opin mál. Já sem fékkst án þess er veik heimild. [C#5285]
