@@ -3875,6 +3875,17 @@ function drawTimabokPage(doc, logo, name, month, rows, yfCfg){
   const rsPdf = tbkRowSplit(sorted, { on: t.on, thr: t.thr });   // per-röð ÐV/YF dálkar (65adc9e7)
   const nafn = e => String(e||'').replace(/(^|[\s-])(\p{Ll})/gu, (m, sp, ch) => sp + ch.toUpperCase());   // „lukasz“ → „Lukasz“ (aðeins birting)
   const hh = (txt, al) => ({ content: txt, styles: { halign: al || 'left' } });
+  // Eitt blað þegar það kemst fyrir (Agnar 28.12.2026: síðasti starfsmaðurinn datt einn á nýtt blað). Línubilið er reiknað út frá
+  // fjölda raða: fullt bil ef pláss er, annars þéttara, og letrið í 8 pt sem síðasta úrræði. Komist það samt ekki fyrir heldur
+  // skýrslan fullu bili á fleiri blöðum og samantektin helst heil. Hæð raðar í autoTable = letur × 1,15 + bil uppi og niðri.
+  const nEmp = Object.keys(t.byEmp).length, HAUS = 6.5 * 1.15 + 7, NEDST = 28;
+  const fast = (ty + 30) + HAUS + 20 + (t.on ? 34 : 0) + 38 + 22 + HAUS + NEDST + 4;   // allt nema raðirnar sjálfar
+  const kemst = (letur, bil, bilE) => fast + sorted.length * (letur * 1.15 + 2 * bil) + nEmp * (letur * 1.15 + 2 * bilE) <= H;
+  let letur = 9, bil = 8.5, bilE = 7;
+  for(const [l, minnst] of [[9, 3], [8, 2]]){
+    let p = 8.5; while(p > minnst && !kemst(l, p, Math.min(7, p))) p -= 0.25;
+    if(kemst(l, p, Math.min(7, p))){ letur = l; bil = p; bilE = Math.min(7, p); break; }
+  }
   doc.autoTable({
     startY: ty + 30, theme:'plain',
     head: t.on
@@ -3883,15 +3894,15 @@ function drawTimabokPage(doc, logo, name, month, rows, yfCfg){
     body: sorted.map((r,i)=> t.on
       ? [dmy(r.date), nafn(r.employee), r.time_in||'', r.time_out||'', _phr(rsPdf[i].dv), rsPdf[i].yf>0?_phr(rsPdf[i].yf):'', _phr(r.hours)]
       : [dmy(r.date), nafn(r.employee), r.time_in||'', r.time_out||'', _phr(r.hours)]),
-    headStyles: BH_PDF_HEAD, bodyStyles: { ...BH_PDF_BODY, cellPadding:{ top:8.5, bottom:8.5, left:0, right:0 } },
+    headStyles: BH_PDF_HEAD, bodyStyles: { ...BH_PDF_BODY, fontSize:letur, cellPadding:{ top:bil, bottom:bil, left:0, right:0 } },
     columnStyles: t.on
       ? { 0:{ cellWidth:92 }, 1:{ cellWidth:'auto' }, 2:{ cellWidth:46, halign:'right' }, 3:{ cellWidth:50, halign:'right' }, 4:{ cellWidth:60, halign:'right' }, 5:{ cellWidth:60, halign:'right' }, 6:{ cellWidth:56, halign:'right', fontStyle:'bold' } }
       : { 0:{ cellWidth:133 }, 1:{ cellWidth:'auto' }, 2:{ cellWidth:60, halign:'right' }, 3:{ cellWidth:65, halign:'right' }, 4:{ cellWidth:79, halign:'right', fontStyle:'bold' } },
-    margin:{ left:L, right:L },
+    margin:{ left:L, right:L, bottom:NEDST },
   });
   // Samtala: þykk lína undir töflunni, „Tímar alls" + stór serif-tala (yfirvinna sundurliðuð fyrir ofan)
   let y = (doc.lastAutoTable ? doc.lastAutoTable.finalY : ty + 60);
-  if(y > H - 120){ doc.addPage(); y = 60; }
+  if(y + 20 + (t.on ? 34 : 0) + 8 > H - NEDST){ doc.addPage(); y = 60; }
   doc.setDrawColor(17); doc.setLineWidth(1.4); doc.line(L, y, R, y);
   y += 20;
   const lbl = R - 120;
@@ -3904,7 +3915,7 @@ function drawTimabokPage(doc, logo, name, month, rows, yfCfg){
   doc.setFont('times','bold'); doc.setFontSize(16); doc.text(_phr(t.total), R, y + 1, { align:'right' });
   // Samantekt á starfsmann
   let y2 = y + 38;
-  if(y2 > H - 110){ doc.addPage(); y2 = 60; }
+  if(y2 + 22 + HAUS + nEmp * (letur * 1.15 + 2 * bilE) > H - NEDST){ doc.addPage(); y2 = 60; }   // samantektin er aldrei klofin
   doc.setFont('times','bold'); doc.setFontSize(12); doc.setTextColor(26); doc.text('Samantekt á starfsmann', L, y2);
   doc.setDrawColor(90); doc.setLineWidth(0.9); doc.line(L, y2 + 9, R, y2 + 9);
   const empRows = Object.keys(t.byEmp).sort((a,b)=>a.localeCompare(b,'is')).map(e=>{
@@ -3914,11 +3925,11 @@ function drawTimabokPage(doc, logo, name, month, rows, yfCfg){
   doc.autoTable({ startY: y2 + 22, theme:'plain',
     head: t.on ? [[hh('STARFSMAÐUR'), hh('DAGAR','right'), hh('DAGVINNA','right'), hh('YFIRVINNA','right'), hh('TÍMAR','right')]] : [[hh('STARFSMAÐUR'), hh('DAGAR','right'), hh('TÍMAR','right')]],
     body: empRows,
-    headStyles: { ...BH_PDF_HEAD, lineWidth:{ bottom:0.5 }, lineColor:[200,200,200] }, bodyStyles: { ...BH_PDF_BODY, cellPadding:{ top:7, bottom:7, left:0, right:0 } },
+    headStyles: { ...BH_PDF_HEAD, lineWidth:{ bottom:0.5 }, lineColor:[200,200,200] }, bodyStyles: { ...BH_PDF_BODY, fontSize:letur, cellPadding:{ top:bilE, bottom:bilE, left:0, right:0 } },
     columnStyles: t.on
       ? { 1:{ cellWidth:50, halign:'right' }, 2:{ cellWidth:70, halign:'right' }, 3:{ cellWidth:70, halign:'right' }, 4:{ cellWidth:66, halign:'right', fontStyle:'bold' } }
       : { 1:{ cellWidth:60, halign:'right' }, 2:{ cellWidth:79, halign:'right', fontStyle:'bold' } },
-    margin:{ left:L, right:L, bottom:28 } });
+    margin:{ left:L, right:L, bottom:NEDST } });
 }
 //§ buildAndSaveEfnislistiPdf
 
