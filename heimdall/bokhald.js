@@ -1,5 +1,6 @@
 // Bókhaldsskjölin í Heimdalli (23.12.2026). Lesið beint úr /api/bok-faerslur, sömu heimild og Bókhald → Færslur.
-// AÐEINS LESTUR: engu er breytt hér og ekkert er vistað í vafranum. Flokkun og úrskurður eiga heima í Bókhaldinu.
+// 28.12.2026: flokki, félagi, stöðu og athugasemd er breytt beint hér, með sömu aðgerð og í Bókhaldinu (action:'breyta').
+// Það sem stendur á skjalinu sjálfu (seljandi, númer, dagsetning, upphæðir) er aldrei breytt hér.
 import {pdf,pageCanvas,displayDate} from './reader.js'
 import {seljendaStada} from './seljendur.js'
 
@@ -42,8 +43,8 @@ let el,ctx,beidni=0,opnun=0,slod=''
 const kr=(n,g)=>n==null||n===''?'—':Number(n).toLocaleString('de-DE',{maximumFractionDigits:2})+(!g||g==='ISK'?' kr.':' '+g)
 const $=q=>el.querySelector(q)
 
-async function saekja(leid,fall='bok-faerslur'){
- const r=await fetch('/api/'+fall+'?'+leid,{credentials:'same-origin',cache:'no-store'})
+async function saekja(leid,fall='bok-faerslur',body){
+ const r=await fetch('/api/'+fall+(leid?'?'+leid:''),{credentials:'same-origin',cache:'no-store',...(body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{})})
  const j=await r.json().catch(()=>({}))
  if(r.status===401||r.status===403)throw Object.assign(Error('Skráðu þig inn sem stjórnandi á Brunahólfi til að sjá bókhaldsskjölin.'),{innskraning:true})
  if(!r.ok||j.error)throw Error(j.error||'Bókhaldið svaraði ekki. Reyndu aftur.')
@@ -83,8 +84,41 @@ function seljendur(){
   (h.skjol?'<button type="button" class="link" data-bok="skjolin" data-k="'+esc(h.kt||h.nafn)+'">Sýna skjölin ('+h.skjol+')</button>':'')+'</div>':'')+'</div>'}).join('')+
  (list.length>s.max?'<div class="zero"><button type="button" class="link" data-bok="fleiri">Sýna fleiri ('+(list.length-s.max)+' eftir)</button></div>':'')
 }
-const flokkur=f=>{const u=(s.gogn?.undirflokkar||[]).find(x=>x.id===f.undirflokkur);return u?u.heiti:'Óflokkað'}
 
+const STODUR=[['nytt','Óyfirfarið'],['yfirfarid','Yfirfarið'],['hunsad','Telst ekki með']]
+// Valreitur sem vistar um leið og valið er. Gildi sem er ekki lengur á listanum helst sýnilegt.
+function veljari(f,reitur){
+ const {esc}=ctx,nu=String(f[reitur]??'')
+ const kostir=reitur==='undirflokkur'?(s.gogn?.undirflokkar||[]).map(u=>[u.id,u.heiti]):reitur==='felag'?Object.entries(FELOG):STODUR
+ const allir=reitur==='stada'?kostir:[['',reitur==='felag'?'Ekkert félag':'Óflokkað'],...kostir]
+ if(!allir.some(k=>k[0]===nu))allir.push([nu,nu])
+ return '<select class="bokVal" data-breyta="'+reitur+'" data-id="'+f.id+'" aria-label="'+({undirflokkur:'Flokkur',felag:'Félag',stada:'Staða'})[reitur]+'">'+allir.map(([k,h])=>'<option value="'+esc(k)+'" '+(k===nu?'selected':'')+'>'+esc(h)+'</option>').join('')+'</select>'
+}
+function segja(texti,villa=false){s.bod=texti;s.bodVilla=villa;const b=$('#bokBod');if(b){b.textContent=texti;b.className=villa?'villa':''}if(!b||villa)ctx.flash?.(texti)}
+async function vista(id,reitur,gildi){
+ const f=s.gogn?.faerslur.find(x=>x.id===id);if(!f)return
+ segja('Vista…')
+ try{
+  const j=await saekja('','bok-faerslur',{action:'breyta',id,[reitur]:gildi||null})
+  Object.assign(f,j.faersla);delete f._leit
+  if(s.opid?.id===id)Object.assign(s.opid,j.faersla)
+  s.gogn.faerslur.forEach(x=>delete x._grunur);merkjaGrun(s.gogn.faerslur)
+  s.regla=reitur==='undirflokkur'&&gildi&&String(f.seljandi_kt||'').replace(/\D/g,'').length===10?{id,undirflokkur:gildi}:null
+  segja('Vistað ✓')
+ }catch(e){segja('Ekki vistað: '+e.message,true)}
+ if(el?.isConnected){endurteiknaUppl();endurteikna()}
+}
+// Sami flokkur á allt frá seljandanum, líka það sem kemur síðar. Handvirkt flokkuð skjöl haldast óbreytt.
+async function geraReglu(){
+ const f=s.regla&&s.gogn?.faerslur.find(x=>x.id===s.regla.id);if(!f)return
+ const uf=s.regla.undirflokkur;s.regla=null;endurteiknaUppl();segja('Vista…')
+ try{
+  const j=await saekja('','bok-faerslur',{action:'regla',seljandi_kt:f.seljandi_kt,seljandi:f.seljandi,undirflokkur:uf})
+  const g=await saekja('ar='+s.ar);merkjaGrun(g.faerslur);s.gogn=g
+  const n=g.faerslur.find(x=>x.id===s.opid?.id);if(n)Object.assign(s.opid,n)
+  segja('Vistað ✓ '+(j.breytt??0)+' skjöl uppfærð');endurteiknaUppl();endurteikna()
+ }catch(e){segja('Ekki vistað: '+e.message,true)}
+}
 const hreyfingar=f=>FELOG[f.felag]&&telstMed(f)&&s.ar>=new Date().getFullYear()-1&&Number.isInteger(f.id)?'./fjarmal.html?tab=adilar&company='+f.felag+'&year='+s.ar+'#doc:'+f.id:''
 function listi(){
  const {esc,ic}=ctx
@@ -98,20 +132,31 @@ function listi(){
  }
  return '<p class="bokSum"><b>'+t.n+'</b> skjöl teljast með · <b>'+kr(t.isk)+'</b> með VSK'+(t.erlend?' · '+t.erlend+' í erlendri mynt utan samtölu':'')+(list.length>t.n?' · '+(list.length-t.n)+' önnur sýnd':'')+'</p>'+(grunur.length?'<p class="bokSum bokGrunur">Þar af líklega tvítalið: <b>'+grunur.length+'</b> skjöl · <b>'+kr(samtals(grunur).isk)+'</b></p>':'')+
  '<div class="row th"><span>Seljandi</span><span>Reikningsnr.</span><span>Dagsetning</span><span>Með VSK</span><span>Flokkur</span><span>Staða</span></div>'+
- list.slice(0,s.max).map(f=>{const [h,k]=stada(f);return '<button type="button" class="row '+(s.opid?.id===f.id?'selected':'')+'" data-bok="opna" data-id="'+f.id+'"><span class="doc">'+ic('FileText',23)+'<span><b '+(hreyfingar(f)?'class="vendorName" title="Hreyfingar seljanda" data-party="'+hreyfingar(f)+'"':'')+'>'+esc(f.seljandi||f.skra_nafn||'Óþekktur seljandi')+'</b><small>'+esc([TEGUNDIR[f.tegund]||'Ólesið',FELOG[f.felag]].filter(Boolean).join(' · '))+'</small><small class="compactInfo">'+esc([f.reikningsnr?'Nr. '+f.reikningsnr:'',displayDate(f.dags),FELOG[f.felag]].filter(Boolean).join(' · '))+'</small></span></span><span>'+esc(f.reikningsnr||'—')+'</span><span>'+esc(displayDate(f.dags)||'—')+'</span><span>'+esc(kr(f.upphaed,f.gjaldmidill))+'</span><span>'+esc(flokkur(f))+'</span><span><em class="'+k+'">'+h+'</em></span>'+(f.samantekt?'<span class="bokSam">'+esc(f.samantekt)+'</span>':'')+'</button>'}).join('')+
+ list.slice(0,s.max).map(f=>{const [h,k]=stada(f);return '<div tabindex="0" class="row bokRod '+(s.opid?.id===f.id?'selected':'')+'" data-bok="opna" data-id="'+f.id+'"><span class="doc">'+ic('FileText',23)+'<span><b '+(hreyfingar(f)?'class="vendorName" title="Hreyfingar seljanda" data-party="'+hreyfingar(f)+'"':'')+'>'+esc(f.seljandi||f.skra_nafn||'Óþekktur seljandi')+'</b><small>'+esc([TEGUNDIR[f.tegund]||'Ólesið',FELOG[f.felag]].filter(Boolean).join(' · '))+'</small><small class="compactInfo">'+esc([f.reikningsnr?'Nr. '+f.reikningsnr:'',displayDate(f.dags),FELOG[f.felag]].filter(Boolean).join(' · '))+'</small></span></span><span>'+esc(f.reikningsnr||'—')+'</span><span>'+esc(displayDate(f.dags)||'—')+'</span><span>'+esc(kr(f.upphaed,f.gjaldmidill))+'</span><span>'+veljari(f,'undirflokkur')+'</span><span><em class="'+k+'">'+h+'</em></span>'+(f.samantekt?'<span class="bokSam">'+esc(f.samantekt)+'</span>':'')+'</div>'}).join('')+
  (list.length>s.max?'<div class="zero"><button type="button" class="link" data-bok="fleiri">Sýna fleiri ('+(list.length-s.max)+' eftir)</button></div>':'')
 }
-function spjald(){
+function uppl(){
  const {esc,ic}=ctx,f=s.opid
- if(!f)return ''
- const svaedi=[['Reikningsnr.',f.reikningsnr],['Kennitala',f.seljandi_kt],['Dagsetning',displayDate(f.dags)],['Gjalddagi',displayDate(f.gjalddagi)],['Án VSK',kr(f.upphaed_an_vsk,f.gjaldmidill)],['VSK',kr(f.vsk,f.gjaldmidill)],['Með VSK',kr(f.upphaed,f.gjaldmidill)],['Félag',FELOG[f.felag]],['Flokkur',flokkur(f)],['Staða',stada(f)[0]+(f.tvitak_af?' af nr. '+f.tvitak_af:f._grunur?' af nr. '+f._grunur:'')]]
+ const svaedi=[['Reikningsnr.',f.reikningsnr],['Kennitala',f.seljandi_kt],['Dagsetning',displayDate(f.dags)],['Gjalddagi',displayDate(f.gjalddagi)],['Án VSK',kr(f.upphaed_an_vsk,f.gjaldmidill)],['VSK',kr(f.vsk,f.gjaldmidill)],['Með VSK',kr(f.upphaed,f.gjaldmidill)]]
  const linur=Array.isArray(f.linur)?f.linur:[]
- return '<div class="workspace hasDoc bokOpid"><div id="preview" class="panel"><div class="split"><h2>'+ic('FileText',23)+'Frumrit</h2><button type="button" class="link" data-bok="saekja" disabled>'+ic('Download')+'Sækja skjal</button></div><div id="canvas">Sæki frumrit…</div></div>'+
- '<div class="panel review bokUppl"><div class="split"><h2>'+(hreyfingar(f)?'<a target="_blank" rel="noopener" class="vendorName" title="Hreyfingar seljanda" href="'+hreyfingar(f)+'">'+esc(f.seljandi||f.skra_nafn||'Skjal '+f.id)+' '+ic('ArrowUpRight',16)+'</a>':esc(f.seljandi||f.skra_nafn||'Skjal '+f.id))+'</h2><button type="button" class="icon" data-bok="loka" aria-label="Loka skjali">'+ic('X')+'</button></div>'+
+ return '<div class="split"><h2>'+(hreyfingar(f)?'<a target="_blank" rel="noopener" class="vendorName" title="Hreyfingar seljanda" href="'+hreyfingar(f)+'">'+esc(f.seljandi||f.skra_nafn||'Skjal '+f.id)+' '+ic('ArrowUpRight',16)+'</a>':esc(f.seljandi||f.skra_nafn||'Skjal '+f.id))+'</h2><button type="button" class="icon" data-bok="loka" aria-label="Loka skjali">'+ic('X')+'</button></div>'+
  (f.samantekt?'<p>'+esc(f.samantekt)+'</p>':'')+'<dl>'+svaedi.map(([h,g])=>'<div><dt>'+h+'</dt><dd>'+esc(g||'—')+'</dd></div>').join('')+'</dl>'+
+ '<div class="bokBreyta"><label class="breitt">Flokkur'+veljari(f,'undirflokkur')+'</label>'+
+ (s.regla?.id===f.id?'<button type="button" class="link breitt" data-bok="regla">Nota þennan flokk á allt frá '+esc(f.seljandi||'seljandanum')+'</button>':'')+
+ '<label>Félag'+veljari(f,'felag')+'</label><label>Staða'+veljari(f,'stada')+'</label>'+
+ '<label class="breitt">Athugasemd<input data-breyta="nota" data-id="'+f.id+'" maxlength="600" value="'+esc(f.nota||'')+'"></label>'+
+ (f.tvitak_af||f._grunur?'<small class="breitt">'+stada(f)[0]+' af nr. '+(f.tvitak_af||f._grunur)+'</small>':'')+
+ '<span id="bokBod" role="status" class="'+(s.bodVilla?'villa':'')+'">'+esc(s.bod||'')+'</span></div>'+
  (linur.length?'<div class="bokLinur"><b>Línur</b>'+linur.map(l=>'<div><span>'+esc([l?.magn!=null&&l.magn!==1?kr(l.magn).replace(' kr.','')+' ×':'',l?.lysing||l?.vorunr||'—'].filter(Boolean).join(' '))+'</span><span>'+esc(kr(l?.upphaed,f.gjaldmidill))+'</span></div>').join('')+'</div>':'')+
- '<small>Skjal nr. '+f.id+' í Bókhaldi. Flokkun er breytt í <a href="/#bokhald" target="_blank" rel="noopener">Bókhaldi</a>.</small></div></div>'
+ '<small>Skjal nr. '+f.id+'. Breytingar vistast um leið.</small>'
 }
+function spjald(){
+ const {ic}=ctx
+ if(!s.opid)return ''
+ return '<div class="workspace hasDoc bokOpid"><div id="preview" class="panel"><div class="split"><h2>'+ic('FileText',23)+'Frumrit</h2><button type="button" class="link" data-bok="saekja" disabled>'+ic('Download')+'Sækja skjal</button></div><div id="canvas">Sæki frumrit…</div></div>'+
+ '<div class="panel review bokUppl">'+uppl()+'</div></div>'
+}
+const endurteiknaUppl=()=>{const u=$('.bokUppl');if(u&&s.opid)u.innerHTML=uppl()}
 function teikna(){
  if(!el?.isConnected)return
  const {esc,ic}=ctx,nu=new Date().getFullYear()
@@ -126,7 +171,7 @@ const endurteikna=()=>{const l=$('#bokListi');if(l)l.innerHTML=listi()}
 async function opna(id){
  const n=++opnun
  s.opid=s.gogn?.faerslur.find(f=>f.id===id);if(!s.opid)return
- synaSpjald();endurteikna();$('#bokSpjald').scrollIntoView({block:'start'})
+ s.bod='';s.bodVilla=false;s.regla=null;synaSpjald();endurteikna();$('#bokSpjald').scrollIntoView({block:'start'})
  const gilt=()=>n===opnun&&s.opid?.id===id&&el.isConnected
  let r
  try{r=await saekja('id='+id)}catch(e){if(gilt())$('#canvas').textContent=e.message;return}
@@ -157,13 +202,16 @@ export function bokhaldsSida(reitur,samhengi,geyma=false){
  if(geyma&&el===reitur)return
  if(el!==reitur){
   el=reitur
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.bokRod'))opna(Number(e.target.dataset.id))})
   el.addEventListener('click',e=>{
+   if(e.target.closest('[data-breyta]'))return
    const b=e.target.closest('[data-bok]');if(!b)return
    const a=b.dataset.bok
    if(a==='opna')opna(Number(b.dataset.id))
    else if(a==='loka'){opnun++;s.opid=null;synaSpjald();endurteikna()}
    else if(a==='fleiri'){s.max+=SYNA;endurteikna()}
    else if(a==='aftur')hlada()
+   else if(a==='regla')geraReglu()
    else if(a==='syn'){s.syn=b.dataset.k;s.max=SYNA;s.opid=null;teikna();if(s.syn==='seljendur'&&s.gogn)hladaBanka()}
    else if(a==='seljandi'){s.opinn=s.opinn===b.dataset.k?'':b.dataset.k;endurteikna()}
    else if(a==='skjolin'){s.syn='skjol';s.max=SYNA;s.leit=b.dataset.k;teikna()}
@@ -171,6 +219,7 @@ export function bokhaldsSida(reitur,samhengi,geyma=false){
    else if(a==='saekja'&&slod){const l=document.createElement('a');l.href=slod;l.download=s.opid?.skra_nafn||'skjal-'+s.opid?.id+'.pdf';l.click()}
   })
   el.addEventListener('change',e=>{
+   const br=e.target.dataset.breyta;if(br){vista(Number(e.target.dataset.id),br,e.target.value);return}
    const k=e.target.dataset.sia;if(!k)return
    s.max=SYNA
    if(k==='ar'){s.ar=Number(e.target.value);hlada();return}

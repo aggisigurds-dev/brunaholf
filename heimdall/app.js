@@ -87,10 +87,10 @@ function table(){
 const previewBox=()=>'<div id="preview" class="panel"><div class="split">'+title('Frumrit','FileText')+btn('pick','Ný skjöl','FileUp','link')+'</div><div id="canvas"></div></div>'
 // Bókhaldið sést líka hér: annars lítur síðan út fyrir að vera tóm þótt reikningarnir séu í kerfinu (28.12.2026).
 const bokHer=()=>['inbox','archive'].includes(view)||view==='home'&&!!query
-function bokUndir(){const e=$('#bokhald');if(!e)return;e.hidden=!bokHer();if(!e.hidden){leitaBokhald(query);bokhaldsSida(e,{esc,ic},true)}}
+function bokUndir(){const e=$('#bokhald');if(!e)return;e.hidden=!bokHer();if(!e.hidden){leitaBokhald(query);bokhaldsSida(e,{esc,ic,flash},true)}}
 function render(){
  nav()
- if(view==='bokhald'){$('#page').innerHTML='<div class="financeMobile">'+finance()+'</div><div id="bokhald"></div>';leitaBokhald(query);bokhaldsSida($('#bokhald'),{esc,ic});return}
+ if(view==='bokhald'){$('#page').innerHTML='<div class="financeMobile">'+finance()+'</div><div id="bokhald"></div>';leitaBokhald(query);bokhaldsSida($('#bokhald'),{esc,ic,flash});return}
  const d=current()
  $('#page').innerHTML=['home','review','archive','inbox'].includes(view)?
  (view==='home'?'<div class="appTools">'+finance()+installButton(ic('Smartphone',17))+'</div>':'')+((view==='home'||d?'<div class="workspace '+(d?'hasDoc':'')+'">'+(show&&d?previewBox():portal())+editor(d)+'</div>':'')+(view==='home'?stats():'')+'<div id="results">'+table()+'</div><div id="bokhald" hidden></div>'):settings()

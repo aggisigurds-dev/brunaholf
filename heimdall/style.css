@@ -73,6 +73,10 @@ em{display:inline-flex;align-items:center;gap:5px;font-size:.85rem;font-style:no
 @media(max-width:960px){#newFileName{font-size:16px;padding:9px}}
 
 /* Bókhaldsskjölin (bokhald.js) */
+div.bokRod{cursor:pointer}div.bokRod:hover{background:#f3f8ff}div.bokRod.selected{background:#e9f4ff}div.bokRod:focus-visible{outline:2px solid #0d6feb;outline-offset:-2px}
+.bokVal,.bokBreyta input{width:100%;min-width:0;min-height:36px;padding:5px 8px;border:1px solid #b9cbe2;border-radius:7px;background:#fff;color:var(--ink);font:inherit;font-weight:550;text-overflow:ellipsis}
+.bokBreyta{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px}.bokBreyta label{display:grid;gap:3px;font-size:.82rem;color:var(--soft);min-width:0}.bokBreyta label>*{font-size:.94rem}.bokBreyta .breitt,#bokBod{grid-column:1/-1}.bokBreyta .link{justify-content:flex-start;text-align:left;white-space:normal}#bokBod{min-height:1.3em;color:#06623d;font-weight:600;font-size:.88rem}#bokBod.villa{color:#9a1d22}
+@media(max-width:960px){.bokVal,.bokBreyta label>*{min-height:44px;font-size:16px}}
 .row>.bokSam{grid-column:1/-1;display:block;margin-top:-4px;padding-left:33px;color:#2f4766;font-size:.93rem;line-height:1.4;white-space:normal;overflow-wrap:anywhere;text-align:left}
 .bokSum{padding:10px 19px;border-top:1px solid var(--line);color:var(--soft)}.bokSum b{color:var(--ink)}
 .bokSiur{flex-wrap:wrap}.bokSiur select{width:auto;min-height:38px}.bokSiur .check{font-weight:500}

@@ -35,7 +35,10 @@ test('sama „telst með“-regla og í bok-faerslur.js, og skráin er í servic
   const teg = (t) => t.match(/GILD(?:_TEGUND)?\s*=\s*new Set\(\[(.*?)\]\)/)[1].replace(/\s/g, '');
   assert.equal(teg(kl), teg(api));
   assert.match(fs.readFileSync(path.join(rot, 'heimdall/sw.js'), 'utf8'), /'bokhald\.js'/);
-  assert.doesNotMatch(kl, /method:\s*'(POST|PATCH|DELETE)'|indexedDB|localStorage/);
+  // 28.12.2026 (Agnar: „næstum ómögulegt að breyta“): flokkun má vista héðan, en aðeins með 'breyta' og 'regla' og aldrei því sem stendur á skjalinu.
+  assert.doesNotMatch(kl, /method:\s*'(PATCH|DELETE|PUT)'|indexedDB|localStorage/);
+  assert.deepEqual([...kl.matchAll(/action:'(\w+)'/g)].map((x) => x[1]).filter((x, i, l) => l.indexOf(x) === i).sort(), ['breyta', 'regla']);
+  assert.deepEqual([...new Set([...kl.matchAll(/veljari\(f,'(\w+)'\)|data-breyta="(\w+)"/g)].map((x) => x[1] || x[2]))].sort(), ['felag', 'nota', 'stada', 'undirflokkur']);
 });
 
 test('staða eftir seljanda: talið á kennitölu, kortafærslur tengdar á nafni, „þarf ekki“ og innborganir ekki taldar', async () => {
