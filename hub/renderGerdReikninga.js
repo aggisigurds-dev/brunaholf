@@ -1777,7 +1777,7 @@ async function renderGerdReikninga(t){
             const inv = rows.find(x => x.doc_type==='payday_reikningur' && (x.public_url || x.drive_file_id)) || rows.find(x => x.doc_type==='invoice' && (x.public_url || x.drive_file_id));
             // sb:-hýst skjöl gegnum /api/skjal (inline); Drive/annað um public_url. (Agnar 25.11: „sést ekki".)
             if(inv){ const sb = String(inv.drive_file_id||'').startsWith('sb:'); window.open(sb ? ('/api/skjal?id=' + encodeURIComponent(inv.drive_file_id)) : (inv.public_url || ('/api/skjal?id=' + encodeURIComponent(inv.drive_file_id))), '_blank', 'noopener'); return; } }catch(_){}
-          if(d && typeof printSavedInvoice === 'function') printSavedInvoice(d); }));
+          if(d) printSavedInvoice(d); }));
         host.querySelectorAll('.gb-saga-r.hasd').forEach(row => row.addEventListener('click', e => { if(e.target.closest('button')) return; const m = row.dataset.sagaM;
           const st = K('gr-hd-status'); if(st && st.classList.contains('unsaved') && !confirm('Drögin eru óvistuð og glugginn lokast. Opna ' + sagaMan(m) + ' samt?')) return;
           try{ close(); }catch(_){} grOpenWorksite(name, m); }));

@@ -720,7 +720,7 @@
     bar.innerHTML=html;
     Array.prototype.forEach.call(bar.querySelectorAll('[data-go]'), function(el){ el.onclick=function(){ var f=loadFolders()[+el.dataset.go]; if(f){ $('src').value=f.id; munaSrc(f.id); runLoop(); } }; });
     Array.prototype.forEach.call(bar.querySelectorAll('[data-del]'), function(el){ el.onclick=function(){ var a=loadFolders(); a.splice(+el.dataset.del,1); saveFolders(a); renderFolders(); }; });
-    var add=$('fb-add'); if(add) add.onclick=function(){ addFolder(); };
+    var add=$('fb-add'); if(add) add.onclick=openPickerSave;
   }
   function saveShortcut(id,label){ id=folderId(id); if(!id) return; var a=loadFolders(); a.push({label:label||id, id:id}); saveFolders(a); renderFolders(); }
   function openPickerSave(){ openDrivePicker(function(id,name){ saveShortcut(id,name); }); }

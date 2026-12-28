@@ -94,63 +94,70 @@ async function renderTilbunirReikningar(t){
     });
   }
   paint();
+}
+//§ printSavedInvoice
 
-  async function printSavedInvoice(d){
-    // NLSH-drögin geyma aðeins línur mánaðarins — skjalið með öllum mánuðum er í Efnislista · NLSH (08.10.2026,
-    // Agnar: „pdf efnislistinn þarf að innihalda hina mánuðina líka").
-    if(/landssp[ií]tal|nlsh/i.test(d && d.worksite_name || '') && typeof grOpenWorksite === 'function'){ grOpenWorksite('Landsspitalinn', d.work_month); return; }
-    const kr = n => fmt(n)+' kr.';
-    const row = (l,p,m,tot)=>`<tr><td class="l">${esc(l)}</td><td class="p">${p!=null?kr(p):''}</td><td class="m">${m!=null&&m!==''?m:''}</td><td class="t">${kr(tot)}</td></tr>`;
-    const dvH=Number(d.hours_dagvinna)||0, dvR=Number(d.rate_dagvinna)||0, evH=Number(d.hours_eftirvinna)||0, evR=Number(d.rate_eftirvinna)||0;
-    const km=Number(d.akstur_km)||0, fr=Number(d.akstur_ferdir)||0, gj=Number(d.akstur_gjald)||0, sma=Number(d.smahlutagjald)||0, stadf=Number(d.stadfesting)||0;
-    const mats = Array.isArray(d.materials_jsonb)?d.materials_jsonb:[];
-    let fra='', til='';
-    if(/^\d{4}-\d{2}/.test(d.work_month||'')){ const [y,m]=d.work_month.split('-').map(Number); const last=new Date(y,m,0).getDate(); fra=`${d.work_month}-01`; til=`${d.work_month}-${String(last).padStart(2,'0')}`; }
-    // 16.11.2026: tímabil draganna gengur framar almanaksmánuðinum — samreikningur (Tindasel 29.10–09.11) prentaðist „01.11–30.11".
-    if(/^\d{4}-\d{2}-\d{2}/.test(String(d.period_from||'')) && /^\d{4}-\d{2}-\d{2}/.test(String(d.period_to||''))){ fra = String(d.period_from).slice(0,10); til = String(d.period_to).slice(0,10); }
-    let body='';
-    if(dvH>0) body += row('Dagvinna', dvR, dvH.toFixed(2), Math.round(dvR*dvH));
-    if(evH>0) body += row('Yfirvinna', evR, evH.toFixed(2), Math.round(evR*evH));
-    if(km>0||fr>0||gj>0) body += '<tr class="sec"><td colspan="4">Akstur</td></tr>';
-    if(km>0) body += row('Ekinn km.', 186, km, km*186);
-    if(fr>0) body += row('Ekinn ferð', 4000, fr, fr*4000);
-    if(gj>0) body += row('Akstursgjald', gj, '1', gj);
-    const matRows = mats.filter(m=>(Number(m.qty)||0)>0||(Number(m.total)||0)>0).map(m=>{ const q=Number(m.qty)||0,p=Number(m.price)||0; return row(m.label,p,(q%1?q.toFixed(2):String(q)),Number(m.total)||Math.round(p*q)); }).join('');
-    // Heklureits-Efnislisti (06.10.2026): línurnar eru brunalokanir per gatastærð (gat:true), ekki efni.
-    if(matRows) body += '<tr class="sec"><td colspan="4">'+(mats.some(m=>m&&m.gat)?'Brunalokanir':'Efni')+'</td></tr>'+matRows;
-    if(sma>0||stadf>0) body += '<tr class="sec"><td colspan="4">Aukagjöld</td></tr>';
-    if(sma>0) body += row('Smáhlutagjald = hanskar, þurrkur o.fl.', null, (dvH+evH).toFixed(2), sma);
-    if(stadf>0) body += row('Staðfesting brunaþéttinga', null, '1', stadf);
-    const net=Number(d.net_an_vsk)||0, vsk=Number(d.vsk_amount)||0, total=Number(d.total_m_vsk)||0;
-    const payer = [d.customer_name, d.kennitala?('kt. '+d.kennitala):'', d.heimilisfang].filter(Boolean).map(esc).join('<br>');
-    const w = window.open('','_blank'); if(!w){ alert('Leyfðu sprettiglugga til að prenta.'); return; }
-    // Lógóið fer inn sem data-URL (2026-09-02): sprettiglugginn hlóð myndinni
-    // ekki alltaf eftir slóð og skjalið prentaðist þá án lógós — innfellt er
-    // það alltaf með. Glugginn er opnaður FYRIR await svo sprettivörn grípi ekki.
-    const logo = await bhLogoDataUrl();
-    w.document.write(`<!DOCTYPE html><html lang="is"><head><meta charset="utf-8"><title>Efnislisti — ${esc(d.worksite_name)} — ${esc(mlabel(d.work_month))}</title>
-      <style>body{font-family:'Times New Roman',Times,serif;color:#000;margin:32px 40px}
-        @page{size:A4 portrait;margin:14mm}
-        .top{margin-bottom:24px}
-        .logo{width:170px;height:auto;display:block}.sub{font-style:italic;color:#555;margin:6px 0 0}
-        .meta{margin-bottom:14px}.ws{font-weight:700}.cust{font-size:12px;margin-top:4px;line-height:1.45;color:#222}
-        table{width:100%;border-collapse:collapse;font-size:13px}td{padding:3px 4px}
-        thead td{font-style:italic;color:#555;text-align:right}thead td:first-child{text-align:left}
-        td.l{text-align:left}td.p,td.m,td.t{text-align:right;white-space:nowrap}td.m{border-bottom:1px solid #000}
-        tr.sec td{font-weight:700;padding-top:12px}
-        tr.sub td{border-top:1px solid #000;padding-top:4px;text-align:right;font-style:italic;color:#555}tr.sub td.t{font-style:normal;color:#000}
-        tr.grand td{border-top:1px solid #000;border-bottom:3px double #000;padding:6px 4px;text-align:right}tr.grand td.t{font-weight:700}
-      </style></head><body>
-      <div class="top">${logo?'<img src="'+logo+'" class="logo" alt="">':''}<div class="sub">Verðskrá / tilboð</div></div>
-      <div class="meta"><div>${(()=>{const _k=(d.worksite_name||'')+'|'+(d.work_month||''),_t=(state.ui&&state.ui.gr_date_text&&state.ui.gr_date_text[_k])||'';return _t?esc(_t):(dmy(fra)+' til '+dmy(til));})()}</div><div class="ws">${esc(d.worksite_name)}</div>${payer?`<div class="cust">${payer}</div>`:''}</div>
-      <table><thead><tr><td></td><td class="p">Án vsk</td><td class="m">Magn</td><td class="t">Samtals</td></tr></thead><tbody>
-        ${body}
-        ${(()=>{const _k=(d.worksite_name||'')+'|'+(d.work_month||''),_p=(d.discount_pct!=null?+d.discount_pct:((state.ui&&state.ui.gr_discount&&state.ui.gr_discount[_k])||0))||0; if(!_p) return ''; const _d=Math.round(net*_p/(100-_p)); return `<tr><td class="l">Afsláttur (${_p}%)</td><td class="p"></td><td class="m"></td><td class="t">−${kr(_d)}</td></tr>`;})()}
-        <tr class="sub"><td colspan="3">Samtals án vsk</td><td class="t">${kr(net)}</td></tr>
-        <tr class="sub"><td colspan="3">Vsk</td><td class="t">${kr(vsk)}</td></tr>
-        <tr class="grand"><td colspan="3">Samtals með vsk</td><td class="t">${kr(total)}</td></tr>
-      </tbody></table>
-      <script>window.onload=function(){window.print();}<\/script></body></html>`);
-    w.document.close();
-  }
+// Prentar vistuð reikningsdrög — kallað úr Tilbúnum reikningum og úr sögu verks í Gerð reikninga.
+async function printSavedInvoice(d){
+  const fmt = n => Math.round(Number(n)||0).toLocaleString('is-IS');
+  const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const MN = ['jan.','feb.','mars','apríl','maí','júní','júlí','ágúst','sept.','okt.','nóv.','des.'];
+  const mlabel = ym => { if(!ym||!/^\d{4}-\d{2}/.test(ym)) return ym||''; const [y,m]=ym.split('-'); return `${MN[+m-1]} ${y}`; };
+  const dmy = s => { if(!s) return ''; const [y,m,d]=s.split('-'); return `${d}/${m}/${y}`; };
+  // NLSH-drögin geyma aðeins línur mánaðarins — skjalið með öllum mánuðum er í Efnislista · NLSH (08.10.2026,
+  // Agnar: „pdf efnislistinn þarf að innihalda hina mánuðina líka").
+  if(/landssp[ií]tal|nlsh/i.test(d && d.worksite_name || '') && typeof grOpenWorksite === 'function'){ grOpenWorksite('Landsspitalinn', d.work_month); return; }
+  const kr = n => fmt(n)+' kr.';
+  const row = (l,p,m,tot)=>`<tr><td class="l">${esc(l)}</td><td class="p">${p!=null?kr(p):''}</td><td class="m">${m!=null&&m!==''?m:''}</td><td class="t">${kr(tot)}</td></tr>`;
+  const dvH=Number(d.hours_dagvinna)||0, dvR=Number(d.rate_dagvinna)||0, evH=Number(d.hours_eftirvinna)||0, evR=Number(d.rate_eftirvinna)||0;
+  const km=Number(d.akstur_km)||0, fr=Number(d.akstur_ferdir)||0, gj=Number(d.akstur_gjald)||0, sma=Number(d.smahlutagjald)||0, stadf=Number(d.stadfesting)||0;
+  const mats = Array.isArray(d.materials_jsonb)?d.materials_jsonb:[];
+  let fra='', til='';
+  if(/^\d{4}-\d{2}/.test(d.work_month||'')){ const [y,m]=d.work_month.split('-').map(Number); const last=new Date(y,m,0).getDate(); fra=`${d.work_month}-01`; til=`${d.work_month}-${String(last).padStart(2,'0')}`; }
+  // 16.11.2026: tímabil draganna gengur framar almanaksmánuðinum — samreikningur (Tindasel 29.10–09.11) prentaðist „01.11–30.11".
+  if(/^\d{4}-\d{2}-\d{2}/.test(String(d.period_from||'')) && /^\d{4}-\d{2}-\d{2}/.test(String(d.period_to||''))){ fra = String(d.period_from).slice(0,10); til = String(d.period_to).slice(0,10); }
+  let body='';
+  if(dvH>0) body += row('Dagvinna', dvR, dvH.toFixed(2), Math.round(dvR*dvH));
+  if(evH>0) body += row('Yfirvinna', evR, evH.toFixed(2), Math.round(evR*evH));
+  if(km>0||fr>0||gj>0) body += '<tr class="sec"><td colspan="4">Akstur</td></tr>';
+  if(km>0) body += row('Ekinn km.', 186, km, km*186);
+  if(fr>0) body += row('Ekinn ferð', 4000, fr, fr*4000);
+  if(gj>0) body += row('Akstursgjald', gj, '1', gj);
+  const matRows = mats.filter(m=>(Number(m.qty)||0)>0||(Number(m.total)||0)>0).map(m=>{ const q=Number(m.qty)||0,p=Number(m.price)||0; return row(m.label,p,(q%1?q.toFixed(2):String(q)),Number(m.total)||Math.round(p*q)); }).join('');
+  // Heklureits-Efnislisti (06.10.2026): línurnar eru brunalokanir per gatastærð (gat:true), ekki efni.
+  if(matRows) body += '<tr class="sec"><td colspan="4">'+(mats.some(m=>m&&m.gat)?'Brunalokanir':'Efni')+'</td></tr>'+matRows;
+  if(sma>0||stadf>0) body += '<tr class="sec"><td colspan="4">Aukagjöld</td></tr>';
+  if(sma>0) body += row('Smáhlutagjald = hanskar, þurrkur o.fl.', null, (dvH+evH).toFixed(2), sma);
+  if(stadf>0) body += row('Staðfesting brunaþéttinga', null, '1', stadf);
+  const net=Number(d.net_an_vsk)||0, vsk=Number(d.vsk_amount)||0, total=Number(d.total_m_vsk)||0;
+  const payer = [d.customer_name, d.kennitala?('kt. '+d.kennitala):'', d.heimilisfang].filter(Boolean).map(esc).join('<br>');
+  const w = window.open('','_blank'); if(!w){ alert('Leyfðu sprettiglugga til að prenta.'); return; }
+  // Lógóið fer inn sem data-URL (2026-09-02): sprettiglugginn hlóð myndinni
+  // ekki alltaf eftir slóð og skjalið prentaðist þá án lógós — innfellt er
+  // það alltaf með. Glugginn er opnaður FYRIR await svo sprettivörn grípi ekki.
+  const logo = await bhLogoDataUrl();
+  w.document.write(`<!DOCTYPE html><html lang="is"><head><meta charset="utf-8"><title>Efnislisti — ${esc(d.worksite_name)} — ${esc(mlabel(d.work_month))}</title>
+    <style>body{font-family:'Times New Roman',Times,serif;color:#000;margin:32px 40px}
+      @page{size:A4 portrait;margin:14mm}
+      .top{margin-bottom:24px}
+      .logo{width:170px;height:auto;display:block}.sub{font-style:italic;color:#555;margin:6px 0 0}
+      .meta{margin-bottom:14px}.ws{font-weight:700}.cust{font-size:12px;margin-top:4px;line-height:1.45;color:#222}
+      table{width:100%;border-collapse:collapse;font-size:13px}td{padding:3px 4px}
+      thead td{font-style:italic;color:#555;text-align:right}thead td:first-child{text-align:left}
+      td.l{text-align:left}td.p,td.m,td.t{text-align:right;white-space:nowrap}td.m{border-bottom:1px solid #000}
+      tr.sec td{font-weight:700;padding-top:12px}
+      tr.sub td{border-top:1px solid #000;padding-top:4px;text-align:right;font-style:italic;color:#555}tr.sub td.t{font-style:normal;color:#000}
+      tr.grand td{border-top:1px solid #000;border-bottom:3px double #000;padding:6px 4px;text-align:right}tr.grand td.t{font-weight:700}
+    </style></head><body>
+    <div class="top">${logo?'<img src="'+logo+'" class="logo" alt="">':''}<div class="sub">Verðskrá / tilboð</div></div>
+    <div class="meta"><div>${(()=>{const _k=(d.worksite_name||'')+'|'+(d.work_month||''),_t=(state.ui&&state.ui.gr_date_text&&state.ui.gr_date_text[_k])||'';return _t?esc(_t):(dmy(fra)+' til '+dmy(til));})()}</div><div class="ws">${esc(d.worksite_name)}</div>${payer?`<div class="cust">${payer}</div>`:''}</div>
+    <table><thead><tr><td></td><td class="p">Án vsk</td><td class="m">Magn</td><td class="t">Samtals</td></tr></thead><tbody>
+      ${body}
+      ${(()=>{const _k=(d.worksite_name||'')+'|'+(d.work_month||''),_p=(d.discount_pct!=null?+d.discount_pct:((state.ui&&state.ui.gr_discount&&state.ui.gr_discount[_k])||0))||0; if(!_p) return ''; const _d=Math.round(net*_p/(100-_p)); return `<tr><td class="l">Afsláttur (${_p}%)</td><td class="p"></td><td class="m"></td><td class="t">−${kr(_d)}</td></tr>`;})()}
+      <tr class="sub"><td colspan="3">Samtals án vsk</td><td class="t">${kr(net)}</td></tr>
+      <tr class="sub"><td colspan="3">Vsk</td><td class="t">${kr(vsk)}</td></tr>
+      <tr class="grand"><td colspan="3">Samtals með vsk</td><td class="t">${kr(total)}</td></tr>
+    </tbody></table>
+    <script>window.onload=function(){window.print();}<\/script></body></html>`);
+  w.document.close();
 }
