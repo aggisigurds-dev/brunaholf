@@ -2657,7 +2657,7 @@ async function renderKrofuyfirlit(t){
   if(pkClear) pkClear.addEventListener('click', ()=>{ pakkiVal.clear(); pakkiHreinsaNidurstodu(); renderList(); updatePakkiBar(); });
   // „👤 Ég" — hver notandinn er (skráð á vinnuflæði-skref). Smellur → breyta.
   const meBtn = $view.querySelector('.kyf-me');
-  const KY_TEAM = ['Annþór','Agnar','Andri','Hákon','Elías'];
+  const KY_TEAM = ['Annþór','Agnar','Hákon']; // 28.12.2026: Andri og Elías eru hættir (Agnar)
   const paintMe = ()=>{ const l=meBtn && meBtn.querySelector('.kyf-me-lbl'); if(l) l.textContent = bhMe() || 'velja nafn'; };
   paintMe();
   if(meBtn) meBtn.addEventListener('click', (ev)=>{
