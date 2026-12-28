@@ -289,6 +289,8 @@ ein skipun. Mál **#1536** á Þjónustuborðinu, eigandi `oryggi`. **Aðeins Ag
 
 ## Innskráning lotunnar — notaðu aðganginn „Lota (Claude)“, uid 10 (18.11.2026)
 
+**28.12.2026 (Agnar: „Já við öllu“):** aðgangurinn (uid 10) heitir nú **„Claude“** í `hub_adgangar` og í Dagbókinni; „Lota (Claude)“ hér að neðan er eldra heitið á sama aðgangi.
+
 **REGLA 06.12.2026 — frjáls aðgangur (Agnar: „Claude, agient eiga að hafa frjálsann aðgang til að vinna í vefsíðunum.
 New rule").** Lotur og agentar skrá sig inn sjálf (uid 10 hér að neðan) og vinna í öllum vefjunum — slokkvitaeki, brunaholf,
 Kjarni, Jarvis og innfelldu síðurnar — án þess að spyrja um aðgang og án þess að stoppa á innskráningarvegg: opna síður,

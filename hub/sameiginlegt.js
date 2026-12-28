@@ -3521,7 +3521,7 @@ function bhPdfName(kind, o){
 function bhMe(){ try{
   const valid = (localStorage.getItem('bh_me')||'').trim(); if(valid) return valid;
   const a = window.__hubAdgangur, f = a && a.authed && a.user ? String(a.user.nafn||'').trim().split(/\s+/)[0] : '';
-  return !f || f==='Lota' ? '' : ({'Agnar':'Aggi','Annþór':'Anni'}[f] || f);
+  return !f || f==='Lota' || f==='Claude' ? '' : ({'Agnar':'Aggi','Annþór':'Anni'}[f] || f);
 }catch(_){ return ''; } }
 //§ bhSetMe
 function bhSetMe(v){ try{ localStorage.setItem('bh_me', String(v||'').trim().slice(0,40)); }catch(_){} }

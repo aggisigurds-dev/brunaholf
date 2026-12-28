@@ -9,5 +9,5 @@ test('ekkert valið: innskráningin ræður, með sömu gælunöfnum og verkefna
   assert.strictEqual(me(null, inni('Agnar Próf')), 'Aggi'); assert.strictEqual(me('', inni('Annþór Próf')), 'Anni'); assert.strictEqual(me(null, inni('Camilla Próf')), 'Camilla');
 });
 test('lota, óinnskráð vél og vantandi svar skila tómu', () => {
-  for (const a of [inni('Lota (Claude)'), { authed: false, user: null }, {}, undefined]) assert.strictEqual(me(null, a), '');
+  for (const a of [inni('Lota (Claude)'), inni('Claude'), { authed: false, user: null }, {}, undefined]) assert.strictEqual(me(null, a), '');
 });
