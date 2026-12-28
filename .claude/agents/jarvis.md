@@ -291,6 +291,7 @@ Agnar biður um íslensku; upplesturinn á jarvis.html er alltaf enska.
 - **23.10.2026** — `hype` sameinaður sem kaflinn „Svið `yfirlit`“ (mál #1239). Engin virkni breyttist.
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 11 nýjar, 4 leiðréttar
 - **24.12.2026** — Samstillt við Charlize 24.12.2026 — 5 nýjar, 11 leiðréttar
+- **28.12.2026** — Samstillt við Charlize 28.12.2026 — 1 ný, 0 leiðréttar: `audit-agentar` mælir ferskleika á COMMIT-tíma. Lærdómur sem er skrifaður með `tools/agent.cjs --skra` róar vörðinn ekki fyrr en agentaskráin er committuð, og agent sem gætir 6+ skráa sem lota breytir verður rauður (mælt 25.12.2026: bord-flettur 6/61 rauður, grænn eftir commit). Skrifaðu lærdóminn þegar verki lýkur og committaðu hann með breytingunni. Agentaskrár með heimaskrá í brunaholf (skjol, jarvis, oryggi, framendi, dr-house, gagnaleidslur) taka ekki `--skra` úr slokkvitaeki: breyttu skránni í eigin brunaholf-worktree. [C#5337]
 
 ## Nýtt úr Charlize og lotum (28.10.2026)
 
