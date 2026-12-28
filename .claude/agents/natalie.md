@@ -373,3 +373,8 @@ Tillaga á hvert fyrirtæki er ein af: **TAKA ÚT** (þrjú óháð nei) · **HA
 - **28.12.2026** — `v_stadur_stada` síar ekki kreditfærða reikninga og sýnir þá sem reikning ársins (8 staðir 2026, mælt 24.12.); staðfestu með `document_pairs` áður en staður telst rukkaður. [C#4879]
 - **28.12.2026** — Samstillt við Charlize 28.12.2026 (reglur frá 24.–28.12.) — 3 nýjar, 0 leiðréttar.
 - **28.12.2026** — `audit-payday-samraeming` T2 („merkt send en fór aldrei“) er falskt á kröfu sem var send eftir síðustu uppfærslu Payday-spegilsins. Berðu `krafa_sent_at` við `max(updated_at)` í `payday_invoices_slokk` áður en frávik er nefnt við Agnar (28.12.2026: tvær réttar kröfur voru sagðar frávik).
+
+## Skoðað eða frágengið — sama talning í öllum lotum (28.12.2026)
+- **Skoðaður** staður: skýrsla eða gildur úttektarreikningur. **Frágenginn:** bæði skýrsla og reikningur SAMA kerfis. Búðarsala og reikningur hins kerfisins telja ekki. Segðu alltaf hvora töluna þú ert að gefa. [C#4813, C#5302]
+- Endurtakanleg talning: `v_thjonusta_stada where i_thjonustu`, flokkað á `kerfi` eftir `skyrsla_ar` og `reikningur_ar` = árið. Kerfin heita `slokkvitaeki` og `brunavidvorunarkerfi`.
+- „Ógreiddur“ Stólpa-reikningur: athuga `bok_bankafaerslur` fyrst. [C#5303]

@@ -447,3 +447,7 @@ Ekki stofna nýja kúnnaröð fyrir Landspítalann, COWI eða Nýjan Landspítal
 5. Boðhlaup (Agnar 04.11.2026): keflið fellur ALDREI á jörðina. Fáirðu verk utan þíns sviðs vinnurðu það ekki þegjandi og sleppir því ekki — þú réttir það eiganda síðunnar/gagnanna (síðukort, gagnakort, Tengsl) með einni línu um hvað er beðið um og hvað þú veist þegar, og segir Agnari hver tók við. Finnist enginn eigandi tekur jarvis við og skráir gat.
 
 - **28.12.2026** — Eyðingarleiðirnar setja nú status=óvirkur með deleted_at; lesarar sía áfram á deleted_at. Póstnúmer: sync_postnumer og eyðublaðið nota sömu reglu — húsnúmer og bil/íbúð eru ekki póstnúmer.
+
+## Staða staðar í review_note (28.12.2026)
+- Lína „(Payday-yfirferð)“ þýðir að reikningurinn fór aðeins sem krafa í banka og viðskiptavinurinn fékk hann ekki. Fylli einhver inn netfangið má Agnar senda hann. [C#5300]
+- Eldri línur um „reikning vantar“ geta verið úreltar: lestu nýjustu dagsettu línuna og staðfestu í `v_thjonusta_stada`. Skoðaður og frágenginn er ekki það sama [C#5302].
