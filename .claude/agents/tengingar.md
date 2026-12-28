@@ -132,8 +132,8 @@ nýja formið“ frá 30.08.2026.)
 - **24.12.2026** — Samstillt við Charlize 24.12.2026 — 4 nýjar, 9 leiðréttar
 - **28.12.2026** — Tómt svar frá módeli er oftast þakið: `claude-sonnet-5` og nýrri hugsa sjálfgefið og hugsunin telst í `max_tokens`. Hækkaðu þakið og notaðu `effort: 'low'`; án hugsunar verða svörin léleg. [C#4904, C#5124]
 - **28.12.2026** — Fall sem bíður eftir `HUB_STAFF_PASSWORD` svarar engum, því það var aldrei sett. Notaðu `vafinn(..., {krefst: true})` úr `_vord.js`. [C#5124]
-- **28.12.2026** — Skill á heimavélinni (mælt): `taste-skill` er í kjarna, `ui-ux-pro-max` er uppsett, `impeccable` hvergi. Þar vantar líka `/improve`, `/cli-anything`, `/graphify` og mods-in, því mappan `OneDrive\ClaudeMods` er ekki á þeirri vél. `/rannsoknarhamur` og `/samthykki-a-bord` standa í Claude-skipunum en eru í engu repói. [C#5360]
-- **28.12.2026** — „Tölvan er hæg“ á heimavélinni er oftast minnisskortur af opnum Claude-lotum (hver allt að um 760 MB af MCP-hjálparforritum). Að geyma lotu losar minnið, að stöðva hana ekki. Gerðu hvorugt óumbeðið. Vélin tekur aðeins DDR4 borðtölvuminni, mest 32 GB. [C#5354, C#5355]
+- **28.12.2026** — Skill á heimavélinni (mælt): `taste-skill` er í kjarna, `ui-ux-pro-max` er uppsett, `impeccable` hvergi. Þar vantar líka `/improve`, `/cli-anything`, `/graphify` og mods-in, því mappan `OneDrive\ClaudeMods` er ekki á þeirri vél. Almennu skillin (`/rannsoknarhamur`, `/samthykki-a-bord`) eiga frumrit í `claude-global/skills` og voru sett þar inn 28.12.2026. Ekki keyra `tools/global-samstilling.cjs` á þeirri vél án `--athuga`: það skrifar líka yfir `~/.claude/CLAUDE.md` og þrjá agenta. [C#5370] (leiðrétt 28.12.2026: hér stóð að skillin tvö væru í engu repói)
+- **28.12.2026** — „Tölvan er hæg“ á heimavélinni er oftast minnisskortur af opnum Claude-lotum (hver heldur 0,2–1,8 GB, mælt 28.12.2026). Að geyma lotu losar minnið, að stöðva hana ekki. Gerðu hvorugt óumbeðið. Vélin tekur aðeins DDR4 borðtölvuminni, mest 32 GB. [C#5354, C#5371]
 
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 12 nýjar, 5 leiðréttar
 
