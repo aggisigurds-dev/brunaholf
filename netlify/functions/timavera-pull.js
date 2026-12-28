@@ -31,6 +31,10 @@
 //     → breytingasaga: hvenær hver færsla var raunverulega slegin inn, hver bjó hana til, hvort staðsetning
 //       fylgdi og athugasemdir. Aðeins lestur, aðeins innskráður stjórnandi (fellur lokað), hvítlisti reita.
 //
+//   POST /api/timavera-pull {action:'hratt', from, to}   (11.12.2026)
+//     → bakfylling hrárra gagna í `timavera_hratt` fyrir tímabilið. Snertir EKKI timavera_entries. Aðeins stjórnandi.
+//       Venjulega keyrslan hér að neðan skrifar líka í `timavera_hratt` (_timavera-hratt.js), svo taflan helst fersk.
+//
 //   GET /api/timavera-pull[?days=N|&from=YYYY-MM-DD&to=YYYY-MM-DD]
 //     → real run: fetch → map → upsert on_conflict=entry_key → spegla gluggann,
 //       stamp timavera_meta, log automation_runs(job_name='timavera-pull').
@@ -58,6 +62,8 @@
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const API_BASE = (process.env.TIMAVERA_API_BASE || 'https://api.timavera.is/api/v1').replace(/\/+$/, '');
+
+const H = require('./_timavera-hratt');
 
 const JOB_NAME = 'timavera-pull';
 const KV_KEY = 'timavera_api_key';
@@ -186,6 +192,12 @@ exports.handler = async (event) => {
       }
     }
 
+    // Hrá gögn (11.12.2026): sama svar fer óstytt í `timavera_hratt` (ein röð per færslu, breytingasaga, horfnar
+    // færslur merktar). Þetta kemur Á EFTIR tímunum og í eigin try: bilun hér má aldrei fella timavera_entries.
+    let hratt = null;
+    try { hratt = await H.samstilla({ logs, from, to, win, force }); }
+    catch (e) { hratt = { villa: String(e.message || e).slice(0, 200) }; }
+
     // Stamp timavera_meta like the desktop bridge + Drive path do.
     await fetch(`${SUPABASE_URL}/rest/v1/timavera_meta?on_conflict=id`, {
       method: 'POST',
@@ -198,12 +210,15 @@ exports.handler = async (event) => {
 
     const detail = upserted + ' færslur (' + from.slice(0, 10) + '→' + to.slice(0, 10) + ')'
       + (reconciled ? ', ' + reconciled + ' úreltar hreinsaðar' : '')
-      + (reconcileBlocked ? ', SPEGLUN STÖÐVUÐ' : '');
-    await logRun({ status: reconcileBlocked ? 'warning' : 'success', detail, started_at: started });
+      + (reconcileBlocked ? ', SPEGLUN STÖÐVUÐ' : '')
+      + (hratt && hratt.villa ? ', HRÁ GÖGN BILUÐU: ' + hratt.villa.slice(0, 80)
+        : hratt ? ', hrá gögn: ' + hratt.nyjar + ' nýjar, ' + hratt.breyttar + ' breyttar, ' + hratt.horfnar + ' horfnar' : '');
+    await logRun({ status: reconcileBlocked || (hratt && (hratt.villa || hratt.stodvad)) ? 'warning' : 'success', detail, started_at: started });
     return json(200, {
       ok: true, from, to, fetched: logs.length, upserted,
       open_skipped: openSkipped, bad_skipped: badSkipped,
       reconcile_window: win, reconciled, reconcile_blocked: reconcileBlocked,
+      hratt,
     });
   } catch (e) {
     const msg = String(e.message || e);
@@ -248,6 +263,28 @@ async function handlePost(event) {
   if (action === 'has-key') {
     const k = process.env.TIMAVERA_API_KEY || (await readKvKey());
     return json(200, { ok: true, has_key: !!k, source: process.env.TIMAVERA_API_KEY ? 'env' : (k ? 'app_kv' : null) });
+  }
+
+  // Bakfylling hrárra gagna (11.12.2026): { action:'hratt', from:'YYYY-MM-DD', to:'YYYY-MM-DD' } sækir tímabilið úr
+  // Tímaveru og skrifar AÐEINS í timavera_hratt. timavera_entries (tímar á reikninga) er ósnert, svo eldri mánuði má
+  // sækja án þess að speglunin eyði neinu þar. Aðeins innskráður stjórnandi; mest 100 dagar í kalli.
+  if (action === 'hratt') {
+    const hv = await require('./_vord').hver(event);
+    if (!hv || hv.villa || !hv.stjornandi) {
+      return json(hv && (hv.villa === 502 || hv.villa === 503) ? hv.villa : 401, { error: 'Innskráning stjórnanda' });
+    }
+    const from = isoOrNull(body.from), to = isoOrNull(body.to);
+    if (!from || !to || to <= from) return json(400, { error: 'Vantar from og to (YYYY-MM-DD), to á eftir from' });
+    if (Date.parse(to) - Date.parse(from) > 100 * 86400e3) return json(400, { error: 'Mest 100 dagar í einu kalli' });
+    const apiKey = process.env.TIMAVERA_API_KEY || (await readKvKey());
+    if (!apiKey) return json(409, { error: 'Enginn Tímavera API-lykill', need_key: true });
+    try {
+      const logs = await tvGet(apiKey, '/worklogs?from=' + encodeURIComponent(from) + '&to=' + encodeURIComponent(to));
+      const hratt = await H.samstilla({ logs, from, to, win: wholeDayWindow(from, to), force: body.force === true });
+      return json(200, { ok: true, from, to, hratt });
+    } catch (e) {
+      return json(500, { error: String(e.message || e).slice(0, 300) });
+    }
   }
 
   return json(400, { error: 'Óþekkt action' });

@@ -152,6 +152,7 @@ for (const [repo, dir] of [['brunaholf', BH], ['slokkvitaeki', SL], ['kjarni', K
 const skillSources = [
   ['brunaholf', path.join(BH, '.claude', 'skills'), BH, '.claude/skills'],
   ['slokkvitaeki', path.join(SL, '.claude', 'skills'), SL, '.claude/skills'],
+  ['kjarni', path.join(KJ, '.claude', 'skills'), KJ, '.claude/skills'],   // aðeins þau sem standa í skillFlokkar.domain; hin eru almenn hönnunarskill
   ['notandi', path.join(HOME, '.claude', 'skills'), null, '~/.claude/skills'],
 ];
 for (const root of pluginSkillRoots()) skillSources.push(['cowork', root, null, 'cowork-skills']);
@@ -161,7 +162,7 @@ for (const [repo, root, git, label] of skillSources) {
     if (!d.isDirectory()) continue;
     const file = path.join(root, d.name, 'SKILL.md');
     if (!fs.existsSync(file)) continue;
-    if (repo === 'cowork' && !DOMAIN.has(d.name)) continue;
+    if ((repo === 'cowork' || repo === 'kjarni') && !DOMAIN.has(d.name)) continue;
     const fm = parseFM(fs.readFileSync(file, 'utf8'));
     add('skill', fm.name || d.name, repo, file, `${label}/${d.name}/SKILL.md`, git ? gitDate(git, file) : dateOf(file), fm);
   }
@@ -279,7 +280,23 @@ const list = [...entries.values()].map(e => {
 }).sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name, 'is'));
 
 const kortin = [['brunaholf', BH], ['slokkvitaeki', SL], ['kjarni', KJ]].map(([r, d]) => readSidukort(r, d)).filter(Boolean);
-const pages = kortin.flatMap(k => k.sidur);
+
+/* 17.12.2026: þekjan taldi aðeins það sem hafði verið skráð á kortið — „105/105 með eiganda" þótt síður vantaði á það.
+   Síða sem kóðinn á en kortið ekki telst nú án eiganda. API-leiðir eru ekki síður og bætast ekki við. */
+function utanKorts(k) {
+  let drog;
+  try { drog = JSON.parse(cp.execFileSync(process.execPath, [path.join(__dirname, 'sidukort-fraedi.cjs'), '--repo', k.dir], { encoding: 'utf8', maxBuffer: 32e6 })).sidur; }
+  catch (e) { console.warn(`  ! ${k.repo}: gat ekki lesið síður úr kóðanum (${e.message.slice(0, 80)})`); return []; }
+  const til = new Set();
+  for (const p of k.sidur) {
+    til.add(p.id); if (p.leid) til.add(p.leid);
+    for (const f of p.skilgreind) if (/\.html$/.test(f) && f !== 'index.html') til.add(f);
+  }
+  return drog.filter(p => p.tegund !== 'api' && !til.has(p.id) && !til.has(p.leid) && !p.skilgreind.some(f => til.has(f)))
+    .map(p => ({ vefur: k.vefur, repo: k.repo, id: String(p.id), titill: p.titill || String(p.id), tegund: p.tegund, leid: p.leid,
+      skilgreind: arr(p.skilgreind), yfir: null, eigandi: null, undiragentar: [], kveikjuord: [], merki: 'ekki á korti' }));
+}
+const pages = kortin.flatMap(k => k.sidur.concat(utanKorts(k)));
 const thekja = computeCoverage(pages, list, kortin);
 
 /* ── EKKI TAPA ÞVÍ SEM BÝR Á ANNARRI VÉL (07.11.2026) ────────────────────────────────────────
@@ -381,4 +398,5 @@ for (const e of list) {
 }
 
 // 04.11.2026 (fasi 6 B): agent-skrár → data/agent-prompts.json fyrir Netlify-föllin (svardrog.js) — sama heimild, tvö svið.
-try { require('./agent-prompt.cjs').skrifa(); } catch (e) { console.warn('agent-prompt.cjs:', e.message); }
+// 24.12.2026: skrifaAll líka. Án þess stóð „Spyrja agent“ á textum frá 04.11 og þekkti 39 agenta af 57.
+try { const ap = require('./agent-prompt.cjs'); ap.skrifa(); ap.skrifaAll(); } catch (e) { console.warn('agent-prompt.cjs:', e.message); }

@@ -3,7 +3,7 @@
 // Returns one row per service-customer base with per-year counts +
 // drive_file_ids per doc_type so the UI can show ✓ / ⚠ N / — cells.
 //
-//   GET /api/doc-matrix[?from=2023&to=2026]
+//   GET /api/doc-matrix[?from=2023&to=<ár>]   (to: sjálfgefið árið í ár)
 //
 // Response shape:
 //   {
@@ -30,7 +30,8 @@ exports.handler = async (event) => {
 
   const p = event.queryStringParameters || {};
   const from = Math.max(2018, parseInt(p.from || '2023', 10) || 2023);
-  const to = Math.min(2030, parseInt(p.to || '2026', 10) || 2026);
+  const nuAr = new Date().getFullYear();
+  const to = Math.min(Math.max(2030, nuAr), parseInt(p.to, 10) || nuAr);
   const years = [];
   for (let y = from; y <= to; y++) years.push(y);
 

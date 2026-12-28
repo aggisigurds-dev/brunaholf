@@ -2,6 +2,7 @@
 <html lang="is">
 <head>
 <meta charset="utf-8">
+<script src="/js/islenskt-snid.js?v=20261224s"></script>
 <script src="/js/hub-bru.js"></script><!-- lota 13: innfelld síða fær tóka frá appinu (_vord.js) -->
 <meta name="color-scheme" content="light"/>
 <!-- Chrome Android Force Dark endurlitar síður sjálfkrafa og gerði sumar
@@ -12,7 +13,7 @@
 <title>Kúnna-yfirlit · Brunahólf</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  :root { --bg:#f4f6f9; --panel:#fff; --line:#e2e6ec; --fg:#0f172a; --muted:#64748b;
+  :root { --bg:#f4f6f9; --panel:#fff; --line:#e2e6ec; --fg:#0f172a; --muted:#475569;
           --accent:#2563eb; --ok:#1f7a4d; --warn:#9a6400; --err:#b42318; --purple:#6b3fd4; }
   * { box-sizing:border-box; }
   body { margin:0; font:14px/1.45 Inter,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--fg); }
@@ -219,7 +220,7 @@ function renderHreyfingar(invoices) {
 // Pre-load service-customer dropdown
 async function loadDropdown() {
   try {
-    const r = await fetch('/api/doc-matrix?from=2023&to=2026');
+    const r = await fetch('/api/doc-matrix?from=2023&to=' + new Date().getFullYear());
     const d = await r.json();
     const opts = (d.rows || [])
       .filter(r => r.er_i_thjonustu)
@@ -283,7 +284,7 @@ function render(d) {
   }
   if (summary.ar_open_kr > 0) html += '<span class="b due">' + fmtKr(summary.ar_open_kr) + ' kr óinnheimt</span>';
   if (summary.dup_count > 0) html += '<span class="b vantar">' + summary.dup_count + ' tvítak</span>';
-  const slReikThisYear = docs.filter(d => d.doc_type === 'reikningur' &&
+  const slReikThisYear = docs.filter(d => d.doc_type === 'reikningur' && !d.is_duplicate &&
     (d.year === yearNow || (d.doc_date && d.doc_date.startsWith(String(yearNow)))));
   if (slReikThisYear.length) {
     const sum = slReikThisYear.reduce((s, x) => s + (Number(x.amount) || 0), 0);
@@ -351,8 +352,11 @@ function render(d) {
   }
 
   // Slökkvitæki invoices (OCR'd PDFs from customer_documents)
+  // 21.12.2026 (bókari, beiðni #215 — Teitur Jónasson tvítekinn reikningur): tvítekin skjöl (is_duplicate,
+  // sett af kunnaskra-dedup-rökfræðinni) voru áður samt talin og sýnd hér, ólíkt `loose` hér fyrir neðan sem
+  // útilokar þau nú þegar. Birtingarfix — engin gögn breytt, `is_duplicate`/`dup_of` standa óhögguð.
   const slInv = docs
-    .filter(d => d.doc_type === 'reikningur')
+    .filter(d => d.doc_type === 'reikningur' && !d.is_duplicate)
     .sort((a, b) => (b.doc_date || '').localeCompare(a.doc_date || ''));
   if (slInv.length) {
     const slTotal = slInv.reduce((s, x) => s + (Number(x.amount) || 0), 0);
@@ -393,7 +397,8 @@ function render(d) {
     html += '<div class="card"><h2>💰 Reikningar (Brunahólf / Payday) — ' + invoices.length + '</h2>';
     html += '<table class="inv"><thead><tr><th>Nr</th><th>Dags</th><th class="num">Upphæð</th><th>Staða</th><th>Greitt</th></tr></thead><tbody>';
     for (const i of invoices.slice(0, 50)) {
-      const stCl = /paid|greidd/i.test(i.status || '') ? 'stat-paid' : 'stat-sent';
+      // „Ógreidd" inniheldur „greidd" — neitunin athuguð fyrst
+      const stCl = /paid|greidd/i.test(i.status || '') && !/[óo]grei/i.test(i.status || '') ? 'stat-paid' : 'stat-sent';
       html += `<tr><td>${esc(i.tilvisun || '')}</td>`;
       html += `<td>${esc(fmtDate(i.gjalddagi))}</td>`;
       html += `<td class="num">${fmtKr(i.upphaed_total || i.hofudstoll)} kr</td>`;
@@ -491,7 +496,7 @@ function docLink(doc) {
   // gamli textinn kallaði 241 slíkt skjal tengingarlaust að ósekju. Grátt merki
   // hér þýðir núna: HVORUG uppspretta á skrá.
   if (!doc.view_url) {
-    return `<span class="doc-link" style="background:#f1f5f9;color:#94a3b8" title="Hvorki Drive-skrá né Supabase-skrá að baki þessari röð">(${esc(doc.doc_type)} — engin skrá)</span>`;
+    return `<span class="doc-link" style="background:#f1f5f9;color:#4b5568" title="Hvorki Drive-skrá né Supabase-skrá að baki þessari röð">(${esc(doc.doc_type)} — engin skrá)</span>`;
   }
   const cls = doc.reviewed ? 'doc-link reviewed' : (doc.is_duplicate ? 'doc-link dup' : 'doc-link');
   let label = doc.doc_type;

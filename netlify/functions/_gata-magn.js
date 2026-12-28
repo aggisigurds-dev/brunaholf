@@ -39,6 +39,7 @@ function frosid(d, meta) {
   if (!['draft', 'overdue'].includes(String(d.status || ''))) return 'staða: ' + d.status;
   if (d.payday_invoice_id != null) return 'reikningur í Payday';
   if (d.merged_into || (Array.isArray(d.merged_from) && d.merged_from.length)) return 'samreiknað';
+  if (meta && (meta.confirmed || (meta.wf_state && meta.wf_state.confirmed))) return 'staðfest';
   if (meta && meta.done) return 'krafa send';
   if (meta && meta.sent) return 'sent í bókun';
   if (meta && meta.hidden) return 'falið í Kröfu yfirliti';

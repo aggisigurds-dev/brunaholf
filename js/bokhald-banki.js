@@ -113,7 +113,20 @@
       return { k, stig: (kt ? 500 : 0) + (munur <= 1 ? 300 : 0) - bil(k) - Math.min(munur / 1000, 100) };
     }).filter(Boolean).sort((a, b) => b.stig - a.stig).slice(0, 12).map((x) => x.k);
   }
-  const skjalLina = (k, takkar) => '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;border-bottom:1px solid var(--line,var(--border));padding:6px 0"><span><b>' + esc(k.seljandi || '—') + '</b> ' + esc(k.reikningsnr || '') + '<br><span class="rg-sub">' + dagur(k.dags) + ' · ' + ((k.gjaldmidill || 'ISK') === 'ISK' ? kr(k.upphaed) + ' kr.' : String(k.upphaed).replace('.', ',') + ' ' + esc(k.gjaldmidill)) + (k.felag && k.felag !== s.felag ? ' · skráð á hitt félagið' : '') + (k.samantekt ? ' · ' + esc(k.samantekt) : '') + (k.tilvisun ? '<br>Vegna: ' + esc(k.tilvisun) : '') + '</span></span><span style="white-space:nowrap">' + takkar + '</span></div>';
+  // 08.12.2026 (Agnar: „gera skipulagninguna á lestrinum fallegri og skýrari sett upp"): var ein grá runa
+  // (seljandi+nr <br> dags · upphæð · samantekt <br> Vegna). Núna skýrar línur: nafn+nr | takkar efst,
+  // svo dags · upphæð, lýsingin sér, og „Vegna" sem afmörkuð ræma.
+  const skjalLina = (k, takkar) => {
+    const upph = (k.gjaldmidill || 'ISK') === 'ISK' ? kr(k.upphaed) + ' kr.' : String(k.upphaed).replace('.', ',') + ' ' + esc(k.gjaldmidill);
+    return '<div class="bk-slina">'
+      + '<div class="bk-slina-h"><div class="bk-slina-t"><b>' + esc(k.seljandi || '—') + '</b>' + (k.reikningsnr ? '<span class="bk-slina-nr">' + esc(k.reikningsnr) + '</span>' : '') + '</div>'
+      + '<div class="bk-slina-tk">' + takkar + '</div></div>'
+      + '<div class="bk-slina-meta"><span class="bk-slina-dags">' + dagur(k.dags) + '</span><span class="bk-slina-upph">' + upph + '</span>'
+      + (k.felag && k.felag !== s.felag ? '<span class="bk-slina-flag">skráð á hitt félagið</span>' : '') + '</div>'
+      + (k.samantekt ? '<div class="bk-slina-lys">' + esc(k.samantekt) + '</div>' : '')
+      + (k.tilvisun ? '<div class="bk-slina-vegna"><b>Vegna</b>' + esc(k.tilvisun) + '</div>' : '')
+      + '</div>';
+  };
 
   function teiknaSpjald() {
     const host = view.querySelector('#bk-bk-spjald'), grind = view.querySelector('#bk-bk-grind'); if (!host || !s.gogn) return;

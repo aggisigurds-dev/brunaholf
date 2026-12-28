@@ -1,12 +1,16 @@
 // tekjulidir-bh.js — TEKJULIÐIR BRUNAHÓLFS (fasi 4, Agnar 22.11.2026: unnið eftir verkstað × mánuður).
 //
 //   GET /api/tekjulidir-bh
-//     → { idag, manudir[3]{man,fra,til,heiti}, verkstadir[{verk, unnid{}, klst{}, got{}, hlutir{tima{},got{}}, taxti, an_taxta,
+//     → { idag, manudir[]{man,fra,til,heiti}, verkstadir[{verk, unnid{}, klst{}, got{}, hlutir{tima{},got{}}, taxti, an_taxta,
 //                                                          reikningsfaert{}, greitt{}, ogreitt{}}],
 //         an_verkstadar{reikningsfaert{}, greitt{}, ogreitt{}, n_reikningar}, samtals{unnid{}, reikningsfaert{}, greitt{}, ogreitt{}, ogefid{}},
 //         eldra_ogreitt_kr, klst{}, got{}, onnur_got{}, krossathugun{…}, ferskleiki, sott }
 //
-// AÐEINS ÞRÍR MÁNUÐIR (ákvörðun Agnars 22.11.2026): tveir heilir á undan + líðandi mánuður til dags (nú sept, okt, nóv til dags).
+// BREIKKAÐ 14.12.2026 (Agnar: „það vantar ennþá fyrri mánuðina … full year 2026") — tveimur skrefum: fyrst úr
+// þremur í sjö tímabil R.manudir() (sex heilir á undan + líðandi mánuður), svo strax á eftir í HEILT
+// ALMANAKSÁR (R.manudirAr(): janúar til líðandi mánaðar — 12 tímabil í desember). Áður aðeins þrjú (ákvörðun
+// Agnars 22.11.2026: tveir heilir á undan + líðandi mánuður) — gagnasóknin (sotta()) notar nú þegar
+// `per[0].fra` sem upphafsdag, svo breikkunin ein og sér sækir lengra aftur án annarra breytinga.
 //   UNNIÐ         = _rekstur.js verkstadir() — SÖMU reglur og brunaholf() í Rekstrarskýrslunni (engin ný regla; Σ raða = brunaholf().virdi, prófað og
 //                   mælt á hverju kalli í `krossathugun`): rukkanlegir Tímaveru-tímar × dagvinnutaxti verkstaðar (9.951 ef verkstað vantar í Verðskrá,
 //                   merkt „án taxta“) + kláruð göt (Landspítalinn eftir checked_date, Heklureitur eftir execution_date × hole_size_rates).
@@ -29,8 +33,9 @@ const tala = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
 const kr = (x) => Math.round(x || 0);
 const tilvAf = (k) => (/^payday\|(\d{1,12})$/.exec(k || '') || [])[1];
 
-// síðustu þrjú tímabil manudir(): m2, m1 og líðandi mánuður til dags
-const timabilThrju = (d) => R.manudir(d).slice(4);
+// heilt almanaksár: janúar til líðandi mánaðar (breikkað 14.12.2026, sjá haus-athugasemd) — fjöldi tímabila
+// fer eftir mánuði ársins (12 í desember, 1 í janúar), aldrei inn í næsta ár.
+const timabilAr = (d) => R.manudirAr(d);
 
 // invoices → Map(verkstaðarlykill | AN → {rf{}, gr{}, ogr{}}), allt án vsk. Lykill = R.verkKey (án stafastærðar); disp geymir sýnisnafnið.
 function reikningar(per, radir, hand, idag) {
@@ -76,10 +81,11 @@ function reikningar(per, radir, hand, idag) {
   return { m, disp, mans, eldra, eldraN, anN };
 }
 
-async function sotta(idag) {
-  const per = timabilThrju(idag);
+// ar (24.12.2026, Agnar: „sett allt 2025 tekjuliðina líka“): liðið ár = allir 12 mánuðirnir; „idag“ er áfram dagurinn í dag (greitt/ógreitt).
+async function sotta(idag, ar) {
+  const per = timabilAr(ar && ar < Number(idag.slice(0, 4)) ? `${ar}-12-31` : idag);
   const fra = per[0].fra;
-  const { gogn, ferskleiki } = await RS._saekja(idag, { fra, bhAdeins: true });
+  const { gogn, ferskleiki } = await RS._saekja(per[per.length - 1].til, { fra, bhAdeins: true });
   // Tómur lestur er EKKI 0 (sama regla og rekstur-manudir.js): án Verðskrár/göta-verðskrár fær hver verkstaður sjálfgefinn taxta og Heklureitsgöt hverfa
   if (!(gogn.timavera || []).length) throw new Error('Tímaveru-lesturinn skilaði engu');
   if (!(gogn.ajour || []).length) throw new Error('Ajour-lesturinn skilaði engu');
@@ -142,11 +148,13 @@ exports.handler = async (event) => {
   if (n.villa) return RS._hafnad(n.villa);
   if (!n.stjornandi) return RS._hafnad(403);
   const idag = new Date().toISOString().slice(0, 10);
+  const q = String((event.queryStringParameters && event.queryStringParameters.ar) || '');
+  if (q && !(/^20\d\d$/.test(q) && +q >= 2024 && +q <= Number(idag.slice(0, 4)))) return RS._svar(400, { villa: 'ar verður að vera frá 2024 til ' + idag.slice(0, 4) });
   try {
-    const d = await sotta(idag);
+    const d = await sotta(idag, q ? +q : null);
     return RS._svar(200, { idag, ...reikna(d, idag), ferskleiki: d.ferskleiki, sott: new Date().toISOString() });
   } catch (e) {
     return RS._svar(502, { villa: 'Tekjuliðir Brunahólfs ómældir — ' + String(e.message || e).slice(0, 200) });
   }
 };
-exports._reikna = reikna; exports._reikningar = reikningar; exports._timabil = timabilThrju;
+exports._reikna = reikna; exports._reikningar = reikningar; exports._timabil = timabilAr;

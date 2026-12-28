@@ -78,3 +78,73 @@ test('yfirfaraSkil: gilt, íslensk þúsundaskil, hreinsun og villur', () => {
   assert.match(Y.yfirfaraSkil({ felag: 'brunaholf', timabil: '2026-09', utskattur: 5, innskattur: '' }).villa, /tölur/);
   assert.match(Y.yfirfaraSkil({ felag: 'brunaholf', timabil: '2025-09', utskattur: 1, innskattur: 1 }, 2026).villa, /utan ársins/);
 });
+
+// ── 13.12.2026 (yfirferð endurskoðanda): nóta á ógilda sölu, rúnun Stólpa og mánaðabil athugasemdarinnar ──
+test('kreditnóta á ógilda sölu fellur út; nóta á gilda sölu og venjuleg sala standa', () => {
+  const radir = [{ id: 1, credit_of: null, upphaed_an_vsk: 1000 }, { id: 2, credit_of: 90, upphaed_an_vsk: -500 }, { id: 3, credit_of: 91, upphaed_an_vsk: -300 }];
+  const ut = Y.anNotuAOgilda(radir, new Set([90]));
+  assert.deepStrictEqual(ut.map((r) => r.id), [1, 3]);
+  assert.deepStrictEqual(Y.anNotuAOgilda(radir, new Set()).length, 3);
+  assert.deepStrictEqual(Y.anNotuAOgilda(null, new Set([1])), []);
+});
+test('Stólpi: mánuðurinn er rúnnaður, ekki hver reikningur; athugasemdin nefnir mánuðina sem gögnin ná yfir', () => {
+  // 3 × 1.000 kr. með vsk: 806,45 hver → mánuðurinn 2.419 (rúnun per röð gæfi 2.418)
+  const g = { stolpi: [{ d: '2025-03-01', upphaed: 1000 }, { d: '2025-03-02', upphaed: 1000 }, { d: '2025-03-03', upphaed: 1000 }, { d: '2025-12-30', upphaed: 1240 }] };
+  const y = Y.safna(2025, g), sl = y.felog.slokkvitaeki;
+  assert.strictEqual(sl.manudir[2].sala, 2419); assert.strictEqual(sl.manudir[2].sala_ur_stolpa, 2419); assert.strictEqual(sl.manudir[2].utskattur, 581);
+  assert.strictEqual(sl.manudir[11].sala, 1000);
+  assert.ok(y.athugasemdir.some((a) => /Slökkvitæki mar–des: 4 reikningar úr Stólpa/.test(a)), y.athugasemdir.join(' | '));
+  const y2 = Y.safna(2026, { stolpi: [{ d: '2026-01-15', upphaed: 1240 }] });
+  assert.ok(y2.athugasemdir.some((a) => /Slökkvitæki jan: 1 reikningar/.test(a)));
+});
+
+// ── 16.12.2026: VSK-þrep og færslurnar á bak við útskattinn ──
+test('VSK-þrep: 24 %, 11 % og blandað aðgreind og leggjast saman í heildartöluna; ósundurliðaður innskattur sér', () => {
+  const g = {
+    bh: [{ d: '2026-09-01', an_vsk: 1000, vsk: 240 }, { d: '2026-09-02', an_vsk: 1000, vsk: 110 }, { d: '2026-09-03', an_vsk: 1000, vsk: 180 }],
+    innkaup: [{ felag: 'brunaholf', d: '2026-09-05', an_vsk: 100, vsk: 35, vsk_24: 24, vsk_11: 11, reikningsnr: '1' }, { felag: 'brunaholf', d: '2026-10-05', an_vsk: 100, vsk: 24, reikningsnr: '2' }],
+  };
+  const bh = Y.safna(2026, g).felog.brunaholf;
+  const m = bh.manudir[8];
+  assert.deepStrictEqual([m.utsk_24, m.utsk_11, m.utsk_annad, m.utskattur], [240, 110, 180, 530]);
+  assert.deepStrictEqual([m.innsk_24, m.innsk_11, m.innsk_annad, m.innskattur], [24, 11, 0, 35]);
+  assert.strictEqual(bh.manudir[9].innsk_annad, 24);
+  assert.deepStrictEqual([bh.timabil[4].utsk_11, bh.timabil[4].innsk_annad, bh.samtals.utsk_24], [110, 24, 240]);
+});
+test('færslurnar á bak við útskattinn leggjast saman í sömu tölu og mánuðurinn', () => {
+  const g = grunnur(), y = Y.safna(2026, g);
+  const sep = Y.utskattsfaerslur(g, 'slokkvitaeki', '2026-09');
+  assert.strictEqual(sep.radir.length, 2);
+  assert.strictEqual(sep.vsk, y.felog.slokkvitaeki.manudir[8].utskattur);
+  assert.strictEqual(Y.utskattsfaerslur(g, 'slokkvitaeki', '2026-01').vsk, y.felog.slokkvitaeki.manudir[0].utskattur);   // Stólpi með
+  assert.strictEqual(Y.utskattsfaerslur(g, 'brunaholf', '2026-09').vsk, 2400);
+  assert.deepStrictEqual(Y.utskattsfaerslur(g, 'baedi', '2026-09').radir, []);
+  assert.strictEqual(y.an_felags, 1);
+});
+
+// ── VSK greitt í banka (16.12.2026, verk e75441a1) ──────────────────────────
+test('gjalddagi VSK-tímabils er 5. dagur annars mánaðar eftir lok þess', () => {
+  assert.equal(Y.gjalddagi('2026-01'), '2026-04-05');
+  assert.equal(Y.gjalddagi('2026-09'), '2026-12-05');
+  assert.equal(Y.gjalddagi('2026-11'), '2027-02-05');
+});
+
+test('bankagreiðslur raðast á tímabil; engin greiðsla er sögð aðeins þegar bankagögnin ná fram yfir gjalddaga', () => {
+  const y = Y.safna(2026, grunnur());
+  Y.bankagreidslur(y, [
+    { felag: 'brunaholf', d: '2026-02-05', upphaed: -500 },    // nóv–des árið á undan: fer hvergi
+    { felag: 'brunaholf', d: '2026-04-07', upphaed: -900 },
+    { felag: 'brunaholf', d: '2026-06-05', upphaed: -700 },
+    { felag: 'brunaholf', d: '2026-09-16', upphaed: 800 },     // endurgreiðsla: sér, ekki frádregin tímabili
+    { felag: 'slokkvitaeki', d: '2026-10-04', upphaed: -250 },
+  ], { brunaholf: '2026-12-02', slokkvitaeki: '2026-12-20' });
+  const bh = y.felog.brunaholf.timabil;
+  assert.deepStrictEqual(bh.map((t) => t.greitt), [900, 700, 0, 0, null, null], 'jan–feb, mar–apr, ófundin maí–ágú, sep–okt ekki komin');
+  assert.deepStrictEqual(bh[0].greitt_dags, ['2026-04-07']);
+  assert.equal(bh[4].mismunur_greitt, null);
+  assert.equal(bh[0].mismunur_greitt, bh[0].til_greidslu - 900);
+  assert.deepStrictEqual(y.felog.brunaholf.endurgreidslur, [{ dags: '2026-09-16', upphaed: 800 }]);
+  const sl = y.felog.slokkvitaeki.timabil;
+  assert.equal(sl[3].greitt, 250);
+  assert.equal(sl[4].greitt, 0, 'sep–okt: gjalddagi 5.12, gögnin ná til 20.12');
+});

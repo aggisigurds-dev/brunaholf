@@ -178,7 +178,7 @@
   if (BC) BC.onmessage = (e) => { const m = e.data || {}; if (!m.wf) return; if (m.phase === "done" || m.phase === "error") _dss = null; announce(m.wf, m.phase, m.text, null);
     if (m.phase === "done") { try { document.dispatchEvent(new CustomEvent("hub-sync-done", { detail: { wf: m.wf, label: m.wf, detail: m.text, remote: true } })); } catch (_) {} } };
   // Sidur med EIGIN samstillingartakka (t.d. Maeting) geta tilkynnt sig inn i sama kerfi.
-  window.HubSync = { announce: (wf, phase, text) => { if (phase === "done" || phase === "error") _dss = null; tell(wf, phase, text, null); } };
+  window.HubSync = { stada: () => dss(), announce: (wf, phase, text) => { if (phase === "done" || phase === "error") _dss = null; tell(wf, phase, text, null); } };
   let _cid = 0;
 
   function render(el) {

@@ -152,7 +152,12 @@ function signSession(stilling, user) {
 }
 function cookieFor(token, stilling) { return COOKIE + '=' + enq(token) + '; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=' + ttlFor(stilling); }
 const clearCookie = () => COOKIE + '=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0';
-async function sessionUser(event, stillingGefin) {
+// uid úr ÓSTAÐFESTRI köku — aðeins til að ræsa uppflettinguna samhliða stillingunni. Svarið er ekki notað fyrr en undirskrift,
+// gildistími og pw_changed_at standast í sessionUser (28.12.2026: tvær Supabase-ferðir í röð héldu allri ræsingunni).
+function uidUrKoku(event) {
+  try { const p = JSON.parse(unb64(String(P.parseCookies(event)[COOKIE] || '').split('.')[0]).toString('utf8')); return Number.isInteger(p.uid) && p.uid > 0 ? p.uid : null; } catch (_) { return null; }
+}
+async function sessionUser(event, stillingGefin, notandiP) {
   const token = P.parseCookies(event)[COOKIE];
   if (!token || token.indexOf('.') < 0) return null;
   const stilling = stillingGefin || await getStilling(); // stillingin er sótt einu sinni á beiðni (sparar Supabase-köll)
@@ -164,7 +169,8 @@ async function sessionUser(event, stillingGefin) {
   let p; try { p = JSON.parse(unb64(payload).toString('utf8')); } catch (_) { return null; }
   if (!p || typeof p.exp !== 'number' || p.exp < Math.floor(Date.now() / 1000)) return null;
   if (String(p.v || '') !== String(stilling.pw_changed_at || '')) return null; // lykilorði skipt → session ógilt
-  const user = await getUserBy('id', p.uid);
+  const forsott = notandiP ? await notandiP : null;
+  const user = forsott && forsott.id === p.uid ? forsott : await getUserBy('id', p.uid);
   if (!user || !user.virkur) return null;
   return { user, stilling };
 }
@@ -214,8 +220,10 @@ exports.handler = async (event) => {
   // GET — staða (opið) eða listi (Admin)
   if (event.httpMethod === 'GET') {
     if (qs.postur_prufa === '1') return P.json(200, { postur_toki: await erPosturToki(event) });
+    const uid0 = uidUrKoku(event);
+    const notandiP = uid0 ? getUserBy('id', uid0).catch(() => null) : null;
     const st0 = await getStilling();
-    const s = await sessionUser(event, st0);
+    const s = await sessionUser(event, st0, notandiP);
     if (qs.listi === '1') {
       if (!s) return P.json(401, { error: 'Innskráning vantar', need_login: true });
       if (s.user.rola !== 'Admin') return P.json(403, { error: 'Aðeins admin' });

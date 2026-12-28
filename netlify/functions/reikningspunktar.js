@@ -23,6 +23,7 @@
 // eins og hubbinn sjálfur).
 
 const P = require('./_portal');
+const G = require('./_drogstod-gatlisti');
 
 const SOURCES = ['hub', 'simi', 'postur', 'mynd', 'rodd'];
 const STATUS = ['nytt', 'flokkad', 'notad', 'hafnad'];
@@ -39,7 +40,7 @@ const lc = (s) => String(s || '').trim().toLowerCase();
 const digits = (s) => String(s || '').replace(/\D/g, '');
 const num = (v) => { const n = Number(v); return isFinite(n) ? n : 0; };
 const r2 = (n) => Math.round(num(n) * 100) / 100;
-function monthsAgo(n) { const d = new Date(); d.setMonth(d.getMonth() - n); return d.toISOString().slice(0, 7); }
+const monthsAgo = require('../../js/manudir.js').fyrir;
 function dmy(iso) { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; }
 
 async function all(qs) {
@@ -62,6 +63,17 @@ async function del(path) {
 
 // CORS a oll svor: soluborð Slokkvitaekis (annad len) saekir draft-korfuna med ?id= (patch 352, 05.09.2026).
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS' };
+// Nóta opin í tveimur tækjum: `adur` = textinn sem vafrinn byrjaði á, `nytt` = það sem hann sendir, `nu` = það sem stendur.
+// Línur sem standa nú en voru hvorki í `adur` né `nytt` komu annars staðar frá og bætast aftan við.
+function sameinaNotu(adur, nytt, nu) {
+  const hrein = (s) => String(s || '').split('\n').map((l) => l.trim());
+  if (String(nu || '') === adur || !String(nu || '').trim()) return nytt;
+  const thekkt = new Set(hrein(adur).concat(hrein(nytt)));
+  const annarra = String(nu).split('\n').filter((l) => l.trim() && !thekkt.has(l.trim()));
+  return annarra.length ? [nytt.replace(/\s+$/, ''), ...annarra].filter(Boolean).join('\n') : nytt;
+}
+exports._sameinaNotu = sameinaNotu;
+
 exports.handler = async (event) => {
   const r = await innri(event);
   if (r && typeof r === 'object') r.headers = Object.assign({}, r.headers || {}, CORS);
@@ -153,21 +165,23 @@ async function handleGet(event) {
   return P.json(200, { rows });
 }
 
-// Gátlistinn per drög. Sex atriði, öll reiknuð — sé eitthvað rautt sést nákvæmlega
-// hvað vantar áður en „Senda í bókun" á við.
+// Gátlistinn per drög. Átta atriði, öll reiknuð (netfang reiknings og Payday-skráning bættust við í plani 006 —
+// ómæld athugun er sleppt, aldrei sýnd rauð) — sé eitthvað rautt sést nákvæmlega hvað vantar áður en „Senda í bókun" á við.
 async function stada() {
   const cutoff = monthsAgo(4);
-  const [drafts, docs, pg, cwmap, meta, notes, aliases, redder, felog] = await Promise.all([
+  const [drafts, docs, pg, cwmap, meta, notes, aliases, redder, felog, info, payday] = await Promise.all([
     allPages(`invoice_drafts?select=worksite_name,work_month,status,source,total_m_vsk,fixed_total,customer_name,kennitala,hours_dagvinna,hours_eftirvinna,materials_total,notes,updated_at&work_month=gte.${cutoff}&order=work_month.desc`),
     allPages(`efnislisti_documents?select=worksite_name,work_month,doc_type,is_primary&work_month=gte.${cutoff}`).catch(() => []),
     all('pricing_guide?select=worksite_name,customer_name,kennitala').catch(() => []),
-    all('customer_worksite_map?select=worksite_name,customer_name').catch(() => []),
+    allPages('customer_worksite_map?select=worksite_name,customer_name,netfang').catch(() => []),
     allPages('krofur_yfirlit_meta?select=inv_key,confirmed,sent,sent_at,paid,hidden').catch(() => []),
     allPages('reikningspunktar?select=id,felag,worksite_name,work_month,status,raw,ai,created_at,source&status=in.(nytt,flokkad)'),
     all('project_aliases?select=canonical_name,alias').catch(() => []),
     allPages(`redder_invoices?select=worksite_match,dagsetning,month_override,an_vsk&dagsetning=gte.${cutoff}-01`).catch(() => []),
     // Kúnnar Slökkvitækis — nöfn + kt fyrir SL-hlið stöðvarinnar (leitarlisti og auðkenning).
     allPages('fyrirtaeki?select=id,nafn,kennitala,athugasemdir&deleted_at=is.null&order=nafn').catch(() => []),
+    allPages('customer_info?select=customer_name,invoice_email').catch(() => null),
+    allPages('payday_vidskiptavinir?select=ssn,netfang').catch(() => null),
   ]);
 
   // Greiðanda-keðjan — sama og krofu-yfirlit-bru.js: handvirk tenging → Verðskrá.
@@ -208,6 +222,13 @@ async function stada() {
     return { kunni: k.kunni, punktar: k.ids.length, punktar_ids: k.ids, id: f ? f.id : null, kt: f ? digits(f.kennitala) : '', thekktur: !!f, athugasemdir: f ? (f.athugasemdir || '') : '' };
   }).sort((a, b) => b.punktar - a.punktar || a.kunni.localeCompare(b.kunni, 'is'));
   const metaBy = new Map(meta.map((m) => [m.inv_key, m]));
+  // Netfang reiknings og Payday-skráning (plan 006). Tómur eða brostinn lestur er EKKI „vantar" — þá er athugunin ómæld og
+  // sleppt úr gátlistanum (ekki sýnd rauð, ekki talin í ready), og nafn hennar fer í omaeld_athuganir.
+  const omaeld = [];
+  const infoOk = Array.isArray(info) && info.length > 0, paydayOk = Array.isArray(payday) && payday.length > 0;
+  if (!infoOk || !paydayOk) omaeld.push('netfang');
+  if (!paydayOk) omaeld.push('payday');
+  const upp = G.uppflettingar({ info: infoOk ? info : [], payday: paydayOk ? payday : [], cwmap });
 
   const verk = [];
   for (const d of drafts) {
@@ -229,6 +250,9 @@ async function stada() {
       skjol: !!docBy[k],
       punktar: open.length === 0,
     };
+    const ga = G.greidandaAthuganir({ customer, kt, ws }, upp);
+    if (!omaeld.includes('netfang')) checks.netfang = ga.netfang;
+    if (!omaeld.includes('payday')) checks.payday = ga.payday;
     verk.push({
       ws, wm, source: d.source, total, fixed, hours, hours_dv: r2(d.hours_dagvinna), hours_ev: r2(d.hours_eftirvinna),
       materials_total: Math.round(num(d.materials_total)), redder: red, customer, kt,
@@ -240,7 +264,7 @@ async function stada() {
   // Tilbúin verk aftast (þau bíða bara sendingar), annars þau með flesta punkta fyrst, svo nýjast.
   verk.sort((a, b) => (a.ready - b.ready) || (b.punktar - a.punktar) || String(b.wm).localeCompare(String(a.wm)));
   return {
-    generated_at: new Date().toISOString(), cutoff, verk, unfiled, alls: verk.length, tilbuin: verk.filter((v) => v.ready).length,
+    generated_at: new Date().toISOString(), cutoff, verk, unfiled, omaeld_athuganir: omaeld, alls: verk.length, tilbuin: verk.filter((v) => v.ready).length,
     kunnar, kunnalisti: felog.map((f) => f.nafn).filter(Boolean),
     kunnaIds: Object.fromEntries(felog.filter((f) => f.nafn && f.id).map((f) => [f.nafn, f.id])),   // 🏢 prófíl-hlekkir (06.09.2026)
   };
@@ -318,17 +342,25 @@ async function handlePost(event) {
   if (action === 'kost_til_korfu') return kostTilKorfu(b, now);
   if (action === 'kost_set') return kostSet(b, now);
   // Krass á kúnnann / verkið úr Valið-dálknum (05.09.2026) — sömu reitir og appið/Efnislistinn nota.
+  // 16.12.2026 (8d0cbdfa): reiturinn var skrifaður yfir í heilu, svo gamall texti í einu tæki þurrkaði það sem hitt hafði
+  // bætt við. Vafrinn sendir nú `adur` (textann sem hann byrjaði á); línur sem hafa bæst við síðan fylgja með.
   if (action === 'kunni_nota') {
     const nafn = String(b.nafn || '').trim(); if (!nafn) return P.json(400, { error: 'nafn vantar' });
-    const r = await P.sbPatch(`fyrirtaeki?nafn=eq.${encodeURIComponent(nafn)}&deleted_at=is.null`, { athugasemdir: String(b.athugasemdir || '').slice(0, 4000) });
+    const sia = `fyrirtaeki?nafn=eq.${encodeURIComponent(nafn)}&deleted_at=is.null`;
+    let athugasemdir = String(b.athugasemdir || '').slice(0, 4000);
+    if (typeof b.adur === 'string') for (const rod of await all(`${sia}&select=athugasemdir`)) athugasemdir = sameinaNotu(b.adur, athugasemdir, rod.athugasemdir);
+    const r = await P.sbPatch(sia, { athugasemdir });
     if (!r.ok) return P.json(r.status, { error: (await r.text()).slice(0, 300) });
-    const rows = await r.json(); return P.json(200, { ok: true, n: rows.length });
+    const rows = await r.json(); return P.json(200, { ok: true, n: rows.length, athugasemdir });
   }
   if (action === 'verk_nota') {
     const ws = String(b.worksite_name || '').trim(); if (!ws || !isMonth(b.work_month)) return P.json(400, { error: 'verk og mánuð vantar' });
-    const r = await P.sbPatch(`invoice_drafts?worksite_name=eq.${encodeURIComponent(ws)}&work_month=eq.${b.work_month}`, { notes: String(b.notes || '').slice(0, 8000), updated_at: now });
+    const sia = `invoice_drafts?worksite_name=eq.${encodeURIComponent(ws)}&work_month=eq.${b.work_month}`;
+    let notes = String(b.notes || '').slice(0, 8000);
+    if (typeof b.adur === 'string') for (const rod of await all(`${sia}&select=notes`)) notes = sameinaNotu(b.adur, notes, rod.notes);
+    const r = await P.sbPatch(sia, { notes, updated_at: now });
     if (!r.ok) return P.json(r.status, { error: (await r.text()).slice(0, 300) });
-    const rows = await r.json(); return P.json(200, { ok: true, n: rows.length });
+    const rows = await r.json(); return P.json(200, { ok: true, n: rows.length, notes });
   }
 
   return P.json(400, { error: 'Óþekkt action' });

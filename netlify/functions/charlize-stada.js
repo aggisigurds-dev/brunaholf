@@ -47,11 +47,10 @@ async function kunniListi(q) {
   const logadili = kt => /^[4-7]/.test(String(kt || ''));
   const nafn = new Map();
   try {
-    for (let fra = 0; fra < 5000; fra += 1000) {
-      const cb = await all(`customers_base?select=kennitala,nafn&kennitala=not.is.null&order=id.asc&limit=1000&offset=${fra}`);
-      for (const r of cb) if (r.kennitala && logadili(r.kennitala) && !nafn.has(r.kennitala)) nafn.set(r.kennitala, r.nafn);
-      if (cb.length < 1000) break;
-    }
+    // all() flettir sjálf. Áður var eigið offset líka í slóðinni og all() bætti sínu við, svo sömu fyrstu 1000 raðirnar komu
+    // fimm sinnum og „án minnis“ stóð í 817 í stað 975 (mælt 10.12.2026).
+    const cb = await all('customers_base?select=kennitala,nafn&kennitala=not.is.null');
+    for (const r of cb) if (r.kennitala && logadili(r.kennitala) && !nafn.has(r.kennitala)) nafn.set(r.kennitala, r.nafn);
   } catch (_) {}
   const felog = [...m.values()].filter(e => logadili(e.kt)).map(e => Object.assign(e, { nafn: nafn.get(e.kt) || null }))
     .sort((a, b) => (b.sidast || '').localeCompare(a.sidast || '')).slice(0, Math.min(2000, parseInt(q.limit, 10) || 500));
@@ -78,11 +77,6 @@ async function all(qs) {
   }
   return ut;
 }
-async function count(table, filter) {
-  const r = await fetch(`${P.SUPABASE_URL}/rest/v1/${table}?select=id${filter ? '&' + filter : ''}&limit=1`, {
-    headers: { apikey: P.SUPABASE_KEY, Authorization: 'Bearer ' + P.SUPABASE_KEY, Prefer: 'count=exact' } });
-  const cr = r.headers.get('content-range') || ''; const m = /\/(\d+)$/.exec(cr); return m ? parseInt(m[1], 10) : null;
-}
 function tally(rows, key) { const o = {}; for (const r of rows) { const k = r[key] || '—'; o[k] = (o[k] || 0) + 1; } return Object.fromEntries(Object.entries(o).sort((a, b) => b[1] - a[1])); }
 
 /* ── Flokkun biðstofunnar (07.11.2026) ────────────────────────────────────────────────────────
@@ -103,46 +97,78 @@ function flokka(r) {
   return AF_TOPIC[r.topic] || 'annad';
 }
 // Aldursásinn er sjálfstæður: sama færsla er bæði í efnisflokki og í „nýtt“ eða „eldra“.
-function aldur(r) { return (Date.now() - new Date(r.created_at).getTime()) < 7 * 864e5 ? 'nytt' : 'eldra'; }
+// Aldurinn er ATBURÐARINS (dagur póstsins), ekki skráningardagur póst-agentsins: hann grefur upp margra ára
+// gamlan póst, svo „Nýtt (7 dagar)“ sagði 1.370 þegar atriðin voru 27 (mælt 16.11.2026).
+function aldur(r) { return (Date.now() - new Date(r.atburdur || r.created_at).getTime()) < 7 * 864e5 ? 'nytt' : 'eldra'; }
+
+// source_path „postur:<kt>:<id,id,…>“ → r.atburdur = dagur nýjasta póstsins. Náist það ekki gildir skráningardagur.
+async function dagsetjaAtburdi(radir) {
+  const ids = (r) => { const m = /^postur:[^:]*:([\d,\s]+)$/.exec(r.source_path || ''); return m ? m[1].split(',').map(Number).filter((n) => n > 0) : []; };
+  const oll = [...new Set(radir.flatMap(ids))];
+  const dags = new Map();
+  try {
+    for (let i = 0; i < oll.length; i += 200) {
+      (await all(`email_digest?select=id,received_at&id=in.(${oll.slice(i, i + 200).join(',')})`)).forEach((e) => dags.set(e.id, e.received_at));
+    }
+  } catch (_) { return; }
+  for (const r of radir) r.atburdur = ids(r).map((id) => dags.get(id)).filter(Boolean).sort().pop() || null;
+}
 
 async function stada() {
-  const [kn, ib, felog] = await Promise.all([
+  const [kn, ib, skra, stadir, thj] = await Promise.all([
     all('charlize_knowledge?select=scope,status,agent,kennitala&limit=10000'),
     all('charlize_inbox?select=scope,agent&status=eq.pending&limit=10000'),
-    count('customers_base'),
+    all('customers_base?select=kennitala&kennitala=not.is.null'),
+    all('fyrirtaeki?select=id,kennitala,er_i_thjonustu&deleted_at=is.null').catch(() => null),
+    all('thjonusta?select=fyrirtaeki_id&i_thjonustu=eq.true').catch(() => null),
   ]);
   const active = kn.filter(r => r.status === 'active');
   const kunni = active.filter(r => r.scope === 'kunni');
+  // „Kúnnaminni X / Y“: bæði talin yfir SAMA mengið, lögaðila (kt 4–7) í viðskiptavinaskránni. Áður (10.12.2026: „195 / 1285“)
+  // taldi teljarinn líka kennitölur utan skrár og nefnarinn alla skrána með einstaklingum, sem fá aldrei kúnnaminni.
+  const tolustafir = kt => String(kt || '').replace(/\D/g, '');
+  const logadilar = new Set(skra.map(r => tolustafir(r.kennitala)).filter(kt => /^[4-7]\d{9}$/.test(kt)));
+  const minniKt = new Set(kunni.map(r => tolustafir(r.kennitala)));
+  const medMinni = new Set([...minniKt].filter(kt => logadilar.has(kt)));
+  // 23.12.2026: um helmingur skrárinnar er ekki í þjónustu (gamlir og stakir kaupendur) og fær aldrei kúnnaminni. Þekjan sem segir
+  // hvað er eftir er því líka talin yfir lögaðila með stað í þjónustu, í hvaða kerfi sem er. null = ómælt (lesturinn brást).
+  let iThjonustu = null;
+  if (stadir && thj) {
+    const virkir = new Set(thj.map(t => t.fyrirtaeki_id));
+    const kts = new Set(stadir.filter(f => f.er_i_thjonustu === true || virkir.has(f.id)).map(f => tolustafir(f.kennitala)).filter(kt => /^[4-7]\d{9}$/.test(kt)));
+    iThjonustu = { felog: [...kts].filter(kt => minniKt.has(kt)).length, af: kts.size };
+  }
   return P.json(200, {
     generated: new Date().toISOString(),
     knowledge: { active: active.length, superseded: kn.filter(r => r.status === 'superseded').length, wrong: kn.filter(r => r.status === 'wrong').length,
       per_scope: tally(active, 'scope'), per_agent: tally(active, 'agent') },
     inbox: { pending: ib.length, per_scope: tally(ib, 'scope'), per_agent: tally(ib, 'agent') },
-    kunni: { faerslur: kunni.length, felog: new Set(kunni.map(r => r.kennitala).filter(Boolean)).size, af: felog },
+    kunni: { faerslur: kunni.length, felog: medMinni.size, af: logadilar.size, i_thjonustu: iThjonustu },
   });
 }
 
 async function inbox(q) {
   const lim = Math.min(200, Math.max(1, parseInt(q.limit, 10) || 40));
-  const parts = ['status=eq.pending'];
-  if (q.scope && ID_RE.test(q.scope)) parts.push(`scope=eq.${encodeURIComponent(q.scope)}`);
-  if (q.agent && ID_RE.test(q.agent)) parts.push(`agent=eq.${encodeURIComponent(q.agent)}`);
   // Flokkurinn er reiknaður, ekki dálkur, svo PostgREST getur hvorki síað né talið hann: biðröðin
   // er sótt í heilu lagi (þak 2000) og flokkuð hér. Þannig eru teljararnir á flipunum réttir —
   // ekki „40 af þeim sem komust í þetta kall“, sem væri mælitæki sem lýgur.
-  const allir = await all(`charlize_inbox?select=id,scope,topic,fact,detail,kennitala,agent,confidence,source_path,created_at,review_note&${parts.join('&')}&order=created_at.desc,id.desc&limit=2000`);
-  allir.forEach((r) => { r.flokkur = flokka(r); r.aldur = aldur(r); });
-  let valdir = allir;
-  if (q.flokkur && ID_RE.test(q.flokkur)) valdir = valdir.filter((r) => r.flokkur === q.flokkur);
-  if (q.aldur && ID_RE.test(q.aldur)) valdir = valdir.filter((r) => r.aldur === q.aldur);
+  const rodin = await all('charlize_inbox?select=id,scope,topic,fact,detail,kennitala,agent,confidence,source_path,created_at,review_note&status=eq.pending&order=created_at.desc,id.desc&limit=2000');
+  await dagsetjaAtburdi(rodin);
+  rodin.forEach((r) => { r.flokkur = flokka(r); r.aldur = aldur(r); });
+  // Hver sía telur aðeins innan HINNA síanna, svo talan á takkanum sé það sem smellurinn sýnir.
+  const valin = (k) => (q[k] && ID_RE.test(q[k]) ? q[k] : '');
+  const sia = (sleppa) => rodin.filter((r) => ['scope', 'agent', 'flokkur', 'aldur'].every((k) => k === sleppa || !valin(k) || r[k] === valin(k)));
+  const allir = rodin.filter((r) => ['scope', 'agent'].every((k) => !valin(k) || r[k] === valin(k)));
+  const valdir = sia(null);
   // Færsla sem ber review_note (snert áður) efst, svo nýjasta fyrst — sama röð og áður.
   valdir.sort((a, b) => (b.review_note ? 1 : 0) - (a.review_note ? 1 : 0) || String(b.created_at).localeCompare(String(a.created_at)) || b.id - a.id);
   return P.json(200, {
     rows: valdir.slice(0, lim),
     pending: valdir.length,
     alls: allir.length,
-    per_flokkur: tally(allir, 'flokkur'),
-    per_aldur: tally(allir, 'aldur'),
+    per_flokkur: tally(sia('flokkur'), 'flokkur'),
+    per_aldur: tally(sia('aldur'), 'aldur'),
+    per_scope: tally(sia('scope'), 'scope'),
   });
 }
 

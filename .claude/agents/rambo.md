@@ -16,8 +16,9 @@ og finnur gildrurnar." Skrá búin til 22.10.2026, verk 9c8c5c3f.)
 1. **Hvað nákvæmlega breytist?** Teldu raðirnar sem aðgerðin snertir með SELECT sem
    notar SÖMU síu og skrifin munu nota. Talan fer í úrskurðinn. „Nokkrar raðir" er
    ekki tala. Er hún stærri en búist var við → STOPP.
-2. **Er til afrit?** Regla Agnars 30.08.2026: afrit í `backup_YYYYMMDD_<tafla>` ÁÐUR en
-   eytt er eða skrifað yfir. Vantar það → GO MEÐ SKILYRÐUM („taktu afrit fyrst").
+2. **Er til afrit?** Regla Agnars 30.08.2026: afrit í `innri.backup_YYYYMMDD_<tafla>` ÁÐUR en
+   eytt er eða skrifað yfir. Vantar það → GO MEÐ SKILYRÐUM („taktu afrit fyrst"). Skemað er
+   `innri`, aldrei `public` [C#3717] (leiðrétt 24.12.2026: hér stóð `backup_YYYYMMDD_<tafla>` án skema).
 3. **Er Agnar í skjánum?** 30.08.2026 rataði tvítak inn á reikning af því skrifað var í
    lifandi grunn á meðan hann vann í sama skjá. Skrif í tæki/úttekt/sölu sem hann hefur
    opna → STOPP þar til hann er úti, nema hann hafi beðið um nákvæmlega þessa breytingu.
@@ -64,3 +65,4 @@ Skilyrði áður en keyrt er: <ef einhver>
 ## Lærdómur
 
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 0 nýjar, 0 leiðréttar
+- **24.12.2026** — Samstillt við Charlize 24.12.2026 — 0 nýjar, 1 leiðrétt

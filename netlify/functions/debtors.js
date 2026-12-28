@@ -5,21 +5,25 @@
 //
 // An accounts-receivable ledger built from the `invoices` table (jobs posted in
 // Payday + Landsbankinn kröfur + manual Tekjur-sheet rows), reconciled against
-// `bank_transactions` inflows so direct-to-bank payments (which leave a stale
-// "Ógreitt") are surfaced rather than silently counted as outstanding.
+// bank inflows (`bok_bankafaerslur`, plus the older `bank_transactions`) so
+// direct-to-bank payments (which leave a stale "Ógreitt") are surfaced rather
+// than silently counted as outstanding.
 //
-// Per open invoice we compute a bank-match hint:
-//   • 'bank' (strong)  — same kt + amount within max(5.000, 1%) + paid on/after
-//                        gjalddagi−15d  → almost certainly already paid to bank.
-//   • 'maybe' (weak)   — an amount-only collision from a DIFFERENT/blank kt
-//                        (e.g. Reykjavíkurborg greiðir fyrir skóla) → shown with
+// Per open invoice we compute a bank-match hint (K.bankaTenging, the same rule
+// as Kröfu yfirlit: each inflow is used once, paid invoices claim theirs first):
+//   • 'bank' (strong)  — same kt, amount within tolerance, paid on/after
+//                        gjalddagi−15d (or one transfer covering several).
+//   • 'maybe' (weak)   — exact amount from a DIFFERENT/blank kt → shown with
 //                        the bank text so the user makes the call.
 //   • 'open'           — no candidate; genuinely outstanding.
-// Invoices with an exact offsetting credit note (Kreditreikningur) are flagged
-// 'credited' and dropped from the outstanding total.
+// A credit note belongs to the CANCELLED invoice it reverses; only a credit with
+// no cancelled counterpart drops an open invoice (K.kreditadirOpnir) — flagged
+// 'credited' and left out of the outstanding total.
 //
 // "Útistandandi" (the headline) = open invoices that are NEITHER credited NOR
 // strong-bank-matched. Drafts (Drög) and credit notes are excluded entirely.
+
+const K = require('./_krofu-flokkun');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -29,12 +33,8 @@ const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 // (Greitt/Greidd/Ógreidd/Drög). Match by SUBSTRING, and define "open" as the
 // COMPLEMENT (not paid/credited/cancelled/draft) so a new status word never
 // silently drops real AR — an exact-string OPEN set had dropped all 41 SENT
-// invoices (~130M). Keep in sync with hreyfingar.js + krofur-yfirlit.js.
-// NB the „ó/o" negation prefix: „ógreitt/ógreidd" = UNPAID, must NOT match paid.
-const isPaid = (st) => !/[óo]grei/i.test(st) && /paid|greitt|greidd|greid/i.test(st);
-const isCancelled = (st) => /cancel|afturk|felld|[óo]gild/i.test(st);
-const isDraft = (st) => /draft|dr[öo]g/i.test(st);
-const isCreditWord = (st) => /credit|kredit/i.test(st);
+// invoices (~130M). 24.12.2026: the whole rule moved to K.utistandandi
+// (_krofu-flokkun.js), shared with worksites, krofur-yfirlit, hreyfingar and verkkaupar.
 
 const digits = (s) => String(s || '').replace(/\D/g, '');
 const lc = (s) => String(s || '').trim().toLowerCase();
@@ -45,12 +45,15 @@ exports.handler = async (event) => {
   if (event.httpMethod === 'POST') return handlePost(event);
   if (event.httpMethod !== 'GET') return json(405, { error: 'Method not allowed' });
 
-  let invoices, bank, meta = [], checkpoints = [];
+  let invoices, bank, bok, meta = [], checkpoints = [];
   try {
     invoices = await fetchAll('invoices',
       'select=id,tilvisun,kt_greidanda,customer_name,gjalddagi,eindagi,hofudstoll,upphaed_total,status,greidsla_date,source');
     bank = await fetchAll('bank_transactions',
-      'select=kt_counterparty,amount,trans_date,text,description&amount=gt.0');
+      'select=kt_counterparty,amount,trans_date,text,description&amount=gt.0&order=id.asc');
+    // 16.12.2026: bank_transactions endar 15.06.2026, svo „Greitt í banka?" gat ekki kviknað. Bókhaldið er lifandi heimildin.
+    bok = await fetchAll('bok_bankafaerslur',
+      'select=id,bokunardagur,motadili,motadili_kt,skyring,skyring_greidslu,tilvisunarnr,upphaed&felag=eq.brunaholf&upphaed=gt.0&order=id.asc');
     // Manual reconciliation flags SHARED with Kröfu yfirlit (krofur_yfirlit_meta,
     // inv_key='<source>|<tilvisun>'): paid=merkt greitt í banka, hidden=fela. The
     // office marks OLD Payday invoices that sit at SENT forever (Payday never gets
@@ -68,74 +71,19 @@ exports.handler = async (event) => {
   const today = new Date().toISOString().slice(0, 10);
   const todayMs = Date.parse(today);
 
-  // ---- index bank inflows by kt + keep a flat list for amount-only fallback ----
+  // Opnir reikningar, kredit og bankatenging: ein regla fyrir allar síður (K.utistandandi).
+  const U = K.utistandandi({ invoices, uppgert: metaCleared, bok, bank });
+
+  // ---- bank inflows (Bókhald + eldri skrá), indexed by kt for the per-debtor figures ----
+  const innborganir = U.innborganir;
   const inflowByKt = new Map();   // kt -> [{amount,date,text}]
-  for (const b of bank) {
-    const kt = digits(b.kt_counterparty);
-    const rec = { amount: +b.amount || 0, date: b.trans_date, text: b.text || b.description || '', kt };
-    if (kt) { (inflowByKt.get(kt) || inflowByKt.set(kt, []).get(kt)).push(rec); }
-  }
-
-  // ---- split invoices ----
-  const open = [], credits = [];
-  for (const r of invoices) {
-    const st = lc(r.status);
-    const amt = +r.upphaed_total || +r.hofudstoll || 0;
-    if (isCreditWord(st) && amt < 0) { credits.push(r); continue; }  // credit note (negative leg)
-    if (isDraft(st) || isCancelled(st) || isPaid(st)) continue;      // not outstanding
-    if (amt <= 0) continue;
-    if (metaCleared.has(`${r.source}|${r.tilvisun}`)) continue;      // office marked greitt/falið í Kröfu yfirliti
-    open.push(r);   // SENT / Ógreidd / OPEN / OVERDUE, ekki handvirkt uppgert = raun-útistandandi
-  }
-
-  // ---- offsetting credit notes: same kt, |open + credit| within tolerance ----
-  const creditByKt = new Map();
-  for (const c of credits) {
-    const kt = digits(c.kt_greidanda);
-    if (!kt) continue;
-    (creditByKt.get(kt) || creditByKt.set(kt, []).get(kt)).push({ amount: +c.upphaed_total || +c.hofudstoll || 0, used: false });
-  }
-  const isCredited = (inv) => {
-    const kt = digits(inv.kt_greidanda);
-    const amt = +inv.upphaed_total || +inv.hofudstoll || 0;
-    const pool = creditByKt.get(kt);
-    if (!pool) return false;
-    const tol = Math.max(5000, amt * 0.005);
-    const hit = pool.find(c => !c.used && Math.abs(amt + c.amount) <= tol);
-    if (hit) { hit.used = true; return true; }
-    return false;
-  };
-
-  // ---- per-invoice bank reconciliation ----
-  function bankMatch(inv) {
-    const kt = digits(inv.kt_greidanda);
-    const amt = +inv.upphaed_total || +inv.hofudstoll || 0;
-    const dueMs = inv.gjalddagi ? Date.parse(inv.gjalddagi) : null;
-    // strong: same kt, amount within max(5000,1%), paid on/after gjalddagi-15d
-    if (kt && inflowByKt.has(kt)) {
-      const tol = Math.max(5000, amt * 0.01);
-      for (const b of inflowByKt.get(kt)) {
-        if (Math.abs(b.amount - amt) <= tol &&
-            (!dueMs || (Date.parse(b.date) >= dueMs - 15 * 864e5))) {
-          return { type: 'bank', amount: b.amount, date: b.date, text: b.text };
-        }
-      }
-    }
-    // weak: amount-only collision from a different/blank kt → flag, don't trust
-    const tol2 = 2000;
-    for (const b of bank) {
-      if (Math.abs((+b.amount || 0) - amt) <= tol2 && digits(b.kt_counterparty) !== kt) {
-        return { type: 'maybe', amount: +b.amount || 0, date: b.trans_date, text: b.text || b.description || '' };
-      }
-    }
-    return { type: 'open' };
-  }
+  for (const b of innborganir) if (b.kt) (inflowByKt.get(b.kt) || inflowByKt.set(b.kt, []).get(b.kt)).push(b);
 
   // ---- build rows ----
-  const rows = open.map(inv => {
-    const credited = isCredited(inv);
-    const m = credited ? { type: 'credited' } : bankMatch(inv);
-    const amt = +inv.upphaed_total || +inv.hofudstoll || 0;
+  const rows = U.opnir.map(inv => {
+    const { tegund, banki } = U.stada.get(inv.id);
+    const m = banki ? { type: tegund, amount: banki.amount, date: banki.date, text: banki.text } : { type: tegund };
+    const amt = K.medVsk(inv);
     const dueMs = inv.gjalddagi ? Date.parse(inv.gjalddagi) : null;
     const days_overdue = dueMs != null ? Math.round((todayMs - dueMs) / 864e5) : null;
     const kt = digits(inv.kt_greidanda);
@@ -145,7 +93,7 @@ exports.handler = async (event) => {
     const is_new = !!(cp && inv.gjalddagi && Date.parse(inv.gjalddagi) > Date.parse(cp.confirmed_at));
     return {
       id: inv.id, tilvisun: inv.tilvisun, source: inv.source,
-      inv_key: `${inv.source}|${inv.tilvisun}`,   // key for POST mark (shared with Kröfu yfirlit meta)
+      inv_key: K.invKey(inv),   // key for POST mark (shared with Kröfu yfirlit meta)
       kt, customer: inv.customer_name || '(óþekkt)',
       gjalddagi: inv.gjalddagi, days_overdue, amount: amt,
       status: m.type,            // open | bank | maybe | credited
@@ -239,7 +187,7 @@ async function handlePost(event) {
       const inv_key = String(body.inv_key || '');
       if (!inv_key.includes('|')) return json(400, { error: 'inv_key vantar (source|tilvisun)' });
       const patch = { inv_key };
-      if ('paid' in body) patch.paid = !!body.paid;
+      if ('paid' in body) { patch.paid = !!body.paid; patch.paid_at = patch.paid ? new Date().toISOString() : null; }   // sami stimpill og /api/krofur-yfirlit: rekstrarskyrsla sleppir merkingu án hans
       if ('hidden' in body) patch.hidden = !!body.hidden;
       if ('note' in body) patch.note = body.note == null ? null : String(body.note).slice(0, 500);
       if (Object.keys(patch).length === 1) return json(400, { error: 'ekkert að uppfæra' });

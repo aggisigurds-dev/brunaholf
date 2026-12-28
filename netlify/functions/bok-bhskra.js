@@ -37,6 +37,12 @@ exports.handler = async (event) => {
       await B.sb('rpc/bh_vorur_talning', { method: 'POST', body: JSON.stringify({ p_vara: y.id, p_magn: y.magn, p_dags: y.dags, p_ath: y.athugasemd, p_hver: hl.nafn }) });
       return B.json(200, Object.assign({ ok: true }, await allt()));
     }
+    if (b.action === 'handvirk') {
+      const y = S.yfirfaraHandvirk(b);
+      if (y.villa) return B.json(400, { error: y.villa });
+      await B.sb('rpc/bh_vorur_handvirk', { method: 'POST', body: JSON.stringify({ p_vara: y.id, p_tegund: y.tegund, p_magn: y.magn, p_dags: y.dags, p_ath: y.athugasemd, p_hver: hl.nafn }) });
+      return B.json(200, Object.assign({ ok: true }, await allt()));
+    }
     return B.json(400, { error: 'action óþekkt' });
   } catch (e) {
     return B.json(500, { error: String(e.message || e).slice(0, 300) });

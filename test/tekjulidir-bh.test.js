@@ -11,6 +11,16 @@ const R = require('../netlify/functions/_rekstur.js');
 const TB = require('../netlify/functions/tekjulidir-bh.js');
 
 const per3 = R.manudir('2026-11-17').slice(4);                // sept · okt · nóv til dags
+
+test('manudirAr: heilt almanaksár, janúar til líðandi mánaðar — desember gefur 12, janúar gefur 1 (aldrei fram í tímann)', () => {
+  const des = R.manudirAr('2026-12-14');
+  assert.equal(des.length, 12);
+  assert.equal(des[0].fra, '2026-01-01'); assert.equal(des[0].til, '2026-01-31');
+  assert.equal(des[11].fra, '2026-12-01'); assert.equal(des[11].til, '2026-12-14');   // líðandi mánuður: til dags, ekki mánaðarloka
+  const jan = R.manudirAr('2026-01-09');
+  assert.equal(jan.length, 1);
+  assert.equal(jan[0].fra, '2026-01-01'); assert.equal(jan[0].til, '2026-01-09');     // engin m-1 lykkja fer aftur í fyrra ár
+});
 const done = (project_name, serial_number, category_group, execution_date, extra) => ({ project_name, serial_number, category_group, execution_date, registration_status: 'Done', ...(extra || {}) });
 const gogn = () => ({
   pricing: [{ worksite_name: 'Orkureitur', dagvinna_rate: 10500, effective_from: '2026-01-01' }],
@@ -131,19 +141,26 @@ test('reikningar: engin útgáfudagsetning → gjalddagi ræður mánuði (eins 
   assert.deepEqual(e.rf, { '2026-11': 3000, '2026-10': 1000 }); assert.equal([...x.disp.values()][0], 'Tindasel The farm', 'sýnisnafn = fyrsta nafnið');
 });
 
-test('síðurnar: Tekjuliðir Brunahólfs lesið úr /api/tekjulidir-bh; platan á Fjármála-yfirliti er hlekkur með þremur aðskildum tölum á félag (engin heildarsumma)', () => {
+test('síðurnar: Tekjuliðir Brunahólfs lesið úr /api/tekjulidir-bh; Fjármála-yfirlit án „Staðan núna“-plötunnar, reksturinn undir spjöldunum', () => {
   const fs = require('node:fs'), path = require('node:path');
   const rs = fs.readFileSync(path.join(__dirname, '..', 'rekstrarskyrsla.html'), 'utf8');
   assert.match(rs, /id="tekjulidir-bh"/); assert.match(rs, /fetch\('\/api\/tekjulidir-bh'/); assert.match(rs, /RekstrarTekjulidirBh\.hlada\(\)/);
   assert.match(rs, /href="#tekjulidir-bh"/); assert.match(rs, /án verkstaðar/); assert.match(rs, /ÁÆTLUN/);
   assert.match(rs, /:is\(#tekjulidir, #tekjulidir-bh\)/, 'sami stíll á báðum köflum');
   const fj = fs.readFileSync(path.join(__dirname, '..', 'fjarmalyfirlit.html'), 'utf8');
-  assert.match(fj, /<a class="boss-slab grand grand2" href="\/rekstur#tekjulidir"/, 'platan er hlekkur á Tekjuliði');
+  // 14.12.2026 (Agnar: „taka út alveg efsta boxið, bara tvítalning“): platan endurtók tölur spjaldanna og er farin.
+  assert.doesNotMatch(fj, /grand2/, 'engin „Staðan núna“-plata'); assert.doesNotMatch(fj, /g2Felag|fyG2/, 'enginn dauður plötukóði');
   assert.doesNotMatch(fj, /Heildar-pípa · allt óinnheimt/, 'engin heildar-pípa lengur'); assert.doesNotMatch(fj, /class="pipe"/); assert.doesNotMatch(fj, /grandDisp/, 'engin samlögð tala');
-  assert.match(fj, /Ógreitt · sent og óborgað/); assert.match(fj, /Ósent · ekki sent/); assert.match(fj, /g2Felag\('Slökkvitæki', 'sl', A\.ogreitt_payday, A\.osendar, 'kröfur'\)/, 'Slökkvitæki: „kröfur“ eins og spjaldið'); assert.match(fj, /g2Felag\('Brunahólf', 'bh', d\.bru_payday_ogreitt, d\.bru_osendar, 'drög'\)/); assert.match(fj, /Unnið en ekki gefið út/);
-  assert.match(fj, /m\.ogefid==null/, 'ógefið út: null er ómælt, ekki „ekkert“');
-  assert.match(fj, /render\(d, nlsh, Date\.now\(\)\);\s*fyReksturHlada\(\);/); assert.match(fj, /fyG2\('sl', j\.slokkvitaeki\); fyG2\('bh', j\.brunaholf\)/);
-  assert.match(fj, /css\/fjarmalyfirlit\.css\?v=7/); assert.match(fj, /📊 Tekjuliðir/, 'hnappurinn í haus stendur');
+  // „færa síðan textagreininguna niður fyrir neðan kassana“: reksturinn stendur á eftir Brunahólfs-kaflanum.
+  const bh = fj.indexOf("sh('🏢 Brunahólf — kröfur'"), rk = fj.indexOf('<div id="fy-rekstur"');
+  assert.ok(bh > 0 && rk > bh, 'Hvernig gengur reksturinn? undir spjöldunum');
+  assert.match(fj, /render\(d, nlsh, Date\.now\(\)\);\s*fyReksturHlada\(\);/);
+  // 20.12.2026 (Agnar: „samantekt efst fyrir bæði félögin og heildartöluna … ætti að matcha við Þjónustuborðið“): „Á leiðinni inn“ er komin efst
+  // aftur — EKKI sem gamla platan (engin heildar-pípa, enginn dökkur flötur): ein ljós tafla með félögunum og heildinni úr d.leidinni.
+  assert.match(fj, /leidinniHtml\(d\.leidinni\)/, 'samantektin efst'); assert.match(fj, /class="fyl-tbl"/);
+  assert.ok(fj.indexOf('leidinniHtml(d.leidinni)') < fj.indexOf("sh('🧯 Slökkvitæki — kröfur'"), 'samantektin stendur fyrir ofan kaflana');
+  assert.match(fj, /css\/fjarmalyfirlit\.css\?v=(1[3-9]|[2-9]\d)/); assert.match(fj, /📊 Tekjuliðir/, 'hnappurinn í haus stendur');
+  assert.match(fj, /href="\/rekstur#tekjulidir"/, 'leið á Tekjuliði stendur (í rekstrarkaflanum)');
   assert.match(fj, /ómælt/, 'ómælt með ástæðu, aldrei 0');
 });
 
@@ -156,9 +173,10 @@ function toki(uid, leynd = LEYND) {
 }
 const ev = (t) => ({ httpMethod: 'GET', headers: t ? { cookie: 'hub_user=' + encodeURIComponent(t) } : {} });
 
-test('tekjulidir-bh: 401/403/405; stjórnandi fær þrjá mánuði; tómur lestur → 502 með ástæðu (aldrei 0)', async () => {
+test('tekjulidir-bh: 401/403/405; stjórnandi fær heilt ár (jan.–líðandi mánuð); tómur lestur → 502 með ástæðu (aldrei 0)', async () => {
   const idag = new Date().toISOString().slice(0, 10);
   const nuMan = idag.slice(0, 7);
+  const vaentFjoldi = Number(idag.slice(5, 7));   // janúar=1 tímabil, desember=12 — sama talning og R.manudirAr()
   const fyrri = global.fetch;
   const notendur = { 1: { id: 1, nafn: 'Agnar S', rola: 'Admin', virkur: true }, 2: { id: 2, nafn: 'Starfs M', rola: 'Starfsmaður', virkur: true } };
   let ham = 'ok';
@@ -182,7 +200,7 @@ test('tekjulidir-bh: 401/403/405; stjórnandi fær þrjá mánuði; tómur lestu
     const r = await TB.handler(ev(toki(1)));
     assert.equal(r.statusCode, 200);
     const j = JSON.parse(r.body);
-    assert.equal(j.manudir.length, 3); assert.equal(j.manudir[2].man, nuMan); assert.equal(j.manudir[2].til, idag);
+    assert.equal(j.manudir.length, vaentFjoldi); assert.equal(j.manudir[vaentFjoldi - 1].man, nuMan); assert.equal(j.manudir[vaentFjoldi - 1].til, idag);
     const a = j.verkstadir.find((x) => x.verk === 'Verk A');
     assert.equal(a.an_taxta, true); assert.equal(a.unnid[nuMan], 8 * 9951);
     assert.equal(j.verkstadir.find((x) => x.verk === 'Heklu reitur').unnid[nuMan], 60000);

@@ -1,0 +1,245 @@
+{
+  "_lysing": "Claude-skipanir á agentaborðinu í Jarvis (flipinn „Claude-skipanir“ í mælalínu agentanetsins, js/agentanet.js). Það sem Agnar skrifar í Claude-lotu og hvernig það er ræst. Bættu línu hér þegar ný skipun, skill eða plugin er sett upp. Skills og agentar í agentaskránni (js/agents-registry.js) birtast sjálfkrafa neðst og eiga ekki heima hér.",
+  "uppfaert": "2026-12-16",
+  "hopar": [
+    {
+      "heiti": "Ráðgjafi og smíði",
+      "lysing": "Sett upp 13.12.2026 á skrifstofutölvunni. Á hinni tölvunni: sjá hópinn „Á hinni tölvunni (PowerShell)“ hér fyrir neðan.",
+      "skipanir": [
+        {
+          "skipun": "/improve",
+          "hvad": "Dýrt líkan fer yfir kóðann í repóinu sem lotan er í og skrifar verkplön í möppuna plans/. Breytir aldrei kóða sjálft. Git hunsar plans/, svo plönin fara aldrei á GitHub.",
+          "hvar": "alls staðar",
+          "daemi": [
+            ["/improve quick", "fljótleg yfirferð: villur, öryggi, próf"],
+            ["/improve security", "aðeins öryggið"],
+            ["/improve next", "hvað er best að smíða næst"],
+            ["/improve plan <lýsing>", "eitt plan um það sem þú vilt"],
+            ["/improve execute plans/001-<heiti>.md", "ódýrara líkan vinnur planið, ráðgjafinn fer yfir"],
+            ["/improve reconcile", "hvað kláraðist síðan síðast"]
+          ]
+        },
+        {
+          "skipun": "/cli-anything <slóð eða GitHub-slóð>",
+          "hvad": "Smíðar skipanalínu fyrir forrit svo Claude geti stýrt því beint (Blender, GIMP, Inkscape, LibreOffice, OBS). Þarf frumkóða forritsins og er stórt verk.",
+          "hvar": "alls staðar",
+          "daemi": [
+            ["/cli-anything https://github.com/blender/blender", "Blender"],
+            ["/cli-anything:refine <slóð> \"<svið>\"", "bæta við skipunum á einu sviði"],
+            ["/cli-anything:test <slóð>", "keyra prófin"],
+            ["/cli-anything:validate <slóð>", "sannreyna að allt standist"],
+            ["/cli-anything:list", "hvaða skipanalínur eru til"]
+          ]
+        }
+      ]
+    },
+    {
+      "heiti": "Mods (þín eigin)",
+      "lysing": "Smíðuð fyrir þig. Á skrifstofutölvunni; á hinni eftir setja-upp.cjs úr OneDrive\\ClaudeMods. Græna ljósið yfir skilaboðareitnum er líka mod og þarf enga skipun.",
+      "skipanir": [
+        { "skipun": "/lotur", "hvad": "Gluggi: beiðnalisti þessarar lotu (opið og klárað) og hvaða lotur bíða eftir þér, með stjörnu á hverri.", "hvar": "mods" },
+        { "skipun": "/samthykkja", "hvad": "Samþykkjaborðinn: samþykkismál af Þjónustuborðinu með ✓ og ✕ beint úr lotunni.", "hvar": "mods" },
+        { "skipun": "/verkefni", "hvad": "Opnar Verkefnaspjaldið til hliðar: lotur, plan og verkefnalisti.", "hvar": "mods" },
+        {
+          "skipun": "/verk <texti>",
+          "hvad": "Bætir verki á Verkefnaspjaldið. Án texta sýnir það listann.",
+          "hvar": "mods",
+          "daemi": [["/verk Hringja í Distica", "nýtt verk"], ["/verk", "sýna listann"]]
+        },
+        {
+          "skipun": "/verkplan <skref; skref; skref>",
+          "hvad": "Setur planið á Verkefnaspjaldinu, skrefin aðskilin með semíkommu. Án texta les það planið.",
+          "hvar": "mods",
+          "daemi": [["/verkplan 1. Laga X; 2. Prófa; 3. Birta", "þriggja skrefa plan"]]
+        },
+        {
+          "skipun": "Árekstrarvörn (sjálfvirk)",
+          "hvad": "Lotur á sömu tölvu sjá hver aðra. Breyti lota skrá sem önnur lota er með óvistaða fær hún viðvörun, og git add -A, commit -a, stash, reset --hard, checkout ., clean -f og skipti um grein stöðvast ef þau myndu taka með eða þurrka út verk annarrar lotu. Gul lína yfir skilaboðareitnum sýnir hvaða lotur það eru. Engin skipun.",
+          "hvar": "mods",
+          "daemi": [["# arekstrarvorn-leyfa", "aftast í git-skipun sem á samt að keyra (aðeins ef þú biður um það)"]]
+        }
+      ]
+    },
+    {
+      "heiti": "Á hinni tölvunni (PowerShell)",
+      "lysing": "Skipanir í PowerShell á tölvunni sjálfri, ekki í Claude-lotu. Ein lína í einu. Gerðu þær í þessari röð á nýrri tölvu. Eru repóin í C:\\projects en ekki heimamöppunni? Skiptu þá $env:USERPROFILE út fyrir C:\\projects.",
+      "skipanir": [
+        {
+          "skipun": "node \"$env:USERPROFILE\\OneDrive\\ClaudeMods\\setja-upp.cjs\"",
+          "hvad": "Setur upp eða uppfærir öll modin: Árekstrarvörn, /lotur, græna ljósið, /samthykkja og /verkefni. Lokaðu Claude-appinu og opnaðu það aftur á eftir.",
+          "hvar": "PowerShell",
+          "daemi": [
+            ["node \"$env:USERPROFILE\\OneDrive\\ClaudeMods\\setja-upp.cjs\" --thurrt", "sýnir hvað yrði gert, skrifar ekkert"],
+            ["Unregister-ScheduledTask LotuYfirlit -Confirm:$false", "afturkallar tímasetta lotuyfirlitið"]
+          ]
+        },
+        {
+          "skipun": "node \"$env:USERPROFILE\\OneDrive\\ClaudeMods\\pakka.cjs\"",
+          "hvad": "Aðeins á skrifstofutölvunni, eftir breytingu á modi: setur nýjustu útgáfuna í OneDrive. Hin tölvan sækir hana svo með setja-upp.",
+          "hvar": "PowerShell"
+        },
+        {
+          "skipun": "foreach ($r in 'slokkvitaeki','brunaholf','kjarni') { git -C \"$env:USERPROFILE\\$r\" pull }",
+          "hvad": "Sækir nýjasta kóðann í öll þrjú repóin: agentar, skills og tól fylgja með.",
+          "hvar": "PowerShell"
+        },
+        {
+          "skipun": "node \"$env:USERPROFILE\\slokkvitaeki\\tools\\agenta-bendlar.cjs\" --sync",
+          "hvad": "Gerir alla agenta og skills aðgengileg úr hvaða möppu sem er, líka /landsspitalinn, /krofuyfirlit og /ajour. Keyrir líka sjálft við upphaf lotu.",
+          "hvar": "PowerShell",
+          "daemi": [["node \"$env:USERPROFILE\\slokkvitaeki\\tools\\agenta-bendlar.cjs\"", "staðan: hvað vantar, skrifar ekkert"]]
+        },
+        {
+          "skipun": "npx -y skills@latest add shadcn/improve -g -a claude-code --skill improve --copy -y",
+          "hvad": "Setur upp /improve.",
+          "hvar": "PowerShell"
+        },
+        {
+          "skipun": "claude plugin marketplace add HKUDS/CLI-Anything; claude plugin install cli-anything@cli-anything",
+          "hvad": "Setur upp /cli-anything.",
+          "hvar": "PowerShell"
+        },
+        {
+          "skipun": "claude plugin list",
+          "hvad": "Sýnir hvaða plugins eru uppsett og hvort þau eru virk.",
+          "hvar": "PowerShell",
+          "daemi": [["npx -y skills@latest ls -g", "skills sem eru uppsett fyrir allar lotur"]]
+        },
+        {
+          "skipun": "node \"$env:USERPROFILE\\.claude\\mods-tol\\lotur-yfirlit.cjs\"",
+          "hvad": "Uppfærir /lotur-gluggann strax á hinni tölvunni. Annars uppfærist hann sjálfur á 10 mínútna fresti.",
+          "hvar": "PowerShell",
+          "daemi": [["node \"$env:USERPROFILE\\brunaholf\\tools\\lotur-yfirlit.cjs\"", "sama á skrifstofutölvunni"]]
+        },
+        {
+          "skipun": "node \"$env:USERPROFILE\\slokkvitaeki\\tools\\minni.cjs\"",
+          "hvad": "Les minnisbókina (Charlize) án nets.",
+          "hvar": "PowerShell",
+          "daemi": [["node \"$env:USERPROFILE\\slokkvitaeki\\tools\\minni.cjs\" --leit \"payday krafa\"", "leitar í öllu minninu í einu"]]
+        }
+      ]
+    },
+    {
+      "heiti": "Orð sem ræsa verk",
+      "lysing": "Engin skástrik: skrifaðu orðin í lotu og rétti sérfræðingurinn tekur við.",
+      "skipanir": [
+        { "skipun": "kíktu í vasann", "hvad": "Les það sem þú settir í Vasann: skjáskot, myndir, skrár og upptökur.", "hvar": "slokkvitaeki" },
+        { "skipun": "kíktu í innhólfið", "hvad": "Les skrárnar í innhólfi bókhaldsins og merkir þær tilbúnar.", "hvar": "brunaholf" },
+        { "skipun": "Óðinn: <regla>", "hvad": "Kennir Óðni nýja reglu um hvernig mál eru afgreidd. Skráð orðrétt.", "hvar": "alls staðar" },
+        { "skipun": "uppfæra þjónustuborðið", "hvad": "Fer yfir öll opin mál, lokar því sem er leyst og segir hvað bíður í raun.", "hvar": "slokkvitaeki" },
+        { "skipun": "hvað er tilbúið að senda", "hvad": "Rukkarinn: hvað er tilbúið, hvað vantar og hver ákveður.", "hvar": "alls staðar" },
+        { "skipun": "stemmir þetta <félag>", "hvad": "Staðreyndayfirferð: tækjaskrá, skýrsla og reikningur bornir saman.", "hvar": "slokkvitaeki" },
+        { "skipun": "Tony, hvað á ég að einbeita mér að", "hvad": "Aðalráðgjafinn forgangsraðar eftir áhrifum á tekjur og hagnað.", "hvar": "alls staðar" },
+        { "skipun": "stop adhd mode", "hvad": "Slekkur á stuttu svörunum í þessari lotu. „normal mode“ gerir það sama.", "hvar": "alls staðar" }
+      ]
+    },
+    {
+      "heiti": "Heilt teymi í einni skipun",
+      "lysing": "Kallar teymið saman og lotan stýrir verkinu til enda.",
+      "skipanir": [
+        { "skipun": "/landsspitalinn", "hvad": "Landspítalateymið (NLSH). Dr. House stjórnar.", "hvar": "alls staðar" },
+        { "skipun": "/krofuyfirlit", "hvad": "Kröfu yfirlit Brunahólfs. Rukkarinn stjórnar.", "hvar": "alls staðar" },
+        { "skipun": "/ajour", "hvad": "Ajour-teymið. Gagnaleiðslur stjórna.", "hvar": "alls staðar" }
+      ]
+    },
+    {
+      "heiti": "Verkferlar",
+      "skipanir": [
+        { "skipun": "/rannsoknarhamur", "hvad": "Leitar að peningum og gleymdum málum sem enginn hefur spurt um, sex lotur samtímis.", "hvar": "alls staðar" },
+        { "skipun": "/samthykki-a-bord", "hvad": "Setur ákvarðanir sem bíða þín á Þjónustuborðið, með ✓ og ✕ úr símanum.", "hvar": "alls staðar" },
+        { "skipun": "/reikningalota", "hvad": "Byrjar reikningalotu: tengingar, Drög-stöðin og staðan í fjórum línum.", "hvar": "brunaholf" },
+        { "skipun": "/simahermir", "hvad": "Síðan í 360, 390 og 412 px á einni mynd, áður en þú opnar hana í símanum.", "hvar": "brunaholf, slokkvitaeki" },
+        { "skipun": "/profa-fyrir-birtingu", "hvad": "Skylduprófin áður en breyting á Slökkvitæki-appinu er birt.", "hvar": "slokkvitaeki" },
+        { "skipun": "/allsherjar-uttekt", "hvad": "Úttekt á öllu kerfinu í einu, með eftirfylgni.", "hvar": "slokkvitaeki" },
+        { "skipun": "/graphify <mappa>", "hvad": "Þekkingargraf úr kóða eða skjölum.", "hvar": "alls staðar" },
+        { "skipun": "/bord-uppfaersla", "hvad": "Færir Þjónustuborðið til samræmis við raunveruleikann og lokar því sem er búið.", "hvar": "slokkvitaeki" },
+        { "skipun": "/sannreyna-fyrirtaeki", "hvad": "Fer yfir fyrirtæki eitt í einu: kt, heimilisfang, tæki, netfang og staða.", "hvar": "slokkvitaeki" },
+        { "skipun": "/uttekt-audit", "hvad": "Samræmi ársins: tækjaskrá, skýrsla og reikningur fyrir hvert skoðað fyrirtæki.", "hvar": "slokkvitaeki" },
+        { "skipun": "/lotu-uttekt", "hvad": "Fer yfir lotur tímabils og skilar því sem þær lærðu í þekkingargrunninn.", "hvar": "slokkvitaeki" },
+        { "skipun": "/gata-manadarlok", "hvad": "Mánaðarlok Landspítalans og Heklureits: drög og PDF.", "hvar": "brunaholf" },
+        { "skipun": "/stadfesting-brunalokana", "hvad": "Staðfesting brunalokana til verkkaupa í Eyðublöðum.", "hvar": "brunaholf" }
+      ]
+    },
+    {
+      "heiti": "Kóði: yfirferð og birting",
+      "lysing": "Innbyggt í Claude Code.",
+      "skipanir": [
+        {
+          "skipun": "/code-review",
+          "hvad": "Fer yfir breytingarnar og leitar að villum.",
+          "hvar": "alls staðar",
+          "daemi": [["/code-review high", "ítarlegri yfirferð"], ["/code-review --fix", "lagar það sem finnst"]]
+        },
+        { "skipun": "/simplify", "hvad": "Hreinsar og einfaldar kóðann sem var breytt. Leitar ekki að villum.", "hvar": "alls staðar" },
+        { "skipun": "/security-review", "hvad": "Öryggisyfirferð á breytingunum.", "hvar": "alls staðar" },
+        { "skipun": "/ship", "hvad": "Commit, push og PR, og vaktar þar til sameinað. Claude sameinar aldrei sjálft.", "hvar": "alls staðar" },
+        { "skipun": "/steward", "hvad": "Vaktar opna PR-ið: lagar árekstra, CI-villur og athugasemdir í allt að 7 daga.", "hvar": "alls staðar" },
+        { "skipun": "/run", "hvad": "Ræsir appið og sýnir að breytingin virki í raun, ekki bara í prófum.", "hvar": "alls staðar" },
+        { "skipun": "/superpowers:verification-before-completion", "hvad": "Sannreynir að verkið sé raunverulega búið áður en það er sagt búið.", "hvar": "alls staðar" },
+        { "skipun": "/superpowers:test-driven-development", "hvad": "Prófið skrifað fyrst, svo kóðinn.", "hvar": "alls staðar" }
+      ]
+    },
+    {
+      "heiti": "Hönnun og útlit",
+      "skipanir": [
+        { "skipun": "/frontend-design:frontend-design", "hvad": "Smíðar vandað viðmót með skýrum hönnunarstíl.", "hvar": "alls staðar" },
+        { "skipun": "/design-council:design-council", "hvad": "Hönnunarráð: þekktir hönnuðir rýna útlitið hver frá sínu sjónarhorni.", "hvar": "alls staðar" },
+        { "skipun": "/anthropic-skills:theme-factory", "hvad": "Heilt litaþema og letur úr einni lýsingu.", "hvar": "alls staðar" },
+        { "skipun": "/anthropic-skills:canvas-design", "hvad": "Plaköt og myndverk sem PNG eða PDF.", "hvar": "alls staðar" },
+        { "skipun": "/dataviz", "hvad": "Gröf og mælaborð sem líta vel út og eru rétt lesin.", "hvar": "alls staðar" },
+        { "skipun": "/mockup-i-sidu", "hvad": "ChatGPT-mynd af hluta síðu verður að breytingu án þess að gæðin hrynji.", "hvar": "slokkvitaeki" },
+        { "skipun": "/utlitsvel", "hvad": "Þú dregur til á striga og Claude setur aðeins þær breytingar í kóðann.", "hvar": "slokkvitaeki" }
+      ]
+    },
+    {
+      "heiti": "Skjöl, gögn og rannsóknir",
+      "skipanir": [
+        { "skipun": "/anthropic-skills:deep-research", "hvad": "Ítarleg rannsókn á vefnum með heimildum.", "hvar": "alls staðar" },
+        { "skipun": "/anthropic-skills:xlsx", "hvad": "Excel-skjöl: lesa, laga, smíða með formúlum.", "hvar": "alls staðar" },
+        { "skipun": "/anthropic-skills:docx", "hvad": "Word-skjöl: búa til, breyta, breytingarakning.", "hvar": "alls staðar" },
+        { "skipun": "/anthropic-skills:pdf", "hvad": "PDF: lesa, sameina, skipta, fylla út eyðublöð.", "hvar": "alls staðar" },
+        { "skipun": "/anthropic-skills:pptx", "hvad": "Glærukynningar í PowerPoint.", "hvar": "alls staðar" },
+        { "skipun": "/data:analyze", "hvad": "Svarar spurningu um gögn með greiningu.", "hvar": "alls staðar" },
+        { "skipun": "/data:build-dashboard", "hvad": "Smíðar mælaborð úr gögnum.", "hvar": "alls staðar" }
+      ]
+    },
+    {
+      "heiti": "Claude sjálfur: stillingar og nýtt",
+      "skipanir": [
+        { "skipun": "/plugin-authoring", "hvad": "Smíða nýtt mod: þema, spjald, borða, skipun eða hook.", "hvar": "alls staðar" },
+        { "skipun": "/anthropic-skills:skill-creator", "hvad": "Smíða nýtt skill úr verklagi sem þú vilt endurtaka.", "hvar": "alls staðar" },
+        { "skipun": "/hookify:hookify", "hvad": "Býr til hook úr hegðun sem á aldrei að endurtaka sig.", "hvar": "alls staðar" },
+        { "skipun": "/update-config", "hvad": "Breyta stillingum Claude Code: leyfi, umhverfisbreytur, hookar.", "hvar": "alls staðar" },
+        { "skipun": "/fewer-permission-prompts", "hvad": "Færri leyfisspurningar: leyfir lesskipanir sem eru alltaf öruggar.", "hvar": "alls staðar" },
+        { "skipun": "/anthropic-skills:consolidate-memory", "hvad": "Tekur til í minninu: sameinar tvítök og lagar úreltar staðreyndir.", "hvar": "alls staðar" },
+        { "skipun": "/init", "hvad": "Skrifar CLAUDE.md fyrir nýtt repó.", "hvar": "alls staðar" },
+        { "skipun": "/compact", "hvad": "Þjappar samtalinu þegar lotan er orðin löng.", "hvar": "alls staðar" },
+        { "skipun": "/clear", "hvad": "Hreinsar samtalið og byrjar upp á nýtt í sömu lotu.", "hvar": "alls staðar" }
+      ]
+    },
+    {
+      "heiti": "Hugsa áður en smíðað er",
+      "skipanir": [
+        { "skipun": "/superpowers:brainstorming", "hvad": "Hugmyndavinna og hönnun áður en byrjað er að smíða.", "hvar": "alls staðar" },
+        { "skipun": "/superpowers:writing-plans", "hvad": "Skrifar framkvæmdaplan skref fyrir skref.", "hvar": "alls staðar" },
+        { "skipun": "/superpowers:systematic-debugging", "hvad": "Kerfisbundin villuleit: rótin fyrst, svo lagfæring.", "hvar": "alls staðar" },
+        { "skipun": "/superpowers:executing-plans", "hvad": "Vinnur skrifað plan skref fyrir skref með yfirferð á milli.", "hvar": "alls staðar" },
+        { "skipun": "/superpowers:dispatching-parallel-agents", "hvad": "Skiptir óháðum verkum á marga agenta samtímis.", "hvar": "alls staðar" },
+        { "skipun": "/grill-me", "hvad": "Claude spyr þig spjörunum úr um planið þar til allt er skýrt.", "hvar": "brunaholf, slokkvitaeki" },
+        { "skipun": "/design-flow", "hvad": "Allt hönnunarferlið í réttri röð.", "hvar": "brunaholf, slokkvitaeki" }
+      ]
+    },
+    {
+      "heiti": "Endurtekið og tímasett",
+      "skipanir": [
+        {
+          "skipun": "/loop <bil> <skipun>",
+          "hvad": "Keyrir skipun aftur og aftur á meðan lotan er opin.",
+          "hvar": "alls staðar",
+          "daemi": [["/loop 10m kíktu á Verkefnalistann", "á 10 mínútna fresti"]]
+        },
+        { "skipun": "/schedule", "hvad": "Tímasett verk í skýinu, einu sinni eða reglulega.", "hvar": "alls staðar" }
+      ]
+    }
+  ]
+}

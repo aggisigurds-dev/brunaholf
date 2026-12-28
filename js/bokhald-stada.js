@@ -8,7 +8,7 @@
   const dagur = (d) => (d ? String(d).slice(8, 10) + '.' + String(d).slice(5, 7) + '.' + String(d).slice(0, 4) : '—');
   const hl = (p) => (p == null ? '—' : p + ' %');
   const MAN = ['janúar', 'febrúar', 'mars', 'apríl', 'maí', 'júní', 'júlí', 'ágúst', 'september', 'október', 'nóvember', 'desember'];
-  const KASSAR = [['vantar', '✗', 'Vantar skjal', '#a32d2d'], ['skyring', '!', 'Þarf skýringu', '#6d3f8c'], ['tillaga', '?', 'Tillögur', '#8f6a1c'], ['parad', '✓', 'Skjal tengt', '#2f6b1f']];
+  const KASSAR = [['vantar', '✗', 'Vantar skjal', '#a32d2d'], ['skyring', '!', 'Þarf skýringu', '#6d3f8c'], ['tillaga', '?', 'Tillögur', '#7a5a12'], ['parad', '✓', 'Skjal tengt', '#2f6b1f']];
   const s = { ar: new Date().getFullYear(), gogn: null, allir: {} };
   let view = null, hausar = '', krokar = {};
 
@@ -17,7 +17,7 @@
   const hluti = (titill, innihald) => '<h2 style="font-size:15px;margin:18px 0 8px">' + titill + '</h2>' + innihald;
 
   const valid = () => (window.bokFelag ? window.bokFelag.get() : 'brunaholf');
-  const rammi = (f) => 'flex:1 1 360px;padding:14px;min-width:0' + (f.felag === valid() ? ';border:3px solid ' + (f.felag === 'brunaholf' ? '#17140f' : '#9b1c1c') : ';opacity:.85');
+  const rammi = (f) => 'flex:1 1 360px;padding:14px;min-width:0' + (f.felag === valid() ? ';border:3px solid ' + (f.felag === 'brunaholf' ? 'var(--bk-bh,#17140f)' : '#9b1c1c') : ';opacity:.85');
   function spjald(f) {
     const t = f.stada;
     if (!f.faerslur_n) {
@@ -43,15 +43,41 @@
       + '</tbody></table></div>';
   }
 
+  // VSK-tímabilið sem er næst í gjalddaga: tveir mánuðir, gjalddagi 5. dags annars mánaðar á eftir, eða næsti virki dagur
+  // beri hann upp á helgi eða almennan frídag (24. gr. laga nr. 50/1988). Var harðkóðað september–október 2026.
+  const paskar = (y) => {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+    const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
+    return Date.UTC(y, Math.floor(n / 31) - 1, (n % 31) + 1);
+  };
+  function vskGjalddagi(ar, sidariMan) {
+    const D = 864e5, d0 = new Date(Date.UTC(ar, sidariMan + 1, 5)), y = d0.getUTCFullYear(), p = paskar(y);
+    const agust = new Date(Date.UTC(y, 7, 1)), verslun = Date.UTC(y, 7, 1 + (8 - agust.getUTCDay()) % 7);
+    const fri = new Set([p - 3 * D, p - 2 * D, p + D, verslun]);
+    let t = d0.getTime();
+    while ([0, 6].includes(new Date(t).getUTCDay()) || fri.has(t)) t += D;
+    return new Date(t).toISOString().slice(0, 10);
+  }
+  function vskTimabil(nu) {
+    const idag = nu.getFullYear() + '-' + String(nu.getMonth() + 1).padStart(2, '0') + '-' + String(nu.getDate()).padStart(2, '0');
+    for (let i = 0, ar = nu.getFullYear() - 1, m = 11; i < 8; i++) {
+      const g = vskGjalddagi(ar, m + 1);
+      if (g >= idag) return { ar, man: [m, m + 1].map((x) => String(x).padStart(2, '0')), gjalddagi: g };
+      m += 2; if (m > 11) { m = 1; ar++; }
+    }
+    return null;
+  }
+
   function manudir(f) {
+    const V = vskTimabil(new Date()), vskAr = V && V.ar === s.ar;
     return '<div class="bk-kort" style="padding:10px 12px">' + f.manudir.map((m) => {
-      const vsk = s.ar === 2026 && (m.man === '09' || m.man === '10');
+      const vsk = vskAr && V.man.includes(m.man);
       return banka(f.felag, { man: m.man, syna: m.vantar_n ? 'vantar' : 'allt' },
         '<span style="flex:0 0 120px;text-align:left">' + MAN[+m.man - 1] + (vsk ? ' <b>· VSK</b>' : '') + '</span>'
         + '<span style="flex:1 1 80px">' + sula(m.pct_kr) + '</span><span style="flex:0 0 46px;text-align:right;font-weight:700">' + hl(m.pct_kr) + '</span>'
         + '<span style="flex:0 1 210px;text-align:right;font-size:12px">' + (m.alls_n ? m.vantar_n + ' vantar · ' + m.skyring_n + ' skýra · ' + m.tillaga_n + ' tillögur' : 'engar færslur') + '</span>',
         'display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%;box-sizing:border-box;margin:3px 0;padding:7px 8px' + (vsk ? ';outline:2px solid var(--gold-deep,#8f6a1c)' : ''), 'Opna mánuðinn í Banka');
-    }).join('') + (s.ar === 2026 ? '<div class="rg-sub" style="margin-top:6px">VSK = tímabilið september–október, gjalddagi 7.12.2026.</div>' : '') + '</div>';
+    }).join('') + (vskAr ? '<div class="rg-sub" style="margin-top:6px">VSK = tímabilið ' + V.man.map((x) => MAN[+x - 1]).join('–') + ', gjalddagi ' + V.gjalddagi.split('-').reverse().map(Number).join('.') + '.</div>' : '') + '</div>';
   }
 
   function birgjar(f) {
@@ -122,5 +148,5 @@
       s.gogn = j; teikna();
     } catch (err) { const h = view.querySelector('#bk-st-host'); if (h) h.innerHTML = '<div class="bk-tomt bk-villa">' + esc(err.message) + '</div>'; }
   }
-  window.bokStada = { syna };
+  window.bokStada = { syna, _vskTimabil: vskTimabil };
 })();

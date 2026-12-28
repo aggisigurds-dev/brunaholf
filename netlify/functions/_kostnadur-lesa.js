@@ -4,7 +4,7 @@
 // `postur_vidhengi` + Drive-mappan með bókhaldsreikningum). Eitt snið, einn lestur — svo sama skjalið
 // lesist eins hvaðan sem það kemur (02.12.2026, bókhaldskerfið: undirbúningur fyrir VSK og ársreikning).
 //
-// Hrein föll (felagUr, skraarheiti, tvitakslykill, radUrAi) eru prófuð í test/kostnadur-lesa.test.js.
+// Hrein föll (felagUr, skraarheiti, tvitakslykill, radUrAi, undirbuaSkjal, erVaranlegVilla) eru prófuð í test/kostnadur-lesa.test.js.
 'use strict';
 
 const ANTHROPIC = process.env.ANTHROPIC_API_KEY || '';
@@ -18,6 +18,11 @@ const FELOG = {
 const KT_FELAG = { 5204172300: 'brunaholf', 6005080400: 'slokkvitaeki' };
 
 const nullable = (t) => ({ anyOf: [{ type: t }, { type: 'null' }] });
+// Claude-API leyfir mest 16 reiti með union-tegund (anyOf / type-fylki) í json_schema. Skemað var með 21 og
+// HVER lestur féll frá ~10.12.2026 (Claude 400 „too many parameters with union types“) — reikningar lentu
+// tómir í kostnaði. Aukareitir sem mega vanta eru því venjulegir strengir (tómur strengur = sést ekki) og
+// radUrAi breytir '' í null. 21 → 13. Bættu ekki við nullable-reit án þess að telja (próf í test/).
+const strengur = { type: 'string' };
 const SCHEMA = {
   type: 'object', additionalProperties: false,
   properties: {
@@ -25,9 +30,9 @@ const SCHEMA = {
     flokkur: { type: 'string', enum: ['verkstaedi', 'verk', 'lager', 'efni', 'rekstur', 'bill', 'hugbunadur', 'annad', 'ekki_kostnadur'] },
     seljandi: nullable('string'),
     seljandi_kt: nullable('string'),
-    seljandi_vsknr: nullable('string'),
-    kaupandi: nullable('string'),
-    kaupandi_kt: nullable('string'),
+    seljandi_vsknr: strengur,
+    kaupandi: strengur,
+    kaupandi_kt: strengur,
     reikningsnr: nullable('string'),
     dags: nullable('string'),
     gjalddagi: nullable('string'),
@@ -36,15 +41,15 @@ const SCHEMA = {
     vsk: nullable('number'),
     vsk_24: nullable('number'),
     vsk_11: nullable('number'),
-    gjaldmidill: nullable('string'),
-    tilvisun: nullable('string'),
+    gjaldmidill: strengur,
+    tilvisun: strengur,
     samantekt: { type: 'string' },
     vissa: { type: 'number' },
     linur: {
       type: 'array',
       items: {
         type: 'object', additionalProperties: false,
-        properties: { lysing: { type: 'string' }, vorunr: nullable('string'), magn: nullable('number'), einingarverd: nullable('number'), upphaed: nullable('number'), dags: nullable('string'), kort: nullable('string') },
+        properties: { lysing: { type: 'string' }, vorunr: strengur, magn: nullable('number'), einingarverd: nullable('number'), upphaed: nullable('number'), dags: strengur, kort: strengur },
         required: ['lysing', 'vorunr', 'magn', 'einingarverd', 'upphaed', 'dags', 'kort'],
       },
     },
@@ -73,18 +78,133 @@ const SYSTEM =
   'seljanda ef það stendur á skjalinu. Upphæðir í krónum sem tölur án þúsundaskila (12.400 kr → 12400). ' +
   'upphaed = heildarupphæð MEÐ VSK; upphaed_an_vsk = samtals án VSK; vsk = VSK alls; vsk_24 og vsk_11 = ' +
   'VSK í hvoru þrepi ef sundurliðað (annars null). Dagsetningar sem YYYY-MM-DD (dags = útgáfudagur ' +
-  'reiknings). Kennitölur sem 10 tölustafir án bandstriks. tilvisun = verknúmer, pöntunarnúmer, ' +
-  'heimilisfang eða nafn sem skjalið nefnir (null ef ekkert). linur = vörulínur reiknings (vorunr = ' +
+  'reiknings). reikningsnr = númer reikningsins sjálfs hjá seljanda („Reikningsnr.“, „Reikningur nr.“, „Reikningur“ + númer, ' +
+  '„Invoice no.“), skrifað nákvæmlega eins og það stendur; standi ekkert reikningsnúmer á skjalinu er gildið null. ALDREI banka- eða greiðslunúmer: ekki ' +
+  'bankareikningur, kröfunúmer, seðilnúmer, tilvísunarnúmer greiðslu, heimildarnúmer, kortanúmer eða strikamerki, og ekki ' +
+  'afhendingar-, pöntunar-, skjala- eða viðskiptamannanúmer. Standi bæði reikningsnúmer og kvittunarnúmer á skjalinu ræður reikningsnúmerið. ' +
+  'Kennitölur sem 10 tölustafir án bandstriks. tilvisun = verknúmer, pöntunarnúmer, ' +
+  'heimilisfang eða nafn sem skjalið nefnir (tómur strengur ef ekkert). linur = vörulínur reiknings (vorunr = ' +
   'vörunúmer seljanda ef það sést), eða færslur á Teya-/kortayfirliti (dags + upphaed + kort). samantekt = ' +
   'ein stutt setning á íslensku. vissa = 0–1 hversu viss þú ert um lesturinn. Notaðu null þegar gildi ' +
-  'sést ekki — aldrei giska á tölur, kennitölur eða númer.';
+  'sést ekki (í reitum sem leyfa ekki null: tómur strengur) — aldrei giska á tölur, kennitölur eða númer.';
+
+// Fastar villur (ógilt PDF, skemmd mynd, óstutt snið) eiga EKKI að fara aftur í Claude og EKKI að
+// endast í endalausum endurlestri. Forskeytið er það sem bok-lesa / kostnadur-sync þekkja.
+const VARANLEG_FORSKEYTI = /^(Ógilt PDF:|Ógild mynd:|Óstutt skráarsnið:|Tóm skrá:)/;
+
+function varanlegVilla(skilabod) {
+  const e = new Error(String(skilabod || 'Ógilt PDF: óþekkt villa'));
+  e.varanleg = true;
+  return e;
+}
+function erVaranlegVilla(villa) {
+  if (villa && villa.varanleg) return true;
+  return VARANLEG_FORSKEYTI.test(String((villa && villa.message) || villa || ''));
+}
+function villaTexti(e) {
+  return String((e && e.message) || e || '').slice(0, 400);
+}
+
+function bufAf(buf) {
+  if (Buffer.isBuffer(buf)) return buf;
+  if (buf instanceof Uint8Array) return Buffer.from(buf);
+  return Buffer.from(buf || []);
+}
+/* sleppa UTF-8 BOM og bili/línuskilum fremst — Anthropic krefst þess að PDF byrji á %PDF. */
+function hreinsaHaus(buf) {
+  let b = bufAf(buf);
+  if (b.length >= 3 && b[0] === 0xef && b[1] === 0xbb && b[2] === 0xbf) b = b.subarray(3);
+  let i = 0;
+  while (i < b.length && (b[i] === 0x09 || b[i] === 0x0a || b[i] === 0x0d || b[i] === 0x20)) i++;
+  return i ? b.subarray(i) : b;
+}
+function erPdf(buf) {
+  const b = hreinsaHaus(buf);
+  return b.length >= 4 && b.subarray(0, 4).toString('latin1') === '%PDF';
+}
+function klippaPdf(buf) {
+  const b = bufAf(buf);
+  const eof = b.lastIndexOf(Buffer.from('%%EOF'));
+  if (eof < 0) return b;
+  let end = eof + 5;
+  if (b[end] === 0x0d) end++;
+  if (b[end] === 0x0a) end++;
+  return b.subarray(0, end);
+}
+/* Drive/póstur vistar stundum MIME-hjúp (multipart/form-data) með .pdf-endingu.
+ * kostnadur #1585 (Sýn PB14791292) var nákvæmlega þannig: fyrstu bætin voru
+ * `------=_Part_…` en gilt %PDF-1.4 sat inni í hlutanum. */
+function pdfUrMime(buf) {
+  const b = bufAf(buf);
+  const haus = b.subarray(0, Math.min(b.length, 800)).toString('latin1');
+  if (!(b.subarray(0, 2).toString('latin1') === '--' || /Content-Type:\s*(multipart\/|application\/pdf)/i.test(haus))) return null;
+  const pdfAt = b.indexOf(Buffer.from('%PDF'));
+  if (pdfAt >= 0) return klippaPdf(b.subarray(pdfAt));
+  if (!/Content-Transfer-Encoding:\s*base64/i.test(haus)) return null;
+  const skil = b.indexOf(Buffer.from('\r\n\r\n'));
+  const skil2 = skil < 0 ? b.indexOf(Buffer.from('\n\n')) : skil;
+  if (skil2 < 0) return null;
+  const body = b.subarray(skil2 + (skil >= 0 ? 4 : 2)).toString('latin1').replace(/[^A-Za-z0-9+/=]/g, '');
+  if (!body) return null;
+  try {
+    const decoded = Buffer.from(body, 'base64');
+    return erPdf(decoded) ? klippaPdf(hreinsaHaus(decoded)) : null;
+  } catch (_) { return null; }
+}
+function pdfUrBuf(buf) {
+  const b = hreinsaHaus(buf);
+  if (b.length >= 4 && b.subarray(0, 4).toString('latin1') === '%PDF') return b;
+  return pdfUrMime(b);
+}
+function erJpeg(b) { return b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff; }
+function erPng(b) { return b.length >= 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 && b[4] === 0x0d && b[5] === 0x0a && b[6] === 0x1a && b[7] === 0x0a; }
+function erWebp(b) { return b.length >= 12 && b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP'; }
+function myndUrBuf(buf, mime) {
+  const b = hreinsaHaus(buf);
+  if (mime === 'image/jpeg' || mime === 'image/jpg') return erJpeg(b) ? b : null;
+  if (mime === 'image/png') return erPng(b) ? b : null;
+  if (mime === 'image/webp') return erWebp(b) ? b : null;
+  return null;
+}
+
+/* Undirbýr bætin áður en þau fara til Claude. Skilar { buf, mime } eða { villa }. */
+function undirbuaSkjal(att, buf) {
+  const mime = att && att.mime;
+  const b = bufAf(buf);
+  if (!b.length) return { villa: 'Tóm skrá: ekkert innihald til að lesa' };
+  if (mime === 'application/pdf') {
+    const pdf = pdfUrBuf(b);
+    if (!pdf) return { villa: 'Ógilt PDF: skráin byrjar ekki á %PDF (villusíða, MIME-hjúpur án PDF eða skemmd skrá með .pdf-endingu)' };
+    return { buf: pdf, mime: 'application/pdf' };
+  }
+  if (mime === 'text/csv') return { buf: b, mime };
+  if (/^image\/(jpeg|jpg|png|webp)$/.test(String(mime || ''))) {
+    const mynd = myndUrBuf(b, mime);
+    if (!mynd) return { villa: 'Ógild mynd: skráin passar ekki við ' + mime };
+    return { buf: mynd, mime: mime === 'image/jpg' ? 'image/jpeg' : mime };
+  }
+  return { villa: 'Óstutt skráarsnið: ' + (mime || 'óþekkt') };
+}
+
+function claudeSkraVilla(status, skilabod, mime) {
+  if (status !== 400) return false;
+  const s = String(skilabod || '');
+  if (/credit balance|union types|json_schema|api[_ ]?key|invalid x-api-key/i.test(s)) return false;
+  if (mime === 'application/pdf') return /pdf|%PDF|media_processing/i.test(s);
+  if (/^image\//.test(String(mime || ''))) return /image|media_processing|could not process/i.test(s);
+  return false;
+}
 
 async function lesa(att, buf, samhengi) {
+  const undir = undirbuaSkjal(att, buf);
+  if (undir.villa) throw varanlegVilla(undir.villa);
   if (!ANTHROPIC) throw new Error('ANTHROPIC_API_KEY vantar í Netlify');
+  buf = undir.buf;
+  const mime = undir.mime;
   let blokk;
-  if (att.mime === 'application/pdf') blokk = { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: buf.toString('base64') } };
-  else if (att.mime === 'text/csv') blokk = { type: 'text', text: 'CSV-SKRÁ (' + att.fn + '):\n' + buf.toString('utf8').slice(0, 60000) };
-  else blokk = { type: 'image', source: { type: 'base64', media_type: att.mime === 'image/jpg' ? 'image/jpeg' : att.mime, data: buf.toString('base64') } };
+  if (mime === 'application/pdf') blokk = { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: buf.toString('base64') } };
+  else if (mime === 'text/csv') blokk = { type: 'text', text: 'CSV-SKRÁ (' + att.fn + '):\n' + buf.toString('utf8').slice(0, 60000) };
+  else blokk = { type: 'image', source: { type: 'base64', media_type: mime, data: buf.toString('base64') } };
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {
@@ -99,7 +219,11 @@ async function lesa(att, buf, samhengi) {
     }),
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error('Claude ' + r.status + ': ' + JSON.stringify(j.error || j).slice(0, 240));
+  if (!r.ok) {
+    const msg = 'Claude ' + r.status + ': ' + JSON.stringify(j.error || j).slice(0, 240);
+    if (claudeSkraVilla(r.status, msg, mime)) throw varanlegVilla((mime === 'application/pdf' ? 'Ógilt PDF: ' : 'Ógild mynd: ') + msg);
+    throw new Error(msg);
+  }
   if (j.stop_reason === 'refusal') throw new Error('Claude hafnaði skjalinu' + (j.stop_details && j.stop_details.category ? ' (' + j.stop_details.category + ')' : ''));
   if (j.stop_reason === 'max_tokens') throw new Error('Svarið klipptist (max_tokens)');
   const text = (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
@@ -131,16 +255,19 @@ function visbendingUr(account, mappa) {
   return null;
 }
 
+// Línureitir sem eru strengir í skemanu: '' (sést ekki) → null, svo línurnar líti út eins og áður.
+const tomtNull = (l) => Object.assign({}, l, { vorunr: (l && l.vorunr) || null, dags: (l && l.dags) || null, kort: (l && l.kort) || null });
+
 /* AI-svar → reitir í `kostnadur`. Snertir AÐEINS það sem lesið er úr skjalinu. */
 function radUrAi(ai) {
   const r = {
     tegund: ai.tegund, flokkur: ai.flokkur, seljandi: ai.seljandi, seljandi_kt: kt(ai.seljandi_kt),
     seljandi_vsknr: ai.seljandi_vsknr ? String(ai.seljandi_vsknr).replace(/\D/g, '') || null : null,
-    kaupandi: ai.kaupandi, kaupandi_kt: kt(ai.kaupandi_kt),
+    kaupandi: ai.kaupandi || null, kaupandi_kt: kt(ai.kaupandi_kt),
     reikningsnr: ai.reikningsnr, dags: dagsEda(ai.dags), gjalddagi: dagsEda(ai.gjalddagi),
     upphaed: tala(ai.upphaed), upphaed_an_vsk: tala(ai.upphaed_an_vsk), vsk: tala(ai.vsk),
     vsk_24: tala(ai.vsk_24), vsk_11: tala(ai.vsk_11), gjaldmidill: ai.gjaldmidill || 'ISK',
-    linur: Array.isArray(ai.linur) ? ai.linur.slice(0, 300) : [], samantekt: ai.samantekt, tilvisun: ai.tilvisun,
+    linur: Array.isArray(ai.linur) ? ai.linur.slice(0, 300).map(tomtNull) : [], samantekt: ai.samantekt, tilvisun: ai.tilvisun || null,
     ai_vissa: typeof ai.vissa === 'number' ? ai.vissa : null,
   };
   return r;
@@ -166,4 +293,4 @@ function skraarheiti(r, ending) {
   return [d, nr, nafn, k.slice(0, 6) + '-' + k.slice(6), u].join('_') + '.' + (String(ending || 'pdf').replace(/[^a-z0-9]/gi, '').toLowerCase() || 'pdf');
 }
 
-module.exports = { MODEL, SCHEMA, SYSTEM, FELOG, KT_FELAG, lesa, dagsEda, tala, kt, felagUr, visbendingUr, radUrAi, erHunsad, tvitakslykill, skraarheiti };
+module.exports = { MODEL, SCHEMA, SYSTEM, FELOG, KT_FELAG, lesa, dagsEda, tala, kt, felagUr, visbendingUr, radUrAi, erHunsad, tvitakslykill, skraarheiti, erPdf, pdfUrBuf, undirbuaSkjal, erVaranlegVilla, varanlegVilla, villaTexti };

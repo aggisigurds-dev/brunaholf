@@ -34,6 +34,10 @@
 // HAMUR (app_kv 'hub_vord') er enn til í hamurFyrir fyrir seinni áfanga, en hliðið notar hann ekki:
 //   { "hamur": "skraning" | "lokad", "lokud": [föll], "opin": [föll] }
 //
+// STRANGT ({ krefst: true } eða krefst(event) → true): HAFNAR óauðkenndum þótt stigið sé skraning. Aðeins sett þar sem
+// ALLIR kallendur auðkenna sig (vafri með köku, appið með tóka, föll á sama vef, bein innri köll um _innra).
+// 401/403 óauðkenndur, 502 náist ekki að staðfesta (lokað). HUB_VORD_STIG=slokkt slekkur þetta líka.
+//
 // hafnad(): innskráningarstillingar ólesanlegar → 503; gagnagrunnur svarar ekki → 502.
 // Það svar notar aðeins daily-health ?send=1 (póstur út), ekki almenna hliðið.
 'use strict';
@@ -165,7 +169,7 @@ async function notandi(event) {
     _notendur.set(uid, { n, t: Date.now() });
   }
   if (!n || !n.virkur) return { villa: 401 };
-  return { via: 'kaka', nafn: (String(n.nafn || '').trim().split(/\s+/)[0] || String(n.notandanafn || '') || 'Ónefndur').slice(0, 40), stjornandi: STJORNENDUR.includes(n.rola) };
+  return { via: 'kaka', uid, nafn: (String(n.nafn || '').trim().split(/\s+/)[0] || String(n.notandanafn || '') || 'Ónefndur').slice(0, 40), stjornandi: STJORNENDUR.includes(n.rola) };
 }
 
 // Hver spyr? → { via:'toki'|'kaka', nafn, stjornandi } eða { villa: 401|502|503 }
@@ -270,7 +274,7 @@ function forspurnApps(event) {
 function stig() {
   return process.env.HUB_VORD_STIG === 'slokkt' ? 'slokkt' : 'skraning';
 }
-async function hlid(event, { fall, stjornandi = false, opidEf = null } = {}) {
+async function hlid(event, { fall, stjornandi = false, opidEf = null, krefst = false } = {}) {
   if (!event) return null;
   if (event.httpMethod === 'OPTIONS') return forspurnApps(event);
   // 17.11.2026 slökkt að beiðni Agnars eftir fail-closed útfall. 01.12.2026: skráningarstig
@@ -284,12 +288,21 @@ async function hlid(event, { fall, stjornandi = false, opidEf = null } = {}) {
       if (opid === true) return null;
     } catch (_) { /* opin slóð sem bregst má ekki loka */ }
   }
-  let h;
-  try {
-    h = await medThaki(hver(event), FRESTUR_MS);
-  } catch (e) {
-    h = { villa: (e && e.villa) || 502, timi: true };
+  let strangt = !!krefst;
+  if (typeof krefst === 'function') {
+    try { strangt = !!krefst(event); } catch (_) { strangt = true; }
   }
+  const spyrja = async () => {
+    try {
+      // Strangt hlið fær rýmra þak: tímafall þýðir höfnun þar (kaldræsing les tvær raðir).
+      return await medThaki(hver(event), strangt ? 3 * FRESTUR_MS : FRESTUR_MS);
+    } catch (e) {
+      return { villa: (e && e.villa) || 502, timi: true };
+    }
+  };
+  let h = await spyrja();
+  // Eitt hik hjá Supabase má ekki fella lögmætan kallara á ströngu hliði: reynt einu sinni aftur.
+  if (strangt && h && h.villa === 502) h = await spyrja();
   let villa = (h && h.villa) || 0;
   if (!villa && stjornandi && !(h && h.stjornandi)) villa = 403;
   if (!villa) {
@@ -301,12 +314,12 @@ async function hlid(event, { fall, stjornandi = false, opidEf = null } = {}) {
   const infra = !!(h && (h.timi || h.villa === 502 || h.villa === 503));
   const t = tokiUrBeidni(event);
   const k = kokur(event)[COOKIE];
-  await skraMedThaki(fall, event, infra ? 'ekki_stadfest' : 'myndi_hafna', {
-    villa, timi: !!(h && h.timi), stig: 'skraning',
+  await skraMedThaki(fall, event, strangt ? 'hafnad' : infra ? 'ekki_stadfest' : 'myndi_hafna', {
+    villa, timi: !!(h && h.timi), stig: strangt ? 'strangt' : 'skraning',
     hefur_toka: !!t,
     hefur_koku: typeof k === 'string' && k.length > 0,
   });
-  return null;
+  return strangt ? hafnad(villa, event) : null;
 }
 
 // Fjarlægir _hubtoki svo fallið sjálft sjái hann ekki (sum föll ítra yfir allar færibreytur)

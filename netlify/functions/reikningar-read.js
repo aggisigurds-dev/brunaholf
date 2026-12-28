@@ -11,12 +11,14 @@
 // content gives the customer kt + heildarupphæð, and fills gaps for unrenamed
 // "Nóta-…" exports. Kreditreikningar are detected and tagged (doc_type
 // 'kreditreikningur' so they don't inflate the reikningur counter). Batched by
-// `offset`; non-dry upserts customer_documents (dedup on drive_file_id).
+// `offset`; non-dry upserts customer_documents. Dedup: drive_file_id, and for a
+// new file also the invoice number (_tvitak.js) — a second copy is not inserted.
 
 const pdf = require('pdf-parse');
 const { freshAccessToken, json, cors } = require('./_google');
 const { sitesForBase, resolveSite, siteWriteAllowed, vidskiptategundSkjals } = require('./_spine');
 const KV = require('./_ktvorn');
+const { finnaTvitak, stolpaNumer } = require('./_tvitak');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -112,8 +114,8 @@ exports.handler = async (event) => {
         const address = extractAddress(text, f.name, kt);
         // Tengireglan (_spine): staðurinn AÐEINS með sönnun (stimpill / einn staður /
         // heimilisfang úr skráarheiti EÐA PDF-innihaldi) — annars ósnert, aldrei giskað.
-        let site = null;
-        if (base) { try { site = resolveSite(f.name, await sitesForBase(base.id), address); } catch (_) {} }
+        let site = null, fjolstada = false;
+        if (base) { try { const stadir = await sitesForBase(base.id); fjolstada = stadir.length > 1; site = resolveSite(f.name, stadir, address); } catch (_) {} }
 
         // Need at least one real signal to count it as an invoice.
         if (!kt && !invoice_number && !total) { stats.notInvoice++; continue; }
@@ -128,7 +130,13 @@ exports.handler = async (event) => {
         stats.rows.push(row);
 
         if (!dry) {
-          if (await alreadyIndexed(f.id)) { stats.dupSkip++; }
+          const skrad = await alreadyIndexed(f.id);
+          if (skrad) { stats.dupSkip++; }
+          else {
+            // Ný skrá fyrir reikning sem þegar er skráður undir annarri skrá → ekkert sett inn.
+            const til = await finnaTvitak({ url: SUPABASE_URL, headers: sbHeaders(), invoice_number, baseId: base ? base.id : null, amount: total, kredit, date, driveFileId: f.id });
+            if (til) { stats.dupSkip++; row.duplicate_of = til.id; continue; }
+          }
           const docRow = {
             customer_base_id: base ? base.id : null,
             doc_type: 'reikningur', year, drive_file_id: f.id,  // CHECK allows samningur/uttektarskyrsla/reikningur only; KREDIT is flagged in notes
@@ -140,6 +148,8 @@ exports.handler = async (event) => {
           // fyrirtaeki_id fylgir AÐEINS þegar hann er sannaður OG má skrifast
           // (merge-upsert má aldrei núlla/yfirskrifa stað sem er þegar réttur).
           if (site && await siteWriteAllowed(f.id, site)) docRow.fyrirtaeki_id = site.id;
+          // Ný röð hjá fjölstaða-félagi án sönnunar um stað: spurt („vantar stað"), aldrei giskað.
+          else if (!skrad && !site && fjolstada) docRow.needs_site = true;
           // vidskiptategund (Pakki 8): stimpluð við innlestur — sala → línur →
           // búðarmappa (folder-inn sem verið er að lesa) → ovisst. Sett gildi
           // á fyrirliggjandi röð er ALDREI yfirskrifað (merge-upsert skrifar
@@ -272,6 +282,9 @@ function customerKtFromName(name) { for (const kt of allKts(String(name || '')))
 function extractInvoiceNumberText(text) {
   let m = text.match(/Reikningur\s*nr\.?\s*:?\s*(\d{4,7})\b/i);
   if (m) return 'R-' + m[1];
+  // „Skilmáli1↵107628" felldi Stólpa-númerin út í leitinni hér að neðan (mælt 16.12.2026: 0 af 250).
+  const s = stolpaNumer(text);
+  if (s) return 'R-' + s;
   const re = /\b(1\d{5})\b(?!-?\d{4})/g; let x;
   while ((x = re.exec(text))) { const before = text.slice(Math.max(0, x.index - 7), x.index); if (!/\d[-\s]?$/.test(before)) return 'R-' + x[1]; }
   return '';
@@ -288,13 +301,12 @@ function extractYear(s) {
   m = s.match(/\b(20\d{2})\b/); if (m) return parseInt(m[1], 10);
   return null;
 }
-// Heildarupphæð m. vsk = the largest ISK-formatted figure (grand total ≥ every
-// line amount and the VSK amount). Numbers without a thousands separator
-// (invoice nr, raðnr, kt) are excluded by requiring "N.NNN".
+// Heildarupphæð m. vsk = talan við „Til greiðslu". Vanti hana: stærsta ISK-sniðna talan (N.NNN, svo númer og kt
+// teljist ekki). Stærsta talan eins og sér er röng á afsláttarreikningi (samtalan fyrir afslátt er stærri).
 function extractTotal(text) {
-  const kw = text.match(/Til\s*greiðslu\s*:?\s*(?:kr\.?)?\s*([\d.]{4,})/i);
+  const kw = text.match(/Til\s*greiðslu\s*(?:ISK\s*)?:?\s*(?:kr\.?)?\s*([\d.]{4,})/i);
+  if (kw) { const n = parseInt(kw[1].replace(/\./g, ''), 10); if (Number.isFinite(n) && n > 0) return n; }
   let best = 0;
-  if (kw) { const n = parseInt(kw[1].replace(/\./g, ''), 10); if (Number.isFinite(n)) best = n; }
   const re = /\b\d{1,3}(?:\.\d{3})+\b/g; let m;
   while ((m = re.exec(text))) { const n = parseInt(m[0].replace(/\./g, ''), 10); if (n > best) best = n; }
   return best || null;

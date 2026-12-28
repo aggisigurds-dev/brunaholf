@@ -5,7 +5,12 @@
   functions = "netlify/functions"
   # 07.09.2026: build.json með stutta commit-hashinu svo morgunkeyrslan
   # (.github/workflows/morning-deploy.yml) og fólk sjái hvaða útgáfa er í loftinu — sama og slokkvitaeki.
-  command = "printf '{\"commit\":\"%s\",\"time\":\"%s\"}\\n' \"$(git rev-parse --short=7 HEAD)\" \"$(date -u +%Y-%m-%dT%H:%MZ)\" > build.json"
+  # 16.12.2026 (a66d3547): þáttunarprófið keyrir FYRST. 15.12. fór index.html með ómerktum árekstrarmerkjum (<<<<<<<) í
+  # loftið og hubbinn var auður þar til næsta commit (villur #2302/#2303); CI keyrir samhliða og stöðvar ekki birtingu.
+  # Falli prófið birtist ekkert nýtt og síðasta góða útgáfa stendur — sama regla og build-dist.js hjá slokkvitaeki.
+  # 25.12.2026 (cf048d58): --merkja endurreiknar ?v=<efnis-hass> á hub/*.js í index.html, svo skrá sem breyttist fær alltaf nýja
+  # slóð þótt höfundurinn gleymi því. Hausinn á /hub/* hér neðar treystir á það.
+  command = "node tools/check-inline-js.cjs && node tools/kljufa-hub.cjs --merkja && printf '{\"commit\":\"%s\",\"time\":\"%s\"}\\n' \"$(git rev-parse --short=7 HEAD)\" \"$(date -u +%Y-%m-%dT%H:%MZ)\" > build.json"
   # 07.09.2026 (Agnar: „næstum 10$ á dag"): Netlify byggir AÐEINS þegar haus-commit segir [deploy]
   # (exit 1 = byggja, exit 0 = sleppa). Hvert framleiðslu-deploy kostar 15 krítur; 218 ýtingar á 20
   # dögum hefðu verið ~3.300 krítur. Ýtingar samstilla vélarnar áfram; birting = `git commit -m
@@ -153,6 +158,11 @@
 [[redirects]]
   from = "/Landsspítalinn"
   to = "/nlsh.html"
+  status = 200
+
+[[redirects]]
+  from = "/api/tekju-talning"
+  to = "/.netlify/functions/tekju-talning"
   status = 200
 
 [[redirects]]
@@ -304,22 +314,59 @@
 [functions."redder-read-background"]
   schedule = "50 9,13,17 * * *"
 
-# Nightly (03:00 UTC) append-only backup of the Supabase document PDFs
-# (úttektarskýrslur + reikningar + Efnislisti/Tímaskýrsla) into a Google Drive
-# backup folder — a durable second copy so the docs never live in one unbacked
-# store. Background function (15-min budget) → handles the full backfill.
+# Teya-uppgjörsskýrslur (09.12.2026): Teya sendir PDF-skýrslu á bokhald@eldklar.is hvern virkan dag ~12:45.
+# Les þær sjálfkrafa (sama rökfræði og „Uppfæra" í Bókhald › Teya-uppgjör) — engin innskráning í Teya.
+# 13:30 svo pósturinn sé kominn; um helgar finnst ekkert nýtt og keyrslan er skaðlaus. job_name bok-teya-uppfaera.
+[functions."bok-teya-uppfaera-background"]
+  schedule = "30 13 * * *"
+
+# Fylgiskjöl → kostnaður (16.12.2026, Agnar: „láta ískraft póstana … lesast síðan inn í kerfið sem kostnaður").
+# Sama rökfræði og bok-lesa-background (handvirka, stjórnandi): viðhengi úr postur_vidhengi (öll pósthólf) og
+# Drive-möppu bókhaldsins, 45 daga aftur, aðeins það sem er ekki þegar lesið + endurlestur raða sem féllu á AI.
+# Tvisvar á dag kl. 06:05 og 14:05 (rekst ekki á :00/:15/:25/:30/:35/:50). job_name bok-lesa.
+[functions."bok-lesa-aaetlun-background"]
+  schedule = "5 6,14 * * *"
+
+# Payday-afrit (12.12.2026, Agnar: „Mátt setja á 2v fresti"): reikningur-PDF + fylgiskjöl (Efnislisti o.fl.) allra
+# Payday-reikninga ársins í payday_skjol / bucket payday-skjol, tengd viðskiptavinum á kt. Cron hefur ekki 2 vikur:
+# 1. og 15. hvers mánaðar kl. 06:10. Án force: aðeins nýir reikningar. Í janúar líka fyrra ár. job_name payday-skjol.
+# HTTP-fallið payday-skjol-background (handvirk keyrsla, ?force=1) er ÁN áætlunar.
+[functions."payday-skjol-aaetlun-background"]
+  schedule = "10 6 1,15 * *"
+
+# Append-only backup of the Supabase document buckets into a Google Drive backup
+# folder — a durable second copy so the docs never live in one unbacked store.
+# Background function (15-min budget).
+# 24.12.2026: þrisvar á nóttu (var kl. 03:00 einu sinni; 6.150 skrár biðu). Mínúturnar eru valdar svo keyrslan rekist
+# hvorki á næturafrit grunnsins kl. 03, störfin á sléttum klukkustundum (:15/:25/:35), 04:40 né morgunstörfin frá 05:30.
 [functions."storage-backup-background"]
-  schedule = "0 3 * * *"
+  schedule = "5 1,5,23 * * *"
 
 # eldklar póst-innsog (inbox + sent) á 2 tíma fresti (2026-08-19). ENGIN
 # gervigreind — hrein Gmail API → Supabase upsert (dedupe á message_id) svo
 # svarstaðan á Þjónustuver póstum / company-mail helst fersk án handvirkni.
 # Áður var ekkert áætlað fall að sækja póst; sent-hólfið sat eftir frá 6.8.
 # Áætlunin situr á -background tvíbura því Netlify svarar HTTP á áætluð föll með
-# 403 — gmail-ingest sjálft er áfram frjálst (Kerfisheilsu-hnappur, bakfylling).
+# 403 — gmail-ingest sjálft er áfram HTTP-kallanlegt (Kerfisheilsu-hnappur,
+# bakfylling) en krefst innskráningar eða tóka.
 # Mínúta 35 svo það rekist ekki á timavera (:15) né payday (:00).
 [functions."gmail-ingest-background"]
   schedule = "35 */2 * * *"
+
+# Póstmerkin á „Fyrirtæki í þjónustu" reiknuð fyrirfram (16.12.2026, verk 80e8e089): company-mail tekur 5–6 s
+# og fyrsta kallið eftir 15 mín skyndiminni beið eftir því. Á daginn (06–22 UTC = íslenskur tími) á 15 mín fresti;
+# utan þess skilar /api/company-mail síðasta svari (mest 10 klst gamalt).
+[functions."company-mail-upphitun-background"]
+  schedule = "*/15 6-22 * * *"
+
+# ms-ingest-background (2026-12-09): slokkvitaeki@brunaholf.is beint úr Microsoft
+# Graph (app-only Mail.Read). ⏸ ÁÆTLUN BÍÐUR — kveikt þegar Azure-appið + env
+# (MS_TENANT_ID/MS_CLIENT_ID/MS_CLIENT_SECRET) eru komin og /api/ms-ingest?dry=1
+# skilar póstum. Þangað til les luna-bridge hólfið áfram (status-stikan óbreytt).
+# Mínúta 45 (rekst ekki á gmail :35 / timavera :15 / payday :00).
+# VIÐ VIRKJUN: taktu líka vörðinn neðst í ms-ingest-background.js af (áætluð köll bera hvorki köku né tóka).
+# [functions."ms-ingest-background"]
+#   schedule = "45 */2 * * *"
 
 # ── Heilsuvaktin (2026-09-19) ────────────────────────────────────────────────
 # daily-health var skrifað til að segja frá þegar gagnaleiðsla fúnar eða
@@ -373,6 +420,15 @@
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 
+# 25.12.2026 (cf048d58): kóði hubbsins, klofinn úr index.html. Slóðin ber hass af efninu (?v=, reiknað í byggingunni), svo
+# vafrinn má geyma skrána: breytt skrá = ný slóð. EKKI undir /js/: skjöl Netlify segja ekki hvor reglan ræður þegar tvær
+# eiga við sömu slóð. Viljandi ekki „immutable“: þá sækja
+# Firefox og Safari hana aftur við endurhleðslu. Chrome gerir það aðeins við harða endurhleðslu (Ctrl+Shift+R).
+[[headers]]
+  for = "/hub/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000"
+
 [[headers]]
   for = "/css/*"
   [headers.values]
@@ -395,3 +451,20 @@
   for = "/public/tilbod/*.png"
   [headers.values]
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+[[headers]]
+  for = "/heimdall/app.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json; charset=utf-8"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# Netlify sendir .webmanifest annars sem application/octet-stream og þá hunsa sumir vafrar skrána (25.12.2026).
+[[headers]]
+  for = "/keepit-manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json; charset=utf-8"
+
+[[headers]]
+  for = "/vefur/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json; charset=utf-8"

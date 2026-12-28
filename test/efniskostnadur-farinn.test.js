@@ -13,7 +13,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const SRC = fs.readFileSync(process.env.VERK_INDEX || path.join(__dirname, '..', 'index.html'), 'utf8');
+const SRC = require('../tools/kljufa-hub.cjs').hubTexti(process.env.VERK_INDEX || path.join(__dirname, '..', 'index.html'));   // allur kóði hubbsins, líka hub/
 function fall(heiti) {
   const i = SRC.indexOf('async function ' + heiti + '(');
   assert.ok(i > 0, heiti + ' finnst í index.html');

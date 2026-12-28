@@ -146,7 +146,7 @@ exports.handler = async (event) => {
   try {
     const endurMax = Math.min(Math.max(parseInt(p.endur || '20', 10) || 20, 0), 100);
     if (endurMax > 0) {
-      const rr = await sb('kostnadur?select=id,storage_path,skra_nafn,mime,efni,sendandi,sendandi_email&ai_villa=not.is.null&breytt_af=is.null&order=id.desc&limit=' + endurMax);
+      const rr = await sb('kostnadur?select=id,storage_path,skra_nafn,mime,efni,sendandi,sendandi_email,ai_villa&ai_villa=not.is.null&breytt_af=is.null&order=id.desc&limit=' + endurMax);
       // 02.12.2026: sb() skilar þáttuðu JSON, ekki Response — `rr.ok` var alltaf undefined og
       // endurlesturinn las því ALDREI neitt (raðir með ai_villa stóðu fastar).
       const radir = Array.isArray(rr) ? rr : [];
@@ -154,11 +154,15 @@ exports.handler = async (event) => {
       for (const rad of radir) {
         if (Date.now() - t0 > TIMA_HAMARK_MS) break;
         if (!rad.storage_path) continue;
+        if (L.erVaranlegVilla(rad.ai_villa)) continue;   // föst skráarvilla — ekki reyna aftur, villan situr á röðinni
         try {
           const dl = await fetch(SUPABASE_URL + '/storage/v1/object/' + BUCKET + '/' + rad.storage_path, { headers: sbH() });
           if (!dl.ok) throw new Error('Storage ' + dl.status);
-          const buf = Buffer.from(await dl.arrayBuffer());
-          const ai = await lesa({ fn: rad.skra_nafn, mime: rad.mime }, buf, rad.efni || '', (rad.sendandi || '') + ' <' + (rad.sendandi_email || '') + '>');
+          let buf = Buffer.from(await dl.arrayBuffer());
+          const undir = L.undirbuaSkjal({ fn: rad.skra_nafn, mime: rad.mime }, buf);
+          if (undir.villa) throw L.varanlegVilla(undir.villa);
+          buf = undir.buf;
+          const ai = await lesa({ fn: rad.skra_nafn, mime: undir.mime }, buf, rad.efni || '', (rad.sendandi || '') + ' <' + (rad.sendandi_email || '') + '>');
           const patch = Object.assign(L.radUrAi(ai), { ai: { model: MODEL, lesid: new Date().toISOString(), endurlesid: true }, ai_villa: null, felag: L.felagUr(ai, VISB) });
           if (L.erHunsad(ai)) patch.stada = 'hunsad';
           await sb('kostnadur?id=eq.' + rad.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(patch) });
@@ -166,7 +170,7 @@ exports.handler = async (event) => {
         } catch (e) {
           s.endur_mistokst++;
           // Villan er skráð AFTUR svo næsta keyrsla reyni áfram — hún hverfur ekki þegjandi.
-          await sb('kostnadur?id=eq.' + rad.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ ai_villa: String(e.message || e).slice(0, 400) }) });
+          await sb('kostnadur?id=eq.' + rad.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ ai_villa: L.villaTexti(e) }) });
         }
       }
       if (s.endurlesid || s.endur_mistokst) await stada(s);
@@ -203,15 +207,18 @@ exports.handler = async (event) => {
           sendandi: fra.nafn, sendandi_email: fra.email, efni, mottekid_at: mottekid,
         };
         try {
-          const buf = await saekjaVidhengi(token, id, att.attId);
+          let buf = await saekjaVidhengi(token, id, att.attId);
+          const undir = L.undirbuaSkjal(att, buf);
+          if (!undir.villa) { buf = undir.buf; row.mime = undir.mime; row.staerd = buf.length; }
           const pathName = id + '/' + att.key.replace(/[^\w.\-]+/g, '_');
-          await vista(pathName, buf, att.mime);
+          await vista(pathName, buf, row.mime);
           row.storage_path = pathName;
           try {
-            const ai = await lesa(att, buf, efni, (fra.nafn || '') + ' <' + (fra.email || '') + '>');
+            if (undir.villa) throw L.varanlegVilla(undir.villa);
+            const ai = await lesa({ fn: att.fn, mime: row.mime }, buf, efni, (fra.nafn || '') + ' <' + (fra.email || '') + '>');
             Object.assign(row, L.radUrAi(ai), { ai: { model: MODEL, lesid: new Date().toISOString() }, felag: L.felagUr(ai, VISB) });
             if (L.erHunsad(ai)) row.stada = 'hunsad';
-          } catch (e) { row.ai_villa = String(e.message || e).slice(0, 400); }
+          } catch (e) { row.ai_villa = L.villaTexti(e); }
           await sb('kostnadur?on_conflict=message_id,attachment_key', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(row) });
           s.nyjar++;
         } catch (e) { s.villur.push((att.fn || id) + ': ' + String(e.message || e).slice(0, 200)); }

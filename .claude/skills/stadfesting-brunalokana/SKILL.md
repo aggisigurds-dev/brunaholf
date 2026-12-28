@@ -126,10 +126,10 @@ Lagatilvísanir eða kröfur sem breytast (t.d. nýtt ákvæði í byggingarregl
 - Kveðjublokkin er ein heild (`P.need`) svo undirskrift slitni ekki frá nafni yfir á næstu síðu.
 - Skipti á leturskrám: staðfesta bold/italic með `TTFont(p)['name'].getDebugName(4)` — Google Fonts
   skilar þeim í röðinni *italic, bold-italic, regular, bold*.
-- Myndirnar tvær eru sóttanlegar opinberlega (`publish = "."`) — sjá „Open work" í agent `skjol`.
+- Myndirnar tvær eru sóttanlegar opinberlega (`publish = "."`) — sjá Eyðublöð-kaflann í agent `skjol`. (leiðrétt 24.12.2026: hér stóð „Open work“, sá kafli er ekki til)
 - Útlit/hönnun PDF: skill `bh-pdf` á við um Efnislista/Tímaskýrslu í index.html; þetta skjal er
   sjálfstætt (Carlito, ekki Playfair) og **á að líkja eftir Word-frumritinu**.
-- Birting: `[deploy]` í commit-skilaboðum (15 krítur/deploy), annars birtist ekkert.
+- Birting: `[deploy]` í FYRIRSÖGN commit-skilaboðanna (15 krítur/deploy), annars birtist ekkert. (leiðrétt 24.12.2026: hér stóð „í commit-skilaboðum“)
 
 ## Ajour-gögn og myndayfirlit fyrir verkið (20.10.2026, Sunnukriki 3)
 

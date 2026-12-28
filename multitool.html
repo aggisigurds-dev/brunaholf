@@ -2,6 +2,7 @@
 <html lang="is">
 <head>
 <meta charset="utf-8">
+<script src="/js/islenskt-snid.js?v=20261224s"></script>
 <script src="/js/hub-bru.js"></script><!-- lota 13: innfelld síða fær tóka frá appinu (_vord.js) -->
 <meta name="color-scheme" content="light"/>
 <!-- Chrome Android Force Dark endurlitar síður sjálfkrafa og gerði sumar
@@ -18,19 +19,20 @@
   body{ font-family:'Space Grotesk',system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:var(--ink); background:var(--bg); }
   a{ color:var(--blue); }
   .top{ background:#161513; color:#fff; padding:12px 18px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
-  .top h1{ font-size:17px; margin:0; font-weight:800; letter-spacing:.2px; }
+  .top h1{ font-size:17px; margin:0; font-weight:800; letter-spacing:.2px; color:var(--on-dark); text-shadow:none; }
   .top .badge{ background:var(--blue-bg); color:var(--blue-deep); font-size:11px; font-weight:800; padding:3px 9px; border-radius:99px; }
   .top .src{ display:flex; gap:8px; align-items:center; flex:1; min-width:280px; }
   .top input.mono{ font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px; }
   input,button,select{ font-family:inherit; }
   input{ border:1px solid #3a3732; background:#1c1b18; color:#e5eefb; border-radius:8px; padding:8px 10px; height:38px; }
   .top input{ flex:1; min-width:180px; }
-  @media (max-width:700px){ .top .src{ flex-wrap:wrap; flex-basis:100%; min-width:0; } .top .src input{ min-width:0; flex:1 1 180px; } .top .src .btn{ white-space:nowrap; min-height:34px; } .top .src .pick.top{ min-height:38px; } }
+  @media (max-width:900px){ .top .src{ flex-wrap:wrap; flex-basis:100%; min-width:0; } .top .src input{ min-width:0; flex:1 1 180px; } .top .src .btn{ white-space:nowrap; } }
   .btn{ border:1px solid rgba(0,0,0,.15); background:#fff; color:#2a2823; padding:9px 15px; border-radius:9px; font-weight:700; cursor:pointer; font-size:13px; }
   .btn:disabled{ opacity:.5; cursor:default; }
   .btn.primary{ background:linear-gradient(180deg,#4f46e5,#4338ca); color:#fff; border-color:rgba(0,0,0,.2); }
   .btn.sm{ padding:6px 10px; font-size:12px; }
   .muted{ color:var(--sub); font-size:12.5px; }
+  #setsum{ color:var(--blue-deep); }
   /* two-pane full-height */
   .wrap{ display:grid; grid-template-columns: minmax(520px, 1.25fr) minmax(380px, 1fr); gap:0; height:calc(100vh - 58px); }
   @media(max-width:900px){ .wrap{ grid-template-columns:1fr; height:auto; } }
@@ -73,7 +75,7 @@
   .pv-head .nm{ flex:1; min-width:120px; font-size:12.5px; color:var(--blue-bg); word-break:break-word; }
   .pv-head .btn{ background:#2a2823; color:#e5eefb; border-color:#3a3732; }
   .pv-frame{ flex:1; border:0; width:100%; background:#161513; }
-  .pv-empty{ flex:1; display:flex; align-items:center; justify-content:center; color:var(--blue-deep); font-size:14px; text-align:center; padding:24px; }
+  .pv-empty{ flex:1; display:flex; align-items:center; justify-content:center; color:var(--on-dark-soft); font-size:14px; text-align:center; padding:24px; }
   .counter{ font-size:12px; color:var(--blue); }
   /* folder shortcuts */
   .folderbar{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; padding-bottom:12px; border-bottom:1px dashed var(--line); }
@@ -181,13 +183,60 @@
   .crow .ccorr{ color:var(--green); font-weight:600; word-break:break-word; }
   .crow .cmeta{ color:var(--blue); font-size:11px; margin-top:2px; }
   .crow .cnote{ color:var(--blue-deep); font-style:italic; margin-top:2px; }
+
+  /* 24.12.2026 — SÍMI (einn dálkur, ≤900 px): síðan er app-flipi í síma. Allir takkar og hakreitur hverrar raðar ≥44×44 px og
+     texti ≥4,5:1. Tölvuútlitið er ósnert: .chk-fl er display:contents þar og litirnir eru endurstilltir á body aðeins hér.
+     theme.css hleðst Á EFTIR þessum stíl — breyta sem báðir skilgreina þarf að standa á body, ekki :root. */
+  :root{ --blue-les:color-mix(in srgb, var(--blue) 55%, var(--blue-deep)); }   /* --blue er 4,15:1 á hvítu og 3,75 á --blue-bg */
+  .chk-fl{ display:contents; }
+  @media (max-width:900px){
+    body{ --blue:var(--blue-les); --sub:var(--blue-les); }
+    .top h1{ color:var(--on-dark); text-shadow:none; }
+    .counter{ color:var(--on-dark-soft); }
+    .pill.red{ color:var(--red-dark); }
+    body input::placeholder, body textarea::placeholder{ color:var(--muted); }
+    /* dempað með litleysi í stað gegnsæis — gegnsæið felldi textann í 2,0–3,3:1 */
+    .item.dauf, #master-sec[style*="opacity"]{ opacity:1 !important; }
+    .item.dauf .dt, .item.dauf .fname, .item.dauf .l2, #master-sec[style*="opacity"]{ filter:grayscale(1); }   /* ekki 🗑: hann er virkur */
+
+    .btn, .pick, .fb-add, .edit-btn, .frow .pickone{ min-width:44px; min-height:44px; }
+    .rm-btn, .modal .mh .x, .fchip .del, .fchip a.open{ width:44px; height:44px; flex:none; }
+    .pv-head a.btn{ padding:14px 12px; }
+    #bakendi-hlekkur, .fchip .go, .fchip a.open, .newco-doc, .newco-open, .crow a, .frow .nm, #pk-crumb b{ display:inline-flex; align-items:center; min-height:44px; }
+    .crow a{ min-width:44px; }
+    .fchip a.open, .newco-open, #pk-crumb b{ justify-content:center; min-width:44px; }
+    .newco-open{ margin-left:0; }
+    .fchip{ max-width:100%; gap:8px; padding:0 0 0 14px; border-radius:22px; }
+    .frow{ padding:4px 10px; }
+    .mfoot{ flex-wrap:wrap; }
+    .mfoot .cur{ flex:1 1 180px; word-break:break-word; }   /* var kramið í einn staf á breidd við hlið takkanna (360 px) */
+    .tf-row{ gap:8px; }
+
+    input:not([type=checkbox]):not([type=radio]), .set-row select, .editor select, .editor textarea{ min-height:44px; font-size:16px; }
+    input[type=checkbox], input[type=radio]{ width:22px; height:22px; padding:0; flex:none; }
+    .set-row label, .radios label{ min-height:44px; }
+    .radios{ gap:8px 16px; }
+
+    /* hakið: allur vinstri endi raðarinnar er flöturinn — smellur rétt utan við reitinn opnaði annars forskoðunina */
+    .chk-fl{ display:flex; align-items:center; justify-content:center; align-self:stretch; flex:none; width:52px; min-height:53px; margin:-9px 0 0 -12px; padding-top:9px; cursor:pointer; }
+    .item .l1 .chk{ width:24px; height:24px; }
+    .item .l1{ align-items:center; }
+    .item .l2{ align-items:center; gap:8px 16px; }
+  }
+  /* mjór sími: skráarheitið á eigin línu — með 44 px haki og 🗑 í línunni varð það einn stafur á breidd. Bilið 12 px er
+     viljandi: með 4 px togaði snertileiðrétting Chrome smell neðst á hakinu yfir á Drive-hlekkinn (mælt með raunsmelli). */
+  @media (max-width:700px){
+    .item .l1{ flex-wrap:wrap; gap:12px 9px; }
+    .item .l1 .dt{ flex:1 1 0; min-width:90px; white-space:normal; }
+    .item .l1 .fname{ order:1; flex:1 0 100%; }
+  }
 </style>
 <script src="/js/theme.js"></script>
 <script src="/js/vidmot.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/theme.css?v=4">
+<link rel="stylesheet" href="/css/theme.css?v=20261225c">
   <script src="/js/dags-snid.js?v=20260918b"></script>
 </head>
 <body>
@@ -207,7 +256,11 @@
     <button id="dedup-btn" class="btn sm" title="Fljót tvítekninga-leit — les BARA nöfn (engin OCR), strípar (1)/(2)">🗂️ Tvítök (nöfn)</button>
     <button id="show-set" class="btn sm" title="Stillingar — lestur, flokkun, hvert skjölin fara">⚙️ Stillingar</button>
   </div>
-  <a href="/#bakendi" target="_top" class="muted" style="color:var(--blue-bg)">← Bakendi</a>
+  <a id="bakendi-hlekkur" href="/#bakendi" target="_top" class="muted" style="color:var(--blue-bg)">← Bakendi</a>
+  <!-- 23.12.2026: Slökkvitæki-appið (261, `br-multitool`) opnar síðuna með ?embed=1. `target="_top"` henti þá öllu appinu
+       yfir á Brunahólf; í appinu er enginn „Bakendi“ að fara aftur í, svo hlekkurinn er falinn. Hubbinn sjálfur (flipinn
+       „Skjala-multitool“, rammi án ?embed=1) heldur honum eins og áður. -->
+  <script>if (/[?&]embed=1(&|$)/.test(location.search)) { var _bh = document.getElementById('bakendi-hlekkur'); if (_bh) _bh.style.display = 'none'; }</script>
 </div>
 
 <div class="wrap">
@@ -365,14 +418,14 @@
         <h3>🗄️ Meistaramöppur</h3>
         <p class="hint">Föstu áfangastaðirnir. Notaðir í „Meistaramöppur“-ham; í sóttkví er skrifað yfir þá með undirmöppunum.</p>
         <div class="folders">
-          <div><label>🧾 Reikningar (master)</label><div class="tf-row"><input id="tf-reik" value="1FHHX99LRB_9w_LqwHIY57T4l9mLMID7p"><button class="pick" data-for="tf-reik">📁</button></div></div>
-          <div><label>📄 Úttektarskýrslur</label><div class="tf-row"><input id="tf-skyr" value="1VSRRw6O8U6lU8WzZxA8CkLtrAmiU07mg"><button class="pick" data-for="tf-skyr">📁</button></div></div>
-          <div><label>📝 Samningar</label><div class="tf-row"><input id="tf-samn" value="1hu405fCw01mYtYSn4BqIPvhtPCPuzmwM"><button class="pick" data-for="tf-samn">📁</button></div></div>
-          <div><label>🔔 Brunakerfisskýrslur</label><div class="tf-row"><input id="tf-bruna" value="1OtsCTzM6FEQbaKBrQ7SqEU6xFKGBWICu"><button class="pick" data-for="tf-bruna">📁</button></div></div>
-          <div><label>🔔 Brunakerfis reikningar</label><div class="tf-row"><input id="tf-bruna-reik" value="1Qp5TogjHhszE_4hfMW5ebGKLDHk5iqEV"><button class="pick" data-for="tf-bruna-reik">📁</button></div></div>
-          <div><label>💵 Staðgreitt</label><div class="tf-row"><input id="tf-stad" value=""><button class="pick" data-for="tf-stad">📁</button></div></div>
-          <div><label>📦 Annað / óflokkað (docs · sheets · innkaup)</label><div class="tf-row"><input id="tf-annad" value="1H6izhb24L5Rp2m7XMgt1ss-MkcLltf5O"><button class="pick" data-for="tf-annad">📁</button></div></div>
-          <div><label>🗑 Tvítök / rusl</label><div class="tf-row"><input id="tf-dupes" value="1CnnNHm1xCukiTs806z9Ha1nZnSELM9k8"><button class="pick" data-for="tf-dupes">📁</button></div></div>
+          <div><label for="tf-reik">🧾 Reikningar (master)</label><div class="tf-row"><input id="tf-reik" value="1FHHX99LRB_9w_LqwHIY57T4l9mLMID7p"><button class="pick" data-for="tf-reik">📁</button></div></div>
+          <div><label for="tf-skyr">📄 Úttektarskýrslur</label><div class="tf-row"><input id="tf-skyr" value="1VSRRw6O8U6lU8WzZxA8CkLtrAmiU07mg"><button class="pick" data-for="tf-skyr">📁</button></div></div>
+          <div><label for="tf-samn">📝 Samningar</label><div class="tf-row"><input id="tf-samn" value="1hu405fCw01mYtYSn4BqIPvhtPCPuzmwM"><button class="pick" data-for="tf-samn">📁</button></div></div>
+          <div><label for="tf-bruna">🔔 Brunakerfisskýrslur</label><div class="tf-row"><input id="tf-bruna" value="1OtsCTzM6FEQbaKBrQ7SqEU6xFKGBWICu"><button class="pick" data-for="tf-bruna">📁</button></div></div>
+          <div><label for="tf-bruna-reik">🔔 Brunakerfis reikningar</label><div class="tf-row"><input id="tf-bruna-reik" value="1Qp5TogjHhszE_4hfMW5ebGKLDHk5iqEV"><button class="pick" data-for="tf-bruna-reik">📁</button></div></div>
+          <div><label for="tf-stad">💵 Staðgreitt</label><div class="tf-row"><input id="tf-stad" value=""><button class="pick" data-for="tf-stad">📁</button></div></div>
+          <div><label for="tf-annad">📦 Annað / óflokkað (docs · sheets · innkaup)</label><div class="tf-row"><input id="tf-annad" value="1H6izhb24L5Rp2m7XMgt1ss-MkcLltf5O"><button class="pick" data-for="tf-annad">📁</button></div></div>
+          <div><label for="tf-dupes">🗑 Tvítök / rusl</label><div class="tf-row"><input id="tf-dupes" value="1CnnNHm1xCukiTs806z9Ha1nZnSELM9k8"><button class="pick" data-for="tf-dupes">📁</button></div></div>
         </div>
       </div>
 
@@ -667,7 +720,7 @@
     bar.innerHTML=html;
     Array.prototype.forEach.call(bar.querySelectorAll('[data-go]'), function(el){ el.onclick=function(){ var f=loadFolders()[+el.dataset.go]; if(f){ $('src').value=f.id; munaSrc(f.id); runLoop(); } }; });
     Array.prototype.forEach.call(bar.querySelectorAll('[data-del]'), function(el){ el.onclick=function(){ var a=loadFolders(); a.splice(+el.dataset.del,1); saveFolders(a); renderFolders(); }; });
-    var add=$('fb-add'); if(add) add.onclick=function(){ addFolder(); };
+    var add=$('fb-add'); if(add) add.onclick=openPickerSave;
   }
   function saveShortcut(id,label){ id=folderId(id); if(!id) return; var a=loadFolders(); a.push({label:label||id, id:id}); saveFolders(a); renderFolders(); }
   function openPickerSave(){ openDrivePicker(function(id,name){ saveShortcut(id,name); }); }
@@ -785,7 +838,13 @@
     if (i<0 || i>=rows.length) return;
     sel=i; var r=rows[i];
     Array.prototype.forEach.call(document.querySelectorAll('.item'), function(el){ el.classList.toggle('sel', +el.dataset.idx===i); });
-    var el=document.querySelector('.item[data-idx="'+i+'"]'); if(el && el.scrollIntoView) el.scrollIntoView({block:'nearest'});
+    // 23.12.2026: undir 900 px er síðan í einum dálki og forskoðunin lendir fyrir NEÐAN allan listann (7–11 þúsund px niðri
+    // á síma, mælt af Miröndu). Þar skrunast forskoðunarspjaldið í sjónmál í stað raðarinnar, svo ◀ ▶ og „Opna í Drive“
+    // haldast á skjánum. Á tölvu (tveir dálkar) er hegðunin óbreytt: röðin skrunast í sjónmál.
+    var einnDalkur = !!(window.matchMedia && window.matchMedia('(max-width:900px)').matches);
+    var el=document.querySelector('.item[data-idx="'+i+'"]');
+    if (einnDalkur) { var pvPane=document.querySelector('.pane.right'); if(pvPane && pvPane.scrollIntoView) pvPane.scrollIntoView({block:'start'}); }
+    else if(el && el.scrollIntoView) el.scrollIntoView({block:'nearest'});
     $('pv-empty').style.display='none';
     var fr=$('pv-frame'); fr.style.display='block';
     fr.src='https://drive.google.com/file/d/'+encodeURIComponent(r.id)+'/preview';
@@ -820,7 +879,7 @@
   // customers_base) · kennitala LAS þó úr skjalinu · ár 2025/2026.
   // Kennitalan er skilyrði — án hennar væri stofnun hrein ágiskun, og
   // /api/kt-create er einkvæmt á kennitölu (stofnar aldrei tvítak).
-  var NEW_CO_YEARS = [2025, 2026];
+  var NEW_CO_YEARS = [new Date().getFullYear() - 1, new Date().getFullYear()];
   function newCoInfo(){
     var byKt = {};
     rows.forEach(function(r, i){
@@ -828,7 +887,7 @@
       if (r.base_id) return;                                   // þekkt fyrirtæki
       var kt = String(r.kt || '').replace(/\D/g, '');
       if (kt.length !== 10) return;                            // engin kt → ekki giskað
-      if (NEW_CO_YEARS.indexOf(+r.year) === -1) return;         // aðeins 2025/2026
+      if (NEW_CO_YEARS.indexOf(+r.year) === -1) return;         // aðeins árið í ár og í fyrra
       (byKt[kt] = byKt[kt] || { kt: kt, nafn: '', idxs: [], years: {}, files: [] });
       byKt[kt].files.push({ i: i, id: r.id, name: r.name || '' });
       byKt[kt].idxs.push(i);
@@ -990,6 +1049,7 @@
       // Í forflokkun eru nóturnar sjálfvaldar (það er verkið); annars okkar tegundir.
       var autoCheck=(ours || (presortOn() && isStad)) && r.doc_type!=='error';
       var chk='<input type="checkbox" class="chk" data-idx="'+i+'"'+(r.__done?' disabled':(canApply?'':' disabled'))+((canApply&&autoCheck&&!r.__done)?' checked':'')+' data-nostop="1">';
+      chk='<label class="chk-fl" data-nostop="1">'+chk+'</label>';   // sími: 52×53 px snertiflötur; tölva: display:contents
       var res=r.__res||'';
       // Línu 2 bútar (birtast aðeins þegar til)
       var bits=[];
@@ -1036,7 +1096,7 @@
         +   '<button class="btn sm ed-cancel" data-cancel="'+i+'" data-nostop="1">Hætta við</button>'
         +   '<span class="ed-msg" data-msg="'+i+'"></span>'
         + '</div></div>';
-      body+='<div class="item'+(i===sel?' sel':'')+(isDupe?' dupe':'')+(r.__edited?' edited':'')+'" data-idx="'+i+'" style="'+(muted?'opacity:.6;':'')+'border-left-color:'+dt.col+'">'
+      body+='<div class="item'+(i===sel?' sel':'')+(isDupe?' dupe':'')+(r.__edited?' edited':'')+(muted?' dauf':'')+'" data-idx="'+i+'" style="'+(muted?'opacity:.6;':'')+'border-left-color:'+dt.col+'">'
         + '<div class="l1">'
         +   chk
         +   '<span class="dt" style="color:'+dt.col+'">'+dt.lbl+(r.sub_hint?(' <span class="sub">· '+esc(r.sub_hint)+'</span>'):'')+'</span>'

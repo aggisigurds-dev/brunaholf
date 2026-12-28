@@ -41,6 +41,18 @@ function brunaholf() {
   for (const m of idx.matchAll(/function (render([A-Z][A-Za-z0-9]*))\s*\(/g)) {
     const k = lykill(m[2]); if (!render.has(k)) render.set(k, m[1]);
   }
+  // 16.12.2026 (cf048d58): flipar sem eru klofnir úr index.html búa í js/tabs/<flipi>.js — skráin sjálf er skilgreiningin.
+  // 25.12.2026: restin í hub/. Stórt render-fall á sína eigin skrá (hub/renderX.js); minni föll deila hub/sameiginlegt.js#renderX.
+  const tabSkrar = new Map();
+  const tabMappa = path.join(repo, 'js', 'tabs');
+  for (const f of fs.existsSync(tabMappa) ? fs.readdirSync(tabMappa).filter(x => x.endsWith('.js')).sort() : []) {
+    for (const m of (les('js/tabs/' + f) || '').matchAll(/^function (render([A-Z][A-Za-z0-9]*))\s*\(/gm)) tabSkrar.set(lykill(m[2]), 'js/tabs/' + f);
+  }
+  const hubMappa = path.join(repo, 'hub');
+  for (const f of fs.existsSync(hubMappa) ? fs.readdirSync(hubMappa).filter(x => x.endsWith('.js')).sort() : []) {
+    for (const m of (les('hub/' + f) || '').matchAll(/^(?:async )?function (render([A-Z][A-Za-z0-9]*))\s*\(/gm))
+      if (!tabSkrar.has(lykill(m[2]))) tabSkrar.set(lykill(m[2]), 'hub/' + f + (f === m[1] + '.js' ? '' : '#' + m[1]));
+  }
   // DEFAULT_STATE.tabs — flipar hubsins
   const ds = idx.indexOf('const DEFAULT_STATE');
   const blokk = ds > -1 ? idx.slice(ds, ds + 40000) : '';
@@ -51,7 +63,7 @@ function brunaholf() {
     if (sed.has(id)) continue;
     const url = (m[3].match(/url\s*:\s*'([^']+)'/) || [])[1] || null;
     const fn = render.get(lykill(id));
-    const skilgreind = ['index.html' + (fn ? '#' + fn : '')];
+    const skilgreind = [tabSkrar.get(lykill(id)) || 'index.html' + (fn ? '#' + fn : '')];
     if (url && /^\/[\w-]+\.html$/.test(url) && til(url.slice(1))) skilgreind.push(url.slice(1));
     const p = sida({ id, titill: hreinsa(m[2]), tegund: url ? (/^https?:/.test(url) ? 'ytri' : 'sida') : 'flipi',
       leid: url || '/#' + id, skilgreind });
@@ -66,6 +78,15 @@ function brunaholf() {
     if (fyrir) { if (!fyrir.skilgreind.includes(f)) fyrir.skilgreind.push(f); continue; }
     const p = sida({ id, titill, tegund: 'sida', leid: '/' + f, skilgreind: [f] });
     sed.set(id, p); sidur.push(p);
+  }
+  // 17.12.2026: undirmöppusíður voru aldrei lesnar (vefur/, skjalaheiti/, public/*) þótt þær birtist eins og rótin.
+  const undir = ['vefur', 'skjalaheiti'];
+  try { for (const d of fs.readdirSync(path.join(repo, 'public'), { withFileTypes: true })) if (d.isDirectory()) undir.push('public/' + d.name); } catch (_) {}
+  for (const m of undir) {
+    const f = m + '/index.html', t = les(f);
+    if (t == null || sed.has(m)) continue;
+    const p = sida({ id: m, titill: hreinsa((t.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1]) || m, tegund: 'sida', leid: '/' + m + '/', skilgreind: [f] });
+    sed.set(m, p); sidur.push(p);
   }
   return { vefur: 'brunaholf', sidur };
 }

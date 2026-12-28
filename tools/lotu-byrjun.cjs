@@ -69,7 +69,7 @@ async function keyra(arg = process.argv.slice(2)) {
   // 03.12.2026: agentar repóanna eiga að vera kallanlegir úr hvaða möppu sem lota er ræst í (bendlar í ~/.claude/agents,
   // slokkvitaeki/tools/agenta-bendlar.cjs). Þessi hookur keyrir líka úr ~/.claude/settings.json, svo vélin lagar sig sjálf
   // þótt lotan sé ræst utan repó-rótar og git-hookarnir séu ekki virkjaðir. Skrifar aðeins það sem vantar; fellir aldrei lotu.
-  if (!skoda) try { require(require('path').join(G.REPO.slokkvitaeki, 'tools', 'agenta-bendlar.cjs')).samstilla({ skrifa: true }); } catch (_) {}
+  if (!skoda) try { bendlatol(G.REPO.slokkvitaeki).samstilla({ skrifa: true }); } catch (_) {}
   // Sé vélin á eftir fær lotan eina línu um að sækja nýju útgáfuna (annars situr lagfæring á vélinni þar sem hún var skrifuð).
   try { const ferskt = bid ? await bid : null; const l = UPP ? UPP.lina({ ferskt }) : ''; if (l) lokanir += l + '\n'; } catch (_) {}
   texti = KEFLI + '\n' + lokanir + texti;
@@ -77,5 +77,26 @@ async function keyra(arg = process.argv.slice(2)) {
   return G.ljuka(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: texti } }) + '\n', 0);
 }
 
-module.exports = { keyra, smida };
+/* Bendlatólið eins og það er á aðalgrein origin. Aðalmappa slokkvitaeki er oft á grein annarrar lotu eða á eftir (mælt
+ * 24.12.2026: 128 commit), og þá skrifaði gamla útgáfan gamla bendla yfir þá nýju í hverri lotubyrjun. Slóðin er samt sú
+ * sem liggur í möppunni, svo tólið finnur rót repósins rétt. Finnist aðalgreinin ekki ræður útgáfan í möppunni. */
+function bendlatol(rot, sott) {
+  const path = require('path');
+  const skra = path.join(rot, 'tools', 'agenta-bendlar.cjs');
+  const git = sott || ((grein) => require('child_process').execFileSync('git', ['-C', rot, 'show', grein + ':tools/agenta-bendlar.cjs'],
+    { stdio: ['ignore', 'pipe', 'ignore'], timeout: 4000 }).toString());
+  for (const grein of ['origin/HEAD', 'origin/master', 'origin/main']) {
+    try {
+      const Module = require('module');
+      const m = new Module(skra, module);
+      m.filename = skra;
+      m.paths = Module._nodeModulePaths(path.dirname(skra));
+      m._compile(git(grein), skra);
+      if (typeof m.exports.samstilla === 'function') return m.exports;
+    } catch (_) { /* næsta grein */ }
+  }
+  return require(skra);
+}
+
+module.exports = { keyra, smida, bendlatol };
 if (require.main === module) keyra().catch(() => G.ljuka('', 0));

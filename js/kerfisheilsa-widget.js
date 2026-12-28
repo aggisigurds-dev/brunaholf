@@ -55,7 +55,7 @@
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
       '<div style="font-weight:800;font-size:16px">' + dot(status) + ' ' + esc(check.label) + '</div>' +
       '<button id="_kh-x" style="border:0;background:#f1f5f9;border-radius:99px;width:30px;height:30px;cursor:pointer;font-size:15px">✕</button></div>' +
-      '<div style="color:#64748b;font-size:13px;margin-bottom:12px">' + esc(detail || '') + '</div>' +
+      '<div style="color:#475569;font-size:13px;margin-bottom:12px">' + esc(detail || '') + '</div>' +
       '<div style="font-weight:700;font-size:12px;letter-spacing:.05em;color:#475569;margin-bottom:6px">🛠 HVERNIG LAGA ÉG ÞETTA?</div>' +
       '<div style="white-space:pre-wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.55;color:#334155">' + esc(check.fix) + '</div></div>';
     m.addEventListener('click', e => { if (e.target === m || e.target.id === '_kh-x') m.remove(); });
@@ -77,7 +77,7 @@
       card.style.cssText = 'margin:12px auto;max-width:1100px;background:#fff;border:1px solid #e2e8f0;border-left:4px solid #10b981;border-radius:14px;padding:13px 16px;font-size:13.5px;font-family:inherit;position:relative;z-index:50';
       host.insertBefore(card, host.firstChild);
     }
-    card.innerHTML = '<div style="font-weight:800;font-size:12px;letter-spacing:.06em;color:#334155;margin-bottom:8px">🩺 KERFISHEILSA <span style="font-weight:400;color:#94a3b8">— smelltu á lið til að sjá lagfæringu</span></div><div id="_kh-rows">Athuga…</div>';
+    card.innerHTML = '<div style="font-weight:800;font-size:12px;letter-spacing:.06em;color:#334155;margin-bottom:8px">🩺 KERFISHEILSA <span style="font-weight:400;color:#4b5568">— smelltu á lið til að sjá lagfæringu</span></div><div id="_kh-rows">Athuga…</div>';
     const rows = card.querySelector('#_kh-rows');
     rows.innerHTML = '';
     let worst = 'ok';
@@ -92,7 +92,7 @@
       if (status === 'err') worst = 'err';
       const row = document.createElement('div');
       row.style.cssText = 'display:flex;gap:8px;align-items:center;padding:4px 6px;border-radius:8px;cursor:pointer';
-      row.innerHTML = '<span>' + dot(status) + '</span><span style="font-weight:600">' + esc(c.label) + '</span><span style="color:#94a3b8;font-size:12px">' + esc(detail) + '</span>';
+      row.innerHTML = '<span>' + dot(status) + '</span><span style="font-weight:600">' + esc(c.label) + '</span><span style="color:#4b5568;font-size:12px">' + esc(detail) + '</span>';
       row.addEventListener('mouseenter', () => row.style.background = '#f8fafc');
       row.addEventListener('mouseleave', () => row.style.background = '');
       row.addEventListener('click', () => showFix(c, status, detail));

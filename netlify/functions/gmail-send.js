@@ -36,6 +36,7 @@
  */
 const { freshAccessTokenFor, freshAccessToken, listConnectedAccounts, json, cors } = require('./_google');
 const HUB = require('./hub-adgangar');
+const { tomtVidhengi } = require('./_vidhengi-tomt');
 
 const GMAIL_SEND = 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send';
 
@@ -63,7 +64,7 @@ async function hlid(event) {
   // Opinn Slökkvitæki-flipi með gamla 254 (fyrir 15.11.2026) kallar hingað beint — segjum honum að endurhlaða.
   const fraAppi = /^https:\/\/slokkvitaeki\.netlify\.app$/.test(String((event.headers || {}).origin || ''));
   return { svar: json(401, { error: 'LOGIN_REQUIRED', need_login: true, login: '/adgangar.html', message: fraAppi
-    ? 'Póstleið appsins breyttist — endurhladdu síðunni (F5) og sendu aftur. Pósturinn var EKKI sendur.'
+    ? 'Póstleið appsins breyttist — endurhladdu síðuna (F5) og sendu aftur. Pósturinn var EKKI sendur.'
     : 'Innskráning vantar — skráðu þig inn til að senda póst. Pósturinn var EKKI sendur.' }) };
 }
 
@@ -158,6 +159,14 @@ exports.handler = async (event) => {
         warnings.push(name + ': ekkert innihald (content/driveId/url vantar)');
       }
     } catch (e) { warnings.push(name + ': ' + String((e && e.message) || e)); }
+  }
+
+  // ── Örugglega tómt skjal telst óleyst (16.12.2026, b364f595) ───────────────
+  // Auð síða úr okkar teikningu, 0 bæti, villusíða í stað PDF: kúnninn fengi tómt skjal. Skjalið fer þá sömu leið og
+  // það sem ekki leystist (422 með ástæðu í `warnings`). Í vafatilviki segir prófunin ekkert og pósturinn fer.
+  for (let i = atts.length - 1; i >= 0; i--) {
+    const astaeda = tomtVidhengi(atts[i].filename, atts[i].content);
+    if (astaeda) { warnings.push(atts[i].filename + ': ' + astaeda); atts.splice(i, 1); }
   }
 
   // ── Óleyst viðhengi STÖÐVA sendinguna ──────────────────────────────────────

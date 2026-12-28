@@ -234,7 +234,7 @@ exports.handler = async (event) => {
     const rod = (await fetchAll('invoice_drafts', `select=*&worksite_name=in.${nofn}&work_month=eq.${encodeURIComponent(month)}&order=updated_at.desc.nullslast`).catch(() => []))[0];
     if (rod) {
       const metaLykill = encodeURIComponent(`draftinv|${rod.worksite_name}|${rod.work_month}`);
-      const meta = await fetchAll('krofur_yfirlit_meta', `select=sent,done,hidden&inv_key=eq.${metaLykill}`).catch(() => null);
+      const meta = await fetchAll('krofur_yfirlit_meta', `select=sent,done,hidden,confirmed,wf_state&inv_key=eq.${metaLykill}`).catch(() => null);
       const uppgjor = { holes, all_rates: allRates, opnar_staerdir };
       const frosid = meta === null ? 'staða sendingar náðist ekki' : (G.frosid(rod, meta[0]) || (G.tomtSvar(rod, uppgjor) ? 'Ajour skilaði engum götum' : null));
       drag = { id: rod.id, updated_at: rod.updated_at, frosid };

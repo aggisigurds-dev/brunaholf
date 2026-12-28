@@ -50,7 +50,7 @@ exports.handler = async (event) => {
   const address = sanitize(body.address || '');
   const year = parseInt(body.year, 10);
   const month = body.month ? sanitize(String(body.month)).toLowerCase() : '';
-  const fyrirtaekiId = body.fyrirtaeki_id ? parseInt(body.fyrirtaeki_id, 10) : null;
+  let fyrirtaekiId = body.fyrirtaeki_id ? parseInt(body.fyrirtaeki_id, 10) : null;
   // 2026-07-18: brúin tekur nú LÍKA app-gerða REIKNINGA (doc_type='reikningur'
   // + invoice_number [R-nr, dedup-lykillinn] + amount/doc_date valkvætt) —
   // lenda í Reikningar-master möppunni undir reikningar-rename nafnavenjunni
@@ -200,7 +200,8 @@ exports.handler = async (event) => {
       const er = await fetch(`${SUPABASE_URL}/rest/v1/customer_documents?doc_type=eq.reikningur&invoice_number=eq.${encodeURIComponent(nrDash)}&select=id,notes,drive_file_id&limit=1`, { headers: sbHeaders() });
       if (er.ok) existing = (await er.json())[0] || null;
     } else if (fyrirtaekiId) {
-      const er = await fetch(`${SUPABASE_URL}/rest/v1/customer_documents?fyrirtaeki_id=eq.${fyrirtaekiId}&year=eq.${year}&doc_type=eq.uttektarskyrsla&select=id,notes,drive_file_id&limit=1`, { headers: sbHeaders() });
+      // 24.12.2026: röð merkt tvítak var valin og yfirskrifuð. Aðeins gild röð er uppfærð, sú nýjasta — sama val og 168 í Slökkvitæki.
+      const er = await fetch(`${SUPABASE_URL}/rest/v1/customer_documents?fyrirtaeki_id=eq.${fyrirtaekiId}&year=eq.${year}&doc_type=eq.uttektarskyrsla&or=(is_duplicate.is.null,is_duplicate.eq.false)&select=id,notes,drive_file_id&order=created_at.desc&limit=1`, { headers: sbHeaders() });
       if (er.ok) existing = (await er.json())[0] || null;
     }
     if (!existing) {

@@ -4,7 +4,7 @@
 // Used so the calling tool can fetch XLSX/PDF content even though the page itself
 // only renders metadata. Limited to small files (Drive API streams; we cap output).
 
-const { freshAccessToken, json, cors } = require('./_google');
+const { freshAccessToken, json, cors, erDriveId } = require('./_google');
 
 const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
 
@@ -14,6 +14,7 @@ exports.handler = async (event) => {
 
   const id = (event.queryStringParameters || {}).id;
   if (!id) return json(400, { error: 'id is required' });
+  if (!erDriveId(id)) return json(400, { error: 'id er ekki Drive-auðkenni' });
 
   let token;
   try { token = await freshAccessToken(); }

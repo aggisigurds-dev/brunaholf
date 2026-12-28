@@ -25,9 +25,11 @@
  *   Þögn           prompt sem byrjar á „/“ eða er < 3 orð.
  *   Fyrirtæki      kt (\b\d{6}-?\d{4}\b, aðeins lögaðilar), netfang/lén (felog.json netfong/len, einkvæm —
  *                  05.11.2026, þá líka `postur`) eða nafn úr data/felog.json (≥ 2 orð eða ≥ 8 stafir)
+ *                  — beygt nafn aðeins ef munurinn er íslensk beygingarending (Húsasmiðju, ekki „hellish“ ~ Hellishólar)
  *                  → agentinn `fyrirtaeki` fremst (nefndur þótt hann vanti í registry) +
  *                  charlize_yfirlit('<kt>') um REST, 3 s tímamörk; hámark 2 fyrirtæki.
- *   Log            ~/.claude/router-log.jsonl {ts,session_id,cwd,ord,agentar,kt,gat} — ENGINN prompt-texti.
+ *   Log            ~/.claude/router-log.jsonl {ts,session_id,cwd,ord,agentar,kt,nofn,vel,gat} — ENGINN prompt-texti.
+ *                  nofn = nöfn félaganna í sömu röð og kt; vel:true = vélin sendi skeytið, ekki Agnar (sjá lotu-lok.cjs).
  *                  gat:true = prompt > 8 orð nefnir síðu (síðukort) eða töflu (data/gagnakort.json) en enginn eigandi fannst.
  * Eina netkallið er charlize_yfirlit, og aðeins þegar fyrirtæki finnst. Hookinn hættir alltaf með exit 0. */
 'use strict';
@@ -100,9 +102,11 @@ function lesaRegistry(cwd) {
 }
 const FAST_STOPP = ['slökkvitæki', 'slökkvikerfi', 'brunahólf', 'brunakerfi', 'eldklár', 'húsfélag', 'reikningur',
   'endurvinnslan', 'herbergjaleiga', 'stilling', 'innviðir', 'provision', 'fyrirtæki', 'verkstæði'];
-function lesaFelog(dir, kvOrd) {
+function lesaFelog(dir, kvOrd, proffelog) {
   const f = [path.join(dir, 'felog.json'), path.resolve(__dirname, '..', 'data', 'felog.json')].find(x => fs.existsSync(x));
-  const j = f && lesaJson(f);
+  let j = f && lesaJson(f);
+  // tilbúin félög prófsins (router.prof.json _proffelog): nafnapörunin prófuð líka þar sem data/felog.json vantar
+  if (proffelog) j = { ...(j || {}), felog: [...proffelog, ...((j && j.felog) || [])] };
   const ut = { til: !!j, kt: new Map(), index: new Map(), netfong: new Map(), len: new Map() };
   if (!j || !Array.isArray(j.felog)) return ut;
   for (const [nf, kt] of (Array.isArray(j.netfong) ? j.netfong : [])) ut.netfong.set(nf, kt);
@@ -123,8 +127,21 @@ function lesaFelog(dir, kvOrd) {
   }
   return ut;
 }
-/* nafnamatch: stofn eða broddalaust jafnt, eða forskeyti þegar bæði ≥ 6 (Landspítali ~ Landspítalanum) */
-const samaN = (p, k) => p.w === k.w || p.s === k.s || p.f === k.f || (p.f.length >= 6 && k.f.length >= 6 && forskeyti(p.f, k.f));
+/* Íslensk beygingarending (broddalaus): stofnviðskeytin j/v/r (tækja, stöðvar, rekstri) og greinirinn eru með; „ag…“ er
+ * skammstöfunin fél. = félag (Húsfél. ~ Húsfélagið). */
+const ENDING = /^(?:|r|na|nni|num|nu|[jvr]?(?:a|ana|an|ann|anna|ans|anum|ar|arinnar|arins|arnar|arnir|i|id|in|ina|inn|inni|innar|ins|inu|inum|ir|irnar|irnir|is|isins|s|sins|u|um|una|unni|unnar|unum|ur|urnar)|ag(?:i|s|id|inu|sins)?)$/;
+/* Sami stofn með íslenskri endingu BEGGJA vegna: húsasmiðj|u ~ húsasmiðj|an, en ekki hellish| ~ hellish|ólar. */
+function beygt(a, b) {
+  let n = 0;
+  while (n < a.length && a[n] === b[n]) n++;
+  for (; n >= 4; n--) if (ENDING.test(a.slice(n)) && ENDING.test(b.slice(n))) return true;
+  return false;
+}
+/* nafnamatch: stofn eða broddalaust jafnt, eða forskeyti þegar bæði ≥ 6 OG munurinn er beygingarending (Landspítali ~
+ * Landspítalanum). 24.12.2026: forskeytið eitt taldi enska orðið „hellish“ beygingu á Hellishólar og kallaði á fyrirtaeki;
+ * sama rót: traust ~ Traustafl, electron ~ Electronic. */
+const samaN = (p, k) => p.w === k.w || p.s === k.s || p.f === k.f
+  || (p.f.length >= 6 && k.f.length >= 6 && forskeyti(p.f, k.f) && beygt(fold(p.w), fold(k.w)));
 function finnaFelog(PN, felog) {
   const hitt = [];
   for (let i = 0; i < PN.length; i++) {
@@ -143,7 +160,7 @@ function finnaFelog(PN, felog) {
 
 /* ── Greining ───────────────────────────────────────────────────────────── */
 const _gogn = new Map();
-function gogn(cwd, profsidur) {
+function gogn(cwd, profsidur, proffelog) {
   const lykill = (profsidur ? 'prof:' : '') + path.resolve(cwd || '.');
   if (_gogn.has(lykill)) return _gogn.get(lykill);
   const reg = lesaRegistry(cwd);
@@ -162,7 +179,7 @@ function gogn(cwd, profsidur) {
   // gagnakort: data/gagnakort.json (staðbundið, gitignore) — vantar → engin töfluskynjun, aðeins síður
   const gk = lesaJson(path.join(dir, 'gagnakort.json')) || lesaJson(path.resolve(__dirname, '..', 'data', 'gagnakort.json')) || {};
   const toflur = (gk.toflur || []).filter(t => t.includes('_') || t.length >= 6);
-  const g = { r, dir, agentar, kv, sidur, toflur, byName: new Map(agentar.map(e => [e.name, e])), felog: lesaFelog(dir, kvOrd) };
+  const g = { r, dir, agentar, kv, sidur, toflur, byName: new Map(agentar.map(e => [e.name, e])), felog: lesaFelog(dir, kvOrd, proffelog) };
   _gogn.set(lykill, g);
   return g;
 }
@@ -174,7 +191,7 @@ function greina(prompt, cwd, opt = {}) {
   if (texti.startsWith('/')) return tomt('skipun (/…)');
   const fjoldiOrda = texti.split(/\s+/).filter(Boolean).length;
   if (fjoldiOrda < 3) return tomt('færri en 3 orð');
-  const g = gogn(cwd, opt.profsidur);
+  const g = gogn(cwd, opt.profsidur, opt.proffelog);
   if (!g) return tomt('data/agents-registry.json finnst ekki');
   const heima = G.repoNafn(cwd);
   const sneid = texti.slice(0, 6000);
@@ -352,7 +369,7 @@ function profa() {
   const t0 = Date.now();
   for (const t of j.tilvik) {
     const cwd = t.cwd || G.REPO.brunaholf;
-    const res = greina(t.prompt, cwd, { profsidur: j._profsidur });
+    const res = greina(t.prompt, cwd, { profsidur: j._profsidur, proffelog: j._proffelog });
     // tilvik sem krefjast staðbundinna skráa (data/felog.json, data/gagnakort.json — ekki í git) sleppa ef þær vantar
     const vantar = [].concat(t.krefst || []).filter(k => !fs.existsSync(path.resolve(__dirname, '..', 'data', k + '.json')));
     if (vantar.length) { sleppt++; console.log(`  –  ${t.prompt.slice(0, 70)}  (sleppt: data/${vantar[0]}.json vantar — keyrðu ${vantar[0] === 'felog' ? 'tools/felog-saekja.cjs' : 'tools/build-agents-registry.cjs'})`); continue; }
@@ -398,7 +415,7 @@ async function keyra(arg = process.argv.slice(2)) {
       fs.mkdirSync(G.HEIMA, { recursive: true });
       fs.appendFileSync(path.join(G.HEIMA, 'router-log.jsonl'), JSON.stringify({
         ts: new Date().toISOString(), session_id: inn.session_id || null, cwd,
-        ord: res.ord, agentar: res.agentar, kt: res.kt, gat: res.gat,
+        ord: res.ord, agentar: res.agentar, kt: res.kt, nofn: res.fyrirtaeki.map(f => f.nafn), vel: G.erVelskeyti(inn.prompt), gat: res.gat,
       }) + '\n');
     } catch (_) {}
   }

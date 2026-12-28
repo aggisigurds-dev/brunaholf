@@ -1587,3 +1587,11 @@ Agnar: „Geymum þetta bara í bili. Geturðu reynt að koma skýrslunni saman.
 - **Breyta í Ajour:** innskráning brúarinnar (`luna-bridge/ajour-state.json`) svarar 200 á `GetAllProjects` (50 verkefni) 20.11; vafri lotunnar
   er útskráður úr Ajour-vefnum. Engu breytt í Ajour þessa daga.
 - **Dr. House stofnaður 20.11** (`brunaholf/.claude/agents/dr-house.md`): á Landspítalaverkið í heild, uppgjör (A) á móti skýrslu (B).
+- **Staðfestingarkort 4H Done (08.12.2026, fersk Ajour-lesa):** Agnar bað um skjal sem sýnir BARA frágengnu (Done) götin á 4H
+  (gólf 5. hæðar) fyrir gólfið sem steypist ofan á. Mælt úr `skr_skraningar` (verk 4, `eytt=false`, `stada=done`) per teikningu:
+  teikning 10 (4H S1-S2) = **248** (S1 113, S2 135; 1 created ekki sýnt), teikning 17 (4H S4-S5) = **223** (S4 113, S5 110;
+  3 created ekki sýnt). **Summa 471** — stemmir við ferska tölu gagnaleidslur og deildaskiptinguna nákvæmlega. Allir Done-punktar
+  hafa hnit. Rendrað með PIL beint á deiliteikningarnar (grænir hringir + raðnúmer, eins og prenta-síðan), stöðugt skjal í
+  `_vinnuskjol/nlsh-4h-stadfesting-20261208/` (PNG per teikning + sameinuð PDF). Ekkert `--write`, engri skráningu breytt.
+  Prenta-síðan (`/kjarni/skraning/prenta?verk=4&teikning=10&stada=done`, og `teikning=17`) er vafra-prent valkostur; hún les
+  deiliteikninguna sjálfa (ekki yfirlit 6), sömu hnit.

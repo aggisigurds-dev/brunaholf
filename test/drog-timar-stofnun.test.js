@@ -479,3 +479,21 @@ test('áfangi 1, drög verks UTAN Verðskrár: engin yfirvinna nema drögin beri
   assert.equal(lina.dv, 30); assert.equal(lina.ev, 0);   // 30 klst á einum degi: tímabókin segir 22 ev, en enginn samningur
   assert.equal(kall.find((k) => k.method === 'PATCH' && k.url.includes('id=eq.30')).body.hours_eftirvinna, 0);
 });
+
+test('16.12.2026: eldri opin drög (sept) uppfærast við nýja tíma; 📌 staðfest (wf_state) og falin drög standa', async () => {
+  const h = heimur();
+  h.drafts.push(drag(30, 'Orkureitur', '2026-09', { hours_dagvinna: 4, timavera_klst_vid_vistun: 4 }));
+  h.drafts.push(drag(31, 'Grensásvegur 1', '2026-09', { hours_dagvinna: 4, timavera_klst_vid_vistun: 4 }));
+  h.drafts.push(drag(32, 'Fjarðagata', '2026-09', { hours_dagvinna: 4, timavera_klst_vid_vistun: 4 }));
+  h.meta.push({ inv_key: 'draftinv|Grensásvegur 1|2026-09', wf_state: { confirmed: true } });
+  h.meta.push({ inv_key: 'draftinv|Fjarðagata|2026-09', hidden: true });
+  h.entries.push(faersla('2026-09-02', 'Óli', 'Orkureitur', 6), faersla('2026-09-02', 'Óli', 'Grensásvegur 1', 6), faersla('2026-09-02', 'Óli', 'Fjarðagata', 6));
+  const kall = stub(h);
+  const ut = await D.keyra({ dry: false, now: NOV });
+  const patch = (id) => kall.find((k) => k.method === 'PATCH' && k.url.includes('id=eq.' + id));
+  assert.ok(patch(30), 'septemberdrög uppfærð (áður aðeins líðandi mánuður)');
+  assert.equal(patch(30).body.timavera_klst_vid_vistun, 6);
+  assert.equal(patch(31), undefined, 'staðfest = læst');
+  assert.equal(patch(32), undefined, 'falið = ósnert');
+  assert.equal(ut.linur.find((l) => l.id === 31).sleppt, '📌 staðfest');
+});

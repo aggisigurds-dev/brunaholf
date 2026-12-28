@@ -16,7 +16,7 @@ bókhald** (það er hjá bókara) og **ekki VSK-skil**. Engar upphæðir eða k
 ## Fjögur lög sem má ekki blanda
 | Lag | Reglan (staðfest = lesin í opinberum texta) |
 |---|---|
-| **VSK** | Afhendingarregla: sölureikningur við afhendingu, velta til tímabils afhendingar, innborgun þegar hún berst, mánaðarreikningur fyrir þjónustu heimill (rg. 50/1993 3., 18. gr.; Skatturinn „skráning tekna"). Staðfest. Lög 50/1988 sjálf: ólesin (403). |
+| **VSK** | Afhendingarregla: sölureikningur við afhendingu, velta til tímabils afhendingar, innborgun þegar hún berst, mánaðarreikningur fyrir þjónustu heimill (rg. 50/1993 3., 18. gr.; Skatturinn „skráning tekna"). Staðfest. Lög 50/1988 lesin að hluta (gr. 4, 14–16, 20–27): `.claude/agents/references/endurskodandi/virdisaukaskattur-50-1988.md`; sú skrá tekur ekki á tímamarki veltu, svo það stendur hér á reglugerðinni (leiðrétt 24.12.2026: hér stóð „ólesin (403)“). |
 | **Bókhald 145/1994** | 9. gr.: viðskipti skráð jafnskjótt og þau fara fram í samræmi við góða bókhaldsvenju. 6. gr. og 4. gr.: bókhald í samræmi við bókhaldsvenju og **settar reikningsskilareglur**. Lögin ákveða EKKI augnablik tekjufærslu. Staðfest (Lagasafn 1.10.2026, útg. 158a). |
 | **Reikningsskil** | Tekjur reikningsársins færðar án tillits til greiðslu; óreikningsfært er eign (lög 3/2006 — **greinanúmer óstaðfest**); IFRS 15: tekja þegar frammistöðuskylda er uppfyllt, óreikningsfært = samningseign, haldið fé (geymslufé) lækkar ekki tekju. Íslenskur staðall um verksamninga: ekki fundinn. |
 | **Tekjuskattur** | Meginregla: tekjur teljast þegar krafa myndast, ekki við greiðslu. Meðferð ófaktureraðs verks hjá lögaðila: **óstaðfest — spyrja bókara**. |
@@ -33,7 +33,7 @@ bókhald** (það er hjá bókara) og **ekki VSK-skil**. Engar upphæðir eða k
 - **Slökkvitæki, úttekt:** telst í MÁNUÐI úttektarinnar skv. skýrslunni, þótt hún sé ógreidd. Sé skýrslan gerð í mánuðinum á eftir: dagstekjur á SÍÐASTA DAG úttektarmánaðarins; „skýrslur sendar" telja eftir raunverulegum kláradegi í kerfinu.
 - **Slökkvitæki, hleðsla af verkstæði:** þegar tækið er merkt done og sent í afgreiðslu (ekki við innlögn).
 - **Brunahólf:** eftir tímaskýrslu (Tímavera: stimplaðar vaktir × dagvinnutaxti verkstaðar, sjálfgefinn taxti ef verkstaður vantar — merkt „án taxta") og göt eftir Done-dagsetningu í Ajour.
-- **Ajour = Done-dagsetning:** þar sem `execution_date` er til (flest verk) er hún Done-dagurinn; á Landspítalaverkinu er hún nær alltaf tóm og `checked_date` er eina dagsetningin á Done-röðunum. Aðeins röðin með `registration_status = 'Done'` telur; afritið „NLSH … gatakort" er sleppt.
+- **Ajour = Done-dagsetning:** þar sem `execution_date` er til (flest verk) er hún Done-dagurinn; á Landspítalaverkinu er hún nær alltaf tóm og `checked_date` er eina dagsetningin á Done-röðunum. Aðeins röðin með `registration_status = 'Done'` telur; afrit er sleppt: öll verkheiti sem enda á „ · gatakort" [C#3281] (leiðrétt 24.12.2026: hér stóð aðeins afritið „NLSH … gatakort").
 - Eitt gólfgat af stærð Ø160–200 er ein heild í uppgjöri.
 - **Framsetning:** ein fyrirsögn „Unnið", undir henni „reikningsfært / ógefið út" og „Greitt". Markmið (2× tekjur) mælt á Unnið. Útgefið heitir aldrei „tekjur" eitt og sér.
 - Geymslufé (5 % hjá einum verkkaupa) er tekja, ekki afsláttur: sýnt sem „haldið eftir". Yfirvinna sem ekki er reiknuð og ólokin verk eru **áætlun** og merkt þannig. Drög og bakfærðar sölur teljast aldrei.
@@ -51,7 +51,7 @@ bókhald** (það er hjá bókara) og **ekki VSK-skil**. Engar upphæðir eða k
 Fyrri færslu er ekki breytt. Opið tímabil: skrá strax með réttri dagsetningu (9. gr.). Lokað tímabil: ný færsla með fylgiskjali; í stjórnendayfirliti sérstök lína „bókað síðar" með dagsetningu í stað þess að skrifa þegjandi yfir birta tölu. Hvort leiðrétting á lokuðu tímabili fer á tímabil atburðar eða leiðréttingar: **óstaðfest — spyrja bókara**.
 
 ## Óstaðfest (ekki fullyrða)
-Lög 50/1988 (ólesin), greinanúmer í lögum 3/2006 um tekjur án tillits til greiðslu, íslenskur staðall um verksamninga, skattameðferð ófaktureraðs verks hjá lögaðila, hvort hálfunnið tæki á verkstæði ætti strangt tekið að hlutfallsfærast (afhending er ásættanleg einföldun fyrir stutt verk — staðfesta við bókara).
+Ákvæði laga 50/1988 um tímamark veltu (leiðrétt 24.12.2026: hér stóð „Lög 50/1988 (ólesin)“), greinanúmer í lögum 3/2006 um tekjur án tillits til greiðslu, íslenskur staðall um verksamninga, skattameðferð ófaktureraðs verks hjá lögaðila, hvort hálfunnið tæki á verkstæði ætti strangt tekið að hlutfallsfærast (afhending er ásættanleg einföldun fyrir stutt verk — staðfesta við bókara).
 
 ## Heimildir (opinberar, lesnar 21.11.2026)
 - Lög um bókhald 145/1994 — althingi.is/lagas/nuna/1994145.html (sjálfvirkur lesari fær 403; les í vafra eða úr vistaðri skrá)

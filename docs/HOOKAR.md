@@ -5,7 +5,7 @@
 | Hook | Skrá | Hvað | Tími |
 |---|---|---|---|
 | `UserPromptSubmit` | `tools/router.cjs` | Leiðarvísir: kveikjuorð → agentar (alger slóð + ALDREI-línur), síða, fyrirtæki + kúnnaminni (`charlize_yfirlit`). Þegir á `/…` og < 3 orð. Skrifar `~/.claude/router-log.jsonl` (enginn prompt-texti). | ~0,1 s + ræsing node; netkall aðeins ef fyrirtæki finnst (3 s þak) |
-| `Stop` | `tools/lotu-lok.cjs` | Uppfærir röð lotunnar í `charlize_sessions` (svör, agentar, kt, staðreyndir, göt, samantekt). Aldrei stdout, alltaf exit 0. | < 1 s, 2 s þak á netkalli |
+| `Stop` | `tools/lotu-lok.cjs` | Uppfærir röð lotunnar í `charlize_sessions` (svör, agentar, kt, staðreyndir, göt, samantekt). Agentar og kt eru það sem lotan **vann á** (ræstur agent, lesin agent-skrá, kt í verkfærakalli, kúnnaminni; undiragentar með), ekki það sem leiðarvísirinn nefndi eða stóð í lesnum texta (24.12.2026, haus skrárinnar). Aldrei stdout, alltaf exit 0. | < 1 s, 2 s þak á netkalli |
 | `SessionStart` | `tools/lotu-byrjun.cjs` | „Síðustu lotur hér“ — 5 síðustu lotur repósins, 🔴 ólokið minni. | 3 s þak |
 
 Ekkert af þessu breytir gögnum nema `lotu-lok.cjs` (ein röð per lotu í `charlize_sessions`).

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="is">
+<html lang="is" class="d3">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -41,7 +41,7 @@
   .sott { font-size: 12.5px; color: var(--on-navy-muted); }
 
   main.wrap { margin-top: -56px; display: flex; flex-direction: column; gap: 20px; padding-bottom: 40px; }
-  .stada { background: var(--surface); border-radius: 14px; box-shadow: var(--shadow-card); padding: 16px 20px; font-size: 14px; }
+  .stada { background: var(--surface); color: var(--ink, #0b1f42); border-radius: 14px; box-shadow: var(--shadow-card); padding: 16px 20px; font-size: 14px; }
   .stada.villa { background: var(--bad-tint); color: var(--bad-ink); }
 
   /* lykilspjöld */
@@ -50,6 +50,7 @@
   .kort .hd { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 500; color: var(--on-navy-muted); }
   .ikon { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,138,31,.16); color: var(--orange-hi); display: flex; align-items: center; justify-content: center; flex: none; }
   .kort .gildi { font-size: 32px; font-weight: 700; line-height: 1.1; }
+  .kort .anvsk { display: block; font-size: 12.5px; font-weight: 600; color: inherit; opacity: .82; margin-top: 3px; letter-spacing: 0; }
   .delta { align-self: flex-start; display: flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; }
   .delta.upp { background: rgba(22,163,74,.18); color: #86efac; }
   .delta.nidur { background: rgba(220,38,38,.2); color: #fca5a5; }
@@ -102,7 +103,30 @@
   .tafla-haus .lysing { color: var(--on-navy-muted); }
   .skrun { overflow-x: auto; }
   .tafla { min-width: 1090px; }
-  .rod { display: grid; grid-template-columns: minmax(230px, 1.7fr) repeat(7, minmax(112px, 1fr)); }
+  .rod { display: grid; grid-template-columns: minmax(230px, 1.7fr) repeat(var(--dalkar, 7), minmax(112px, 1fr)); }
+  /* Árið (11.12.2026): allt að 13 dálkar (mánuðir + árið) — þéttari súlur og breiðari tafla með skrunun */
+  /* Árið (13.12.2026, Agnar: „tekjur eftir mánuðum passar heldur ekki alveg“): tölur með vsk eru breiðari, svo árdálkurinn rann út af
+     spjaldinu. Mánuðirnir eru þjappaðir (minni spássía og letur) og árið fær sinn eigin, breiðari dálk. */
+  .arsham .rod { grid-template-columns: minmax(172px, 1.5fr) repeat(var(--manudir, 12), minmax(76px, 1fr)) minmax(104px, 1.35fr); }
+  .arsham .tafla { min-width: calc(172px + var(--manudir, 12) * 76px + 104px); }
+  .arsham .rod .heiti { padding: 8px 8px 8px 14px; }
+  .arsham .rod .heiti b { font-size: 13px; }
+  .arsham .rod.alls .heiti b { font-size: 13.5px; }
+  .arsham .rod .heiti span { font-size: 11px; }
+  .arsham .reitur, .arsham .rod.haus > div { padding-left: 5px; padding-right: 7px; }
+  .arsham .rod.haus > div:first-child { padding-left: 14px; }
+  .arsham .reitur .t { font-size: 12.5px; letter-spacing: -.01em; }
+  .arsham .rod.alls .reitur .t { font-size: 12.5px; }
+  .arsham .reitur.val .t { font-size: 13px; font-weight: 700; }
+  .arsham .reitur .sulubak { left: 5px; right: 7px; }
+  .arsham .rod.lina { min-height: 46px; }
+  .arsham .rod.thar-af { min-height: 40px; background: rgba(141,44,58,.035); }
+  .arsham .rod.thar-af .heiti { padding-left: 30px; position: relative; }
+  .arsham .rod.thar-af .heiti::before { content: ""; position: absolute; left: 16px; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; background: #8d2c3a; opacity: .55; }
+  .arsham .rod.thar-af .heiti b { font-weight: 500; }
+  .arsham .sulur, .arsham .merki { gap: 4px; }
+  .arsham .sula .tot { font-size: 10.5px; }
+  .arsham .merki .n { font-size: 11px; }
   .rod.haus { background: var(--surface-2); border-bottom: 1px solid var(--line); }
   .rod.haus > div { padding: 10px 14px; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
   .rod.haus > div:first-child { padding-left: 16px; align-items: flex-start; justify-content: flex-end; }
@@ -110,6 +134,19 @@
   .rod.haus .s { font-size: 11.5px; color: var(--muted); }
   .rod .val { background: rgba(255,103,2,.07); }
   .rod.haus .val .n { color: var(--orange-ink); }
+
+  /* samanburður ára (13.12.2026) */
+  .cmp-skrun { overflow-x: auto; }
+  .cmp-tafla { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 13px; }
+  .cmp-tafla th, .cmp-tafla td { padding: 7px 14px; text-align: right; border-bottom: 1px solid var(--line-soft); white-space: nowrap; }
+  .cmp-tafla th:first-child, .cmp-tafla td:first-child { text-align: left; white-space: normal; }
+  .cmp-tafla thead th { background: var(--surface-2); color: var(--ink-2); font-size: 11px; font-weight: 600; letter-spacing: .05em; border-bottom: 1px solid var(--line); position: sticky; top: 0; }
+  .cmp-tafla tbody tr:last-child td { font-weight: 700; border-top: 2px solid var(--line); border-bottom: none; }
+  .cmp-tafla td.upp { color: var(--ok-ink); }
+  .cmp-tafla td.nidur { color: var(--bad-ink); }
+  .cmp-tafla td.ekkert { color: var(--muted); }
+  .cmp-blokk + .cmp-blokk { border-top: 1px solid var(--line); }
+  .cmp-blokk .tafla-haus h2 { font-size: 14.5px; }
   .rod.lina { border-top: 1px solid var(--line-soft); min-height: 54px; }
   .rod.lina:hover { background: var(--row-hover); }
   .rod.alls { border-top: 1px solid var(--line); background: var(--surface-2); }
@@ -371,6 +408,13 @@
   :is(#tekjulidir, #tekjulidir-bh) .tl-nanar-i table { width: 100%; min-width: 0; }
   :is(#tekjulidir, #tekjulidir-bh) .tl-nanar-i td, :is(#tekjulidir, #tekjulidir-bh) .tl-nanar-i th { white-space: normal; position: static; min-width: 0; max-width: none; background: transparent; }
   :is(#tekjulidir, #tekjulidir-bh) .tl-nanar-i td:first-child, :is(#tekjulidir, #tekjulidir-bh) .tl-nanar-i th:first-child { text-align: left; }
+  /* 16.12.2026: línur með mánuðum — taflan skrollar lárétt í sínum reit, mánaðareitir á einni línu (stykki ofan á krónum) */
+  :is(#tekjulidir, #tekjulidir-bh) .tl-nanar-skrun { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+  :is(#tekjulidir, #tekjulidir-bh) .tl-nanar-skrun table { width: max-content; min-width: 100%; }
+  :is(#tekjulidir, #tekjulidir-bh) .tl-nanar-skrun td.tl-mt { white-space: nowrap; text-align: right; line-height: 1.25; }
+  :is(#tekjulidir, #tekjulidir-bh) .tl-nanar-skrun .tl-mstk { display: block; font-weight: 700; }
+  :is(#tekjulidir, #tekjulidir-bh) .tl-nanar-skrun .tl-mkr { display: block; opacity: .85; }
+  :is(#tekjulidir, #tekjulidir-bh) .tl-nanar-skrun td:not(:first-child), :is(#tekjulidir, #tekjulidir-bh) .tl-nanar-skrun th:not(:first-child) { white-space: nowrap; text-align: right; }
   :is(#tekjulidir, #tekjulidir-bh) .tl-dauft { color: #a9b8d0; font-size: 12px; }
   :is(#tekjulidir, #tekjulidir-bh) .tl-neg { color: #fca5a5; }
   :is(#tekjulidir, #tekjulidir-bh) .tl-linur { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 12.5px; color: #c8d4e8; }
@@ -381,12 +425,174 @@
   :is(#tekjulidir, #tekjulidir-bh) .tl-ibtn:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
   :is(#tekjulidir, #tekjulidir-bh) h3 { margin: 6px 0 0; font-size: 13.5px; font-weight: 700; color: #fff; }
   #tekjulidir-bh table.tb-tafla { min-width: 460px; }
+  :is(#tekjulidir, #tekjulidir-bh) .tl-arval { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(0,8,24,.45); }
+  :is(#tekjulidir, #tekjulidir-bh) .tl-arval button { all: unset; cursor: pointer; min-width: 64px; min-height: 44px; text-align: center; border-radius: 9px; font-weight: 700; font-size: 14px; color: #c8d4e8; }
+  :is(#tekjulidir, #tekjulidir-bh) .tl-arval button[aria-pressed="true"] { background: #fff; color: #0a2142; }
+  :is(#tekjulidir, #tekjulidir-bh) .tl-arval button:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
   .tl-tenglar { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 2px; }
   .tl-tenglar a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--nav-line); color: var(--on-navy); text-decoration: none; font-size: 13.5px; font-weight: 600; background: rgba(255,255,255,.06); }
   .tl-tenglar a:hover { background: var(--nav-hover); }
   .tl-tenglar a:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
   @media (max-width: 640px) { :is(#tekjulidir, #tekjulidir-bh) table { font-size: 12px; } :is(#tekjulidir, #tekjulidir-bh) th, :is(#tekjulidir, #tekjulidir-bh) td { padding: 6px 8px; } :is(#tekjulidir, #tekjulidir-bh) th:first-child, :is(#tekjulidir, #tekjulidir-bh) td:first-child { min-width: 132px; } }
+
+  /* ===== 11.12.2026 — þrívídd og smáatriði (Agnar: „much more quality and details, depth, 3d effect").
+     Dýptin kemur úr FORMI, aldrei áferð: þykkt á spjöldum og tökkum, súlur sem kubbar á palli, kastskuggar.
+     Það sem Agnar hefur þegar ákveðið stendur: engin burstuð áferð né glans yfir súlunum (24.11), framhlið súlu er
+     sami litur og ferningurinn í skýringunni, 100 %-stafli, ljósar töflur, engir dökkir kassar utan um línuritin (21.11).
+     Aðeins útlit — engar tölur eða reglur breytast hér.
+     AÐ DRAGA TIL BAKA: taka class="d3" af <html>. Þá gildir ekkert hér að neðan og JS teiknar flatt eins og áður. ===== */
+  .d3 { --dz: 14px; --fz: 10px; --gx: 30px; --toth: 18px; }   /* dz = dýpt kubba, fz = pallur framan við þá, gx = ás-renna */
+
+  /* hetjan: dauf bláteikningarrúða sem hallar inn í myndina (gólf og sjóndeild á bak við titilinn) */
+  .d3 .hetja { position: relative; isolation: isolate; }
+  .d3 .hetja::after { display: block; content: ""; position: absolute; z-index: -1; left: 34%; right: 0; top: -10px; bottom: -6px; pointer-events: none;
+    background-image: linear-gradient(rgba(120,170,255,.22) 1px, transparent 1px), linear-gradient(90deg, rgba(120,170,255,.22) 1px, transparent 1px); background-size: 46px 46px;
+    transform: perspective(520px) rotateX(58deg); transform-origin: 50% 100%;
+    -webkit-mask-image: radial-gradient(58% 80% at 58% 78%, #000 8%, transparent 72%); mask-image: radial-gradient(58% 80% at 58% 78%, #000 8%, transparent 72%); }
+
+  /* höfuðslá, tenglar og takkar: þykkt að neðan (ljósið kemur ofan frá), takki sígur þegar ýtt er */
+  .d3 .sla { box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 1px rgba(150,185,235,.16), 0 0 0 1px rgba(150,80,30,.55),
+      0 2px 0 1px #3a1d0c, 0 4px 0 1px #2a1407, 0 6px 0 1px #1a0c04, 0 24px 34px -14px rgba(0,0,0,.95), 0 14px 24px -10px rgba(255,103,2,.4); }
+  .d3 .tl-tenglar a { background: linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.03)); border-color: rgba(160,190,235,.30);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.24), 0 2px 0 #06162f, 0 3px 0 rgba(0,0,0,.55), 0 10px 14px -8px rgba(0,0,0,.85); }
+  .d3 .tl-tenglar a:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.24), 0 1px 0 rgba(0,0,0,.55); }
+  .d3 .seg { padding: 5px 5px 8px; background: linear-gradient(180deg, rgba(0,4,14,.66), rgba(0,6,18,.40)); box-shadow: inset 0 2px 7px rgba(0,0,0,.85), inset 0 0 0 1px rgba(0,0,0,.4), 0 1px 0 rgba(255,255,255,.11); }
+  .d3 .seg button[aria-pressed="true"], .d3 .seg label.on { transform: translateY(-1px);
+    box-shadow: inset 0 1px 0 rgba(255,235,210,.8), 0 0 0 1px rgba(150,45,0,.6), 0 2px 0 #c24a00, 0 3px 0 #963700, 0 4px 0 rgba(0,0,0,.5), 0 14px 18px -8px rgba(255,103,2,.9); }
+  .d3 .takki-n { box-shadow: inset 0 1px 0 rgba(255,255,255,.24), 0 2px 0 #06162f, 0 3px 0 rgba(0,0,0,.55), 0 12px 16px -8px rgba(0,0,0,.85); }
+  .d3 .takki-n:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.24), 0 1px 0 rgba(0,0,0,.55); }
+
+  /* lykilspjöldin: hellur með sýnilegri þykkt og kastskugga; dauf rúða í efra hægra horni */
+  .d3 .kort { gap: 22px; padding-bottom: 8px; }
+  .d3 .kort article { border-radius: 16px;
+    background: linear-gradient(180deg, rgba(255,255,255,.085), rgba(255,255,255,0) 26%), radial-gradient(120% 70% at 100% 0%, rgba(70,130,220,.24), transparent 62%), linear-gradient(165deg, #123a6e 0%, #0a2752 58%, #071c3e 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.32), inset 0 0 0 1px rgba(150,185,235,.26), inset 0 -1px 0 rgba(0,0,0,.5),
+      0 1px 0 #0e3463, 0 2px 0 #0c2e59, 0 3px 0 #0a284f, 0 4px 0 #092346, 0 5px 0 #071d3c, 0 6px 0 #061833, 0 7px 0 #04122a, 0 8px 0 rgba(0,0,0,.6),
+      0 36px 40px -20px rgba(0,0,0,.95), 0 16px 18px -10px rgba(0,0,0,.6); }
+  .d3 .kort article::after { display: block; content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+    background: linear-gradient(rgba(140,185,255,.10) 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, rgba(140,185,255,.10) 1px, transparent 1px) 0 0 / 22px 22px;
+    -webkit-mask-image: radial-gradient(70% 85% at 100% 0%, #000, transparent 70%); mask-image: radial-gradient(70% 85% at 100% 0%, #000, transparent 70%); }
+  .d3 .ikon { width: 36px; height: 36px; color: #ffb878; background: linear-gradient(180deg, rgba(255,150,60,.28), rgba(255,120,30,.10));
+    box-shadow: inset 0 1px 0 rgba(255,205,160,.55), inset 0 0 0 1px rgba(255,138,31,.45), 0 2px 0 #7a3410, 0 3px 0 rgba(0,0,0,.55), 0 10px 12px -6px rgba(255,103,2,.55); }
+  .d3 .kort .gildi { filter: drop-shadow(0 1px 0 rgba(0,0,0,.7)) drop-shadow(0 3px 2px rgba(0,0,0,.45)) drop-shadow(0 0 18px rgba(130,175,255,.2)); }
+
+  /* línuritin: borði með þykkt (aftur og upp til hægri eins og kubbarnir), vikustrik og hæsti punktur merktur */
+  .d3 .kort .skjar { display: flex; flex-direction: column; gap: 2px; }
+  .d3 .skjar-t { position: relative; height: 15px; }
+  .d3 .skjar .ht { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 600; line-height: 15px; color: #ffcf9f; }
+  .d3 .skjar .ht.l { left: 0; transform: none; } .d3 .skjar .ht.r { right: 0; transform: none; }
+  .d3 .skjar-m { position: relative; }
+  .d3 .kort .skjar-m svg.spark { height: 56px; filter: drop-shadow(0 0 4px rgba(255,138,31,.55)); }
+  .d3 svg.spark .lok { fill: #ffbe85; fill-opacity: .55; }
+  .d3 svg.spark .bakl { fill: none; stroke: rgba(255,200,150,.6); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .d3 svg.spark .framl { fill: none; stroke: #ffc79a; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+  .d3 svg.spark .vk { stroke: rgba(170,200,245,.16); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 2 3; }
+  .d3 svg.spark .grunnur { stroke: rgba(170,200,245,.30); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .d3 .skjar .hp { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #ff7a1a, 0 0 10px 2px rgba(255,138,31,.9); }
+
+  /* Greitt til okkar: þrískiptur mælir (verslun · kröfur Slökkvitækis · kröfur Brunahólfs) og sami litur við hverja línu */
+  .d3 .maelir { display: flex; gap: 2px; height: 12px; margin: 2px 0 4px; border-radius: 3px; box-shadow: 0 10px 12px -6px rgba(0,0,0,.85); }
+  .d3 .maelir i { display: block; min-width: 2px; height: 100%; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -4px 0 rgba(2,8,20,.32); }
+  .d3 .maelir i:first-child { border-radius: 3px 0 0 3px; } .d3 .maelir i:last-child { border-radius: 0 3px 3px 0; }
+  .d3 .m-v { background: #f59340; } .d3 .m-s { background: #d85c70; } .d3 .m-b { background: #4f8fdc; }
+  .d3 .sundur .pk { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 8px; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 1px 0 rgba(0,0,0,.6); }
+
+  /* koparramminn (Tekjuskipting og tekjuliðir): þykkt í dökkum kopar, innihaldið situr aðeins niðri í rammanum */
+  .d3 .spjald.dokkt { box-shadow: 0 1px 0 1px #5e3115, 0 3px 0 1px #482410, 0 5px 0 1px #33190a, 0 7px 0 1px #1f0f05, 0 8px 0 1px rgba(0,0,0,.6),
+      0 0 24px -6px rgba(255,120,30,.45), 0 40px 50px -24px rgba(0,0,0,.95), inset 0 0 60px -24px rgba(90,150,230,.45), inset 0 16px 26px -20px rgba(0,0,0,.85); }
+  .d3 :is(#tekjulidir, #tekjulidir-bh) .tl-skrun { box-shadow: inset 0 2px 8px rgba(0,0,0,.6), inset 0 0 0 1px rgba(150,185,235,.18), 0 1px 0 rgba(255,255,255,.08); }
+
+  /* ---- sviðið: bakveggur með hlutfallslínum, pallur og kubbar ---- */
+  .d3 .spjald.dokkt .sulur.s3d { position: relative; height: 300px; gap: 12px; border-bottom: 0; background-image: none; margin-bottom: 8px;
+    padding: 0 6px var(--fz) calc(var(--gx) + var(--fz) + 6px); }
+  .d3 .spjald.dokkt .merki { gap: 12px; margin-top: 6px; padding: 0 6px 0 calc(var(--gx) + var(--fz) + 6px); }
+  .d3 .spjald.dokkt .merki > div { padding-right: var(--dz); }
+  .d3 .s3d .veggur { position: absolute; left: calc(var(--gx) + var(--fz) + var(--dz)); right: 0; top: calc(var(--toth) + 6px); bottom: calc(var(--fz) + var(--dz));
+    background: linear-gradient(180deg, rgba(120,165,235,.03), rgba(120,165,235,.11)); box-shadow: inset 0 0 0 1px rgba(150,185,235,.15); }
+  .d3 .s3d .veggur i { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid rgba(170,200,245,.14); }
+  .d3 .s3d .veggur i:first-child, .d3 .s3d .veggur i:last-child { border-top-color: transparent; }
+  .d3 .s3d .veggur span { position: absolute; right: 100%; top: -8px; margin-right: calc(var(--dz) + 6px); font-size: 10px; font-style: normal; line-height: 16px; white-space: nowrap; color: #93a6c6; font-variant-numeric: tabular-nums; }
+  .d3 .s3d .golf { position: absolute; left: var(--gx); right: calc(var(--fz) + var(--dz)); bottom: 0; height: calc(var(--fz) + var(--dz)); transform: skewX(-45deg); transform-origin: 0 100%;
+    background: repeating-linear-gradient(90deg, transparent 0 47px, rgba(190,215,255,.17) 47px 48px), linear-gradient(180deg, rgba(110,160,235,.12), rgba(110,160,235,.30));
+    box-shadow: inset 0 0 0 1px rgba(170,200,245,.32); }
+  .d3 .s3d .kantur { position: absolute; left: var(--gx); right: calc(var(--fz) + var(--dz)); bottom: -6px; height: 6px; background: linear-gradient(180deg, #1d4a80, #0a2247);
+    box-shadow: inset 0 1px 0 rgba(190,215,255,.5), 0 16px 18px -6px rgba(0,0,0,.9); }
+  .d3 .s3d .kantur::after { content: ""; position: absolute; left: 100%; bottom: 0; width: calc(var(--fz) + var(--dz)); height: 6px; background: #071a38; transform: skewY(-45deg); transform-origin: 0 100%; }
+
+  .d3 .s3d .sula { position: relative; isolation: isolate; gap: 6px; }
+  .d3 .s3d .sula .tot { height: var(--toth); line-height: var(--toth); font-size: 12.5px; font-weight: 700; }
+  .d3 .s3d .sula .stafli { position: relative; overflow: visible; border-radius: 0; background: none; box-shadow: none; outline: 0; margin: var(--dz) var(--dz) 0 0; }
+  .d3 .s3d .sula .stafli.tom { background: rgba(255,255,255,.03); box-shadow: inset 0 0 0 1px rgba(150,185,235,.24); }
+  .d3 .s3d .hl { position: relative; display: flex; align-items: center; justify-content: center; }
+  /* hlið hvers hluta: sami litur í skugga · lok efsta hluta: sami litur í ljósi — nýir fletir, framhliðin er ósnert */
+  .d3 .s3d .hl::after { content: ""; position: absolute; left: calc(100% - .4px); top: 0; width: var(--dz); height: 100%; background: inherit; transform: skewY(-45deg); transform-origin: 0 100%;
+    box-shadow: inset 0 0 0 100vmax rgba(2,8,20,.44); }
+  .d3 .s3d .hl + .hl::after { box-shadow: inset 0 1px 0 rgba(2,8,20,.9), inset 0 0 0 100vmax rgba(2,8,20,.44); }
+  .d3 .s3d .hl.efst::before { content: ""; position: absolute; left: 0; bottom: calc(100% - .4px); width: 100%; height: var(--dz); background: inherit; transform: skewX(-45deg); transform-origin: 0 100%;
+    box-shadow: inset 0 0 0 100vmax rgba(255,255,255,.24); }
+  /* kastskuggi á pallinn, hægra megin við hvern kubb */
+  .d3 .s3d .stafli:not(.tom)::before { content: ""; position: absolute; z-index: -1; left: 100%; bottom: 0; width: calc(var(--dz) + 16px); height: var(--dz); transform: skewX(-45deg); transform-origin: 0 100%;
+    background: linear-gradient(90deg, rgba(0,0,0,.6), rgba(0,0,0,0)); }
+  /* valið tímabil: appelsínugul ljósplata undir kubbnum og ljómi eftir útlínu hans (í stað hrings um framhliðina) */
+  .d3 .s3d .sula.valin .stafli { box-shadow: none; filter: drop-shadow(0 0 1.5px #ffc08a) drop-shadow(0 0 9px rgba(255,120,20,.8)); }
+  .d3 .s3d .sula.valin .stafli::before { display: none; }
+  .d3 .s3d .sula.valin::after { content: ""; position: absolute; z-index: -1; left: -10px; bottom: -5px; width: calc(100% - var(--dz) + 10px); height: calc(var(--dz) + 10px); transform: skewX(-45deg); transform-origin: 0 100%;
+    background: rgba(255,120,20,.26); box-shadow: inset 0 0 0 1.5px #ffa04a, 0 0 16px 1px rgba(255,120,20,.75); }
+  /* hlutfall á hluta: hvítt á dökkri pillu svo það lesist á öllum fjórum litum (≥ 4,5:1) */
+  .d3 .s3d .hlf { position: relative; z-index: 1; font-size: 11px; font-weight: 600; line-height: 1; padding: 3px 6px; border-radius: 999px; white-space: nowrap; color: #fff; background: rgba(3,10,24,.66); box-shadow: 0 0 0 1px rgba(255,255,255,.14); }
+  /* pillan fylgir BREIDD SÚLUNNAR, ekki skjánum (árssýn á millibreiðum skjá, hub-flipinn): full ≥ 44 px · þétt 28–43 px · falin undir 28 px */
+  .d3 .s3d .sula .stafli { container-type: inline-size; }
+  @container (max-width: 43.9px) { .d3 .s3d .hlf { font-size: 9.5px; padding: 2px 1px; box-shadow: none; } }
+  @container (max-width: 27.9px) { .d3 .s3d .hlf { display: none; } }
+
+  /* skýringin: upphleypt glerplata, litakubbar í sömu þrívídd og súlurnar, hlutfallsstrik undir hverri línu */
+  .d3 .spjald.dokkt .skyring { padding: 18px 18px 16px; gap: 6px; justify-content: space-between; background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.02));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.20), inset 0 0 0 1px rgba(150,185,235,.22), 0 1px 0 #0a2a55, 0 2px 0 #08234a, 0 3px 0 #061c3e, 0 4px 0 #041533, 0 5px 0 rgba(0,0,0,.55), 0 24px 28px -16px rgba(0,0,0,.9); }
+  .d3 .spjald.dokkt .skyring .lina { position: relative; gap: 12px; padding: 9px 0 11px; border-bottom-color: rgba(255,255,255,.10); }
+  .d3 .skyring .lina::after { content: ""; position: absolute; left: 0; bottom: -2px; height: 3px; width: var(--hl, 0%); border-radius: 0 2px 2px 0; background: var(--lit, transparent); }
+  .d3 .spjald.dokkt .skyring .lina .ferningur { position: relative; width: 14px; height: 14px; border-radius: 0; margin: 4px 5px 0 0; box-shadow: none; }
+  .d3 .skyring .ferningur::before { content: ""; position: absolute; left: 0; bottom: calc(100% - .4px); width: 100%; height: 5px; background: inherit; transform: skewX(-45deg); transform-origin: 0 100%; box-shadow: inset 0 0 0 100vmax rgba(255,255,255,.24); }
+  .d3 .skyring .ferningur::after { content: ""; position: absolute; left: calc(100% - .4px); top: 0; width: 5px; height: 100%; background: inherit; transform: skewY(-45deg); transform-origin: 0 100%; box-shadow: inset 0 0 0 100vmax rgba(2,8,20,.44); }
+  .d3 .spjald.dokkt .skyring .samtals { margin-top: 8px; font-size: 17px; align-items: baseline; }
+
+  /* ljósu töflurnar (dýpt eingöngu): hella með þykkt, valinn dálkur lyftur, smásúlan færð niður fyrir undirtextann */
+  .d3 .spjald:not(.dokkt) { box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(0,0,0,.25), 0 2px 0 1px #b4c0d5, 0 4px 0 1px #94a2ba, 0 6px 0 1px #74839d, 0 7px 0 1px rgba(0,0,0,.55),
+      0 38px 46px -22px rgba(0,0,0,.95), 0 0 40px -22px rgba(90,150,230,.4); }
+  .d3 .tafla-haus { min-height: 48px; box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(0,0,0,.5), 0 6px 10px -6px rgba(1,20,45,.7); z-index: 1; }
+  .d3 .rod .val { background: linear-gradient(180deg, rgba(255,103,2,.10), rgba(255,103,2,.045));
+    box-shadow: inset 1px 0 0 rgba(255,103,2,.30), inset -1px 0 0 rgba(255,103,2,.30), -9px 0 10px -9px rgba(1,31,64,.5), 9px 0 10px -9px rgba(1,31,64,.5); }
+  .d3 .rod.haus .val { box-shadow: inset 0 3px 0 #ff6702, inset 1px 0 0 rgba(255,103,2,.30), inset -1px 0 0 rgba(255,103,2,.30), -9px 0 10px -9px rgba(1,31,64,.5), 9px 0 10px -9px rgba(1,31,64,.5); }
+  .d3 .rod.alls { background: linear-gradient(180deg, #eef3fa, #dde6f2); box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(1,31,64,.12); }
+  .d3 .reitur .sulubak { bottom: 3px; }
+  .d3 .heimild { box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(1,31,64,.08), 0 2px 0 #c3cede, 0 3px 0 #a7b4ca, 0 12px 14px -10px rgba(1,31,64,.45); }
+
+  /* árið: 12–13 súlur — grynnri kubbar */
+  .d3 .arsham { --dz: 10px; }
+  .d3 .arsham .spjald.dokkt .sulur.s3d, .d3 .arsham .spjald.dokkt .merki { gap: 8px; }
+  .d3 .arsham .s3d .sula .tot { font-size: 11px; }
+  @media (max-width: 640px) {
+    .d3 { --dz: 8px; --fz: 6px; --gx: 0px; }
+    .d3 .arsham { --dz: 4px; }
+    .d3 .hetja::after { left: 0; }
+    .d3 .s3d .veggur span { display: none; }
+    .d3 .spjald.dokkt .sulur.s3d { height: 260px; }
+    .d3 .spjald.dokkt .sulur.s3d, .d3 .spjald.dokkt .merki { gap: 5px; padding-left: calc(var(--fz) + 2px); padding-right: 2px; }
+    .d3 .arsham .spjald.dokkt .sulur.s3d, .d3 .arsham .spjald.dokkt .merki { gap: 3px; }
+    .d3 .s3d .sula .tot { font-size: 10px; } .d3 .arsham .s3d .sula .tot { font-size: 9.5px; }
+    .d3 .s3d .hlf { font-size: 9.5px; padding: 2px 1px; box-shadow: none; }
+    .d3 .spjald.dokkt .skyring { padding: 16px 16px 14px; }
+    .d3 .spjald.dokkt .skyring .lina { gap: 10px; }
+    .d3 .spjald.dokkt .skyring .lina .ferningur { margin-right: 2px; }
+    .d3 .arsham .s3d .hlf { display: none; }
+    .d3 .s3d .sula.valin::after { left: -6px; bottom: -3px; width: calc(100% - var(--dz) + 6px); height: calc(var(--dz) + 6px); }
+  }
+/* Innfellt í stjórnstöðina (flipinn Rekstrarskýrsla, ?embed=1): haus stjórnstöðvarinnar ber sama merki og sama bláa lit
+   síðan 13.12.2026, svo sláin hér væri tvítekið merki (og tengillinn á / opnaði stjórnstöðina inni í sjálfri sér). */
+html.innfellt .toppur { display: none; }
+html.innfellt .hetja { padding-top: 22px; }
 </style>
+<script src="/js/islenskt-snid.js?v=20261224s"></script>
+<script>if (/[?&]embed=1(&|$)/.test(location.search)) document.documentElement.classList.add("innfellt");</script>
 </head>
 <body>
 <div class="toppur">
@@ -404,7 +610,7 @@
     <div>
       <div class="eyebrow">SLÖKKVITÆKI · BRUNAHÓLF</div>
       <h1>Rekstrarskýrsla</h1>
-      <div class="undir"><span id="dagsetning">Sæki tölur…</span> · allar fjárhæðir í kr. án vsk</div>
+      <div class="undir"><span id="dagsetning">Sæki tölur…</span> · allar fjárhæðir í kr. með vsk</div>
       <nav class="tl-tenglar" aria-label="Tengdar síður">
         <a href="/#fjarmalyfirlit" target="_top">← Fjármála-yfirlit</a>
         <a href="/#krofuyfirlit" target="_top">Kröfu yfirlit</a>
@@ -420,6 +626,9 @@
         <button type="button" data-v="svika">Síðasta vika</button>
         <button type="button" data-v="man">Þessi mánuður</button>
         <button type="button" data-v="sman">Síðasti mánuður</button>
+        <button type="button" data-v="ar">Þetta ár</button>
+        <button type="button" data-v="sar">Síðasta ár</button>
+        <button type="button" data-v="cmp">📊 Samanburður ára</button>
         <label class="dagval" id="velja-takki">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           <span id="velja-texti">Velja dag</span>
@@ -476,6 +685,7 @@
           <h2 id="tl-h"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--orange-ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Tekjuliðir Slökkvitækis <button type="button" class="tl-ibtn" id="tl-i" aria-expanded="false" aria-controls="tl-skil" aria-label="Hvernig er reiknað?" title="Hvernig er reiknað?">ⓘ</button></h2>
           <span class="lysing" id="tl-undir">Sæki tekjuliði…</span>
         </div>
+        <div class="tl-arval" role="group" aria-label="Velja ár" data-hluti="tl"></div>
         <span class="pilla ok" id="tl-pilla" hidden></span>
       </div>
       <div class="tl-skil" id="tl-skil" hidden></div>
@@ -488,6 +698,7 @@
           <h2 id="tb-h"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--orange-ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Tekjuliðir Brunahólfs <button type="button" class="tl-ibtn" id="tb-i" aria-expanded="false" aria-controls="tb-skil" aria-label="Hvernig er reiknað?" title="Hvernig er reiknað?">ⓘ</button></h2>
           <span class="lysing" id="tb-undir">Sæki tekjuliði Brunahólfs…</span>
         </div>
+        <div class="tl-arval" role="group" aria-label="Velja ár" data-hluti="tb"></div>
         <span class="pilla ok" id="tb-pilla" hidden></span>
       </div>
       <div class="tl-skil" id="tb-skil" hidden></div>
@@ -498,15 +709,78 @@
       <h2 id="hm-h"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--orange-ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>Heimildir og ferskleiki</h2>
       <div class="heimildir" id="heimildir"></div>
       <div class="skyringar">
-        <span><b>Tekjur Slökkvitækis:</b> lokaðar sölur án vsk eftir stofndegi, kreditnótur dregnar frá, ógildar sölur úti (sama regla og Tekjur í beinni).</span>
-        <span><b>Áunnið virði Brunahólfs:</b> rukkanlegir Tímaveru-tímar × dagvinnutaxti verkstaðar í Verðskrá (annars 9.951 kr.) + kláruð göt × samningstaxti (Landspítalinn, Heklureitur). Áætlun, ekki reikningur; Landspítalinn fyrir 5 % geymslufé; yfirvinna ekki reiknuð.</span>
-        <span><b>Greitt til okkar:</b> verslun (kort og reiðufé eftir greiðsludegi) + greiddar kröfur í Payday beggja félaga + reikningar Brunahólfs merktir greiddir í Kröfu yfirliti (t.d. millifærsla framhjá Payday). Án vsk; yfirsýnarröndin á Þjónustuborðinu sýnir sömu greiðslur með vsk.</span>
+        <span><b>Tekjur Slökkvitækis:</b> lokaðar sölur með vsk eftir stofndegi, kreditnótur dregnar frá, ógildar sölur úti (sama regla og Tekjur í beinni).</span>
+        <span><b>Áunnið virði Brunahólfs:</b> rukkanlegir Tímaveru-tímar × dagvinnutaxti verkstaðar í Verðskrá (annars 9.951 kr. án vsk) + kláruð göt × samningstaxti (Landspítalinn, Heklureitur). Áætlun, ekki reikningur; Landspítalinn fyrir 5 % geymslufé; yfirvinna ekki reiknuð.</span>
+        <span><b>Greitt til okkar:</b> verslun (kort og reiðufé eftir greiðsludegi) + greiddar kröfur í Payday beggja félaga + reikningar Brunahólfs merktir greiddir í Kröfu yfirliti (t.d. millifærsla framhjá Payday). Með vsk, eins og yfirsýnarröndin á Þjónustuborðinu.</span>
+        <span><b>Með vsk:</b> hver krónutala á síðunni er talan án vsk × 1,24. Bókhald, Fjármála-yfirlit og Tekjur í beinni sýna sömu tölur án vsk.</span>
         <span><b>Tímavera</b> sýnir aðeins vaktir sem búið er að stimpla út; <b>Ajour</b> berst í lotum, svo nýjustu dagar geta verið ófullir.</span>
       </div>
     </section>
   </div>
 </main>
 
+<script>
+// MEÐ VSK (Agnar 13.12.2026: „breyta öllu á rekstrarsíðunni í tekjur með vsk“). Föllin skila öllu ÁN vsk — sömu reglur og Bókhald,
+// Fjármála-yfirlit og Tekjur í beinni, sem sýna áfram án vsk. Þessi síða margfaldar HVERJA krónutölu með 1,24 um leið og svarið berst,
+// á þessum eina stað; teikniföllin fyrir neðan vita ekkert af vsk. Fjöldi, klst. og stk. breytast ekki. Hvert svar er merkt (_medVsk)
+// svo það sé aldrei margfaldað tvisvar (skyndiminni, endurteikning).
+// Mælt 13.12.2026: vsk er 24 % á 1.228 af 1.229 lokuðum sölum og öllum 586 Payday-reikningum Slökkvitækis; hjá Brunahólfi víkja 19 af
+// 164 reikningum ársins (22,6 % og 13 %, samtals 34 þús. kr. af 247 m). Stólpi geymir upphæð með vsk: (upphæð ÷ 1,24) × 1,24 = upphæðin.
+(function () {
+  'use strict';
+  var F = 1.24;
+  function kr(v) { return typeof v === 'number' && isFinite(v) ? Math.round(v * F) : v; }
+  function reitir(o, lyklar) { if (!o) return; lyklar.forEach(function (k) { var v = o[k]; if (Array.isArray(v)) o[k] = v.map(kr); else if (v && typeof v === 'object') Object.keys(v).forEach(function (m) { v[m] = kr(v[m]); }); else o[k] = kr(v); }); }
+  function einu_sinni(j, f) { if (!j || typeof j !== 'object' || j._medVsk) return j; f(j); j._medVsk = true; return j; }
+  var HLUTAR = ['man', 'samtals', 'i_vinnslu', 'fyrir_yfirtoku'];
+  window.RekstrarVsk = {
+    F: F,
+    // /api/rekstrarskyrsla?dagur=… — tímabilin sjö
+    dagur: function (g) { return einu_sinni(g, function () {
+      reitir(g.sl, ['tekjur', 'verslun', 'krafa', 'sent', 'greitt']);
+      reitir(g.bh, ['tima', 'lshV', 'hekV', 'bokun', 'greitt', 'virdi']);
+      reitir(g.badir, ['tekjur', 'inn']);
+      (g.rod || []).forEach(function (r) { reitir(r, ['sl', 'bh']); });
+      Object.keys(g.samanburdur || {}).forEach(function (k) { var s = g.samanburdur[k]; if (s) { reitir(s.nu, ['sl', 'bh']); reitir(s.fyrr, ['sl', 'bh']); } });
+    }); },
+    // /api/rekstrarskyrsla?ar=… — mánuðirnir og árið
+    ar: function (g) { return einu_sinni(g, function () {
+      reitir(g.sl, ['tekjur', 'stolpi', 'samtals']);
+      reitir(g.bh, ['tima', 'lshV', 'hekV', 'virdi']);
+      reitir(g.badir, ['tekjur']);
+      // sölutegundir (úttektir · kerfi · búðarsala · óflokkað): hver dálkur leggst upp í sl.samtals upp á krónu, líka með vsk
+      var tg = g.sl && g.sl.tegundir, lyklar = tg ? Object.keys(tg) : [];
+      if (lyklar.length) {
+        reitir(g.sl, ['tegundir']);
+        reitir(tg, lyklar);
+        (g.sl.samtals || []).forEach(function (heild, i) {
+          var summa = 0, st = lyklar[0];
+          lyklar.forEach(function (k) { summa += tg[k][i] || 0; if (Math.abs(tg[k][i] || 0) > Math.abs(tg[st][i] || 0)) st = k; });
+          if (summa !== heild) tg[st][i] = (tg[st][i] || 0) + (heild - summa);
+        });
+      }
+      // fyrirvarinn um „÷ 1,24“ lýsir tölu án vsk, sem er ekki sýnd hér
+      g.fyrirvarar = (g.fyrirvarar || []).map(function (f) { return /÷\s*1,24/.test(String(f)) ? 'Stólpi geymir heildarupphæð hvers reiknings með vsk. Hún er sýnd óbreytt.' : f; });
+      g.fyrirvarar.unshift('Allar fjárhæðir eru með 24 % vsk. Bókhald og Fjármála-yfirlit sýna sömu tölur án vsk (÷ 1,24).');
+    }); },
+    // /api/tekjulidir — flokkar × mánuðir
+    tekjulidirSl: function (j) { return einu_sinni(j, function () {
+      (j.flokkar || []).forEach(function (f) { reitir(f, HLUTAR); (f.topp || []).forEach(function (x) { reitir(x, ['kr', 'man', 'i_vinnslu', 'fyrir_yfirtoku']); }); });   // 16.12.2026: línurnar bera líka mánuði (stk_man er fjöldi — óbreytt)
+      (j.hopar || []).forEach(function (h) { reitir(h, HLUTAR); });
+      (j.solutegundir || []).forEach(function (t) { reitir(t, HLUTAR); });
+      reitir(j, ['samtals_man', 'samtals', 'i_vinnslu', 'fyrir_yfirtoku', 'heild', 'heild_solur']);
+    }); },
+    // /api/tekjulidir-bh — verkstaðir × mánuðir (taxtinn sjálfur stendur án vsk og er sýndur þannig)
+    tekjulidirBh: function (j) { return einu_sinni(j, function () {
+      var KR = ['unnid', 'reikningsfaert', 'greitt', 'ogreitt'];
+      (j.verkstadir || []).forEach(function (v) { reitir(v, KR); reitir(v.hlutir, ['tima', 'got']); });
+      reitir(j.an_verkstadar, ['reikningsfaert', 'greitt', 'ogreitt']);
+      reitir(j.samtals, KR.concat(['ogefid']));
+      reitir(j, ['eldra_ogreitt_kr']);
+    }); }
+  };
+})();
+</script>
 <script>
 // Tekjuliðir Slökkvitækis (fasi 3, 22.11.2026). Gögn: /api/tekjulidir (gegnumstreymi á slokkvitaeki; EITT flokkunarfall þar). Síðan reiknar ekkert nema
 // % og samtölur úr tölunum sem fallið skilar. Allt úr svarinu fer gegnum esc(). Bregðist lesturinn: „ómælt“ með ástæðu — aldrei 0.
@@ -519,6 +793,12 @@
   function reit(n) { return n ? '<span' + (n < 0 ? ' class="tl-neg"' : '') + '>' + tal(n) + '</span>' : '<span class="tl-dauft">–</span>'; }
   function manNafn(m) { return MAN[Number(m.slice(5, 7)) - 1].slice(0, 3) + (m.slice(0, 4) !== String(new Date().getUTCFullYear()) ? ' ' + m.slice(2, 4) : ''); }
   var gogn = null, opin = {}, bid = null, sottKl = 0;
+  // 24.12.2026 (Agnar: „sett allt 2025 tekjuliðina líka“): eitt ár í einu; liðið ár sótt með ?ar=
+  var NUAR = new Date().getUTCFullYear(), ar = NUAR, bidAr = null;
+  function arval() {
+    var h = document.querySelector('.tl-arval[data-hluti="tl"]');
+    h.innerHTML = [NUAR - 1, NUAR].map(function (a) { return '<button type="button" data-tlar="' + a + '" aria-pressed="' + (a === ar) + '">' + a + '</button>'; }).join('');
+  }
 
   function toflu(d) {
     var mans = d.manudir, aukar = [];
@@ -547,10 +827,23 @@
   }
   // smellur á flokk: stærstu línur/vörur í honum (heiti, stk, kr) — hver tala sýnir hvað er á bak við hana
   function nanar(f, dalkar) {
-    var t = f.topp || [];
-    var inni = t.length ? '<table><tr><th scope="col">Lína / vara</th><th scope="col">Stk</th><th scope="col">Kr.</th></tr>' + t.map(function (x) {
-      return '<tr><td>' + esc(x.heiti) + (x.stakar ? ' <span class="tl-dauft">(' + esc(x.stakar) + ' línur)</span>' : '') + '</td><td>' + esc(String(x.stk).replace('.', ',')) + '</td><td>' + reit(x.kr) + '</td></tr>';
-    }).join('') + '</table><div class="tl-dauft" style="margin-top:6px">Stærstu línurnar yfir allt tímabilið; línur með texta sem kemur aðeins einu sinni fyrir eru ekki sýndar hver fyrir sig.</div>' : '<div class="tl-dauft">Engar línur í þessum flokki.</div>';
+    // 16.12.2026 (Agnar: „sundurliðunina inn í rekstrarskýrsluna“): hver lína ber stykki og krónur PER MÁNUÐ (man, stk_man frá /api/tekjulidir) með sömu
+    // dreifingu og flokkurinn, svo t.d. 6 L léttvatnstæki sjást mánuð fyrir mánuð. Σ mánaða + „á verkstæði“ + „fyrir yfirtöku“ = Kr.-dálkurinn.
+    var t = f.topp || [], mans = (gogn && gogn.manudir) || [];
+    var medMan = t.some(function (x) { return x && x.man; });
+    var iv = t.some(function (x) { return x && x.i_vinnslu; }), fy = t.some(function (x) { return x && x.fyrir_yfirtoku; });
+    var mReit = function (x, m) {
+      if (!x.man) return '<td></td>';
+      var k = x.man[m], q = x.stk_man ? x.stk_man[m] : 0;
+      if (!k && !q) return '<td class="tl-mt"><span class="tl-dauft">–</span></td>';
+      return '<td class="tl-mt">' + (q ? '<span class="tl-mstk">' + esc(String(q).replace('.', ',')) + ' stk</span>' : '') + '<span class="tl-mkr">' + reit(k) + '</span></td>';
+    };
+    var haus = '<tr><th scope="col">Lína / vara</th><th scope="col">Stk</th><th scope="col">Kr.</th>' +
+      (medMan ? mans.map(function (m) { return '<th scope="col" title="' + esc(m) + '">' + esc(manNafn(m)) + '</th>'; }).join('') + (iv ? '<th scope="col">Á verkstæði</th>' : '') + (fy ? '<th scope="col">Fyrir yfirtöku</th>' : '') : '') + '</tr>';
+    var inni = t.length ? '<div class="tl-nanar-skrun"><table>' + haus + t.map(function (x) {
+      return '<tr><td>' + esc(x.heiti) + (x.stakar ? ' <span class="tl-dauft">(' + esc(x.stakar) + ' línur)</span>' : '') + '</td><td>' + esc(String(x.stk).replace('.', ',')) + '</td><td>' + reit(x.kr) + '</td>' +
+        (medMan ? mans.map(function (m) { return mReit(x, m); }).join('') + (iv ? '<td>' + (x.man ? reit(x.i_vinnslu) : '') + '</td>' : '') + (fy ? '<td>' + (x.man ? reit(x.fyrir_yfirtoku) : '') + '</td>' : '') : '') + '</tr>';
+    }).join('') + '</table></div><div class="tl-dauft" style="margin-top:6px">Stærstu línurnar yfir allt tímabilið' + (medMan ? '; mánaðadálkarnir sýna stykki og krónur þegar línan var unnin (sama dreifing og flokkurinn)' : '') + '; línur með texta sem kemur aðeins einu sinni fyrir eru ekki sýndar hver fyrir sig.</div>' : '<div class="tl-dauft">Engar línur í þessum flokki.</div>';
     return '<tr class="tl-nanar" id="tl-n-' + esc(f.id) + '"><td colspan="' + dalkar + '"><div class="tl-nanar-i"><b>' + esc(f.id + ' ' + f.heiti) + '</b> — samtals ' + tal(f.samtals + (f.i_vinnslu || 0) + (f.fyrir_yfirtoku || 0)) + ' kr.' + inni + '</div></td></tr>';
   }
   function solutegundir(d) {
@@ -564,13 +857,24 @@
     sec.hidden = false;
     if (!d) return;
     var heild = d.heild != null ? d.heild : d.samtals;
-    el('tl-undir').textContent = 'Úr hverju tekjurnar eru gerðar · án vsk · mánuðir eins og „Unnið“ (skoðunarmánuður, klart_at, kredit á dag frumsölu) · smelltu á flokk til að sjá stærstu línurnar';
+    var eldra = !!(d.ar && d.ar < 2026);
+    el('tl-undir').textContent = eldra
+      ? 'Árið ' + d.ar + ' úr Stólpa-reikningum · með vsk · mánuður = dagsetning reiknings · smelltu á flokk til að sjá stærstu línurnar.'
+      : 'Úr hverju tekjurnar eru gerðar · með vsk · mánuður = þegar verkið var unnið (skoðunarmánuður, klart_at; kredit á dag frumsölu). Árstaflan neðar raðar sömu sölum eftir söludegi, svo mánuðirnir eru ekki eins en árið er það sama · smelltu á flokk til að sjá stærstu línurnar.';
     var pilla = el('tl-pilla'); pilla.hidden = false;
     pilla.className = 'pilla ' + (d.stemmir ? 'ok' : 'warn');
-    pilla.innerHTML = '<span class="p" style="background:currentColor"></span>' + (d.stemmir ? 'Heildin stemmir við lokaðar sölur' : 'Heildin STEMMIR EKKI við lokaðar sölur');
+    pilla.innerHTML = '<span class="p" style="background:currentColor"></span>' + (d.stemmir ? 'Heildin stemmir við ' : 'Heildin STEMMIR EKKI við ') + (eldra ? 'Stólpa-reikningana' : 'lokaðar sölur');
     var hlutf = d.hopar.map(function (h) { var hs = (h.samtals || 0) + (h.i_vinnslu || 0) + (h.fyrir_yfirtoku || 0); return '<span>' + esc(h.heiti) + ': <b>' + (heild ? (Math.round(hs / heild * 1000) / 10).toString().replace('.', ',') : '–') + ' %</b></span>'; }).join('');
-    el('tl-efni').innerHTML = '<div class="tl-linur"><span>Heildin: <b>' + tal(heild) + ' kr.</b> = lokaðar sölur í kerfinu (' + tal(d.heild_solur) + ' kr.)' + (d.stemmir ? ' ✓' : ' ✗') + '</span>' +
-      (d.kredit_an_frumsolu ? '<span>' + esc(d.kredit_an_frumsolu) + ' kreditnóta án frumsölu (talin á eigin degi)</span>' : '') + '</div>' +
+    var manArKr = {};
+    (d.manudir || []).forEach(function (m) { var ar = m.slice(0, 4); manArKr[ar] = (manArKr[ar] || 0) + ((d.samtals_man && d.samtals_man[m]) || 0); });
+    var arList = Object.keys(manArKr).sort();
+    // 18.12.2026 (úttekt — Agnar: „þetta er í algjöru bulli"): taflan nær núna yfir ÖLL ár með Stólpa-gögnum (widening
+    // 13.12.2026), ekki bara valið ár — „JAN 23" er alvöru janúar 2023, ekki rangt merktur 2026. Þessi lína gefur
+    // beinan ársamanburð svo enginn þurfi að leggja saman tugi dálka sjálfur eða halda að taflan sé biluð.
+    var arHtml = arList.length > 1 ? ('<div class="tl-linur" style="margin-top:-4px"><span class="tl-dauft">Eftir ári (sama tafla, lagt saman):</span>' +
+      arList.map(function (a) { return '<span>' + esc(a) + ': <b>' + tal(manArKr[a]) + ' kr.</b></span>'; }).join('') + '</div>') : '';
+    el('tl-efni').innerHTML = '<div class="tl-linur"><span>Heildin: <b>' + tal(heild) + ' kr.</b> = ' + (eldra ? 'Stólpa-reikningar ársins' : 'lokaðar sölur í kerfinu') + ' (' + tal(d.heild_solur) + ' kr.)' + (d.stemmir ? ' ✓' : ' ✗') + '</span>' +
+      (d.kredit_an_frumsolu ? '<span>' + esc(d.kredit_an_frumsolu) + ' kreditnóta án frumsölu (talin á eigin degi)</span>' : '') + '</div>' + arHtml +
       '<div class="tl-linur">' + hlutf + '</div>' + toflu(d) + solutegundir(d) +
       '<div class="tl-dauft">Sótt ' + esc(String(d.maelt_at || '').slice(8, 10) + '.' + String(d.maelt_at || '').slice(5, 7) + '. kl. ' + String(d.maelt_at || '').slice(11, 16)) + ' · reikningar sem eru gerðir beint í Payday eru ekki með · CO₂-talan er hylki/stykki, ekki tæki</div>';
     // hver smellur endurteiknar innihaldið: halda lárétta skruninu og fókusnum (sími: notandinn er ekki hent aftur til vinstri)
@@ -578,7 +882,7 @@
     if (skrun1) { sec.style.setProperty('--tlw', skrun1.clientWidth + 'px'); skrun1.scrollLeft = sl0; }
     if (fok) { var nyr = sec.querySelector('.tl-takki[data-fl=' + JSON.stringify(fok) + ']'); if (nyr && nyr.focus) { try { nyr.focus({ preventScroll: true }); } catch (e) { nyr.focus(); } } }
     var s = d.skilgreining || {};
-    el('tl-skil').innerHTML = ['almennt', 'manudir', 'afslattur', 'flokkar', 'fyrirvarar'].filter(function (k) { return s[k]; }).map(function (k) { return '<div>' + esc(s[k]) + '</div>'; }).join('');
+    el('tl-skil').innerHTML = '<div>MEÐ VSK: tölurnar hér eru sýndar með 24 % vsk (án vsk × 1,24). Skýringarnar fyrir neðan lýsa reglunum, sem reikna án vsk.</div>' + ['almennt', 'manudir', 'afslattur', 'flokkar', 'fyrirvarar'].filter(function (k) { return s[k]; }).map(function (k) { return '<div>' + esc(s[k]) + '</div>'; }).join('');
     if (location.hash === '#tekjulidir' && !teikna.skrunad) { teikna.skrunad = true; try { sec.scrollIntoView(); } catch (e) { /* skrun er bónus */ } }
   }
   function villa(texti) {
@@ -588,11 +892,13 @@
     el('tl-efni').innerHTML = '<div class="tl-dauft">Ómælt — ' + esc(texti) + '. <button type="button" class="tl-takki" id="tl-aftur" style="color:#ff9a45;text-decoration:underline">Reyna aftur</button></div>';
   }
   function hlada(fersk) {
-    if (bid) return bid;
+    arval();
+    if (bid && bidAr === ar) return bid;
     if (!fersk && gogn && Date.now() - sottKl < 60000) { teikna(); return Promise.resolve(); }
+    var bedid = bidAr = ar;
     el('tekjulidir').hidden = false;
     if (!gogn) el('tl-efni').innerHTML = '<div class="tl-dauft">Sæki tekjuliði …</div>';
-    bid = fetch('/api/tekjulidir', { credentials: 'same-origin', cache: 'no-store', headers: { accept: 'application/json' } })
+    bid = fetch('/api/tekjulidir' + (bedid < NUAR ? '?ar=' + bedid : ''), { credentials: 'same-origin', cache: 'no-store', headers: { accept: 'application/json' } })
       .then(function (r) {
         if (r.status === 401 || r.status === 403) { el('tekjulidir').hidden = true; return null; }          // innskráning/aðgangur: aðalsíðan sér um það
         return r.json().catch(function () { return {}; }).then(function (j) {
@@ -601,14 +907,16 @@
           return j;
         });
       })
-      .then(function (j) { if (j) { gogn = j; sottKl = Date.now(); teikna(); } })
-      .catch(function (e) { villa((e && e.message) || String(e)); })
-      .then(function () { bid = null; });
+      .then(function (j) { if (j && bedid === ar) { gogn = window.RekstrarVsk.tekjulidirSl(j); sottKl = Date.now(); teikna(); } })
+      .catch(function (e) { if (bedid === ar) villa((e && e.message) || String(e)); })
+      .then(function () { if (bidAr === bedid) bid = null; });
     return bid;
   }
   document.addEventListener('click', function (ev) {
     var t = ev.target && ev.target.closest ? ev.target : null;
     if (!t || !el('tekjulidir') || !el('tekjulidir').contains(t)) return;
+    var a = t.closest('[data-tlar]');
+    if (a) { var v = +a.getAttribute('data-tlar'); if (v !== ar) { ar = v; gogn = null; opin = {}; el('tl-pilla').hidden = true; hlada(); } return; }
     var i = t.closest('#tl-i'); if (i) { var sk = el('tl-skil'); sk.hidden = !sk.hidden; i.setAttribute('aria-expanded', String(!sk.hidden)); return; }
     if (t.closest('#tl-aftur')) { hlada(true); return; }
     var b = t.closest('.tl-takki[data-fl], tr.tl-flokkur'); if (b) { var id = b.getAttribute('data-fl'); opin[id] = !opin[id]; if (gogn) teikna(); }
@@ -618,7 +926,8 @@
 </script>
 <script>
 // Tekjuliðir Brunahólfs (fasi 4, 22.11.2026). Gögn: /api/tekjulidir-bh (EITT reikniverk í _rekstur.js verkstadir(): sömu reglur og „Áunnið virði“ hér að
-// ofan). Aðeins þrír síðustu mánuðir. Reikningsfært sýnir verkstað ÞAR SEM invoices.worksite_match er til — annars „án verkstaðar“ (aldrei giskað).
+// ofan). Öll sjö tímabilin sem /api/tekjulidir-bh skilar (breikkað 14.12.2026, áður aðeins þrjú — sjá þá skrá).
+// Reikningsfært sýnir verkstað ÞAR SEM invoices.worksite_match er til — annars „án verkstaðar“ (aldrei giskað).
 // Allt úr svarinu fer gegnum esc(). Bregðist lesturinn: „ómælt“ með ástæðu — aldrei 0.
 (function () {
   'use strict';
@@ -632,6 +941,11 @@
   function nafn(v) { return NOFN[v] || v; }
   function sumMan(o, mans) { return mans.reduce(function (a, m) { return a + ((o && o[m]) || 0); }, 0); }
   var gogn = null, opin = {}, bid = null, sottKl = 0;
+  var NUAR = new Date().getUTCFullYear(), ar = NUAR, bidAr = null;   // 24.12.2026: ársval, liðið ár sótt með ?ar=
+  function arval() {
+    var h = document.querySelector('.tl-arval[data-hluti="tb"]');
+    h.innerHTML = [NUAR - 1, NUAR].map(function (a) { return '<button type="button" data-tbar="' + a + '" aria-pressed="' + (a === ar) + '">' + a + '</button>'; }).join('');
+  }
 
   // Tafla 1: Unnið eftir verkstað × mánuður (smellur á verkstað → nánar)
   function verkTafla(d, mans) {
@@ -650,7 +964,7 @@
   }
   // nánar um verkstað: tímar, taxti, göt og reikningar sem eru merktir verkstaðnum
   function nanar(v, mans, vi) {                 // id er númer raðarinnar (nöfn verkstaða geta innihaldið bil — ógild id)
-    var taxti = v.taxti ? (v.an_taxta ? 'Enginn taxti í Verðskrá — notaðir ' + tal(v.taxti) + ' kr./klst. (sjálfgefið)' : 'Dagvinnutaxti ' + tal(v.taxti) + ' kr./klst.') : 'Engar rukkanlegar tímaskráningar';
+    var taxti = v.taxti ? (v.an_taxta ? 'Enginn taxti í Verðskrá — notaðir ' + tal(v.taxti) + ' kr./klst. án vsk (sjálfgefið)' : 'Dagvinnutaxti ' + tal(v.taxti) + ' kr./klst. án vsk (' + tal(v.taxti * window.RekstrarVsk.F) + ' með vsk)') : 'Engar rukkanlegar tímaskráningar';
     var t = '<table><tr><th scope="col"></th>' + mans.map(function (m) { return '<th scope="col">' + esc(manNafn(m).slice(0, 3)) + '</th>'; }).join('') + '</tr>' +
       [['Klst.', function (m) { return v.klst[m] ? String(v.klst[m]).replace('.', ',') : ''; }, true], ['Tímavinna kr.', function (m) { return v.hlutir.tima[m]; }], ['Göt stk', function (m) { return v.got[m]; }, true], ['Göt kr.', function (m) { return v.hlutir.got[m]; }],
         ['Reikningsfært (merkt verkstað)', function (m) { return v.reikningsfaert[m]; }], ['Greitt', function (m) { return v.greitt[m]; }], ['Ógreitt', function (m) { return v.ogreitt[m]; }]].map(function (r) {
@@ -665,7 +979,7 @@
     var haus = '<tr><th scope="col">Úr unnu í greitt</th>' + mans.map(function (m) { return '<th scope="col">' + esc(manNafn(m).slice(0, 3)) + '</th>'; }).join('') + '<th scope="col">Samtals</th></tr>';
     function lina(heiti, o, klass, titill) { return '<tr' + (klass ? ' class="' + klass + '"' : '') + '><td' + (titill ? ' title="' + esc(titill) + '"' : '') + '>' + esc(heiti) + '</td>' + mans.map(function (m) { return '<td>' + reit(o[m]) + '</td>'; }).join('') + '<td>' + reit(sumMan(o, mans)) + '</td></tr>'; }
     var gap = {}; mans.forEach(function (m) { gap[m] = s.ogefid[m]; });
-    var rows = lina('Unnið (áætlun)', s.unnid, 'tl-hopur') + lina('Reikningsfært', s.reikningsfaert, '', 'Payday-reikningar PAID/SENT án vsk eftir útgáfudegi') +
+    var rows = lina('Unnið (áætlun)', s.unnid, 'tl-hopur') + lina('Reikningsfært', s.reikningsfaert, '', 'Payday-reikningar PAID/SENT með vsk eftir útgáfudegi') +
       lina('↳ þar af merkt verkstað', med, '', 'invoices.worksite_match til') + lina('↳ þar af án verkstaðar', an.reikningsfaert, '', 'invoices.worksite_match vantar — ekki giskað') +
       lina('Unnið en ekki reikningsfært', gap, 'tl-samtals', 'Unnið − reikningsfært; mínus = reikningsfært umfram unnið (yfirvinna, efni, akstur, samningsverk)') +
       lina('Greitt (eftir greiðsludegi)', s.greitt) + lina('Ógreitt núna (útgefið mánuðinn)', s.ogreitt);
@@ -678,7 +992,7 @@
     if (!d) return;
     var mans = d.manudir.map(function (m) { return m.man; });
     var nu = d.manudir[d.manudir.length - 1];
-    el('tb-undir').textContent = 'Aðeins ' + mans.map(function (m) { return manNafn(m); }).join(', ') + ' (' + manNafn(nu.man) + ' til ' + nu.til.slice(8, 10) + '.' + nu.til.slice(5, 7) + '.) · án vsk · unnið eftir verkstað · smelltu á verkstað til að sjá tíma, taxta og göt';
+    el('tb-undir').textContent = 'Árið ' + nu.man.slice(0, 4) + (nu.til === d.idag ? ' (til ' + nu.til.slice(8, 10) + '.' + nu.til.slice(5, 7) + '.)' : '') + ' · með vsk · unnið eftir verkstað · smelltu á verkstað til að sjá tíma, taxta og göt';
     var pilla = el('tb-pilla'), ok = d.krossathugun && d.krossathugun.unnid_stemmir && d.krossathugun.greitt_stemmir; pilla.hidden = false;
     pilla.className = 'pilla ' + (ok ? 'ok' : 'warn');
     pilla.innerHTML = '<span class="p" style="background:currentColor"></span>' + (ok ? 'Stemmir við „Áunnið virði“ og „Greitt“ í Rekstrarskýrslunni (sömu mánuðir)' : 'STEMMIR EKKI við Rekstrarskýrsluna (sömu mánuðir)');
@@ -695,8 +1009,9 @@
     if (skrun1) { sec.style.setProperty('--tlw', skrun1.clientWidth + 'px'); skrun1.scrollLeft = sl0; }   // breidd nánar-raðar = breidd gluggans (sjá .tl-nanar-i)
     if (fok) { var nyr = sec.querySelector('.tl-takki[data-vk=' + JSON.stringify(fok) + ']'); if (nyr && nyr.focus) { try { nyr.focus({ preventScroll: true }); } catch (e) { nyr.focus(); } } }
     el('tb-skil').innerHTML = [
+      'MEÐ VSK: tölurnar hér eru sýndar með 24 % vsk (án vsk × 1,24). Taxtar í Verðskrá eru án vsk.',
       'UNNIÐ: sama regla og „Áunnið virði Brunahólfs“ hér að ofan — rukkanlegir Tímaveru-tímar × dagvinnutaxti verkstaðarins í Verðskrá (9.951 kr. ef verkstaðinn vantar þar, merkt „án taxta“) + kláruð göt í Ajour (Landspítalinn eftir checked_date × samningsverð, Heklureitur eftir execution_date × verðskrá Heklureits). Summa verkstaða = talan í skýrslunni.',
-      'REIKNINGSFÆRT: Payday-reikningar Brunahólfs (greiddir og sendir) án vsk eftir útgáfudegi; kreditnótur og felldir reikningar jafnast út og eru utan. Verkstaður er aðeins sýndur þar sem worksite_match er skráð á reikninginn — annars „án verkstaðar“.',
+      'REIKNINGSFÆRT: Payday-reikningar Brunahólfs (greiddir og sendir) með vsk eftir útgáfudegi; kreditnótur og felldir reikningar jafnast út og eru utan. Verkstaður er aðeins sýndur þar sem worksite_match er skráð á reikninginn — annars „án verkstaðar“.',
       'GREITT: greiðsludagur í Payday, auk reikninga merktra greiddra í Kröfu yfirliti (innan 120 daga frá útgáfu). ÓGREITT: sendir reikningar sem eru hvorki greiddir né faldir/kláraðir í Kröfu yfirliti, flokkaðir eftir útgáfumánuði.',
       'FYRIRVARAR: Unnið er áætlun, ekki reikningur. Tímavera sýnir aðeins vaktir sem búið er að stimpla út og Ajour berst í lotum, svo nýjustu dagar geta verið ófullir. Landspítalinn er sýndur fyrir 5 % geymslufé.'
     ].map(function (t) { return '<div>' + esc(t) + '</div>'; }).join('');
@@ -709,11 +1024,13 @@
     el('tb-efni').innerHTML = '<div class="tl-dauft">Ómælt — ' + esc(texti) + '. <button type="button" class="tl-takki" id="tb-aftur" style="color:#ff9a45;text-decoration:underline">Reyna aftur</button></div>';
   }
   function hlada(fersk) {
-    if (bid) return bid;
+    arval();
+    if (bid && bidAr === ar) return bid;
     if (!fersk && gogn && Date.now() - sottKl < 60000) { teikna(); return Promise.resolve(); }
+    var bedid = bidAr = ar;
     el('tekjulidir-bh').hidden = false;
     if (!gogn) el('tb-efni').innerHTML = '<div class="tl-dauft">Sæki tekjuliði Brunahólfs …</div>';
-    bid = fetch('/api/tekjulidir-bh', { credentials: 'same-origin', cache: 'no-store', headers: { accept: 'application/json' } })
+    bid = fetch('/api/tekjulidir-bh' + (bedid < NUAR ? '?ar=' + bedid : ''), { credentials: 'same-origin', cache: 'no-store', headers: { accept: 'application/json' } })
       .then(function (r) {
         if (r.status === 401 || r.status === 403) { el('tekjulidir-bh').hidden = true; return null; }          // innskráning/aðgangur: aðalsíðan sér um það
         return r.json().catch(function () { return {}; }).then(function (j) {
@@ -722,14 +1039,16 @@
           return j;
         });
       })
-      .then(function (j) { if (j) { gogn = j; sottKl = Date.now(); teikna(); } })
-      .catch(function (e) { villa((e && e.message) || String(e)); })
-      .then(function () { bid = null; });
+      .then(function (j) { if (j && bedid === ar) { gogn = window.RekstrarVsk.tekjulidirBh(j); sottKl = Date.now(); teikna(); } })
+      .catch(function (e) { if (bedid === ar) villa((e && e.message) || String(e)); })
+      .then(function () { if (bidAr === bedid) bid = null; });
     return bid;
   }
   document.addEventListener('click', function (ev) {
     var t = ev.target && ev.target.closest ? ev.target : null;
     if (!t || !el('tekjulidir-bh') || !el('tekjulidir-bh').contains(t)) return;
+    var a = t.closest('[data-tbar]');
+    if (a) { var v = +a.getAttribute('data-tbar'); if (v !== ar) { ar = v; gogn = null; opin = {}; el('tb-pilla').hidden = true; hlada(); } return; }
     var i = t.closest('#tb-i'); if (i) { var sk = el('tb-skil'); sk.hidden = !sk.hidden; i.setAttribute('aria-expanded', String(!sk.hidden)); return; }
     if (t.closest('#tb-aftur')) { hlada(true); return; }
     var b = t.closest('.tl-takki[data-vk], tr.tl-flokkur'); if (b) { var id = b.getAttribute('data-vk'); opin[id] = !opin[id]; if (gogn) teikna(); }
@@ -779,6 +1098,9 @@
   }
   var kr = function (n) { return n == null ? '–' : String(Math.round(n)).replace(/-/, '−').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
   var dec = function (n) { return n == null ? '–' : Number(n).toFixed(1).replace('.', ','); };
+  // 22.12.2026 (Agnar: „heroboxes sýna með vsk … án vsk lítið undir“): stóra talan á lykilspjöldum er með vsk,
+  // án vsk stendur smátt undir (tölurnar hér eru allar án vsk × 1,24 — sjá RekstrarVsk).
+  var anVsk = function (v) { return el('span', { class: 'anvsk num', text: 'án vsk ' + kr(typeof v === 'number' ? v / window.RekstrarVsk.F : null) + ' kr.' }); };
   var mkr = function (n) { return n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' m' : n >= 1000 ? Math.round(n / 1000) + ' þ.' : kr(n); };
   var pl = function (n, eitt, fleiri) { return n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? eitt : fleiri); };
   var ddmm = function (s) { return s ? s.slice(8, 10) + '.' + s.slice(5, 7) : '–'; };
@@ -799,24 +1121,30 @@
 
   function stada(texti, villa) { var s = $('stada'); s.hidden = !texti; s.textContent = texti || ''; s.className = 'stada' + (villa ? ' villa' : ''); }
 
+  // 11.12.2026 (Agnar: „bæta síðan við rekstrarskýrsluna tekjurnar í ár og síðasta ár"): sér sókn per ár (?ar=YYYY).
+  function arFyrirVal() { var y = Number(idagIso().slice(0, 4)); return val === 'ar' ? y : val === 'sar' ? y - 1 : null; }
+
   function saekja(endurnyja) {
-    var d = dagurFyrirVal();
     document.querySelectorAll('#tvol button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === val)); });
     $('velja-takki').classList.toggle('on', val === 'velja');
     $('velja-texti').textContent = val === 'velja' && valinDagur ? ddmm(valinDagur) : 'Velja dag';
+    if (val === 'cmp') { saekjaCmp(endurnyja); return; }
+    var ar = arFyrirVal();
+    var d = ar ? 'ar' + ar : dagurFyrirVal();
+    var slod = ar ? '/api/rekstrarskyrsla?ar=' + ar : '/api/rekstrarskyrsla?dagur=' + encodeURIComponent(d);
     if (!endurnyja && skyndi[d]) { teikna(skyndi[d]); return; }
     $('efni').classList.add('bida');
     $('sott').textContent = 'Sæki…';
     $('sott').classList.remove('blikk');
     $('uppfaera').classList.add('snyst');
     $('uppfaera').disabled = true;
-    fetch('/api/rekstrarskyrsla?dagur=' + encodeURIComponent(d), { credentials: 'same-origin', cache: 'no-store' })
+    fetch(slod, { credentials: 'same-origin', cache: 'no-store' })
       .then(function (r) {
         if (r.status === 401) { $('efni').hidden = true; $('innskraning').hidden = false; stada(''); $('sott').textContent = ''; $('dagsetning').textContent = 'Innskráning þarf'; return null; }
         return r.json().then(function (j) { if (!r.ok) throw new Error(j && j.villa || ('Villa ' + r.status)); return j; });
       })
       .then(function (j) {
-        if (!j) return; skyndi[d] = j; teikna(j);
+        if (!j) return; j = j.arsham ? window.RekstrarVsk.ar(j) : window.RekstrarVsk.dagur(j); skyndi[d] = j; teikna(j);
         if (endurnyja && j.sott) {
           var t = new Date(j.sott);
           $('sott').textContent = 'Uppfært kl. ' + [t.getUTCHours(), t.getUTCMinutes(), t.getUTCSeconds()].map(function (x) { return String(x).padStart(2, '0'); }).join(':');
@@ -827,12 +1155,122 @@
       .then(function () { $('efni').classList.remove('bida'); $('uppfaera').classList.remove('snyst'); $('uppfaera').disabled = false; });
   }
 
+  // ---- samanburður ára (13.12.2026, Agnar: „tekjuafkomu samanburður milli 2025 og 2026 eftir mánuðum") ----
+  // Sækir TVÖ heil ár (líðandi ár + árið á undan) og ber saman mánuð fyrir mánuð. Notar sömu /api/rekstrarskyrsla?ar=
+  // og sama window.RekstrarVsk.ar() og hin árin — engin ný flokkun, bara sama gagnið sótt tvisvar og borið saman.
+  function saekjaCmp(endurnyja) {
+    var y2 = Number(idagIso().slice(0, 4)), y1 = y2 - 1;
+    var k1 = 'ar' + y1, k2 = 'ar' + y2;
+    if (!endurnyja && skyndi[k1] && skyndi[k2]) { teiknaCmp(skyndi[k1], skyndi[k2], y1, y2); return; }
+    $('efni').classList.add('bida');
+    $('sott').textContent = 'Sæki…';
+    $('sott').classList.remove('blikk');
+    $('uppfaera').classList.add('snyst');
+    $('uppfaera').disabled = true;
+    var saekjaEitt = function (y, k) {
+      if (!endurnyja && skyndi[k]) return Promise.resolve(skyndi[k]);
+      return fetch('/api/rekstrarskyrsla?ar=' + y, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) {
+        if (r.status === 401) { var e = new Error('innskraning'); e.inn = true; throw e; }
+        return r.json().then(function (j) { if (!r.ok) throw new Error(j && j.villa || ('Villa ' + r.status)); return j; });
+      }).then(function (j) { j = window.RekstrarVsk.ar(j); skyndi[k] = j; return j; });
+    };
+    Promise.all([saekjaEitt(y1, k1), saekjaEitt(y2, k2)])
+      .then(function (bæði) {
+        teiknaCmp(bæði[0], bæði[1], y1, y2);
+        if (endurnyja) {
+          var t = new Date(); $('sott').textContent = 'Uppfært kl. ' + [t.getHours(), t.getMinutes(), t.getSeconds()].map(function (x) { return String(x).padStart(2, '0'); }).join(':');
+          $('sott').classList.add('blikk');
+        }
+      })
+      .catch(function (e) {
+        if (e && e.inn) { $('efni').hidden = true; $('innskraning').hidden = false; stada(''); $('sott').textContent = ''; $('dagsetning').textContent = 'Innskráning þarf'; return; }
+        stada('Tölurnar náðust ekki: ' + e.message, true); $('sott').textContent = '';
+      })
+      .then(function () { $('efni').classList.remove('bida'); $('uppfaera').classList.remove('snyst'); $('uppfaera').disabled = false; });
+  }
+  function teiknaCmp(g1, g2, y1, y2) {
+    $('innskraning').hidden = true; $('efni').hidden = false; stada('');
+    $('sott').textContent = 'Sótt ' + klukka(g2.sott);
+    $('efni').classList.remove('arsham');
+    $('toflur').style.removeProperty('--dalkar'); $('toflur').style.removeProperty('--manudir');
+    skLysing(null);
+    $('dagsetning').textContent = 'Samanburður ára · ' + y1 + ' á móti ' + y2 + ' · til ' + ddmm(g2.til) + '.' + y2;
+    var man = ['Jan', 'Feb', 'Mar', 'Apr', 'Maí', 'Jún', 'Júl', 'Ágú', 'Sep', 'Okt', 'Nóv', 'Des'];
+    var hi1 = g1.timabil.length - 1, hi2 = g2.timabil.length - 1;   // vísar á „árið“-dálkinn hvors árs
+
+    // lykilspjöld: heildin beggja ára + breyting
+    var k = $('kort'); k.textContent = '';
+    var deltaSpjald = function (ikon, heiti, v1, v2) {
+      var a = el('article');
+      a.appendChild(el('div', { class: 'hd' }, [el('span', { class: 'ikon', html: svg(ikon) }), heiti]));
+      a.appendChild(el('span', { class: 'gildi num', text: kr(v2) + ' kr.' })); a.appendChild(anVsk(v2));
+      var breyting = v1 ? (v2 - v1) / v1 * 100 : null;
+      if (breyting != null) {
+        var d = el('span', { class: 'delta ' + (breyting >= 0 ? 'upp' : 'nidur'), html: svg(breyting >= 0 ? 'upp' : 'nidur', 13) });
+        d.appendChild(document.createTextNode((breyting >= 0 ? '+' : '') + dec(breyting) + '%'));
+        a.appendChild(d);
+      }
+      a.appendChild(el('span', { class: 'smatt', text: y1 + ': ' + kr(v1) + ' kr.' }));
+      return a;
+    };
+    k.appendChild(deltaSpjald('tot', 'Heildartekjur beggja · ' + y2, g1.badir.tekjur[hi1], g2.badir.tekjur[hi2]));
+    k.appendChild(deltaSpjald('sl', 'Slökkvitæki · tekjur ' + y2, g1.sl.samtals[hi1], g2.sl.samtals[hi2]));
+    k.appendChild(deltaSpjald('bh', 'Brunahólf · áunnið virði ' + y2, g1.bh.virdi[hi1], g2.bh.virdi[hi2]));
+    $('sulur').innerHTML = ''; $('merki').innerHTML = '';
+
+    // samanburðartöflur: ein blokk per mælikvarði, mánuður fyrir mánuð, báðir ár + breyting
+    var w = $('toflur'); w.textContent = '';
+    var blokk = function (heiti, undir, g1v, g2v) {
+      var rows = man.map(function (nafn, i) {
+        var v1 = g1v[i], v2 = g2v[i], d = (v1 || v2) ? v2 - v1 : null, p = v1 ? d / v1 * 100 : null;
+        return el('tr', null, [
+          el('td', { text: nafn }),
+          el('td', { class: 'num', text: kr(v1) }),
+          el('td', { class: 'num', text: kr(v2) }),
+          el('td', { class: 'num' + (d == null ? ' ekkert' : d >= 0 ? ' upp' : ' nidur'), text: d == null ? '–' : (d >= 0 ? '+' : '') + kr(d) }),
+          el('td', { class: 'num' + (p == null ? ' ekkert' : p >= 0 ? ' upp' : ' nidur'), text: p == null ? '–' : (p >= 0 ? '+' : '') + dec(p) + '%' })
+        ]);
+      });
+      var vA1 = g1v[hi1], vA2 = g2v[hi2], dA = vA2 - vA1, pA = vA1 ? dA / vA1 * 100 : null;
+      rows.push(el('tr', null, [
+        el('td', { text: 'Árið samtals' }),
+        el('td', { class: 'num', text: kr(vA1) }), el('td', { class: 'num', text: kr(vA2) }),
+        el('td', { class: 'num' + (dA >= 0 ? ' upp' : ' nidur'), text: (dA >= 0 ? '+' : '') + kr(dA) }),
+        el('td', { class: 'num' + (pA == null ? ' ekkert' : pA >= 0 ? ' upp' : ' nidur'), text: pA == null ? '–' : (pA >= 0 ? '+' : '') + dec(pA) + '%' })
+      ]));
+      var thead = el('thead', null, [el('tr', null, [
+        el('th', { text: '' }), el('th', { text: y1 }), el('th', { text: y2 }), el('th', { text: 'Breyting' }), el('th', { text: '%' })
+      ])]);
+      var tbl = el('table', { class: 'cmp-tafla', role: 'table', 'aria-label': heiti + ' ' + y1 + ' og ' + y2 }, [thead, el('tbody', null, rows)]);
+      var s = el('section', { class: 'spjald cmp-blokk' });
+      s.appendChild(el('div', { class: 'tafla-haus' }, [el('h2', { text: heiti }), el('span', { class: 'lysing', text: undir })]));
+      s.appendChild(el('div', { class: 'cmp-skrun' }, [tbl]));
+      return s;
+    };
+    w.appendChild(blokk('Heildartekjur beggja', 'Slökkvitæki + Brunahólf · kr. með vsk', g1.badir.tekjur, g2.badir.tekjur));
+    w.appendChild(blokk('Slökkvitæki · tekjur', 'appið + Stólpi · kr. með vsk', g1.sl.samtals, g2.sl.samtals));
+    var TG1 = g1.sl.tegundir, TG2 = g2.sl.tegundir;
+    if (TG1 && TG2) {
+      w.appendChild(blokk('Slökkvitæki · úttektir', 'ársþjónusta · kr. með vsk', TG1.uttekt, TG2.uttekt));
+      w.appendChild(blokk('Slökkvitæki · búðarsala', 'afgreiðsla og vörusala · kr. með vsk', TG1.bud, TG2.bud));
+      if (TG1.kerfi.some(Boolean) || TG2.kerfi.some(Boolean)) w.appendChild(blokk('Slökkvitæki · brunakerfi', 'brunakerfi og slökkvikerfi · kr. með vsk', TG1.kerfi, TG2.kerfi));
+    }
+    w.appendChild(blokk('Brunahólf · áunnið virði', 'tímar + göt · kr. með vsk', g1.bh.virdi, g2.bh.virdi));
+
+    var h = $('heimildir'); h.textContent = '';
+    h.appendChild(el('div', { class: 'heimild' }, [el('span', { class: 'hv', text: y1 + ' er heilt almanaksár; ' + y2 + ' er til ' + ddmm(g2.til) + ' — mánuðir eftir það ári eru ekki hér.' })]));
+  }
+
   // ---- teikning ----
   function teikna(g) {
-    var hi = dalkur();
-    var erIdag = g.dagur === g.idag;
     $('innskraning').hidden = true; $('efni').hidden = false; stada('');
     $('sott').textContent = 'Sótt ' + klukka(g.sott);
+    $('efni').classList.toggle('arsham', !!g.arsham);
+    $('toflur').style.removeProperty('--dalkar');
+    if (g.arsham) { teiknaAr(g); return; }
+    skLysing(null);
+    var hi = dalkur();
+    var erIdag = g.dagur === g.idag;
     var t = g.timabil;
     var dagsHeiti = { vika: 'Þessi vika', svika: 'Síðasta vika', man: 'Þessi mánuður', sman: 'Síðasti mánuður' }[val];
     var dd = new Date(g.dagur + 'T00:00:00Z');
@@ -849,7 +1287,76 @@
     try { if (window.RekstrarTekjulidirBh) window.RekstrarTekjulidirBh.hlada(); } catch (e) { /* ... ekki heldur Brunahólfs-kaflinn */ }
   }
 
+  // ---- 11.12.2026: þrívídd (Agnar: „much more quality and details, depth, 3d effect") ----
+  // Kveikt með class="d3" á <html>; án hans teiknast allt flatt eins og áður (sjá CSS-blokkina 11.12.2026).
+  var D3 = document.documentElement.classList.contains('d3');
+  // Sviðið í Tekjuskiptingu: bakveggur með 0–100 % línum, pallur og brún hans. Súlurnar koma á eftir.
+  function svid(sulur) {
+    sulur.textContent = '';
+    sulur.classList.toggle('s3d', D3);
+    if (!D3) return;
+    var v = el('div', { class: 'veggur', 'aria-hidden': 'true' });
+    [100, 75, 50, 25, 0].forEach(function (p) { v.appendChild(el('i', { style: 'bottom:' + p + '%' }, [el('span', { text: p + ' %' })])); });
+    sulur.appendChild(v);
+    sulur.appendChild(el('div', { class: 'golf', 'aria-hidden': 'true' }));
+    sulur.appendChild(el('div', { class: 'kantur', 'aria-hidden': 'true' }));
+  }
+  // Ein súla. Hæð hvers hluta er sama formúla og áður (hlutur ÷ summa, neikvætt klippt við 0). Í þrívídd er hluta sem er
+  // 0 % sleppt (annars fengi hann hlið og lok) og efsti hlutinn fær lokið (.efst). Hlutfallstalan á hlutanum er SAMA
+  // formúla og í skýringunni (hlutur ÷ summa, óklippt); henni er sleppt ef einhver stofn er neikvæður, því þá víkja þær.
+  function sulaEl(STOFNAR, i, o) {
+    var tot = STOFNAR.reduce(function (a, s) { return a + Math.max(s[1][i], 0); }, 0);
+    var summa = STOFNAR.reduce(function (a, s) { return a + s[1][i]; }, 0);
+    var hreint = STOFNAR.every(function (s) { return s[1][i] >= 0; });
+    var stafli = el('div', { class: 'stafli' + (tot > 0 ? '' : ' tom') });   // tom = tómt gler, engin málmáferð (21.11)
+    var efst = true;
+    STOFNAR.slice().reverse().forEach(function (s) {
+      var hl = tot > 0 ? Math.max(s[1][i], 0) / tot * 100 : 0;
+      if (D3 && !(hl > 0)) return;
+      var d = el('div', { style: 'height:' + hl.toFixed(2) + '%;background:' + s[2] });
+      if (D3) d.className = 'hl' + (efst ? ' efst' : '');
+      if (D3 && hreint && summa > 0 && hl >= 9) d.appendChild(el('b', { class: 'hlf num', text: Math.round(s[1][i] / summa * 100) + ' %' }));
+      stafli.appendChild(d); efst = false;
+    });
+    return { tot: tot, el: el('div', { class: 'sula' + (o.valin ? ' valin' : ''), title: o.heiti + ' · ' + STOFNAR.map(function (s) { return s[0] + ' ' + kr(s[1][i]) + ' kr.'; }).join(' · ') },
+      [el('span', { class: 'tot num', text: tot > 0 ? o.snid(tot) : '0' }), stafli]) };
+  }
+  // Lína í skýringunni: --hl er sama hlutfall og prósentan sem stendur í línunni (strikið undir), --lit er litur stofnsins.
+  function skLina(s, hi, selTot) {
+    var hl = selTot > 0 ? Math.max(0, Math.min(100, s[1][hi] / selTot * 100)) : 0;
+    return el('div', D3 ? { class: 'lina', style: '--hl:' + hl.toFixed(1) + '%;--lit:' + s[2] } : { class: 'lina' }, [el('span', { class: 'ferningur', style: 'background:' + s[2] }), el('span', { class: 'nafn', text: s[0] }),
+      el('span', { class: 'upph num', text: kr(s[1][hi]) + ' kr.' }), el('span', { class: 'pct num', text: selTot > 0 ? Math.round(s[1][hi] / selTot * 100) + ' %' : '–' })]);
+  }
+
   var sparkNr = 0;
+  // Línurit í þrívídd: sama lína og spark() (framlínan), plús borði aftur og upp til hægri (lokið), vikustrik á dagaröð og
+  // hæsti punkturinn merktur með gildi og degi. Eina talan sem bætist við er hámark raðarinnar sem línan sýnir þegar.
+  // ATH: röðin er síðustu 30 dagar (eða mánuðir ársins), EKKI valda tímabilið — þess vegna stendur „Hæsti dagur“ með dagsetningu.
+  function skjar(gildi, merki, vikur) {
+    var n = gildi.length, hm = Math.max.apply(null, gildi), max = hm || 1;
+    var DX = 1.6, DY = 2.8, B = 120 - DX;
+    var X = function (i) { return i * B / Math.max(n - 1, 1); }, Y = function (v) { return 34 - v / max * 30; };
+    var fr = gildi.map(function (v, i) { return X(i).toFixed(1) + ',' + Y(v).toFixed(1); });
+    var bak = gildi.map(function (v, i) { return (X(i) + DX).toFixed(1) + ',' + (Y(v) - DY).toFixed(1); });
+    var id = 'spk' + (++sparkNr), strik = '';
+    if (vikur) for (var k = n - 8; k > 0; k -= 7) strik += '<line class="vk" x1="' + X(k).toFixed(1) + '" y1="3" x2="' + X(k).toFixed(1) + '" y2="34"/>';
+    var w = el('div', { class: 'skjar' });
+    var t = el('div', { class: 'skjar-t' });
+    var m = el('div', { class: 'skjar-m', html: '<svg class="spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6702" stop-opacity=".55"/><stop offset="1" stop-color="#ff6702" stop-opacity="0"/></linearGradient></defs>' +
+      strik + '<line class="grunnur" x1="0" y1="34.5" x2="120" y2="34.5"/>' +
+      '<polygon class="lok" points="' + fr.join(' ') + ' ' + bak.slice().reverse().join(' ') + '"/>' +
+      '<polygon points="0,36 ' + fr.join(' ') + ' ' + B.toFixed(1) + ',36" fill="url(#' + id + ')"/>' +
+      '<polyline class="bakl" points="' + bak.join(' ') + '"/><polyline class="framl" points="' + fr.join(' ') + '"/></svg>' });
+    var im = gildi.indexOf(hm);
+    if (n > 1 && hm > 0) {
+      var x = X(im) / 120 * 100;
+      m.appendChild(el('i', { class: 'hp', style: 'left:' + x.toFixed(1) + '%;top:' + (Y(hm) / 36 * 100).toFixed(1) + '%' }));
+      t.appendChild(el('span', { class: 'ht num' + (x < 30 ? ' l' : x > 70 ? ' r' : ''), style: x < 30 || x > 70 ? '' : 'left:' + x.toFixed(1) + '%',
+        text: (vikur ? 'Hæsti dagur ' : 'Hæsti mánuður ') + mkr(hm) + (merki && merki[im] ? ' · ' + merki[im] : '') }));
+    }
+    w.appendChild(t); w.appendChild(m);
+    return w;
+  }
   function spark(gildi) {
     var max = Math.max.apply(null, gildi) || 1;
     var pts = gildi.map(function (v, i) { return (i * 120 / Math.max(gildi.length - 1, 1)).toFixed(1) + ',' + (34 - v / max * 30).toFixed(1); });
@@ -880,12 +1387,13 @@
     var lidid = 0;
     if (hi === 3) { var d0 = new Date(t[3].fra + 'T00:00:00Z'), dim = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 0)).getUTCDate(); lidid = Math.round(Number(t[3].til.slice(8, 10)) / dim * 100); }
     var rod = g.rod || [];
+    var dagar = rod.map(function (r) { return ddmm(r.d); });
     var spjald = function (ikon, heiti, gildi, d, sparkGildi, smatt) {
       var a = el('article');
       a.appendChild(el('div', { class: 'hd' }, [el('span', { class: 'ikon', html: svg(ikon) }), heiti]));
-      a.appendChild(el('span', { class: 'gildi num', text: kr(gildi) + ' kr.' }));
+      a.appendChild(el('span', { class: 'gildi num', text: kr(gildi) + ' kr.' })); a.appendChild(anVsk(gildi));
       if (d) a.appendChild(d);
-      if (sparkGildi) a.appendChild(el('div', { class: 'skjar', html: spark(sparkGildi) }));
+      if (sparkGildi) a.appendChild(D3 ? skjar(sparkGildi, dagar, true) : el('div', { class: 'skjar', html: spark(sparkGildi) }));
       a.appendChild(el('span', { class: 'smatt', text: smatt }));
       return a;
     };
@@ -909,12 +1417,14 @@
       dec(g.bh.klst[hi]) + ' rukkanlegar klst.' + (ofullt[hi] ? ' · göt ófull (Ajour til ' + ddmm(ajourTil) + ')' : '')));
     var a = el('article');
     a.appendChild(el('div', { class: 'hd' }, [el('span', { class: 'ikon', html: svg('inn') }), 'Greitt til okkar · bæði félög']));
-    a.appendChild(el('span', { class: 'gildi num', text: kr(g.badir.inn[hi]) + ' kr.' }));
-    a.appendChild(el('div', { class: 'sundur' }, [
-      el('div', null, [el('span', { text: 'Verslun · kort og reiðufé' }), el('span', { class: 'num', text: kr(g.sl.verslun[hi]) })]),
-      el('div', null, [el('span', { text: 'Kröfur Slökkvitækis' }), el('span', { class: 'num', text: kr(g.sl.greitt[hi]) })]),
-      el('div', null, [el('span', { text: 'Kröfur Brunahólfs' }), el('span', { class: 'num', text: kr(g.bh.greitt[hi]) })])
-    ]));
+    a.appendChild(el('span', { class: 'gildi num', text: kr(g.badir.inn[hi]) + ' kr.' })); a.appendChild(anVsk(g.badir.inn[hi]));
+    // 11.12.2026: þrískiptur mælir úr SÖMU þremur tölum og línurnar fyrir neðan (breidd = hlutur af summu þeirra)
+    var greitt = [['v', 'Verslun · kort og reiðufé', g.sl.verslun[hi]], ['s', 'Kröfur Slökkvitækis', g.sl.greitt[hi]], ['b', 'Kröfur Brunahólfs', g.bh.greitt[hi]]];
+    var greittAlls = greitt.reduce(function (s, h) { return s + Math.max(h[2], 0); }, 0);
+    if (D3 && greittAlls > 0) a.appendChild(el('div', { class: 'maelir', 'aria-hidden': 'true' }, greitt.map(function (h) {
+      return h[2] > 0 ? el('i', { class: 'm-' + h[0], style: 'flex:' + (h[2] / greittAlls * 100).toFixed(2) + ' 1 0%' }) : null; })));
+    a.appendChild(el('div', { class: 'sundur' }, greitt.map(function (h) {
+      return el('div', null, [el('span', null, [D3 ? el('i', { class: 'pk m-' + h[0], 'aria-hidden': 'true' }) : null, h[1]]), el('span', { class: 'num', text: kr(h[2]) })]); })));
     var m = g.timabil[3];
     a.appendChild(el('span', { class: 'fotur', text: MAN[new Date(m.fra + 'T00:00:00Z').getUTCMonth()].replace(/^./, function (c) { return c.toUpperCase(); }) + ' til þessa: ' + kr(g.badir.inn[3]) + ' kr.' }));
     k.appendChild(a);
@@ -923,16 +1433,13 @@
   function teiknaSkiptingu(g, hi, ofullt, ajourTil) {
     var STOFNAR = [['Slökkvitæki · sala', g.sl.tekjur, LITIR.sl], ['Brunahólf · tímar', g.bh.tima, LITIR.tim], ['Landspítalinn · göt', g.bh.lshV, LITIR.lsh], ['Heklureitur · göt', g.bh.hekV, LITIR.hek]];
     var heiti = g.timabil.map(function (p, i) { return i === 0 ? p.heiti.n : ['', 'Vikan', 'Síð. vika', p.heiti.n.slice(0, 3).charAt(0) + p.heiti.n.slice(1, 3).toLowerCase() + '.'][Math.min(i, 3)]; });
-    var sulur = $('sulur'), merki = $('merki'); sulur.textContent = ''; merki.textContent = '';
+    var sulur = $('sulur'), merki = $('merki'); svid(sulur); merki.textContent = '';
     var lysing = [];
     g.timabil.forEach(function (p, i) {
-      var tot = STOFNAR.reduce(function (a, s) { return a + Math.max(s[1][i], 0); }, 0);
-      var stafli = el('div', { class: 'stafli' + (tot > 0 ? '' : ' tom') });   // tom = tómt gler, engin málmáferð (21.11)
-      STOFNAR.slice().reverse().forEach(function (s) { stafli.appendChild(el('div', { style: 'height:' + (tot > 0 ? (Math.max(s[1][i], 0) / tot * 100).toFixed(2) : 0) + '%;background:' + s[2] })); });
-      sulur.appendChild(el('div', { class: 'sula' + (i === hi ? ' valin' : ''), title: heiti[i] + ' · ' + STOFNAR.map(function (s) { return s[0] + ' ' + kr(s[1][i]) + ' kr.'; }).join(' · ') },
-        [el('span', { class: 'tot num', text: tot > 0 ? mkr(tot) : '0' }), stafli]));
+      var su = sulaEl(STOFNAR, i, { valin: i === hi, heiti: heiti[i], snid: mkr });
+      sulur.appendChild(su.el);
       merki.appendChild(el('div', { class: i === hi ? 'valin' : '' }, [el('span', { class: 'n', text: heiti[i] }), el('span', { class: 's' + (ofullt[i] ? ' warn' : ''), text: ofullt[i] ? 'ófullt' : '' })]));
-      lysing.push(heiti[i] + ' ' + kr(tot) + ' kr.');
+      lysing.push(heiti[i] + ' ' + kr(su.tot) + ' kr.');
     });
     sulur.setAttribute('aria-label', 'Tekjuskipting eftir tímabilum: ' + lysing.join(', '));
     var pilla = $('ajour-pilla');
@@ -943,10 +1450,7 @@
     var p = g.timabil[hi];
     var selTot = STOFNAR.reduce(function (a, s) { return a + s[1][hi]; }, 0);
     sk.appendChild(el('span', { class: 'titill', text: (['', 'ÞESSI VIKA', 'SÍÐASTA VIKA', 'ÞESSI MÁNUÐUR', 'SÍÐASTI MÁNUÐUR'][hi] || (g.dagur === g.idag ? 'Í DAG' : 'DAGURINN')) + ' · ' + (p.fra === p.til ? ddmm(p.fra) : ddmm(p.fra) + '–' + ddmm(p.til)) }));
-    STOFNAR.forEach(function (s) {
-      sk.appendChild(el('div', { class: 'lina' }, [el('span', { class: 'ferningur', style: 'background:' + s[2] }), el('span', { class: 'nafn', text: s[0] }),
-        el('span', { class: 'upph num', text: kr(s[1][hi]) + ' kr.' }), el('span', { class: 'pct num', text: selTot > 0 ? Math.round(s[1][hi] / selTot * 100) + ' %' : '–' })]));
-    });
+    STOFNAR.forEach(function (s) { sk.appendChild(skLina(s, hi, selTot)); });
     // Samtals = sama tala og spjaldið „Heildartekjur beggja" (summa námundaðra hluta gat munað 1 kr.).
     sk.appendChild(el('div', { class: 'samtals' }, [el('span', { text: 'Samtals' }), el('span', { class: 'num', text: kr(g.badir.tekjur[hi]) + ' kr.' }), el('span')]));
   }
@@ -995,13 +1499,13 @@
     var ajourMerki = ofullt.some(Boolean) ? 'Skráningar ná til ' + ddmm(ajourTil) + ' · nýrri dagar vantar' : '';
     var golfOfull = ofullt.map(function (x) { return x ? 'göt ófull' : ''; });
     var w = $('toflur'); w.textContent = '';
-    w.appendChild(tafla('badir', 'Bæði félög', 'Fjárhæðir í kr. án vsk · súlur bera saman mánuði', [
+    w.appendChild(tafla('badir', 'Bæði félög', 'Fjárhæðir í kr. með vsk · súlur bera saman mánuði', [
       rod('Heildartekjur beggja', 'Slökkvitæki + Brunahólf', g.badir.tekjur, { alls: true, undir: golfOfull }),
       rod('Slökkvitæki · tekjur', 'lokaðar sölur', g.sl.tekjur),
       rod('Brunahólf · áunnið virði', 'tímar + göt', g.bh.virdi, { ajour: true }),
       rod('Greitt til okkar', 'verslun + greiddar kröfur', g.badir.inn)
     ]));
-    w.appendChild(tafla('sl', 'Slökkvitæki', 'Fjárhæðir í kr. án vsk', [
+    w.appendChild(tafla('sl', 'Slökkvitæki', 'Fjárhæðir í kr. með vsk', [
       hopur('SALA'),
       rod('Greitt í verslun', 'kort og reiðufé', g.sl.verslun),
       rod('Sett í kröfu', 'sölur á reikning', g.sl.krafa, { undir: fjoldi(g.sl.reikn, 'reikningur', 'reikningar') }),
@@ -1016,7 +1520,7 @@
       rod('Kröfur greiddar til okkar', 'Payday', g.sl.greitt, { undir: fjoldi(g.sl.greittN, 'greiðsla', 'greiðslur') }),
       rod('Heildartekjur Slökkvitækis', 'tekjuregla', g.sl.tekjur, { alls: true })
     ]));
-    w.appendChild(tafla('bh', 'Brunahólf', 'Fjárhæðir í kr. án vsk', [
+    w.appendChild(tafla('bh', 'Brunahólf', 'Fjárhæðir í kr. með vsk', [
       hopur('VINNA'),
       rod('Rukkanlegir tímar', 'klst. úr Tímaveru', g.bh.klst, { snid: dec }),
       rod('Virði tíma', 'klst. × taxti', g.bh.tima),
@@ -1048,6 +1552,118 @@
     lina('Tímavera', 'Nýjasti dagur ' + ddmm(tv.nyjast) + ' · sótt ' + klukka(tv.innlestur), !gamalt(tv.nyjast, 3));
     lina('Ajour', 'Nýjasta skráning ' + ddmm(aj.nyjast) + ' · innlestur ' + klukka(aj.innlestur), !gamalt(aj.nyjast, 2));
     lina('Kröfu yfirlit · bókun', 'Rauntími · sent til bókunar', true);
+  }
+
+  // ---- Árið (11.12.2026) ----
+  // Aðeins TEKJUR: lykiltölur, tekjuskipting mánaðanna og ein tafla. Greiðslur, verkstæði og úttektir eru ekki til aftur í
+  // tímann (Payday Slökkvitækis frá 07.2026, appið frá 05.2026) og eru því ekki sýndar hér — aldrei 0 sem þýðir „ómælt".
+  // Síðasti dálkurinn er árið = summa mánaðanna (reiknuð í fallinu).
+  // 12–13 súlur á 375 px síma eru ~21 px: heildin í heilum milljónum (eða einum aukastaf undir 10 m) svo merkin skarist ekki
+  function milljonir(n) { var m = n / 1e6; return (m >= 10 ? String(Math.round(m)) : m.toFixed(1).replace('.', ',')); }
+  var SK_LYSING = null;
+  function skLysing(texti) { var e = document.querySelector('#sk-h + .lysing'); if (!e) return; if (SK_LYSING == null) SK_LYSING = e.textContent; e.textContent = texti || SK_LYSING; }
+  function teiknaAr(g) {
+    var t = g.timabil, hi = t.length - 1, man = t.slice(0, hi);
+    var arTexti = (g.til === g.ar + '-12-31' ? 'Síðasta ár' : 'Þetta ár') + ' · ' + ddmm(g.fra) + '–' + ddmm(g.til) + '.' + g.ar;
+    $('dagsetning').textContent = arTexti;
+    var ajourTil = g.ferskleiki && g.ferskleiki.ajour && g.ferskleiki.ajour.nyjast;
+    var ofullt = t.map(function (p, i) { return i < hi && ((p.fra < '2025-03-12') || (!!ajourTil && p.til > ajourTil)); });
+    var slAlls = g.sl.samtals;
+
+    // lykiltölur
+    var k = $('kort'); k.textContent = '';
+    var manNofn = man.map(function (p) { return p.heiti.n.toLowerCase(); });
+    var spjald = function (ikon, heiti, gildi, sparkGildi, smatt) {
+      var a = el('article');
+      a.appendChild(el('div', { class: 'hd' }, [el('span', { class: 'ikon', html: svg(ikon) }), heiti]));
+      a.appendChild(el('span', { class: 'gildi num', text: kr(gildi) + ' kr.' })); a.appendChild(anVsk(gildi));
+      if (sparkGildi && sparkGildi.length > 1) a.appendChild(D3 ? skjar(sparkGildi, manNofn, false) : el('div', { class: 'skjar', html: spark(sparkGildi) }));
+      a.appendChild(el('span', { class: 'smatt', text: smatt }));
+      return a;
+    };
+    k.appendChild(spjald('tot', 'Heildartekjur beggja · ' + g.ar, g.badir.tekjur[hi], g.badir.tekjur.slice(0, hi), 'Mánuð fyrir mánuð · Slökkvitæki + Brunahólf'));
+    // sölutegundir Slökkvitækis (13.12.2026): úttektir · brunakerfi · búðarsala · óflokkað, app og Stólpi saman
+    var TG = g.sl.tegundir || null;
+    var tgTil = function (k) { return !!TG && (TG[k] || []).some(function (v) { return v !== 0; }); };
+    k.appendChild(spjald('sl', 'Slökkvitæki · tekjur ' + g.ar, slAlls[hi], slAlls.slice(0, hi),
+      TG ? 'Úttektir ' + kr(TG.uttekt[hi]) + ' kr. · búðarsala ' + kr(TG.bud[hi]) + ' kr.'
+         : 'App ' + kr(g.sl.tekjur[hi]) + ' kr. · eldra kerfi (Stólpi) ' + kr(g.sl.stolpi[hi]) + ' kr.'));
+    k.appendChild(spjald('bh', 'Brunahólf · áunnið virði ' + g.ar, g.bh.virdi[hi], g.bh.virdi.slice(0, hi),
+      dec(g.bh.klst[hi]) + ' rukkanlegar klst.' + (ofullt.some(Boolean) ? ' · göt ófull í sumum mánuðum' : '')));
+
+    // tekjuskipting eftir mánuðum (árið í skýringunni)
+    var SL_STOFNAR = TG
+      ? [['Slökkvitæki · úttektir', TG.uttekt, LITIR.sl], ['Slökkvitæki · brunakerfi', TG.kerfi, JOFN('#b0485a', '#8a3243')],
+         ['Slökkvitæki · búðarsala', TG.bud, JOFN('#d98d97', '#b46a75')], ['Slökkvitæki · óflokkað', TG.oflokkad, JOFN('#7d6d73', '#5c4f54')]]
+          .filter(function (st, i) { return i === 0 || i === 2 || st[1].some(function (v) { return v !== 0; }); })
+      : [['Slökkvitæki · app', g.sl.tekjur, LITIR.sl], ['Slökkvitæki · Stólpi', g.sl.stolpi, JOFN('#c9727e', '#a2505c')]];
+    var STOFNAR = SL_STOFNAR.concat([
+      ['Brunahólf · tímar', g.bh.tima, LITIR.tim], ['Landspítalinn · göt', g.bh.lshV, LITIR.lsh], ['Heklureitur · göt', g.bh.hekV, LITIR.hek]]);
+    var sulur = $('sulur'), merki = $('merki'); svid(sulur); merki.textContent = '';
+    var lysing = [];
+    man.forEach(function (p, i) {
+      sulur.appendChild(sulaEl(STOFNAR, i, { valin: false, heiti: p.heiti.n, snid: milljonir }).el);
+      merki.appendChild(el('div', null, [el('span', { class: 'n', text: p.heiti.n.charAt(0) + p.heiti.n.slice(1).toLowerCase() }), el('span', { class: 's' + (ofullt[i] ? ' warn' : ''), text: ofullt[i] ? 'ófullt' : '' })]));
+      lysing.push(p.heiti.n + ' ' + kr(g.badir.tekjur[i]) + ' kr.');
+    });
+    sulur.setAttribute('aria-label', 'Tekjur eftir mánuðum ' + g.ar + ': ' + lysing.join(', '));
+    skLysing('Hlutur hvers tekjustofns í hverjum mánuði · heildin efst á súlu í milljónum kr.');
+    var pilla = $('ajour-pilla');
+    pilla.hidden = !ofullt.some(Boolean);
+    pilla.innerHTML = svg('vidv', 13, 'var(--warn)', 2.5);
+    pilla.appendChild(document.createTextNode('Göt úr Ajour ófull í sumum mánuðum'));
+    var sk = $('skyring'); sk.textContent = '';
+    var selTot = STOFNAR.reduce(function (a, s) { return a + s[1][hi]; }, 0);
+    sk.appendChild(el('span', { class: 'titill', text: 'ÁRIÐ ' + g.ar + ' · ' + ddmm(g.fra) + '–' + ddmm(g.til) }));
+    STOFNAR.forEach(function (s) { sk.appendChild(skLina(s, hi, selTot)); });
+    sk.appendChild(el('div', { class: 'samtals' }, [el('span', { text: 'Samtals' }), el('span', { class: 'num', text: kr(g.badir.tekjur[hi]) + ' kr.' }), el('span')]));
+
+    // tafla: mánuðirnir + árið
+    var w = $('toflur'); w.textContent = '';
+    w.style.setProperty('--dalkar', String(t.length));
+    w.style.setProperty('--manudir', String(hi));
+    var rod = function (heiti, undir, gildi, o) {
+      o = o || {};
+      var f = o.snid || kr;
+      var max = Math.max.apply(null, gildi.slice(0, hi).concat([0]));
+      var r = el('div', { class: 'rod ' + (o.alls ? 'alls' : 'lina') + (o.undir ? ' thar-af' : ''), role: 'row' });   // ekki klasinn „undir“: hann er ljós undirtitill í hausnum
+      r.appendChild(el('div', { class: 'heiti', role: 'rowheader' }, [el('b', { text: heiti }), el('span', { text: undir })]));
+      gildi.forEach(function (v, i) {
+        var c = el('div', { class: 'reitur' + (i === hi ? ' val' : ''), role: 'cell' });
+        var breidd = (i < hi && max > 0 && v > 0) ? Math.round(v / max * 100) : 0;
+        if (breidd) c.appendChild(el('span', { class: 'sulubak', 'aria-hidden': 'true' }, [el('i', { style: 'width:' + breidd + '%' })]));
+        c.appendChild(el('span', { class: 't num', text: f(v) }));
+        if (o.ajour && ofullt[i]) c.appendChild(el('span', { class: 'u warn', text: 'ófullt' }));
+        r.appendChild(c);
+      });
+      return r;
+    };
+    var haus = el('div', { class: 'rod haus', role: 'row' }, [el('div', { role: 'columnheader' }, [el('span', { class: 'n', text: 'TEKJUR ' + g.ar })])]);
+    t.forEach(function (p, i) { haus.appendChild(el('div', { role: 'columnheader', class: i === hi ? 'val' : '' }, [el('span', { class: 'n', text: p.heiti.n }), el('span', { class: 's', text: p.heiti.s })])); });
+    var s = el('section', { class: 'spjald', 'aria-label': 'Tekjur ' + g.ar + ' eftir mánuðum' });
+    s.appendChild(el('div', { class: 'tafla-haus' }, [el('h2', { html: svg('badir', 18, 'var(--orange-hi)') }, ['Tekjur ' + g.ar + ' eftir mánuðum']), el('span', { class: 'lysing', text: 'Fjárhæðir í kr. með vsk · síðasti dálkur er árið' })]));
+    s.appendChild(el('div', { class: 'skrun' }, [el('div', { class: 'tafla', role: 'table', 'aria-label': 'Tekjur ' + g.ar }, [haus,
+      rod('Heildartekjur beggja', 'Slökkvitæki + Brunahólf', g.badir.tekjur, { alls: true }),
+      rod('Slökkvitæki · tekjur', 'appið + eldra kerfi', slAlls, { alls: true }),
+      TG ? rod('Úttektir', 'ársþjónusta: reikningur með akstri eða skýrslugerð', TG.uttekt, { undir: true }) : null,
+      tgTil('kerfi') ? rod('Brunakerfi', 'brunakerfi og slökkvikerfi', TG.kerfi, { undir: true }) : null,
+      TG ? rod('Búðarsala', 'afgreiðsla og vörusala', TG.bud, { undir: true }) : null,
+      tgTil('oflokkad') ? rod('Óflokkað', [g.sl.stolpi_oflokkad_n ? g.sl.stolpi_oflokkad_n + ' ólesnir reikningar úr Stólpa' : '', g.sl.tekjur[hi] ? 'sölur án sölutegundar í appinu' : ''].filter(Boolean).join(' · ') || 'sölutegund vantar', TG.oflokkad, { undir: true }) : null,
+      rod('Slökkvitæki · sala í appinu', 'lokaðar sölur · mánuður = söludagur', g.sl.tekjur),
+      rod('Slökkvitæki · eldra kerfi', 'Stólpi · upphæð með vsk', g.sl.stolpi),
+      rod('Rukkanlegir tímar', 'klst. úr Tímaveru', g.bh.klst, { snid: dec }),
+      rod('Brunahólf · virði tíma', 'klst. × taxti', g.bh.tima),
+      rod('Landspítalinn · göt', 'samningstaxti', g.bh.lshV, { ajour: true }),
+      rod('Heklureitur · göt', 'verð eftir stærð', g.bh.hekV, { ajour: true }),
+      rod('Brunahólf · áunnið virði', 'tímar + göt', g.bh.virdi, { alls: true, ajour: true })
+    ].filter(Boolean))]));
+    w.appendChild(s);
+
+    // fyrirvarar í stað ferskleika (sá kafli lýsir deginum)
+    var h = $('heimildir'); h.textContent = '';
+    (g.fyrirvarar || []).forEach(function (f) { h.appendChild(el('div', { class: 'heimild' }, [el('span', { class: 'hv', text: f })])); });
+    try { if (window.RekstrarTekjulidir) window.RekstrarTekjulidir.hlada(); } catch (e) { /* má ekki fella árið */ }
+    try { if (window.RekstrarTekjulidirBh) window.RekstrarTekjulidirBh.hlada(); } catch (e) { /* ... */ }
   }
 
   // ---- atburðir ----

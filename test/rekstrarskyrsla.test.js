@@ -468,3 +468,179 @@ test('rekstur-yfirlit (Fjármála-yfirlit): gegnumstreymi á slokkvitaeki — a�
   assert.match(fj, /id="fy-rekstur"/); assert.match(fj, /fetch\('\/api\/rekstur-yfirlit'/); assert.match(fj, /render\(d, nlsh, Date\.now\(\)\);\s*fyReksturHlada\(\);/);
   assert.match(fj, /ómælt — '\+esc/, 'ómælt með ástæðu'); assert.match(fj, /félögin aldrei lögð saman/);
 });
+
+// ---- Árið (11.12.2026, Agnar: „tekjurnar í ár og síðasta ár") ----
+test('arid: mánuðir til dags + árið = summa mánaðanna; Stólpi í sér röð (÷ 1,24), aldrei í sl.tekjur', () => {
+  const g = {
+    solur: [
+      { id: 1, status: 'final', greitt_med: 'kort', upphaed_an_vsk: 1000, created_at: '2026-05-10T10:00:00Z' },
+      { id: 2, status: 'final', greitt_med: 'reikningur', upphaed_an_vsk: 500, created_at: '2026-12-01T10:00:00Z' },
+      { id: 3, status: 'final', is_credit: true, credit_of: 1, upphaed_an_vsk: -200, created_at: '2027-01-03T10:00:00Z' },   // fylgir frumsölu (maí)
+    ],
+    voidIds: [], stolpi: [{ dags: '2026-02-03', upphaed: 1240 }, { dags: '2026-05-05', upphaed: -124 }],
+    timavera: [{ date: '2026-03-04', hours: 2, project: 'Smáraturn' }], pricing: [{ worksite_name: 'Smáraturn', dagvinna_rate: 10000, effective_from: null }],
+    ajour: [], holeRates: [],
+  };
+  const a = R.arid(2026, '2026-12-11', g);
+  assert.equal(a.timabil.length, 13);
+  assert.equal(a.timabil[11].til, '2026-12-11');
+  assert.equal(a.timabil[11].heiti.n, 'DES');
+  assert.equal(a.timabil[12].k, 'ar');
+  assert.equal(a.sl.tekjur[4], 800, 'kredit á næsta ári dregst frá í mánuði frumsölu');
+  assert.equal(a.sl.tekjur[12], 1300);
+  assert.equal(a.sl.stolpi[1], 1000);
+  assert.equal(a.sl.stolpi[4], -100);
+  assert.equal(a.sl.stolpi[12], 900);
+  assert.equal(a.sl.samtals[12], 2200);
+  assert.equal(a.bh.klst[2], 2);
+  assert.equal(a.bh.tima[12], 20000);
+  assert.equal(a.badir.tekjur[12], 22200);
+  for (const k of ['tekjur', 'stolpi']) assert.equal(a.sl[k][12], a.sl[k].slice(0, 12).reduce((x, y) => x + y, 0));
+  // liðið ár: tólf heilir mánuðir, febrúar hlaupárs
+  const f = R.arid(2028, '2028-12-31', { solur: [], voidIds: [], timavera: [], pricing: [], ajour: [], holeRates: [] });
+  assert.equal(f.timabil.length, 13);
+  assert.equal(f.timabil[1].til, '2028-02-29');
+  assert.equal(f.timabil[12].heiti.s, 'allt árið');
+});
+
+test('fallið ?ar=: aðeins þetta ár og síðasta ár; stjórnandi fær árið með fyrirvörum', async () => {
+  const nu = Number(new Date().toISOString().slice(0, 4));
+  assert.equal((await kalla(ev(toki(2), { ar: String(nu) }))).status, 403);
+  assert.equal((await kalla(ev(toki(1), { ar: String(nu - 2) }))).status, 400);
+  assert.equal((await kalla(ev(toki(1), { ar: String(nu + 1) }))).status, 400);
+  assert.equal((await kalla(ev(toki(1), { ar: 'abcd' }))).status, 400);
+  const r = await kalla(ev(toki(1), { ar: String(nu - 1) }));
+  assert.equal(r.status, 200);
+  assert.equal(r.body.arsham, true);
+  assert.equal(r.body.til, (nu - 1) + '-12-31');
+  assert.equal(r.body.timabil.length, 13);
+  assert.ok(r.body.fyrirvarar.some((t) => /1,24/.test(t)));
+});
+
+// ── Með vsk (13.12.2026, Agnar: „breyta öllu á rekstrarsíðunni í tekjur með vsk“) ────────────────────────────────────────────────
+// Síðan margfaldar hverja krónutölu með 1,24 á EINUM stað (window.RekstrarVsk); föllin skila áfram án vsk. Fjöldi/klst./stk. óbreytt.
+function rekstrarVsk() {
+  const fs = require('fs'), path = require('path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'rekstrarskyrsla.html'), 'utf8');
+  const m = /<script>\s*\/\/ MEÐ VSK[\s\S]*?<\/script>/.exec(html);
+  assert.ok(m, 'RekstrarVsk-blokkin er í síðunni');
+  const win = {};
+  new Function('window', m[0].replace(/^<script>/, '').replace(/<\/script>$/, ''))(win);
+  return { V: win.RekstrarVsk, html };
+}
+test('RekstrarVsk: krónur × 1,24, fjöldi og klst. óbreytt, aldrei margfaldað tvisvar', () => {
+  const { V, html } = rekstrarVsk();
+  const g = { sl: { tekjur: [100, 0, 0, 0, 0, 0, 0], verslun: [50], krafa: [10], sent: [10], greitt: [5], ny: [3], reikn: [2], sentN: [1], greittN: [1], inn: [4], ut: [2], uttekt: [7], verkstaedi: { nu: 9, bida: 1 } },
+    bh: { klst: [8.5], tima: [1000], got: [12], lshG: [4], lshV: [200], hekG: [2], hekV: [300], bokun: [400], bokunN: [1], greitt: [500], greittN: [2], virdi: [1500] },
+    badir: { tekjur: [1600], inn: [555] }, rod: [{ d: '2026-12-01', sl: 100, bh: 1000 }],
+    samanburdur: { dag: { nu: { sl: 100, bh: 1000 }, fyrr: { sl: 50, bh: 0 }, merki: 'x' } } };
+  V.dagur(g); V.dagur(g);                                                   // seinna kallið má engu breyta
+  assert.deepEqual([g.sl.tekjur[0], g.sl.verslun[0], g.sl.krafa[0], g.sl.sent[0], g.sl.greitt[0]], [124, 62, 12, 12, 6]);
+  assert.deepEqual([g.sl.ny[0], g.sl.reikn[0], g.sl.sentN[0], g.sl.greittN[0], g.sl.inn[0], g.sl.ut[0], g.sl.uttekt[0], g.sl.verkstaedi.nu], [3, 2, 1, 1, 4, 2, 7, 9], 'fjöldi óbreyttur');
+  assert.deepEqual([g.bh.tima[0], g.bh.lshV[0], g.bh.hekV[0], g.bh.bokun[0], g.bh.greitt[0], g.bh.virdi[0]], [1240, 248, 372, 496, 620, 1860]);
+  assert.deepEqual([g.bh.klst[0], g.bh.got[0], g.bh.lshG[0], g.bh.hekG[0], g.bh.bokunN[0], g.bh.greittN[0]], [8.5, 12, 4, 2, 1, 2], 'klst. og fjöldi óbreytt');
+  assert.deepEqual([g.badir.tekjur[0], g.badir.inn[0], g.rod[0].sl, g.rod[0].bh, g.samanburdur.dag.nu.bh, g.samanburdur.dag.fyrr.sl], [1984, 688, 124, 1240, 1240, 62]);
+
+  const a = { arsham: true, sl: { tekjur: [0, 1000], stolpi: [806, 0], samtals: [806, 1000] }, bh: { klst: [1, 2], tima: [10, 20], got: [1, 1], lshG: [1, 1], lshV: [1, 2], hekG: [0, 0], hekV: [0, 0], virdi: [11, 22] },
+    badir: { tekjur: [817, 1022] }, fyrirvarar: ['Stólpi geymir aðeins heildarupphæð með vsk. Upphæð án vsk er áætluð sem upphæð ÷ 1,24.', 'annað'] };
+  V.ar(a); V.ar(a);
+  assert.deepEqual(a.sl.stolpi, [999, 0], 'Stólpi: (upphæð ÷ 1,24) × 1,24 = upphæðin (± 1 kr.)');
+  assert.deepEqual([a.sl.tekjur[1], a.sl.samtals[0], a.bh.tima[1], a.bh.virdi[1], a.badir.tekjur[1], a.bh.klst[1]], [1240, 999, 25, 27, 1267, 2]);
+  assert.equal(a.fyrirvarar.length, 3);
+  assert.ok(/með 24 % vsk/.test(a.fyrirvarar[0]) && !a.fyrirvarar.some((t) => /áætluð sem upphæð ÷ 1,24/.test(t)));
+
+  const t = { flokkar: [{ id: '01', stk: 5, man: { '2026-05': 100 }, samtals: 100, i_vinnslu: 0, fyrir_yfirtoku: 10, topp: [{ heiti: 'x', stk: 2, kr: 50, man: { '2026-05': 40 }, stk_man: { '2026-05': 2 }, i_vinnslu: 0, fyrir_yfirtoku: 10 }] }],
+    hopar: [{ heiti: 'h', flokkar: ['01'], man: { '2026-05': 100 }, samtals: 100, i_vinnslu: 0, fyrir_yfirtoku: 10 }],
+    solutegundir: [{ heiti: 's', man: { '2026-05': 100 }, samtals: 100, i_vinnslu: 0, fyrir_yfirtoku: 10 }],
+    samtals_man: { '2026-05': 100 }, samtals: 100, i_vinnslu: 0, fyrir_yfirtoku: 10, heild: 110, heild_solur: 110, stemmir: true, kredit_an_frumsolu: 2, manudir: ['2026-05'] };
+  V.tekjulidirSl(t); V.tekjulidirSl(t);
+  assert.deepEqual([t.flokkar[0].man['2026-05'], t.flokkar[0].samtals, t.flokkar[0].fyrir_yfirtoku, t.flokkar[0].topp[0].kr, t.hopar[0].man['2026-05'], t.solutegundir[0].samtals, t.samtals_man['2026-05'], t.heild, t.heild_solur], [124, 124, 12, 62, 124, 124, 124, 136, 136]);
+  assert.deepEqual([t.flokkar[0].stk, t.flokkar[0].topp[0].stk, t.kredit_an_frumsolu], [5, 2, 2], 'stk og fjöldi óbreytt');
+  // 16.12.2026: línur í topp bera mánuði — krónurnar fá vsk (einu sinni), stykkin ekki
+  const tl = t.flokkar[0].topp[0];
+  assert.deepEqual([tl.man['2026-05'], tl.fyrir_yfirtoku, tl.i_vinnslu, tl.stk_man['2026-05']], [50, 12, 0, 2], 'man og fyrir_yfirtoku × 1,24 (tvíkall breytir engu), stk_man óbreytt');
+
+  const M = '2026-11';
+  const b = { verkstadir: [{ verk: 'A', unnid: { [M]: 100 }, klst: { [M]: 4 }, got: { [M]: 3 }, hlutir: { tima: { [M]: 60 }, got: { [M]: 40 } }, reikningsfaert: { [M]: 50 }, greitt: { [M]: 25 }, ogreitt: { [M]: 25 }, taxti: 9951 }],
+    an_verkstadar: { reikningsfaert: { [M]: 10 }, greitt: { [M]: 0 }, ogreitt: { [M]: 10 }, n_reikningar: 1 },
+    samtals: { unnid: { [M]: 100 }, reikningsfaert: { [M]: 60 }, greitt: { [M]: 25 }, ogreitt: { [M]: 35 }, ogefid: { [M]: 40 } },
+    klst: { [M]: 4 }, got: { [M]: 3 }, onnur_got: { [M]: 1 }, eldra_ogreitt_kr: 1000, eldra_ogreitt_n: 2 };
+  V.tekjulidirBh(b); V.tekjulidirBh(b);
+  const v = b.verkstadir[0];
+  assert.deepEqual([v.unnid[M], v.hlutir.tima[M], v.hlutir.got[M], v.reikningsfaert[M], v.greitt[M], v.ogreitt[M], b.an_verkstadar.reikningsfaert[M], b.samtals.unnid[M], b.samtals.ogefid[M], b.eldra_ogreitt_kr], [124, 74, 50, 62, 31, 31, 12, 124, 50, 1240]);
+  assert.deepEqual([v.klst[M], v.got[M], v.taxti, b.klst[M], b.got[M], b.onnur_got[M], b.eldra_ogreitt_n, b.an_verkstadar.n_reikningar], [4, 3, 9951, 4, 3, 1, 2, 1], 'klst., stk., taxti og fjöldi óbreytt');
+
+  // hver sókn fer gegnum RekstrarVsk og síðan segir „með vsk“ — engin fyrirsögn má lengur segja „án vsk“
+  assert.ok(html.includes('window.RekstrarVsk.tekjulidirSl(j)') && html.includes('window.RekstrarVsk.tekjulidirBh(j)') && html.includes('window.RekstrarVsk.ar(j) : window.RekstrarVsk.dagur(j)'));
+  assert.ok(html.includes('allar fjárhæðir í kr. með vsk'));
+  assert.ok(!/Fjárhæðir í kr\. án vsk/.test(html) && !/· án vsk ·/.test(html));
+});
+
+// ── Sölutegundir (13.12.2026, Agnar: „skiptinguna milli úttekta og búðarsölu fyrir bæði 2025 og 2026“) ──────────────────────────
+test('arid: úttektir · kerfi · búðarsala · óflokkað leggjast upp í sl.samtals í hverjum dálki; kredit fylgir tegund frumsölu', () => {
+  const g = {
+    solur: [
+      { id: 1, status: 'final', vidskiptategund: 'uttekt', upphaed_an_vsk: 1000, created_at: '2026-05-10T10:00:00Z' },
+      { id: 2, status: 'final', vidskiptategund: 'bud', upphaed_an_vsk: 500, created_at: '2026-05-11T10:00:00Z' },
+      { id: 3, status: 'final', vidskiptategund: 'brunakerfi', upphaed_an_vsk: 300, created_at: '2026-06-01T10:00:00Z' },
+      { id: 4, status: 'final', vidskiptategund: 'vatnsudakerfi', upphaed_an_vsk: 200, created_at: '2026-06-02T10:00:00Z' },
+      { id: 5, status: 'final', vidskiptategund: 'ovisst', upphaed_an_vsk: 50, created_at: '2026-06-03T10:00:00Z' },
+      { id: 6, status: 'final', vidskiptategund: null, upphaed_an_vsk: 25, created_at: '2026-06-04T10:00:00Z' },
+      { id: 7, status: 'final', is_credit: true, credit_of: 1, vidskiptategund: 'bud', upphaed_an_vsk: -400, created_at: '2026-07-01T10:00:00Z' },   // nótan ber ranga tegund: frumsalan ræður (úttekt, maí)
+      { id: 8, status: 'void', vidskiptategund: 'uttekt', upphaed_an_vsk: 9999, created_at: '2026-05-12T10:00:00Z' },
+    ],
+    voidIds: [8],
+    stolpi: [
+      { dags: '2026-02-03', upphaed: 1240, tegund_solu: 'uttekt' }, { dags: '2026-02-04', upphaed: 620, tegund_solu: 'bud' },
+      { dags: '2026-02-05', upphaed: 124, tegund_solu: 'kerfi' }, { dags: '2026-02-06', upphaed: 248, tegund_solu: 'oflokkad' },
+      { dags: '2026-03-01', upphaed: 372 },                                    // sýnin brást (engin tegund): óflokkað, heildin samt rétt
+      { dags: '2026-03-02', upphaed: -124, tegund_solu: 'uttekt' },           // kreditnóta í Stólpa: neikvæð í sinni tegund
+      { dags: '2026-04-01', upphaed: 1000, tegund_solu: 'bud' }, { dags: '2026-04-02', upphaed: 1000, tegund_solu: 'bud' }, { dags: '2026-04-03', upphaed: 1000, tegund_solu: 'uttekt' },
+    ],
+    timavera: [], pricing: [], ajour: [], holeRates: [],
+  };
+  const a = R.arid(2026, '2026-12-11', g), t = a.sl.tegundir;
+  assert.deepEqual(Object.keys(t), ['uttekt', 'kerfi', 'bud', 'oflokkad']);
+  assert.deepEqual([t.uttekt[1], t.bud[1], t.kerfi[1], t.oflokkad[1]], [1000, 500, 100, 200], 'febrúar: Stólpi ÷ 1,24 eftir tegund');
+  assert.deepEqual([t.oflokkad[2], t.uttekt[2]], [300, -100], 'mars: röð án tegundar er óflokkuð; kredit neikvætt');
+  assert.deepEqual([t.uttekt[4], t.bud[4]], [600, 500], 'maí: nótan dregst frá úttektinni sem hún bakfærir; ógild sala er úti');
+  assert.deepEqual([t.kerfi[5], t.oflokkad[5]], [500, 75], 'júní: brunakerfi + úðakerfi = kerfi; ovisst og null = óflokkað');
+  a.sl.samtals.forEach((heild, i) => assert.equal(t.uttekt[i] + t.kerfi[i] + t.bud[i] + t.oflokkad[i], heild, 'dálkur ' + i + ' leggst upp'));
+  // apríl: 3 × 806,45 = 2.419 — rúnun per tegund gæfi 1.613 + 806 = 2.419 hér, en heildin ræður alltaf
+  assert.equal(a.sl.samtals[3], 2419); assert.equal(t.bud[3] + t.uttekt[3], 2419);
+  assert.equal(a.sl.stolpi_oflokkad_n, 2);
+  assert.equal(t.uttekt[12], 1000 - 100 + 806 + 600, 'árið');
+  // jafna(): afgangurinn fer á stærsta hlutann
+  assert.deepEqual(R.jafna([0.4, 0.4, 0.4], 1), [1, 0, 0]);
+  assert.deepEqual(R.jafna([10.5, 2.5, -3.5], 10), [10, 3, -3], 'rúnnað 11 + 3 − 3 = 11, einn of mikið → dregst af stærsta hlutanum');
+  assert.equal(R.solutegund('slokkvikerfi'), 'kerfi'); assert.equal(R.solutegund('annad'), 'oflokkad');
+  // dagsskýrslan ber ekki tegund (sækir ekki sölutegund)
+  const d = R.skyrsla('2026-06-05', Object.assign({}, g, { vorur: [], verkbeidnir: [], verklidur: [], uttektir: [], paydaySl: [], sentMeta: [], drog: [], paydayBh: [] }));
+  assert.equal(d.sl.tegund, undefined);
+});
+
+test('RekstrarVsk.ar: sölutegundir með vsk leggjast upp í sl.samtals upp á krónu', () => {
+  const { V, html } = rekstrarVsk();
+  const a = { arsham: true, sl: { tekjur: [0, 0], stolpi: [301, 301], samtals: [301, 301], tegundir: { uttekt: [101, 101], kerfi: [0, 0], bud: [101, 101], oflokkad: [99, 99] }, stolpi_oflokkad_n: 3 },
+    bh: { klst: [0, 0], tima: [0, 0], got: [0, 0], lshG: [0, 0], lshV: [0, 0], hekG: [0, 0], hekV: [0, 0], virdi: [0, 0] }, badir: { tekjur: [301, 301] }, fyrirvarar: [] };
+  V.ar(a); V.ar(a);
+  // 301 × 1,24 = 373 · hlutarnir 125 + 125 + 123 = 373 (án jöfnunar líka), og fjöldinn er ekki margfaldaður
+  assert.equal(a.sl.samtals[0], 373);
+  assert.equal(a.sl.tegundir.uttekt[0] + a.sl.tegundir.kerfi[0] + a.sl.tegundir.bud[0] + a.sl.tegundir.oflokkad[0], 373);
+  const b = { arsham: true, sl: { tekjur: [0], stolpi: [3], samtals: [3], tegundir: { uttekt: [1], kerfi: [1], bud: [1], oflokkad: [0] } }, bh: {}, badir: { tekjur: [3] }, fyrirvarar: [] };
+  V.ar(b);                                                                   // 3 × 1,24 = 4 en 1 + 1 + 1 = 3 → afgangurinn á stærsta hlutann
+  assert.equal(b.sl.samtals[0], 4);
+  assert.equal(b.sl.tegundir.uttekt[0] + b.sl.tegundir.kerfi[0] + b.sl.tegundir.bud[0] + b.sl.tegundir.oflokkad[0], 4);
+  assert.equal(a.sl.stolpi_oflokkad_n, 3);
+  assert.ok(html.includes("rod('Búðarsala'") && html.includes("rod('Úttektir'") && html.includes('v_stolpi_tegund') === false, 'síðan sýnir raðirnar; sýnin er aðeins lesin á þjóni');
+  assert.ok(fs0.readFileSync(path0.join(__dirname, '..', 'netlify', 'functions', 'rekstrarskyrsla.js'), 'utf8').includes("allt('v_stolpi_tegund'"));
+});
+const fs0 = require('fs'), path0 = require('path');
+
+test('Tekjuliðir: línur í nánari sundurliðun birta stykki og krónur per mánuð (16.12.2026)', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'rekstrarskyrsla.html'), 'utf8');
+  assert.ok(html.includes('tl-nanar-skrun') && html.includes('stk_man') && html.includes('tl-mstk'), 'mánaðadálkar í nánar-röð');
+  assert.ok(/reitir\(x, \['kr', 'man', 'i_vinnslu', 'fyrir_yfirtoku'\]\)/.test(html), 'vsk á mánuði línunnar');
+  assert.ok(!/reitir\(x, \['kr', 'man', 'i_vinnslu', 'fyrir_yfirtoku', 'stk_man'\]\)/.test(html), 'stk_man fær aldrei vsk');
+});

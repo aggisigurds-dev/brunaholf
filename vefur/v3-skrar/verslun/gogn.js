@@ -307,7 +307,7 @@ window.BH_VV_GOGN = {
    "id": 461,
    "nafn": "X-Sense snjall reykskynjari XS01-M",
    "flokkur": "Skynjarar og rafhlöður",
-   "lysing": "Þráðlaus og samtengdur, allt að 24 skynjarar (500 m drægni) — ef einn fer í gang fara allir í gang. Snjallstýring í appi með SBS50 base stöð. 85 dB, 10 ára ending, skiptanleg lithium rafhlaða. EN 14604.",
+   "lysing": "Þráðlaus og samtengdur, allt að 24 skynjarar (500 m drægni) — ef einn fer í gang fara allir í gang. Snjallstýring í appi með SBS50 base stöð. 85 dB, 10 ára ending, skiptanleg liþíumrafhlaða. EN 14604.",
    "verd": 6990,
    "an": 5637,
    "birgdir": 21,
