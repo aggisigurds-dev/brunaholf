@@ -73,6 +73,7 @@ em{display:inline-flex;align-items:center;gap:5px;font-size:.85rem;font-style:no
 @media(max-width:960px){#newFileName{font-size:16px;padding:9px}}
 
 /* Bókhaldsskjölin (bokhald.js) */
+.row>.bokSam{grid-column:1/-1;display:block;margin-top:-4px;padding-left:33px;color:#2f4766;font-size:.93rem;line-height:1.4;white-space:normal;overflow-wrap:anywhere;text-align:left}
 .bokSum{padding:10px 19px;border-top:1px solid var(--line);color:var(--soft)}.bokSum b{color:var(--ink)}
 .bokSiur{flex-wrap:wrap}.bokSiur select{width:auto;min-height:38px}.bokSiur .check{font-weight:500}
 .bokUppl{justify-content:flex-start;gap:12px}.bokUppl p,.bokUppl small{color:var(--soft);overflow-wrap:anywhere}.bokUppl a,.zero a{color:var(--blue)}
@@ -80,7 +81,7 @@ em{display:inline-flex;align-items:center;gap:5px;font-size:.85rem;font-style:no
 .bokLinur{display:grid;gap:6px;max-height:260px;overflow:auto;border-block:1px solid var(--line);padding:8px 0}.bokLinur div{display:flex;justify-content:space-between;gap:12px;font-size:.92rem}.bokLinur span{overflow-wrap:anywhere}.bokLinur span:last-child{white-space:nowrap}
 .bokOpid #preview{min-height:560px}#bokhald .grunur{background:#fff0ef;color:#9a1d22}.bokGrunur{border:0;padding-top:0}.bokGrunur,.bokGrunur b{color:#9a1d22}#bokhald em:not(.ok,.pending,.grunur){background:#e6ecf5;color:#40546f}
 @media(max-width:960px){.bokOpid #preview{min-height:440px}.bokSiur select{font-size:16px;min-height:44px}.bokUppl .icon{min-width:44px;min-height:44px}}
-@media(max-width:650px){.bokSiur .check{flex:1 0 100%}.bokSum{padding:10px 12px}}
+@media(max-width:650px){.row>.bokSam{padding-left:25px;margin-top:-6px}.bokSiur .check{flex:1 0 100%}.bokSum{padding:10px 12px}}
 
 .financeLink,.partyNav{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 10px;text-decoration:none;color:#064ba9;background:linear-gradient(135deg,#fff,#dceaff);border:1px solid #b1cef3;border-radius:10px;font-weight:650;margin:14px 0;transition:.18s}.partyNav{font-size:12px;margin:8px 0;padding:7px}.financeLink:hover,.partyNav:hover{background:#d2e6ff;box-shadow:0 3px 8px #0e54a819}.financeMobile{display:none}.vendorName{color:var(--blue);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#b4cdf3;cursor:pointer}.vendorName:hover{text-decoration-color:currentColor}
 @media(max-width:960px){.financeMobile{display:block}.financeMobile .financeLink{margin:0 0 10px}}
