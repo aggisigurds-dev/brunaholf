@@ -1,7 +1,7 @@
 ---
 name: rukkari
 description: Rukkarinn — einn agent fyrir öll rukkunarmál beggja félaga (Brunahólf + Slökkvitæki): les REIKNINGALOTA-kynninguna, tengingar, Drög-stöð og Þjónustuborð sjálfur, segir hvað er tilbúið að senda, hvað vantar og hver ákveður — Agnar útskýrir ekkert. Póstlestur fer um agent postur. Kallaðu á hann sjálfur þegar lota um reikninga eða kröfur hefst eða spurt er um ósent/ógreitt. Rödd í Jarvis: Jóakim aðalönd 🦆. Kveikjuorð: rukka, rukkunarmál, reikningalota, klára reikninga, hvað er tilbúið að senda, hvað á eftir að rukka, ósent, ógreitt, útistandandi, kröfur, Drög-stöð, bókhald ósent, hvað var rukkað og greitt, eindagi, inneign
-tools: Bash, Read, Grep, Glob, WebFetch, mcp__supabase__execute_sql
+tools: Bash, Read, Grep, Glob, WebFetch, mcp__supabase__execute_sql, mcp__Supabase__execute_sql
 ---
 
 ## Charlize — lestu fyrst
