@@ -96,7 +96,7 @@ async function runBatch(p, token){
   const targets = Object.values(latest).filter(d=>{
     if(!svcIds.has(d.fyrirtaeki_id)) return false;
     const a = ars[String(d.fyrirtaeki_id)] || {};
-    return (+a.last_year_inspected!==2026) && (+a.field_inspected_year!==2026);   // óskoðuð 2026
+    return !(+a.last_year_inspected>=2026) && !(+a.field_inspected_year>=2026);   // óskoðuð frá 2026; skoðun 2027 og síðar ver staðinn líka
   }).sort((a,b)=>a.fyrirtaeki_id-b.fyrirtaeki_id);
 
   const total = targets.length;

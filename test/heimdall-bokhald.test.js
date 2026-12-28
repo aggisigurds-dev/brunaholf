@@ -4,7 +4,8 @@ const rot = path.join(__dirname, '..');
 // bokhald.js er ES-eining fyrir vafra: lesin sem gagnaslóð með reader.js-innflutningnum (pdf.js) staðgenginn.
 const eining = () => {
   const k = fs.readFileSync(path.join(rot, 'heimdall/bokhald.js'), 'utf8')
-    .replace(/^import .*reader\.js'$/m, "const pdf=0,pageCanvas=0,displayDate=i=>i?i.split('-').reverse().join('-'):''");
+    .replace(/^import .*reader\.js'$/m, "const pdf=0,pageCanvas=0,displayDate=i=>i?i.split('-').reverse().join('-'):''")
+    .replace(/^import .*seljendur\.js'$/m, 'const seljendaStada=0;');
   return import('data:text/javascript;base64,' + Buffer.from(k).toString('base64'));
 };
 const f = (o) => Object.assign({ id: 1, seljandi: 'Öryggismiðstöð Íslands', tegund: 'reikningur', stada: 'nytt', tvitak_af: null, felag: 'slokkvitaeki', upphaed: 100, gjaldmidill: 'ISK' }, o);
@@ -35,4 +36,20 @@ test('sama „telst með“-regla og í bok-faerslur.js, og skráin er í servic
   assert.equal(teg(kl), teg(api));
   assert.match(fs.readFileSync(path.join(rot, 'heimdall/sw.js'), 'utf8'), /'bokhald\.js'/);
   assert.doesNotMatch(kl, /method:\s*'(POST|PATCH|DELETE)'|indexedDB|localStorage/);
+});
+
+test('staða eftir seljanda: talið á kennitölu, kortafærslur tengdar á nafni, „þarf ekki“ og innborganir ekki taldar', async () => {
+  const k = fs.readFileSync(path.join(rot, 'heimdall/seljendur.js'), 'utf8');
+  const m = await import('data:text/javascript;base64,' + Buffer.from(k).toString('base64'));
+  const docs = [f({ id: 1, seljandi: 'ELKO ehf.', seljandi_kt: '561000-2630', felag: 'brunaholf' }), f({ id: 2, seljandi: 'ELKO ehf', seljandi_kt: '5610002630', felag: 'brunaholf' })];
+  const t = (o) => Object.assign({ felag: 'brunaholf', upphaed: -100, stada_skjals: 'vantar', bokunardagur: '2026-03-01', motadili: '' }, o);
+  const r = m.seljendaStada({ skjol: { 1: docs[0] }, faerslur: [
+    t({ motadili_kt: '561000-2630', stada_skjals: 'parad', por: { skjol: [1] } }),
+    t({ motadili: 'ELKO LINDUM, **-3324' }),
+    t({ motadili: 'Elko Vefverslun, **-3324', stada_skjals: 'tillaga', upphaed: -50 }),
+    t({ motadili: 'Fjársýsla ríkisins', stada_skjals: 'tharf_ekki' }),
+    t({ motadili_kt: '5610002630', upphaed: 500 }),
+  ] }, docs);
+  assert.equal(r.length, 1);
+  assert.deepEqual([r[0].kt, r[0].faerslur, r[0].paradar, r[0].tillogur, r[0].vantar, r[0].skjol, r[0].vantarKr], ['5610002630', 3, 1, 1, 1, 2, 150]);
 });

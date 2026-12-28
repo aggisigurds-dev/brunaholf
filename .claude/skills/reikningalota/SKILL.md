@@ -19,6 +19,8 @@ bokari / sala-reikningar / postur (áður eldklar-postur; `slokkvitaeki/.claude/
    með `checks`/`ready`), `kunnar` (Slökkvitækis-kúnnar með punkta), `unfiled`.
 3. `GET https://brunaholf.netlify.app/api/reikningspunktar?status=nytt,flokkad` → punktarnir
    sjálfir. Það sem er `tegund:'spurning'` eða með `ai.spurningar` bíður ákvörðunar Agnars.
+   **Mælt 24.12.2026:** engin ný færsla í Drög-stöðinni síðan 06.09.2026 (22 opnar). Staðan milli lotna er á Þjónustuborðinu og í
+   Charlize (`rukkari.md`: „Minni milli lotna"); segðu gamla punkta ekki sem stöðu dagsins.
 4. `node tools/osent-upplysingar.cjs` (les aðeins) → hvað vantar hjá hverjum greiðanda með ósend drög áður en
    hægt er að senda: kennitala, netfang reiknings, skráning í Payday, heimilisfang, taxti verks í verðskrá, tómir
    reitir á drögunum, heimilisfang sem stangast á. Það sem er `✗` fer í línuna „bíður punkta/upplýsinga";

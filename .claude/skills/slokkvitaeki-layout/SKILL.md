@@ -2,7 +2,7 @@
 name: slokkvitaeki-layout
 description: Layout, CSS and responsive rules specific to the Slokkvitaeki app. Use BEFORE writing any CSS, media query, container query, or layout change in this repo - including mobile/desktop adjustments, sidebar/nav work, table layout, spacing, theming, contrast fixes, or floating/FAB buttons. Explains why stylesheet !important silently fails here, which @container breakpoints already exist, how two patches can fight over one CSS class, and how to verify a change actually took effect. Kveikjuorð: layout, CSS, media query, container query, sími, mobile, grind, !important, sidebar, kontrast, contrast, FAB, fljótandi takki. Útlit án grindar → joker.
 ---
-> ⚠️ **Afrit** — frumrit í C:\projects\slokkvitaeki\.claude\skills\slokkvitaeki-layout\SKILL.md (samstillt 2026-12-17). Breyttu þar.
+> ⚠️ **Afrit** — frumrit í C:\projects\slokkvitaeki\.claude\skills\slokkvitaeki-layout\SKILL.md (samstillt 2026-12-24). Breyttu þar.
 
 # Slokkvitaeki layout rules
 
@@ -16,11 +16,11 @@ CSS in `css/*.css` is the WEAKEST layer, even with `!important`.
 
 Load order in `index.html`:
 
-1. `css/app.css`        (3688 lines - the bulk)
-2. `css/mobile.css`     (224 lines - `max-width:900px` overrides)
+1. `css/app.css`        (~3,690 lines - the bulk)
+2. `css/mobile.css`     (~230 lines - `max-width:900px` overrides)
 3. `css/theme-scoped.css`
 4. Two inline `<style>` blocks
-5. **325 `<script>` tags**, ~286 of them in `js/patches/`
+5. **About 600 `<script>` tags**, 547 of them in `js/patches/` (24.12.2026, without the ones commented out; leiðrétt 24.12.2026: hér stóð 325 og ~286)
 
 Several patches set styles at runtime with:
 
@@ -29,11 +29,11 @@ el.style.setProperty('padding-top', '86px', 'important');
 ```
 
 An inline style with `!important` beats ANY stylesheet rule, including a
-stylesheet rule marked `!important`. There are **33 such call sites across 8
-files**. This is the real reason `!important` "doesn't work" in this repo -
+stylesheet rule marked `!important`. There are **about 180 such call sites in 33
+files** (`grep -r "'important')" js`, 24.12.2026; leiðrétt 24.12.2026: hér stóð 33 í 8 skrám). This is the real reason `!important` "doesn't work" in this repo -
 it is not a specificity problem, it is a cascade-origin problem.
 
-Files that set inline `!important`:
+Files that set inline `!important` (examples - grep for the full list):
 
 - `js/mobilenav.js`
 - `js/patches/212-langbtn-dock.js`
@@ -54,7 +54,8 @@ user-facing toggle **Simi / Tafla / Skjar**:
 | `table` | Tafla | dense table layout (9 sites) |
 | `desktop` | Skjar | wide layout (1 site) |
 
-Resolved by `getViewMode()` (defined in patches 147, 166, 167):
+Resolved by `getViewMode()` in patches 166 and 167 (147 has a function of the same name, but that one is the
+Brunakerfi card/list view; leiðrétt 24.12.2026: hér stóð „147, 166, 167"):
 
 ```js
 if (inAppMode()) return 'mobile';                 // installed app: ALWAYS mobile
@@ -68,7 +69,8 @@ Consequences:
   desktop browser can be showing the phone layout, and regularly is.
 - In **installed app mode the value is forced to `mobile`**, ignoring both screen
   size and the saved preference.
-- Otherwise it comes from `localStorage`. A past bug: Chrome "desktop site" saved
+- Otherwise it comes from `Vidmot` (472, AppSettings, one choice per device class on all machines since
+  15.10.2026; leiðrétt 24.12.2026: hér stóð `localStorage`). A past bug: Chrome "desktop site" saved
   `desktop` on a phone, producing white nav text and clipped columns.
 - **Test all three modes**, not just narrow/wide viewport. Resizing the browser
   alone does not exercise `table` or `desktop`.
@@ -132,8 +134,8 @@ grep -rn "setProperty('<property>'" js/
 | Theme-scoped colors | `css/theme-scoped.css` |
 | Anything a patch owns | the patch in `js/patches/` |
 
-`dist/js/` is a **stale mirror** of `js/` (both 286 files). `index.html` loads
-`/js/`, never `/dist/`. Never edit `dist/` - the change will not take effect.
+`dist/` is **built at deploy** (`build-dist.js`, bundles `_bundle-*.js`) and is not in the repo (leiðrétt 24.12.2026:
+hér stóð „stale mirror"). `index.html` loads `/js/`. Never edit `dist/` - the next build overwrites it.
 
 ## 3. Breakpoints
 
@@ -188,7 +190,7 @@ touching any `overflow` in this repo.
 
 ### The wildcard ("joker") hazard
 
-`css/mobile.css:66` reads:
+`css/mobile.css:67` (24.12.2026; leiðrétt 24.12.2026: hér stóð 66) reads:
 
 ```css
 .view table, .view .tbl, .view [class*="table"]{ overflow-x:auto !important; }
@@ -279,7 +281,8 @@ if you add more.
 
 A CSS edit here is not proof of anything. Confirm in the browser:
 
-1. `preview_start` with `slokkvitaeki-dev` (`.claude/launch.json`, port 5599)
+1. `preview_start` with the name in this machine's `.claude/launch.json` (git-ignored, differs per machine; `static`, port
+   3456, in `C:\projects\slokkvitaeki` on 24.12.2026; leiðrétt 24.12.2026: hér stóð `slokkvitaeki-dev`, port 5599)
 2. `resize_window` to mobile (375) and desktop
 3. Read computed styles with `javascript_tool` - `getComputedStyle` - to confirm
    the value actually applied and was not stamped over by a patch.
@@ -340,7 +343,9 @@ Measured 2026-10-04/05 on Agnar's Samsung S26:
 
 - The S26 runs Chrome in **desktop-site mode**, and since 2026-10-05 the app
   asks for it itself (inline `<head>` script in `index.html` sets viewport
-  `width=980` + `window.__HUB_VP` on touch phones in app mode). The layout
+  `width=980` + `window.__HUB_VP` on touch phones in app mode, except the apps
+  bilstjori, kerfisskodun and slokkvitaeki). `/pwa/` measured ~980 px on his phone
+  too (screenshot 14.12.2026). The layout
   viewport is therefore ~980 px: **`@media (max-width: 900px)` - and every
   other breakpoint in §3 - NEVER fires on the real phone.** `data-viewmode`
   still resolves to `mobile` in app mode, so §1's viewmode rules do apply.
@@ -368,7 +373,7 @@ Measured 2026-10-04/05 on Agnar's Samsung S26:
 ### 9.1 Breakpoints actually in use, by container - grep before guessing
 
 `grep -rhoE "@container [a-zA-Z0-9_-]+ \(m[ai][xn]-width:? ?[0-9]+px\)" js/patches/*.js | sort -u`
-(verified 17.12.2026). **Do not invent a round number** ("640 feels right") -
+(verified 24.12.2026). **Do not invent a round number** ("640 feels right") -
 find the container your page already uses (or should reuse) and match its
 existing steps, because a sibling breakpoint one patch away produces a visible
 seam (a card that's 2-column at 761px and single-column at 760px right next
@@ -384,9 +389,15 @@ to a sibling that breaks at 720px).
 | `hl2` (Hreyfingarlisti) | 640, 1100 | `167-hreyfingarlisti.js` |
 | `dr2` (Drög) | 760 | `143-drog-list.js` |
 | `hu2` (Hunter) | 760, 980 | `487-hunter.js` |
-| `tbm` (Afgreiðsla tickets) | 330, 470 | `389-tilbuin-midar.js` |
-| `main` (Þjónustuborð) | 1100 | `368-thjonustubord5.js` |
-| `p2c` (fyrirtækjaprófíll v2) | 1100 | `500-profill-i.js` |
+| `tbm` (Afgreiðsla tickets) | 330, 430, 470, 760 | `389-tilbuin-midar.js` |
+| `main` (Þjónustuborð) | 1100, 1500, 1900 | `368-thjonustubord5.js` |
+| `p2c` (fyrirtækjaprófíll v2) | 430, 760, 1100 | `500-profill-i.js` |
+| `rail` (side column of the board) | 560, 760, 860, 900, 1240 | `368`, `500-dagskra-oakvedin.js`, `507`, `535` |
+| `efl` (eftirlitslínur) | 430, 760 | `588-eftirlitslinur.js` |
+| `baf` (Tilbúin verk) | 620, 980 | `511-bord-afgreidsla.js` |
+| `b274k` (Brunakerfi on the company page) | 480, 640, 760 | `274-brunakerfi-fyrirtaeki.js` |
+| `vkm` (verkstæðismiðar) | 470, 720, 1400 | `269-verkstaedi-loaned.js`, `390-verkstaedi-midar.js` |
+| `spj` / `stk` / `sktbl` | 560 / 600, 1500 / 1450 | `190` / `36-stock-management.js` / `385`, `418` |
 
 **When you genuinely need a NEW breakpoint** (none of the above fit): say so
 explicitly in the commit message with the measured number that made content
@@ -446,7 +457,7 @@ separate checklist: agent `bord-flettur`, entry 08.10.2026.
    that no stylesheet targets them before reusing.
 
 6. **A `<table>` with a "Staða" column gets a write-capable dropdown.**
-   `js/patches/00-legacy.js` (~line 2905) decorates *every* table that has a
+   `js/patches/00-legacy.js` (`grep _pm_status_sel`) decorates *every* table that has a
    "Staða" header with an equipment-status `<select>` (Active / Í geymslu /
    Í lagi ...) whose `onchange` runs
    `uttaeki.update({status}).eq('serial', <text of column 0>)`. A read-only

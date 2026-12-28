@@ -56,6 +56,44 @@ exports.handler = async (event) => {
   const ageDays = (ts) => ts ? Math.floor((now - new Date(ts).getTime()) / 86400000) : null;
   const statusFor = (age) => age == null ? 'unknown' : age <= 1 ? 'fresh' : age <= 7 ? 'aging' : 'stale';
 
+  // Banki per reikning (24.12.2026). Nýjasta færsla þvert á reikninga og kort faldi þann sem var elstur: kortið náði til 04.12.
+  // en bankareikningurinn aðeins til 01.12. Lindin er jafngömul og sá VIRKI reikningur sem er lengst á eftir. Reikningur með
+  // fáar færslur síðustu 120 daga er óhreyfður: hann sést í línunni en litar hana ekki.
+  // Svarið les hver sem opnar hubbinn, svo hér fara aðeins fjórir síðustu stafir númersins.
+  const dagsIs = (iso) => { const d = String(iso || '').slice(0, 10).split('-'); return d.length === 3 ? `${d[2]}.${d[1]}.${d[0]}` : null; };
+  const bankaLesa = (felag) => Promise.all([
+    get(`bok_bankafaerslur?felag=eq.${felag}&select=reikningur,bokunardagur&order=bokunardagur.desc.nullslast&limit=1000`),
+    get(`bank_reikningar?felag=eq.${felag}&select=numer,tegund`),
+  ]);
+  const bankaStada = async (felag, [faerslur, skra]) => {
+    if (!Array.isArray(faerslur)) return { nyjast: null, reikningar: [], aukalina: null };
+    const fra = new Date(now - 120 * 86400000).toISOString().slice(0, 10);
+    const kort = new Set((skra || []).filter((r) => r.tegund === 'kort').map((r) => r.numer));
+    const per = new Map((skra || []).map((r) => [r.numer, { nyjast: null, nylegar: 0 }]));
+    for (const f of faerslur) {
+      if (!per.has(f.reikningur)) per.set(f.reikningur, { nyjast: null, nylegar: 0 });
+      const p = per.get(f.reikningur);
+      if (f.bokunardagur > (p.nyjast || '')) p.nyjast = f.bokunardagur;
+      if (f.bokunardagur >= fra) p.nylegar++;
+    }
+    // Skráður reikningur sem kemst ekki í 1000 nýjustu færslurnar er sóttur sér, svo hann hverfi ekki þegjandi.
+    await Promise.all([...per].filter(([, p]) => !p.nyjast).map(async ([numer, p]) => {
+      const r = await get(`bok_bankafaerslur?felag=eq.${felag}&reikningur=eq.${encodeURIComponent(numer)}&select=bokunardagur&order=bokunardagur.desc.nullslast&limit=1`);
+      p.nyjast = r?.[0]?.bokunardagur ?? null;
+    }));
+    const reikningar = [...per].map(([numer, p]) => ({
+      reikningur: (kort.has(numer) || /^kort/i.test(numer) ? 'Kort' : 'Reikningur') + ' ··' + String(numer).replace(/\D/g, '').slice(-4),
+      nyjast: p.nyjast, age_days: ageDays(p.nyjast), virkur: p.nylegar >= 10,
+    })).sort((a, b) => (b.virkur - a.virkur) || String(a.nyjast || '').localeCompare(String(b.nyjast || '')));
+    const virkir = reikningar.filter((r) => r.virkur), hinir = reikningar.filter((r) => !r.virkur);
+    const lina = (l) => l.map((r) => `${r.reikningur} ${dagsIs(r.nyjast) || 'engin færsla'}`.replace(/ /g, '\u00a0')).join(' · ');
+    return {
+      nyjast: virkir.length ? virkir[0].nyjast : reikningar.map((r) => r.nyjast).filter(Boolean).sort().pop() || null,
+      reikningar,
+      aukalina: [virkir.length ? 'Lesið til: ' + lina(virkir) : '', hinir.length ? 'Lítil eða engin hreyfing: ' + lina(hinir) : ''].filter(Boolean).join(' — ') || null,
+    };
+  };
+
   // helper: newest REAL data date for a source (the freshest actual record,
   // not the file-import stamp). Returns the first value of `col`.
   const newest = async (table, col) => {
@@ -104,11 +142,11 @@ exports.handler = async (event) => {
     // Gamla bank_transactions (landsbanki-ingest-drive) var síðast fyllt 15.06.2026 og er ekki lengur leiðin.
     // Landsbankinn · Brunahólf
     get('bok_bankafaerslur?felag=eq.brunaholf&select=created_at&order=created_at.desc.nullslast&limit=1'),
-    get('bok_bankafaerslur?felag=eq.brunaholf&select=bokunardagur&order=bokunardagur.desc.nullslast&limit=1'),
+    bankaLesa('brunaholf'),
     head('bok_bankafaerslur?felag=eq.brunaholf&select=id'),
     // Íslandsbanki · Slökkvitæki
     get('bok_bankafaerslur?felag=eq.slokkvitaeki&select=created_at&order=created_at.desc.nullslast&limit=1'),
-    get('bok_bankafaerslur?felag=eq.slokkvitaeki&select=bokunardagur&order=bokunardagur.desc.nullslast&limit=1'),
+    bankaLesa('slokkvitaeki'),
     head('bok_bankafaerslur?felag=eq.slokkvitaeki&select=id'),
     // Teya posafærslur (Slökkvitæki) — Bókhald › Teya-uppgjör (/api/bok-teya)
     get('bok_posafaerslur?select=created_at&order=created_at.desc.nullslast&limit=1'),
@@ -156,13 +194,13 @@ exports.handler = async (event) => {
     : ajFetchH == null ? 'Ajour hefur aldrei verið sótt'
     : ajFetchH > 80 ? ('Engin Ajour-sókn í ' + Math.round(ajFetchH / 24) + ' daga — er kveikt á tölvunni sem sækir?') : null;
   const bankTs = bankLatest?.[0]?.created_at;
-  const bankNy = bankReal?.[0]?.bokunardagur ?? null;
+  const [bankS, isbS] = await Promise.all([bankaStada('brunaholf', bankReal), bankaStada('slokkvitaeki', isbReal)]);   // fer aðeins aftur í grunninn sé reikningur utan gluggans
+  const bankNy = bankS.nyjast;
   const isbTs = isbLatest?.[0]?.created_at;
-  const isbNy = isbReal?.[0]?.bokunardagur ?? null;
+  const isbNy = isbS.nyjast;
   const teyaTs = teyaLatest?.[0]?.created_at;
   const teyaNy = teyaReal?.[0]?.faersludagur ?? null;
   const teyaSkyrslaTs = teyaSkyrsla?.[0]?.received_at ?? null;
-  const dagsIs = (iso) => { const d = String(iso || '').slice(0, 10).split('-'); return d.length === 3 ? `${d[2]}.${d[1]}.${d[0]}` : null; };
   const invTs = invLatest?.[0]?.imported_at;
   // 19.10.2026: „sótt" = síðasta keyrsla Redder-lesarans (luna-bridge redder.js skráir redder-bridge í automation_runs),
   // ekki aðeins nýjasti innlesni reikningur — annars sýndi hubbinn „sótt 16/10" þótt lesarinn keyrði á 30 mín fresti.
@@ -223,6 +261,7 @@ exports.handler = async (event) => {
       last_import: bankTs, newest_real: bankNy,
       age_days: ageDays(bankNy), status: statusFor(ageDays(bankNy)),
       count: bankCount, details: null,
+      reikningar: bankS.reikningar, aukalina: bankS.aukalina,
     },
     {
       key: 'islandsbanki', label: 'Íslandsbanki · Slökkvitæki',
@@ -231,6 +270,7 @@ exports.handler = async (event) => {
       last_import: isbTs, newest_real: isbNy,
       age_days: ageDays(isbNy), status: statusFor(ageDays(isbNy)),
       count: isbCount, details: null,
+      reikningar: isbS.reikningar, aukalina: isbS.aukalina,
     },
     {
       key: 'teya', label: 'Teya kortafærslur',
@@ -239,7 +279,7 @@ exports.handler = async (event) => {
       last_import: teyaTs, newest_real: teyaNy,
       age_days: ageDays(teyaNy), status: statusFor(ageDays(teyaNy)),
       count: teyaCount, details: null,
-      // Aukalína á kassanum (aðeins Teya): færslurnar koma úr CSV úr Teya-gáttinni, en uppgjörsskýrslurnar sjálfkrafa úr pósti.
+      // Aukalína á kassanum: færslurnar koma úr CSV úr Teya-gáttinni, en uppgjörsskýrslurnar sjálfkrafa úr pósti.
       aukalina: teyaSkyrslaTs ? `Uppgjörsskýrslur úr pósti: nýjast ${dagsIs(teyaSkyrslaTs)} (lesið sjálfkrafa daglega)` : null,
     },
     {

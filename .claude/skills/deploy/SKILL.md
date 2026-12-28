@@ -37,9 +37,9 @@ git commit --allow-empty -m "[deploy] hvað fer út" && git push origin main
 ```
 Auto-sync wip-commit ber `[skip ci]` nema óýtt `[deploy]`-commit bíði undir því.
 
-**⚠️ Merkið virkar hvar sem er í skilaboðunum (mælt 10.11.2026).** `ignore`-skipunin grípur `[deploy]` í ÖLLUM
-skilaboðum haus-commitsins (`%B`), ekki bara fyrirsögninni; sama gildir í slökkvitæki (`contains(head_commit.message, …)`).
-Setning eins og „Ekki [deploy]" í meginmáli BIRTIR. Viltu ekki birta: skrifaðu „ekki birt" og nefndu merkið aldrei.
+**⚠️ Merkið gildir AÐEINS í FYRIRSÖGN haus-commitsins (frá 17.11.2026).** `ignore`-skipunin les `--pretty=%s`; slökkvitæki `deploy.yml` les
+líka fyrstu línu. Merki í meginmáli birtir ekki (leiðrétt 24.12.2026: hér stóð „virkar hvar sem er í skilaboðunum“, mælt 10.11.2026). Viltu
+ekki birta: skrifaðu „ekki birt" og hafðu merkið aldrei í fyrirsögninni.
 Eftir hverja ýtingu sem á að birta: `curl -s https://brunaholf.netlify.app/build.json` og berðu commit saman við þitt.
 
 **⚠️ `git pull`-samrunakommit GLEYPIR [deploy]-merkið (mælt 14.12.2026, mörg vélar/lotur ýta samtímis í bæði
@@ -52,7 +52,7 @@ undir honum — berst aldrei í loftið þótt `git push` hafi „heppnast“. *
 
 ## The flow
 ```bash
-# edit index.html and/or netlify/functions/*.js directly
+# edit index.html, hub/*.js and/or netlify/functions/*.js directly (?v= on hub/ is recomputed by the Netlify build)
 git push origin <branch>     # Netlify builds a deploy-preview for the PR
 # merge to main              # → production at brunaholf.netlify.app
 ```
@@ -66,8 +66,7 @@ PR deploy-previews are the real thing — trust them.
   explicit `[[redirects]]` for renamed endpoints). Name a new function and `/api/<name>`
   just works.
 - Env/secrets live in **Netlify env vars** (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY,
-  PAYDAY_*, RESEND_API_KEY, Google OAuth, TEYA_PICKUP_WEBHOOK_URL,
-  TEYA_PICKUP_WEBHOOK_SECRET…). **Never commit secrets.**
+  PAYDAY_*, RESEND_API_KEY, Google OAuth…). **Never commit secrets.**
 
 ## ⚠️ publish="." serves EVERYTHING in the repo
 Because the whole repo is published, `.md` files, images and anything else are
@@ -75,8 +74,8 @@ publicly fetchable. Lock-downs are **redirect rules that must stay FIRST** in
 `netlify.toml` — don't reorder them below other rules, or the guard stops applying.
 
 ## The big file
-`index.html` is ~1.29 MB (~323k tokens). **Never read it whole** — `grep` first,
-then `offset`/`limit`. Same for `graphify-out/graph.json`.
+`index.html` is ~225 KB since 25.12.2026; the hub's functions live in `hub/*.js` (`node tools/kljufa-hub.cjs --hvar <name>`).
+`hub/sameiginlegt.js` is big: **never read it whole** — `grep` first, then `offset`/`limit`. Same for `graphify-out/graph.json`.
 
 ## Verify a deploy
 - **Function/logic**: hit the `/api/*` route directly (curl through the proxy works).
@@ -93,7 +92,7 @@ If you add a table, a tab, or an endpoint, update the matching section of
 `CLAUDE.md` in the **same commit** — one fact, one place.
 
 Sannreynt 07.09.2026: fyrsta [deploy]-ýtingin (991cb9d) byggði og skrifaði build.json; ýting án [deploy] á að skila „skipped" hjá Netlify.
-Athugið: merkið er bókstaflegt — commit-skilaboð sem nefna það í texta kveikja byggingu; skrifið „deploy-merkið" í venjulegum skilaboðum.
+Athugið: merkið er bókstaflegt — nefndu það aldrei í FYRIRSÖGN nema birta eigi; skrifið „deploy-merkið" í venjulegum skilaboðum. (leiðrétt 24.12.2026: hér stóð að það kveikti hvar sem er í texta)
 
 ## ⚠️ „nothing to commit" = auto-sync tók skrárnar þínar fyrst (20.10.2026)
 Auto-sync (Scheduled Task, 15 mín fresti) wip-committar ALLT óbirt með `[skip ci]` og ýtir. Ef þú vinnur lengi áður en þú

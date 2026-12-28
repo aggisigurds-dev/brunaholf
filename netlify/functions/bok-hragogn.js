@@ -100,6 +100,15 @@ exports.handler = async (event) => {
   if (event.httpMethod !== 'GET') return B.json(405, { error: 'Aðferð ekki leyfð' });
   const q = event.queryStringParameters || {};
   const nu = new Date().getFullYear();
+  if (q.tafla === 'utgefnir') {
+    const ar = q.ar === 'oll' ? 'oll' : Number(q.ar || nu);
+    if (!['brunaholf', 'slokkvitaeki'].includes(q.felag) ||
+      (ar !== 'oll' && (!Number.isInteger(ar) || ar < 2021 || ar > nu))) return B.json(400, {error:'Athugaðu félag og ár.'});
+    try {
+      const data = await require('./_bok-utgefnir').read(allt, q.felag, ar, URL_());
+      return B.json(200, { ar, felag:q.felag, ...data });
+    } catch (_) { return B.json(502, {error:'Ekki náðust allir útgefnir reikningar. Reyndu aftur.'}); }
+  }
   const ar = Number(q.ar || nu);
   if (!Number.isInteger(ar) || ar < 2025 || ar > nu) return B.json(400, { error: 'Ár verður að vera 2025–' + nu });
   const fra = ar + '-01-01', til = ar + '-12-31';

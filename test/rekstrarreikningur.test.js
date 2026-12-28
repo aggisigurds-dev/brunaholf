@@ -78,11 +78,14 @@ test('tekjur appsins: tómur eða brostinn lestur er ÓMÆLT, aldrei 0', () => {
 });
 
 // ---------------------------------------------------------------- Stólpi
-test('Stólpi: upphæð m. vsk ÷ 1,24, merkt áætluð; kreditröð neikvæð; mánuðir utan gagna „á ekki við“', () => {
+test('Stólpi: upphæð m. vsk ÷ 1,24, reiknuð frá 2025 en merkt áætluð fyrir eldri ár; kreditröð neikvæð; mánuðir utan gagna „á ekki við“', () => {
   const rows = [{ dags: '2026-02-10', upphaed: 1240 }, { dags: '2026-02-11', upphaed: 620 }, { dags: '2026-02-12', upphaed: -124 }, { dags: '2026-05-06', upphaed: 2480 }];
   const t = M.tekjurStolpi(per, rows);
   assert.equal(t[1].kr, Math.round((1240 + 620 - 124) / 1.24));
-  assert.equal(t[1].a, true);
+  assert.equal(t[1].a, undefined, '2026 er borið saman við reikningana sjálfa');
+  const g24 = M.tekjurStolpi(M.timabilAr(2024, '2026-12-25'), [{ dags: '2024-03-10', upphaed: 1240 }, { dags: '2024-12-02', upphaed: 1240 }]);
+  assert.equal(g24[2].kr, 1000);
+  assert.equal(g24[2].a, true, '2024 er að mestu ólesið → áfram áætlað');
   assert.equal(t[4].kr, 2000);
   assert.equal(t[5].na, true);
   assert.equal(t[6].na, true);
@@ -95,11 +98,11 @@ test('tekjur samtals = app + Stólpi; ár með hluta merkt, aldrei núll þar se
   // Stólpa-raðir eru frá 02.03. til 05.05. í þessu prófi: janúar og febrúar eru utan gagna („á ekki við“), apríl innan bils án raða (mæld 0)
   assert.deepEqual(tek.manudir.map((c) => c.kr), [null, null, 2000, 0, 1000 + 1200, 2000, 800]);
   assert.equal(tek.manudir[0].na, true);
-  assert.equal(tek.manudir[2].a, true, 'mars er eingöngu Stólpi → áætlað');
-  assert.equal(tek.manudir[4].a, true, 'maí er með Stólpa-hluta → áætlað');
+  assert.equal(tek.manudir[2].a, undefined, 'mars er eingöngu Stólpi: reiknað, ekki áætlað');
+  assert.equal(tek.manudir[4].a, undefined, 'maí er með Stólpa-hluta: reiknað, ekki áætlað');
   assert.equal(tek.manudir[5].a, undefined, 'júní er eingöngu app → ekki áætlað');
   assert.equal(tek.ar.kr, 2000 + 2200 + 2000 + 800);
-  assert.equal(tek.ar.a, true);
+  assert.equal(tek.ar.a, undefined);
 });
 
 // ---------------------------------------------------------------- tekjur Brunahólfs
@@ -286,17 +289,10 @@ test('kröfur: SENT telst, kreditfærð/ógild sala ekki, endurútgáfa einu sin
   assert.equal(o.kreditfaerdar_an_endurutgafu_an_vsk, 700);
   assert.equal(M.krofurSlokkvitaeki(null, s), null);
 });
-test('ósendar kröfur: aðeins sala á reikning án sendingar, ógreidd og ekki kreditfærð', () => {
-  const s = [
-    sala(1, '2026-10-01', 100, { greitt_med: 'reikningur' }),                                   // telst
-    sala(2, '2026-10-02', 200, { greitt_med: 'reikningur', krafa_sent_at: '2026-10-03T00:00:00Z' }),
-    sala(3, '2026-10-03', 300, { greitt_med: 'reikningur', paid_at: '2026-10-04T00:00:00Z' }),
-    sala(4, '2026-10-04', 400, { greitt_med: 'reikningur' }),                                   // kreditfærð
-    kredit(5, '2026-10-05', 400, 4, { greitt_med: 'reikningur' }),
-    sala(6, '2026-10-06', 500, { greitt_med: 'kort' }),
-    sala(7, '2026-10-07', 600, { greitt_med: 'reikningur', hidden: true }),
-  ];
-  assert.deepEqual(M.osendarSlokkvitaeki(s), { n: 1, m_vsk: 124 });
+test('ósendar kröfur: raðir sýnarinnar taldar og lagðar saman; náist hún ekki er talan ómæld, ekki núll', () => {
+  assert.deepEqual(M.osendarSlokkvitaeki([{ num: 'R-1', samtals: '124' }, { num: 'R-2', samtals: 1000 }]), { n: 2, m_vsk: 1124 });
+  assert.deepEqual(M.osendarSlokkvitaeki([]), { n: 0, m_vsk: 0 });
+  assert.equal(M.osendarSlokkvitaeki(null), null);
 });
 
 // ---------------------------------------------------------------- birgðir og bankar
@@ -356,7 +352,7 @@ test('skuldir: viðskiptaskuld ómæld með þekju pörunar í ástæðunni', ()
 
 // ---------------------------------------------------------------- heildarsvar
 test('heildarsvar: laun, afskriftir, hagnaður, skuldir og eigið fé eru ómæld með ástæðu; engin ómæld lína er 0', () => {
-  const g = { ...g1, solur: solurLinur, vorur, stolpi: [], paydayBh: [inv('1', 'PAID', '2026-06-04', 5000)], kostnadur: kostnadarRadir, paydaySl: [pd(10, 'R-77', 'SENT', '2026-10-01', 1000)],
+  const g = { ...g1, solur: solurLinur, vorur, osendarSl: [{ num: 'R-90', samtals: 5000 }], stolpi: [], paydayBh: [inv('1', 'PAID', '2026-06-04', 5000)], kostnadur: kostnadarRadir, paydaySl: [pd(10, 'R-77', 'SENT', '2026-10-01', 1000)],
     bank: [{ id: 1, felag: 'slokkvitaeki', reikningur: '0001-26-123456', bokunardagur: '2026-12-02', upphaed: 1, stada: 1000 }, { id: 2, felag: 'brunaholf', reikningur: '0001-26-999999', bokunardagur: '2026-12-01', upphaed: 1, stada: -4 }],
     bankGamalt: { slokkvitaeki: '2026-05-15', brunaholf: '2026-06-15' }, bhVorur: [{ id: 1, birgdir: 0, talid_at: null }], krofurBh: { kr_m_vsk: 12400, n: 3, osent_kr: 500, osent_n: 1, warnings: ['meta lestur mistókst'] },
     stolpiOpid: { n: 4, kr: 900 }, skuldaskyring: 'ómælt: x', villur: {} };
@@ -454,7 +450,8 @@ test('fallið: stjórnandi fær 200, ár utan bils 400, POST 405 — og ekkert e
   assert.deepEqual(ok.body.villur, {});
   assert.deepEqual(ok.kall.filter((c) => c.metod !== 'GET'), [], 'engin skrif');
   assert.equal((await kalla(ev(toki(1), { ar: String(AR + 1) }))).status, 400);
-  assert.equal((await kalla(ev(toki(1), { ar: String(AR - 2) }))).status, 400);
+  assert.equal((await kalla(ev(toki(1), { ar: String(AR - 3) }))).status, 400);
+  assert.equal((await kalla(ev(toki(1), { ar: String(AR - 2) }))).status, 200, 'samanburðarár síðasta árs');
   assert.equal((await kalla(ev(toki(1), { ar: 'x' }))).status, 400);
   assert.equal((await kalla(ev(toki(1), {}, 'POST'))).status, 405);
 });
@@ -469,4 +466,33 @@ test('fallið: ein heimild bregst → hún verður ómælt með ástæðu, hitt 
   const b = await kalla(ev(toki(1)), { bila: 'invoices' });
   assert.equal(b.body.rekstur.brunaholf.linur.find((l) => l.id === 'tekjur').ar.kr, null, 'Brunahólf-tekjur ómældar, ekki 0');
   assert.match(b.body.rekstur.brunaholf.linur.find((l) => l.id === 'tekjur').manudir[0].skyr, /brást/);
+});
+
+// ---------------------------------------------------------------- m. vsk við hlið án vsk (Agnar 23.12.2026: hetjukassar m. vsk)
+test('tekjur m. vsk: Stólpi nákvæm upphæð, app = samtals; á-ekki-við mánuðir null; árið = summa', () => {
+  const r = M.reksturFelags('slokkvitaeki', per, { ...g1, stolpi: [{ dags: '2026-05-05', upphaed: 1240 }, { dags: '2026-03-02', upphaed: 2480 }], kostnadur: [] });
+  const tek = r.linur.find((l) => l.id === 'tekjur'), app = r.linur.find((l) => l.id === 'tekjur_app');
+  assert.equal(tek.mvsk.manudir[0], null, 'janúar á ekki við');
+  assert.equal(tek.mvsk.manudir[2], 2480, 'mars: Stólpi m. vsk óbreytt (ekki ÷ 1,24)');
+  assert.equal(tek.mvsk.manudir[4], 1240 + app.mvsk.manudir[4]);
+  assert.equal(tek.mvsk.ar, tek.mvsk.manudir.reduce((a, v) => a + (v || 0), 0));
+  assert.ok(tek.mvsk.ar > tek.ar.kr, 'm. vsk er hærri en án vsk');
+});
+test('tekjur m. vsk Brunahólfs: upphaed_total; vanti hún í mánuði er árið ómælt (null), aldrei hálf summa', () => {
+  const g = { ...g1, stolpi: [], kostnadur: [], paydayBh: [inv('1', 'PAID', '2026-06-04', 5000, { upphaed_total: 6200 }), inv('2', 'SENT', '2026-07-02', 1000, { upphaed_total: 1240 })] };
+  const tek = M.reksturFelags('brunaholf', per, g).linur.find((l) => l.id === 'tekjur');
+  assert.equal(tek.mvsk.manudir[5], 6200);
+  assert.equal(tek.mvsk.ar, 7440);
+  const g2 = { ...g, paydayBh: [inv('1', 'PAID', '2026-06-04', 5000, { upphaed_total: 6200 }), inv('2', 'SENT', '2026-07-02', 1000)] };
+  const t2 = M.reksturFelags('brunaholf', per, g2).linur.find((l) => l.id === 'tekjur');
+  assert.equal(t2.mvsk.manudir[6], null);
+  assert.equal(t2.mvsk.ar, null);
+});
+
+test('m. vsk: heilt ár fyrir appið (2025) = Stólpi m. vsk, ekki null', () => {
+  const p25 = M.timabilAr(2025, '2026-12-24');
+  const rows = [{ dags: '2025-03-10', upphaed: 2480 }, { dags: '2025-11-02', upphaed: 1240 }];
+  const r = M.reksturFelags('slokkvitaeki', p25, { solur: [], voidIds: [], frumsolur: [], vorur: [], stolpi: rows, kostnadur: [], villur: {} });
+  const tek = r.linur.find((l) => l.id === 'tekjur');
+  assert.equal(tek.mvsk.ar, 3720);
 });

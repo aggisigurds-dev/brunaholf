@@ -157,3 +157,33 @@ test('röðun: órukkað fyrst, allt rukkað síðast', () => {
   const r = greina(base({ rawRows: [raw('Verk A', '2026-01-10', 10), raw('Verk B', '2026-01-10', 10), raw('Verk C', '2026-01-10', 10)], drafts: [draft('Verk A', '2026-01', 'invoiced', 10), draft('Verk C', '2026-01', 'draft', 10)] }));
   assert.deepEqual(r.verk.map((x) => x.urskurdur), ['orukkad', 'i_drogum', 'allt_rukkad']);
 });
+
+// ── ÁRAMÓT (24.12.2026): desembertímar sem fara á janúarreikning eru rukkaðir, en teljast aðeins á því ári sem þeir voru unnir ──
+const { hluturArs, reikningarArsins } = require('../netlify/functions/_timavera-orukkad');
+const aramot = () => ({
+  foreldri: draft('Verk D', '2027-01', 'invoiced', 100, { id: 'f', net_an_vsk: 1000000, merged_from: [{ work_month: '2026-12', hours: 34 }] }),
+  barn: draft('Verk D', '2026-12', 'merged', 34, { id: 'b', merged_into: '2027-01' }),
+});
+
+test('áramót: desember sameinaður í janúar næsta árs er ekki órukkaður', () => {
+  const { foreldri, barn } = aramot();
+  const v = verkAf(greina(base({ rawRows: [raw('Verk D', '2026-12-10', 34)], nuManudur: '2027-02', drafts: [foreldri, barn] })), 'Verk D');
+  assert.equal(v.orukkad, 0); assert.equal(v.rukkad + v.samreiknad, 34);
+});
+
+test('áramót: janúartímar og janúarvirði lenda ekki á desember, og öfugt; saman eru þau reikningurinn einu sinni', () => {
+  const { foreldri, barn } = aramot();
+  const a = verkAf(greina(base({ ar: 2026, nuManudur: '2027-02', rawRows: [raw('Verk D', '2026-12-10', 34)], drafts: [foreldri, barn] })), 'Verk D');
+  const b = verkAf(greina(base({ ar: 2027, nuManudur: '2027-02', rawRows: [raw('Verk D', '2027-01-10', 66)], drafts: [foreldri, barn] })), 'Verk D');
+  assert.equal(a.rukkad + a.samreiknad, 34); assert.equal(b.rukkad + b.samreiknad, 66); assert.equal(a.orukkad + b.orukkad, 0);
+  assert.equal(hluturArs(foreldri, 2026).hlutfall + hluturArs(foreldri, 2027).hlutfall, 1);
+  assert.deepEqual([2025, 2026, 2027].map((ar) => hluturArs(foreldri, ar).timar), [0, 34, 66]);
+});
+
+test('áramót: reikningur fylgir tímum draganna, ekki útgáfudegi; án draga ræður útgáfudagurinn', () => {
+  const { foreldri } = aramot();
+  const byWs = { 'Verk D': [{ id: 1, dags: '2027-02-05', net: 1000000 }, { id: 2, dags: '2027-02-06', net: 5 }] }, drog = new Map([['1', [foreldri]]]);
+  const hlutir = (ar) => (reikningarArsins(byWs, ar, drog)['Verk D'] || []).map((x) => [x.id, +x.hlutur.toFixed(2)]);
+  assert.deepEqual(hlutir(2026), [[1, 0.34]]);
+  assert.deepEqual(hlutir(2027), [[1, 0.66], [2, 1]]);
+});

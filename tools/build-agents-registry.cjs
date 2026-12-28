@@ -152,6 +152,7 @@ for (const [repo, dir] of [['brunaholf', BH], ['slokkvitaeki', SL], ['kjarni', K
 const skillSources = [
   ['brunaholf', path.join(BH, '.claude', 'skills'), BH, '.claude/skills'],
   ['slokkvitaeki', path.join(SL, '.claude', 'skills'), SL, '.claude/skills'],
+  ['kjarni', path.join(KJ, '.claude', 'skills'), KJ, '.claude/skills'],   // aðeins þau sem standa í skillFlokkar.domain; hin eru almenn hönnunarskill
   ['notandi', path.join(HOME, '.claude', 'skills'), null, '~/.claude/skills'],
 ];
 for (const root of pluginSkillRoots()) skillSources.push(['cowork', root, null, 'cowork-skills']);
@@ -161,7 +162,7 @@ for (const [repo, root, git, label] of skillSources) {
     if (!d.isDirectory()) continue;
     const file = path.join(root, d.name, 'SKILL.md');
     if (!fs.existsSync(file)) continue;
-    if (repo === 'cowork' && !DOMAIN.has(d.name)) continue;
+    if ((repo === 'cowork' || repo === 'kjarni') && !DOMAIN.has(d.name)) continue;
     const fm = parseFM(fs.readFileSync(file, 'utf8'));
     add('skill', fm.name || d.name, repo, file, `${label}/${d.name}/SKILL.md`, git ? gitDate(git, file) : dateOf(file), fm);
   }
@@ -397,4 +398,5 @@ for (const e of list) {
 }
 
 // 04.11.2026 (fasi 6 B): agent-skrár → data/agent-prompts.json fyrir Netlify-föllin (svardrog.js) — sama heimild, tvö svið.
-try { require('./agent-prompt.cjs').skrifa(); } catch (e) { console.warn('agent-prompt.cjs:', e.message); }
+// 24.12.2026: skrifaAll líka. Án þess stóð „Spyrja agent“ á textum frá 04.11 og þekkti 39 agenta af 57.
+try { const ap = require('./agent-prompt.cjs'); ap.skrifa(); ap.skrifaAll(); } catch (e) { console.warn('agent-prompt.cjs:', e.message); }

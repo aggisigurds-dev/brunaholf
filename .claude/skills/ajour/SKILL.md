@@ -45,7 +45,8 @@ næstu umferð) og ræstu agentinn á meðan sem `general-purpose` með skrána 
 - Hub: flipinn Ajour (`index.html`, `renderAjour`). Föll: `netlify/functions/ajour-yfirlit.js`,
   `ajour-ingest-drive-background.js`, `gata-uppgjor.js`, `_gata-magn.js`, `_gata-drog.js`. Tafla: `ajour_registrations`.
 - Kjarni: `/kjarni/skraning` (nýja Ajour), `/kjarni/skraning/kort`, `/kjarni/skraning/skyrsla`.
-- Skill `ajour-endpoint-capture`: finna Ajour-slóðina aftur ef innsogið hættir að svara.
+- Skill `ajour-endpoint-capture` (í `slokkvitaeki/.claude/skills/` og í Kjarna, ekki í brunaholf; leiðrétt 24.12.2026: hér vantaði
+  repóið): finna Ajour-slóðina aftur ef innsogið hættir að svara.
 
 ## Mörk
 

@@ -63,9 +63,9 @@ innbyggða krossathugun (`unnid_stemmir`, `greitt_stemmir`, þol <0,01–1 kr) �
 |---|---|---|
 | **Kröfu yfirlit** (nýrri, `krofu-yfirlit-bru.js` + `_krofu-flokkun.js`) | tier1/tier2 úr Payday+solur samstillt | **já** |
 | **Fjármála-yfirlit** (`fjarmal-yfirlit.js`) | sækir "Ósent" BEINT úr `krofu-yfirlit-bru` tier2 (ekki endurreiknað — regla frá 11.09.2026 sem kom í veg fyrir fyrra frávik) | já (fær það frítt frá bru) |
-| **"Kröfur & Tekjur"** (eldri flipi, `krofur-yfirlit.js`) | eigin `/api/krofur-yfirlit?year=` | **NEI — ólagfærð villa, fundin 13.12.2026, ekki löguð enn** |
+| **"Kröfur & Tekjur"** (eldri flipi, `krofur-yfirlit.js`) | eigin `/api/krofur-yfirlit?year=` | já, frá 24.12.2026 (leiðrétt 24.12.2026: hér stóð „NEI — ólagfærð villa, fundin 13.12.2026, ekki löguð enn“) |
 
-Ósend Payday-drög TELJAST RANGLEGA sem skuld á eldri flipanum. Lagfæring (ekki framkvæmd): sama
+**Lagað 24.12.2026.** Áður töldust ósend Payday-drög ranglega sem skuld á eldri flipanum. Lagfæringin sem þá var lögð til: sama
 DRAFT-útilokun og `_krofu-flokkun.js`, eða sameina flipann við `krofu-yfirlit-bru`. Biður ákvörðunar Agnars/bókara.
 
 ## Alvöru villur sem fundust og voru LAGFÆRÐAR 13.12.2026 (ekki bara hönnunarmunur)

@@ -105,7 +105,8 @@ exports.handler = async () => {
     };
 
     const verk = new Map(); // ws|month → { tilvisun }
-    if (ky && ky.tier1) {
+    // brast (24.12.2026): Kröfu yfirlit las ekki allt og gæti nefnt rangan verkstað. Þá gildir beina pörunin fyrir neðan.
+    if (ky && ky.tier1 && !(ky.brast || []).length) {
       for (const d of (ky.tier1.debtors || [])) for (const iv of (d.invoices || [])) {
         if (String(iv.source || '').toLowerCase() !== 'payday' || !iv.tilvisun) continue;
         const m = vinnuDrogMonth(iv);

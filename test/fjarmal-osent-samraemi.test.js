@@ -88,28 +88,22 @@ test('leidinni: vanti CG-03 er Áunnið ómælt og heildin merkt ófullkomin (al
   const vantar = (await keyra([{ id: 'CG-02', value: '770000', updated_at: new Date().toISOString() }])).leidinni;
   assert.strictEqual(vantar.bh.aunnid, null, 'ómælt, ekki 0'); assert.strictEqual(vantar.ofullkomid, true);
   assert.strictEqual(vantar.bh.samtals, vantar.bh.ogreitt + vantar.bh.osent);
-  const gamalt = (await keyra([{ id: 'CG-02', value: '770000', updated_at: new Date().toISOString() }, { id: 'CG-03', value: '900000', updated_at: '2000-01-01T00:00:00Z' }])).leidinni;
-  assert.strictEqual(gamalt.bh.aunnid, 900000); assert.strictEqual(gamalt.bh.aunnid_gamalt, true, 'meira en sólarhrings gömul tala er merkt, ekki falin');
+  const gamalt = (await keyra([{ id: 'CG-02', value: '770000', updated_at: new Date().toISOString() }, { id: 'CG-03', value: '900000', updated_at: '2026-12-01T00:00:00Z' }])).leidinni;
+  assert.strictEqual(gamalt.bh.aunnid, 900000); assert.strictEqual(gamalt.bh.aunnid_gamalt, true, 'meira en sólarhrings gömul tala úr sama mánuði er merkt, ekki falin');
   assert.strictEqual(gamalt.ofullkomid, false);
 });
 
-test('leidinni: brást lestur (t.d. krofur_yfirlit_meta undir álagi) → villur og ófullkomið, svo síðan sýnir „ómælt“ en ekki ranga tölu (20.12.2026: 63,9 m)', async () => {
-  const rett = global.fetch; const g = gervifetch([{ id: 'CG-02', value: '770000', updated_at: new Date().toISOString() }]);
-  global.fetch = async (url, o) => String(url).includes('/rest/v1/krofur_yfirlit_meta') ? { ok: false, status: 500, json: async () => ({}), text: async () => 'Internal Server Error' } : g(url, o);
-  try {
-    const r = await handler({ httpMethod: 'GET', headers: { host: 'x.invalid' }, queryStringParameters: { month: '2026-12' } });
-    const d = JSON.parse(r.body);
-    assert.ok(d.leidinni.villur.includes('krofur_yfirlit_meta')); assert.strictEqual(d.leidinni.ofullkomid, true);
-    assert.ok(d.warnings.some((w) => /krofur_yfirlit_meta/.test(w)), 'sést líka á viðvörunarborðanum, ekki þögult');
-  } finally { global.fetch = rett; }
+// Lestur sem bregst gefur villu og enga tölu: sjá fjarmal-lestur-brestur.test.js.
+test('leidinni: allt lesið → engar villur og heildin fullkomin', async () => {
   const heilt = (await keyra([{ id: 'CG-02', value: '770000', updated_at: new Date().toISOString() }, { id: 'CG-03', value: '1', updated_at: new Date().toISOString() }])).leidinni;
   assert.deepStrictEqual(heilt.villur, []); assert.strictEqual(heilt.ofullkomid, false);
 });
 
-test('leidinni: munur_bord_kr = vinna án draga í CG-02 (Þjónustuborðið telur aðeins drög liðinna mánaða); námundun (≤ 1 kr) er enginn munur', async () => {
+test('leidinni: vinna án draga í CG-02 er enginn munur á borðinu og síðunni (ein regla í _leidinni.cjs frá 25.12.2026)', async () => {
   const nu = new Date().toISOString();
   const mun = (await keyra([{ id: 'CG-02', value: '770000', updated_at: nu }, { id: 'CG-03', value: '9', updated_at: nu }])).leidinni;
-  assert.strictEqual(mun.munur_bord_kr, 420000, 'CG-02 770.000 − drög liðinna mánaða 350.000');
+  assert.strictEqual(mun.munur_bord_kr, 0);
+  assert.strictEqual(mun.bh.osent, 770000);
   const nanast = (await keyra([{ id: 'CG-02', value: '350001', updated_at: nu }, { id: 'CG-03', value: '9', updated_at: nu }])).leidinni;
   assert.strictEqual(nanast.munur_bord_kr, 0);
 });
@@ -122,4 +116,39 @@ test('leidinni: cg04.munur = Brunahólfs-talan hér − CG-04 úr Kröfu yfirlit
   assert.strictEqual(vikid.cg04.munur, vikid.bh.samtals - 1000); assert.ok(Math.abs(vikid.cg04.munur) > 1);
   const enginn = (await keyra([{ id: 'CG-02', value: '770000', updated_at: nu }, { id: 'CG-03', value: '9', updated_at: nu }])).leidinni;
   assert.strictEqual(enginn.cg04, null);
+});
+
+// MÁNAÐAMÓT: Kröfu yfirlit skrifaði tölurnar 30.11, desember er byrjaður. Nóvemberdrögin (hér 350.000) eru komin í Ósent en gamla Áunnið taldi þau líka.
+test('mánaðamót: Áunnið og Ósent frá fyrri mánuði teljast ekki, svo drög mánaðarins sem leið teljast aðeins einu sinni', async () => {
+  const d = await keyra([{ id: 'CG-02', value: '900000', updated_at: '2026-11-30T22:00:00+00:00' }, { id: 'CG-03', value: '800000', updated_at: '2026-11-30T22:00:00+00:00' }]);
+  const L = d.leidinni;
+  assert.strictEqual(L.bh.aunnid, null, 'gamla Áunnið er ómælt, ekki 0 og ekki 800.000');
+  assert.strictEqual(L.bh.aunnid_fyrri_manudur, true);
+  assert.strictEqual(L.ofullkomid, true);
+  assert.strictEqual(L.bh.osent, 350000, 'aðeins drög liðinna mánaða');
+  assert.strictEqual(L.alls, 350000, 'ekkert tvítalið');
+  assert.ok(d.warnings.some((w) => /Áunnið.*fyrri mánuði/.test(w)) && d.warnings.some((w) => /Ósent.*fyrri mánuði/.test(w)));
+  const e = await keyra([{ id: 'CG-02', value: '900000', updated_at: '2026-12-01T00:01:00+00:00' }, { id: 'CG-03', value: '800000', updated_at: '2026-12-01T00:01:00+00:00' }]);
+  assert.strictEqual(e.leidinni.alls, 1700000, 'um leið og Kröfu yfirlit hefur reiknað aftur gildir allt');
+  assert.strictEqual(e.leidinni.bh.aunnid_fyrri_manudur, false);
+});
+
+// Krafa á bið er ekki „ósend“ (25.12.2026, verk f6da76ab): sama sýn og CG-S02, Þjónustuborðið og Rekstrarreikningur. Uppdiktuð gögn.
+test('Slökkvitæki: krafa á bið telst ekki í Ósent en sést sér', async () => {
+  const sala = (id, num, kr) => ({ id, num, samtals: kr, greitt_med: 'reikningur', status: 'final', created_at: '2026-12-02T10:00:00Z', customer_nafn: 'Prufa' });
+  const undir = gervifetch([]), rett = global.fetch;
+  global.fetch = async (url) => {
+    const svar = (b) => ({ ok: true, status: 200, json: async () => b, text: async () => JSON.stringify(b) }), u = String(url);
+    if (u.includes('/rest/v1/solur')) return svar([sala(1, 'R-1', 10000), sala(2, 'R-2', 7000)]);
+    if (u.includes('/rest/v1/v_krafa_ekki_send_adgerd')) return svar([{ num: 'R-1' }]);
+    return undir(url);
+  };
+  try {
+    const r = await handler({ httpMethod: 'GET', headers: { host: 'x.invalid' }, queryStringParameters: { month: '2026-12' } });
+    const d = JSON.parse(r.body);
+    assert.strictEqual(d.leidinni.sl.osent, 10000); assert.strictEqual(d.leidinni.sl.osent_n, 1);
+    assert.strictEqual(d.leidinni.sl.osent_bid, 7000); assert.strictEqual(d.leidinni.sl.osent_bid_n, 1);
+    assert.strictEqual(d.leidinni.sl.samtals, 10000, 'biðin leggst ekki við');
+    assert.strictEqual(d.slokk.osendar_bid.kr, 7000);
+  } finally { global.fetch = rett; }
 });

@@ -81,3 +81,26 @@ em{display:inline-flex;align-items:center;gap:5px;font-size:.85rem;font-style:no
 .bokOpid #preview{min-height:560px}#bokhald .grunur{background:#fff0ef;color:#9a1d22}.bokGrunur{border:0;padding-top:0}.bokGrunur,.bokGrunur b{color:#9a1d22}#bokhald em:not(.ok,.pending,.grunur){background:#e6ecf5;color:#40546f}
 @media(max-width:960px){.bokOpid #preview{min-height:440px}.bokSiur select{font-size:16px;min-height:44px}.bokUppl .icon{min-width:44px;min-height:44px}}
 @media(max-width:650px){.bokSiur .check{flex:1 0 100%}.bokSum{padding:10px 12px}}
+
+.financeLink,.partyNav{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 10px;text-decoration:none;color:#064ba9;background:linear-gradient(135deg,#fff,#dceaff);border:1px solid #b1cef3;border-radius:10px;font-weight:650;margin:14px 0;transition:.18s}.partyNav{font-size:12px;margin:8px 0;padding:7px}.financeLink:hover,.partyNav:hover{background:#d2e6ff;box-shadow:0 3px 8px #0e54a819}.financeMobile{display:none}.vendorName{color:var(--blue);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#b4cdf3;cursor:pointer}.vendorName:hover{text-decoration-color:currentColor}
+@media(max-width:960px){.financeMobile{display:block}.financeMobile .financeLink{margin:0 0 10px}}
+
+.appTools{display:none}.setjaApp,.receive{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;background:#eaf3ff;border:1px solid #bad2f0;color:#074aa7;border-radius:10px}.receive{width:100%;margin-bottom:12px}.installation{max-width:min(420px,94vw);padding:14px}.installation p{line-height:1.6}.installation .actions button{padding:11px}
+@media(max-width:960px){.appTools{display:flex;align-items:stretch;gap:10px;margin-bottom:11px}.appTools>*{flex:1;margin:0;min-height:40px;font-size:13px;padding:9px 6px}.appTools .setjaApp{background:linear-gradient(#136adb,#0646aa);color:white;border-color:#0d58ba;box-shadow:0 2px 6px #07479928}}
+
+#side .financeLink+.financeLink{margin-top:-6px}
+@media(max-width:600px){
+ .appTools{flex-wrap:wrap;gap:7px}
+ .appTools .financeLink{flex:1 1 40%;gap:5px}
+ .appTools .financeLink svg:last-child{display:none}
+ .appTools .setjaApp{flex:1 0 100%}
+}
+.bokSyn{display:flex;gap:8px;margin:0 0 12px}.bokSyn button{min-height:44px;padding:0 16px;border:1px solid #c5d0e0;border-radius:8px;background:#fff;color:#1d3557;font:inherit;cursor:pointer}.bokSyn button[aria-pressed=true]{background:#123a6e;border-color:#123a6e;color:#fff}
+.selj{border-top:1px solid #e3e9f2}.seljRod{display:grid;grid-template-columns:minmax(0,2fr) minmax(70px,2fr) 90px 120px;gap:12px;align-items:center;width:100%;min-height:52px;padding:6px 4px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.seljRod span{min-width:0}.seljRod .clip b,.seljRod .clip small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.seljRod small{display:block;color:#5a6b85;font-size:12px}.seljKr{text-align:right;white-space:nowrap}
+.stika{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#e3e9f2}.stika i{display:block;background:#1f8a4c}.stika i.gul{background:#e0a100}
+.seljOpid{padding:4px 8px 12px 20px;font-size:13px}.seljOpid>div{display:grid;grid-template-columns:90px minmax(0,1fr) 100px 100px;gap:8px;padding:4px 0}.seljOpid>div b{text-align:right}
+@media(max-width:640px){.seljRod{grid-template-columns:minmax(0,1fr) auto}.seljRod .stika{grid-column:1/-1;order:3}.seljKr{grid-column:1/-1;order:4;text-align:left}.seljOpid>div{grid-template-columns:90px 1fr auto}.seljOpid>div span:nth-child(2){display:none}}
+
+/* Document classification and review remain visible beside the editable parties. */
+.docClassField,.classification{grid-column:1/-1}.classification{padding:8px 10px;border-radius:8px;border:1px solid #a9cddf;background:#f0f8fc;color:#164669}.classification small{display:block;line-height:1.45}.classification.needsReview{border-color:#e2b774;background:#fff7e8;color:#855313}.tableTools select{max-width:min(240px,42vw);min-width:0;font:inherit;font-size:12px;border:1px solid #bdcee5;border-radius:8px;padding:7px;background:white;color:#233d66}.tableTools{flex-wrap:wrap}
+@media(max-width:600px){.tableTools select{max-width:100%;width:100%}.tableTools{justify-content:flex-end}.classification small{font-size:12px}}

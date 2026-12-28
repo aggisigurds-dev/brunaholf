@@ -2,6 +2,7 @@
 <html lang="is">
 <head>
 <meta charset="utf-8">
+<script src="/js/islenskt-snid.js?v=20261224s"></script>
 <script src="/js/hub-bru.js"></script><!-- lota 13: innfelld síða fær tóka frá appinu (_vord.js) -->
 <script src="/js/sb-starfstok.js?v=20261206a"></script><!-- 23.11.2026: starfsmannatákn á bein Supabase-köll (anon fær 401 síðan 09:36) -->
 <!-- Villuvöktun: FYRST og ÓSEINKAÐ, svo hún grípi líka villur í
@@ -11,16 +12,16 @@
 <!-- Radd-prufa: sjálf-innihaldið 🎙️ spjald (raddir + Fish-prufa). Sprautar sig
      sjálft inn á DOM-ready svo ein <script>-lína dugar. Slökkt með
      window.JARVIS_VOICE_NO_TESTER=true. -->
-<script defer src="/js/jarvis-voice.js?v=3"></script>
+<script defer src="/js/jarvis-voice.js?v=4"></script>
 <!-- Agentaskrá (28.10.2026): 📖-takki á Sérfræðingar-spjaldinu opnar glugga úr js/agents-registry.js (búið til af
      tools/build-agents-registry.cjs úr .claude/agents + .claude/skills). Spjaldið sjálft (lifandi staða úr data/agentar-stada.json) er óbreytt. -->
-<script defer src="/js/agents-registry.js?v=20261203"></script>
+<script defer src="/js/agents-registry.js?v=20261226"></script>
 <script defer src="/js/agents-panel.js?v=20261213c"></script>
 <!-- 04.11.2026 Agentakerfið 2.0 fasi 5: Agentanetið (lag 2) — hringurinn er tilbúinn íhlutur (jarvis-ring), útlit í css/agentanet.css -->
 <link rel="stylesheet" href="/css/jarvis-ring.css?v=20261104">
 <link rel="stylesheet" href="/css/agentanet.css?v=20261218">
 <script defer src="/js/jarvis-ring.js?v=20261104"></script>
-<script defer src="/js/agentanet.js?v=20261218"></script>
+<script defer src="/js/agentanet.js?v=20261224"></script>
 <script defer src="/js/spyrja-agent.js?v=20261104a"></script>
 <!-- Útlit (Klassískt ↔ Ragnarök, Agnar 11.09.2026): eigindið á <html> er sett HÉR, áður en
      nokkuð málast, svo Ragnarök blikki ekki klassískt fyrst. Stillingin er á tækinu
@@ -1116,7 +1117,7 @@ html.embedded[data-thema="ragnarok"] .klukka .t{font-size:28px}
   </div>
 </div>
 
-<script src="/js/veidi-listar.js?v=20261217a"></script><!-- skotmarkalistarnir (raðir + ástæður), sjá „Skotmarkalistar" hér neðar -->
+<script src="/js/veidi-listar.js?v=20261224s"></script><!-- skotmarkalistarnir (raðir + ástæður), sjá „Skotmarkalistar" hér neðar -->
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

@@ -9,6 +9,18 @@ const json=(code,data)=>({statusCode:code,headers:{'Content-Type':'application/j
 function fail(msg,status=400){throw Object.assign(new Error(msg),{status,publicMessage:msg})}
 const quoted=s=>"'"+String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'"
 const fields='id,name,mimeType,size,parents,trashed,ownedByMe,shared,sha256Checksum,appProperties'
+// From 2026 on cost folders are separated by verified buyer company. Never fall back to the mixed source folders for those years.
+// Older years retain the previous naming convention only when there is no structured cost parent.
+async function resolveCostFolder(folder,company,year){
+ if(!Object.hasOwn(named,company)||!/^20\d\d$/.test(String(year)))fail('Veldu félag og rétt reikningsár.')
+ const root=await folder('root','---Master-- reikningar bokhald')
+ if(!root)return null
+ const cost=await folder(root.id,'Kostnaðarreikningar '+year)
+ if(cost)return await folder(cost.id,named[company])||null
+ if(Number(year)>=2026)return null
+ return await folder(root.id,named[company]+' '+year)||null
+}
+exports._resolveCostFolder=resolveCostFolder
 async function execute(input,token){
  const api=async(path,options={},upload=false)=>{
   const res=await fetch('https://www.googleapis.com/'+(upload?'upload/':'')+'drive/v3/files'+path,{...options,headers:{Authorization:'Bearer '+token,...options.headers},signal:AbortSignal.timeout(12000)})
@@ -36,7 +48,10 @@ async function execute(input,token){
  const creating=input.action==='createInbox'
  let box
  if(source){
-  const id=process.env.HEIMDALL_BRUNAHOLF_2026_FOLDER_ID
+  const company=input.sourceCompany||'brunaholf'
+  if(!Object.hasOwn(named,company))fail('Veldu félag.')
+  const [settings]=await require('./_bok').sb('heimdall_settings?select=config&id=eq.1')
+  const id=settings?.config?.folders?.[company]?.id||(company==='brunaholf'&&process.env.HEIMDALL_BRUNAHOLF_2026_FOLDER_ID)
   if(!id||!/^[a-zA-Z0-9_-]{10,150}$/.test(id))fail('Bókhaldsmappan er ekki tengd.',503)
   box=await(await api('/'+id+'?fields='+fields)).json()
   if(box.id!==id||box.mimeType!==typeFolder||box.trashed||!box.ownedByMe||box.shared!==false)fail('Ekki er heimilt að lesa úr þessari möppu.',403)
@@ -44,11 +59,7 @@ async function execute(input,token){
   const parent=await folder('root','Heimdall',creating)
   box=parent&&await folder(parent.id,'Innbox',creating)
  }
- async function output(company,year){
-  if(!Object.hasOwn(named,company)||!/^20\d\d$/.test(String(year)))fail('Veldu félag og rétt reikningsár.')
-  const root=await folder('root','---Master-- reikningar bokhald')
-  return root&&await folder(root.id,named[company]+' '+year)
- }
+ const output=(company,year)=>resolveCostFolder(folder,company,year)
  if(input.action==='status'||creating){
   const year=new Date().getUTCFullYear()
   const dirs=await Promise.all(Object.keys(named).map(async k=>{

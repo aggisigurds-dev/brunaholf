@@ -81,10 +81,11 @@ function reikningar(per, radir, hand, idag) {
   return { m, disp, mans, eldra, eldraN, anN };
 }
 
-async function sotta(idag) {
-  const per = timabilAr(idag);
+// ar (24.12.2026, Agnar: „sett allt 2025 tekjuliðina líka“): liðið ár = allir 12 mánuðirnir; „idag“ er áfram dagurinn í dag (greitt/ógreitt).
+async function sotta(idag, ar) {
+  const per = timabilAr(ar && ar < Number(idag.slice(0, 4)) ? `${ar}-12-31` : idag);
   const fra = per[0].fra;
-  const { gogn, ferskleiki } = await RS._saekja(idag, { fra, bhAdeins: true });
+  const { gogn, ferskleiki } = await RS._saekja(per[per.length - 1].til, { fra, bhAdeins: true });
   // Tómur lestur er EKKI 0 (sama regla og rekstur-manudir.js): án Verðskrár/göta-verðskrár fær hver verkstaður sjálfgefinn taxta og Heklureitsgöt hverfa
   if (!(gogn.timavera || []).length) throw new Error('Tímaveru-lesturinn skilaði engu');
   if (!(gogn.ajour || []).length) throw new Error('Ajour-lesturinn skilaði engu');
@@ -147,8 +148,10 @@ exports.handler = async (event) => {
   if (n.villa) return RS._hafnad(n.villa);
   if (!n.stjornandi) return RS._hafnad(403);
   const idag = new Date().toISOString().slice(0, 10);
+  const q = String((event.queryStringParameters && event.queryStringParameters.ar) || '');
+  if (q && !(/^20\d\d$/.test(q) && +q >= 2024 && +q <= Number(idag.slice(0, 4)))) return RS._svar(400, { villa: 'ar verður að vera frá 2024 til ' + idag.slice(0, 4) });
   try {
-    const d = await sotta(idag);
+    const d = await sotta(idag, q ? +q : null);
     return RS._svar(200, { idag, ...reikna(d, idag), ferskleiki: d.ferskleiki, sott: new Date().toISOString() });
   } catch (e) {
     return RS._svar(502, { villa: 'Tekjuliðir Brunahólfs ómældir — ' + String(e.message || e).slice(0, 200) });

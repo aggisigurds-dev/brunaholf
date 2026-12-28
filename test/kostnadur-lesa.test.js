@@ -46,6 +46,10 @@ test('tvítakslykill: sami seljandi + sama reikningsnúmer, óháð bandstrikum 
   assert.ok(a); assert.strictEqual(a, b);
   assert.notStrictEqual(a, L.tvitakslykill({ seljandi_kt: '0987654321', reikningsnr: 'srk9510586' }), 'sama númer hjá öðrum birgi er ekki tvítak');
 });
+test('lesarinn á að skila reikningsnúmeri, aldrei banka- eða greiðslunúmeri (Agnar 23.12.2026)', () => {
+  assert.match(L.SYSTEM, /reikningsnr = númer reikningsins/);
+  assert.match(L.SYSTEM, /ALDREI banka- eða greiðslunúmer/);
+});
 test('tvítakslykill: án kennitölu eða númers → null (ekki borið saman)', () => {
   assert.strictEqual(L.tvitakslykill({ seljandi_kt: null, reikningsnr: '1' }), null);
   assert.strictEqual(L.tvitakslykill({ seljandi_kt: '1234567890', reikningsnr: '' }), null);

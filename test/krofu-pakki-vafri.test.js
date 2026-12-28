@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 
 const K = require('../js/krofu-pakki.js');
-const idx = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const idx = require('../tools/kljufa-hub.cjs').hubTexti();   // allur kóði hubbsins, líka hub/
 
 test('samantekt: fjöldi krafna sem fengu síður, blaðsíður, stærð — og hvað vantar per krafa', () => {
   const s = K.samantekt({ pageCount: 7, bytes: 1572864, krofur: [

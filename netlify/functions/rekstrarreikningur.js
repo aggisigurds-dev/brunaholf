@@ -35,6 +35,7 @@ async function krofurBrunaholfs() {
   if (!r || r.statusCode !== 200) throw new Error('Kröfu yfirlit svaraði ' + (r && r.statusCode));
   const j = JSON.parse(r.body);
   if (!j || !j.tier1 || !Number.isFinite(Number(j.tier1.total))) throw new Error('óvænt snið');
+  if ((j.brast || []).length) throw new Error('Kröfu yfirlit las ekki ' + j.brast.join(', '));
   return { kr_m_vsk: Math.round(j.tier1.total), n: Number(j.tier1.n) || 0, osent_kr: j.tier2 ? Math.round(Number(j.tier2.total) || 0) : null, osent_n: j.tier2 ? Number(j.tier2.n) || 0 : null, generated_at: j.generated_at || null, warnings: Array.isArray(j.warnings) ? j.warnings.slice(0, 4).map((w) => String(w).slice(0, 140)) : [] };
 }
 
@@ -43,13 +44,13 @@ async function saekja(ar, idag) {
   const til = idag.slice(0, 4) === String(ar) ? idag : `${ar}-12-31`;
   const fra = `${ar}-01-01`, fraTs = `${fra}T00:00:00Z`;
   const saf = async (nafn, f) => { try { return await medFresti(f(), FRESTUR_MS); } catch (e) { villur[nafn] = String((e && e.message) || e).slice(0, 160); return null; } };
-  const [solur, voidRadir, vorur, stolpi, stolpiOpid, paydayBh, kostnadur, paydaySl, bank, bankSl, bankBh, bhVorur, paranir, krofurBh] = await Promise.all([
+  const [solur, voidRadir, vorur, stolpi, stolpiOpid, paydayBh, kostnadur, paydaySl, bank, bankSl, bankBh, bhVorur, paranir, krofurBh, osendarSl] = await Promise.all([
     saf('solur', () => allt(`solur?select=id,num,status,is_credit,credit_of,greitt_med,upphaed_an_vsk,samtals,created_at,paid_at,krafa_sent_at,invoiced_at,dk_invoice_id,hidden,linur&status=in.(final,void)&created_at=gte.${fraTs}&order=id.asc`)),
     saf('voidIds', () => allt('solur?select=id&status=eq.void&order=id.asc')),
     saf('vorur', () => allt('vorur?select=id,nafn,flokkur,virkt,birgdir,kostnadarverd,kostnadarverd_heimild,kostnadarverd_aaetlun&order=id.asc')),
     saf('stolpi', () => allt(`stolpi_reikningar?select=dags,upphaed&dags=gte.${fra}&dags=lte.${til}&order=dags.asc,reikn_nr.asc,upphaed.asc`)),
     saf('stolpiOpid', () => allt('stolpi_reikningar?select=opid_upphaed&stada=eq.opid_vid_yfirtoku&order=reikn_nr.asc')),
-    saf('paydayBh', () => allt(`invoices?select=tilvisun,status,source,utgafudagur,gjalddagi,hofudstoll&source=eq.payday&status=in.(PAID,SENT,CANCELLED,CREDIT,DRAFT)&or=(utgafudagur.gte.${fra},and(utgafudagur.is.null,gjalddagi.gte.${fra}))&order=id.asc`)),
+    saf('paydayBh', () => allt(`invoices?select=tilvisun,status,source,utgafudagur,gjalddagi,hofudstoll,upphaed_total&source=eq.payday&status=in.(PAID,SENT,CANCELLED,CREDIT,DRAFT)&or=(utgafudagur.gte.${fra},and(utgafudagur.is.null,gjalddagi.gte.${fra}))&order=id.asc`)),
     saf('kostnadur', () => allt(`v_bok_innkaup?select=id,felag,dags,flokkur,tegund,upphaed,upphaed_an_vsk,gjaldmidill,stada,bank_tx_id&or=(dags.gte.${fra},dags.is.null)&order=id.asc`)),
     saf('paydaySl', () => allt('payday_invoices_slokk?select=number,reference,status,created_date,amount_ex,amount_total,updated_at&order=id.asc')),
     saf('bank', () => allt('bok_bankafaerslur?select=id,felag,reikningur,bokunardagur,upphaed,stada&order=id.asc')),
@@ -58,6 +59,7 @@ async function saekja(ar, idag) {
     saf('bhVorur', () => allt('bh_vorur?select=id,birgdir,kostnadarverd,talid_at&order=id.asc')),
     saf('paranir', () => allt('bok_paranir?select=id,kostnadur_id&stada=in.(stadfest,tillaga)&kostnadur_id=not.is.null&order=id.asc')),
     saf('krofurBh', krofurBrunaholfs),
+    saf('osendarSl', () => allt('v_krafa_ekki_send_adgerd?select=num,samtals&order=num.asc')),
   ]);
   // Kreditnóta miðast við FRUMSÖLUNA: frumsölur sem eru eldri en lesturinn (nóta í ár á sölu síðasta árs) eru sóttar sér.
   let frumsolur = [];
@@ -70,7 +72,7 @@ async function saekja(ar, idag) {
   const opid = Array.isArray(stolpiOpid) ? { n: stolpiOpid.length, kr: stolpiOpid.reduce((s, r) => s + (Number(r.opid_upphaed) || 0), 0) } : null;
   const nyjast = (rows, k) => (Array.isArray(rows) ? rows.reduce((m, r) => { const d = r[k] ? String(r[k]).slice(0, 10) : ''; return d > m ? d : m; }, '') || null : null);
   const g = {
-    solur, voidIds: Array.isArray(voidRadir) ? voidRadir.map((r) => r.id) : [], frumsolur, vorur, stolpi, stolpiOpid: opid, paydayBh, kostnadur, paydaySl, bank, bhVorur, krofurBh,
+    solur, voidIds: Array.isArray(voidRadir) ? voidRadir.map((r) => r.id) : [], frumsolur, vorur, stolpi, stolpiOpid: opid, paydayBh, kostnadur, paydaySl, bank, bhVorur, krofurBh, osendarSl,
     bankGamalt: { slokkvitaeki: bankSl && bankSl.trans_date ? String(bankSl.trans_date).slice(0, 10) : null, brunaholf: bankBh && bankBh.trans_date ? String(bankBh.trans_date).slice(0, 10) : null },
     skuldaskyring: Array.isArray(kostnadur) && Array.isArray(paranir) ? M.skuldaskyring(kostnadur, paranir.map((p) => p.kostnadur_id), idag) : null,
     villur,
@@ -95,7 +97,7 @@ async function innra(event) {
   const nuAr = Number(idag.slice(0, 4));
   const p = event.queryStringParameters || {};
   const ar = p.ar == null || p.ar === '' ? nuAr : Number(p.ar);
-  if (!/^\d{4}$/.test(String(ar)) || ar < nuAr - 1 || ar > nuAr) return B.json(400, { error: 'Ár utan bils (síðasta ár eða þetta ár)' });
+  if (!/^\d{4}$/.test(String(ar)) || ar < nuAr - 2 || ar > nuAr) return B.json(400, { error: 'Ár utan bils (þetta ár og tvö síðustu)' });   // nuAr − 2 er samanburðarár síðasta árs (Heimdall)
   try {
     const g = await saekja(ar, idag);
     const ut = M.rekstrarreikningur(ar, idag, g);

@@ -33,7 +33,7 @@
       '.bk-l{padding-left:30px}.bk-nr{font-variant-numeric:tabular-nums;font-weight:600;min-width:52px}',
       '.bk-h{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       '.bk-m{font-size:11px;padding:1px 7px;border-radius:10px;border:1px solid var(--line,var(--border));color:var(--muted);white-space:nowrap}',
-      '.bk-m.vantar{border-color:#b8860b;color:#8f6a1c}.bk-ov{opacity:.5}.bk-val{outline:2px solid var(--gold-deep);outline-offset:-2px}',
+      '.bk-m.vantar{border-color:#b8860b;color:#7a5a12}.bk-ov{opacity:.5}.bk-val{outline:2px solid var(--gold-deep);outline-offset:-2px}',
       '.bk-or{display:inline-block;width:14px;color:var(--muted)}',
       '.bk-sp{padding:14px}.bk-sp label{display:block;font-size:11px;color:var(--muted);margin:10px 0 3px;letter-spacing:.5px}',
       '.bk-sp input[type=text],.bk-sp select,.bk-sp textarea{width:100%;box-sizing:border-box;padding:7px 9px;font:inherit;font-size:13px;border:1px solid var(--line,var(--border));border-radius:6px;background:var(--card,#fff);color:var(--text)}',
@@ -44,8 +44,7 @@
       '.bk-bod{font-size:12.5px;margin-top:10px}.bk-villa{color:#a32d2d}.bk-ok{color:#2f6b1f}',
       '.bk-tomt{padding:22px 16px;color:var(--muted);font-size:13px;line-height:1.6}',
       '.bk-virkt{border-color:var(--gold-deep)!important;color:var(--gold-deep)!important;font-weight:600!important}',
-      '#bk-teya-saekja{margin-left:auto;min-height:36px;font-weight:700}#bk-teya-saekja:disabled{opacity:.65;cursor:wait}',
-      '#bk-teya-saekja-bod{margin:0;max-width:320px;line-height:1.35}',
+      '#bk-teya-saekja{margin-left:auto;min-height:36px;font-weight:700}',
       '.bk-skrun{overflow-x:auto}.bk-ar{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}',
       '.bk-ar th,.bk-ar td{padding:6px 9px;border-bottom:1px solid var(--line,var(--border));text-align:right;white-space:nowrap}',
       '.bk-ar thead th{font-size:11px;letter-spacing:.5px;color:var(--muted);font-weight:600}',
@@ -53,7 +52,7 @@
       '.bk-ar tr.bk-adal th,.bk-ar tr.bk-adal td{font-weight:600}.bk-ar tr.bk-und th,.bk-ar tr.bk-und td{color:var(--muted)}',
       '.bk-ar tr.bk-smell{cursor:pointer}.bk-ar .bk-sam{font-weight:600;border-left:1px solid var(--line,var(--border))}',
       '.bk-ar .bk-tom{color:var(--muted)}.bk-ar .bk-neg{color:#a32d2d}.bk-ar .bk-mis{color:#a32d2d;font-weight:600}',
-      '.bk-st{color:#8f6a1c;font-weight:600;margin-left:2px;cursor:help}',
+      '.bk-st{color:#7a5a12;font-weight:600;margin-left:2px;cursor:help}',
       '.bk-inn{width:104px;box-sizing:border-box;padding:5px 7px;font:inherit;font-size:12.5px;text-align:right;border:1px solid var(--line,var(--border));border-radius:6px;background:var(--card,#fff);color:var(--text)}',
       '.bk-tb .bk-bod{margin-top:2px;font-size:11.5px}.bk-h2{font-size:15px;font-weight:600;margin:22px 0 4px}',
       '.bk-ath{font-size:12.5px;color:var(--muted);margin:14px 0 0;padding-left:18px;line-height:1.6}',
@@ -251,30 +250,8 @@
   window.bokFelag = { get: () => ar.felag, set: veljaFelag, endurhlada };
   const skilabod = (virkur, texti, takki) => { view.innerHTML = '<div class="rg-wrap">' + flipar(virkur) + '<div class="bk-kort" style="padding:18px"><div style="margin-bottom:12px">' + texti + '</div>' + takki + '</div></div>'; };
 
-  const teyaSokn = { busy: false, bod: '' };
-  const teyaSaekjaHtml = () => '<button type="button" class="rg-tool" id="bk-teya-saekja" data-bk-teya-saekja="1" title="Keyrir sjálfvirka sókn á Teya posafærslum"' + (teyaSokn.busy ? ' disabled' : '') + '>🔄 Sækja Teya færslur</button>'
-    + '<span id="bk-teya-saekja-bod" class="bk-bod" role="status" aria-live="polite">' + teyaSokn.bod + '</span>';
-  const teiknaTeyaSaekja = () => {
-    const b = view && view.querySelector('#bk-teya-saekja'), s = view && view.querySelector('#bk-teya-saekja-bod');
-    if (b) b.disabled = teyaSokn.busy;
-    if (s) s.innerHTML = teyaSokn.bod;
-  };
-  async function saekjaTeyaFaerslur() {
-    if (teyaSokn.busy) return;
-    teyaSokn.busy = true;
-    teyaSokn.bod = 'Ræsi sjálfvirka sókn á Teya posafærslum…';
-    teiknaTeyaSaekja();
-    try {
-      const r = await fetch('/api/bok-teya', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'saekja_faerslur' }) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.ok) throw new Error(j.error || ('Villa ' + r.status));
-      teyaSokn.bod = '<span class="bk-ok">Sjálfvirk sókn á Teya færslum er ræst. Nýjar færslur birtast hér innan skamms.</span>';
-    } catch (e) {
-      teyaSokn.bod = '<span class="bk-villa">' + esc(e.message || e) + '</span>';
-    }
-    teyaSokn.busy = false;
-    teiknaTeyaSaekja();
-  }
+  // Glugginn býr í bokhald-teya-sokn.js: opna Teya, velja CSV, lesa inn.
+  const teyaSaekjaHtml = () => '<button type="button" class="rg-tool" id="bk-teya-saekja" data-bk-teya-saekja="1" title="Opna Teya og lesa nýjustu posafærslur inn">🔄 Sækja Teya færslur</button>';
 
   const flipar = (virkur) => rofi(virkur) + '<div class="rg-controls" style="margin-bottom:12px" role="tablist">'
     + [['stada', 'Staða'], ['tekjur', 'Tekjur'], ['hragogn', 'Hrágögn'], ['arid', 'VSK-árið'], ['faerslur', 'Fylgiskjöl'], ['banki', 'Banki'], ['posi', 'Posi (Teya)'], ['birgdir', 'Efnisbirgðir'], ['reglur', 'Reglur'], ['lyklar', 'Bókhaldslyklar']].map((f) => '<button class="rg-tool' + (f[0] === virkur ? ' bk-virkt' : '') + '" role="tab" aria-selected="' + (f[0] === virkur) + '" data-syn="' + f[0] + '">' + f[1] + '</button>').join('')
@@ -756,7 +733,7 @@
       view.__bkHlustar = true;
       view.addEventListener('click', (e) => {
         const teya = e.target.closest('[data-bk-teya-saekja]');
-        if (teya && view.contains(teya)) { e.preventDefault(); return saekjaTeyaFaerslur(); }
+        if (teya && view.contains(teya)) { e.preventDefault(); return window.bokTeyaSokn.opna(endurhlada); }
         const r = e.target.closest('[data-bkfelag]');
         if (r && view.contains(r)) { veljaFelag(r.dataset.bkfelag); return window.renderBokhald(t, view); }
         const s = e.target.closest('[data-syn]');

@@ -17,8 +17,9 @@
  * skráarnafni + LÍNUNÚMERI Í UPPRUNALEGU HTML-SKRÁNNI (ekki í útdrættinum —
  * annars er villan ófinnanleg í 18.000 lína skrá).
  *
- * Keyrsla:  node tools/check-inline-js.cjs [skrár…]     (sjálfgefið: allar *.html og js/tabs/*.js)
- * Skilar 0 ef allt þáttast, 1 annars.
+ * Keyrsla:  node tools/check-inline-js.cjs [skrár…]     (sjálfgefið: allar *.html, js/tabs/*.js og hub/*.js)
+ * Skilar 0 ef allt þáttast, 1 annars. Án skráa er klofningur hubbsins líka sannreyndur (tools/kljufa-hub.cjs → athuga):
+ * hver hub/-skrá hlaðin nákvæmlega einu sinni á undan kjarnanum, ekkert fall á tveimur stöðum, engin keyrsla á efsta stigi.
  */
 const fs = require('fs');
 const path = require('path');
@@ -88,10 +89,10 @@ function checkFile(file) {
 
 const args = process.argv.slice(2);
 const TABS = path.join('js', 'tabs');
+const jsI = (mappa) => fs.existsSync(mappa) ? fs.readdirSync(mappa).filter(f => f.endsWith('.js')).sort().map(f => mappa.split(path.sep).join('/') + '/' + f) : [];
 const files = args.length
   ? args
-  : fs.readdirSync(process.cwd()).filter(f => f.endsWith('.html')).sort().concat(
-    fs.existsSync(TABS) ? fs.readdirSync(TABS).filter(f => f.endsWith('.js')).sort().map(f => 'js/tabs/' + f) : []);
+  : fs.readdirSync(process.cwd()).filter(f => f.endsWith('.html')).sort().concat(jsI(TABS), jsI('hub'));
 
 let bad = 0, totalBlocks = 0;
 const rows = [];
@@ -113,6 +114,8 @@ for (const r of rows) {
     if (p.where) console.log('       ' + p.where);
   }
 }
+// 25.12.2026 (cf048d58): klofinn hub sem vantar skrá, eða fall sem er á tveimur stöðum eftir sameiningu, þáttast en er bilaður.
+if (!args.length && fs.existsSync('index.html')) for (const v of require('./kljufa-hub.cjs').athuga(process.cwd())) { console.log('❌ ' + v); bad++; }
 console.log('\n' + files.length + ' skrár · ' + totalBlocks + ' inline-blokkir · '
   + (bad ? bad + ' ÞÁTTAST EKKI' : 'allar þáttast'));
 if (bad) {

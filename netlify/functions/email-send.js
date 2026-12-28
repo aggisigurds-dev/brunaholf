@@ -14,6 +14,8 @@
 // 2026-07-07: RESEND_API_KEY settur í brunaholf Netlify (afritaður úr Slökkvitæki);
 // þessi commit endurbyggir svo functionið sjái nýju env-breytuna (v2 — lykill staðfestur í env).
 
+const { tomtVidhengi } = require('./_vidhengi-tomt');   // sama regla og í gmail-send: aðeins það sem er ÖRUGGLEGA tómt stöðvast
+
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return resp(204, '', cors());
   if (event.httpMethod !== 'POST') return json(405, { error: 'POST only' });
@@ -49,9 +51,12 @@ exports.handler = async (event) => {
           else warnings.push((a.filename || a.driveId) + ': ' + ((dj && dj.error) || ('HTTP ' + dr.status)));
         } catch (e) { warnings.push((a.filename || a.driveId) + ': ' + String((e && e.message) || e)); }
       } else if (a && a.content) { out.push(a); }
+      else if (a) warnings.push((a.filename || 'skjal') + ': ekkert innihald');
     }
+    // 24.12.2026: náist eitt skjal ekki, eða sé það tómt, fer pósturinn ekki. Áður fór hann án þess þegar önnur náðust.
+    for (const a of out) { const tomt = tomtVidhengi(a.filename, a.content); if (tomt) warnings.push((a.filename || 'skjal') + ': ' + tomt); }
     payload.attachments = out;
-    if (!out.length && warnings.length) return json(502, { error: 'ATTACHMENT_FAILED', message: 'Viðhengi náðist ekki: ' + warnings.join('; ') });
+    if (warnings.length) return json(502, { error: 'ATTACHMENT_FAILED', message: 'Viðhengi náðist ekki eða er tómt. Pósturinn var EKKI sendur (' + warnings.join('; ') + ')' });
   }
 
   try {

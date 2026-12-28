@@ -8,7 +8,7 @@
 // TEKJUR — ein skilgreining, ekki ný regla:
 //   • Slökkvitæki, appið = R.slokkvitaeki() úr _rekstur.js (solur final, upphaed_an_vsk, kreditnóta á mánuði FRUMSÖLUNNAR, nóta á ógilda
 //     sölu úti) — sama og Tekjur í beinni og Rekstrarskýrslan. Prófað hér: Σ mánaða = Σ gildra sala.
-//   • Slökkvitæki, Stólpi (eldra kerfi, til 07.05.2026) = stolpi_reikningar.upphaed ÷ 1,24 — ÁÆTLAÐ (aðeins heildarupphæð m. vsk til).
+//   • Slökkvitæki, Stólpi (eldra kerfi, til 07.05.2026) = stolpi_reikningar.upphaed ÷ 1,24. Reiknað frá 2025, ÁÆTLAÐ fyrir eldri ár (sjá STOLPI_SANNREYNT_FRA).
 //   • Brunahólf = invoices source 'payday' status PAID eða SENT, hofudstoll (án vsk) eftir ÚTGÁFUDEGI (varaleið gjalddagi). CANCELLED og
 //     CREDIT jafnast út í Payday (sama upphæð, sitt hvort formerki) og teljast hvorugt; endurútgáfan er SENT/PAID og telst. Salan í appinu
 //     (solur) er Slökkvitækis — hún fer aldrei á Brunahólf.
@@ -90,6 +90,15 @@ const plus = (a, b) => a.manudir.map((f, i) => {
   return h;
 });
 
+// Upphæð m. vsk við hlið línu án vsk (sömu raðir, sömu mánuðir). Mánuður þar sem án-vsk-hólfið er ómælt eða m. vsk vantar → null;
+// árið er null ef einhver mánuður sem á við vantar (aldrei hálf summa sýnd sem heil).
+function mvskLina(frumur, mvsk) {
+  if (!Array.isArray(mvsk)) return { manudir: frumur.map(() => null), ar: null };
+  const manudir = frumur.map((c, i) => (c && c.na ? null : c && c.kr != null && mvsk[i] != null ? kr(mvsk[i]) : null));
+  const vantar = frumur.some((c, i) => !(c && c.na) && manudir[i] == null);
+  return { manudir, ar: vantar ? null : manudir.reduce((a, v) => a + (v || 0), 0) };
+}
+
 // ---- tímabil ----
 // Mánuðir ársins til `til` (í dag á líðandi ári). { k:'2026-05', fra, til, heill, n:'MAÍ' }
 function timabilAr(ar, til) {
@@ -122,23 +131,40 @@ function gildarSolur(g) {
 }
 
 function tekjurSlokkvitaekiApp(per, g) {
+  const f = tekjurSlokkvitaekiAppGrunnur(per, g);
+  // fyrir APP_FRA er app-salan 0 m. vsk (salan var í Stólpa); annars ómæld ef m. vsk var ekki reiknuð
+  if (!Array.isArray(f.mvsk)) f.mvsk = per.map((p) => (p.til < APP_FRA ? 0 : null));
+  return f;
+}
+function tekjurSlokkvitaekiAppGrunnur(per, g) {
   const naMan = (p) => p.til < APP_FRA;
   if (per.every(naMan)) return per.map(() => naHola('Appið tók við sölunni 04.05.2026; fyrir það er salan í Stólpa'));
   if (!Array.isArray(g.solur)) return per.map((p) => (naMan(p) ? naHola('Appið tók við sölunni 04.05.2026; fyrir það er salan í Stólpa') : omaeltHola(g.villur && g.villur.solur ? 'lestur á sölum brást: ' + g.villur.solur : 'sölulesturinn vantar')));
   if (!g.solur.length) return per.map((p) => (naMan(p) ? naHola('Appið tók við sölunni 04.05.2026; fyrir það er salan í Stólpa') : omaeltHola('sölulesturinn skilaði engu (aðgangsregla eða lestur brást)')));
   const ut = R.slokkvitaeki(per, { solur: g.solur, voidIds: g.voidIds || [], frumsolur: g.frumsolur || [], vorur: g.vorur || [], verkbeidnir: [], verklidur: [], uttektir: [], paydaySl: [] });
-  return per.map((p, i) => (p.til < APP_FRA ? naHola('Appið tók við sölunni 04.05.2026; fyrir það er salan í Stólpa') : hola(ut.tekjur[i])));
+  const frumur = per.map((p, i) => (p.til < APP_FRA ? naHola('Appið tók við sölunni 04.05.2026; fyrir það er salan í Stólpa') : hola(ut.tekjur[i])));
+  // m. vsk (Agnar 23.12.2026: hetjukassar sýna m. vsk): solur.samtals; mánuður með sölu án samtals = ómæld m. vsk
+  frumur.mvsk = per.map((p, i) => (p.til < APP_FRA ? 0 : ut.mvsk_vantar[i] ? null : kr(ut.tekjur_mvsk[i])));
+  return frumur;
 }
-// Stólpi: aðeins heildarupphæð m. vsk → án vsk ÁÆTLAÐ ÷ 1,24 (sama regla og R.arid / Árið-flipinn í Bókhaldi)
+// Stólpi: aðeins heildarupphæð m. vsk → án vsk = ÷ 1,24 (sama regla og R.arid / Árið-flipinn í Bókhaldi).
+// Mælt 25.12.2026 við reikningana sjálfa (reikningslestur.samtala): 2.099 af 2.131 reikningum frá 01.01.2025 eru lesnir með sömu
+// heildarupphæð, allar línur bera 24 % vsk og munurinn er alls 90 kr. Talan er því reiknuð, ekki áætluð. Stólpi er lokaður, svo
+// mælingin úreldist ekki. Fyrir eldri ár er aðeins þriðjungur reikninganna lesinn (517 af 1.605 árið 2024): þar stendur merkið.
+const STOLPI_SANNREYNT_FRA = '2025-01-01';
 function tekjurStolpi(per, rows, villa) {
   if (!Array.isArray(rows)) return per.map(() => omaeltHola('Stólpa-lesturinn brást' + (villa ? ': ' + villa : '')));
   const dagar = rows.map((r) => dagur(r.dags)).filter(Boolean).sort();
   const fyrsta = dagar[0], sidasta = dagar[dagar.length - 1];
-  const summa = per.map(() => 0);
-  for (const r of rows) { const i = iManudi(per, dagur(r.dags)); if (i >= 0) summa[i] += tala(r.upphaed) / VSK; }
-  return per.map((p, i) => (fyrsta && p.til >= fyrsta && p.fra <= sidasta
-    ? hola(summa[i], { a: true, skyr: 'Án vsk áætlað sem upphæð m. vsk ÷ 1,24 (Stólpi geymir ekki upphæð án vsk)' })
+  const summa = per.map(() => 0), mvsk = per.map(() => 0);
+  for (const r of rows) { const i = iManudi(per, dagur(r.dags)); if (i >= 0) { summa[i] += tala(r.upphaed) / VSK; mvsk[i] += tala(r.upphaed); } }
+  const frumur = per.map((p, i) => (fyrsta && p.til >= fyrsta && p.fra <= sidasta
+    ? hola(summa[i], p.fra >= STOLPI_SANNREYNT_FRA
+      ? { skyr: 'Án vsk reiknað sem upphæð m. vsk ÷ 1,24. Borið saman við reikningana sjálfa: allir með 24 % vsk' }
+      : { a: true, skyr: 'Án vsk áætlað sem upphæð m. vsk ÷ 1,24 (Stólpi geymir ekki upphæð án vsk)' })
     : naHola('Engar færslur úr Stólpa í mánuðinum (eldra kerfið var notað til 07.05.2026)')));
+  frumur.mvsk = mvsk.map(kr);   // Stólpi geymir upphæð m. vsk: hún er nákvæm, ekki áætluð
+  return frumur;
 }
 
 // ---- Brunahólf: tekjur úr Payday ----
@@ -146,7 +172,7 @@ function tekjurBrunaholf(per, rows, villa) {
   const ut = { tekjur: null, an_utgafudags: 0, afrit: 0, kreditmunur: 0, drog: 0 };
   if (!Array.isArray(rows)) { ut.tekjur = per.map(() => omaeltHola('reikningalesturinn brást' + (villa ? ': ' + villa : ''))); return ut; }
   if (!rows.length) { ut.tekjur = per.map(() => omaeltHola('reikningalesturinn skilaði engu (aðgangsregla eða lestur brást)')); return ut; }
-  const summa = per.map(() => 0), fjoldi = per.map(() => 0);
+  const summa = per.map(() => 0), fjoldi = per.map(() => 0), mvsk = per.map(() => 0), mvskVantar = per.map(() => 0);
   let cancelled = 0, credit = 0;
   for (const r of rows) {
     if (r.source && r.source !== 'payday') continue;
@@ -158,10 +184,15 @@ function tekjurBrunaholf(per, rows, villa) {
     const d = dagur(r.utgafudagur) || dagur(r.gjalddagi);
     if (!r.utgafudagur && r.gjalddagi) ut.an_utgafudags++;
     const i = iManudi(per, d);
-    if (i >= 0) { summa[i] += tala(r.hofudstoll); fjoldi[i]++; }
+    if (i >= 0) {
+      summa[i] += tala(r.hofudstoll); fjoldi[i]++;
+      if (r.upphaed_total == null || r.upphaed_total === '' || !Number.isFinite(Number(r.upphaed_total))) mvskVantar[i]++;
+      else mvsk[i] += Number(r.upphaed_total);
+    }
   }
   ut.kreditmunur = kr(cancelled + credit);        // á að vera 0: hver ógiltur reikningur á kreditröð með sömu upphæð
   ut.tekjur = per.map((_, i) => hola(summa[i], { n: fjoldi[i] }));
+  ut.mvsk = per.map((_, i) => (mvskVantar[i] ? null : kr(mvsk[i])));
   return ut;
 }
 
@@ -261,11 +292,14 @@ function kostnadur(per, rows, felag, villa) {
 function reksturFelags(felag, per, g) {
   const L = [];
   if (felag === 'slokkvitaeki') {
-    const app = lina('tekjur_app', 'Sala í appinu, eftir kredit', 'undir', tekjurSlokkvitaekiApp(per, g),
+    const appF = tekjurSlokkvitaekiApp(per, g), stolpiF = tekjurStolpi(per, g.stolpi, g.villur && g.villur.stolpi);
+    const app = lina('tekjur_app', 'Sala í appinu, eftir kredit', 'undir', appF,
       'solur (status final, upphaed_an_vsk, kreditnóta á mánuði frumsölunnar, nóta á ógilda sölu úti) — _rekstur.js slokkvitaeki(), sama regla og Tekjur í beinni');
-    const stolpi = lina('tekjur_stolpi', 'Sala úr Stólpa (eldra kerfi), áætluð án vsk', 'undir', tekjurStolpi(per, g.stolpi, g.villur && g.villur.stolpi),
+    const stolpi = lina('tekjur_stolpi', 'Sala úr Stólpa (eldra kerfi)', 'undir', stolpiF,
       'stolpi_reikningar.upphaed ÷ 1,24 (kreditnótur neikvæðar, kreditfærðir reikningar á móti); aðeins heildarupphæð m. vsk er til');
-    const tek = lina('tekjur', 'Tekjur (sala eftir kredit)', 'samtals', plus(app, stolpi), 'Summa tveggja línanna að ofan; Stólpa-hluti er áætlaður');
+    const tek = lina('tekjur', 'Tekjur (sala eftir kredit)', 'samtals', plus(app, stolpi), 'Summa tveggja línanna að ofan');
+    app.mvsk = mvskLina(app.manudir, appF.mvsk); stolpi.mvsk = mvskLina(stolpi.manudir, stolpiF.mvsk);
+    tek.mvsk = mvskLina(tek.manudir, tek.manudir.map((_, i) => (appF.mvsk && stolpiF.mvsk && appF.mvsk[i] != null && stolpiF.mvsk[i] != null ? appF.mvsk[i] + stolpiF.mvsk[i] : null)));
     const vn = vorunotkun(per, g);
     const vor = lina('vorunotkun', 'Vörunotkun (kostnaðarverð seldra vara)', 'lina', vn.frumur,
       'solur.linur × vorur.kostnadarverd (núverandi verð, engin verðsaga); aðeins línur sem tengjast áþreifanlegri vöru. Kreditnóta dregur frá í mánuði frumsölunnar',
@@ -283,6 +317,7 @@ function reksturFelags(felag, per, g) {
   const br = tekjurBrunaholf(per, g.paydayBh, g.villur && g.villur.paydayBh);
   const tek = lina('tekjur', 'Tekjur (reikningar Payday, eftir kredit)', 'samtals', br.tekjur,
     'invoices source payday, status PAID og SENT, hofudstoll (án vsk) eftir útgáfudegi; CANCELLED og CREDIT jafnast út og telja ekki');
+  tek.mvsk = mvskLina(tek.manudir, br.mvsk);
   const vor = lina('vorunotkun', 'Vörunotkun', 'lina', per.map(() => naHola('Brunahólf er ekki með vöruskrá í notkun: efni og aðkeypt verk eru í kostnaði eftir flokkum')),
     'Engin vöruskrá með kostnaðarverði og sölu (bh_vorur er óundirbúin) — innkaup efnis færast beint í kostnað');
   const kost = kostnadur(per, g.kostnadur, 'brunaholf', g.villur && g.villur.kostnadur);
@@ -373,19 +408,11 @@ function krofurSlokkvitaeki(payday, solur) {
   }
   return ut;
 }
-// Sölur á reikning sem salan er í tekjum en krafan hefur ekki farið (sama skilgreining og „Ósendar kröfur“ í Fjármála-yfirliti)
-function osendarSlokkvitaeki(solur) {
-  if (!Array.isArray(solur)) return null;
-  const kreditfaerd = new Set(solur.filter((s) => s.status === 'final' && s.credit_of != null).map((s) => Number(s.credit_of)));
-  let n = 0, mvsk = 0;
-  for (const s of solur) {
-    if (s.status !== 'final' || s.is_credit === true || s.credit_of != null || s.greitt_med !== 'reikningur' || s.paid_at || s.hidden) continue;
-    if (kreditfaerd.has(Number(s.id))) continue;
-    if (s.krafa_sent_at || s.invoiced_at || s.dk_invoice_id) continue;
-    if (!(tala(s.samtals) > 0)) continue;
-    n++; mvsk += tala(s.samtals);
-  }
-  return { n, m_vsk: kr(mvsk) };
+// Ósendar kröfur Slökkvitækis = raðir sýnarinnar v_krafa_ekki_send_adgerd, sama heimild og Veiðin og borðin. Reglan var endurreiknuð hér
+// til 24.12.2026 og taldi líka sölu sem er merkt í bið (5 sölur, 112.940 kr; sýnin 4, 85.516 kr). Náist sýnin ekki er línan ekki sýnd.
+function osendarSlokkvitaeki(radir) {
+  if (!Array.isArray(radir)) return null;
+  return { n: radir.length, m_vsk: kr(radir.reduce((s, r) => s + tala(r.samtals), 0)) };
 }
 
 // Bankastaða: síðasta færsla hvers reiknings (röð: dagur, id). Staða er stada á þeirri færslu; keðjuprófið segir hvort bankalínurnar hanga saman.
@@ -455,8 +482,8 @@ function efnahagur(idag, g) {
   slSk.push(ometin('vsk', 'Virðisaukaskattur til greiðslu', 'ómælt hér: VSK-uppgjörið (reiknað, skilað, greitt) er í Bókhaldi → VSK-tímabil; innskattur vantar á skjöl án VSK-tölu svo skuldin yrði of há', 'bok-yfirlit (sjá Bókhald)'));
   slSk.push(ometin('laun_skuld', 'Ógreidd laun, launatengd gjöld og lán', 'ómælt: engin gögn', 'Engin gögn'));
   ut.felog.slokkvitaeki = { heiti: HEITI_FELAGS.slokkvitaeki, eignir: sl, skuldir: slSk, eigid_fe: ometin('eigid_fe', 'Eigið fé', 'ómælt: eignir og skuldir eru ekki allar mældar', 'Eignir − skuldir'), reikningar: b.reikningar };
-  const o = osendarSlokkvitaeki(g.solur);
-  if (o) ut.til_vidmidunar.push({ felag: 'slokkvitaeki', id: 'osendar_krofur', heiti: 'Sölur á reikning þar sem krafan hefur ekki verið send (salan er í tekjum)', kr: o.m_vsk, fjoldi: o.n, skyr: 'Ekki í samtölu eigna: krafan er ósend', heimild: 'solur: greitt_med reikningur, ógreitt, engin krafa send (sama skilgreining og Ósendar kröfur í Fjármála-yfirliti), m. vsk' });
+  const o = osendarSlokkvitaeki(g.osendarSl);
+  if (o) ut.til_vidmidunar.push({ felag: 'slokkvitaeki', id: 'osendar_krofur', heiti: 'Sölur á reikning þar sem krafan hefur ekki verið send (salan er í tekjum)', kr: o.m_vsk, fjoldi: o.n, skyr: 'Ekki í samtölu eigna: krafan er ósend', heimild: 'v_krafa_ekki_send_adgerd: sala á reikning, ógreidd, engin krafa send; kreditfærðar sölur og sölur í bið teljast ekki, m. vsk' });
   if (g.stolpiOpid && g.stolpiOpid.n) ut.til_vidmidunar.push({ felag: 'slokkvitaeki', id: 'stolpi_opid', heiti: 'Stólpi: reikningar merktir opnir við yfirtöku', kr: kr(g.stolpiOpid.kr), fjoldi: g.stolpiOpid.n, skyr: 'Ekki í samtölu eigna: greiðslustaða eftir yfirtöku er ekki skráð og óvíst að þeir tilheyri efnahag félagsins', heimild: 'stolpi_reikningar stada opid_vid_yfirtoku (opid_upphaed, m. vsk)' });
 
   // --- Brunahólf ---

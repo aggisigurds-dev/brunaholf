@@ -12,7 +12,7 @@
 //      (áður vék þetta spjald frá CG-02 — sjá athugasemd við C1).
 //      (Eldri Tímavera-mánuðir eru áfram reiknaðir til upplýsinga en hvorki
 //      birtir né í grand_total — sjá athugasemd við timavera_eldri.)
-//   D) Áunnið Tímavera-tímagjald ÞESSA mánaðar (klst × dagvinnutaxti m/vsk).
+//   D) Unnir tímar: Tímavera-tímagjald ÞESSA mánaðar (klst × dagvinnutaxti m/vsk).
 //
 //   grand_total = A.heildar + B + C(osendar) + D
 //   (A.heildar inniheldur nú þegar payday+osendar undirmengin — ekki tvítalið.)
@@ -22,6 +22,9 @@
 //
 // GET /api/fjarmal-yfirlit[?month=YYYY-MM]  → JSON (service role, read-only).
 
+const K = require('./_krofu-flokkun');
+const { saekjaTvisvar } = require('./_lestur');
+const L = require('./_leidinni.cjs');   // EIN regla um „Á leiðinni inn“, sama skrá og yfirsyn.cjs notar í slokkvitaeki
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -40,11 +43,12 @@ function sbHeaders() { return { apikey: SUPABASE_KEY, Authorization: `Bearer ${S
 const digits = (s) => String(s || '').replace(/\D/g, '');
 const lc = (s) => String(s || '').trim().toLowerCase();
 
-// Sótt allt með Range-blaðsíðun (PostgREST hámark 1000 per kall).
+// Sótt allt með Range-blaðsíðun (PostgREST hámark 1000 per kall). qs verður að bera order á einkvæmum lykli ef raðirnar geta orðið
+// fleiri en 1000: án þess getur röð lent á tveimur síðum eða engri.
 async function sbAll(table, qs) {
   const out = [];
   for (let from = 0; ; from += 1000) {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${qs}`, {
+    const r = await saekjaTvisvar(`${SUPABASE_URL}/rest/v1/${table}?${qs}`, {
       headers: { ...sbHeaders(), Range: `${from}-${from + 999}`, 'Range-Unit': 'items', Prefer: 'count=exact' },
     });
     if (!r.ok) throw new Error(`${table} ${r.status}: ${(await r.text()).slice(0, 200)}`);
@@ -69,7 +73,6 @@ exports.handler = async (event) => {
   const mEnd = ymOf(addMonths(new Date(month + '-01T00:00:00Z'), 1)) + '-01';
 
   const warnings = [];
-  const lVillur = [];   // lestrar sem „Á leiðinni inn“ (leidinni) byggir á og brugðust — þá er heildin ómæld, aldrei röng tala
 
   // „Ósent" (C1) kemur úr Kröfu yfirliti — RÆST STRAX svo kallið liggi samhliða
   // Supabase-lestrunum hér að neðan og bæti engum biðtíma við svartímann.
@@ -79,53 +82,56 @@ exports.handler = async (event) => {
     const host = (event.headers && (event.headers.host || event.headers.Host)) || '';
     const base = host ? `https://${host}` : (process.env.URL || process.env.DEPLOY_URL || '');
     if (!base) throw new Error('fann ekki grunnslóð');
-    const r = await fetch(`${base}/api/krofu-yfirlit-bru`, { headers: { 'cache-control': 'no-store' } });
+    const r = await saekjaTvisvar(`${base}/api/krofu-yfirlit-bru`, { headers: { 'cache-control': 'no-store' } });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
     if (j && j.error) throw new Error(j.error);
+    // Kröfu yfirlit svarar 200 þótt eigin lestur þess bregðist (síðan þar sýnir viðvörun). Hér væri talan röng: án verkstaðakortsins
+    // leggjast greidd drög ofan á ógreitt (mælt 24.12.2026: 13,6 m í stað 5,97 m).
+    if (!j || !j.tier1 || !j.tier2) throw new Error('óvænt snið');
+    if ((j.brast || []).length) throw new Error('las ekki ' + j.brast.join(', '));
     return j;
   })().then(v => ({ ok: true, v }), e => ({ ok: false, e }));
 
-  let solur = [], invoices = [], drafts = [], meta = [], tv = [], verk = [], fjLive = [], cgRows = [];
-  try {
-    solur = await sbAll('solur', 'select=id,samtals,greitt_med,paid_at,krafa_sent_at,invoiced_at,dk_invoice_id,is_credit,credit_of,created_at,status,num,customer_nafn&greitt_med=eq.reikningur');
-  } catch (e) { lVillur.push('solur'); warnings.push('solur lestur mistókst — Slökkvitæki-kröfur gætu vantað: ' + e.message); }
-  try {
-    invoices = await sbAll('invoices', 'select=upphaed_total,hofudstoll,status,source,tilvisun,id,kt_greidanda,customer_name');
-  } catch (e) { lVillur.push('invoices'); warnings.push('invoices lestur mistókst — Brunahólf Payday-ógreitt gæti vantað: ' + e.message); }
-  try {
-    drafts = await sbAll('invoice_drafts', 'select=worksite_name,work_month,total_m_vsk,status,hours_dagvinna,hours_eftirvinna');
-  } catch (e) { warnings.push('invoice_drafts lestur mistókst — ósendir reikningar gætu vantað'); }
-  try {
-    meta = await sbAll('krofur_yfirlit_meta', 'select=inv_key,hidden,paid,sent,done');
-  } catch (e) { lVillur.push('krofur_yfirlit_meta'); warnings.push('krofur_yfirlit_meta lestur mistókst — faldar og greiddar kröfur gætu talist með'); }   // mælt 20.12.2026: undir álagi sást þetta ekki og Brunahólf-ógreitt varð ~40 m of hátt
-  try {
-    // Tímavera: núverandi mánuður + 4 mánuðir á undan (nóg fyrir „eldra"-áunnið).
-    const from = ymOf(addMonths(new Date(month + '-01T00:00:00Z'), -4)) + '-01';
-    tv = await sbAll('timavera_entries', `select=date,hours,project&date=gte.${from}&date=lt.${mEnd}`);
-  } catch (e) { warnings.push('timavera_entries lestur mistókst — áunnið tímagjald gæti vantað'); }
-  try {
+  // Allir lestrar samhliða (24.12.2026): þeir fóru áður hver á eftir öðrum og svarið tók 2–4 s.
+  // Bregðist lestur er engu svarað nema villunni: talan yrði annaðhvort of lág (reikningar vantar), of há (greitt eða falið telst með)
+  // eða 0 sem lítur út eins og mæling. Mælt 20.12.2026: krofur_yfirlit_meta brást og ógreitt Brunahólfs varð tugum milljóna of hátt.
+  const BRAST = [];
+  const les = (heiti, loford) => loford.catch((e) => { BRAST.push(heiti); console.warn('[fjarmal-yfirlit]', heiti, e && e.message); return []; });
+  const svaraVillu = () => json(503, { error: 'Náði ekki að lesa ' + BRAST.join(', ') + '. Engin tala er sýnd því hún yrði röng. Reyndu aftur eftir augnablik.', brast: BRAST });
+  const tvFra = ymOf(addMonths(new Date(month + '-01T00:00:00Z'), -4)) + '-01';   // núverandi mánuður + 4 á undan (nóg fyrir „eldra"-áunnið)
+  const [solur, maSendaRadir, paydayDrog, invoices, bokInn, bankInn, meta, drafts, tv, verk, fjLive, cgRows] = await Promise.all([
+    les('sölur Slökkvitækis', sbAll('solur', 'select=id,samtals,greitt_med,paid_at,krafa_sent_at,invoiced_at,dk_invoice_id,is_credit,credit_of,created_at,status,num,customer_nafn&greitt_med=eq.reikningur&order=id.asc')),
+    // 25.12.2026 (verk f6da76ab): krafa á bið er ekki „ósend“ — sama sýn og Kröfu yfirlit Slökkvitækja (CG-S02), Þjónustuborðið og Rekstrarreikningur.
+    les('kröfur sem má senda', sbAll('v_krafa_ekki_send_adgerd', 'select=num&order=num.asc')),
+    // Reikningur sem er enn drög í Payday hefur ekki farið til kúnnans: ekki „ógreiddur“ (sama og Kröfu yfirlit Slökkvitækja og Þjónustuborðið).
+    // 25.12.2026: felld eða kreditfærð í Payday er ekki heldur krafa (R-000418, 39.638 kr. taldist ógreidd hér en ekki á Kröfu yfirliti).
+    les('drög og felldar kröfur Slökkvitækis í Payday', sbAll('payday_invoices_slokk', 'select=payday_id&status=in.(DRAFT,CANCELLED,CREDIT)&order=payday_id.asc')),
+    les('reikninga Brunahólfs', sbAll('invoices', 'select=upphaed_total,hofudstoll,status,source,tilvisun,id,kt_greidanda,customer_name,utgafudagur,gjalddagi,greidsla_date&order=id.asc')),
+    les('bankafærslur', sbAll('bok_bankafaerslur', 'select=id,bokunardagur,motadili,motadili_kt,skyring,skyring_greidslu,tilvisunarnr,upphaed&felag=eq.brunaholf&upphaed=gt.0&order=id.asc')),
+    les('eldri bankafærslur', sbAll('bank_transactions', 'select=kt_counterparty,amount,trans_date,text,description&amount=gt.0&order=id.asc')),
+    les('merkingar á kröfum (greitt, falið)', sbAll('krofur_yfirlit_meta', 'select=inv_key,hidden,paid,sent,done&order=inv_key.asc')),
+    les('reikningsdrög', sbAll('invoice_drafts', 'select=worksite_name,work_month,total_m_vsk,status,hours_dagvinna,hours_eftirvinna&order=id.asc')),
+    les('tímafærslur', sbAll('timavera_entries', `select=date,hours,project&date=gte.${tvFra}&date=lt.${mEnd}&order=id.asc`)),
     // Verkstæðið + Afgreiðslan (ósk Agnars 8.8.): opin verk beint úr verkbeidnir.
-    verk = await sbAll('verkbeidnir', 'select=id,num,status,customer,verd&status=in.(received,inprogress,ready)');
-  } catch (e) { lVillur.push('verkbeidnir'); warnings.push('verkbeidnir lestur mistókst — verkstæði/afgreiðsla gæti vantað: ' + e.message); }
-  try {
+    les('verkbeiðnir', sbAll('verkbeidnir', 'select=id,num,status,customer,verd&status=in.(received,inprogress,ready)&eytt_at=is.null&order=id.asc')),
     // Skýrslur í vinnslu: reiknað CLIENT-megin í slokkvitaeki-appinu (patch 304 —
     // verðvélin (153) býr þar; endursmíði hér væri drift-gildra) og gefið út í
     // fjarmal_live. Hér er talan aðeins LESIN.
-    fjLive = await sbAll('fjarmal_live', 'select=key,kr,n,n2,list,updated_at');
-  } catch (e) { warnings.push('fjarmal_live lestur mistókst — skýrslur í vinnslu gæti vantað'); }
-  try {
+    les('skýrslur í vinnslu', sbAll('fjarmal_live', 'select=key,kr,n,n2,list,updated_at')),
     // 15.12.2026 (Agnar: „þetta á allt að vera samræmt og rétt“): Kröfu yfirlit reiknar „Ósent“ (CG-02) = drög FYRRI mánaða + unnin vinna
     // án draga (þrep 3, reiknað í vafranum) og skrifar töluna í cg_entries (cgPushShared). Fjármála-yfirlit las áður ÖLL drög (líka líðandi
     // mánaðar, sem Kröfu yfirlit telur í Áunnið) og sýndi því aðra tölu undir sama heiti. Nú er talan SÚ SAMA og á Kröfu yfirliti.
-    cgRows = await sbAll('cg_entries', 'select=id,value,updated_at&id=in.(CG-02,CG-03,CG-04)');
-  } catch (e) { lVillur.push('cg_entries'); warnings.push('cg_entries lestur mistókst — Ósent sýnir aðeins drög liðinna mánaða: ' + e.message); }
+    les('tölur Kröfu yfirlits', sbAll('cg_entries', 'select=id,value,updated_at&id=in.(CG-02,CG-03,CG-04)')),
+  ]);
+  if (BRAST.length) return svaraVillu();
 
   // ── A) Slökkvitæki-kröfur ────────────────────────────────────────────────
   // Reikningar sem á móti þeim hefur verið gefið kredit-nóta eru ekki lengur
   // óuppgerðar kröfur — sía þá út þótt paid_at sé tómt.
   const creditedSolurIds = new Set(solur.filter(s => s.is_credit && s.credit_of).map(s => s.credit_of));
-  const A = { thessi_manudur: n0(), eldri: n0(), heildar: n0(), ogreitt_payday: n0(), osendar: n0() };
+  const A = { thessi_manudur: n0(), eldri: n0(), heildar: n0(), ogreitt_payday: n0(), osendar: n0(), osendar_bid: n0() };
+  const slokk = L.sl(solur, { drogIds: new Set(paydayDrog.map((p) => String(p.payday_id))), maSenda: new Set(maSendaRadir.map((r) => String(r.num))) });
   for (const s of solur) {
     if (s.paid_at) continue;
     if (s.is_credit) continue;
@@ -138,26 +144,18 @@ exports.handler = async (event) => {
     const item = { label: s.customer_nafn || num || '—', sub: num, kr: Math.round(amt) };
     add(A.heildar, amt, item);
     add(inMonth ? A.thessi_manudur : A.eldri, amt, item);
-    if (s.dk_invoice_id) add(A.ogreitt_payday, amt, item);
-    if (!s.krafa_sent_at && !s.invoiced_at && !s.dk_invoice_id) add(A.osendar, amt, item);
+  }
+  // Ógreitt og ósent: reglan er í _leidinni.cjs (sl), ein fyrir bæði kerfin.
+  for (const [fata, radir] of [[A.ogreitt_payday, slokk.ogreitt], [A.osendar, slokk.osent], [A.osendar_bid, slokk.osent_bid]]) {
+    fata.kr = L.summa(radir, (s) => s.samtals); fata.n = radir.length;
+    fata.list = radir.map((s) => ({ label: s.customer_nafn || (s.num != null ? String(s.num) : '') || '—', sub: s.num != null ? String(s.num) : '', kr: Math.round(+s.samtals || 0) }));
   }
 
   // ── B) Brunahólf Payday-ógreitt (tier-1) ─────────────────────────────────
-  const metaBy = new Map(meta.map((m) => [m.inv_key, m]));
-  const PAID = new Set(['greitt', 'paid', 'greiddur', 'greidd']);
-  const CREDIT = new Set(['kredit', 'kreditfært', 'credit', 'cancelled', 'ógilt']);
-  const DRAFT_ST = new Set(['drög', 'drog', 'draft']);
+  // 24.12.2026: ein regla um ógreitt á öllum síðum (K.utistandandi). Kredit, speglar úr kröfuskrá Landsbankans og greiðslur sem fundust í banka fara frá.
   const B = n0();
-  for (const r of invoices) {
-    const st = lc(r.status);
-    const amt = +r.upphaed_total || +r.hofudstoll || 0;
-    if (amt <= 0 || CREDIT.has(st)) continue;
-    if (DRAFT_ST.has(st)) continue;             // drög fara í C (Ósent) — ekki tvítalin hér
-    const mt = metaBy.get(`${r.source || 'x'}|${r.tilvisun || r.id}`) || {};
-    if (PAID.has(st) || mt.paid) continue;
-    if (mt.hidden) continue;
-    add(B, amt, { label: r.customer_name || '—', sub: r.tilvisun != null ? String(r.tilvisun) : '', kr: Math.round(amt) });
-  }
+  const U = K.utistandandi({ invoices, uppgert: new Set(meta.filter((m) => m.paid || m.hidden).map((m) => m.inv_key)), bok: bokInn, bank: bankInn });
+  for (const r of U.ogreitt) add(B, K.medVsk(r), { label: r.customer_name || '—', sub: r.tilvisun != null ? String(r.tilvisun) : '', kr: Math.round(K.medVsk(r)) });
 
   // ── C1) Ósent — TEKIÐ BEINT ÚR KRÖFU YFIRLITI (ósk Agnars 11.09.2026:
   // „geturðu látið þessa samantölu draga frekar ósent úr kröfuyfirlit").
@@ -171,10 +169,9 @@ exports.handler = async (event) => {
   // Núna er aðeins EIN heimild: /api/krofu-yfirlit-bru skilar tier2 fullbúnu
   // með `hidden`-merkingunni sem borðið sjálft notar. Við leggjum saman sömu
   // raðir og spjaldið sýnir (allt sem er ekki hidden) — engin endurtekin regla.
-  const cutoff = ymOf(addMonths(now, -3));
   const C_osendar = n0();
   const C_prior = n0(), C_cur = n0();    // drög liðinna mánaða (= Ósent í Kröfu yfirliti) · drög líðandi mánaðar (= Áunnið)
-  let osent_heimild = 'krofu-yfirlit-bru';
+  const osent_heimild = 'krofu-yfirlit-bru';
   try {
     const kyRes = await kyPromise;                   // ræst efst — bíður sjaldnast
     if (!kyRes.ok) throw kyRes.e;
@@ -182,8 +179,9 @@ exports.handler = async (event) => {
     const rows = [];
     for (const d of (t2.debtors || [])) for (const iv of (d.invoices || [])) rows.push(iv);
     if (!rows.length && (t2.n || 0) > 0) throw new Error('tier2 skilaði engum röðum');
-    for (const iv of rows) {
-      if (iv.hidden || iv.done) continue;            // sama sía og spjaldið
+    // Skiptingin í liðna mánuði (Ósent) og líðandi (Áunnið) og sían á falið/klárað: _leidinni.cjs (bh), sama og Þjónustuborðið.
+    const bh = L.bh(kyRes.v, month), nuna = new Set(bh.drog_nuna);
+    for (const iv of bh.drog_fyrri.concat(bh.drog_nuna)) {
       const amt = +iv.amount || 0;
       if (amt <= 0) continue;
       const lina = {
@@ -192,8 +190,7 @@ exports.handler = async (event) => {
         kr: Math.round(amt),
       };
       add(C_osendar, amt, lina);
-      // Sama skipting og splitMon í Kröfu yfirliti: work_month >= líðandi mánuður → Áunnið; allt annað (líka án mánaðar) → Ósent.
-      add(iv.work_month && String(iv.work_month) >= month ? C_cur : C_prior, amt, { ...lina });
+      add(nuna.has(iv) ? C_cur : C_prior, amt, { ...lina });
     }
     // Sundurliðunin að ofan er okkar lesning á röðunum; SJÁLF TALAN kemur frá
     // Kröfu yfirliti sjálfu. Þannig getur spjaldið ekki rekið frá borðinu þótt
@@ -210,30 +207,10 @@ exports.handler = async (event) => {
       add(B, amt, { label: iv.worksite || iv.customer || '—', sub: (iv.work_month || 'sent í bókun') + ' · bíður pörunar', kr: Math.round(amt) });
     }
   } catch (e) {
-    // Kröfu yfirlit náðist ekki — fallum aftur á gömlu staðbundnu regluna svo
-    // spjaldið standi ekki tómt, en SEGJUM frá: talan getur þá vikið frá CG-02.
-    osent_heimild = 'staðbundin varaleið'; lVillur.push('Kröfu yfirlit (ósent)');
-    warnings.push('Ósent: náði ekki í Kröfu yfirlit (' + e.message + ') — reiknað staðbundið, getur vikið frá CG-02.');
-    C_osendar.kr = 0; C_osendar.n = 0; C_osendar.list = [];
-    for (const d of drafts) {
-      const wm = String(d.work_month || '');
-      const amt = +d.total_m_vsk || 0;
-      if (lc(d.status) === 'skipped') continue;
-      if (amt <= 0 || wm < cutoff) continue;
-      const mt = metaBy.get(`draftinv|${d.worksite_name}|${wm}`) || {};
-      if (mt.paid || mt.hidden || mt.done) continue;
-      if (mt.sent) { add(B, amt, { label: d.worksite_name || '—', sub: wm + ' · sent í bókun', kr: Math.round(amt) }); continue; }
-      add(C_osendar, amt, { label: d.worksite_name || '—', sub: wm, kr: Math.round(amt) });
-    }
-    for (const r of invoices) {
-      const st = lc(r.status);
-      if (!DRAFT_ST.has(st)) continue;
-      const amt = +r.upphaed_total || +r.hofudstoll || 0;
-      if (amt <= 0) continue;
-      const mt = metaBy.get(`${r.source || 'x'}|${r.tilvisun || r.id}`) || {};
-      if (mt.paid || mt.hidden) continue;
-      add(C_osendar, amt, { label: r.customer_name || '—', sub: r.tilvisun != null ? 'drög ' + r.tilvisun : 'drög', kr: Math.round(amt) });
-    }
+    // 24.12.2026: hér var varaleið sem reiknaði ósent sjálf og lagði „sent í bókun“-drög ofan á ógreitt, líka þau sem voru þegar orðin að
+    // reikningi. Mælt á raungögnum: ógreitt Brunahólfs 47,99 m í stað 5,97 m. Svari Kröfu yfirlit ekki er engin tala sýnd.
+    console.warn('[fjarmal-yfirlit] Kröfu yfirlit', e && e.message);
+    return json(503, { error: 'Náði ekki í Kröfu yfirlit. Engin tala er sýnd því hún yrði röng. Reyndu aftur eftir augnablik.', brast: ['Kröfu yfirlit'] });
   }
   C_osendar.heimild = osent_heimild;
 
@@ -291,11 +268,11 @@ exports.handler = async (event) => {
     const liveUnits = {}; // job_id → n
     for (let i = 0; i < ids.length; i += 80) {
       try {
-        const chunk = await sbAll('verklidur', `select=job_id,status&job_id=in.(${ids.slice(i, i + 80).join(',')})`);
+        const chunk = await sbAll('verklidur', `select=job_id,status&eytt_at=is.null&job_id=in.(${ids.slice(i, i + 80).join(',')})`);
         for (const u of chunk) { if (lc(u.status) !== 'eytt') liveUnits[u.job_id] = (liveUnits[u.job_id] || 0) + 1; }
-      } catch (e) { warnings.push('verklidur lestur mistókst — tækjafjöldi gæti vantað'); break; }
+      } catch (e) { BRAST.push('tæki á verkbeiðnum'); break; }   // án þeirra teldist verk á verkstæði ekki með
     }
-    const parentNum = (n) => String(n || '').replace(/-V\d+$/, '');
+    const parentNum = L.foreldri;
     const nums = [...new Set(verk.map((j) => parentNum(j.num)).filter(Boolean))];
     const saleByNum = new Map();
     for (let i = 0; i < nums.length; i += 60) {
@@ -304,8 +281,9 @@ exports.handler = async (event) => {
         // myndi annars klippa query-strenginn í sundur.
         const chunk = await sbAll('solur', `select=num,samtals&num=in.(${nums.slice(i, i + 60).map((n) => encodeURIComponent('"' + n + '"')).join(',')})`);
         for (const s of chunk) saleByNum.set(String(s.num), +s.samtals || 0);
-      } catch (e) { /* verd-fallback dugar */ }
+      } catch (e) { BRAST.push('sölur á bak við verkbeiðnir'); break; }
     }
+    if (BRAST.length) return svaraVillu();
     // verd = HLUTUR þessa verks (sannreynt 8.8.: R-000663-V1+V2 verd 8410+5200
     // = samtals 13610 á foreldrasölunni). Salan sjálf (samtals) er heild allra
     // systkiniverkanna — hún er aðeins notuð sem fallback, deilt jafnt, þegar
@@ -316,8 +294,7 @@ exports.handler = async (event) => {
       const target = lc(j.status) === 'ready' ? AFGR : VERKST;
       const taeki = liveUnits[j.id] || 0;
       if (lc(j.status) !== 'ready' && taeki === 0) continue; // öll tæki eydd → dettur af borðinu (regla Verkraðar)
-      const p = parentNum(j.num);
-      const kr = +j.verd > 0 ? +j.verd : (saleByNum.get(p) || 0) / (sibs[p] || 1);
+      const kr = L.verkKr(j, sibs, saleByNum);
       target.n += 1; target.n2 += taeki; target.kr += Math.round(kr);
       target.list.push({ label: j.customer || j.num || '—', sub: taeki + ' tæki', kr: Math.round(kr) });
     }
@@ -330,23 +307,28 @@ exports.handler = async (event) => {
     : null;
 
   // Raða + cap-a alla bucket-lista (kr desc, max 300).
-  [A.thessi_manudur, A.eldri, A.heildar, A.ogreitt_payday, A.osendar, B, C_osendar, C_prior, C_cur, VERKST, AFGR].forEach(finalize);
+  [A.thessi_manudur, A.eldri, A.heildar, A.ogreitt_payday, A.osendar, A.osendar_bid, B, C_osendar, C_prior, C_cur, VERKST, AFGR].forEach(finalize);
 
   // „Ósent“ eins og Kröfu yfirlit sýnir það (CG-02). Talan kemur úr cg_entries (skrifuð af Kröfu yfirliti sjálfu); sundurliðunin er drög liðinna
   // mánaða héðan + mismunurinn = unnin vinna án draga (þrep 3, sem aðeins vafrinn getur reiknað). Vanti töluna, eða sé hún minni en drögin
   // (þá er hún eldri en drögin), er sagt frá því og aðeins drögin sýnd — aldrei gömul tala sem lítur út eins og ný.
-  const cgNum = (id) => { const r = cgRows.find((x) => x.id === id); return r && isFinite(+r.value) ? { kr: Math.round(+r.value), updated_at: r.updated_at || null } : null; };
+  const cgNum = (id) => L.cg(cgRows, id, month);
+  // MÁNAÐAMÓT (25.12.2026): 1. janúar færast desemberdrögin úr Áunnið yfir í Ósent, en CG-tölurnar eru frá desember þar til Kröfu yfirlit er
+  // opnað. Ósent með drögunum + gamla Áunnið teldi þau tvisvar (mælt: 4,6 m). Tala sem var skráð í fyrri mánuði gildir því ekki.
+  const fyrriMan = (x) => !!(x && x.fyrri_manudur);
   const cg2 = cgNum('CG-02');
+  const osentBh = L.osentBh(C_prior.kr, cg2);
   let BRU_OSENT;
-  if (cg2 && cg2.kr >= C_prior.kr) {
-    const rest = cg2.kr - C_prior.kr;
+  if (osentBh.heimild === 'cg02') {
+    const rest = osentBh.vinna_an_draga_kr;
     BRU_OSENT = {
       kr: cg2.kr, n: C_prior.n, heimild: 'kroufu-yfirlit-cg02', updated_at: cg2.updated_at,
       drog_kr: C_prior.kr, vinna_an_draga_kr: rest, aunnid_drog_kr: C_cur.kr, aunnid_drog_n: C_cur.n,
       list: rest > 0 ? C_prior.list.concat([{ label: 'Unnin vinna án draga (Tímavera / Landspítalinn)', sub: 'liðnir mánuðir · reiknað í Kröfu yfirliti', kr: rest }]) : C_prior.list,
     };
   } else {
-    if (cg2) warnings.push('Ósent: talan í Kröfu yfirliti (' + cg2.kr + ' kr) er lægri en drög liðinna mánaða (' + C_prior.kr + ' kr) — hún er eldri en drögin. Opnaðu Kröfu yfirlit til að endurreikna.');
+    if (fyrriMan(cg2)) warnings.push('Ósent: talan í Kröfu yfirliti er frá fyrri mánuði — sýni aðeins drög liðinna mánaða. Opnaðu Kröfu yfirlit til að endurreikna.');
+    else if (cg2) warnings.push('Ósent: talan í Kröfu yfirliti (' + cg2.kr + ' kr) er lægri en drög liðinna mánaða (' + C_prior.kr + ' kr) — hún er eldri en drögin. Opnaðu Kröfu yfirlit til að endurreikna.');
     else warnings.push('Ósent: Kröfu yfirlit hefur ekki skrifað töluna (CG-02) — sýni aðeins drög liðinna mánaða, vinna án draga vantar.');
     BRU_OSENT = {
       kr: C_prior.kr, n: C_prior.n, heimild: 'adeins-drog', updated_at: null,
@@ -359,32 +341,33 @@ exports.handler = async (event) => {
   // á þjónustuborðinu“). Sömu fjórir liðir og „Á leiðinni inn“ á Þjónustuborðinu (slokkvitaeki yfirsyn.cjs), allt m. vsk, og SAMA flokkun:
   //   SL = ógreitt + ósent (Payday/sölur)   BH = ógreitt + ósent (CG-02) + Áunnið í mánuðinum (CG-03 af Kröfu yfirliti)
   //   Ósótt tæki (tilbúin í Afgreiðslu) er hvorki lagt á SL né BH á Þjónustuborðinu — hér er það sér lína svo hver tala finnist þar.
-  // Áunnið er CG-03, EKKI Áunnið-spjöldin (Tímavera/NLSH) — þau eru önnur mæling og leggjast ekki við. Vanti CG-03 er það ómælt og
-  // heildin merkt ófullkomin (aldrei 0); eldri en sólarhringur er merkt eins og á Þjónustuborðinu. Brást einhver lestur (lVillur)
-  // er heildin ómæld með ástæðu. Mælt 20.12.2026 á lifandi gögnum í EINU kalli: allir fjórir liðir = /api/yfirsyn (BH-ósent ±1 kr námundun) — en
-  // reglurnar eru tvær aðskildar útfærslur (BH-ósent, Payday-drög á SL, ósótt), svo „sama tala“ er mæling, ekki trygging; munur_bord_kr segir frá BH-ósent.
-  const cg3 = cgNum('CG-03');
+  // Áunnið er CG-03, EKKI spjöldin „Unnir tímar“ og „Unnið á Landspítala“ (Tímavera/NLSH) — þau eru önnur mæling og leggjast ekki við. Vanti CG-03 er það ómælt og
+  // heildin merkt ófullkomin (aldrei 0); eldri en sólarhringur er merkt eins og á Þjónustuborðinu.
+  // Mælt 20.12.2026 á lifandi gögnum í EINU kalli: allir fjórir liðir = /api/yfirsyn (BH-ósent ±1 kr námundun) — en
+  // frá 25.12.2026 er reglan ein (_leidinni.cjs, sama skrá í báðum repóum), svo „sama tala“ er trygging á meðan bæði lesa sömu gögn.
+  const cg3Skrad = cgNum('CG-03'), cg3Fyrri = fyrriMan(cg3Skrad);
+  const cg3 = cg3Fyrri ? null : cg3Skrad;
+  if (cg3Fyrri) warnings.push('Áunnið: talan í Kröfu yfirliti er frá fyrri mánuði og þau drög eru nú í Ósent. Opnaðu Kröfu yfirlit til að reikna Áunnið upp á nýtt.');
   const cg3Aldur = cg3 && cg3.updated_at ? Math.round((Date.now() - Date.parse(cg3.updated_at)) / 36e5 * 10) / 10 : null;
   const cg4 = cgNum('CG-04');   // „BH samtals í pípunni“ úr Kröfu yfirliti — óháð athugun á allri Brunahólfs-hliðinni
   const L_SL = A.ogreitt_payday.kr + A.osendar.kr;
   const L_BH = B.kr + BRU_OSENT.kr + (cg3 ? cg3.kr : 0);
   const LEIDINNI = {
-    sl: { ogreitt: A.ogreitt_payday.kr, ogreitt_n: A.ogreitt_payday.n, osent: A.osendar.kr, osent_n: A.osendar.n, samtals: L_SL },
+    sl: { ogreitt: A.ogreitt_payday.kr, ogreitt_n: A.ogreitt_payday.n, osent: A.osendar.kr, osent_n: A.osendar.n, osent_bid: A.osendar_bid.kr, osent_bid_n: A.osendar_bid.n, samtals: L_SL },
     bh: {
       ogreitt: B.kr, ogreitt_n: B.n, osent: BRU_OSENT.kr, osent_n: BRU_OSENT.n, osent_heimild: BRU_OSENT.heimild,
-      aunnid: cg3 ? cg3.kr : null, aunnid_updated_at: cg3 ? cg3.updated_at : null, aunnid_aldur_klst: cg3Aldur, aunnid_gamalt: !!(cg3Aldur != null && cg3Aldur > 24),
+      aunnid: cg3 ? cg3.kr : null, aunnid_updated_at: cg3 ? cg3.updated_at : null, aunnid_aldur_klst: cg3Aldur, aunnid_gamalt: !!(cg3Aldur != null && cg3Aldur > 24), aunnid_fyrri_manudur: cg3Fyrri,
       samtals: L_BH,
     },
     osott: { kr: AFGR.kr, n: AFGR.n, n2: AFGR.n2 },
-    alls: L_SL + L_BH + AFGR.kr,
-    ofullkomid: !cg3 || lVillur.length > 0,
-    villur: lVillur.slice(),
+    alls: L.samtals({ sl_ogreitt: A.ogreitt_payday.kr, sl_osent: A.osendar.kr, bh_ogreitt: B.kr, bh_osent: BRU_OSENT.kr, bh_aunnid: cg3 ? cg3.kr : null, osott: AFGR.kr }).kr,
+    ofullkomid: !cg3,
+    villur: [],   // brestur skilar 503 frá 24.12.2026; reiturinn stendur fyrir lesendur sem athuga hann
     // Víkur Brunahólfs-talan hér frá CG-04 (sem Kröfu yfirlit skrifaði) um meira en 1 kr er eitthvað ósamstætt — nýtt gagn síðan CG-04 var skrifað eða hálflesið svar.
     // Þá segir síðan það beint í stað „sama tala“; talan sjálf er áfram sýnd (villur fela hana).
     cg04: cg4 ? { kr: cg4.kr, munur: L_BH - cg4.kr, aldur_klst: cg4.updated_at ? Math.round((Date.now() - Date.parse(cg4.updated_at)) / 36e5 * 10) / 10 : null } : null,
-    // Þjónustuborðið (yfirsyn.cjs) telur í BH-ósent aðeins DRÖG liðinna mánaða; CG-02 telur líka unna vinnu án draga. Mismunurinn (>1 kr, þ.e. meira en
-    // námundun) er sú vinna — hún er í þessari tölu en ekki á borðinu, og borðið sjálft merkir hana „víkur“. Núll þegar tölurnar eru sömu.
-    munur_bord_kr: (BRU_OSENT.vinna_an_draga_kr > 1 ? BRU_OSENT.vinna_an_draga_kr : 0),
+    // Þjónustuborðið telur sömu tölu frá 25.12.2026 (L.osentBh í báðum kerfum), svo munurinn er enginn. Reiturinn stendur fyrir síðuna sem les hann.
+    munur_bord_kr: 0,
   };
 
   // timavera_eldri er brúttó (klst × taxti) og dregur ekki frá það sem þegar er

@@ -101,7 +101,7 @@ test('pörunin sem gildir núna ræður yfir ógiltum spegli', () => {
 });
 
 test('index.html hleður reglunum og glugginn notar þær', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const html = require('../tools/kljufa-hub.cjs').hubTexti();   // allur kóði hubbsins, líka hub/
   assert.match(html, /<script src="\/js\/bokun-skjol\.js\?v=/);
   assert.match(html, /window\.bhBokunSkjol\.velja\(/);
   assert.match(html, /window\.bhBokunSkjol\.vidhengiNafn\(/);

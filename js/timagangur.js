@@ -1,4 +1,4 @@
-/* timagangur.js — Gangurinn: hrá Tímavera 2026 borin saman við drög, reikninga og greiðslur.
+/* timagangur.js — Gangurinn: hrá Tímavera ársins borin saman við drög, reikninga og greiðslur.
  * Aðeins lestur. Allt efni (verk, kúnnar, tölur, athugasemdir) kemur úr GET /api/verkkaupar?timavera_orukkad=1&ar=…
  * og fer í DOM með textContent. Engin ytri söfn: súlur, rönd og tákn eru HTML/CSS/SVG.
  * Engin sía eða stilling er geymd í localStorage (regla 15.10.2026: ekkert val bundið við eitt tæki).
@@ -96,11 +96,11 @@
   function swatch(state, cls) { return h('span', { class: (cls || 'sw') + ' fill-' + state, 'aria-hidden': 'true' }); }
 
   /* ---------- staða ---------- */
+  var CUR_YEAR = new Date().getFullYear();
   var S = {
-    data: null, year: parseInt(Q.get('ar'), 10) || 2026, err: null, loading: false, loadedAt: 0,
+    data: null, year: parseInt(Q.get('ar'), 10) || CUR_YEAR, err: null, loading: false, loadedAt: 0,
     filter: 'all', q: '', flokkur: 'all', limit: 20, chart: 'bars', intro: true, mxLeft: null, mxPlaced: false, openI: null
   };
-  var CUR_YEAR = new Date().getFullYear();
 
   /* ---------- gagnaundirbúningur ---------- */
   function partsOf(v, c) {   // fylkishólf: órukkað-hluti telst „órukkað“ aðeins í verki með úrskurðinn órukkað, annars „þarf að skoða“
@@ -392,7 +392,8 @@
     tiles.appendChild(tile('Allar klst í Tímaveru', T.alls != null ? fKlst(T.alls) : '—', 'klst', T.alls ? 'reikningshæft: ' + fPct(T.rh / T.alls * 100) : ''));
     tiles.appendChild(tile('Verk í Tímaveru', String(isNum(hd.verk_n) ? hd.verk_n : d.verk.length), '', d.nOruk + ' órukkað · ' + d.nAth + ' þarf að skoða'));
     tiles.appendChild(tile('Virði sem þarf að skoða', fKrS(d.krAth), '', 'tímar sem vantar á drög, án vsk'));
-    tiles.appendChild(pen && isNum(pen.ogreitt) ? tile('Ógreitt', fKrS(pen.ogreitt), '', ['Allir reikningar ársins, líka föst verk · með vsk', pen.banki_til ? 'banki lesinn til ' + fDM(pen.banki_til) : '']) : tile('Ógreitt', 'Ómælt', '', 'peningagögn vantar'));
+    // Ógreitt er óháð árinu (24.12.2026): sama tala og Skuldunautar. Annars stæði 0 kr 1. janúar.
+    tiles.appendChild(pen && isNum(pen.ogreitt_alls) ? tile('Ógreitt', fKrS(pen.ogreitt_alls), '', ['Allir reikningar, öll ár · með vsk · sama tala og Skuldunautar', isNum(pen.ogreitt) && Math.abs(pen.ogreitt - pen.ogreitt_alls) >= 1 ? 'þar af gefið út ' + S.year + ': ' + fKrS(pen.ogreitt) : '', pen.banki_til ? 'banki lesinn til ' + fDM(pen.banki_til) : '']) : tile('Ógreitt', 'Ómælt', '', 'peningagögn vantar'));
     sec.appendChild(tiles);
     return sec;
   }
@@ -691,7 +692,7 @@
     else {
       var tb = h('tbody');
       v.reikningar.forEach(function (r) {
-        tb.appendChild(h('tr', null, [h('td', { text: r.nr }), h('td', { text: fDate(r.dags) }), h('td', { class: 'r', text: fKr(r.upphaed) }), h('td', null, h('span', { class: 'st ' + (r.greitt ? 'ok' : 'no') }, [ico(r.greitt ? 'i-check' : 'i-clock'), r.greitt ? 'Greitt' : 'Ógreitt']))]));
+        tb.appendChild(h('tr', null, [h('td', { text: r.nr }), h('td', { text: fDate(r.dags) }), h('td', { class: 'r', text: fKr(r.upphaed), title: isNum(r.hlutur) && r.hlutur < 1 ? 'Nær yfir áramót: ' + fPct(r.hlutur * 100) + ' tilheyra ' + S.year : null }), h('td', null, h('span', { class: 'st ' + (r.greitt ? 'ok' : 'no') }, [ico(r.greitt ? 'i-check' : 'i-clock'), r.greitt ? 'Greitt' : 'Ógreitt']))]));
       });
       var tbl = h('table', { class: 'inv' }, [h('thead', null, h('tr', null, [h('th', { text: 'Nr.' }), h('th', { text: 'Dags.' }), h('th', { class: 'r', text: 'Upphæð' }), h('th', { text: 'Staða' })])), tb]);
       rk.appendChild(h('div', { class: 'inv-w' }, tbl));

@@ -10,7 +10,7 @@
 //   samreiknad — mánuður sem samreikningur (merged_from) eða síðari mánuður með umfram-tíma tók með
 //   orukkad    — unnið en hvorki á drögum né reikningi
 //   igangi     — núverandi mánuður sem enn má bæta við
-//   umfram     — rukkað meira en Tímavera 2026 sýnir í mánuðinum (ekki hluti af klst)
+//   umfram     — rukkað meira en Tímavera ársins sýnir í mánuðinum (ekki hluti af klst)
 // Drög bera tíma í hours_dagvinna+hours_eftirvinna og sá reitur er ekki alltaf réttur (0 á reikningsfærðum drögum, uppblásinn á
 // gömlum) — því er VIRÐIÐ borið saman líka: rukkað virði (reikningar/drög án vsk) á móti klst × taxta. Vanti klst á drög en virðið
 // nær virði unninna tíma (fast verð o.fl.) er úrskurðurinn „thar_athugun“, aldrei „orukkad“.
@@ -44,6 +44,29 @@ function dekktAfNotu(notes) {
 function launaVirdi(d) {
   const n = (v) => Number(v) || 0;
   return Math.max(0, n(d.net_an_vsk) - n(d.materials_total) - n(d.akstur_gjald) - n(d.smahlutagjald) - n(d.stadfesting));
+}
+
+// ÁRAMÓT (24.12.2026): samreikningur getur borið tíma beggja ára (2026-12 sameinaður í 2027-01). Hluti draganna sem tilheyrir árinu:
+// { timar, hlutfall } — hlutfallið skiptir líka virði draganna, svo sömu tímar og sama upphæð teljist aldrei bæði árin.
+const mfTimar = (d) => (Array.isArray(d.merged_from) ? d.merged_from : []).filter((x) => x && x.work_month).map((x) => ({ m: String(x.work_month), h: Number(x.hours) || 0 }));
+function hluturArs(d, ar) {
+  const iAri = (m) => String(m || '').startsWith(ar + '-');
+  const born = mfTimar(d), utan = born.filter((x) => !iAri(x.m)).reduce((a, x) => a + x.h, 0), inni = born.filter((x) => iAri(x.m)).reduce((a, x) => a + x.h, 0);
+  const eigin = Math.max(0, drogTimar(d) - utan - inni), her = iAri(d.work_month);
+  const timar = her && !utan ? drogTimar(d) : (her ? eigin : 0) + inni, alls = eigin + utan + inni;
+  return { timar, hlutfall: her && !utan ? 1 : alls > 0 ? timar / alls : (her ? 1 : 0) };
+}
+// Reikningar ársins per verk: reikningur fylgir tímum draganna sem hann varð til úr (dragFyrir: id reiknings → drög), ekki útgáfudeginum;
+// án draga ræður útgáfudagurinn. `hlutur` < 1 = reikningurinn nær yfir áramót. Fleiri en ein drög á sama reikningi vega eftir virði.
+function reikningarArsins(byWs, ar, dragFyrir) {
+  const ut = {};
+  for (const ws of Object.keys(byWs || {})) for (const x of byWs[ws]) {
+    const dr = (dragFyrir && dragFyrir.get(String(x.id))) || [];
+    const vaegi = (d) => Number(d.net_an_vsk) || 1, alls = dr.reduce((a, d) => a + vaegi(d), 0);
+    const hlutur = dr.length ? dr.reduce((a, d) => a + vaegi(d) * hluturArs(d, ar).hlutfall, 0) / alls : (String(x.dags || '').startsWith(ar + '-') ? 1 : 0);
+    if (hlutur > 0) (ut[ws] = ut[ws] || []).push(Object.assign({}, x, { hlutur }));
+  }
+  return ut;
 }
 
 function greina(o) {
@@ -81,10 +104,10 @@ function greina(o) {
     verkRaw.set(ws, o2);
   }
 
-  // ---- 2. Drög ársins per verk -------------------------------------------------------------------------------------
+  // ---- 2. Drög ársins per verk (líka móðurdrög á næsta ári sem tóku mánuði þessa árs með) ----------------------------
   const drogBy = new Map();
   for (const d of o.drafts || []) {
-    if (!d.worksite_name || !String(d.work_month || '').startsWith(String(ar))) continue;
+    if (!d.worksite_name || !(String(d.work_month || '').startsWith(ar + '-') || mfTimar(d).some((x) => x.m.startsWith(ar + '-')))) continue;
     const ws = aliasMap[d.worksite_name] || d.worksite_name;
     if (!drogBy.has(ws)) drogBy.set(ws, []);
     drogBy.get(ws).push(d);
@@ -99,9 +122,15 @@ function greina(o) {
     for (const m of manudir) cov[m] = { ruk: 0, dr: 0, sam: 0, sleppt: 0, fjoldi: 0, utanTima: false, afleitt: 0, afleittKr: 0, foreldri: null, skra: null, virdiKlst: 0, virdiKr: 0 };
     let invDrogNet = 0, osentNet = 0, fastVerd = null;
     for (const d of dr) {
-      const m = String(d.work_month), c = cov[m];
-      if (!c) continue;
-      const st = String(d.status || ''), h = drogTimar(d);
+      const m = String(d.work_month), c = cov[m], hlutfall = hluturArs(d, ar).hlutfall;
+      const st = String(d.status || ''), h = drogTimar(d), net = (Number(d.net_an_vsk) || 0) * hlutfall;
+      if (!c) {   // móðurdrög á öðru ári: aðeins mánuðir þessa árs og þeirra hluti af virðinu
+        if (st === 'void' || st === 'skipped' || st === 'merged' || d.merged_into) continue;
+        const onInv = erReikningsfaert(d, notadirDrog, tengdarLykl);
+        if (onInv) invDrogNet += net; else osentNet += net;
+        for (const x of mfTimar(d)) { const cm = cov[x.m]; if (!cm) continue; if (onInv) cm.sam += x.h; else cm.dr += x.h; cm.foreldri = m; }
+        continue;
+      }
       if (Number(d.fixed_total) > 0) fastVerd = Math.max(fastVerd || 0, Number(d.fixed_total));
       if (st === 'void' || st === 'skipped') { c.sleppt += h; c.fjoldi++; if (!c.skra) c.skra = dekktAfNotu(d.notes); continue; }
       if (d.merged_into || st === 'merged') { c.fjoldi++; continue; }   // barn samreiknings: tímarnir eru á móðurdrögunum
@@ -112,12 +141,12 @@ function greina(o) {
       let eigin = Math.max(0, h - barnaTimar);
       if (onInv) {
         // Reikningsfærð drög án tíma (tímareiturinn er 0): virði þeirra á taxta svarar til klst — talið, merkt í athugasemd.
-        if (!(h > 0) && Number(d.net_an_vsk) > 0) { const af = Number(d.net_an_vsk) / taxti; eigin = af; c.afleitt += af; c.afleittKr += Number(d.net_an_vsk); }
+        if (!(h > 0) && net > 0) { const af = net / taxti; eigin = af; c.afleitt += af; c.afleittKr += net; }
         if (!(h > 0)) c.utanTima = true;
-        c.ruk += eigin; invDrogNet += Number(d.net_an_vsk) || 0;
-        const lv = launaVirdi(d); c.virdiKr += lv; c.virdiKlst += lv / taxti;
+        c.ruk += eigin; invDrogNet += net;
+        const lv = launaVirdi(d) * hlutfall; c.virdiKr += lv; c.virdiKlst += lv / taxti;
       }
-      else { c.dr += eigin; osentNet += Number(d.net_an_vsk) || 0; }
+      else { c.dr += eigin; osentNet += net; }
       for (const x of mf) {
         const cm = x && cov[x.work_month]; if (!cm) continue;
         const ch = Number(x.hours) || 0;
@@ -184,8 +213,8 @@ function greina(o) {
       if (cell._virdi) nt.push('Reikningsfærð drög: launavirði þeirra (' + krona(c.virdiKr) + ' kr án vsk) svarar til ' + isl(c.virdiKlst) + ' klst á taxta, tímareiturinn sýnir færri.');
       delete cell._skra; delete cell._virdi;
       if (c.utanTima) nt.push(c.afleitt > 0 ? 'Drög reikningsfærð án tíma; virði þeirra (' + krona(c.afleittKr) + ' kr án vsk, getur innifalið efni) svarar til ' + isl(c.afleitt) + ' klst á taxta.' : 'Drög merkt reikningsfærð en tímareitur þeirra er 0.');
-      if (c.foreldri && cell.samreiknad > 0.05) nt.push('Tekið með í samreikningi fyrir ' + manNafn(c.foreldri) + '.');
-      if (cell.umfram > 0.05) nt.push('Rukkað er ' + isl(cell.umfram) + ' klst meira en Tímavera 2026 sýnir í mánuðinum.');
+      if (c.foreldri && cell.samreiknad > 0.05) nt.push('Tekið með í samreikningi fyrir ' + manNafn(c.foreldri) + (c.foreldri.startsWith(ar + '-') ? '' : ' ' + c.foreldri.slice(0, 4)) + '.');
+      if (cell.umfram > 0.05) nt.push('Rukkað er ' + isl(cell.umfram) + ' klst meira en Tímavera ' + ar + ' sýnir í mánuðinum.');
       if (tekid[m] && tekid[m].length) nt.push('Tók með ' + tekid[m].map((x) => manNafn(x.m)).join(' og ') + ' (' + isl(tekid[m].reduce((a, x) => a + x.h, 0)) + ' klst).');
       for (const k of ['klst', 'rukkad', 'drog', 'samreiknad', 'orukkad', 'igangi', 'umfram']) cell[k] = r1(cell[k]);
       cell.athugasemd = nt.length ? nt.join(' ') : null;
@@ -203,13 +232,13 @@ function greina(o) {
     for (const m of Object.keys(tekid)) {
       athugasemdir.push(tekid[m].map((x) => manNafn(x.m)).join(' og ') + ' tekin með í reikningi fyrir ' + manNafn(m) + ' (' + isl(tekid[m].reduce((a, x) => a + x.h, 0)) + ' klst).');
     }
-    for (const m of Object.keys(mansDagar)) athugasemdir.push('Rukkað er ' + isl(mansDagar[m]) + ' klst meira en Tímavera 2026 sýnir í ' + manNafn(m) + '.');
+    for (const m of Object.keys(mansDagar)) athugasemdir.push('Rukkað er ' + isl(mansDagar[m]) + ' klst meira en Tímavera ' + ar + ' sýnir í ' + manNafn(m) + '.');
 
     const sum = (k) => r1(Object.values(out).reduce((a, x) => a + x[k], 0));
     const klst = sum('klst'), rukkad = sum('rukkad'), drog = sum('drog'), samreiknad = sum('samreiknad'), orukkad = sum('orukkad'), igangi = sum('igangi');
     const unnidNet = Math.round(klst * taxti);
     const rein = byWs[ws] || [];
-    const invNet = Math.round(rein.reduce((a, x) => a + (Number(x.upphaed) || 0), 0) / 1.24);
+    const invNet = Math.round(rein.reduce((a, x) => a + (Number(x.upphaed) || 0) * (x.hlutur == null ? 1 : x.hlutur), 0) / 1.24);
     const rukkadNet = Math.max(invNet, Math.round(invDrogNet));
     const drogNet = Math.round(osentNet);
     const hlutfall = unnidNet > 0 ? Math.round(((rukkadNet + drogNet) / unnidNet) * 100) / 100 : null;
@@ -229,7 +258,7 @@ function greina(o) {
       klst, rukkad, drog, samreiknad, orukkad, igangi, umfram: r1(umframAlls),
       virdi: { unnid_net: unnidNet, rukkad_net: rukkadNet, drog_net: drogNet, hlutfall },
       fast_verd: fastVerd,
-      reikningar: rein.map((x) => ({ nr: x.nr, dags: x.dags, upphaed: x.upphaed, greitt: !!x.greitt })),
+      reikningar: rein.map((x) => ({ nr: x.nr, dags: x.dags, upphaed: x.upphaed, greitt: !!x.greitt, hlutur: x.hlutur == null ? 1 : Math.round(x.hlutur * 1000) / 1000 })),
       manudir: out, athugasemdir,
     });
   }
@@ -260,4 +289,4 @@ function greina(o) {
   };
 }
 
-module.exports = { greina, erReikningsfaert, manNafn };
+module.exports = { greina, erReikningsfaert, manNafn, hluturArs, reikningarArsins };

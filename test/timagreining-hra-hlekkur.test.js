@@ -52,7 +52,7 @@ test('hráa síðan: t og dagsetningar sem hraSlod býr til eru leyfð gildi þa
 });
 
 test('index.html: flipinn les window.__tvgSlod einu sinni og hengir við iframe-slóðina', () => {
-  const idx = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const idx = require('../tools/kljufa-hub.cjs').hubTexti();   // allur kóði hubbsins, líka hub/
   const i = idx.indexOf('function renderTimaveraGogn');
   assert.ok(i > 0);
   const f = idx.slice(i, i + 900);
