@@ -173,3 +173,10 @@ test('radUrAi: tómir strengir verða null (kaupandi, tilvisun, línureitir)', (
   assert.equal(r.gjaldmidill, 'ISK'); assert.equal(r.seljandi_kt, '5512110290');
   assert.equal(r.linur[0].vorunr, null); assert.equal(r.linur[0].dags, null); assert.equal(r.linur[0].kort, null); assert.equal(r.linur[0].lysing, 'kapall');
 });
+
+test('veljaPv með völdum ids: aðeins þau, líka úr möppum sem annars er sleppt, en aldrei það sem er þegar lesið', () => {
+  const til = { pv: new Set(['3']), drive: new Set(), sha: new Set(), gmail: new Set() };
+  const r = (id, folder) => ({ id, folder, storage_path: 'x', filename: 'r.pdf', mime: 'application/pdf', account: 'bokhald@brunaholf.is' });
+  const ut = B._veljaPv([r(1, 'INBOX/Tímavera'), r(2, 'INBOX/Laun'), r(3, 'INBOX/Redder ehf')], til, new Set(['1', '3']));
+  assert.deepEqual(ut.map((x) => x.id), [1]);
+});

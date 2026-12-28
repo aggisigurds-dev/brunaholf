@@ -6,7 +6,7 @@
 //   uppruni=pv     viðhengi sem ÞEGAR eru í `postur_vidhengi` (öll fjögur pósthólfin, Thunderbird-möppur með)
 //   uppruni=drive  Drive-mappan með bókhaldsreikningum (app_kv['bok_stillingar'].drive_mappa, undirmöppur með)
 //
-//   POST /.netlify/functions/bok-lesa-background?uppruni=pv|drive|allt&fra=2026-09-01&til=2026-11-15[&max=120]
+//   POST /.netlify/functions/bok-lesa-background?uppruni=pv|drive|allt&fra=2026-09-01&til=2026-11-15[&max=120][&ids=12,34]
 //
 // Bakgrunnsfall (202 strax, allt að 15 mín). Staðan í app_kv['bok_lesa']. Endurkeyrsla er örugg:
 //   · skjal sem er þegar í `kostnadur` (sami uppruni + uppruna_id, eða sama sha256) er ALDREI lesið aftur
@@ -78,11 +78,12 @@ function merkjaThegar(til, r) {
 }
 
 /* Hvaða verk eru eftir úr postur_vidhengi. Hrein síun er í veljaPv (prófuð). */
-function veljaPv(radir, til) {
+function veljaPv(radir, til, valin) {
   return radir.filter((r) => {
     if (!r.storage_path) return false;
+    if (valin && !valin.has(String(r.id))) return false;
     if (!mimeUr(r.filename, r.mime)) return false;
-    if (SLEPPA_MOPPU.test(String(r.folder || ''))) return false;
+    if (!valin && SLEPPA_MOPPU.test(String(r.folder || ''))) return false;
     if (r.account === 'eldklar@eldklar.is' && r.gmail_msg_id && til.gmail.has(r.gmail_msg_id)) return false;   // kostnadur-sync las skeytið
     if (til.pv.has(String(r.id))) return false;
     if (r.sha256 && til.sha.has(r.sha256)) return false;
@@ -135,6 +136,9 @@ async function keyra(p) {
   const fra = L.dagsEda(p.fra) || '2026-01-01';
   const tilD = L.dagsEda(p.til) || '2100-01-01';
   const max = Math.min(Math.max(parseInt(p.max || '120', 10) || 120, 1), 400);
+  // ids=12,34 les AÐEINS þau viðhengi (postur_vidhengi.id), líka úr möppum sem annars er sleppt. Fyrir bakfyllingu eldri ára.
+  const ids = String(p.ids || '').split(',').map((x) => x.trim()).filter((x) => /^\d{1,9}$/.test(x));
+  const valin = p.ids == null ? null : new Set(ids);
   const t0 = Date.now();
     const s = { byrjad: new Date().toISOString(), uppruni, fra, til: tilD, fundid: 0, nyjar: 0, tvitok: 0, varanlegar: 0, villur: [], eftir: 0, lokid: null, a_ferd: true };
   if (!SUPABASE_URL || !SUPABASE_KEY) return;
@@ -159,9 +163,9 @@ async function keyra(p) {
     if (uppruni !== 'drive') {
       const radir = await sbAllt('postur_vidhengi?select=id,message_id,account,folder,gmail_msg_id,filename,mime,size,storage_path,received_at,sha256'
         + '&received_at=gte.' + fra + '&received_at=lt.' + tilD + '&order=received_at');
-      for (const r of veljaPv(radir, til)) verk.push({ teg: 'pv', r });
+      for (const r of veljaPv(radir, til, valin)) verk.push({ teg: 'pv', r });
     }
-    if (uppruni !== 'pv') {
+    if (uppruni !== 'pv' && !valin) {
       const st = ((await sb('app_kv?select=value&key=eq.bok_stillingar')) || [])[0];
       const cfg = (st && st.value) || {};
       if (!cfg.drive_mappa) s.villur.push('bok_stillingar.drive_mappa vantar í app_kv — Drive ekki lesið');
