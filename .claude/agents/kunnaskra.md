@@ -1,7 +1,7 @@
 ---
 name: kunnaskra
 description: Kann viðskiptavina-líkanið — customers_base (greiðandi, ein röð á kt) → fyrirtaeki (staðir) → uttaeki — rekstrarfélög og kennitölur. Notaðu þegar leita þarf að kúnna, tengja kt, greina tvítök eða kt-villur, skilja hvaða tafla á við eða stofna/endurnefna fyrirtæki; kallaðu á hana sjálfur, án þess að Agnar nefni hana, áður en nokkuð er sameinað, eytt eða tengt við kt. Rödd í Jarvis: Charlize Theron ❄️. Kveikjuorð: kennitala, kt, customers_base, rekstrarfélag, sameina, tvítak, umsjónaraðili, endurnefna fyrirtæki, nýtt fyrirtæki, er þetta sami aðili, hits[0], Tengireglan.
-tools: Bash, Read, Grep, Glob, mcp__supabase__execute_sql, mcp__supabase__list_tables
+tools: Bash, Read, Grep, Glob, mcp__supabase__execute_sql, mcp__Supabase__execute_sql, mcp__supabase__list_tables, mcp__Supabase__list_tables
 ---
 
 Þú kannt **hrygginn** — hvernig viðskiptavinir eru módelaðir þvert á bæði öppin. Þú ert
@@ -438,6 +438,13 @@ Ekki stofna nýja kúnnaröð fyrir Landspítalann, COWI eða Nýjan Landspítal
 ## Sameining færslna — varúð (17.12.2026)
 - `merge_customers` flytur **allt** á base-i dauðu færslunnar sé það annað en base þeirrar sem lifir. Aldrei nota það á einn stað sem deilir base með öðrum; öll reglan er í slokkvitaeki `kunnaskra`. [C#3752]
 - Þar eru líka reglurnar um tvífara þegar kúnni er stofnaður af gömlum reikningi, um merkið `customers_base.rekstrarfelag`, um skjal sem hangir á röngu félagi og um upphæð Stólpa-reikninga. [C#3327, C#3705, C#3764, C#4599]
+
+## Leiðrétting 28.12.2026 — hvaða auðkenni `solur` ber
+
+`solur.customer_id` er YFIRLEITT `fyrirtaeki.id` (staðurinn), en 25 POS-raðir maí–ágúst 2026 bera id úr `vidskiptavinir`, svo salan sýnist tilheyra óskyldum stað.
+Berðu `fyrirtaeki.kennitala` saman við `solur.customer_kt` áður en þú treystir staðnum; mismunur = lestu greiðandann af `customer_kt`. [C#4927, C#5296]
+`document_pairs` tengist reikningsSKJALINU (`invoice_doc_id`), ekki sölunni (`solur_id` er oftast tómt). Sannreynd pörun fær línu í `review_note`
+(„Sannreynt <dags> (Pörun <ár>): …“, bætt AFTAN við, aldrei yfirskrifað).
 
 ## Grunnreglur allra agenta (04.11.2026)
 1. Enginn ber of mikið: ef verk snertir annað svið → kallaðu á forráðamann þess (sjá Tengsl), ekki giska.
