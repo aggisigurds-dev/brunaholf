@@ -151,8 +151,10 @@ async function opna(id){
 const synaSpjald=()=>{$('#bokSpjald').innerHTML=spjald()}
 
 export function leitaBokhald(texti){s.leit=texti;s.max=SYNA;if(el?.isConnected)endurteikna()}
-export function bokhaldsSida(reitur,samhengi){
+// geyma: sama síða teiknuð aftur (t.d. við hvern staf í leit) sækir ekki gögnin upp á nýtt.
+export function bokhaldsSida(reitur,samhengi,geyma=false){
  ctx=samhengi
+ if(geyma&&el===reitur)return
  if(el!==reitur){
   el=reitur
   el.addEventListener('click',e=>{
@@ -182,5 +184,6 @@ export function bokhaldsSida(reitur,samhengi){
   if(yr>=new Date().getFullYear()-2&&yr<=new Date().getFullYear())s.ar=yr
   history.replaceState(null,'','?bokhald='+encodeURIComponent(s.leit))
   hlada().then(()=>{if(el===reitur&&s.gogn)opna(id)})
- }else hlada()
+ }else if(geyma&&s.gogn)teikna()
+ else hlada()
 }

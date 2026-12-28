@@ -82,15 +82,19 @@ function table(){
  return '<div class="panel table"><div class="split">'+title(query?'Leitarniðurstöður':home?'Nýleg skjöl':pages[view][0],'FileText')+'<div class="tableTools"><select id="docFilter" aria-label="Sía skjalaflokk"><option value="">Allir skjalaflokkar</option>'+Object.entries(documentClasses).map(([k,label])=>'<option value="'+k+'" '+(k===docFilter?'selected':'')+'>'+esc(label)+'</option>').join('')+'</select>'+btn('driveSource','Google Drive','Cloud','sourceLink')+(query?btn('bokLeit','Leita í Bókhaldi','BookOpen','sourceLink'):'')+(home?btn('all','Sjá öll skjöl','ArrowRight','link more'):btn('pick','Bæta við','Plus','link'))+'</div></div>'+
  (list.length?'<div class="row th"><span>Seljandi</span><span>Reikningsnr.</span><span>Dagsetning</span><span>Með VSK</span><span>Kort</span><span>Staða</span></div>'+
  list.slice(0,home?7:list.length).map(d=>'<button class="row '+(d.id===sel?'selected':'')+'" data-row="'+d.id+'"><span class="doc">'+ic('FileText',23)+'<span><b '+(partyLink(d)?'class="vendorName" data-party="'+partyLink(d)+'" title="Hreyfingar seljanda"':'')+'>'+esc(d.vendor||d.original)+'</b><small>'+esc(d.demo?'Sýnishorn':[documentClasses[classOf(d)],d.company].filter(Boolean).join(' · '))+'</small><small class="compactInfo">'+esc([d.no?'Nr. '+d.no:'',d.date?nice(d.date):'',d.card?'•••• '+d.card:''].filter(Boolean).join(' · '))+'</small></span></span><span>'+esc(d.no||'—')+'</span><span>'+esc(nice(d.date))+'</span><span>'+esc(fmt(d.amount))+'</span><span>'+esc(d.card?'•••• '+d.card:'—')+'</span><span><em class="'+(d.done&&classOf(d)!=='review'?'ok':'pending')+'">'+(d.done&&classOf(d)!=='review'?'Samþykkt':'Til yfirferðar')+'</em></span></button>').join(''):
- '<div class="zero">'+ic('Inbox',27)+(query?'Engin skjöl fundust.':view==='archive'?'Engin samþykkt skjöl.':view==='review'?'Engin skjöl bíða yfirferðar.':'Hér birtast skjölin sem þú bætir við.'+(home?btn('demo','Prófa sýnireikning','FileText','link phoneDemo'):''))+'</div>')+'</div>'
+ '<div class="zero">'+ic('Inbox',27)+(query?(view==='review'?'Engin skjöl fundust.':'Ekkert innsent skjal passar við leitina. Bókhaldið er hér að neðan.'):view==='archive'?'Engin samþykkt skjöl. Bókhaldið er hér að neðan.':view==='review'?'Engin skjöl bíða yfirferðar.':'Hér birtast skjölin sem þú dregur inn. Reikningar úr pósti og Drive eru '+(home?btn('bokLeit','í Bókhaldi','','link'):'í listanum hér að neðan.')+(home?btn('demo','Prófa sýnireikning','FileText','link phoneDemo'):''))+'</div>')+'</div>'
 }
 const previewBox=()=>'<div id="preview" class="panel"><div class="split">'+title('Frumrit','FileText')+btn('pick','Ný skjöl','FileUp','link')+'</div><div id="canvas"></div></div>'
+// Bókhaldið sést líka hér: annars lítur síðan út fyrir að vera tóm þótt reikningarnir séu í kerfinu (28.12.2026).
+const bokHer=()=>['inbox','archive'].includes(view)||view==='home'&&!!query
+function bokUndir(){const e=$('#bokhald');if(!e)return;e.hidden=!bokHer();if(!e.hidden){leitaBokhald(query);bokhaldsSida(e,{esc,ic},true)}}
 function render(){
  nav()
  if(view==='bokhald'){$('#page').innerHTML='<div class="financeMobile">'+finance()+'</div><div id="bokhald"></div>';leitaBokhald(query);bokhaldsSida($('#bokhald'),{esc,ic});return}
  const d=current()
  $('#page').innerHTML=['home','review','archive','inbox'].includes(view)?
- (view==='home'?'<div class="appTools">'+finance()+installButton(ic('Smartphone',17))+'</div>':'')+((view==='home'||d?'<div class="workspace '+(d?'hasDoc':'')+'">'+(show&&d?previewBox():portal())+editor(d)+'</div>':'')+(view==='home'?stats():'')+'<div id="results">'+table()+'</div>'):settings()
+ (view==='home'?'<div class="appTools">'+finance()+installButton(ic('Smartphone',17))+'</div>':'')+((view==='home'||d?'<div class="workspace '+(d?'hasDoc':'')+'">'+(show&&d?previewBox():portal())+editor(d)+'</div>':'')+(view==='home'?stats():'')+'<div id="results">'+table()+'</div><div id="bokhald" hidden></div>'):settings()
+ bokUndir()
  if(show&&d&&$('#canvas'))run(()=>preview(d))
  if(view==='naming')previewName()
  if(view==='settings')dirDisplay()
@@ -187,7 +191,7 @@ document.addEventListener('input',e=>{
  const text=e.target.value
  if(view==='bokhald'){query=text;leitaBokhald(text);return}
  if(!$('#results')){navigate('inbox');$('#search').focus();$('#search').value=text}
- query=text;$('#results').innerHTML=table()
+ query=text;$('#results').innerHTML=table();bokUndir()
  }
  if(f?.id==='edit'){
  f.dataset.dirty='1'
