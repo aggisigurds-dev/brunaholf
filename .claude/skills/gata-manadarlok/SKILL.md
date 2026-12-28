@@ -76,6 +76,8 @@ Mátaðu verkstaðinn með `/landssp|nlsh/i`, aldrei stafsetningu.
 - **Sent PDF aftur:** `efnislisti_documents` (doc_type `efnislisti_pdf`, `public_url`) geymir PDF-ið
   þótt Payday-reikningurinn sé ótengdur drögunum (Heklureitur R-387 ↔ drög #343).
 
+**Uppsafnaður listi á undan Ajour (mælt 28.12.2026, liður 3.1):** áður en mánaðartala er sett, berðu uppsafnað á listanum við fjölda Done í Ajour í dag. Sé listinn hærri: ekkert bætist við, og sláðu töluna ALDREI inn óbreytta — bilið vistast og hver ný klárun rukkast ofan á, líka þær sem þegar eru rukkaðar. Berðu undir Agnar (hálft eða fullt verð á skráningu í 3.1 er óákveðið).
+
 ## Heklureitur — Efnislisti · göt
 
 **Hvar:** Gerð reikninga → Heklu reitur → 🧾 Efnislisti · göt → `openHeklureitur(name, monthArg)`.

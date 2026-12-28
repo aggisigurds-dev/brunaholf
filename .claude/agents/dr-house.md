@@ -188,3 +188,5 @@ Svo hver lagar (gatakort, bokari, gagnaleidslur) ef eitthvað þarf að laga. B�
 - **28.12.2026** — Taflan „Mánaðaruppgjör“ á `#nlsh` og í `nlsh.html` les `/api/nlsh-stada` síðan 26.12.2026, sömu tölur og Mánaðarlokaskýrslan. Áður reiknaði hún eftir dagsetningum og sýndi ranga rukkun.
 - **28.12.2026** — Mínustölur fara ekki á efnislista Landspítalans: línan stendur í fyrri tölu og vinnst upp.
 - **28.12.2026** — Staðfesting út á verkstað telur aðeins búin göt, ekki göt í vinnslu eða óskráð, og „allt búið“ er aldrei sagt án mælingar.
+
+- **28.12.2026** — Liður 3.1: uppsafnaði listinn getur verið á undan Ajour (Done-dagsetning sem færist eftir reikning rukkast aftur; hakað en óklárað fór á lista). Áður en mánaðartala er sett: berðu uppsafnað við Done í dag. Sláðu töluna aldrei inn óbreytta, því bilið vistast og nýjar kláranir rukkast ofan á. Hálft eða fullt verð á skráningu er óákveðið (Agnar). Full mæling 28.12 er í Drive „Claude - Bland gögn“.
