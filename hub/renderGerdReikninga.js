@@ -108,6 +108,7 @@ async function renderGerdReikninga(t){
       .grp-badge{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:20px}
       .grp-badge.ef{background:var(--blue-bg);color:var(--blue-deep)}.grp-badge.tb{background:var(--warn-bg);color:var(--warn)}
       .gr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+      .gr-head>div:first-child{flex:1 1 320px;min-width:0}   /* stöðutextinn brotnar innan síns dálks í stað þess að ýta mánaðarvalinu niður um línu */
       .gr-h1{font-family:var(--font-display);font-size:30px;font-weight:600;letter-spacing:-.02em;margin:0}
       .gr-sub{font-size:13px;color:var(--muted,var(--muted));font-weight:400}
       .gr-sub-line{color:var(--muted,var(--muted));font-size:12.5px;margin-top:4px;max-width:760px}
@@ -3436,5 +3437,6 @@ async function renderGerdReikninga(t){
     }catch(e){ if($st) $st.textContent = '✗ '+(e.message||e); }
   }
 
-  load();
+  const losaPlass = bhPlass($view, 'gr', { '.gr-head':0, '#gr-host':900 });
+  Promise.resolve(load()).finally(losaPlass);
 }

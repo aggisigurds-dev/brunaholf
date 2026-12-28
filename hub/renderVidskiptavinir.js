@@ -1608,8 +1608,10 @@ function renderVidskiptavinir(t) {
       allRows = data.rows || [];
       renderList(allRows);
       loadSums();   // samtolur per greidanda (osent/ogreitt/greitt) i hausana
-      loadNytt();   // yfirlitið efst: verk, samskipti, kröfur og beiðnir (16.11.2026)
-      loadSamningar();   // verk í samningsviðræðum + punktar (16.11.2026)
+      const faldarYf = vidmotLesa('vk_yf_falid', true), faldarSv = vidmotLesa('vk_sv_falid', false);
+      const losaYf = bhPlass(wrap, 'vk' + (faldarYf ? 'f' : ''), { '#vk-yf':0 }), losaSv = bhPlass(wrap, 'vk' + (faldarSv ? 'f' : ''), { '#vk-sv': faldarSv ? 0 : 760 });
+      loadNytt().finally(losaYf);   // yfirlitið efst: verk, samskipti, kröfur og beiðnir (16.11.2026)
+      loadSamningar().finally(losaSv);   // verk í samningsviðræðum + punktar (16.11.2026)
     } catch(e) {
       wrap.innerHTML = '<p style="color:var(--red-dark);padding:20px">Villa: '+escapeHtml(String(e.message||e))+'</p>';
     }

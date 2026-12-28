@@ -2749,5 +2749,9 @@ async function renderKrofuyfirlit(t){
   }
 
   renderList(); // loading state
-  load();
+  const losaPlass = bhPlass($view, 'kyf', { '.kyf-head':0, '.kyf-cards': innerWidth > 1200 ? 132 : 0, '.kyf-toolbar': innerWidth > 1200 ? 107 : 0, '.kyf-warn':0, '.kyf-lp-banner':0, '.kyf-lokal-banner':0, '.kyf-list':600 });
+  Promise.resolve(load()).finally(losaPlass);
+  // takkaröðin brotnar í tvær línur þegar „nýjast · sótt“ textinn kemur — hann er óháður load()
+  const losaSyncs = bhPlass($view, 'kyf', { '.kyf-syncs': innerWidth > 1200 ? 84 : 0 });
+  Promise.resolve(window.HubSync && HubSync.stada ? HubSync.stada() : null).finally(() => setTimeout(losaSyncs, 700));
 }

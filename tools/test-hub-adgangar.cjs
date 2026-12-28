@@ -28,6 +28,11 @@ const PW = 'Proforð-1234';
 
   console.log('Innskráning');
   r = await call('GET', null, adm); ok(r.body.authed && r.body.user.nn === 'AS' && r.body.user.sidur.length > 5, 'admin sér allar síður');
+  // 28.12.2026: uid er lesið úr óstaðfestri köku til að flýta uppflettingu — fölsuð undirskrift eða uid má samt aldrei hleypa inn
+  { const [pl, sg] = adm.replace(/^hub_user=/, '').split('.');
+    r = await call('GET', null, 'hub_user=' + pl + '.' + sg.slice(0, -4) + 'AAAA'); ok(r.body.authed === false && !r.body.user && !r.body.sb_jwt, 'fölsuð undirskrift á réttu uid → ekki innskráð');
+    const falsad = Object.assign(JSON.parse(Buffer.from(pl, 'base64url').toString()), { uid: 2 });
+    r = await call('GET', null, 'hub_user=' + Buffer.from(JSON.stringify(falsad)).toString('base64url') + '.' + sg); ok(r.body.authed === false && !r.body.user, 'breytt uid með gamalli undirskrift → ekki innskráð'); }
   r = await call('POST', { action: 'login', nn: 'ls', password: PW }); ok(r.status === 200 && r.body.user.nn === 'LS', 'LS skráir sig inn (lágstafir ok)');
   const ls = r.cookie;
   r = await call('POST', { action: 'login', nn: 'LS', password: 'rangt' }); ok(r.status === 401, 'rangt lykilorð → 401');

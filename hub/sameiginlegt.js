@@ -4,6 +4,32 @@
 //§ b
 
 function b(){ return Math.random().toString(36).slice(2,9); }
+//§ bhPlass
+
+// Frátekið pláss (28.12.2026): kassi sem fyllist þegar svar berst fær strax hæðina sem hann hafði síðast, svo það sem er fyrir neðan
+// hoppi ekki. kassar = { '<veljari>': <hæð fyrir fyrstu opnun, px> }. Skilar falli sem losar plássið og man nýju hæðina — kallaðu á það
+// þegar gögnin eru teiknuð. Losnar sjálft eftir 15 sek. Hæðin er skyndiminni þessa skjás (breiddin er í lyklinum), ekki stilling.
+function bhPlass(rot, lykill, kassar){
+  const LS = 'bh_plass_v1', br = Math.round(window.innerWidth / 40);
+  const lesa = () => { try{ return JSON.parse(localStorage.getItem(LS)) || {}; }catch(_){ return {}; } };
+  const minni = lesa(), hnutar = [];
+  for(const v of Object.keys(kassar)){
+    const el = rot && rot.querySelector(v); if(!el) continue;
+    const k = lykill + '|' + v + '|' + br, h = minni[k] != null ? minni[k] : kassar[v];
+    if(h > 0) el.style.minHeight = h + 'px';
+    hnutar.push([el, k]);
+  }
+  let laust = false;
+  const losa = () => {
+    if(laust) return; laust = true; clearTimeout(timi);
+    for(const [el] of hnutar) el.style.minHeight = '';
+    const lifandi = hnutar.filter(([el]) => el.isConnected); if(!lifandi.length) return;
+    const nu = lesa(); for(const [el, k] of lifandi) nu[k] = Math.ceil(el.getBoundingClientRect().height);
+    try{ localStorage.setItem(LS, JSON.stringify(nu)); }catch(_){}
+  };
+  const timi = setTimeout(losa, 15000);
+  return losa;
+}
 //§ cachedFetch
 
 async function cachedFetch(url, opts){
