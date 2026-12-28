@@ -377,6 +377,7 @@ Tillaga á hvert fyrirtæki er ein af: **TAKA ÚT** (þrjú óháð nei) · **HA
 ## Skoðað eða frágengið — sama talning í öllum lotum (28.12.2026)
 - **Skoðaður** staður: skýrsla eða gildur úttektarreikningur. **Frágenginn:** bæði skýrsla og reikningur SAMA kerfis. Búðarsala og reikningur hins kerfisins telja ekki. Segðu alltaf hvora töluna þú ert að gefa. [C#4813, C#5302]
 - Endurtakanleg talning: `v_thjonusta_stada where i_thjonustu`, flokkað á `kerfi` eftir `skyrsla_ar` og `reikningur_ar` = árið. Kerfin heita `slokkvitaeki` og `brunavidvorunarkerfi`.
+- Tvær aðferðir gefa ólíkar tölur (viewið eitt, eða skjöl + sölur + Payday + Stólpi á kennitölu). Berðu aldrei saman tölur úr ólíkum aðferðum. [C#5302]
 - „Ógreiddur“ Stólpa-reikningur: athuga `bok_bankafaerslur` fyrst. [C#5303]
 - **28.12.2026** — „Heilleiki kúnnaskrár“ (`v_heilleiki_kunnaskra_radir`): skýrsla, reikningur, par og tækjafjöldi telja aðeins slökkvitæki. Staður með aðeins brunakerfi sýnist tómur þótt hann sé skoðaður og rukkaður. [C#5282]
 - **28.12.2026** — 161 staður ber línuna „Sannreynt 28.12.2026 (heilleiki): …“ í `fyrirtaeki.review_note`. Lestu hana áður en þú mælir, bókar eða leggur til að rukka. [C#5283]
