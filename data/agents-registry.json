@@ -325,12 +325,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/arnold.md",
-     "uppfaert": "2026-12-27",
-     "linur": 144
+     "uppfaert": "2026-12-28",
+     "linur": 147
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-27",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "turbopaint",
@@ -1078,12 +1078,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/bokari.md",
-     "uppfaert": "2026-12-24",
-     "linur": 846
+     "uppfaert": "2026-12-28",
+     "linur": 850
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "yfirlit",
@@ -1459,12 +1459,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/bord-flettur.md",
-     "uppfaert": "2026-12-27",
-     "linur": 934
+     "uppfaert": "2026-12-28",
+     "linur": 938
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-27",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "field",
@@ -2042,12 +2042,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/elon-musk.md",
-     "uppfaert": "2026-12-25",
-     "linur": 473
+     "uppfaert": "2026-12-28",
+     "linur": 478
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-25",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "workshop",
@@ -2305,7 +2305,7 @@
      "repo": "brunaholf",
      "path": ".claude/agents/framendi.md",
      "uppfaert": "2026-12-28",
-     "linur": 605
+     "linur": 609
     }
    ],
    "afbrigdi": [],
@@ -2553,12 +2553,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/fyrirtaeki.md",
-     "uppfaert": "2026-12-24",
-     "linur": 155
+     "uppfaert": "2026-12-28",
+     "linur": 157
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "companies",
@@ -3835,12 +3835,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/kerfisheilsa.md",
-     "uppfaert": "2026-12-24",
-     "linur": 146
+     "uppfaert": "2026-12-28",
+     "linur": 150
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "sjalfvirkni",
@@ -4377,12 +4377,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/kort.md",
-     "uppfaert": "2026-12-24",
-     "linur": 133
+     "uppfaert": "2026-12-28",
+     "linur": 135
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "leidsogn",
@@ -4485,8 +4485,8 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/kunnaskra.md",
-     "uppfaert": "2026-12-24",
-     "linur": 401
+     "uppfaert": "2026-12-28",
+     "linur": 405
     }
    ],
    "afbrigdi": [
@@ -4516,7 +4516,7 @@
      ]
     }
    ],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "verkkaupar",
@@ -4852,8 +4852,8 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/natalie.md",
-     "uppfaert": "2026-12-24",
-     "linur": 360
+     "uppfaert": "2026-12-28",
+     "linur": 366
     }
    ],
    "afbrigdi": [
@@ -4880,7 +4880,7 @@
      ]
     }
    ],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "brunakerfi",
@@ -4986,12 +4986,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/netvordur.md",
-     "uppfaert": "2026-12-24",
-     "linur": 162
+     "uppfaert": "2026-12-28",
+     "linur": 166
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "jarvis-villuleit",
@@ -5469,7 +5469,7 @@
      "repo": "brunaholf",
      "path": ".claude/agents/oryggi.md",
      "uppfaert": "2026-12-28",
-     "linur": 294
+     "linur": 298
     }
    ],
    "afbrigdi": [],
@@ -5972,8 +5972,8 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/rukkari.md",
-     "uppfaert": "2026-12-24",
-     "linur": 199
+     "uppfaert": "2026-12-28",
+     "linur": 201
     }
    ],
    "afbrigdi": [
@@ -5995,7 +5995,7 @@
      ]
     }
    ],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "yfirlit",
@@ -6309,12 +6309,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/sala-reikningar.md",
-     "uppfaert": "2026-12-27",
-     "linur": 1417
+     "uppfaert": "2026-12-28",
+     "linur": 1422
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-27",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "krofuyfirlit",
@@ -6593,12 +6593,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/samthykktir.md",
-     "uppfaert": "2026-12-24",
-     "linur": 430
+     "uppfaert": "2026-12-28",
+     "linur": 434
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "sameining",
@@ -7032,12 +7032,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/skjol.md",
-     "uppfaert": "2026-12-24",
-     "linur": 903
+     "uppfaert": "2026-12-28",
+     "linur": 908
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": [
     {
      "id": "skyrslustod",
@@ -8978,12 +8978,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/charlize/SKILL.md",
-     "uppfaert": "2026-12-24",
-     "linur": 189
+     "uppfaert": "2026-12-28",
+     "linur": 191
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-28",
    "sidur": []
   },
   {

@@ -843,3 +843,7 @@ punktar. `ready` = allt grænt. Sameinuð/sleppt/rukkuð drög og `paid` í meta
   gegnum DB-trigger. **Gata-línur** (`gat:true`, Heklureitur/NLSH) eru EKKI efni og eru sleppt (sbr. „materials flow does
   NOT apply to Gata verkefni"). Afturkræft: status úr 'invoiced' skilar lager til baka. Eigandi birgðanna er `endurskodandi`
   (Bókhald); sjá `sql/2026-12-08_efnisbirgdir.sql`.
+
+## Lærdómur
+- **28.12.2026** — Bera klst. reiknings við alla tíma verksins í Tímaveru, ekki aðeins við mánuð draganna (Kársnesbraut 96: einn greiddur reikningur bar alla vinnuna og júnídrög voru tvítalning). [C#4920]
+- **28.12.2026** — Samstillt við Charlize 28.12.2026 (reglur frá 24.–28.12.) — 1 nýjar, 0 leiðréttar.

@@ -602,3 +602,7 @@ og Landsbanka-kröfur teljast EKKI. Sótt úr `load()` í Kröfu yfirliti (ekki 
 - **Forsíðan (`renderYfirlit`)** les `/api/invoice-drafts`, `/api/debtors`, `/api/worksites`, `/api/data-sources-status` og `/api/veidin?tolur=uttektir` (létt: `{ar, i_arsskodun, buid, eftir}`). Fáist tala ekki stendur „ómælt“, aldrei 0. Engar fastar tölur í kóðann.
 - **📷 (`#fabSs`) og + (`#fab`) eru í hausnum**, ekki fljótandi: bólurnar lágu yfir tökkum og upphæðum.
 - **Ártöl:** aldrei fast 2026 í kóða; dálkarnir `*_2026` halda heiti. `/api/kerfi-kort?tobill=1` telur hvert ár frá 2026 sér (`ar`), svo órukkað 2026 stendur eftir áramót.
+
+## Lærdómur
+- **28.12.2026** — Viðskiptavinaprófíllinn í hubbnum hefur sex flipa: Reikningar (fyrstur), Samskipti, Samningur, Staðir & teikningar, Tímar og Greining. Tímagreining er sér síða (`#timagreining`). [C#4874]
+- **28.12.2026** — Samstillt við Charlize 28.12.2026 (reglur frá 24.–28.12.) — 1 nýjar, 0 leiðréttar.
