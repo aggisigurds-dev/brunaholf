@@ -130,6 +130,8 @@ nýja formið“ frá 30.08.2026.)
 
 - **16.10.2026** — Netlify env 15.10.2026: þegar breyta er merkt leyndarmál leyfir Netlify ekki „sama gildi í öllum samhengjum" — gildið fer í Production-reitinn. Lyklar sem eiga að fara úr vafra í Netlify env (per-tækis reglan): resend_api_key (29/176/240), ja_is_api_key (19), sms_twilio_* (33) — opið verk.
 - **24.12.2026** — Samstillt við Charlize 24.12.2026 — 4 nýjar, 9 leiðréttar
+- **28.12.2026** — Tómt svar frá módeli er oftast þakið: `claude-sonnet-5` og nýrri hugsa sjálfgefið og hugsunin telst í `max_tokens`. Hækkaðu þakið og notaðu `effort: 'low'`; án hugsunar verða svörin léleg. [C#4904, C#5124]
+- **28.12.2026** — Fall sem bíður eftir `HUB_STAFF_PASSWORD` svarar engum, því það var aldrei sett. Notaðu `vafinn(..., {krefst: true})` úr `_vord.js`. [C#5124]
 
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 12 nýjar, 5 leiðréttar
 

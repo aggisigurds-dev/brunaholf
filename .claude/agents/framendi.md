@@ -597,6 +597,7 @@ og Landsbanka-kröfur teljast EKKI. Sótt úr `load()` í Kröfu yfirliti (ekki 
 ## Talnasnið, forsíða, ártöl og takkarnir í hausnum (24.12.2026)
 
 - **`js/islenskt-snid.js` hleðst fyrst á öllum síðum** (á undan öðrum skriftum). Chrome styður ekki `is-IS`; skráin tekur við `toLocaleString`, `Intl.NumberFormat` og dagsetningum aðeins þá. Ný síða þarf línuna (próf: `test/framendi-20261224.test.js`). `js/dags-snid.js` ræður áfram dagsetningum þar sem hún er hlaðin.
+- **`js/sb-starfstok.js`** setur starfsmannatákn á bein Supabase-köll síðu. Röðin er `islenskt-snid.js`, `sb-starfstok.js`, svo supabase-js; önnur röð fellir CI (27.12.2026). [C#5123]
 - **Tala í innsláttarreit fær kommu** (`innTala` í `js/nlsh-stada.js`): lesarinn strípar punkta, svo hrá tala með punkti hundraðfaldast við vistun.
 - **Forsíðan (`renderYfirlit`)** les `/api/invoice-drafts`, `/api/debtors`, `/api/worksites`, `/api/data-sources-status` og `/api/veidin?tolur=uttektir` (létt: `{ar, i_arsskodun, buid, eftir}`). Fáist tala ekki stendur „ómælt“, aldrei 0. Engar fastar tölur í kóðann.
 - **📷 (`#fabSs`) og + (`#fab`) eru í hausnum**, ekki fljótandi: bólurnar lágu yfir tökkum og upphæðum.

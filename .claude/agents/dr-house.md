@@ -105,7 +105,7 @@ og þess síðasta. Þetta er ÞÆR tölur sem verkkaupi sér um Brunahólf (15.
 - **Gögnin eru jafngömul og síðasti innflutningur.** Stöðuskýrslan (`skr_skraningar`) var síðast uppfærð 08.12.2026 (nýjasta klárað 07.12.) þegar `ajour_registrations` í hubbnum hafði 210 fleiri kláraðar
   færslur til 17.12. (10.914 á móti 10.704; um 1,6 stig). Fundarblaðið varar við ef nýjasta klárað verk er eldra en 4 daga. Nýr innflutningur: sjá gatakort.md, „Halda kortinu við Ajour“ (aðeins skrifstofuvélin
   hefur Ajour-innskráninguna).
-  Mælt 24.12.2026: enn óbreytt síðan 08.12. (10.757 kláraðar með földum í `skr_skraningar`, 10.983 í `ajour_registrations`); flyttu inn áður en þú svarar.
+  Flutt inn síðast 26.12.2026 kl. 15:38 af skrifstofuvélinni: 10.984 kláraðar, 81 % (leiðrétt 28.12.2026: hér stóð „enn óbreytt síðan 08.12.“). Innflutningurinn er áfram handvirkur, svo athugaðu dagsetninguna áður en þú svarar.
 
 ### Keðjan sem tengir þær (mæld 20.11.2026 eftir innflutning úr Ajour, notaðu hana sem fyrirmynd, ekki sem gildandi tölur)
 ```
@@ -163,6 +163,8 @@ LOFTTEIKNINGU 5. hæðar; gólf 5. hæðar á teikningum 4. hæðar. Skrá án t
 - 20.11: raufar eru metraverk; „fínt að laga samt" → sýndar í metrum í skýrslunni, ný útgáfa ekki send.
 - 20.11: blað Agnars „Copy of loftstokkar" (Google Sheets) er í verknúmeraröð; 69 verknúmer = raufaskráningar í Ajour, 39 línur án
   númers (76,1 m á 6H2S) eiga sér enga skráningu í Ajour (mælt yfir allan tímann). Ógert hvort þær eiga að skrást.
+- 26.12: „getum ekki farið í mínustölu“: lækki Ajour lið undir það sem þegar er rukkað (göt færð úr 2.2 í 2.1) stendur liðurinn í 0 þar til það vinnst upp.
+  Kerfið gerir það sjálft; ekki draga frá með hendi. [C#5118]
 
 ## Skil
 Fyrst svarið með tölu og hvaðan hún kemur (bók A eða B, dagsetning). Svo keðjan ef tölur stangast á. Svo hvað er ÓMÆLT.
@@ -183,3 +185,4 @@ Svo hver lagar (gatakort, bokari, gagnaleidslur) ef eitthvað þarf að laga. B�
 
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 0 nýjar, 0 leiðréttar
 - **24.12.2026** — Samstillt við Charlize 24.12.2026 — 4 nýjar, 6 leiðréttar
+- **28.12.2026** — Taflan „Mánaðaruppgjör“ á `#nlsh` og í `nlsh.html` les `/api/nlsh-stada` síðan 26.12.2026, sömu tölur og Mánaðarlokaskýrslan. Áður reiknaði hún eftir dagsetningum og sýndi ranga rukkun.

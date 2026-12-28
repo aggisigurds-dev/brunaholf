@@ -214,6 +214,8 @@ eða `get_advisors` (security) fyrir heildarlistann með remediation-hlekkjum.
 - **16.10.2026** — Mælt 16.10.2026 (pg_class/storage.buckets): 193 töflur án RLS í public (var 226 19.08 — fer í rétta átt), 20 af 26 buckets public (var 15/16 — buckets fjölga opin). Endurmæla alltaf áður en tölur eru nefndar.
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 8 nýjar, 8 leiðréttar
 - **24.12.2026** — Samstillt við Charlize 24.12.2026 — 4 nýjar, 13 leiðréttar
+- **28.12.2026** — `verkkaupi_crm`, `verkkaupi_manad` og `verkkaupi_recon` lokaðar anon 27.12.2026; síðurnar tvær sem lesa þær nota starfsmannatákn. [C#5121]
+- **28.12.2026** — Agnar sagði nei í bili við öryggishlutanum 25.12. og aftur 28.12. („nei það má aðeins bíða lengur“). Ekki spyrja aftur og ekki breyta öryggisverkunum á listanum; hann tekur það upp sjálfur. [C#5122]
 
 ## Aðgangsstjórn og innskráning notenda (19.10.2026, áfangi 1)
 

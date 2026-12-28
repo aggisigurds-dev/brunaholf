@@ -457,6 +457,10 @@ ANNAÐ kerfi en „Efniskostnaður / Kostnaðarreikningar (endurrukkun)" hér a�
 
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 11 nýjar, 3 leiðréttar
 - **24.12.2026** — Samstillt við Charlize 24.12.2026 — 18 nýjar, 22 leiðréttar
+- **28.12.2026 — tengingaleitin 26.–27.12.** Bilaðar tengingar litu út eins og „ekkert til“. Leitaðu svona: `edge_logs` með stöðu 401 (hópað á slóð), svo Netlify-föll með stöðu 500 og hærra, svo `automation_runs`.
+  - LunaBridge-Watcher getur frosið án þess að verkáætlunin ræsi hana aftur; `heartbeat.js` gerir það nú. Skrifstofuvélin fær lagfæringuna við næsta `git pull` í luna-bridge. [C#4906]
+  - Klónið `slokkvitaeki-arnold`, sem Arnold-vaktin keyrir úr, uppfærist ekki sjálft. [C#4907]
+  - Teya-árssamtalan er lægri en kerfið og kerfið er rétt; ekki leita að muninum aftur. [C#5119]
 
 ## Redder-línur í Efnislistanum · Payday-staða í 06 · skjölin (16.10.2026)
 
