@@ -12,10 +12,25 @@ const GILD=new Set(['reikningur','kreditreikningur','kvittun','tollskjal'])
 export const telstMed=f=>GILD.has(f.tegund)&&f.stada!=='hunsad'&&!f.tvitak_af
 // „oryggismidstod“ finnur „Öryggismiðstöð“.
 export const fold=s=>String(s??'').toLowerCase().replace(/ð/g,'d').replace(/þ/g,'th').replace(/æ/g,'ae').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-export const leitartexti=f=>fold([f.id,f.seljandi,f.seljandi_kt,f.reikningsnr,f.dags,displayDate(f.dags),f.samantekt,f.tilvisun,f.vorur,f.skra_nafn,f.upphaed,TEGUNDIR[f.tegund]].filter(x=>x!=null).join(' '))
+export const leitartexti=f=>fold([f.id,f.seljandi,f.seljandi_kt,f.reikningsnr,f.dags,displayDate(f.dags),f.samantekt,f.vegna,f.tilvisun,f.vorur,f.skra_nafn,f.upphaed,TEGUNDIR[f.tegund]].filter(x=>x!=null).join(' '))
+// Orð með bili á milli: öll þurfa að passa. Komma á milli: nóg að eitt passi, t.d. „securitas, bakvakt, fiskislóð“.
+export function leitarprof(leit){
+ const hopar=fold(leit).split(',').map(h=>h.split(/\s+/).filter(Boolean)).filter(h=>h.length)
+ return texti=>!hopar.length||hopar.some(h=>h.every(o=>texti.includes(o)))
+}
+// Verkið eða staðurinn sem kaupin eru vegna. Handskráð gildi ræður, annars tilvísunin af skjalinu án pöntunarnúmera og nafna.
+export function vegna(f){
+ if(f.vegna)return f.vegna
+ return String(f.tilvisun||'').split(/;|\s\/\s/).map(h=>h.trim()
+  .replace(/^(?:þjónustu|sölu)?pöntun(?:arnr)?\.?\s*(?:nr\.?)?\s*[\p{L}-]*\d[\p{L}\d-]*,?\s*/iu,'')
+  .replace(/^(?:vegna\s*:?\s+|v\s*[/:]\s*)/i,'')
+  .replace(/(?:^|[\s,.(-]+)(?:umb|umbeðið|ub|sótt|úttekið|verkbeiðandi|stofnað af|símanr)(?=[\s:.]).*$/iu,'')
+  .replace(/^tilvísun yðar:\s*/i,'').trim())
+  .filter(h=>h.length>1&&!/^[\d\s-]+$/.test(h)&&!/^[A-ZÞ]{1,4}-?\d{4,}$/.test(h)&&!/^(?:tilvísun|úttektaraðili|raðnr|sendingarnr|afrit|verðlisti|samkvæmt verðlista|vörur sóttar)/i.test(h)).join(' · ')
+}
 export function sia(list,{leit='',felag='',allt=false}={}){
- const ord=fold(leit).split(/\s+/).filter(Boolean)
- return list.filter(f=>(allt||telstMed(f))&&(!felag||f.felag===felag)&&ord.every(o=>(f._leit??=leitartexti(f)).includes(o)))
+ const passar=leitarprof(leit)
+ return list.filter(f=>(allt||telstMed(f))&&(!felag||f.felag===felag)&&passar(f._leit??=leitartexti(f)))
 }
 // Erlendum gjaldmiðlum er aldrei blandað í krónutöluna og aðeins það sem telst með er lagt saman.
 export function samtals(list){
@@ -70,8 +85,8 @@ function seljendur(){
  const {esc}=ctx
  if(s.bankiVilla)return '<div class="zero" role="alert">'+esc(s.bankiVilla)+' <button type="button" class="link" data-bok="banki">Reyna aftur</button></div>'
  if(!s.banki)return '<div class="zero" role="status">Sæki bankafærslur…</div>'
- const ord=fold(s.leit).split(/\s+/).filter(Boolean)
- const list=seljendaStada(s.banki,s.gogn.faerslur.filter(telstMed),s.felag).filter(h=>ord.every(o=>fold(h.nafn+' '+h.kt).includes(o)))
+ const passar=leitarprof(s.leit)
+ const list=seljendaStada(s.banki,s.gogn.faerslur.filter(telstMed),s.felag).filter(h=>passar(fold(h.nafn+' '+h.kt)))
  if(!list.length)return '<div class="zero">Engar útborganir sem þurfa skjal fundust.</div>'
  const n=list.reduce((a,h)=>a+h.faerslur,0),p=list.reduce((a,h)=>a+h.paradar,0),sid=s.banki.faerslur.reduce((a,f)=>f.bokunardagur>a?f.bokunardagur:a,'')
  const sk=s.banki.faerslur.filter(f=>f.upphaed<0&&f.stada_skjals==='skyring'&&(!s.felag||f.felag===s.felag)).length
@@ -131,19 +146,20 @@ function listi(){
   return '<div class="zero">'+ic('Inbox',27)+'Engin skjöl fundust.'+(falin?' '+falin+' eru falin (tvítök eða teljast ekki með).':'')+'</div>'
  }
  return '<p class="bokSum"><b>'+t.n+'</b> skjöl teljast með · <b>'+kr(t.isk)+'</b> með VSK'+(t.erlend?' · '+t.erlend+' í erlendri mynt utan samtölu':'')+(list.length>t.n?' · '+(list.length-t.n)+' önnur sýnd':'')+'</p>'+(grunur.length?'<p class="bokSum bokGrunur">Þar af líklega tvítalið: <b>'+grunur.length+'</b> skjöl · <b>'+kr(samtals(grunur).isk)+'</b></p>':'')+
- '<div class="row th"><span>Seljandi</span><span>Reikningsnr.</span><span>Dagsetning</span><span>Með VSK</span><span>Flokkur</span><span>Staða</span></div>'+
- list.slice(0,s.max).map(f=>{const [h,k]=stada(f);return '<div tabindex="0" class="row bokRod '+(s.opid?.id===f.id?'selected':'')+'" data-bok="opna" data-id="'+f.id+'"><span class="doc">'+ic('FileText',23)+'<span><b '+(hreyfingar(f)?'class="vendorName" title="Hreyfingar seljanda" data-party="'+hreyfingar(f)+'"':'')+'>'+esc(f.seljandi||f.skra_nafn||'Óþekktur seljandi')+'</b><small>'+esc([TEGUNDIR[f.tegund]||'Ólesið',FELOG[f.felag]].filter(Boolean).join(' · '))+'</small><small class="compactInfo">'+esc([f.reikningsnr?'Nr. '+f.reikningsnr:'',displayDate(f.dags),FELOG[f.felag]].filter(Boolean).join(' · '))+'</small></span></span><span>'+esc(f.reikningsnr||'—')+'</span><span>'+esc(displayDate(f.dags)||'—')+'</span><span>'+esc(kr(f.upphaed,f.gjaldmidill))+'</span><span>'+veljari(f,'undirflokkur')+'</span><span><em class="'+k+'">'+h+'</em></span>'+(f.samantekt?'<span class="bokSam">'+esc(f.samantekt)+'</span>':'')+'</div>'}).join('')+
+ '<div class="row th bokRad"><span>Seljandi</span><span>Reikningsnr.</span><span>Dagsetning</span><span>Með VSK</span><span>Vegna</span><span>Flokkur</span><span>Staða</span></div>'+
+ list.slice(0,s.max).map(f=>{const [h,k]=stada(f),v=vegna(f);return '<div tabindex="0" class="row bokRad bokRod '+(s.opid?.id===f.id?'selected':'')+'" data-bok="opna" data-id="'+f.id+'"><span class="doc">'+ic('FileText',23)+'<span><b '+(hreyfingar(f)?'class="vendorName" title="Hreyfingar seljanda" data-party="'+hreyfingar(f)+'"':'')+'>'+esc(f.seljandi||f.skra_nafn||'Óþekktur seljandi')+'</b><small>'+esc([TEGUNDIR[f.tegund]||'Ólesið',FELOG[f.felag]].filter(Boolean).join(' · '))+'</small><small class="compactInfo">'+esc([f.reikningsnr?'Nr. '+f.reikningsnr:'',displayDate(f.dags),FELOG[f.felag]].filter(Boolean).join(' · '))+'</small></span></span><span>'+esc(f.reikningsnr||'—')+'</span><span>'+esc(displayDate(f.dags)||'—')+'</span><span>'+esc(kr(f.upphaed,f.gjaldmidill))+'</span><span class="bokVegna" title="'+esc(f.tilvisun||'')+'">'+esc(v||'—')+'</span><span>'+veljari(f,'undirflokkur')+'</span><span><em class="'+k+'">'+h+'</em></span>'+(f.samantekt||v?'<span class="bokSam">'+(v?'<b class="vegnaSimi">Vegna: '+esc(v)+'</b>':'')+esc(f.samantekt||'')+'</span>':'')+'</div>'}).join('')+
  (list.length>s.max?'<div class="zero"><button type="button" class="link" data-bok="fleiri">Sýna fleiri ('+(list.length-s.max)+' eftir)</button></div>':'')
 }
 function uppl(){
  const {esc,ic}=ctx,f=s.opid
- const svaedi=[['Reikningsnr.',f.reikningsnr],['Kennitala',f.seljandi_kt],['Dagsetning',displayDate(f.dags)],['Gjalddagi',displayDate(f.gjalddagi)],['Án VSK',kr(f.upphaed_an_vsk,f.gjaldmidill)],['VSK',kr(f.vsk,f.gjaldmidill)],['Með VSK',kr(f.upphaed,f.gjaldmidill)]]
+ const svaedi=[['Reikningsnr.',f.reikningsnr],['Kennitala',f.seljandi_kt],['Dagsetning',displayDate(f.dags)],['Gjalddagi',displayDate(f.gjalddagi)],['Án VSK',kr(f.upphaed_an_vsk,f.gjaldmidill)],['VSK',kr(f.vsk,f.gjaldmidill)],['Með VSK',kr(f.upphaed,f.gjaldmidill)],['Tilvísun á skjali',f.tilvisun]]
  const linur=Array.isArray(f.linur)?f.linur:[]
  return '<div class="split"><h2>'+(hreyfingar(f)?'<a target="_blank" rel="noopener" class="vendorName" title="Hreyfingar seljanda" href="'+hreyfingar(f)+'">'+esc(f.seljandi||f.skra_nafn||'Skjal '+f.id)+' '+ic('ArrowUpRight',16)+'</a>':esc(f.seljandi||f.skra_nafn||'Skjal '+f.id))+'</h2><button type="button" class="icon" data-bok="loka" aria-label="Loka skjali">'+ic('X')+'</button></div>'+
  (f.samantekt?'<p>'+esc(f.samantekt)+'</p>':'')+'<dl>'+svaedi.map(([h,g])=>'<div><dt>'+h+'</dt><dd>'+esc(g||'—')+'</dd></div>').join('')+'</dl>'+
  '<div class="bokBreyta"><label class="breitt">Flokkur'+veljari(f,'undirflokkur')+'</label>'+
  (s.regla?.id===f.id?'<button type="button" class="link breitt" data-bok="regla">Nota þennan flokk á allt frá '+esc(f.seljandi||'seljandanum')+'</button>':'')+
  '<label>Félag'+veljari(f,'felag')+'</label><label>Staða'+veljari(f,'stada')+'</label>'+
+ '<label class="breitt">Vegna (verk eða staður)<input data-breyta="vegna" data-id="'+f.id+'" maxlength="160" value="'+esc(vegna(f))+'"></label>'+
  '<label class="breitt">Athugasemd<input data-breyta="nota" data-id="'+f.id+'" maxlength="600" value="'+esc(f.nota||'')+'"></label>'+
  (f.tvitak_af||f._grunur?'<small class="breitt">'+stada(f)[0]+' af nr. '+(f.tvitak_af||f._grunur)+'</small>':'')+
  '<span id="bokBod" role="status" class="'+(s.bodVilla?'villa':'')+'">'+esc(s.bod||'')+'</span></div>'+

@@ -3,7 +3,7 @@
 //
 //   GET  /api/bok-faerslur?ar=2026          → { ar, faerslur:[…], lyklar:[{numer,heiti}] }   öll skjöl ársins, bæði félög
 //   GET  /api/bok-faerslur?id=<kostnadur.id> → { faersla:{… linur}, url, frumrod }             eitt skjal + undirrituð slóð (1 klst)
-//   POST /api/bok-faerslur { action:'breyta', id, felag?, stada?, flokkur?, lykill?, innskattur_fradrattarbaer?, nota? }
+//   POST /api/bok-faerslur { action:'breyta', id, felag?, stada?, flokkur?, lykill?, innskattur_fradrattarbaer?, nota?, vegna? }
 //   POST /api/bok-faerslur { action:'regla', seljandi_kt?, seljandi?, texti?, undirflokkur }     → ný innlestrarregla
 //   POST /api/bok-faerslur { action:'regla_breyta', id, undirflokkur?, rod?, heiti? }             → breyta reglu, beitt strax
 //   POST /api/bok-faerslur { action:'regla_virk', id, virk }                                      → virkja/afvirkja reglu
@@ -17,7 +17,7 @@ const B = require('./_bok');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const REITIR = 'id,felag,uppruni,uppruna_id,account,efni,tegund,flokkur,undirflokkur,lykill,seljandi,seljandi_kt,seljandi_vsknr,kaupandi,reikningsnr,dags,gjalddagi,'
-  + 'upphaed,upphaed_an_vsk,vsk,vsk_24,vsk_11,gjaldmidill,stada,ai_vissa,ai_villa,innskattur_fradrattarbaer,tvitak_af,samantekt,tilvisun,nota,skra_nafn,mime,mottekid_at,breytt_af';
+  + 'upphaed,upphaed_an_vsk,vsk,vsk_24,vsk_11,gjaldmidill,stada,ai_vissa,ai_villa,innskattur_fradrattarbaer,tvitak_af,samantekt,tilvisun,vegna,nota,skra_nafn,mime,mottekid_at,breytt_af';
 
 const GILD_TEGUND = new Set(['reikningur', 'kreditreikningur', 'kvittun', 'tollskjal']);
 const telstMed = (f) => GILD_TEGUND.has(f.tegund) && f.stada !== 'hunsad' && !f.tvitak_af;
@@ -25,7 +25,7 @@ const dagsXl = (d) => (d ? new Date(String(d).slice(0, 10) + 'T00:00:00Z') : nul
 // [haus, gildi(f), breidd]
 const FAERSLU_DALKAR = [
   ['Nr.', (f) => f.id, 7], ['Dags.', (f) => dagsXl(f.dags), 11], ['Seljandi', (f) => f.seljandi || '', 30], ['Kt. seljanda', (f) => f.seljandi_kt || '', 12],
-  ['Reikn.nr.', (f) => f.reikningsnr || '', 16], ['Hvað er þetta', (f) => f.samantekt || '', 50], ['Vegna', (f) => f.tilvisun || '', 34], ['Vörur', (f) => f.vorur || '', 60], ['Tegund', (f) => f.tegund || '', 16], ['Flokkur', (f) => f._yfirflokkur || '', 22], ['Undirflokkur', (f) => f._undirflokkur || '', 38], ['Lykill', (f) => f.lykill || '', 8],
+  ['Reikn.nr.', (f) => f.reikningsnr || '', 16], ['Hvað er þetta', (f) => f.samantekt || '', 50], ['Vegna', (f) => f.vegna || f.tilvisun || '', 34], ['Vörur', (f) => f.vorur || '', 60], ['Tegund', (f) => f.tegund || '', 16], ['Flokkur', (f) => f._yfirflokkur || '', 22], ['Undirflokkur', (f) => f._undirflokkur || '', 38], ['Lykill', (f) => f.lykill || '', 8],
   ['Án VSK', (f) => f.upphaed_an_vsk, 12], ['VSK', (f) => f.vsk, 11], ['VSK 24 %', (f) => f.vsk_24, 11], ['VSK 11 %', (f) => f.vsk_11, 11], ['Með VSK', (f) => f.upphaed, 12],
   ['Gjaldmiðill', (f) => f.gjaldmidill || 'ISK', 6], ['Gjalddagi', (f) => dagsXl(f.gjalddagi), 11],
   ['Telst með', (f) => (telstMed(f) ? 'já' : 'nei'), 9], ['Innskattur frádráttarbær', (f) => (f.innskattur_fradrattarbaer === true ? 'já' : f.innskattur_fradrattarbaer === false ? 'nei' : ''), 12],

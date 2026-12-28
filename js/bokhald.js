@@ -407,10 +407,10 @@
       if (fs.syna === 'gild' && !erGild(f)) return false;
       if (fs.syna === 'ourskurdad' && !(erGild(f) && f.innskattur_fradrattarbaer == null && (f.vsk || 0) !== 0)) return false;
       if (fs.syna === 'tvitok' && !f.tvitak_af) return false;
-      if (fs.syna === 'anvegna' && !(erGild(f) && !f.tilvisun && !f.nota)) return false;
+      if (fs.syna === 'anvegna' && !(erGild(f) && !f.vegna && !f.tilvisun && !f.nota)) return false;
       if (fs.syna === 'anvsk' && !(erGild(f) && f.vsk == null)) return false;
       if (fs.syna === 'hunsad' && (erGild(f) || f.tvitak_af)) return false;
-      if (q && [f.seljandi, f.reikningsnr, f.samantekt, f.kaupandi, f.tilvisun, f.nota].join(' ').toLowerCase().indexOf(q) < 0) return false;
+      if (q && [f.seljandi, f.reikningsnr, f.samantekt, f.kaupandi, f.vegna, f.tilvisun, f.nota].join(' ').toLowerCase().indexOf(q) < 0) return false;
       if (v && [f.vorur, f.samantekt].join(' ').toLowerCase().indexOf(v) < 0) return false;
       if (an !== 'seljandi' && fs.seljandi && seljLykill(f) !== fs.seljandi) return false;
       if (an !== 'flokkur' && fs.flokkur && yfirfl(f) !== fs.flokkur) return false;
@@ -558,7 +558,7 @@
         + '<td class="bk-vinstri bk-smell" data-faersla="' + f.id + '">' + dagur(f.dags) + '</td>'
         + '<td class="bk-vinstri bk-smell" data-faersla="' + f.id + '" title="' + esc(f.samantekt || '') + '">' + esc(f.seljandi || f.skra_nafn || '') + '</td><td class="bk-vinstri bk-smell" data-faersla="' + f.id + '">' + esc(f.reikningsnr || '') + '</td>'
         + '<td class="bk-vinstri bk-lysing bk-smell" data-faersla="' + f.id + '" title="' + esc(f.samantekt || '') + '">' + esc(f.samantekt || '') + '</td>'
-        + '<td class="bk-vinstri bk-lysing bk-smell" data-faersla="' + f.id + '" title="' + esc(f.tilvisun || '') + '">' + esc(f.tilvisun || '') + '</td>'
+        + '<td class="bk-vinstri bk-lysing bk-smell" data-faersla="' + f.id + '" title="' + esc(f.tilvisun || '') + '">' + esc(f.vegna || f.tilvisun || '') + '</td>'
         + '<td class="bk-vinstri">' + esc(TEGUNDIR[f.tegund] || f.tegund || '') + '</td>'
         + '<td class="bk-vinstri">' + esc(GILD[f.tegund] ? yfirfl(f) : '') + '</td>'
         + '<td class="bk-vinstri bk-breyta' + (f.undirflokkur === 'til_urskurdar' ? ' bk-neg' : '') + '" data-breyta="undirflokkur" data-id="' + f.id + '" tabindex="0">' + esc(undirfl(f)) + '</td>'
@@ -606,7 +606,7 @@
     host.innerHTML = '<div class="bk-sp">'
       + '<div class="bk-haus"><div class="bk-haus-t">' + esc(f.seljandi || f.skra_nafn || 'Skjal') + (f.reikningsnr ? ' · ' + esc(f.reikningsnr) : '') + '</div>'
       + '<div class="bk-haus-k">' + (s.url ? '<a class="rg-tool" href="' + esc(s.url) + '" target="_blank" rel="noopener">Opna skjal</a>' : '') + '<button class="rg-tool bk-x" data-bk-loka-fs title="Loka forskoðun" aria-label="Loka forskoðun">✕</button></div></div>'
-      + '<div class="bk-vegna"><b>Vegna:</b>' + (f.tilvisun ? esc(f.tilvisun) : '<span class="rg-sub">ekkert lesið af skjalinu</span>') + '</div>'
+      + '<div class="bk-vegna"><b>Vegna:</b>' + (f.vegna || f.tilvisun ? esc(f.vegna || f.tilvisun) : '<span class="rg-sub">ekkert lesið af skjalinu</span>') + '</div>'
       + (s.url ? (mynd ? '<img class="bk-mynd" src="' + esc(s.url) + '" alt="Skjalið ' + esc(f.skra_nafn || '') + '">' : '<iframe class="bk-pdf" src="' + esc(s.url) + '#toolbar=0&view=FitH" title="Skjalið ' + esc(f.skra_nafn || '') + '"></iframe>')
         : '<div class="bk-tomt">Frumskjalið fannst ekki í geymslunni.</div>')
       + (f.tvitak_af ? '<div class="bk-bod bk-villa">Tvítak: sama skjal og færsla ' + f.tvitak_af + (s.frumrod ? ' (' + esc(s.frumrod.seljandi || '') + ' ' + esc(s.frumrod.reikningsnr || '') + ', ' + dagur(s.frumrod.dags) + ')' : '') + '. Telst ekki með.</div>' : '')

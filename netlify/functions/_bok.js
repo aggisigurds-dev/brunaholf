@@ -139,6 +139,8 @@ function yfirfaraBreytingu(b, lyklar, undirflokkar) {
     ut.innskattur_fradrattarbaer = v === true ? true : v === false ? false : null;
   }
   if (a('nota')) ut.nota = inn.nota ? String(inn.nota).slice(0, 600) : null;
+  // Verk eða staður sem kaupin eru vegna. Tómt = lesið úr tilvisun, sem er af skjalinu og breytist aldrei.
+  if (a('vegna')) ut.vegna = String(inn.vegna == null ? '' : inn.vegna).replace(/\s+/g, ' ').trim().slice(0, 160) || null;
   if (!Object.keys(ut).length) return { villa: 'Engin breyting' };
   return { id, breyting: ut };
 }

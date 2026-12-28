@@ -30,6 +30,15 @@ test('líklegt tvítak: sama kt, númer og upphæð; merkir seinna eintakið en 
   assert.deepEqual(l.filter((x) => x._grunur).map((x) => [x.id, x._grunur]), [[9, 5]]);
   assert.equal(m.stada(l[0])[0], 'Líklegt tvítak'); assert.equal(m.samtals(l).n, 4);
 });
+test('vegna: staður eða verk án pöntunarnúmera og nafna; handskráð gildi ræður', async () => {
+  const m = await eining(); const v = (tilvisun, vegna) => m.vegna({ tilvisun, vegna });
+  for (const [t, b] of [['Fiskislóð 41 / pöntun 033085', 'Fiskislóð 41'], ['035510 / v/ Bjöggi', 'Bjöggi'], ['035213 / Vegna Nesdekk', 'Nesdekk'], ['Pöntun 035325; v/ Nesdekk; umbeðið af Brynjar', 'Nesdekk'],
+    ['Pöntun 036773; Tilvísun yðar: Bortækni; umbeðið af Brynjar Ísaksson', 'Bortækni'], ['Þjónustupöntun nr. ÞP0840699, Brúarholt 2', 'Brúarholt 2'], ['ÞP0842411 / Helluhraun 10', 'Helluhraun 10'], ['037047', ''], ['P-017280', ''], [null, ''],
+    ['V/Austurhrún 3 endurvinnsla', 'Austurhrún 3 endurvinnsla'], ['Vegna: Heklureitur - Sótt: Marias', 'Heklureitur'], ['V: landspítali ub: Lena Huld', 'landspítali'], ['Dalvegur 30 umb lucas', 'Dalvegur 30'], ['v / Gámar', 'Gámar'], ['umb Tommi', ''], ['Umb: Annþór', '']]) assert.equal(v(t), b, String(t));
+  assert.equal(v('037047', 'Nesdekk'), 'Nesdekk');
+  const l = [f({ id: 1, seljandi: 'Securitas hf' }), f({ id: 2, seljandi: 'Bakvakt ehf' }), f({ id: 3, seljandi: 'BYKO' })];
+  assert.deepEqual(m.sia(l, { leit: 'securitas, bakvakt' }).map((x) => x.id), [1, 2]);
+});
 test('sama „telst með“-regla og í bok-faerslur.js, og skráin er í service worker', () => {
   const api = fs.readFileSync(path.join(rot, 'netlify/functions/bok-faerslur.js'), 'utf8'), kl = fs.readFileSync(path.join(rot, 'heimdall/bokhald.js'), 'utf8');
   const teg = (t) => t.match(/GILD(?:_TEGUND)?\s*=\s*new Set\(\[(.*?)\]\)/)[1].replace(/\s/g, '');
@@ -38,7 +47,7 @@ test('sama „telst með“-regla og í bok-faerslur.js, og skráin er í servic
   // 28.12.2026 (Agnar: „næstum ómögulegt að breyta“): flokkun má vista héðan, en aðeins með 'breyta' og 'regla' og aldrei því sem stendur á skjalinu.
   assert.doesNotMatch(kl, /method:\s*'(PATCH|DELETE|PUT)'|indexedDB|localStorage/);
   assert.deepEqual([...kl.matchAll(/action:'(\w+)'/g)].map((x) => x[1]).filter((x, i, l) => l.indexOf(x) === i).sort(), ['breyta', 'regla']);
-  assert.deepEqual([...new Set([...kl.matchAll(/veljari\(f,'(\w+)'\)|data-breyta="(\w+)"/g)].map((x) => x[1] || x[2]))].sort(), ['felag', 'nota', 'stada', 'undirflokkur']);
+  assert.deepEqual([...new Set([...kl.matchAll(/veljari\(f,'(\w+)'\)|data-breyta="(\w+)"/g)].map((x) => x[1] || x[2]))].sort(), ['felag', 'nota', 'stada', 'undirflokkur', 'vegna']);
 });
 
 test('staða eftir seljanda: talið á kennitölu, kortafærslur tengdar á nafni, „þarf ekki“ og innborganir ekki taldar', async () => {
