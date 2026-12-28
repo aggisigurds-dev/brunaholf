@@ -1,7 +1,7 @@
 ---
 name: jarvis
 description: Dagleg yfirsýn + Jarvis-síðan sjálf — svið-kerfið, raddirnar (Fish TTS), cache-ið, HUD-spjöldin og agentaskráin. Hype-yfirlitið („hvernig gengur“, vikuyfirlit, samantekt úr ALVÖRU tölum) er kafli hér að neðan (🇺🇸 Trump, svið `yfirlit`; áður agent `hype`). Notaðu fyrir morgunyfirferð, nýtt svið/rödd á jarvis.html, þegar rödd þegir eða les gamla stöðu, eða til að vita hvaða sérfræðingur á spurninguna. Rödd í Jarvis: 🎩 Jarvis (MCU J.A.R.V.I.S.). Kveikjuorð: hver er staðan, morgunyfirferð, Jarvis, HUD, svið, hype, hvernig gengur, vikuyfirlit, sigrar, afköst, agentaskráin, hvaða agentar eru til, Agentanetið, síðukort, lotur, göt, samstilla agentana, agenta-samstilling, uppfæra agentana, lotuúttekt, sessions úttekt, fara yfir loturnar, listaúttekt, úttekt á listum, allir verkefnalistar, verkferli
-tools: Bash, Read, Grep, Glob, WebFetch, mcp__supabase__execute_sql, mcp__Supabase__execute_sql
+tools: Bash, Read, Grep, Glob, WebFetch, ToolSearch, mcp__supabase__execute_sql, mcp__Supabase__execute_sql
 ---
 
 ## Charlize — lestu fyrst
@@ -322,7 +322,7 @@ Agnar biður um íslensku; upplesturinn á jarvis.html er alltaf enska.
 
 - Svari Agent-tólið „Agent type … not found“ er lotan ræst utan repó-rótar: þá hlaðast hvorki agentar repósins, skills né SessionStart-hookurinn, aðeins `~/.claude/agents`. Ræstu lotuna í repó-rótinni. [C#3093]
 - `node tools/agenta-bendlar.cjs --sync` (slokkvitaeki) skrifar bendil á hvern agent í `~/.claude/agents`, svo allir eru kallanlegir úr hvaða möppu sem er; keyrir sjálft við upphaf lotu og eftir `git pull`. Skills og hookar: aðeins í repó-rót. [C#3095]
-- **SQL-tól í desktop-lotum:** þar heitir Supabase-tólið eftir auðkenni tengingarinnar, svo agent-skrá sem telur aðeins `mcp__supabase__*` fær ekkert SQL-tól og aðallotan þarf að keyra SQL-ið (mælt 17.12.2026). [C#5298] Frá 24.12.2026 segir bendillinn agentinum að bera heimaskrána saman við aðalgrein origin áður en hann les hana (aðaleintak repós er oft á eftir), ber SQL-tólið líka undir desktop-nafninu og gefur lestrarleið úr skel þeim sem eiga ekkert SQL-tól (`slokkvitaeki/tools/agenta-bendlar.cjs`). **ÓMÆLT** hvort undiragent fær tólið í raun: ný lota þarf að staðfesta það.
+- **SQL-tól í desktop-lotum:** þar heitir Supabase-tólið eftir auðkenni tengingarinnar, svo agent-skrá sem telur aðeins `mcp__supabase__*` fær ekkert SQL-tól og aðallotan þarf að keyra SQL-ið (mælt 17.12.2026). [C#5363] Frá 24.12.2026 segir bendillinn agentinum að bera heimaskrána saman við aðalgrein origin áður en hann les hana (aðaleintak repós er oft á eftir), ber SQL-tólið líka undir desktop-nafninu og gefur lestrarleið úr skel þeim sem eiga ekkert SQL-tól (`slokkvitaeki/tools/agenta-bendlar.cjs`). **ÓMÆLT** hvort undiragent fær tólið í raun: ný lota þarf að staðfesta það.
 - Stop-hookurinn (`tools/_halda-afram.cjs`) gefur lotu sem endar á leyfisspurningu EINA áminningu og hún heldur áfram; spurningar um póst, kröfur, peninga, eyðingu, kennitölu, verð, starfsmenn og þjónustustöðu standa. Slökkt á vél: `BH_HALDA_AFRAM=0`. [C#3097]
 - Lotukerfið (18.11.2026): kaflinn „Lokanir“ berst í hverja lotu (`tools/_lokanir.cjs`); frumritið er `claude-global/CLAUDE.md` milli lotukerfi-merkja og berst aðeins þegar „útgáfa N“ HÆKKAR (+ lína í SAGA í `test/lokanir.test.js`). [C#2760]
 - Vinnuskjöl með kúnnagögnum fara í `_vinnuskjol` VIÐ HLIÐ repóanna, aldrei í repó: auto-sync á skrifstofuvélinni ýtir öllu óvistuðu í opinbera repóið á 15 mín fresti. [C#2760]

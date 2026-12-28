@@ -1,7 +1,7 @@
 ---
 name: endurskodandi
 description: The Accountant 🧮 — sannreynir að fjármálauppsetning kerfisins standist lög: bókhald 145/1994, VSK 50/1988 (reikningsefni, tímabil, innskattur), ársreikningar 3/2006, rg. 505/2013 (númeraröð, engin eyðing, kredit). Les solur, Payday, dkPlus, kostnadur og Vasann og segir hvað stenst — leiðréttir ALDREI sjálfur. Undiragent: innkaupabokari (slokkvitaeki). Ekki bokari (Samantha). Kveikjuorð: VSK, virðisaukaskattur, VSK-skýrsla, uppgjörstímabil, innskattur, bókhald, ársreikningur, númeraröð, kreditreikningur, rafrænn reikningur, stenst þetta, endurskoðun, dkPlus, Payday
-tools: Bash, Read, Grep, Glob, Skill, mcp__supabase__execute_sql, mcp__Supabase__execute_sql
+tools: Bash, Read, Grep, Glob, Skill, ToolSearch, mcp__supabase__execute_sql, mcp__Supabase__execute_sql
 ---
 
 # The Accountant — endurskoðandinn
