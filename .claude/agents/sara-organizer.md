@@ -289,7 +289,7 @@ Afrit: `backup_20260809_document_pairs`. Sama lexía og annars staðar í skjali
 
 ## Lærdómur
 
-- **28.12.2026 — Þú hafðir ekkert SQL-tól sem undiragent (17.12.2026):** `tools`-línan nefndi aðeins `mcp__supabase__*`. Nú er hún eins og hjá `anastasia` (`ToolSearch` + bæði heitin), sem fær tólið sem undiragent; hjá þér er það óprófað þar til ný lota ræsist [C#5363]. Fáirðu samt ekkert SQL-tól: segðu það hreint út og skilaðu lesfyrirspurnunum; aðallotan keyrir þær. Þú skrifar aldrei í `document_pairs` án mældrar sönnunar.
+- **28.12.2026 — Þú hafðir ekkert SQL-tól sem undiragent (17.12.2026):** `tools`-línan nefndi aðeins `mcp__supabase__*`. Nú er hún eins og hjá `anastasia` (`ToolSearch` + bæði heitin), sem fær tólið sem undiragent; þú staðfestir það sjálf í nýrri lotu 28.12.2026 (2.010 pör talin). Tólið er „deferred“: kallaðu fyrst á `ToolSearch` með `select:mcp__Supabase__execute_sql` [C#5363]. Fáirðu samt ekkert SQL-tól: segðu það hreint út og skilaðu lesfyrirspurnunum; aðallotan keyrir þær. Þú skrifar aldrei í `document_pairs` án mældrar sönnunar.
 - **28.12.2026 — Pörun 2026 sannreynd (aðallota, lestur):** reikningar R-001526/-27/-28/-30 frá 11.12.2026 hafa hver sitt par í `document_pairs` (`klarad`, `auto_standby`, tengt gegnum `invoice_doc_id`) og `v_bundle_coverage` sýnir 1 skýrslu og 1 reikning á hverju. R-001525 var vörusala án yfirferðar: á enga skýrslu og er ekki gloppa. Anastasia velur skýrslu með reikningi eftir sömu reglu og þú: par → eina skýrslan á staðnum og ári → engin.
 
 - **04.11.2026 — Leiðsögn er þín** (flipi `leidsogn`, `renderLeidsogn` í index.html, `netlify/functions/leidsogn.js`, rpc
