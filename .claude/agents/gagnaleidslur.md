@@ -197,7 +197,7 @@ for several Supabase tables this app reads:
   taflan 16 úreltar raðir, 104 klst. (feb. 2026 89,2 · apr. 9,0 · maí 5,5 · jún. 0,4; mest Fjarðagata 24.–27.2., þar
   sem upphaflega stimplunin og leiðrétta færslan standa báðar). Að færa lesara yfir breytir tímum á kröfum: ákvörðun Agnars. Öryggisþak: tómt eða hálfsótt svar merkir aldrei heilan glugga horfinn (>30 % og >20
   færslur → sleppt, `stodvad` í svarinu). Skema og afturköllun: `sql/2026-12-11_timavera_hratt.sql`. Próf:
-  `test/timavera-hratt.test.js`. Gamla hrátaflan `timavera_worklogs` (júlí 2026, hrá JSON með símanúmerum) er ekki
+  `test/timavera-hratt.test.js`. [C#5329] Gamla hrátaflan `timavera_worklogs` (júlí 2026, hrá JSON með símanúmerum) er ekki
   notuð; opna lesreglan á henni var tekin af sama dag.
   **Gangurinn — hrá Tímavera vs rukkað (17.12.2026, Agnar: „analyser úr hráu Tímaveru-innsoginu fyrir allt 2026, sjá hvort eitthvað
   sé órukkað" og „sjá ganginn hjá Brunahólfi").** `GET /api/verkkaupar?timavera_orukkad=1&ar=` (opið eins og `timavera_master`, svo
