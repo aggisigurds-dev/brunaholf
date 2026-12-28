@@ -458,7 +458,7 @@ ANNAÐ kerfi en „Efniskostnaður / Kostnaðarreikningar (endurrukkun)" hér a�
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 11 nýjar, 3 leiðréttar
 - **24.12.2026** — Samstillt við Charlize 24.12.2026 — 18 nýjar, 22 leiðréttar
 - **28.12.2026 — tengingaleitin 26.–27.12.** Bilaðar tengingar litu út eins og „ekkert til“. Leitaðu svona: `edge_logs` með stöðu 401 (hópað á slóð), svo Netlify-föll með stöðu 500 og hærra, svo `automation_runs`.
-  - LunaBridge-Watcher getur frosið án þess að verkáætlunin ræsi hana aftur; `heartbeat.js` gerir það nú. Skrifstofuvélin fær lagfæringuna við næsta `git pull` í luna-bridge. [C#4906]
+  - LunaBridge-Watcher getur frosið án þess að verkáætlunin ræsi hana aftur; `heartbeat.js` gerir það nú á heimavélinni. Á skrifstofuvélinni virkar það líklega ekki: kóðinn leitar að `LunaBridge-Watcher` en verkið þar heitir `LunaBridge2-Watcher` (lesið úr kóða, óprófað). [C#5361] (leiðrétt 28.12.2026: hér stóð að `git pull` dygði þar)
   - Klónið `slokkvitaeki-arnold`, sem Arnold-vaktin keyrir úr, uppfærist ekki sjálft. [C#4907]
   - Teya-árssamtalan er lægri en kerfið og kerfið er rétt; ekki leita að muninum aftur. [C#5119]
 - **28.12.2026** — Samstilling eða hreinsun á Tímaveru-speglinum breytir aldrei sendum, í-bókun eða staðfestum kröfum (ábending leyfð), og handvirk breyting í Efnislista gengur fyrir.
@@ -607,7 +607,10 @@ uppfærist úr Ajour með `luna-bridge/ajour-export-allt.js --project NLSH --no-
 - **20 MB-þakið per keyrslu á möppu:** stór mappa (INBOX/Reikninga - 2026, 190 MB) þarf 8–10 keyrslur. Þegar `position >= skráarstærð` birtist sem „0 msgs (skipped)". Heiti sem er þegar fullesið er hunsað þar til ný skeyti bætast við. **Ein brú í einu** (bridge.lock); ekki keyra tvær samtímis. Ekki keyra fulla möppu-endurlesningu (yfirskrifar handvirka verkstaða-tengingu — sjá Redder kafla).
 - **Keyra núna úr hubbnum:** `uppskrift='bru'` í `vel_skipanir` tekur heartbeat.js við á vélinni. **Ein skipun per heartbeat-keyrslu** — fyrir margar þarf að keyra heartbeat endurtekið (eða bíða eftir áætlaðri LunaBridge-Heartbeat 30 mín.). Útkoma er læs þegar `stada='lokid'`; „bid" = ekki tekin, „villa" = exit ≠ 0.
 - **Gæsalappir á Windows-slóðir:** heartbeat.js kallar `spawn(cmd, args, {shell: true})` á Windows → slóð með bili (`C:\Program Files\nodejs\node.exe`) verður að hafa gæsalappir (q()-fallið í heartbeat.js, PR #15, 9299aa6). Bygging skipunarlínu annars staðar þarf sama.
-- **Hugsa fyrir ANNARRI vélinni:** DESKTOP-M5FO3I6 keyrir LunaBridge- (Watcher 1 mín, Email 15 mín, Heartbeat 30 mín, Redder daglega 07:45). DESKTOP-509MN7M keyrir LunaBridge2- (sama + Ajour 06:45, AjourYfirlit 07:15, AjourVakandi 10 mín). Heimavélin sendir heartbeat (VEL_HEARTBEAT_TOKEN), skrifstofan EKKI (token vantar í .env hennar).
+- **Hugsa fyrir ANNARRI vélinni:** DESKTOP-M5FO3I6 keyrir LunaBridge- (Watcher 1 mín, Email 15 mín, Heartbeat 30 mín, Redder daglega 07:45, PosturGreining daglega 06:20). DESKTOP-509MN7M keyrir LunaBridge2- (sama + Ajour 06:45, AjourYfirlit 07:15, AjourVakandi 10 mín). Heimavélin sendir heartbeat (VEL_HEARTBEAT_TOKEN), skrifstofan EKKI (token vantar í .env hennar).
+- **Falin ræsing á heimavélinni (28.12.2026):** öll fimm LunaBridge-verkin fara gegnum `keyra-falid.vbs` í luna-bridge svo enginn svartur gluggi komi upp. Verði skránni eytt stöðvast þau öll. `setup-tasks.bat` þekkir aðeins þrjú verkanna og setur Redder vikulega: ekki keyra hana til að laga settið. [C#5356]
+- **`schtasks /End` nær aðeins til `wscript` þegar verk er ræst þannig,** node-ferlið lifir. `vaktin-lifsmark.js` stöðvar því frosna vakt sjálf og athugar skipanalínuna fyrst, því Windows endurnýtir ferlisnúmer. Stöðvir þú verk handvirkt: athugaðu líka node-ferlið. [C#5357]
+- **Ekki færa úr Downloads á heimavélinni:** `AjourRegistrationData*.csv` og `Tímaver*.xlsx`, brúin les nýjustu skrána þar. Annað úr Downloads var flokkað í þrjár möppur á skjáborðinu 28.12.2026. [C#5358, C#5359]
 
 ## Payday-afrit: reikningar + fylgiskjöl (11.12.2026)
 
