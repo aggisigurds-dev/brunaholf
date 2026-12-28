@@ -190,6 +190,7 @@ lýsingu er notað R-númer eða `fyrirtaeki.id`.
 - **28.12.2026 — úr misræmisleit og bankapörun 23.–27.12.**
   - Fjármála-yfirlit telur ekki lengur fellda eða kreditfærða Payday-kröfu ógreidda (25.12.2026).
   - R-000312, R-000737, R-000890 og R-001071 eru greiddar samkvæmt banka en standa ógreiddar í Payday-speglinum: bankinn ræður.
+  - Tvær jafnháar bankafærslur á sömu mínútu eru ekki sjálfkrafa tvískráning: lestu `stada`. Hækki hún við báðar eru greiðslurnar raunverulegar (lota merkti þetta rangt 25.12, leiðrétt 28.12.2026).
   - Falin sala og kreditnóta hennar þurfa að vera BÁÐAR faldar, annars verður VSK-grunnurinn rangur (R-000017 og R-000527, lagað 25.12.2026).
   - VSK-greiðslur finnast í `bok_bankafaerslur` á kennitölu Skattsins; bankagögnin enda 04.12.2026 (BH) og 08.12.2026 (SL), svo nýrri greiðsla sést ekki.
   - Tekjusamanburður ára er lifandi síða, `/heimdall/samanburdur.html`; fjöldatalning úr `tekju_talning(fra, til)`. [C#5117]
