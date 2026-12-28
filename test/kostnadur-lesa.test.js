@@ -180,3 +180,9 @@ test('veljaPv með völdum ids: aðeins þau, líka úr möppum sem annars er sl
   const ut = B._veljaPv([r(1, 'INBOX/Tímavera'), r(2, 'INBOX/Laun'), r(3, 'INBOX/Redder ehf')], til, new Set(['1', '3']));
   assert.deepEqual(ut.map((x) => x.id), [1]);
 });
+
+test('drive_ids: aðeins gild Drive-auðkenni, tvítekin einu sinni', () => {
+  const a = '1rJb0hewteFvsHFeJsO3teKo3OPR5HnmD', b = '1-BFomgx4a6XMg0D6iD4O5SwAjgXKPksu';
+  assert.deepEqual(B._veljaDriveIds(a + ', ' + b + ',' + a + ",12,x' or 1=1,../../x"), [a, b]);
+  assert.deepEqual(B._veljaDriveIds(''), []);
+});

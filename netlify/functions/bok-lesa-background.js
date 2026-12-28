@@ -6,7 +6,7 @@
 //   uppruni=pv     viðhengi sem ÞEGAR eru í `postur_vidhengi` (öll fjögur pósthólfin, Thunderbird-möppur með)
 //   uppruni=drive  Drive-mappan með bókhaldsreikningum (app_kv['bok_stillingar'].drive_mappa, undirmöppur með)
 //
-//   POST /.netlify/functions/bok-lesa-background?uppruni=pv|drive|allt&fra=2026-09-01&til=2026-11-15[&max=120][&ids=12,34]
+//   POST /.netlify/functions/bok-lesa-background?uppruni=pv|drive|allt&fra=2026-09-01&til=2026-11-15[&max=120][&ids=12,34][&drive_ids=a,b]
 //
 // Bakgrunnsfall (202 strax, allt að 15 mín). Staðan í app_kv['bok_lesa']. Endurkeyrsla er örugg:
 //   · skjal sem er þegar í `kostnadur` (sami uppruni + uppruna_id, eða sama sha256) er ALDREI lesið aftur
@@ -117,6 +117,21 @@ async function listaDrive(token, rot) {
   return ut;
 }
 
+// Stakar Drive-skrár eftir auðkenni (28.12.2026): innkaupsnótur liggja líka utan bókhaldsmöppunnar.
+function veljaDriveIds(gildi) {
+  return [...new Set(String(gildi || '').split(',').map((x) => x.trim()).filter((x) => /^[\w-]{20,80}$/.test(x)))];
+}
+async function saekjaDriveSkrar(token, ids, villur) {
+  const ut = [];
+  for (const id of ids) {
+    const r = await fetch('https://www.googleapis.com/drive/v3/files/' + id + '?supportsAllDrives=true&fields=id,name,mimeType,size,createdTime,trashed', { headers: { Authorization: 'Bearer ' + token } });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.trashed) { villur.push('Drive-skrá ' + id + ': ' + (j.trashed ? 'í ruslinu' : r.status)); continue; }
+    ut.push({ id: j.id, nafn: j.name, mime: j.mimeType, staerd: +(j.size || 0), mappa: '', stofnad: j.createdTime });
+  }
+  return ut;
+}
+
 async function vinna(verk, fjoldi, fall) {
   let i = 0;
   await Promise.all(Array.from({ length: Math.min(fjoldi, verk.length) }, async () => {
@@ -139,6 +154,8 @@ async function keyra(p) {
   // ids=12,34 les AÐEINS þau viðhengi (postur_vidhengi.id), líka úr möppum sem annars er sleppt. Fyrir bakfyllingu eldri ára.
   const ids = String(p.ids || '').split(',').map((x) => x.trim()).filter((x) => /^\d{1,9}$/.test(x));
   const valin = p.ids == null ? null : new Set(ids);
+  // drive_ids=a,b les AÐEINS þær Drive-skrár, líka utan bókhaldsmöppunnar. Pósturinn er þá ekki lesinn.
+  const driveValin = p.drive_ids == null ? null : veljaDriveIds(p.drive_ids);
   const t0 = Date.now();
     const s = { byrjad: new Date().toISOString(), uppruni, fra, til: tilD, fundid: 0, nyjar: 0, tvitok: 0, varanlegar: 0, villur: [], eftir: 0, lokid: null, a_ferd: true };
   if (!SUPABASE_URL || !SUPABASE_KEY) return;
@@ -160,18 +177,18 @@ async function keyra(p) {
     }
 
     const verk = [];
-    if (uppruni !== 'drive') {
+    if (uppruni !== 'drive' && !driveValin) {
       const radir = await sbAllt('postur_vidhengi?select=id,message_id,account,folder,gmail_msg_id,filename,mime,size,storage_path,received_at,sha256'
         + '&received_at=gte.' + fra + '&received_at=lt.' + tilD + '&order=received_at');
       for (const r of veljaPv(radir, til, valin)) verk.push({ teg: 'pv', r });
     }
-    if (uppruni !== 'pv' && !valin) {
+    if (driveValin || (uppruni !== 'pv' && !valin)) {
       const st = ((await sb('app_kv?select=value&key=eq.bok_stillingar')) || [])[0];
       const cfg = (st && st.value) || {};
-      if (!cfg.drive_mappa) s.villur.push('bok_stillingar.drive_mappa vantar í app_kv — Drive ekki lesið');
+      if (!cfg.drive_mappa && !driveValin) s.villur.push('bok_stillingar.drive_mappa vantar í app_kv — Drive ekki lesið');
       else {
         const token = cfg.drive_reikningur ? await G.freshAccessTokenFor(cfg.drive_reikningur) : await G.freshAccessToken();
-        for (const f of await listaDrive(token, cfg.drive_mappa)) {
+        for (const f of (driveValin ? await saekjaDriveSkrar(token, driveValin, s.villur) : await listaDrive(token, cfg.drive_mappa))) {
           if (!mimeUr(f.nafn, f.mime) || til.drive.has(f.id) || f.staerd > 20 * 1024 * 1024) continue;
           verk.push({ teg: 'drive', f, token });
         }
@@ -278,6 +295,7 @@ async function keyra(p) {
 }
 exports._keyra = keyra;
 exports._veljaPv = veljaPv;
+exports._veljaDriveIds = veljaDriveIds;
 exports._mimeUr = mimeUr;
 exports._SLEPPA_MOPPU = SLEPPA_MOPPU;
 exports._skalEndurlesa = skalEndurlesa;
