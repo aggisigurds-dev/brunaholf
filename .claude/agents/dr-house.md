@@ -186,3 +186,5 @@ Svo hver lagar (gatakort, bokari, gagnaleidslur) ef eitthvað þarf að laga. B�
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 0 nýjar, 0 leiðréttar
 - **24.12.2026** — Samstillt við Charlize 24.12.2026 — 4 nýjar, 6 leiðréttar
 - **28.12.2026** — Taflan „Mánaðaruppgjör“ á `#nlsh` og í `nlsh.html` les `/api/nlsh-stada` síðan 26.12.2026, sömu tölur og Mánaðarlokaskýrslan. Áður reiknaði hún eftir dagsetningum og sýndi ranga rukkun.
+- **28.12.2026** — Mínustölur fara ekki á efnislista Landspítalans: línan stendur í fyrri tölu og vinnst upp.
+- **28.12.2026** — Staðfesting út á verkstað telur aðeins búin göt, ekki göt í vinnslu eða óskráð, og „allt búið“ er aldrei sagt án mælingar.

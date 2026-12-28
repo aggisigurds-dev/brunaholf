@@ -461,6 +461,8 @@ ANNAÐ kerfi en „Efniskostnaður / Kostnaðarreikningar (endurrukkun)" hér a�
   - LunaBridge-Watcher getur frosið án þess að verkáætlunin ræsi hana aftur; `heartbeat.js` gerir það nú. Skrifstofuvélin fær lagfæringuna við næsta `git pull` í luna-bridge. [C#4906]
   - Klónið `slokkvitaeki-arnold`, sem Arnold-vaktin keyrir úr, uppfærist ekki sjálft. [C#4907]
   - Teya-árssamtalan er lægri en kerfið og kerfið er rétt; ekki leita að muninum aftur. [C#5119]
+- **28.12.2026** — Samstilling eða hreinsun á Tímaveru-speglinum breytir aldrei sendum, í-bókun eða staðfestum kröfum (ábending leyfð), og handvirk breyting í Efnislista gengur fyrir.
+- **28.12.2026** — Yfirlit úr Tímaveru sýnir fyrst það sem stendur í Tímaveru, án sjálfvirkra lagfæringa; greining kemur ofan á.
 
 ## Redder-línur í Efnislistanum · Payday-staða í 06 · skjölin (16.10.2026)
 

@@ -606,3 +606,4 @@ og Landsbanka-kröfur teljast EKKI. Sótt úr `load()` í Kröfu yfirliti (ekki 
 ## Lærdómur
 - **28.12.2026** — Viðskiptavinaprófíllinn í hubbnum hefur sex flipa: Reikningar (fyrstur), Samskipti, Samningur, Staðir & teikningar, Tímar og Greining. Tímagreining er sér síða (`#timagreining`). [C#4874]
 - **28.12.2026** — Samstillt við Charlize 28.12.2026 (reglur frá 24.–28.12.) — 1 nýjar, 0 leiðréttar.
+- **28.12.2026** — Prósenta á spjaldi er reiknuð af tölu sem sést við hliðina; falin samanburðartala ruglar.

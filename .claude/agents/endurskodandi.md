@@ -233,3 +233,4 @@ lýsingu er notað R-númer eða `fyrirtaeki.id`.
   frumsölu. Árs-hamur Rekstrarskýrslu sýnir ALLA Stólpa-reikninga ársins (jan.–27.05, kreditnótur með) sem upphæð ÷ 1,24 — áætlun, ekki
   bókhaldstala (leiðrétt 24.12.2026: hér stóð „fyrir 04.05.2026“). Sama regla er í Yfirsýn, Rekstrarreikningi, Tekjum ársins,
   Tekjuliðum og Bókhaldi. [C#3273, C#3271, C#4429]
+- **28.12.2026** — Innborganir á Visa-kortið hjá Íslandsbanka parast við bankafærslur með mótaðilann „Kreditkort“, ekki textalykilinn „Mastercard“ (annað kort).
