@@ -45,6 +45,8 @@ const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const timabok = require('./timabok');
 const K = require('./_krofu-flokkun');
 const P = require('./_portal');
+const BT = require('../../js/taxtar.js');        // taxti: Verðskrá → síðustu drög → sjálfgefinn
+const { verktaxti } = require('./_verktaxti');
 const VB = require('../../js/vidbot-regla.js');   // viðbótartímar samreiknings — sama regla og Kröfu yfirlit
 
 const MINNI = 'drog_timar_stofnud';   // app_kv-lykill: ["<verkstaður>|<YYYY-MM>", …] — drög sem þetta starf hefur stofnað
@@ -123,8 +125,9 @@ async function sbUpsertKv(key, value) {
 
 // Sama formúla og compute() í Gerð Reikninga (index.html) — dv/ev koma úr tímabókinni, hitt úr draginu.
 function reikna(d, pg, dvH, evH) {
-  const dvR = Number(d.rate_dagvinna) || (Number(pg.dagvinna_rate) || 9951);
-  const evR = Number(d.rate_eftirvinna) || (Number(pg.eftirvinna_rate) || 14927);
+  const sj = BT.fyrir(pg, [d]);   // drög án taxta: Verðskrá → sjálfgefið (eldra verk 9.951, nýtt 10.951)
+  const dvR = Number(d.rate_dagvinna) || sj.dv;
+  const evR = Number(d.rate_eftirvinna) || sj.ev;
   const kmR = Number(pg.akstur_km_rate) || GR_KM, ferdR = Number(pg.akstur_ferd_rate) || GR_FERD;
   const smaR = pg.smahlutagjald_per_h == null ? GR_SMA : Number(pg.smahlutagjald_per_h);
   const vskPct = Number(pg.vsk_pct) || 24;
@@ -218,7 +221,7 @@ async function stofnaDrog({ dry, man, PG, alltDrog, resolvePayer, minni, ut }) {
       const rod = {
         worksite_name: ws, work_month: man, source: 'timavera', status: 'draft',
         customer_name: payer.customer, kennitala: kt, heimilisfang: pg.heimilisfang || null, tilvisun: payer.tilvisun || null,
-        hours_dagvinna: dvH, hours_eftirvinna: evH, rate_dagvinna: frae.rate_dagvinna, rate_eftirvinna: Number(pg.eftirvinna_rate) || 14927,
+        hours_dagvinna: dvH, hours_eftirvinna: evH, rate_dagvinna: frae.rate_dagvinna, rate_eftirvinna: BT.fyrir(pg, []).ev,
         akstur_km: 0, akstur_ferdir: 0, smahlutagjald: c.sma, stadfesting: stadf,
         materials_jsonb: [], materials_total: 0, discount_pct: 0,
         net_an_vsk: c.net, vsk_amount: c.vsk, total_m_vsk: c.total,
@@ -362,7 +365,13 @@ async function keyra(opts) {
       const spDv = Number(sp.hours_dagvinna) || 0, spEv = Number(sp.hours_eftirvinna) || 0;
       const dvH = r2(yfirvinnaValin ? spDv : spDv + spEv);
       const evH = r2(yfirvinnaValin ? spEv : 0);
-      const c = reikna(d, PG[d.worksite_name] || {}, dvH, evH);
+      // Drög án taxta: saga verksins ræður (síðustu drög, tímar í Tímaveru), ekki aðeins þetta eina drag.
+      let dT = d;
+      if (!(Number(d.rate_dagvinna) > 0)) {
+        const t = await verktaxti(sbGet, d.worksite_name, PG[d.worksite_name], await sbGet(`invoice_drafts?select=work_month,status,rate_dagvinna,rate_eftirvinna&worksite_name=eq.${encodeURIComponent(d.worksite_name)}`));
+        dT = { ...d, rate_dagvinna: t.dv, rate_eftirvinna: Number(d.rate_eftirvinna) || t.ev };
+      }
+      const c = reikna(dT, PG[d.worksite_name] || {}, dvH, evH);
       const payload = {
         hours_dagvinna: dvH, hours_eftirvinna: evH, smahlutagjald: c.sma,
         net_an_vsk: c.net, vsk_amount: c.vsk, total_m_vsk: c.total,
@@ -471,7 +480,7 @@ async function samreikningarInn({ dry, drog, PG, tenging, ut }) {
  * allt bara í kröfuyfirlit"). „＋ Stofna drög" og „🔗 Sameina" á Tími eftir-röðum kalla hingað um /api/invoice-drafts
  * (action 'stofna_ur_timaveru'). Reiknireglan er SÚ SAMA og í áfanga 0 (reikna + skipting tímabókar), en Agnar ákveður með
  * smellinum — svo varnir sjálfvirkninnar gilda ekki: hvaða mánuður sem er, verk utan Verðskrár leyfð, minnið ekki spurt.
- * Taxti: Verðskrá → síðustu drög sama verks með taxta („sendur reikningur er verðið") → sjálfgefinn 9.951 (merkt í svari).
+ * Taxti: Verðskrá → síðustu drög sama verks með taxta („sendur reikningur er verðið") → sjálfgefinn, 10.951 á ný verk (js/taxtar.js; merkt í svari).
  * Yfirvinna aðeins ef Verðskrá segir samningsbundna og leyfða; annars allt í dagvinnu. Staðfesting eftir reglu ritilsins.
  * Mánuður sem á drög fyrir (í hvaða stöðu sem er) er aldrei snertur — honum er skilað sem `til`. Gata-/Ajour-verk og fast
  * verð eru ekki stofnuð hér. INSERT … ignore-duplicates, svo samtímis vistun manneskju yfirskrifast ekki. */
@@ -491,11 +500,8 @@ async function stofnaHandvirkt({ worksite, months, by }) {
   if (src && src !== 'timavera') return { status: 409, error: src === 'ajour' ? 'Verkið er Ajour-verk í Verðskrá — gert upp eftir götum.' : 'Verkið er á föstu verði í Verðskrá — stofnaðu drögin í Efnislistanum.' };
   if (pg && Number(pg.fixed_amount) > 0) return { status: 409, error: 'Verkið er á föstu verði í Verðskrá — stofnaðu drögin í Efnislistanum.' };
   const payer = K.greidendur({ cwmap, pguide: pgRows, invoices: reikningar })(ws) || null;
-  const fyrri = wsDrog.find((d) => Number(d.rate_dagvinna) > 0) || null;          // nýjustu drög verksins með taxta
   const fyrriGr = wsDrog.find((d) => d.customer_name) || null;
-  const dvR = (pg && Number(pg.dagvinna_rate) > 0) ? Number(pg.dagvinna_rate) : (fyrri ? Number(fyrri.rate_dagvinna) : 9951);
-  const evR = (pg && Number(pg.eftirvinna_rate) > 0) ? Number(pg.eftirvinna_rate) : ((fyrri && Number(fyrri.rate_eftirvinna) > 0) ? Number(fyrri.rate_eftirvinna) : 14927);
-  const taxtiUr = (pg && Number(pg.dagvinna_rate) > 0) ? 'verdskra' : (fyrri ? 'fyrri_drog' : 'sjalfgefinn');
+  const { dv: dvR, ev: evR, ur: taxtiUr } = await verktaxti(sbGet, ws, pg, wsDrog);
   const medYfirvinnu = !!pg && pg.yfirvinna_samningur === true && pg.eftirvinna_leyfid !== false;
   const stadf = ((pg ? pg.stadfesting_default : undefined) !== false) ? GR_STADF : 0;   // regla ritilsins (rateFor)
   const customer = (payer && payer.customer) || (fyrriGr && fyrriGr.customer_name) || (pg && pg.customer_name) || null;

@@ -17,6 +17,7 @@
 
 const KV = require('./_ktvorn');
 const P = require('./_portal');
+const BT = require('../../js/taxtar.js');   // taxti: Verðskrá → síðustu drög → sjálfgefinn
 const crypto = require('crypto');
 /* ── Innskráning (hub_user-kakan) — LOKAÐ ef hún vantar. Sama staðfesting og odin.js / postmoppur.js / vefur-efni.js.
  * 16.11.2026: P.requireStaff er ÓVIRKT í loftinu (HUB_STAFF_PASSWORD ekki sett, hleypir öllu í gegn — charlize 2475), svo
@@ -805,6 +806,10 @@ async function detail(name, medPost) {
     sidasti_taxti[d.worksite_name] = { dv: Number(d.rate_dagvinna), ev: Number(d.rate_eftirvinna) || null, work_month: d.work_month,
       yfirvinna: (Number(d.hours_eftirvinna) || 0) > 0, kennitala: d.kennitala || null, heimilisfang: d.heimilisfang || null };
   }
+  // 28.12.2026: verk utan Verðskrár sem á drög en engan sendan reikning — „＋ Skrá taxta" má ekki bjóða þeim taxta nýrra verka (js/taxtar.js).
+  const taxti_fyrri = {};
+  for (const w of new Set(drafts.filter((d) => d.worksite_name && (sami(d) || wsNames.includes(d.worksite_name))).map((d) => d.worksite_name)))
+    if (!sidasti_taxti[w]) taxti_fyrri[w] = BT.fyrir(null, drafts.filter((d) => d.worksite_name === w));
   // 08.12.2026 (Agnar: „Tímavera-flipi + Tímar-reitur"): ÖLL Tímaveru-skráning greiðandans — hráar færslur úr
   // timavera_entries paraðar við verkstaðina hans gegnum project_aliases (sama vél og drög/timabok nota: aliasMap[project]||project),
   // með heildartímum og heildarvirði á taxta (dagvinna_rate per verkstað = „tímaverðið"). Aukaatriði: prófíllinn opnast þótt það bresti.
@@ -823,13 +828,14 @@ async function detail(name, medPost) {
         const inList = candArr.map((w) => '"' + String(w).replace(/"/g, '') + '"').join(',');
         faerslur = await sbAll(`timavera_entries?select=date,hours,employee,project&project=in.(${encodeURIComponent(inList)})&order=date.desc`).catch(() => []);
       }
-      // Tímaverðið per verkstaður: verðskrá (dagvinna_rate) → síðast rukkaði taxti → sjálfgefið 9951 (sama röð og wsCard/„＋ Skrá taxta")
+      // Tímaverðið per verkstaður: verðskrá (dagvinna_rate) → síðast rukkaði taxti → síðustu drög → sjálfgefið, js/taxtar.js (sama röð og wsCard/„＋ Skrá taxta")
       const rateFor = (ws) => {
         const p = pg.find((x) => x.worksite_name === ws);
         if (p && Number(p.dagvinna_rate) > 0) return Number(p.dagvinna_rate);
         if (sidasti_taxti[ws] && Number(sidasti_taxti[ws].dv) > 0) return Number(sidasti_taxti[ws].dv);
-        return 9951;
+        return (taxti_fyrri[ws] = BT.fyrir(null, drafts.filter((d) => d.worksite_name === ws), manudirWs[ws])).dv;
       };
+      const manudirWs = {}; for (const r of faerslur) if (Number(r.hours) > 0) (manudirWs[aliasMap[r.project] || r.project] ||= []).push(String(r.date || '').slice(0, 7));
       const wsAgg = new Map(), empAgg = new Map(), monAgg = new Map();
       let hAll = 0, worthAll = 0;
       const ent = [];
@@ -1071,7 +1077,7 @@ async function detail(name, medPost) {
   } catch (e) { uppgjor = { villa: String(e && e.message || e) }; }
   // an_greidanda: prófíllinn er verkstaður sem á ósend drög en engan skráðan greiðanda — viðmótið segir hvað vantar.
   const an_greidanda = !infoRows.length && !pg.length && !map.length && drafts.some((d) => anGreidanda(d) && !K.EKKI_OSENT.has(String(d.status || '')));
-  return json(200, { info, kt, worksites: pg, map, krofur: krofurOut, drog, i_bokun: iBokun, samskipti, samtals, stadir, verkstadir_heimili, payday, sidasti_taxti, an_greidanda,
+  return json(200, { info, kt, worksites: pg, map, krofur: krofurOut, drog, i_bokun: iBokun, samskipti, samtals, stadir, verkstadir_heimili, payday, sidasti_taxti, taxti_fyrri, an_greidanda,
     efni, kostnadur, timavera, uppgjor, postur_lokad: !medPost, generated_at: new Date().toISOString() });
 }
 

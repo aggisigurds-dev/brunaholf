@@ -24,6 +24,7 @@
 
 const P = require('./_portal');
 const G = require('./_drogstod-gatlisti');
+const { verktaxti } = require('./_verktaxti');   // taxti: Verðskrá → síðustu drög → sjálfgefinn
 
 const SOURCES = ['hub', 'simi', 'postur', 'mynd', 'rodd'];
 const STATUS = ['nytt', 'flokkad', 'notad', 'hafnad'];
@@ -642,6 +643,7 @@ async function apply(b, now) {
   }
   const [pgRow] = await all(`pricing_guide?select=dagvinna_rate,eftirvinna_rate,vsk_pct&worksite_name=eq.${encodeURIComponent(ws)}`).catch(() => [null]);
   const pg = pgRow || {};
+  const sj = await verktaxti(all, ws, pg, await all(`invoice_drafts?select=work_month,status,rate_dagvinna,rate_eftirvinna&worksite_name=eq.${encodeURIComponent(ws)}`));
 
   const patch = { updated_by: 'drog-stod' };
   const applied = { tegund, ws, wm };
@@ -651,8 +653,8 @@ async function apply(b, now) {
     if (!dv && !ev) return P.json(400, { error: 'Klukkustundir vantar' });
     patch.hours_dagvinna = r2(num(d.hours_dagvinna) + dv);
     patch.hours_eftirvinna = r2(num(d.hours_eftirvinna) + ev);
-    patch.rate_dagvinna = num(d.rate_dagvinna) || num(pg.dagvinna_rate) || 9951;
-    patch.rate_eftirvinna = num(d.rate_eftirvinna) || num(pg.eftirvinna_rate) || 14927;
+    patch.rate_dagvinna = num(d.rate_dagvinna) || sj.dv;
+    patch.rate_eftirvinna = num(d.rate_eftirvinna) || sj.ev;
     applied.klst = dv; applied.ev_klst = ev; recompute = true;
   } else if (tegund === 'efni') {
     const e = b.efni || {};
@@ -679,8 +681,8 @@ async function apply(b, now) {
     // afsláttur, vsk. Fast verð yfirríður og bakreiknar nettó.
     const dvH = patch.hours_dagvinna != null ? patch.hours_dagvinna : num(d.hours_dagvinna);
     const evH = patch.hours_eftirvinna != null ? patch.hours_eftirvinna : num(d.hours_eftirvinna);
-    const dvR = patch.rate_dagvinna || num(d.rate_dagvinna) || num(pg.dagvinna_rate) || 9951;
-    const evR = patch.rate_eftirvinna || num(d.rate_eftirvinna) || num(pg.eftirvinna_rate) || 14927;
+    const dvR = patch.rate_dagvinna || num(d.rate_dagvinna) || sj.dv;
+    const evR = patch.rate_eftirvinna || num(d.rate_eftirvinna) || sj.ev;
     const mat = patch.materials_total != null ? patch.materials_total : num(d.materials_total);
     const fixed = patch.fixed_total != null ? patch.fixed_total : num(d.fixed_total);
     const vsk = num(d.vsk_pct) || num(pg.vsk_pct) || 24;

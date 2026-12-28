@@ -30,13 +30,15 @@ async function rgOpenWorkcenter(project, allSites, months){
   document.getElementById('wc-close').onclick = closeModal;
   const $body = document.getElementById('wc-body');
 
-  let pricing = {}, custInfo = {};
+  let pricing = {}, custInfo = {}, taxti = BhTaxtar.fyrir(null, []);
   try {
-    const [pr, cr] = await Promise.all([
+    const [pr, cr, dr] = await Promise.all([
       fetch(`/api/pricing-guide?worksite=${encodeURIComponent(project)}`).then(r => r.ok ? r.json() : ({})),
       customer ? fetch(`/api/customer-info?name=${encodeURIComponent(customer)}`).then(r => r.ok ? r.json() : ({})) : Promise.resolve({}),
+      fetch(`/api/invoice-drafts?worksite=${encodeURIComponent(project)}`).then(r => r.ok ? r.json() : ({})).catch(() => ({})),
     ]);
     pricing = pr || {};
+    taxti = BhTaxtar.fyrir(pricing, dr.rows, Object.keys(w.monthly || {}).filter(m => w.monthly[m] > 0));   // Verðskrá → síðustu drög → sjálfgefið
     custInfo = cr || {};
   } catch(e){ /* ignore — show empty editable form */ }
 
@@ -56,8 +58,8 @@ async function rgOpenWorkcenter(project, allSites, months){
           </select></label>
         </div>
         <div class="wc-row">
-          <label>Dagvinna kr/klst<input type="number" id="wc-dv" value="${pricing.dagvinna_rate ?? 9951}" step="50"></label>
-          <label>Yfirvinna kr/klst<input type="number" id="wc-ev" value="${pricing.eftirvinna_rate ?? 14927}" step="50"></label>
+          <label>Dagvinna kr/klst<input type="number" id="wc-dv" value="${pricing.dagvinna_rate ?? taxti.dv}" step="50"></label>
+          <label>Yfirvinna kr/klst<input type="number" id="wc-ev" value="${pricing.eftirvinna_rate ?? taxti.ev}" step="50"></label>
         </div>
         <div class="wc-row">
           <label>Akstur km kr<input type="number" id="wc-km" value="${pricing.akstur_km_rate ?? 186}" step="10"></label>

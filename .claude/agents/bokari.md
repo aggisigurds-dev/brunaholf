@@ -28,7 +28,7 @@ Rukkanleg dagvinna = Σ tímar − Σ hádegismatur − afsláttur
 Hádegismatur er 0,5-dálkurinn í Tímaveru-útflutningnum. Afsláttur er handvirk
 leiðrétting neðst.
 
-**Taxtar (án vsk):** sjálfgefið **9.951** dagvinna / **14.927** eftirvinna ·
+**Taxtar (án vsk):** sjálfgefið á NÝ verk **10.951** dagvinna / **16.426** eftirvinna (+50%, Agnar 28.12.2026; ein regla í `js/taxtar.js`: Verðskrá → síðustu drög → sjálfgefið; eldri verk án skráðs taxta halda 9.951 / 14.927, og mat á liðnum mánuðum líka) ·
 Fjallaböðin Þjórsárdal **9.300 / 13.950**. Taxtar eru **per verkstað** — flettu alltaf
 upp, ekki gera ráð fyrir sjálfgefnu.
 
@@ -220,7 +220,8 @@ Rates are **per worksite** — confirmed examples so far (from
 real Efnislisti xlsx files):
 | Worksite | Dagvinna | Eftirvinna |
 |---|---|---|
-| Default | 9.951 kr | 14.927 kr |
+| Default (ný verk frá des. 2026) | 10.951 kr | 16.426 kr |
+| Default (eldri verk) | 9.951 kr | 14.927 kr |
 | Fjarðagata (Feb 2026 invoice) | 9.951 kr | 14.927 kr |
 | Fjallaböðin Þjórsárdal | 9.300 kr | 13.950 kr |
 

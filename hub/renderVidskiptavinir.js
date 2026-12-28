@@ -1410,9 +1410,9 @@ function renderVidskiptavinir(t) {
     box.querySelectorAll('[data-vk-skrataxta]').forEach(b => b.addEventListener('click', () => {
       // wireDetail sér hvorki d, kt né addr úr loadDetail — lesið úr VKDETAIL (sama svar) með sömu forgangsröð.
       const dd = VKDETAIL[name] || {}, ii = dd.info || {};
-      const w = b.dataset.vkSkrataxta || '', t = (dd.sidasti_taxti || {})[w] || null;
+      const w = b.dataset.vkSkrataxta || '', t = (dd.sidasti_taxti || {})[w] || null, fy = (dd.taxti_fyrri || {})[w] || {};   // fy: ósend drög eða eldra verk
       const kt0 = kennitalaFyrir(name, ii) || dd.kt || ((dd.map || []).find(m => m.kt_greidanda) || {}).kt_greidanda || '', addr0 = heimilisfangFyrir(name, ii) || '';
-      openModal(null, name, { worksite_name: w, dagvinna_rate: t && t.dv, eftirvinna_rate: t && t.ev,
+      openModal(null, name, { worksite_name: w, dagvinna_rate: t ? t.dv : fy.dv, eftirvinna_rate: t ? (t.ev || BhTaxtar.yfirvinna(t.dv)) : fy.ev,
         kennitala: kt0 || (t && t.kennitala) || '', heimilisfang: addr0 || (t && t.heimilisfang) || '',
         skyring: t ? 'Taxtinn er forfylltur úr síðasta senda reikningi' + (t.work_month ? ' (' + String(t.work_month).slice(5) + '/' + String(t.work_month).slice(0, 4) + ')' : '') + ' — breyttu ef samið var um annað.' : '' });
     }));
@@ -1469,7 +1469,7 @@ function renderVidskiptavinir(t) {
     const d = w || {
       worksite_name:'', customer_name: defaultCustomer||'',
       kennitala:'', heimilisfang:'',
-      dagvinna_rate:9951, eftirvinna_rate:14927,
+      dagvinna_rate:BhTaxtar.DV, eftirvinna_rate:BhTaxtar.EV,   // ný verk (js/taxtar.js)
       eftirvinna_leyfid:true, eftirvinna_threshold_per_day:8,
       lunch_fradrattur_h:0, verkfaeragjald:false,
       smahlutagjald_per_h:137, vsk_pct:24, source:'timavera', notes:''
@@ -1504,7 +1504,7 @@ function renderVidskiptavinir(t) {
       <div class="vk-sect-lbl">Taxtasetning</div>
       ${isNew && forfyll && forfyll.skyring ? '<p style="font-size:11px;color:var(--ink3);margin:0 0 6px">' + escapeHtml(forfyll.skyring) + '</p>' : ''}
       <div class="vk-row2">
-        <div class="vk-field"><label>Dagvinna (kr/klst)</label><input id="vkm-dv" type="number" value="${d.dagvinna_rate||9951}"></div>
+        <div class="vk-field"><label>Dagvinna (kr/klst)</label><input id="vkm-dv" type="number" value="${d.dagvinna_rate||BhTaxtar.ELDRI_DV}"></div>
         <div class="vk-field"><label>VSK %</label><input id="vkm-vsk" type="number" value="${d.vsk_pct||24}"></div>
       </div>
       <div class="vk-toggle">
@@ -1513,7 +1513,7 @@ function renderVidskiptavinir(t) {
       </div>
       <div id="vkm-ev-wrap" ${!evOk?'style="display:none"':''}>
         <div class="vk-row2">
-          <div class="vk-field"><label>Yfirvinna (kr/klst)</label><input id="vkm-ev" type="number" value="${d.eftirvinna_rate||14927}"></div>
+          <div class="vk-field"><label>Yfirvinna (kr/klst)</label><input id="vkm-ev" type="number" value="${d.eftirvinna_rate||BhTaxtar.yfirvinna(d.dagvinna_rate||BhTaxtar.ELDRI_DV)}"></div>
           <div class="vk-field"><label>Þröskuldur klst/dag (sjálfgefið 8)</label><input id="vkm-evth" type="number" step="0.5" value="${d.eftirvinna_threshold_per_day!=null?d.eftirvinna_threshold_per_day:8}"></div>
         </div>
       </div>

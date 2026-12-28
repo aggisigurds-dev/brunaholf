@@ -144,8 +144,8 @@ async function renderVerdskra(t){
             <option value="fixed"    ${src==='fixed'?'selected':''}>fixed</option>
           </select>
         </td>
-        <td><input class="vs-input" type="number" data-f="dagvinna_rate"     value="${r.dagvinna_rate||''}" placeholder="9951"></td>
-        <td><input class="vs-input" type="number" data-f="eftirvinna_rate"   value="${r.eftirvinna_rate||''}" placeholder="14927"></td>
+        <td><input class="vs-input" type="number" data-f="dagvinna_rate"     value="${r.dagvinna_rate||''}" placeholder="${BhTaxtar.DV}"></td>
+        <td><input class="vs-input" type="number" data-f="eftirvinna_rate"   value="${r.eftirvinna_rate||''}" placeholder="${BhTaxtar.EV}"></td>
         <td><input class="vs-input" type="number" data-f="akstur_km_rate"    value="${r.akstur_km_rate||''}" placeholder="186"></td>
         <td><input class="vs-input" type="number" data-f="akstur_ferd_rate"  value="${r.akstur_ferd_rate||''}" placeholder="4000"></td>
         <td><input class="vs-input" type="number" data-f="smahlutagjald_per_h" value="${r.smahlutagjald_per_h ?? ''}" placeholder="137"></td>

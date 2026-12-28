@@ -703,9 +703,11 @@ async function renderGerdReikninga(t){
 
   function rateFor(name){
     const pg = PG[name] || {};
+    const taxti = BhTaxtar.fyrir(pg, Object.values(DRAFTS).filter(d => d.worksite_name === name),
+      Object.entries((WS.find(w => w.project === name) || {}).monthly || {}).filter(e => e[1] > 0).map(e => e[0]));   // Verðskrá → síðustu drög → sjálfgefið (js/taxtar.js)
     return {
-      dv: Number(pg.dagvinna_rate)||9951,
-      ev: Number(pg.eftirvinna_rate)||14927,
+      dv: taxti.dv,
+      ev: taxti.ev,
       km: Number(pg.akstur_km_rate)||GR_KM,
       ferd: Number(pg.akstur_ferd_rate)||GR_FERD,
       sma: (pg.smahlutagjald_per_h == null ? GR_SMA : Number(pg.smahlutagjald_per_h)), // explicit 0 = ekkert smáhlutagjald (t.d. Fjallaböðin)
@@ -924,7 +926,7 @@ async function renderGerdReikninga(t){
     const estTotal = estTim + estNlsh;
 
     $host.innerHTML = `
-      ${pgFailed ? grMoneyWarn('Verðskrá náðist ekki — sjálfgefnir taxtar (9.951/14.927) hefðu verið notaðir, svo áætlaðar upphæðir eru faldar (⚠ óviss) því þær gætu verið rangar. Ýttu á „↻ Sækja" til að reyna aftur.') : ''}
+      ${pgFailed ? grMoneyWarn('Verðskrá náðist ekki — sjálfgefnir taxtar hefðu verið notaðir, svo áætlaðar upphæðir eru faldar (⚠ óviss) því þær gætu verið rangar. Ýttu á „↻ Sækja" til að reyna aftur.') : ''}
       <div class="gr-summary">
         <div class="gr-sum-cell"><span class="gr-sum-l">Áætlað unnið · ${monthLabel(month)}</span><span class="gr-sum-v" style="color:#a9c6e6" title="Tímavera verkstaðir ${fmt(estTim)} kr${estNlsh?(' + Landsspítalinn (Ajour) '+fmt(estNlsh)+' kr'):''}">${pgFailed?'⚠ óviss':fmt(estTotal)+' kr'}</span></div>
         <div class="gr-sum-cell"><span class="gr-sum-l">Vistað m. vsk · ${monthLabel(month)}</span><span class="gr-sum-v">${fmt(savedTotal)} kr</span></div>

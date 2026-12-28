@@ -1477,6 +1477,7 @@ header.topbar .fab-screenshot{background:var(--obsidian-bg);box-shadow:var(--obs
 <script src="/js/afkost.js?v=20261014b" defer></script>
 <script src="/js/tima-flokkar.js?v=20261213a"></script>
 <script src="/js/vidbot-regla.js?v=20261216b"></script>
+<script src="/js/taxtar.js?v=20261228a"></script>
 <script src="/js/timagreining.js?v=20261219a" defer></script>
 <script src="/js/nlsh-sections.js?v=20261225c" defer></script>
 <script src="/js/nlsh-stada.js?v=20261225c" defer></script>
@@ -2299,8 +2300,8 @@ const RG_TEKJUR_URL   = 'https://docs.google.com/spreadsheets/d/1cv3Q3UFXMR0D3Kr
 // Source: per-worksite Efnislisti xlsx templates. Default used for
 // any worksite not in this map. Add overrides as you find them in
 // the templates.
-const RG_DEFAULT_RATE_DV = 9951;
-const RG_DEFAULT_RATE_EV = 14927;
+const RG_DEFAULT_RATE_DV = 10951;   // ný verk (28.12.2026) — sama og DV/EV í js/taxtar.js, prófað í test/taxtar.test.js
+const RG_DEFAULT_RATE_EV = 16426;
 const RG_RATES = {
   'Fjallaböðin Þjórsárdal': { dv: 9300,  ev: 13950 },
   // 'Fjarðagata':            { dv: 9951,  ev: 14927 },  // confirmed default

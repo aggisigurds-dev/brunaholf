@@ -79,7 +79,10 @@ async function renderKrofuyfirlit(t){
   const isGata = name => /landsspítal|landsspital|nlsh|heklu|dalvegur 30/i.test(name||'');
   const NON_BILLABLE = /almennt|veikindi|sick|work at home|kaffi|fundir|orlof|frí|slökkvit|slokkvit/i;
   let PG = {};
-  function rateFor(name){ const pg=PG[name]||{}; return { dv:Number(pg.dagvinna_rate)||9951, vsk:Number(pg.vsk_pct)||24, customer:pg.customer_name||'' }; }
+  // Verðskrá → síðustu drög verksins → sjálfgefið (js/taxtar.js)
+  const taxtiFyrir = name => BhTaxtar.fyrir(PG[name], Object.values(REVIEWS).filter(d => d.worksite_name === name),
+    Object.keys(HOURS).filter(k => HOURS[k] > 0 && k.startsWith(name + '|')).map(k => k.slice(name.length + 1)));
+  function rateFor(name){ const pg=PG[name]||{}; return { dv:taxtiFyrir(name).dv, vsk:Number(pg.vsk_pct)||24, customer:pg.customer_name||'' }; }
 
   const MNAMES = ['jan.','feb.','mars','apríl','maí','júní','júlí','ágúst','sept.','okt.','nóv.','des.'];
   const monthLbl = ym => { if(!ym) return ''; const [y,m]=String(ym).split('-'); return (MNAMES[+m-1]||m)+' '+y; };
@@ -360,12 +363,12 @@ async function renderKrofuyfirlit(t){
       fetch('/api/redder-invoices',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
     ]);
     state.pgFailed = pgFail; state.wsFailed = wsFail; state.nlFailed = nlFail;
-    // Verðskrá náðist ekki → sjálfgefnir taxtar (9.951/14.927) hefðu skekkt hverja
+    // Tímar per (verkstaður|mánuður) úr öllum verkstöðum (fyrir Ósendar-reitina og taxtiFyrir — líka þótt Verðskrá bregðist).
+    HOURS = {}; for(const w of (ws.worksites||[])) for(const [m,h] of Object.entries(w.monthly||{})) HOURS[w.project+'|'+m] = h;
+    // Verðskrá náðist ekki → sjálfgefnir taxtar hefðu skekkt hverja
     // áætlun → EKKI sýna tilbúnar tölur; fela þrep 3 og láta bannerinn útskýra.
     if(pgFail){ PG = {}; return groupTier3([]); }
     PG = {}; for(const r of (pg.rows||[])) PG[r.worksite_name] = r;
-    // Tímar per (verkstaður|mánuður) úr öllum verkstöðum (fyrir Ósendar-reitina).
-    HOURS = {}; for(const w of (ws.worksites||[])) for(const [m,h] of Object.entries(w.monthly||{})) HOURS[w.project+'|'+m] = h;
     // Redder-efniskostnaður per (verkstaður|mánuður).
     REDDER = {}; for(const g of (((rd&&rd.summary)||{}).by_worksite_month||[])) REDDER[g.worksite+'|'+g.month] = g.total_m_vsk;
     const draftKeys = new Set((state.data && state.data.draftKeys) || []);
@@ -755,7 +758,7 @@ async function renderKrofuyfirlit(t){
     // Viðbótardrag („… · viðbót") á engar Tímaveru-færslur undir sínu nafni — tímarnir standa á drögunum sjálfum.
     const vbDr = (window.BhVidbot && window.BhVidbot.grunnur(ws)) ? REVIEWS[ws+'|'+wm] : null;
     const pg=PG[ws]||{};
-    const rate = Number(pg.dagvinna_rate)||9951;
+    const rate = taxtiFyrir(ws).dv;
     const vsk = Number(pg.vsk_pct)||24;
     /* 15.10.2026 — Agnar: „stendur bara 6.43 tímar undir kringlunni núna".
      *
@@ -1296,7 +1299,7 @@ async function renderKrofuyfirlit(t){
     const box = $view.querySelector('.kyf-warn'); if(!box) return;
     const msgs = [];
     for(const m of ((state.data && state.data.warnings) || [])) if(m) msgs.push(String(m));
-    if(state.pgFailed) msgs.push('Verðskrá náðist ekki — sjálfgefnir taxtar (9.951/14.927) hefðu verið notaðir, svo „Áunnið"-áætlanir eru faldar því þær gætu verið rangar.');
+    if(state.pgFailed) msgs.push('Verðskrá náðist ekki — sjálfgefnir taxtar hefðu verið notaðir, svo „Áunnið"-áætlanir eru faldar því þær gætu verið rangar.');
     else if(state.wsFailed) msgs.push('Verkstaða-gögn náðust ekki — „Áunnið"-áætlanir gætu verið ófullkomnar.');
     if(state.nlFailed) msgs.push('Staðan á Landspítalanum náðist ekki — hún vantar í „Áunnið" og „Samtals í pípunni". Ýttu á „↻ Sækja" til að reyna aftur.');
     if(!msgs.length){ box.innerHTML = ''; return; }
@@ -1468,7 +1471,7 @@ async function renderKrofuyfirlit(t){
     return j;
   }
   const kyTaxtaAth = s => (s && (s.stofnud||[]).length && s.taxti_ur === 'sjalfgefinn')
-    ? '<br><span style="opacity:.85">Athugaðu taxtann: verkið er hvorki í Verðskrá né á eldri reikningi, svo sjálfgefinn 9.951 kr/klst var notaður.</span>' : '';
+    ? '<br><span style="opacity:.85">Athugaðu taxtann: verkið er hvorki í Verðskrá né á eldri reikningi, svo sjálfgefinn taxti, ' + fmtKr(s.stofnud[0].taxti) + '/klst, var notaður.</span>' : '';
   // Lítil tilkynning neðst á skjánum — hverfur sjálf, lokast við smell. Stöðvar ekkert (engin alert-gluggi).
   function kyTilkynna(html, villa){
     const gamalt = document.getElementById('ky-tilkynning'); if(gamalt) gamalt.remove();
@@ -1605,11 +1608,11 @@ async function renderKrofuyfirlit(t){
       + '<div style="border-top:1px solid var(--line-2);margin:4px 0 12px"></div>'
       + '<div style="' + grid2 + '">'
       +   '<div><label style="' + lbl + '">Klst dagvinna</label><input id="_nv-dvh" inputmode="decimal" placeholder="0" style="' + fld + '"></div>'
-      +   '<div><label style="' + lbl + '">Taxti dagvinnu</label><input id="_nv-dvr" inputmode="numeric" value="9951" style="' + fld + '"></div>'
+      +   '<div><label style="' + lbl + '">Taxti dagvinnu</label><input id="_nv-dvr" inputmode="numeric" value="' + BhTaxtar.DV + '" style="' + fld + '"></div>'
       + '</div>'
       + '<div style="' + grid2 + '">'
       +   '<div><label style="' + lbl + '">Klst eftirvinna</label><input id="_nv-evh" inputmode="decimal" placeholder="0" style="' + fld + '"></div>'
-      +   '<div><label style="' + lbl + '">Taxti eftirvinnu</label><input id="_nv-evr" inputmode="numeric" value="14927" style="' + fld + '"></div>'
+      +   '<div><label style="' + lbl + '">Taxti eftirvinnu</label><input id="_nv-evr" inputmode="numeric" value="' + BhTaxtar.EV + '" style="' + fld + '"></div>'
       + '</div>'
       + '<div style="' + grid2 + '">'
       +   '<div><label style="' + lbl + '">Efniskostnaður <span style="' + hint + '">· án vsk</span></label><input id="_nv-mat" inputmode="numeric" placeholder="0" style="' + fld + '"></div>'
@@ -1653,8 +1656,23 @@ async function renderKrofuyfirlit(t){
     }
     ['_nv-dvh','_nv-dvr','_nv-evh','_nv-evr','_nv-mat','_nv-fix','_nv-ws'].forEach(id=> $(id).addEventListener('input', mala));
     // Þekktur verkstaður úr Verðskránni → greiðandi, kt og taxtar fyllast sjálf.
+    // Verk utan Verðskrár: síðasti taxti úr eldri drögum, annars sjálfgefinn — nema taxtinn hafi verið sleginn inn.
+    ['_nv-dvr','_nv-evr'].forEach(id => $(id).addEventListener('input', ()=>{ $(id).dataset.handvirkt = '1'; }));
+    const fyllaTaxta = ()=>{
+      const wsN = ($('_nv-ws').value||'').trim(); if(!wsN) return;
+      const t = taxtiFyrir(wsN);
+      if(!$('_nv-dvr').dataset.handvirkt) $('_nv-dvr').value = Math.round(t.dv);
+      if(!$('_nv-evr').dataset.handvirkt) $('_nv-evr').value = Math.floor(t.ev);
+      mala();
+    };
+    // Verðskrá og tímar hlaðast í bakgrunni: sé glugginn opnaður á undan þeim er taxtinn endurreiknaður þegar þau koma, og
+    // Stofna bíður eftir þeim (mest 10 sek.) — annars fengi eldra verk taxta nýrra verka.
+    const gognKlar = () => state.t3ok || Object.keys(HOURS).length > 0;
+    const bidaGagna = (async ()=>{ for(let i=0; i<40 && !gognKlar() && bg.isConnected; i++) await new Promise(r=>setTimeout(r,250)); if(bg.isConnected) fyllaTaxta(); })();
     $('_nv-ws').addEventListener('change', ()=>{
-      const p = pgRows[($('_nv-ws').value||'').trim()]; if(!p) { mala(); return; }
+      const wsN = ($('_nv-ws').value||'').trim();
+      fyllaTaxta();
+      const p = pgRows[wsN]; if(!p) { mala(); return; }
       if(p.customer_name && !$('_nv-cust').value) $('_nv-cust').value = p.customer_name;
       if(p.kennitala && !$('_nv-kt').value) $('_nv-kt').value = p.kennitala;
       if(Number(p.dagvinna_rate)>0) $('_nv-dvr').value = Math.round(Number(p.dagvinna_rate));
@@ -1675,8 +1693,9 @@ async function renderKrofuyfirlit(t){
       $('_nv-err').style.display = 'none';
       if(!ws){ villa('Verkstaður má ekki vera tómur.'); $('_nv-ws').focus(); return; }
       if(!/^\d{4}-\d{2}$/.test(month)){ villa('Veldu gildan mánuð.'); return; }
-      const t = tolur();
       const fyrri = btn.textContent; btn.disabled = true; btn.textContent = '⏳ Stofnar…';
+      await bidaGagna;
+      const t = tolur();
       try{
         const r = await fetch('/api/invoice-drafts', { method:'POST', headers:{'Content-Type':'application/json'},
           body: JSON.stringify({

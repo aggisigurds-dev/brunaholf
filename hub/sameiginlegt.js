@@ -1539,16 +1539,15 @@ function renderSpurningar(t){
   load();
 }
 //§ rgRateFor
-function rgRateFor(project){
+function rgRateFor(project, monthly){
   // 1. Prefer rates from the pricing_guide table (live, editable per worksite)
   const pg = (window.__rgPricingGuide || {})[project];
-  if(pg && (pg.dagvinna_rate || pg.eftirvinna_rate)){
-    return {
-      dv: Number(pg.dagvinna_rate)   || RG_DEFAULT_RATE_DV,
-      ev: Number(pg.eftirvinna_rate) || RG_DEFAULT_RATE_EV,
-    };
+  const drog = (window.__rgDrog || []).filter(d => d.worksite_name === project);
+  // 2. Síðustu drög verksins, svo sjálfgefið (js/taxtar.js) — eldri verk utan Verðskrár halda sínum taxta
+  if(window.BhTaxtar && ((pg && (pg.dagvinna_rate || pg.eftirvinna_rate)) || drog.length || monthly)){
+    const t = BhTaxtar.fyrir(pg, drog, Object.keys(monthly || {}).filter(m => monthly[m] > 0)); return { dv: t.dv, ev: t.ev };
   }
-  // 2. Fall back to the hardcoded map (only used until pricing_guide is loaded)
+  // 3. Fall back to the hardcoded map (only used until pricing_guide is loaded)
   return RG_RATES[project] || { dv: RG_DEFAULT_RATE_DV, ev: RG_DEFAULT_RATE_EV };
 }
 //§ loadDataSources
@@ -1689,7 +1688,7 @@ function rgOpenCalculator(project, allSites, months){
     const hr = (w.monthly||{})[ym] || 0;
     if(hr > 0 && !invByMonth[ym]) { defaultMonth = ym; break; }
   }
-  const rates = rgRateFor(project);
+  const rates = rgRateFor(project, w.monthly);
   const fmt = n => Math.round(n||0).toLocaleString('is-IS');
 
   const html = `

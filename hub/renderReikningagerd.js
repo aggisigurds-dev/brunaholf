@@ -90,13 +90,14 @@ function renderReikningagerd(t){
     setMeta('Sækir…');
     if($refresh){ $refresh.disabled = true; $refresh.classList.add('loading'); }
     try{
-      const [r, drR, efR, pgR, rdR, ubR] = await Promise.all([
+      const [r, drR, efR, pgR, rdR, ubR, adR] = await Promise.all([
         cachedFetch('/api/worksites?year=combined'),
         cachedFetch('/api/invoice-drafts?status=invoiced').catch(() => null),
         cachedFetch('/api/efnislisti-docs').catch(() => null),
         cachedFetch('/api/pricing-guide').catch(() => null),
         cachedFetch('/api/redder-invoices').catch(() => null),
         cachedFetch('/api/unbilled-hours').catch(() => null),
+        cachedFetch('/api/invoice-drafts').catch(() => null),   // öll drög: síðasti taxti verks utan Verðskrár (rgRateFor)
       ]);
       // Build pricing_guide map → window-global so rgRateFor() can read it
       if (pgR && pgR.ok) {
@@ -106,6 +107,7 @@ function renderReikningagerd(t){
           window.__rgPricingGuide[row.worksite_name] = row;
         }
       }
+      if (adR && adR.ok) window.__rgDrog = (await adR.json()).rows || [];
       if(!r.ok) throw new Error('HTTP '+r.status);
       lastData = await r.json();
       // Build worksite → unbilled klst (running balance shown in last column)
@@ -223,7 +225,7 @@ function renderReikningagerd(t){
     const gata = isGata(project);
     const projAttr = escapeAttr(project);
     const customer = (w.mapped_customers||[])[0] || '';
-    const rates = rgRateFor(project);
+    const rates = rgRateFor(project, w.monthly);
     // Build /reikningur deep link with most-recent month-with-hours-but-no-invoice
     let efnisMonth = '', efnisHours = 0;
     for(let i = months.length-1; i >= 0; i--){
@@ -325,7 +327,7 @@ function renderReikningagerd(t){
             const cellCls = inv?.anyOpen ? ' rg-attn' : (needsBill ? ' rg-needs-bill' : '');
             // Always show hours when present, plus a rough kr estimate (hours × rate × 1.24)
             // so even months without an invoice surface their value at a glance.
-            const rates = rgRateFor(w.project);
+            const rates = rgRateFor(w.project, w.monthly);
             const rateSource = (window.__rgPricingGuide||{})[w.project] ? 'pricing_guide' : (RG_RATES[w.project] ? 'hardcoded' : 'default');
             const estKr = !isAjour ? Math.round(monthHours * rates.dv * 1.24) : 0;
             const hoursLabel = !isAjour && monthHours > 0

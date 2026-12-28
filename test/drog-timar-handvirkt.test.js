@@ -38,7 +38,7 @@ function heimur() {
       // Egilsgata14 okt: utan Verðskrár
       f('2026-10-05', 'jon', 'Egilsgata14', 6),
       // Splunkunýtt verk: hvorki Verðskrá né eldri drög
-      f('2026-10-06', 'jon', 'Nýverk 9', 5),
+      f('2026-10-06', 'jon', 'Nýverk 9', 5), f('2026-12-29', 'jon', 'Nýverk 10', 5),
     ],
   };
 }
@@ -125,7 +125,10 @@ test('splunkunýtt verk: sjálfgefinn taxti merktur, drög stofnuð án greiðan
   const h = heimur(); stub(h);
   const ut = await D.stofnaHandvirkt({ worksite: 'Nýverk 9', months: ['2026-10'] });
   assert.equal(ut.taxti_ur, 'sjalfgefinn'); assert.equal(ut.greidandi, null); assert.equal(ut.stofnud.length, 1);
-  assert.equal(h.drafts.find((x) => x.worksite_name === 'Nýverk 9').rate_dagvinna, 9951);
+  assert.equal(h.drafts.find((x) => x.worksite_name === 'Nýverk 9').rate_dagvinna, 9951, 'tímar fyrir des. 2026 = eldra verk');
+  await D.stofnaHandvirkt({ worksite: 'Nýverk 10', months: ['2026-12'] });
+  const n = h.drafts.find((x) => x.worksite_name === 'Nýverk 10');
+  assert.deepEqual([n.rate_dagvinna, n.rate_eftirvinna], [10951, 16426], 'nýtt verk frá des. 2026');
 });
 
 test('gata-verk, fast verð, engir tímar og vöntun á viðföngum: ekkert stofnað', async () => {
