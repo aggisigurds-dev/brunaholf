@@ -29,7 +29,10 @@ tíðni per ferli og verður gult þegar ferli er komið á tíma. Þegar ferli 
 Lyklar: `bord-uppfaersla`, `reikningalota`, `lotu-uttekt`, `agenta-samstilling`, `rannsoknarhamur`, `uttekt-audit`,
 `rekstrarfelog-parun`, `gata-manadarlok`, `lista-uttekt`, `allsherjar-uttekt`, `sannreyna-fyrirtaeki`,
 `profa-fyrir-birtingu`, `stadfesting-brunalokana`. Hálfkláruð keyrsla er EKKI skráð sem keyrð.
-`rannsoknarhamur` á enga skill-skrá í repóunum: agentaskráin segir hana global (`~/.claude/skills`), en hún fannst ekki á þessari vél 24.12.2026.
+`rannsoknarhamur` á enga skill-skrá í repóunum: hún er global (`~/.claude/skills`, til á skrifstofuvélinni, mælt 28.12.2026).
+
+**Skills repóanna tveggja, 61 alls (28.12.2026):** listinn er ekki handskrifaður hér. Hann stendur í agentaskránni
+(`data/agents-registry.json`, `type: "skill"`), í 📖-glugganum og neðst í Claude-skipunum.
 
 ## Dagleg yfirsýn — morgunrútínan
 
@@ -52,7 +55,7 @@ Lyklar: `bord-uppfaersla`, `reikningalota`, `lotu-uttekt`, `agenta-samstilling`,
 |---|---|---|
 | `js/jarvis-voice.js` | `AGENTS` — raddirnar (Fish voice_id + fallback) | 16 |
 | `netlify/functions/svid-status.js` | `SVID` — takkarnir/sviðin með söfnurum | 13 |
-| `jarvis.html` roster | Lifandi listi úr `data/agentar-stada.json`; handskrifaði listinn er bakfall ef sóknin fellur | sjá skrána |
+| `jarvis.html` roster | **Fjöldinn** (haus spjaldsins, miðjan, Claude-skipanir) kemur alls staðar úr `js/agents-registry.js`; **staðan** per agent úr `data/agentar-stada.json`; handskrifaði listinn er bakfall ef sóknin fellur | sjá skrána |
 | `docs/AGENTASKRA.md` | Kanónísk áhöfn (spegluð úr slokkvitaeki) | 44 raðir |
 
 **Talið í skránum sjálfum 24.12.2026** (leiðrétt 24.12.2026: hér stóð „15 · 12 · 23“ í töflunni og „`AGENTS` 21 rödd og `SVID` 14 svið (16.10.2026), `docs/AGENTASKRA.md` 42 raðir“ hér, roster „16 HUD + 6 án sætis + villuleit“ og línunúmerið „jarvis-voice.js:21-117“). Agentar á diski eru 57 í repóunum þremur; `dolph-lundgren`, `randy-couture`, `terry-crews` og `wesley-snipes` vantar í agentaskrána. Teldu aftur áður en tala er notuð.
@@ -295,7 +298,7 @@ Agnar biður um íslensku; upplesturinn á jarvis.html er alltaf enska.
 
 ## Nýtt úr Charlize og lotum (28.10.2026)
 
-- **Sérfræðingar-spjaldið og agentaskráin.** Spjaldið sjálft les lifandi stöðu úr `data/agentar-stada.json` (skrifað daglega af `slokkvitaeki/tools/audit-agentar.cjs --json`) og er óbreytt. Ofan á það bætist 📖 „Agentaskráin“: gluggi úr `js/agents-registry.js` (býr til `node tools/build-agents-registry.cjs` úr `.claude/agents` + `.claude/skills` + `agents-meta.json` (í tools-möppunni); lýsing, kveikjuorð, dagsetning síðustu breytingar) og smellur á röð í spjaldinu opnar hann. Breyttu agent-skrá → keyrðu byggjarann (hann endurskrifar líka kveikjutöfluna neðst í `docs/TRIGGERS.md`). Agnar skrifar athugasemdir við hvern agent í glugganum; þær vistast í `agent_notes` (`/api/agent-notes`, status `nytt`/`tekid_inn`) — skill `agent-athugasemdir` vinnur þær inn í skrána og merkir `tekid_inn`. [lota 2ef635f0]
+- **Sérfræðingar-spjaldið og agentaskráin.** Spjaldið sjálft les lifandi stöðu úr `data/agentar-stada.json` (mælt í sömu keyrslu og agentaskráin, `tools/build-agents-registry.cjs`, síðan 28.12.2026; auto-sync sem skrifaði hana daglega dó 09.12) en fjöldann úr agentaskránni; agentar og skills sem stöðumælingin nær ekki til (Kjarni, innflutt, á vélunum) standa í hópnum „Án mælingar“. Byggjarann á að keyra með `SL_REPO` og `KJ_REPO` á NÝJASTA eintak: gamalt eintak af Kjarna felldi 21 síðu úr síðukortinu þegjandi (28.12.2026). Próf: `test/agentatolur-ein-heimild.test.js`. Ofan á það bætist 📖 „Agentaskráin“: gluggi úr `js/agents-registry.js` (býr til `node tools/build-agents-registry.cjs` úr `.claude/agents` + `.claude/skills` + `agents-meta.json` (í tools-möppunni); lýsing, kveikjuorð, dagsetning síðustu breytingar) og smellur á röð í spjaldinu opnar hann. Breyttu agent-skrá → keyrðu byggjarann (hann endurskrifar líka kveikjutöfluna neðst í `docs/TRIGGERS.md`). Agnar skrifar athugasemdir við hvern agent í glugganum; þær vistast í `agent_notes` (`/api/agent-notes`, status `nytt`/`tekid_inn`) — skill `agent-athugasemdir` vinnur þær inn í skrána og merkir `tekid_inn`. [lota 2ef635f0]
 - Beiðnir um rukkanir fara SJÁLFKRAFA til `rukkari` (ekki bíða eftir að Agnar útskýri félögin, flæðin, afslættina eða póstinn); Sara veit heildarlistann yfir skýrslur sem eiga eftir að fara og Rukkarinn spyr hana fyrst. [C#400][C#401]
 - Athugasemd frá slökkviliðinu (SHS: merkingar, brunaáætlun, frestur) → skill `arnold`: kynna sér málið á netinu og gera uppkast að svari og skjölum. Arnold er líka röddin á `oryggi`-sviðinu — ekki rugla saman. [lota 6db7868a]
 - Agnar eyðir of miklum tíma í að endurtaka sig og tvítékka: lestu Charlize og skjölin sjálfur og skráðu lærdóm og vinnuleiðir í agent-skrána í stað þess að spyrja um það sem þegar er skráð. [lota 2b47ca79]

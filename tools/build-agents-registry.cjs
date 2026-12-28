@@ -386,6 +386,15 @@ if (!pages.length) {
 }
 writeBlock(path.join(BH, 'docs', 'AGENTASKRA.md'), '<!-- SIDUKORT:BEGIN -->', '<!-- SIDUKORT:END -->', skLines);
 
+/* Staða Sérfræðingar-spjaldsins (data/agentar-stada.json) er mæld í sömu keyrslu (28.12.2026). Áður skrifaði hana aðeins auto-sync,
+ * sem dó 09.12, og spjaldið sýndi stöðuna frá 17.12 við hlið nýrrar agentaskrár. Bregðist mælingin stendur gamla skráin og það er sagt. */
+if (!process.env.AN_STODU) {
+  try {
+    const ut = cp.execFileSync(process.execPath, [path.join(SL, 'tools', 'audit-agentar.cjs'), '--json', path.join(BH, 'data', 'agentar-stada.json')],
+      { cwd: SL, env: { ...process.env, BRUNAHOLF_ROOT: BH }, encoding: 'utf8', timeout: 180000, maxBuffer: 16 * 1024 * 1024, windowsHide: true });
+    console.log('data/' + (ut.trim().split('\n').pop() || '').replace(/ → .*?agentar-stada\.json/, ''));
+  } catch (e) { console.log('  ⚠ data/agentar-stada.json var EKKI mæld aftur: ' + String((e && e.message) || e).split('\n')[0].slice(0, 160)); }
+}
 console.log(`js/agents-registry.js: ${out.agents} agentar, ${out.skills} skills (${list.length} færslur)`);
 console.log(`data/agents-registry.json + data/sidukort.json: ${pages.length} síður úr ${kortin.length} síðukortum; data/gagnakort.json: ${toflur.length} töflur`
   + (slepptKjarni.length ? `; kjarni: ${slepptKjarni.length} afrit sleppt` : ''));

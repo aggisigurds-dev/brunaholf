@@ -15,13 +15,13 @@
 <script defer src="/js/jarvis-voice.js?v=4"></script>
 <!-- Agentaskrá (28.10.2026): 📖-takki á Sérfræðingar-spjaldinu opnar glugga úr js/agents-registry.js (búið til af
      tools/build-agents-registry.cjs úr .claude/agents + .claude/skills). Spjaldið sjálft (lifandi staða úr data/agentar-stada.json) er óbreytt. -->
-<script defer src="/js/agents-registry.js?v=20261226"></script>
+<script defer src="/js/agents-registry.js?v=20261228"></script>
 <script defer src="/js/agents-panel.js?v=20261213c"></script>
 <!-- 04.11.2026 Agentakerfið 2.0 fasi 5: Agentanetið (lag 2) — hringurinn er tilbúinn íhlutur (jarvis-ring), útlit í css/agentanet.css -->
 <link rel="stylesheet" href="/css/jarvis-ring.css?v=20261104">
 <link rel="stylesheet" href="/css/agentanet.css?v=20261218">
 <script defer src="/js/jarvis-ring.js?v=20261104"></script>
-<script defer src="/js/agentanet.js?v=20261224"></script>
+<script defer src="/js/agentanet.js?v=20261228"></script>
 <script defer src="/js/spyrja-agent.js?v=20261104a"></script>
 <!-- Útlit (Klassískt ↔ Ragnarök, Agnar 11.09.2026): eigindið á <html> er sett HÉR, áður en
      nokkuð málast, svo Ragnarök blikki ekki klassískt fyrst. Stillingin er á tækinu
@@ -927,7 +927,7 @@ html.embedded[data-thema="ragnarok"] .klukka .t{font-size:28px}
         <!-- 16.10.2026: listinn kemur úr /data/agentar-stada.json (skrifað daglega af
              slokkvitaeki/tools/audit-agentar.cjs --json úr auto-sync-brunaholf.ps1). Kyrrstæði
              listinn hér fyrir neðan er BAKFALL — sýndur með „staða ekki sótt" falli sóknin. -->
-        <h2>Sérfræðingar <span id="sfr-teljari">26 á diski</span></h2>
+        <h2>Sérfræðingar <span id="sfr-teljari">sæki…</span></h2>
         <div id="sfr-efni">
         <details class="sfr-hop" open>
           <summary>Raddir á HUD · 18</summary>
@@ -1750,6 +1750,21 @@ function sfrHopur(titill, tala, radir, opid){
     '<div class="sfr-listi">' + radir.join('') + '</div></details>';
 }
 
+/* Ein heimild um fjöldann (28.12.2026, Agnar: tölurnar á borðinu stemmdu ekki): agentaskráin, js/agents-registry.js, sú sama
+ * og miðjan, Claude-skipanir og 📖-glugginn lesa. Stöðuskráin mælir aðeins agenta og skills tveggja repóa; hinir sjást í sínum hópi. */
+function sfrFjoldi(annars){ var R = window.AGENTS_REGISTRY; return R && R.agents ? R.agents + ' agentar · ' + R.skills + ' skills' : annars; }
+function sfrUtanMaelingar(maeld){
+  var R = window.AGENTS_REGISTRY; if(!R || !R.list) return '';
+  var til = {}; maeld.forEach(function(a){ til[a.tegund + ':' + a.nafn] = 1; });
+  var utan = R.list.filter(function(e){ return !til[e.type + ':' + e.name]; });
+  if(!utan.length) return '';
+  var ag = utan.filter(function(e){ return e.type === 'agent'; }).length;
+  return sfrHopur('Án mælingar (Kjarni, innflutt og á vélunum)', ag + ' agentar · ' + (utan.length - ag) + ' skills', utan.map(function(e){
+    return '<div class="sfr-rod sfr-dim" title="' + sfrEsc(e.lysing) + '"><span class="sfr-e">' + sfrEsc(e.emoji || '▫') + '</span><span class="sfr-n">' + sfrEsc(e.name) +
+      '</span><span class="sfr-r">' + sfrEsc(String(e.lysing || '').slice(0, 72)) + '<span class="sfr-meta"><time>' + sfrDags(e.uppfaert) + '</time> · ' + e.type + '</span></span></div>';
+  }), false);
+}
+
 function teiknaSerfraedinga(j){
   var rot = document.getElementById('sfr-efni');
   var tel = document.getElementById('sfr-teljari');
@@ -1783,8 +1798,9 @@ function teiknaSerfraedinga(j){
   rot.innerHTML =
     sfrHopur('Raddir á HUD', hudTala + (hud.length !== hudTala ? ' (' + hud.length + ' skrár)' : ''), hudRadir, opidHud) +
     sfrHopur('Lén á diski', talid(len), lenRadir, opidLen) +
-    sfrHopur('Skills', talid(skills), skRadir, opidSk);
-  if(tel) tel.innerHTML = einstakir(agentar) + ' agentar · ' + einstakir(skills) + ' skills' +
+    sfrHopur('Skills', talid(skills), skRadir, opidSk) +
+    sfrUtanMaelingar(allt);
+  if(tel) tel.innerHTML = sfrFjoldi(einstakir(agentar) + ' agentar · ' + einstakir(skills) + ' skills') +
     (vilt ? ' <span class="sfr-vilt">· ' + vilt + ' þarf athygli</span>' : '');
   var fot = document.getElementById('sfr-fot');
   if(fot) fot.innerHTML = 'Staða úr git til ' + sfrDags(j.nyjast) + ' · ' +
@@ -1804,7 +1820,7 @@ async function saekjaSerfraedingar(thvinga){
     if(!teiknaSerfraedinga(j)) throw new Error('tómt svar');
   }catch(e){
     var tel = document.getElementById('sfr-teljari');
-    if(tel) tel.innerHTML = '<span class="sfr-vilt">staða ekki sótt</span> · 26 á diski';
+    if(tel) tel.innerHTML = '<span class="sfr-vilt">staða ekki sótt</span> · ' + sfrFjoldi('fjöldi óþekktur');
     var fot = document.getElementById('sfr-fot');
     if(fot) fot.textContent = 'Staða ekki sótt — /data/agentar-stada.json svaraði ekki (' + (e && e.message || e) + '). Listinn er sá sem síðast fékkst, eða kyrrstæði listinn.';
     SFR_SIDAST = nu - 3600000 + 120000;   // reyna aftur eftir 2 mín, ekki fulla ferð

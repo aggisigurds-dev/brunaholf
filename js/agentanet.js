@@ -555,7 +555,7 @@
       var teikna = function () {
         var q = leitTexti(claudeLeit), passar = function (r) { return !q || r.leit.indexOf(q) !== -1; };
         var fm = favMap();
-        var h = '<div class="an-chips"><span class="an-chip"><b>' + Object.keys(handvalid).length + '</b> skipanir</span><span class="an-chip"><b>' + skills.length + '</b> skills til viðbótar</span><span class="an-chip"><b>' + agentar.length + '</b> agentar</span></div>';
+        var h = '<div class="an-chips"><span class="an-chip"><b>' + Object.keys(handvalid).length + '</b> skipanir</span><span class="an-chip"><b>' + R.skills + '</b> skills</span><span class="an-chip"><b>' + R.agents + '</b> agentar</span></div>';
         h += '<input class="an-leit" id="an-claude-leit" placeholder="Leita: improve, Blender, reikningur…" value="' + esc(claudeLeit) + '">';
         var fundid = 0;
         // Uppáhald efst, í þeirri röð sem stjarnan var sett (elsta fyrst). Lína sem er horfin úr listanum birtist ekki.
