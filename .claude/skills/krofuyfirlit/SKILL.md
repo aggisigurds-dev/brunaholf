@@ -20,7 +20,7 @@ sessions". Þú (aðallotan) kallar teymið saman og stýrir verkinu til enda. �
 |---|---|---|
 | `rukkari` 🦆 | Stjórnar. Þrepin í Kröfu yfirliti, hvar línur týnast, hvað er tilbúið að senda | ALLTAF, fyrstur |
 | `bokari` 💫 | Útreikningurinn: taxtar, VSK, afslættir, Efnislisti, gata-uppgjör | Alltaf þegar tala eða reikniregla breytist |
-| `framendi` 🗺️ | Hvar í `index.html` hluturinn býr (`renderKrofuyfirlit`) | Þegar viðmótið breytist |
+| `framendi` 🗺️ | Hvar í `hub/renderKrofuyfirlit.js` hluturinn býr (`renderKrofuyfirlit`, `computeTier3`; flutt úr `index.html`) | Þegar viðmótið breytist |
 | `gagnaleidslur` 🥊 | Tímavera, Ajour, Payday: gögnin sem tölurnar byggja á | Þegar gögn vantar, eru gömul eða tvítalin |
 | `dr-house` 🩻 | Landspítalinn og einingaverkin | Þegar línan er NLSH |
 | `kodafraedingur` (Lisbeth) | Rétt aðferð í kóða | Áður en kóðabreyting er birt |
@@ -51,6 +51,7 @@ næstu umferð) og ræstu agentinn á meðan sem `general-purpose` með skrána 
   (árið), `krofu-greidslur.js` (síðustu greiðslur), `drog-timar.js` (drög úr Tímaveru), `_gata-magn.js` og `_gata-drog.js`
   (gata-drög eftir Ajour), `gata-uppgjor.js`.
 - Staða krafna: taflan `krofur_yfirlit_meta`. Drög: `invoice_drafts`.
+- Föllin sem bera kröfutölur (`/api/krofu-yfirlit-bru`) svara 401 án köku lotunnar: `CLAUDE.md`, „Innskráning lotunnar“ (uid 10).
 - Kynningin sem sparar útskýringar: `docs/REIKNINGALOTA.md`.
 
 ## Mörk

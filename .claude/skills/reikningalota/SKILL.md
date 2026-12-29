@@ -2,6 +2,7 @@
 name: reikningalota
 description: Byrja reikningalotu með Agnari án þess að hann þurfi að útskýra neitt — les kynninguna docs/REIKNINGALOTA.md, athugar tengingar (póstur, Tímavera, Payday, Redder, banki), les Drög-stöðina og segir stöðuna í fjórum línum. Notaðu í upphafi hverrar lotu sem snýst um að klára reikninga, kröfur, úttektir eða punkta sem safnast hafa, og þegar Agnar segir „reikningalota", „klára reikninga", „hvað er tilbúið að senda" eða „ertu með nýjustu póstana".
 ---
+<!-- skipun-alls-stadar -->
 
 # Reikningalota
 
@@ -20,14 +21,16 @@ bokari / sala-reikningar / postur (áður eldklar-postur; `slokkvitaeki/.claude/
 3. `GET https://brunaholf.netlify.app/api/reikningspunktar?status=nytt,flokkad` → punktarnir
    sjálfir. Það sem er `tegund:'spurning'` eða með `ai.spurningar` bíður ákvörðunar Agnars.
    **Mælt 24.12.2026:** engin ný færsla í Drög-stöðinni síðan 06.09.2026 (22 opnar). Staðan milli lotna er á Þjónustuborðinu og í
-   Charlize (`rukkari.md`: „Minni milli lotna"); segðu gamla punkta ekki sem stöðu dagsins.
+   Charlize (`rukkari.md`: „Minni milli lotna"); segðu gamla punkta ekki sem stöðu dagsins (óbreytt 29.12.2026).
+   Órukkað verk Slökkvitækis er síðan 28.12.2026 á Kröfur-flipanum: opin mál með `krofur:rukka` / `krofur:kanna` /
+   `stolpi-2026-gloppa` í `thjonustubeidni.tags` (`rukkari.md`: „Hvar órukkað verk er skráð“). Lestu þau líka.
 4. `node tools/osent-upplysingar.cjs` (les aðeins) → hvað vantar hjá hverjum greiðanda með ósend drög áður en
    hægt er að senda: kennitala, netfang reiknings, skráning í Payday, heimilisfang, taxti verks í verðskrá, tómir
    reitir á drögunum, heimilisfang sem stangast á. Það sem er `✗` fer í línuna „bíður punkta/upplýsinga";
    taxti, netfang og val á heimilisfangi fara í „bíður ákvörðunar Agnars". Netföng og nöfn tengiliða prentast ekki.
 5. Svaraðu í **fjórum línum**: tilbúið að senda · bíður punkta/upplýsinga · bíður ákvörðunar
-   Agnars · tengingar sem eru dottnar út. Svo: „Hvar viltu byrja?" — eða byrjaðu á því
-   sem er tilbúið.
+   Agnars · tengingar sem eru dottnar út. Byrjaðu svo á því sem er tilbúið, án þess að spyrja hvar eigi að byrja
+   (leiðrétt 29.12.2026: hér stóð að enda mætti á „Hvar viltu byrja?"; FAST UMBOÐ frá 16.11.2026 bannar slíka lokaspurningu).
 
 ## Meðan lotan stendur
 
