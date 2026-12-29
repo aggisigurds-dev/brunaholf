@@ -61,10 +61,10 @@ function gitInfo(repoDir) {
     const o = { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 };
     const st = cp.execFileSync('git', ['-c', 'core.quotePath=false', '-C', repoDir, 'status', '--porcelain', '-uall', '--', '.claude'], o);
     for (const ln of st.split('\n')) if (ln.length > 3) g.dirty.add(ln.slice(3).replace(/^.* -> /, '').replace(/^"|"$/g, '').trim());
-    const lg = cp.execFileSync('git', ['-c', 'core.quotePath=false', '-C', repoDir, 'log', '--format=@%cs', '--name-only', '--', '.claude'], o);
+    const lg = cp.execFileSync('git', ['-c', 'core.quotePath=false', '-C', repoDir, 'log', '--format=@%cs %s', '--name-only', '--', '.claude'], o);
     let d = null;
     for (const ln of lg.split('\n')) {
-      if (ln.startsWith('@')) d = ln.slice(1).trim();
+      if (ln.startsWith('@')) d = ln.includes('[vélrænt]') ? null : ln.slice(1, 11);   // [vélrænt] = fjöldabreyting, ekki uppfærsla agents (sama regla og audit-agentar.cjs)
       else if (ln.trim() && d && !g.dates.has(ln.trim())) g.dates.set(ln.trim(), d);
     }
     g.ok = true;

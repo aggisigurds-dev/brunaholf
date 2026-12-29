@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-28",
+ "generated": "2026-12-29",
  "agents": 58,
- "skills": 76,
- "a_odrum_velum": 9,
+ "skills": 78,
+ "a_odrum_velum": 3,
  "list": [
   {
    "id": "agent:3dwork",
@@ -143,7 +143,8 @@
     "Edit",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -214,7 +215,8 @@
     "Skill",
     "ToolSearch",
     "mcp__Supabase__execute_sql",
-    "mcp__supabase__execute_sql"
+    "mcp__supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -318,7 +320,8 @@
     "Skill",
     "ToolSearch",
     "mcp__Supabase__execute_sql",
-    "mcp__supabase__execute_sql"
+    "mcp__supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -327,12 +330,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/arnold.md",
-     "uppfaert": "2026-12-28",
-     "linur": 156
+     "uppfaert": "2026-12-29",
+     "linur": 157
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-29",
    "sidur": [
     {
      "id": "turbopaint",
@@ -890,7 +893,8 @@
     "Glob",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -988,7 +992,8 @@
     "ToolSearch",
     "mcp__supabase__execute_sql",
     "mcp__Supabase__execute_sql",
-    "Skill"
+    "Skill",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "brunaholf",
@@ -1077,7 +1082,8 @@
     "Glob",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "brunaholf"
@@ -1460,7 +1466,8 @@
     "Edit",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -1752,7 +1759,8 @@
     "Skill",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "brunaholf",
@@ -1835,7 +1843,8 @@
     "Edit",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -1905,7 +1914,8 @@
     "Glob",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -1983,7 +1993,8 @@
     "Write",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "brunaholf"
@@ -2053,7 +2064,8 @@
     "Glob",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -2231,7 +2243,8 @@
     "Skill",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "brunaholf"
@@ -2319,7 +2332,8 @@
     "Edit",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "brunaholf"
@@ -2576,7 +2590,8 @@
     "Glob",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -2676,7 +2691,9 @@
     "ToolSearch",
     "mcp__supabase__execute_sql",
     "mcp__Supabase__execute_sql",
-    "mcp__supabase__get_logs"
+    "mcp__supabase__get_logs",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__get_logs"
    ],
    "heimili": [
     "brunaholf"
@@ -2976,7 +2993,8 @@
     "Write",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "brunaholf"
@@ -3074,7 +3092,8 @@
     "ToolSearch",
     "mcp__supabase__execute_sql",
     "mcp__Supabase__execute_sql",
-    "Skill"
+    "Skill",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "brunaholf",
@@ -3171,7 +3190,8 @@
     "Edit",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -3180,12 +3200,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/heimaleiga.md",
-     "uppfaert": "2026-12-28",
+     "uppfaert": "2026-12-29",
      "linur": 337
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-29",
    "sidur": [
     {
      "id": "rekstrarfelog",
@@ -3242,7 +3262,9 @@
     "ToolSearch",
     "mcp__supabase__execute_sql",
     "mcp__Supabase__execute_sql",
-    "mcp__supabase__get_logs"
+    "mcp__supabase__get_logs",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__get_logs"
    ],
    "heimili": [
     "brunaholf"
@@ -3317,7 +3339,8 @@
     "Glob",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -3403,7 +3426,8 @@
     "WebFetch",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "brunaholf"
@@ -3712,6 +3736,7 @@
     "mcp__playwright__browser_resize",
     "mcp__playwright__browser_take_screenshot",
     "mcp__playwright__browser_snapshot",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql",
     "mcp__Claude_Browser__navigate",
     "mcp__Claude_Browser__resize_window",
     "mcp__Claude_Browser__computer",
@@ -3719,7 +3744,15 @@
     "mcp__Claude_Browser__get_page_text",
     "mcp__Claude_Browser__javascript_tool",
     "mcp__Claude_Browser__read_console_messages",
-    "mcp__Claude_Browser__preview_start"
+    "mcp__Claude_Browser__preview_start",
+    "SendUserFile",
+    "Agent",
+    "mcp__claude-in-chrome__tabs_context_mcp",
+    "mcp__claude-in-chrome__tabs_create_mcp",
+    "mcp__claude-in-chrome__navigate",
+    "mcp__claude-in-chrome__computer",
+    "mcp__claude-in-chrome__read_page",
+    "mcp__claude-artifacts__guide"
    ],
    "heimili": [
     "brunaholf",
@@ -3735,8 +3768,8 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/joker.md",
-     "uppfaert": "2026-12-28",
-     "linur": 754
+     "uppfaert": "2026-12-29",
+     "linur": 386
     }
    ],
    "afbrigdi": [
@@ -3765,7 +3798,7 @@
      ]
     }
    ],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-29",
    "sidur": [
     {
      "id": "vefryni",
@@ -3877,7 +3910,10 @@
     "mcp__Supabase__execute_sql",
     "mcp__supabase__get_logs",
     "mcp__supabase__get_project",
-    "mcp__Supabase__get_project"
+    "mcp__Supabase__get_project",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__get_logs",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__get_project"
    ],
    "heimili": [
     "brunaholf"
@@ -3987,7 +4023,8 @@
     "Glob",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -4320,7 +4357,8 @@
     "Glob",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "brunaholf",
@@ -4425,7 +4463,8 @@
     "Edit",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -4529,6 +4568,8 @@
     "mcp__Supabase__execute_sql",
     "mcp__supabase__list_tables",
     "mcp__Supabase__list_tables",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__list_tables",
     "Edit"
    ],
    "heimili": [
@@ -4806,7 +4847,8 @@
     "Skill",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "brunaholf",
@@ -4894,7 +4936,8 @@
     "Glob",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "brunaholf",
@@ -5015,7 +5058,8 @@
     "Glob",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -5106,7 +5150,8 @@
     "Skill",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "brunaholf",
@@ -5175,7 +5220,8 @@
     "Edit",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -5502,7 +5548,9 @@
     "mcp__supabase__execute_sql",
     "mcp__Supabase__execute_sql",
     "mcp__supabase__get_advisors",
-    "mcp__Supabase__get_advisors"
+    "mcp__Supabase__get_advisors",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__get_advisors"
    ],
    "heimili": [
     "brunaholf"
@@ -5639,7 +5687,8 @@
     "Glob",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -5794,7 +5843,8 @@
     "Edit",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -5881,7 +5931,8 @@
     "Glob",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "brunaholf"
@@ -5944,7 +5995,8 @@
     "Glob",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -6009,7 +6061,8 @@
     "WebFetch",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "brunaholf",
@@ -6019,20 +6072,20 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/rukkari.md",
-     "uppfaert": "2026-12-28",
-     "linur": 495
+     "uppfaert": "2026-12-29",
+     "linur": 540
     },
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/rukkari.md",
-     "uppfaert": "2026-12-28",
-     "linur": 201
+     "uppfaert": "2026-12-29",
+     "linur": 214
     }
    ],
    "afbrigdi": [
     {
      "repo": "slokkvitaeki",
-     "lysing": "Rukkarinn — spegill í slokkvitaeki af heimaagentinum í brunaholf: einn agent fyrir öll rukkunarmál beggja félaga; les kynninguna sjálfur, athugar tengingar, Drög-stöð og póst og segir hvað er tilbúið að senda, hvað vantar og hver ákveður; kallar á sala-reikningar / bokari / postur / kunnaskra. Kallaðu á hann sjálfur þegar lota um reikninga eða kröfur hefst eða spurt er um ósent/ógreitt.",
+     "lysing": "Rukkarinn — spegill í slokkvitaeki af heimaagentinum í brunaholf: einn agent fyrir öll rukkunarmál beggja félaga; les kynninguna sjálfur, athugar tengingar, Drög-stöð, Kröfur-flipann og Þjónustuborð og segir hvað er tilbúið að senda, hvað vantar og hver ákveður; kallar á sala-reikningar / bokari / postur / kunnaskra. Póstlestur fer um agent postur. Kallaðu á hann sjálfur þegar lota um reikninga eða kröfur hefst eða spurt er um ósent/ógreitt.",
      "kveikjuord": [
       "rukka",
       "rukkunarmál",
@@ -6044,11 +6097,15 @@
       "ógreitt",
       "útistandandi",
       "kröfur",
-      "nýjustu póstar"
+      "órukkað",
+      "Drög-stöð",
+      "bókhald ósent",
+      "eindagi",
+      "inneign"
      ]
     }
    ],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-29",
    "sidur": [
     {
      "id": "yfirlit",
@@ -6355,7 +6412,8 @@
     "Edit",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -6364,12 +6422,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/sala-reikningar.md",
-     "uppfaert": "2026-12-28",
-     "linur": 1467
+     "uppfaert": "2026-12-29",
+     "linur": 1447
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-29",
    "sidur": [
     {
      "id": "krofuyfirlit",
@@ -6641,7 +6699,8 @@
     "Write",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -6785,7 +6844,8 @@
     "Edit",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -6923,7 +6983,9 @@
     "mcp__supabase__execute_sql",
     "mcp__Supabase__execute_sql",
     "mcp__supabase__list_tables",
-    "mcp__Supabase__list_tables"
+    "mcp__Supabase__list_tables",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__list_tables"
    ],
    "heimili": [
     "brunaholf"
@@ -7087,7 +7149,8 @@
     "Glob",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "brunaholf"
@@ -7426,7 +7489,8 @@
     "ToolSearch",
     "mcp__supabase__execute_sql",
     "mcp__Supabase__execute_sql",
-    "Skill"
+    "Skill",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "brunaholf",
@@ -7499,7 +7563,8 @@
     "WebFetch",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "brunaholf"
@@ -7616,7 +7681,8 @@
     "Glob",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -7676,7 +7742,8 @@
     "Edit",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -7751,7 +7818,8 @@
     "Glob",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -7891,7 +7959,8 @@
     "Skill",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "brunaholf",
@@ -7969,7 +8038,8 @@
     "Skill",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -7978,12 +8048,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/utlitsserfraedingur.md",
-     "uppfaert": "2026-12-28",
-     "linur": 112
+     "uppfaert": "2026-12-29",
+     "linur": 131
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-29",
    "sidur": [
     {
      "id": "utlitsvinnustofa",
@@ -8035,7 +8105,8 @@
     "Glob",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "brunaholf"
@@ -8183,7 +8254,8 @@
     "Glob",
     "ToolSearch",
     "mcp__supabase__execute_sql",
-    "mcp__Supabase__execute_sql"
+    "mcp__Supabase__execute_sql",
+    "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
     "slokkvitaeki"
@@ -8192,12 +8264,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/wesley-snipes.md",
-     "uppfaert": "2026-12-28",
-     "linur": 107
+     "uppfaert": "2026-12-29",
+     "linur": 108
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-29",
    "sidur": [
     {
      "id": "app:kerfisskodun",
@@ -8300,8 +8372,7 @@
      "titill": "3dwork GitHub-sync",
      "hlutverk": "undiragent"
     }
-   ],
-   "onnur_vel": true
+   ]
   },
   {
    "id": "skill:add-feature",
@@ -8468,12 +8539,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/ajour/SKILL.md",
-     "uppfaert": "2026-12-28",
+     "uppfaert": "2026-12-29",
      "linur": 20
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-29",
    "sidur": []
   },
   {
@@ -8509,7 +8580,7 @@
     {
      "repo": "kjarni",
      "path": ".claude/skills/ajour-endpoint-capture/SKILL.md",
-     "uppfaert": "2026-08-17",
+     "uppfaert": "2026-08-18",
      "linur": 74
     }
    ],
@@ -8632,12 +8703,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/apex-constructions/SKILL.md",
-     "uppfaert": "2026-12-27",
+     "uppfaert": "2026-12-26",
      "linur": 20
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-27",
+   "uppfaert": "2026-12-26",
    "sidur": []
   },
   {
@@ -8728,12 +8799,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/arnold/SKILL.md",
-     "uppfaert": "2026-12-28",
+     "uppfaert": "2026-12-29",
      "linur": 30
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-29",
    "sidur": []
   },
   {
@@ -8762,8 +8833,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-19",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:bh-pdf",
@@ -9109,7 +9179,7 @@
     {
      "repo": "kjarni",
      "path": ".claude/skills/cowork-doc-sweep/SKILL.md",
-     "uppfaert": "2026-08-17",
+     "uppfaert": "2026-08-18",
      "linur": 131
     }
    ],
@@ -9216,6 +9286,34 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-08-19",
+   "sidur": []
+  },
+  {
+   "id": "skill:design-council",
+   "type": "skill",
+   "name": "design-council",
+   "emoji": "🧩",
+   "rodd": null,
+   "flokkur": "verkfaeri",
+   "svid": null,
+   "lysing": "Channel the design philosophies of five master designers — Jony Ive, Dieter Rams, Zaha Hadid, Bjarke Ingels, and Don Norman — as a consultative panel for any design work. Use this skill whenever the user is making design decisions, evaluating aesthetics, designing interfaces, planning spatial layouts, creating visual systems, building websites, choosing typography or color palettes, designing presentations, crafting brand identity, or doing any creative work where design quality matters. Also trigger when the user mentions any of the five designers by name, references 'design council', 'design panel', 'design review', or asks for design critique, feedback, or philosophy. This skill applies to digital UI, physical products, architectural spaces, print design, slide decks, posters, and any artifact where form and function intersect.",
+   "serhaefing": [],
+   "kveikjuord": [],
+   "aldrei": [],
+   "tools": [],
+   "heimili": [
+    "slokkvitaeki"
+   ],
+   "skrar": [
+    {
+     "repo": "slokkvitaeki",
+     "path": ".claude/skills/design-council/SKILL.md",
+     "uppfaert": "2026-12-29",
+     "linur": 188
+    }
+   ],
+   "afbrigdi": [],
+   "uppfaert": "2026-12-29",
    "sidur": []
   },
   {
@@ -9402,12 +9500,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/fact-check/SKILL.md",
-     "uppfaert": "2026-12-28",
-     "linur": 146
+     "uppfaert": "2026-12-29",
+     "linur": 150
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-29",
    "sidur": []
   },
   {
@@ -9604,7 +9702,7 @@
     {
      "repo": "kjarni",
      "path": ".claude/skills/google-drive/SKILL.md",
-     "uppfaert": "2026-08-17",
+     "uppfaert": "2026-08-18",
      "linur": 126
     }
    ],
@@ -9673,7 +9771,8 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-29",
-   "sidur": []
+   "sidur": [],
+   "onnur_vel": true
   },
   {
    "id": "skill:grill-me",
@@ -9774,7 +9873,8 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-12-13",
-   "sidur": []
+   "sidur": [],
+   "onnur_vel": true
   },
   {
    "id": "skill:information-architecture",
@@ -9815,6 +9915,47 @@
    "sidur": []
   },
   {
+   "id": "skill:joker",
+   "type": "skill",
+   "name": "joker",
+   "emoji": "🧩",
+   "rodd": null,
+   "flokkur": "verkfaeri",
+   "svid": null,
+   "lysing": "Þekkingargrunnur hönnuðarins Joker 🃏 fyrir útlit Slökkvitæki-appsins: hvaða skill fylgir hvaða útlitsverki, og mældi lærdómurinn um símaprófun, töflur og grind, Sölu í síma, Brunastál-uppskriftir og mockup. Notaðu þegar útlitsverk er unnið í aðalþræðinum án þess að kalla á agentinn, eða þegar finna þarf hvar tiltekin útlitsgildra er skráð. Agentinn sjálfur er `joker` (subagent_type) og yfirferðin er `utlitsserfraedingur`. Ekki 3D-prentun: það er skill 3dJoker.",
+   "serhaefing": [],
+   "kveikjuord": [
+    "Joker",
+    "útlit",
+    "sími",
+    "mobile",
+    "mockup",
+    "endurhanna",
+    "símaprófun",
+    "snertiflötur",
+    "lagaskipting",
+    "frosinn dálkur",
+    "Brunastál-uppskrift",
+    "hvaða hönnunarskill"
+   ],
+   "aldrei": [],
+   "tools": [],
+   "heimili": [
+    "slokkvitaeki"
+   ],
+   "skrar": [
+    {
+     "repo": "slokkvitaeki",
+     "path": ".claude/skills/joker/SKILL.md",
+     "uppfaert": "2026-12-29",
+     "linur": 46
+    }
+   ],
+   "afbrigdi": [],
+   "uppfaert": "2026-12-29",
+   "sidur": []
+  },
+  {
    "id": "skill:krofuyfirlit",
    "type": "skill",
    "name": "krofuyfirlit",
@@ -9841,18 +9982,18 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/krofuyfirlit/SKILL.md",
-     "uppfaert": "2026-12-04",
-     "linur": 59
+     "uppfaert": "2026-12-29",
+     "linur": 60
     },
     {
      "repo": "notandi",
      "path": "~/.claude/skills/krofuyfirlit/SKILL.md",
-     "uppfaert": "2026-12-28",
+     "uppfaert": "2026-12-29",
      "linur": 20
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-29",
    "sidur": []
   },
   {
@@ -9884,12 +10025,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/landspitalinn/SKILL.md",
-     "uppfaert": "2026-12-28",
+     "uppfaert": "2026-12-29",
      "linur": 20
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-29",
    "sidur": []
   },
   {
@@ -9925,12 +10066,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/landsspitalinn/SKILL.md",
-     "uppfaert": "2026-12-28",
+     "uppfaert": "2026-12-29",
      "linur": 20
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-29",
    "sidur": []
   },
   {
@@ -10039,8 +10180,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-01",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:mobile-android-design",
@@ -10185,8 +10325,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-09-16",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:profa-fyrir-birtingu",
@@ -10262,12 +10401,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/rannsoknarhamur/SKILL.md",
-     "uppfaert": "2026-11-11",
+     "uppfaert": "2026-12-28",
      "linur": 140
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-11-11",
+   "uppfaert": "2026-12-28",
    "sidur": []
   },
   {
@@ -10295,12 +10434,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/reikningalota/SKILL.md",
-     "uppfaert": "2026-12-24",
-     "linur": 47
+     "uppfaert": "2026-12-29",
+     "linur": 50
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-29",
    "sidur": []
   },
   {
@@ -10404,12 +10543,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/samthykki-a-bord/SKILL.md",
-     "uppfaert": "2026-11-11",
+     "uppfaert": "2026-12-28",
      "linur": 130
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-11-11",
+   "uppfaert": "2026-12-28",
    "sidur": []
   },
   {
@@ -10574,8 +10713,8 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/simahermir/SKILL.md",
-     "uppfaert": "2026-12-24",
-     "linur": 158
+     "uppfaert": "2026-12-29",
+     "linur": 166
     }
    ],
    "afbrigdi": [
@@ -10602,7 +10741,7 @@
      ]
     }
    ],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-29",
    "sidur": []
   },
   {
@@ -10863,8 +11002,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-19",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:using-superpowers",
@@ -10892,8 +11030,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-19",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:utlitsvel",
@@ -11262,8 +11399,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-06-23",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:webapp-testing",
@@ -11291,8 +11427,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-19",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   }
  ],
  "pages": [
