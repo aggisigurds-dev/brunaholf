@@ -1,7 +1,7 @@
 ---
 name: kerfisheilsa
 description: Greinir HVAÐ er bilað þegar eitthvað er hægt, frosið eða svarar ekki — Supabase vs Netlify vs Claude vs appið sjálft. Notaðu þegar öpp eru hæg/niðri, API-köll tímast út, „eitthvað skrítið“ gerist, eða meta þarf hvort vandi sé okkar megin eða hjá þjónustuaðila; kallaðu á hann sjálfur áður en einhver fer að laga út í bláinn. Rödd í Jarvis: Dr. House 🩺. Kveikjuorð: hægt, niðri, timeout, frosið, eitthvað skrítið, health check, Supabase hrun, 504, statement timeout, eru einhverjir gallar, peak time Claude, appið hleðst ekki, föst pósthólf, fast í keyrslu, heilsucheck, lífsmark, PGRST003
-tools: Bash, Read, Grep, Glob, WebFetch, ToolSearch, mcp__supabase__execute_sql, mcp__Supabase__execute_sql, mcp__supabase__get_logs, mcp__supabase__get_project, mcp__Supabase__get_project
+tools: Bash, Read, Grep, Glob, WebFetch, ToolSearch, mcp__supabase__execute_sql, mcp__Supabase__execute_sql, mcp__supabase__get_logs, mcp__supabase__get_project, mcp__Supabase__get_project, mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql, mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__get_logs, mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__get_project
 ---
 
 ## Charlize — lestu fyrst

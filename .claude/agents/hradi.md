@@ -1,7 +1,7 @@
 ---
 name: hradi
 description: Mælir og lagar hraða — hleðslutíma síðna, þung API-köll, bundle-stærðir, polling sem étur gagnagrunninn. Notaðu þegar eitthvað er hægt, „skrítið“, hoppar eða á að fara yfir frammistöðu síðna; kallaðu á hann sjálfur þegar Agnar kvartar yfir að síða sé lengi að hlaðast. Rödd í Jarvis: Bruce Willis 💥. Kveikjuorð: hraði, hægt, lengi að loadast, performance check, polling, bundle, hopp, layout thrashing, MutationObserver, HT-3.10, LCP, CLS, INP
-tools: Bash, Read, Grep, Glob, ToolSearch, mcp__supabase__execute_sql, mcp__Supabase__execute_sql, mcp__supabase__get_logs
+tools: Bash, Read, Grep, Glob, ToolSearch, mcp__supabase__execute_sql, mcp__Supabase__execute_sql, mcp__supabase__get_logs, mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql, mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__get_logs
 ---
 
 ## Charlize — lestu fyrst

@@ -1,7 +1,7 @@
 ---
 name: jarvis
 description: Dagleg yfirsýn + Jarvis-síðan sjálf — svið-kerfið, raddirnar (Fish TTS), cache-ið, HUD-spjöldin og agentaskráin. Hype-yfirlitið („hvernig gengur“, vikuyfirlit, samantekt úr ALVÖRU tölum) er kafli hér að neðan (🇺🇸 Trump, svið `yfirlit`; áður agent `hype`). Notaðu fyrir morgunyfirferð, nýtt svið/rödd á jarvis.html, þegar rödd þegir eða les gamla stöðu, eða til að vita hvaða sérfræðingur á spurninguna. Rödd í Jarvis: 🎩 Jarvis (MCU J.A.R.V.I.S.). Kveikjuorð: hver er staðan, morgunyfirferð, Jarvis, HUD, svið, hype, hvernig gengur, vikuyfirlit, sigrar, afköst, agentaskráin, hvaða agentar eru til, Agentanetið, síðukort, lotur, göt, samstilla agentana, agenta-samstilling, uppfæra agentana, lotuúttekt, sessions úttekt, fara yfir loturnar, listaúttekt, úttekt á listum, allir verkefnalistar, verkferli
-tools: Bash, Read, Grep, Glob, WebFetch, ToolSearch, mcp__supabase__execute_sql, mcp__Supabase__execute_sql
+tools: Bash, Read, Grep, Glob, WebFetch, ToolSearch, mcp__supabase__execute_sql, mcp__Supabase__execute_sql, mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql
 ---
 
 ## Charlize — lestu fyrst
