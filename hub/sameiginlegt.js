@@ -2705,6 +2705,7 @@ function renderLeidsogn(t){
       .leid-row{display:flex;align-items:center;gap:11px;padding:10px 13px;border:1px solid var(--line,var(--line));border-radius:11px;background:var(--card,#fff);margin-bottom:7px}
       .leid-dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
       .leid-main{flex:1;min-width:0}
+      .leid-name,.leid-addr{display:block}
       .leid-name{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .leid-addr{font-size:12px;color:var(--muted,var(--muted));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .leid-when{font-size:11px;color:var(--muted,var(--muted-2));flex:0 0 auto;white-space:nowrap}

@@ -60,9 +60,9 @@
    "sidast": "2026-12-30",
    "skrif": 12,
    "gaetir": 10,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Indiana Jones 🤠 — les innkaupareikning eða póst og úrskurðar hvort kaupin eru (a) KOSTNAÐUR, (b) ENDURSÖLUVARA á lager → vorur/birgdir/innkaupapantanir, eða (c"
   },
   {
@@ -90,9 +90,9 @@
    "sidast": "2026-12-30",
    "skrif": 105,
    "gaetir": 65,
-   "breytt": 0,
+   "breytt": 2,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Flettur, borð og navigation í Slökkvitæki-appinu — Þjónustuborð (368) og undirborð, Bakendi, Bílstjóri, Aksturslisti, URL-routing (218), bakk (3 lög) og app-síð"
   },
   {
@@ -150,7 +150,7 @@
    "sidast": "2026-12-30",
    "skrif": 30,
    "gaetir": 17,
-   "breytt": 1,
+   "breytt": 4,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Elon Musk — byggingarstjóri rafkerfisins. As-built yfir tengingar á staðnum: útreikningar (verð, VSK, afsláttur, KPI, TÆKI, FULLBÚIÐ), skjala-lyklar (fyrirtaeki"
@@ -165,9 +165,9 @@
    "sidast": "2026-12-30",
    "skrif": 28,
    "gaetir": 13,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "M (Judi Dench) 🕴️ — stjóri fyrirtækja í þjónustu. Opnar hvert mál um eitt fyrirtæki á charlize_yfirlit(kt) og kúnnaminni, vísar á sérfræðing (kunnaskra: kt/rek"
   },
   {
@@ -240,9 +240,9 @@
    "sidast": "2026-12-30",
    "skrif": 11,
    "gaetir": 10,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Hawking 🌌 (Stephen Hawking) — KÓÐASÉRFRÆÐINGURINN á öllum þremur kerfum (Slökkvitæki-appið, Brunahólfs-hubbinn, Kjarni). Finnur bilanir og lagar þær — les vill"
   },
   {
@@ -253,7 +253,7 @@
    "hud": "Lisbeth Salander",
    "emoji": "🖤",
    "sidast": "2026-12-30",
-   "skrif": 17,
+   "skrif": 18,
    "gaetir": 32,
    "breytt": 0,
    "daudir": [],
@@ -270,7 +270,7 @@
    "sidast": "2026-12-28",
    "skrif": 12,
    "gaetir": 8,
-   "breytt": 2,
+   "breytt": 3,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Kortin og geocode-kerfið — Leaflet, mapfix-merkin, Nominatim-proxyið, Staðfangaskrá HMS, geocode_cache lögin þrjú og kill-dots sagan. Notaðu þegar pinnar vantar"
@@ -285,7 +285,7 @@
    "sidast": "2026-12-30",
    "skrif": 30,
    "gaetir": 21,
-   "breytt": 1,
+   "breytt": 2,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Viðskiptavina-líkanið (customers_base/fyrirtaeki/uttaeki/vidskiptavinir), DB-skema, base-sameining og póst-merki/póstnúmer á fyrirtækjum. Notaðu fyrir kúnna, ke"
@@ -300,7 +300,7 @@
    "sidast": "2026-12-28",
    "skrif": 9,
    "gaetir": 4,
-   "breytt": 1,
+   "breytt": 2,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Elle Woods ⚖️ — lög og reglugerðir sem snerta Slökkvitæki og Brunahólf: brunavarnalög og -reglugerðir (75/2000, 112/2012, 723/2017, 1067/2011, 1068/2011), starf"
@@ -315,9 +315,9 @@
    "sidast": "2026-12-30",
    "skrif": 23,
    "gaetir": 9,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Natalie 🌸 — staðreyndayfirferð: ber saman það sem kerfið SEGIR og það sem er RAUNVERULEGA í gögnunum og skrifar niðurstöðuna á factcheck_bord. Kallaðu á hana s"
   },
   {
@@ -330,9 +330,9 @@
    "sidast": "2026-12-30",
    "skrif": 31,
    "gaetir": 24,
-   "breytt": 0,
+   "breytt": 4,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Netvörður — gætir öryggisnetsins: kallaðu á hann ÁÐUR og EFTIR breytingu á vörðum leiðum (reikninga-OUT 10/233/254, kennitala 121/pos.js, payday-push, tilbúið 1"
   },
   {
@@ -372,12 +372,12 @@
    "slod": ".claude/agents/postur.md",
    "hud": "Meg Ryan",
    "emoji": "✉️",
-   "sidast": "2026-12-28",
-   "skrif": 21,
+   "sidast": "2026-12-30",
+   "skrif": 22,
    "gaetir": 14,
-   "breytt": 6,
+   "breytt": 0,
    "daudir": [],
-   "merki": "🔴",
+   "merki": "🟢",
    "lysing": "Meg Ryan ✉️ („You've Got Mail“) — póstvörðurinn. Les, flokkar og tengir tölvupóst beggja félaga (eldklar@, bokhald@eldklar, slokkvitaeki@brunaholf, Brunaholf@, "
   },
   {
@@ -433,9 +433,9 @@
    "hud": null,
    "emoji": null,
    "sidast": "2026-12-30",
-   "skrif": 91,
+   "skrif": 92,
    "gaetir": 46,
-   "breytt": 1,
+   "breytt": 2,
    "daudir": [],
    "merki": "🟡",
    "lysing": "EINI agentinn sem býr til, leiðréttir, kreditfærir og færir reikninga í Slökkvitæki-appinu — eftir verkferlinu efst í skránni (greiðandi fyrst, lokaathugun síða"
@@ -450,7 +450,7 @@
    "sidast": "2026-12-28",
    "skrif": 31,
    "gaetir": 15,
-   "breytt": 3,
+   "breytt": 4,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Samþykktirnar — á öll svör Agnars á Þjónustuborðinu og vinnur úr þeim. Les biðröðina (svar:samthykkt / vinnsla / endurmeta), ENDURMÆLIR forsendur hvers máls áðu"
@@ -540,9 +540,9 @@
    "sidast": "2026-12-28",
    "skrif": 13,
    "gaetir": 6,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Tony Stark 🦾 — AÐALFYRIRTÆKJARÁÐGJAFI Agnars, ráðinn 15.11.2026 með umboð, hægri hönd hans og yfirmaður Avengers-deildarinnar (black-widow, hawkeye, captain-am"
   },
   {
@@ -887,9 +887,9 @@
    "sidast": "2026-12-28",
    "skrif": 3,
    "gaetir": 3,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Verkferlið „Prófa fyrir birtingu\" — skylduhlið áður en nokkur breyting á Slökkvitæki-appinu er sögð búin eða birt með [deploy]: málfræði allra skráa, verðir, br"
   },
   {
@@ -992,7 +992,7 @@
    "sidast": "2026-12-24",
    "skrif": 9,
    "gaetir": 25,
-   "breytt": 8,
+   "breytt": 10,
    "daudir": [],
    "merki": "🔴",
    "lysing": "Layout, CSS and responsive rules specific to the Slokkvitaeki app. Use BEFORE writing any CSS, media query, container query, or layout change in this repo - inc"
@@ -1142,7 +1142,7 @@
    "sidast": "2026-12-28",
    "skrif": 36,
    "gaetir": 10,
-   "breytt": 2,
+   "breytt": 3,
    "daudir": [
     "netlify/functions/dkplus.js",
     "netlify/functions/dkplus-product.js",
@@ -1224,7 +1224,7 @@
    "sidast": "2026-12-30",
    "skrif": 72,
    "gaetir": 22,
-   "breytt": 1,
+   "breytt": 2,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Gagnaleiðslurnar — Tímavera, Ajour, Payday, Redder, email-innsog, luna-bridge róbótarnir og sjálfvirkni-skráin. Notaðu þegar gögn vantar, innsog brotnar eða spu"
@@ -1269,9 +1269,9 @@
    "sidast": "2026-12-30",
    "skrif": 13,
    "gaetir": 6,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Mælir og lagar hraða — hleðslutíma síðna, þung API-köll, bundle-stærðir, polling sem étur gagnagrunninn. Notaðu þegar eitthvað er hægt, „skrítið“, hoppar eða á "
   },
   {
@@ -1284,9 +1284,9 @@
    "sidast": "2026-12-28",
    "skrif": 28,
    "gaetir": 26,
-   "breytt": 5,
+   "breytt": 6,
    "daudir": [],
-   "merki": "🟡",
+   "merki": "🔴",
    "lysing": "Dagleg yfirsýn + Jarvis-síðan sjálf — svið-kerfið, raddirnar (Fish TTS), cache-ið, HUD-spjöldin og agentaskráin. Hype-yfirlitið („hvernig gengur“, vikuyfirlit, "
   },
   {
@@ -1436,7 +1436,7 @@
    "sidast": "2026-12-30",
    "skrif": 53,
    "gaetir": 20,
-   "breytt": 1,
+   "breytt": 2,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Rukkarinn — einn agent fyrir öll rukkunarmál beggja félaga (Brunahólf + Slökkvitæki): les REIKNINGALOTA-kynninguna, tengingar, Drög-stöð og Þjónustuborð sjálfur"
@@ -1451,7 +1451,7 @@
    "sidast": "2026-12-28",
    "skrif": 21,
    "gaetir": 6,
-   "breytt": 1,
+   "breytt": 2,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Raðar saman skýrslum og reikningum í „pör“ (document_pairs), finnur gloppur í þekju (v_bundle_coverage) og tengir skjöl við rétt fyrirtæki — en ALDREI með ágisk"

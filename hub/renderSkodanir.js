@@ -68,7 +68,7 @@ function renderSkodanir(t){
       return;
     }
     $list.innerHTML = `
-      <table style="width:100%;border-collapse:collapse;font-size:13.5px">
+      <div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table style="width:100%;border-collapse:collapse;font-size:13.5px">
         <thead>
           <tr style="background:var(--tbl-header);text-align:left">
             <th style="padding:8px 10px;border-bottom:1px solid var(--line)">Móttekið</th>
@@ -96,7 +96,7 @@ function renderSkodanir(t){
               </tr>`;
           }).join('')}
         </tbody>
-      </table>
+      </table></div>
     `;
     $list.querySelectorAll('.skodView').forEach(b=>{
       b.onclick = () => openSubmission(b.getAttribute('data-id'));
@@ -171,7 +171,7 @@ function renderSkodanir(t){
         <div><b>Prófun framkv. af:</b> ${escH(fields.profun_af||'—')}</div>
         <div><b>Móttekið:</b> ${escH(fmtTs(s.submitted_at))}</div>
       </div>
-      <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:14px">
+      <div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:14px">
         <thead><tr style="background:var(--bg-2);text-align:left">
           <th style="padding:6px 8px;border-bottom:1px solid var(--line)">Heiti</th>
           <th style="padding:6px 8px;border-bottom:1px solid var(--line);width:120px">Niðurstaða</th>
@@ -187,7 +187,7 @@ function renderSkodanir(t){
             </tr>`;
           }).join('')}
         </tbody>
-      </table>
+      </table></div>
       ${fields.athugasemdir ? `<div style="margin-bottom:14px"><b>Athugasemdir:</b><br><div style="border:1px solid var(--line);padding:10px;border-radius:6px;white-space:pre-wrap;margin-top:4px">${escH(fields.athugasemdir)}</div></div>` : ''}
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px">
         <div>

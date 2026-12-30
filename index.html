@@ -550,6 +550,8 @@ body[data-tab="reikningatenglar"] #luna-fab{display:none !important}
   display:grid;grid-template-columns:minmax(220px,1fr) minmax(120px,2fr) minmax(170px,auto);
   align-items:center;gap:12px;padding:8px 0;font-size:13px;
 }
+/* Sími (30.12.2026): dálkarnir þrír þurfa 510 px. Nafn og verð í fyrstu línu, súlan undir. */
+@media(max-width:700px){.cmp-row{grid-template-columns:minmax(0,1fr) auto}.cmp-row .cmp-bar-cell{grid-column:1/-1;order:3}}
 .cmp-row + .cmp-row{border-top:1px solid var(--bg-2)}
 .cmp-vendor-cell{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;min-width:0}
 .cmp-vendor-tag{
@@ -1503,7 +1505,7 @@ header.topbar .fab-screenshot{background:var(--obsidian-bg);box-shadow:var(--obs
 <script src="/js/bokhald-teya-sokn.js?v=20261226" defer></script>
 <script src="/js/bokhald.js?v=20261228vegna" defer></script>
 <!-- 11.12.2026: Gagnagrunnur — Excel ↔ kerfi stemming per ár; window.renderGagnagrunnur(t) -->
-<script src="/js/gagnagrunnur.js?v=20261211b" defer></script>
+<script src="/js/gagnagrunnur.js?v=20261230cf" defer></script>
 <script src="/js/kerfisheilsa-widget.js?v=20261225c" defer></script>
   <script src="/js/dags-snid.js?v=20260918b"></script>
 <!-- PWA service worker: clears all caches on install, ensures fresh content.

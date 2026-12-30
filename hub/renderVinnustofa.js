@@ -212,7 +212,7 @@ async function renderVinnustofa(t){
             <div class="vs-eq-sub">${netUb > 0 ? '≈ ' + fmt(sum.estimated_unbilled_kr_an_vsk || 0) + ' kr án vsk' : ''}</div>
           </div>
         </div>
-        <table class="vs-unb-table">
+        <div style="overflow-x:auto"><table class="vs-unb-table">
           <thead><tr>
             <th>Verkstaður</th>
             <th class="num">Tímavera klst</th>
@@ -237,7 +237,7 @@ async function renderVinnustofa(t){
                 </tr>`;
             }).join('')}
           </tbody>
-        </table>
+        </table></div>
         <div style="font-size:11px;color:var(--muted);font-style:italic;margin-top:8px">
           Klst úr Tímavera vs ósent (úr invoice_drafts). Rukkað = mismunur. Mánuðir með ósent sýnir nákvæmlega hvaða (verkstaður, mánuður) hefur ekki verið sendur.
         </div>

@@ -4390,7 +4390,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/agents/kodafraedingur.md",
      "uppfaert": "2026-12-30",
-     "linur": 154
+     "linur": 156
     }
    ],
    "afbrigdi": [
@@ -5712,12 +5712,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/postur.md",
-     "uppfaert": "2026-12-28",
-     "linur": 304
+     "uppfaert": "2026-12-30",
+     "linur": 306
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "dagurinn",
@@ -6438,7 +6438,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/agents/sala-reikningar.md",
      "uppfaert": "2026-12-30",
-     "linur": 1454
+     "linur": 1461
     }
    ],
    "afbrigdi": [],
