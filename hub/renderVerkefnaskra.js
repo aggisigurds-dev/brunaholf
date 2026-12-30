@@ -15,7 +15,9 @@ function renderVerkefnaskra(t){
   // ONE board (categories, drag-to-reorder, paste-screenshot beidnir, the
   // 'í yfirferð' agent-review status). The old per-tab `t.items[]` system
   // was empty and confusing.
-  return '<iframe src="/verkefnalisti.html" style="width:100%;height:calc(100vh - 120px);min-height:600px;border:0;background:var(--blue-bg);border-radius:8px" title="Verkefnalisti"></iframe>';
+  // 30.12.2026: hér stóð `return '<iframe …>'`, en render() notar ekki skilagildið. Flipinn var því alltaf auður.
+  $view.innerHTML = '<iframe src="/verkefnalisti.html" style="width:100%;height:calc(100vh - 120px);min-height:600px;border:0;background:var(--blue-bg);border-radius:8px" title="Verkefnalisti"></iframe>';
+  return;
   // ─── Legacy per-tab implementation kept below for reference ────────────
   if(!Array.isArray(t.items)) t.items = [];
   state.ui = state.ui || {};
