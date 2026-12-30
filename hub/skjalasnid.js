@@ -345,6 +345,33 @@ function skjalasnid(){
   // FRÁVIK (línusmelling): bútar í sömu línu fá nákvæmlega sama y í textalaginu þótt letrið sé misstórt (12 px heiti og 19 px upphæð í
   // „Samtals með vsk"). Lesari sem tekur textann línu fyrir línu fær þá heiti og upphæð í SÖMU línu, eins og í gamla skjalinu.
   const LINA = 'tr,.sa .r,.gr>div,[data-lina]';
+  // FRÁVIK (stærð, 30.12.2026): síða úr flötum litum og texta er geymd sem PNG með litaspjaldi (mest 128 litir) í stað JPEG: um helmingi minni
+  // og textinn skarpari, svo PDF-pakki Kröfu yfirlits (12 kröfur, mest 4,3 MB) rúmi skjölin. Tekur ImageData, skilar PNG-bætum. Skilar null
+  // þegar litirnir komast ekki í spjaldið (ljósmynd, teikning með litum) eða vafrinn á ekki CompressionStream: kallarinn notar þá JPEG.
+  async function pngLitir(m) {
+    if (typeof CompressionStream !== 'function') return null;
+    const w = m.width, h = m.height, d = m.data, N = w * h, MEST = 128, fj = new Uint32Array(262144), r = new Uint32Array(262144), g = new Uint32Array(262144), b = new Uint32Array(262144);
+    for (let i = 0, j = 0; i < N; i++, j += 4) { const k = (d[j] >> 2) << 12 | (d[j + 1] >> 2) << 6 | d[j + 2] >> 2; fj[k]++; r[k] += d[j]; g[k] += d[j + 1]; b[k] += d[j + 2]; }
+    const hopar = []; for (let k = 0; k < 262144; k++) if (fj[k]) hopar.push([Math.round(r[k] / fj[k]), Math.round(g[k] / fj[k]), Math.round(b[k] / fj[k]), fj[k], k]);
+    hopar.sort((x, y) => y[3] - x[3]);
+    // Algengustu litirnir fyrst, en aldrei tveir nær hvor öðrum en þröskuldurinn: þannig kemst sjaldgæfur litur (rauður texti, hak) líka í spjaldið.
+    const fjar = (x, y) => (x[0] - y[0]) ** 2 + (x[1] - y[1]) ** 2 + (x[2] - y[2]) ** 2, spjald = [], i6 = new Set(), algengir = hopar.slice(0, 6000);
+    for (const T of [2500, 900, 300, 60, 1]) for (const c of algengir) { if (spjald.length >= MEST) break; if (T > 60 && c[3] < 20) break; if (!i6.has(c[4]) && spjald.every(s => fjar(s, c) >= T)) { spjald.push(c); i6.add(c[4]); } }
+    const upp = new Uint8Array(262144); let langt = 0;
+    for (const c of hopar) { let best = 0, m2 = Infinity; for (let s = 0; s < spjald.length; s++) { const f = fjar(spjald[s], c); if (f < m2) { m2 = f; best = s; if (!f) break; } } upp[c[4]] = best; if (m2 > 600) langt += c[3]; }
+    if (langt > N * 0.003) return null;
+    const hratt = new Uint8Array((w + 1) * h);
+    for (let y = 0, j = 0; y < h; y++) for (let x = 0, u = y * (w + 1) + 1; x < w; x++, j += 4) hratt[u + x] = upp[(d[j] >> 2) << 12 | (d[j + 1] >> 2) << 6 | d[j + 2] >> 2];
+    const idat = new Uint8Array(await new Response(new Blob([hratt]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+    const tafl = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; tafl[n] = c >>> 0; }
+    const butur = (heiti, gogn) => { const u = new Uint8Array(12 + gogn.length), v = new DataView(u.buffer); v.setUint32(0, gogn.length); for (let i = 0; i < 4; i++) u[4 + i] = heiti.charCodeAt(i); u.set(gogn, 8);
+      let c = 0xFFFFFFFF; for (let i = 4; i < 8 + gogn.length; i++) c = tafl[(c ^ u[i]) & 255] ^ (c >>> 8); v.setUint32(8 + gogn.length, (c ^ 0xFFFFFFFF) >>> 0); return u; };
+    const ih = new Uint8Array(13), iv = new DataView(ih.buffer); iv.setUint32(0, w); iv.setUint32(4, h); ih[8] = 8; ih[9] = 3;
+    const pl = new Uint8Array(spjald.length * 3); spjald.forEach((c, i) => { pl[i * 3] = c[0]; pl[i * 3 + 1] = c[1]; pl[i * 3 + 2] = c[2]; });
+    const hlutar = [new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), butur('IHDR', ih), butur('PLTE', pl), butur('IDAT', idat), butur('IEND', new Uint8Array(0))];
+    const ut = new Uint8Array(hlutar.reduce((a, x) => a + x.length, 0)); let u = 0; for (const x of hlutar) { ut.set(x, u); u += x.length; }
+    return ut;
+  }
   // `o`: { hvad: 'Skjalið', tom: villutexti, skali, gaedi }. Síða með data-pdf-texti="les" fær AÐEINS lestextann (.les, [data-les]) í textalagið;
   // það sem er merkt data-pdf="nei" fer aldrei í það. FRÁVIK (langsnið): síða með klasann ls er teiknuð 1123 × 794 og fær blað á hlið.
   async function pdfAfSkjali(d, o) {
@@ -364,7 +391,9 @@ function skjalasnid(){
       const px = cx.getImageData(400 * S, 30 * S, 1, 1).data;   // hausinn er dökkblár: annað þýðir að ekkert teiknaðist
       if (!(px[0] < 60 && px[2] > 40 && px[2] < 140)) throw new Error((o.hvad || 'Skjalið') + ' teiknaðist autt. Endurhladdu síðuna og reyndu aftur.');
       if (i) doc.addPage('a4', ls ? 'landscape' : 'portrait');
-      doc.addImage(cv.toDataURL('image/jpeg', o.gaedi || PDF.gaedi), 'JPEG', 0, 0, ls ? 297 : 210, ls ? 210 : 297, undefined, 'FAST');
+      let png = null; try { png = await pngLitir(cx.getImageData(0, 0, cv.width, cv.height)); } catch (_) { png = null; }
+      const jpg = () => cv.toDataURL('image/jpeg', o.gaedi || PDF.gaedi);
+      png ? doc.addImage(png, 'PNG', 0, 0, ls ? 297 : 210, ls ? 210 : 297, undefined, 'FAST') : doc.addImage(jpg(), 'JPEG', 0, 0, ls ? 297 : 210, ls ? 210 : 297, undefined, 'FAST');
       const fra = sidur[i].getBoundingClientRect(), gongu = d.createTreeWalker(sidur[i], 4), les = sidur[i].getAttribute('data-pdf-texti') === 'les', iLinu = new Map(); let n;
       while ((n = gongu.nextNode())) {
         const t = n.nodeValue; if (!t.trim()) continue;
@@ -416,6 +445,6 @@ function skjalasnid(){
   }
 
   window.Skjalasnid = { virkt, villa, css, esc, thus, kr, les, nytt, kort, adilar, tafla, reitir, samtolur, texti, listi, hakalisti, undirskrift, myndreitur, athugasemd, ilagi, hak, strik, VID_OKKUR,
-    sida, skjal, prenta, snida, anSkrifta, iRamma, klippt, umrita, PDF, LOGO, pdf, pdfBlob };
+    sida, skjal, prenta, snida, anSkrifta, iRamma, klippt, umrita, pngLitir, PDF, LOGO, pdf, pdfBlob };
   return window.Skjalasnid;
 }
