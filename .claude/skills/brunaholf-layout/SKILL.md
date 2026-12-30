@@ -10,6 +10,8 @@ description: Layout, CSS and responsive rules specific to the Brunaholf hub. Use
 Read before touching CSS or layout here. This repo is NOT a single app - it is
 46 independent HTML pages that mostly do not share styles (counted 24.12.2026; leiðrétt 24.12.2026: hér stóð 32).
 
+**Not covered here:** `vefur/` (the public brunaholf.is site) has its own stylesheets and editor. Read `vefur/README.md` before changing it.
+
 ## 1. Architecture: per-page, not shared
 
 - **46 `.html` pages** at the repo root, each standalone.
