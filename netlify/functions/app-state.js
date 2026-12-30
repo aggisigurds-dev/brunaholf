@@ -32,11 +32,14 @@ const ALLOWED_KEYS = new Set([
 // ?key=bh_sameiginlegt (hladaSnidmat les röðina 2,5 s eftir hverja hleðslu og enginn hafði vistað sniðmát eða logo).
 // Lykill fer AÐEINS hingað þegar ALLIR lesendur hans þola tómt 200-svar:
 //   · bh_sameiginlegt → { ui: {} }: eini lesandinn er saekja() í js/vistun-taekja.js, sem breytti 404 þegar í { value: { ui: {} } }.
+//   · cg_reports → []: eini lesandinn er renderSkyrslur (hub/renderSkyrslur.js), sem tekur aðeins við fylki með innihaldi; tómt fylki og 404
+//     skilja sjálfgefnu skýrslurnar eftir óbreyttar. Röðin var ekki til 30.12.2026 og flipinn Skýrslur fékk 404 við hverja teikningu.
 // hub_state má ALDREI fara hingað: samstilling hubbsins (syncFromServer í hub/sameiginlegt.js) les 404 sem „þjónninn á ekkert enn"
 // (_serverHasRecord = false) og ákveður út frá því hvort heil staða eða aðeins breytingar fara upp.
 // Hliðið er óbreytt: bh_sameiginlegt er strangt (krefst neðst), svo óinnskráður fær 401 áður en hingað er komið.
 const TOMT_GILDI = new Map([
   ['bh_sameiginlegt', () => ({ ui: {} })],
+  ['cg_reports', () => []],
 ]);
 
 // ── Óvistuð drög (js/drog.js, 16.12.2026) ─────────────────────────────────────

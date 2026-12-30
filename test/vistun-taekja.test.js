@@ -641,6 +641,20 @@ test('app-state: aðrir lyklar svara áfram 404 þegar röðin er ekki til (sams
   assert.ok(/status === 404[\s\S]{0,200}_serverHasRecord = false/.test(HUB), 'hubbinn treystir á 404 fyrir hub_state');
 });
 
+// Sama staða á flipanum Skýrslur: röðin cg_reports verður fyrst til þegar notandi vistar skýrslu (mælt 30.12.2026: engin röð, 404 við hverja
+// teikningu flipans). Eini lesandinn (renderSkyrslur) tekur aðeins við fylki með innihaldi, svo tómt fylki breytir engu hjá honum.
+test('cg_reports: röðin er ekki til enn → 200 með tómu fylki (ekki 404), ekkert skrifað; lesandinn tekur aðeins fylki með innihaldi', async () => {
+  nytt();
+  const r = await kall(1, 'GET', { q: { key: 'cg_reports' } });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.j, { value: [], updated_at: null });
+  assert.equal(KV.cg_reports, undefined, 'lestur býr ekki til röð');
+  assert.ok(/app-state\?key=cg_reports[\s\S]{0,160}Array\.isArray\(j\.value\) && j\.value\.length/.test(HUB), 'renderSkyrslur hunsar tómt gildi');
+  // vistuð röð skilar sér óbreytt
+  await kall(1, 'POST', { body: { key: 'cg_reports', value: [{ name: 'Prófun', ids: ['CG-01'] }] } });
+  assert.deepEqual((await kall(1, 'GET', { q: { key: 'cg_reports' } })).j.value, [{ name: 'Prófun', ids: ['CG-01'] }]);
+});
+
 test('venjuleg hleðsla hubbsins á tómum þjóni: lestur sniðmáta og logos fær ekkert 404 og breytir engu', async () => {
   nytt();
   const t = taeki(1), stodur = [];
