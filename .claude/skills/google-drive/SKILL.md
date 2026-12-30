@@ -121,7 +121,10 @@ one already handles the edge cases.
 - Only **Slökkvitæki-issued** documents (issuer kt `600508-0400`) belong in the
   customer folders. A supplier invoice *to* us goes to `Annað` and is never
   linked to a customer.
-- Walk-in / anonymous sale = kt `999999-9999`.
+- Walk-in / anonymous sale = kt `999999-9999`. Never link such a note (or a
+  cash-paid „Staðgreiðsla“ note) to a customer, unless it carries both „Akstur“
+  and „Skýrslugerð“ lines, which makes it an inspection invoice (Agnar
+  12.08.2026; details in `.claude/agents/skjol.md`, kaflinn Skjala-multitool).
 - Drive access lives **only** in Brunahólf. The Slökkvitæki web app has no Drive
   credentials — it saves PDFs to the Supabase `samningar` bucket and pushes a
   copy through `/api/uttekt-upload`.
