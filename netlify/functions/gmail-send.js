@@ -39,6 +39,8 @@ const HUB = require('./hub-adgangar');
 const { tomtVidhengi } = require('./_vidhengi-tomt');
 
 const GMAIL_SEND = 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send';
+// 30.12.2026: stór skjöl (eigin viðhengi, Drive-skýrslur með myndum). Sama aðgerð, en tekur við stærri pósti en JSON-leiðin.
+const GMAIL_SEND_STORT = 'https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/send?uploadType=multipart';
 
 // ── HLIÐIÐ (15.11.2026, Agnar: „Já, smíða" — „aðeins innskráðir geti sent") ─────────────────────────────────────
 // Áður svaraði fallið ÖLLUM: hver sem er gat sent póst sem eldklar@/bokhald@ og látið senda sér skrár úr Drive-inu
@@ -219,11 +221,22 @@ exports.handler = async (event) => {
     attachments: atts,
   });
 
-  const r = await fetch(GMAIL_SEND, {
+  const thraedir = thread && thread.threadId ? { threadId: thread.threadId } : {};
+  let r = await fetch(GMAIL_SEND, {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-    body: JSON.stringify(thread && thread.threadId ? { raw: b64url(mime), threadId: thread.threadId } : { raw: b64url(mime) }),
+    body: JSON.stringify({ raw: b64url(mime), ...thraedir }),
   });
+  // 413 = Gmail hafnaði stærðinni áður en nokkuð var sent, svo önnur tilraun getur ekki tvísent. Aðrar villur fara óbreyttar til baka.
+  if (r.status === 413) {
+    const mork = 'bh_stort_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    r = await fetch(GMAIL_SEND_STORT, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'multipart/related; boundary=' + mork },
+      body: '--' + mork + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(thraedir) +
+        '\r\n--' + mork + '\r\nContent-Type: message/rfc822\r\n\r\n' + mime + '\r\n--' + mork + '--',
+    });
+  }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) {
     const msg = (j && j.error && j.error.message) || ('HTTP ' + r.status);
