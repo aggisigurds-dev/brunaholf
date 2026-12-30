@@ -3935,25 +3935,33 @@ function drawTimabokPage(doc, logo, name, month, rows, yfCfg){
 
 // Build the Efnislisti (invoice prep) PDF from the editor's computed numbers, upload to Drive.
 async function buildAndSaveEfnislistiPdf(name, month, data, overwrite){
+  const fileName = bhPdfName('Efnislisti', { ws:data.ws||name, month });
+  const meta = { fileName, worksite_name:name, work_month:month, doc_type:'efnislisti_pdf', overwrite };
+  // Nýja skjalaútlitið fyrst (30.12.2026). Skili það null (snið vantar · neyðarrofi · teikning brást) teiknar gamli teiknarinn hér að neðan.
+  const nytt = await snidPdfVista('Efnislisti', S => S.skjal({ titill:'Efnislisti — '+(data.ws||name), sidur:[snidEfnislistiSida(S, data)], css:snidBhCss() }), meta);
+  if(nytt) return nytt;
   const lib = await loadJsPdf();
   const logo = await bhLogoDataUrl();
   const doc = new lib.jsPDF({ unit:'pt', format:'a4', compress:true });
   doc.__playfair = await bhPdfPlayfair(doc);
   drawEfnislistiPage(doc, logo, data);
-  const fileName = bhPdfName('Efnislisti', { ws:data.ws||name, month });
-  return bhSavePdfToSupabase(doc, { fileName, worksite_name:name, work_month:month, doc_type:'efnislisti_pdf', overwrite });
+  return bhSavePdfToSupabase(doc, meta);
 }
 //§ buildAndSaveGatEfnislistiPdf
 
 // Heklureitur — Efnislisti · göt (06.10.2026): brunalokanir per gatastærð, sama haus og Efnislistinn.
 // Vistað sem efnislisti_pdf svo það birtist í „Vistuð PDF-skjöl", Kröfu yfirliti og fylgi bókun.
 async function buildAndSaveGatEfnislistiPdf(name, month, data, overwrite){
+  const fileName = bhPdfName('Efnislisti', { ws:data.ws||name, month });
+  const meta = { fileName, worksite_name:name, work_month:month, doc_type:'efnislisti_pdf', overwrite };
+  // Nýja skjalaútlitið fyrst (30.12.2026); gamli teiknarinn hér að neðan er varaleiðin.
+  const nytt = await snidPdfVista('Efnislisti (göt)', S => S.skjal({ titill:'Efnislisti — '+(data.ws||name), sidur:[snidGatEfnislistiSida(S, data)], css:snidBhCss() }), meta);
+  if(nytt) return nytt;
   const lib = await loadJsPdf();
   const logo = await bhLogoDataUrl();
   const doc = new lib.jsPDF({ unit:'pt', format:'a4', compress:true });
   drawGatEfnislistiPage(doc, logo, data);
-  const fileName = bhPdfName('Efnislisti', { ws:data.ws||name, month });
-  return bhSavePdfToSupabase(doc, { fileName, worksite_name:name, work_month:month, doc_type:'efnislisti_pdf', overwrite });
+  return bhSavePdfToSupabase(doc, meta);
 }
 //§ drawGatEfnislistiPage
 function drawGatEfnislistiPage(doc, logo, data){
@@ -5045,4 +5053,90 @@ function mirrorTabToHash(){
   const head = cur.split('/')[0];
   if(head === want) return;
   try{ history.replaceState(null, '', '#' + want); }catch(_){}
+}
+//§ snidPdfVista
+
+// ── NÝJA SKJALAÚTLITIÐ (30.12.2026, hub/skjalasnid.js) ──
+// Agnar: eitt útlit á öll skjöl í kerfunum (útlit Heildarsamningsins). Skjölin eru smíðuð sem HTML (snid…Sida hér að neðan) og teiknuð
+// í PDF með sniðinu. snidPdfVista teiknar og vistar með SAMA kalli og gamla leiðin (bhSavePdfToSupabase → /api/pdf-store: sama
+// skráarheiti, doc_type og skilagildi). Hún skilar null þegar sniðið er ekki til, neyðarrofinn (viðmótsvalið skjalasnid_gamalt) er á
+// eða teikningin brást: kallarinn teiknar þá með gamla jsPDF-teiknaranum sínum, sem stendur ÓBREYTTUR. Útlitið stoppar aldrei vistun
+// né sendingu. Villa í VISTUNINNI sjálfri kastar áfram eins og áður: hún er ekki útlitsbilun og má ekki verða að annarri vistun.
+async function snidPdfVista(hvad, smida, meta){
+  let b64 = null;
+  try {
+    const S = (typeof skjalasnid === 'function') ? skjalasnid() : null;
+    if(!S || !S.virkt()) return null;
+    S.nytt();
+    b64 = await S.pdf(await smida(S), { hvad });
+    if(!b64 || typeof b64 !== 'string') throw new Error('PDF-ið kom tómt úr teikningunni.');
+  } catch(e){
+    try { skjalasnid().villa(hvad, e); } catch(_){ try { console.warn('[skjalasnid] ' + hvad, e); } catch(__){} }
+    return null;
+  }
+  return bhSavePdfToSupabase({ output: () => 'data:application/pdf;base64,' + b64 }, meta);
+}
+//§ snidBhCss
+// Stílar sem aðeins skjöl Brunahólfs þurfa, ofan á sniðið (forskeyti bh-).
+function snidBhCss(){
+  return [
+    // Efnislistar: langt heiti brotnar innan síns dálks (ýtir aldrei tölunum út af kortinu); samtölukassinn rúmar „(fast verð)".
+    '.tf.bh-ef td:first-child{overflow-wrap:anywhere}.tf.bh-ef+.sa>div{width:350px}',
+    // Kort sem má ekki skipta milli síðna (samantekt á starfsmann): klasinn stendur FRAMAN við „kort", þá lætur snida() það í friði.
+    '.heil.kort{break-inside:avoid}',
+  ].join('');
+}
+//§ snidEfnislistiSida
+// Efnislisti verks í nýja skjalaútlitinu. EFNIÐ er það sama og drawEfnislistiPage teiknar: sömu línur, skilyrði, orð og tölur (sömu
+// sniðföll, ekkert reiknað upp á nýtt); aðeins útlitið er nýtt. Breytist annað fallið verður hitt að fylgja (test/skjalasnid-efnislisti).
+// Lesarinn netlify/functions/_efnislisti-lestur.js les línurnar úr vistaða PDF-inu: hver töflulína verður að vera heiti · ein.verð ·
+// magn · samtals í sínum reitum. Athugasemdin er INNRI og prentast ekki.
+function snidEfnislistiSida(S, data){
+  const c = data.c, rt = data.rate, e = S.esc;
+  const dmy = s => { const p=String(s||'').split('-'); return p.length===3? `${p[2]}/${p[1]}/${p[0]}` : (s||''); };
+  const kr = n => _pkr(n);
+  const klst = h => _phr(h) + ' klst';
+  const magn = q => { const n = Number(q)||0; return n % 1 ? n.toLocaleString('is-IS', { minimumFractionDigits:2, maximumFractionDigits:2 }) : n.toLocaleString('is-IS'); };
+  const radir = [];
+  const sec = t => radir.push({ fy: t });
+  const line = (l, p, m, tot, smatt) => radir.push([{ h: e(l) + (smatt ? '<small>' + e(smatt) + '</small>' : '') }, p!=null?kr(p):'', m!=null?m:'', { h: '<b>' + e(kr(tot)) + '</b>' }]);
+  if(c.dvH>0) line('Dagvinna', c.dvR, klst(c.dvH), c.dvAmt);
+  if(c.evH>0) line('Yfirvinna', c.evR, klst(c.evH), c.evAmt);
+  if(c.km>0||c.fr>0||c.gj>0) sec('Akstur');
+  if(c.km>0) line('Ekinn km.', rt.km, magn(c.km), c.kmAmt);
+  if(c.fr>0) line('Ekin ferð', rt.ferd, magn(c.fr), c.frAmt);
+  if(c.gj>0) line('Akstursgjald', c.gj, '1', c.gjAmt);
+  const mats = (c.matLines||[]).filter(m=>m.qty>0||m.total>0);
+  if(mats.length){ sec('Efni'); mats.forEach(m=> line(m.label, m.price, magn(m.qty), m.total)); }
+  if(c.sma>0||c.stadf>0) sec('Aukagjöld');
+  if(c.sma>0) line('Smáhlutagjald', rt.sma, klst(c.dvH+c.evH), c.sma, ' (hanskar, þurrkur o.fl.)');
+  if(c.stadf>0) line('Staðfesting brunaþéttinga', rt.stadf, '1', c.stadf);
+  if(c.disc>0) radir.push(['Afsláttur ('+(c.discPct%1?c.discPct.toFixed(1):c.discPct)+'%)', '', '', { h: '<b>' + e('−'+kr(c.disc)) + '</b>' }]);
+  // Verkkaupi til hægri þegar eitthvað er skráð um hann; „Vegna" og (án verkkaupa) tilvísunin standa hjá verkstaðnum.
+  const kaupi = !!(data.cust || data.kt || data.addr);
+  const a = { eb:'Verktaki', nafn:'Brunahólf ehf', linur:['Verkstaður: '+(data.ws||''), data.vegna ? 'Vegna: '+data.vegna : '', (!kaupi && data.tilv) ? 'Tilvísun: '+data.tilv : ''] };
+  const b = kaupi ? { eb:'Verkkaupi', nafn:data.cust||'', linur:[data.kt ? 'kt. '+data.kt : '', data.addr||'', data.tilv ? 'Tilvísun: '+data.tilv : ''] } : null;
+  const samt = S.samtolur([['Samtals án vsk', kr(c.net)], ['Vsk ('+rt.vsk+'%)', kr(c.vsk)],
+    ['Samtals með vsk' + (c.fixed>0 ? ' (fast verð)' : ''), (Math.round(Number(c.displayTotal)||0)).toLocaleString('is-IS') + ' kr']]);
+  return S.sida({ heiti:'Efnislisti · '+(data.ws||''), pilla: data.dateText || (dmy(data.fra)+' til '+dmy(data.til)), eb:'Verðskrá / tilboð', titill: data.ws||'', k:1,
+    efni: S.adilar(a, b) + S.kort('Sundurliðun', S.tafla(['Liður', ['Ein.verð án vsk','r'], ['Magn','r'], ['Samtals án vsk','r']], radir, { kl:'bh-ef', breiddir:['','150px','120px','150px'] }) + samt, { nr:false }) });
+}
+//§ snidGatEfnislistiSida
+// Efnislisti · göt í nýja skjalaútlitinu. EFNIÐ er það sama og drawGatEfnislistiPage teiknar (sömu línur, orð og tölur).
+function snidGatEfnislistiSida(S, data){
+  const e = S.esc;
+  const dmy = s => { const p=String(s||'').split('-'); return p.length===3? `${p[2]}/${p[1]}/${p[0]}` : (s||''); };
+  const kr = n => _pkr(n);
+  const radir = [{ fy:'Brunalokanir' }];
+  (data.lines||[]).forEach(l => radir.push([l.label, kr(l.price), String(l.qty), { h: '<b>' + e(kr(l.total)) + '</b>' }]));
+  if(data.stadf > 0){
+    radir.push({ fy:'Aukagjöld' });
+    radir.push(['Staðfesting brunalokana', kr(data.stadf), '1', { h: '<b>' + e(kr(data.stadf)) + '</b>' }]);
+  }
+  const kaupi = !!(data.cust || data.kt || data.addr || data.vegna);
+  const b = kaupi ? { eb:'Verkkaupi', nafn:data.cust||'', linur:[data.kt ? 'kt. '+data.kt : '', data.addr||'', data.vegna ? 'Vegna: '+data.vegna : ''] } : null;
+  const samt = S.samtolur([['Samtals án vsk', kr(data.net)], ['Vsk ('+(data.vskPct||24)+'%)', kr(data.vsk)], ['Samtals með vsk', kr(data.total)]]);
+  return S.sida({ heiti:'Efnislisti · '+(data.ws||''), pilla: dmy(data.fra)+' til '+dmy(data.til), eb:'Verðskrá / tilboð', titill: data.ws||'', k:1,
+    efni: S.adilar({ eb:'Verktaki', nafn:'Brunahólf ehf', linur:['Verkstaður: '+(data.ws||'')] }, b)
+      + S.kort('Sundurliðun', S.tafla(['', ['Án vsk','r'], ['Magn','r'], ['Samtals','r']], radir, { kl:'bh-ef', breiddir:['','150px','120px','150px'] }) + samt, { nr:false }) });
 }
