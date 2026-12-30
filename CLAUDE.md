@@ -154,6 +154,7 @@ fært, orðrétt. Hver þeirra hleðst AÐEINS þegar hann er kallaður til.
 | Spurningin snýst um … | → Sérfræðingur | Rödd |
 |---|---|---|
 | Póstsvör til viðskiptavina úr hólfum Slökkvitækis ehf (eldklar@, bokhald@eldklar, slokkvitaeki@brunaholf; Brunahólfs-hólfin eru ekki hennar, Agnar 13.12.2026): hvað liggur á, flokkar, verkferli og kennsla Agnars. Heimaskrá í slokkvitaeki (`.claude/agents/anastasia.md`, skill `anastasia-postsvor`); sendir aldrei | `anastasia` | ✉️ Anastasia |
+| „Kíktu í póstinn“, „check the email“, „hvað er ósvarað“, „hvað kom í pósti“ — öll fimm rekstrarhólfin (Brunahólfs-hólfin líka), birgjar, kerfis- og innanhússpóstur. Les `email_digest` með Supabase MCP og **aldrei Gmail-tengið**: það bendir á aggisigurds@gmail.com, einkapóst Agnars (lota las hann 07.12.2026 og Agnar leiðrétti). Heimaskrá í slokkvitaeki (`.claude/agents/postur.md`); sendir aldrei | `postur` | ✉️ Meg Ryan |
 | Viðskiptavini, kennitölur, rekstrarfélög, `customers_base`, customer.html | `kunnaskra` | ❄️ Charlize Theron |
 | Verðútreikninga, taxta, VSK, afslætti, NLSH, gata-uppgjör, pricing_guide, Efnislisti-yfirferð 👔 | `bokari` | 💫 Samantha |
 | Skýrslu↔reikningur pör (document_pairs), þekju, gloppur, skjalatengingu | `sara-organizer` | 🗂️ Margot Robbie |
