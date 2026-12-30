@@ -662,7 +662,7 @@ async function renderKrofuyfirlit(t){
     const fra = (state.ui && state.ui.ky_sent_mark && typeof state.ui.ky_sent_mark === 'object') ? state.ui.ky_sent_mark : {};
     return Object.assign({}, old || {}, fra);
   })();
-  const sentMarked = inv => !!(inv && (inv.done || SENTMARK[inv.inv_key]));
+  const sentMarked = inv => !!(inv && (inv.done || SENTMARK[inv.inv_key] || (inv.wf && inv.wf.payday && inv.wf.payday.stada==='SENT')));
   // Stillingar Kröfu yfirlits sem allar vélar deila (app_kv: ky_settings) — t.d. netfang bókara.
   // localStorage er aðeins varaleið þegar þjónninn svarar ekki (05.09.2026: „hver einn og einasti
   // takki, hnappur, textabox … 100% synced“ — 4 vélar í sama rými).
@@ -2190,7 +2190,8 @@ async function renderKrofuyfirlit(t){
     function wfPatchLocal(key, patch){
       // 16.11.2026: líka þrep 3 (state.tier3) — áður uppfærðist merkingin aðeins á þrepi 2, svo takkinn á Tími eftir-röð
       // varð ekki grænn fyrr en við endurhleðslu (og þá aðeins ef þjónninn skilaði henni, sjá meta_t3).
-      for(const bag of [state.data && state.data.tier2, state.tier3])
+      // 30.12.2026: líka þrep 1, þar búa drög sem eru „Sent í bókun".
+      for(const bag of [state.data && state.data.tier1, state.data && state.data.tier2, state.tier3])
         for(const d of ((bag||{}).debtors||[])) for(const iv of (d.invoices||[])) if(iv.inv_key===key) Object.assign(iv, patch);
     }
     // Leitar í ÖLLUM þrepum — „Tími eftir" (þrep 3: tímavera|…, nlsh|…) er reiknað í vafranum og býr í
@@ -2283,7 +2284,7 @@ async function renderKrofuyfirlit(t){
     async function handleKyBx(b){
       const key=b.dataset.key, box=b.dataset.box, act=b.dataset.act;
       if(b.disabled) return;
-      const iv=findInv(key);
+      let iv=findInv(key);
       if(!iv){ console.warn('[kyf] .ky-bx: inv fannst ekki fyrir', key); return; }
       iv.wf = Object.assign({}, iv.wf);
       // 🕒 Tímask. → Tímaskýrslu-ritill (sami og Gerð Reikninga notar).
@@ -2295,6 +2296,7 @@ async function renderKrofuyfirlit(t){
       if(act==='sentmark'){
         // 05.09.2026 (Agnar: „not synced between computers“): merkið býr í krofur_yfirlit_meta.done
         // á þjóninum — sama leið og Staðfest/Sent — ekki lengur í state.ui (sem hver tölva yfirskrifaði).
+        if(iv.wf.payday && iv.wf.payday.stada==='SENT'){ kyTilkynna('Krafan er send'+(iv.wf.payday.nr?' · R-'+esc(iv.wf.payday.nr):'')+'. Hún parast við röðina þegar Payday er sótt.', false); return; }
         const on = !sentMarked(iv); const by = bhMe();
         // 30.12.2026 (Agnar: „tengja payday inn á brunaholf líka"): drög úr Gerð reikninga fara héðan beint í Payday, sem drög eða
         // send krafa (js/payday-senda.js → /api/payday-senda). „Merkja aðeins" er gamla merkið óbreytt; afmerking spyr einskis.
@@ -2304,12 +2306,13 @@ async function renderKrofuyfirlit(t){
           try{ const fr = await fetch('/api/efnislisti-docs?worksite='+encodeURIComponent(ws)+'&month='+encodeURIComponent(wm), { cache:'no-store' }); const fj = fr.ok ? await fr.json() : null; if(fj && Array.isArray(fj.rows)) skjol = EFDOCS[ws+'|'+wm] = fj.rows; }catch(_){}
           const val = await bhPaydayGluggi({ inv_key:key, upphaed:iv.amount, kt:iv.kt, titill:(iv.customer||ws)+' · '+wsDisp(ws)+' · '+wm, skjol: window.bhBokunSkjol.velja(skjol).skjol, by });
           if(!val) return;
+          iv = findInv(key) || iv;   // gögnin geta hafa verið sótt aftur á meðan glugginn var opinn
           if(val.stofnad){
             const s = val.stofnad, at = new Date().toISOString();
             wfPatchLocal(key, { sent:true, sent_at:at, sent_by:by, wf:Object.assign({}, iv.wf, { payday:{ id:s.id, nr:s.nr, stada:s.ham==='krafa'?'SENT':'DRAFT', at, by } }) });
             renderList();
-            kyTilkynna((s.ham==='krafa' ? '✓ Krafan er send'+(s.nr?' · R-'+s.nr:'')+(s.netfang?' · póstur á '+s.netfang:'')+(s.an_rafraens?' · án rafræns reiknings, móttakandinn tekur ekki við honum':'') : '✓ Drögin eru í Payday. Ekkert fór til viðskiptavinarins.')+(s.ath?' '+s.ath:''), !!s.ath);
-            fetch('/api/payday-pull').then(r=>{ if(r.ok) load(true); }).catch(()=>{});   // ný krafa parast við drögin strax
+            kyTilkynna(s.var_til ? esc(s.ath) : (s.ham==='krafa' ? '✓ Krafan er send'+(s.nr?' · R-'+esc(s.nr):'')+(s.netfang?' · póstur á '+esc(s.netfang):'')+(s.an_rafraens?' · án rafræns reiknings, móttakandinn tekur ekki við honum':'') : '✓ Drögin eru í Payday. Ekkert fór til viðskiptavinarins.')+(s.ath?' '+esc(s.ath):''), !!s.ath);
+            fetch('/api/payday-pull').catch(()=>{}).then(()=>load(true));   // ný krafa parast við drögin strax
             return;
           }
         }

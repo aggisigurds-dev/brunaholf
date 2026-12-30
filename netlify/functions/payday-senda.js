@@ -80,13 +80,18 @@ function metaDrog({ d, meta, kort, upphaed, kt }) {
 }
 
 const norm = (s) => String(s || '').normalize('NFC').toLowerCase().replace(/\s+/g, '');
-/** Reikningar í Payday sem gætu verið sami reikningur. sami = stöðvar, skyldir = viðvörun. */
-function finnaTvitak(listi, { kt, total, tilvisun, worksite }) {
-  const lifandi = (listi || []).filter((i) => i && !ogilt(i.status) && tolur((i.customer || {}).ssn) === kt && Number(i.amountIncludingVat) > 0);
-  const sami = lifandi.find((i) => Math.abs(Number(i.amountIncludingVat) - total) <= 2) || null;
+/** Reikningar í Payday sem gætu verið sami reikningur.
+ *  sami   = sami greiðandi og ein af upphæðunum (heildin, einn mánaða samreiknings, fyrri tilraun með óvíst svar): stöðvar.
+ *  skyldir = sami greiðandi EÐA sama verk, hver sem greiðandinn er: notandinn þarf að hafa séð þá. */
+function finnaTvitak(listi, { kt, upphaedir, tilvisun, worksite }) {
+  const lifandi = (listi || []).filter((i) => i && !ogilt(i.status) && Number(i.amountIncludingVat) > 0);
+  const sama = (i) => tolur((i.customer || {}).ssn) === kt;
   const heiti = [tilvisun, worksite].filter(Boolean).map(norm);
-  return { sami, skyldir: lifandi.filter((i) => i !== sami && heiti.includes(norm(i.reference))) };
+  const sami = lifandi.find((i) => sama(i) && upphaedir.some((u) => Math.abs(Number(i.amountIncludingVat) - u) <= 2)) || null;
+  return { sami, skyldir: lifandi.filter((i) => i !== sami && (sama(i) || heiti.includes(norm(i.reference)))) };
 }
+/** Mánuðirnir sem drögin ná yfir (samreikningur ber upprunamánuðina í merged_from). */
+const manudirDraga = (d) => [...new Set([d.work_month, ...(Array.isArray(d.merged_from) ? d.merged_from : []).map((x) => x && x.work_month)].filter((m) => /^\d{4}-\d{2}$/.test(String(m || ''))))].sort();
 
 function smidaReikning({ net, vidskiptavinur, tilvisun, worksite, ham, dags, gjalddagi, eindagi }) {
   const krafa = ham === 'krafa';
@@ -116,7 +121,6 @@ async function sidur(slod, lykill, mest) {
   }
   throw new Villa(502, 'Náði ekki að fara yfir allan listann í Payday. Ekkert var stofnað.', 'payday');
 }
-const reikningarFra = (fra) => sidur(`/invoices?dateFrom=${fra}`, 'invoices', 10);
 
 const mota = (c) => ({ id: c.id, nafn: c.name || '', netfang: String(c.email || '').trim(), rafraent: c.sendElectronicInvoices === true });
 async function finnaVidskiptavin(kt) {
@@ -148,42 +152,73 @@ async function undirbua(body) {
   if (!d) throw new Villa(404, `Drög finnast ekki: ${worksite} ${month}`);
   const { net, total, kt } = metaDrog({ d, meta, kort, upphaed: body.upphaed, kt: body.kt });
   const tilvisun = String(d.tilvisun || '').trim() || String(((kort || []).find((k) => k.tilvisun) || {}).tilvisun || '').trim() || null;
-  return { d, meta: meta || null, worksite, month, net, total, kt, tilvisun };
+  return { d, meta: meta || null, worksite, month, net, total, kt, tilvisun, manudir: manudirDraga(d) };
 }
 
-/** Er reikningurinn þegar til? Spyr Payday sjálft, ekki spegilinn. */
+/** Er reikningurinn þegar til? Spyr Payday sjálft, ekki spegilinn. Skilar { skyldir, fyrri }; fyrri = reikningur úr eigin
+ *  tilraun sem fékk óvíst svar: hann er til og á aðeins eftir að merkja röðina. */
 async function gaIPayday(u) {
-  const fyrri = u.meta && u.meta.wf_state && u.meta.wf_state.payday;
-  if (fyrri && fyrri.id) {
-    const r = await payday('/invoices/' + encodeURIComponent(fyrri.id));
-    if (r.status !== 404) {
-      const i = r.ok ? await r.json().catch(() => null) : null;
-      if (!i) throw new Villa(502, 'Náði ekki að gá í Payday (' + r.status + '). Ekkert var stofnað, reyndu aftur.', 'payday');
-      if (!ogilt(i.status)) throw new Villa(409, `Þessi drög eru þegar í Payday (${i.number ? 'R-' + i.number : 'drög'}).`, 'til');
-    }
+  // Önnur drög sama verkstaðar sem fóru héðan og ná yfir sama mánuð (samreikningur sem var tekinn sundur eða settur saman eftir á).
+  const forskeyti = `draftinv|${u.worksite}|`;
+  const farin = (await sb('krofur_yfirlit_meta?wf_state->payday=not.is.null&select=inv_key,wf_state')).filter((m) => {
+    if (!String(m.inv_key).startsWith(forskeyti)) return false;
+    const manudur = m.inv_key.slice(forskeyti.length);
+    return [manudur, ...((m.wf_state.payday || {}).manudir || [])].some((x) => u.manudir.includes(x));
+  });
+  for (const m of farin) {
+    const p = m.wf_state.payday || {};
+    if (!p.id) continue;
+    const r = await payday('/invoices/' + encodeURIComponent(p.id));
+    if (r.status === 404) continue;
+    const i = r.ok ? await r.json().catch(() => null) : null;
+    if (!i) throw new Villa(502, 'Náði ekki að gá í Payday (' + r.status + '). Ekkert var stofnað, reyndu aftur.', 'payday');
+    if (!ogilt(i.status)) throw new Villa(409, `${m.inv_key.slice(forskeyti.length)} er þegar í Payday (${i.number ? 'R-' + i.number : 'drög'}).`, 'til');
   }
-  const manudir = (Array.isArray(u.d.merged_from) ? u.d.merged_from : []).map((x) => (String(typeof x === 'string' ? x : (x && (x.work_month || x.month)) || '').match(/\d{4}-\d{2}/) || [])[0]).filter(Boolean);
-  const fra = [u.month, ...manudir].sort()[0] + '-01';
-  const t = finnaTvitak(await reikningarFra(fra), u);
+  const tilraun = (u.meta && u.meta.wf_state && u.meta.wf_state.payday_tilraun) || null;
+  const fra = [u.manudir[0] + '-01', (tilraun && tilraun.dags) || '9'].sort()[0];
+  // Drög eru líka sótt án dagsetningar: óstaðfest er hvort Payday sýnir þau í listanum þegar síað er á reikningsdag.
+  const [dagsett, ogreidd] = await Promise.all([sidur(`/invoices?dateFrom=${fra}`, 'invoices', 10), sidur('/invoices?excludeStatus=PAID', 'invoices', 10)]);
+  const listi = [...new Map([...dagsett, ...ogreidd.filter((i) => /^draft/i.test(String((i && i.status) || '')))].map((i) => [i.id, i])).values()];
+  if (tilraun) {
+    const fyrri = finnaTvitak(listi, { kt: tilraun.kt, upphaedir: [Number(tilraun.upphaed)], tilvisun: null, worksite: null }).sami;
+    if (fyrri && norm(fyrri.reference) === norm(tilraun.tilvisun)) return { skyldir: [], fyrri };
+  }
+  const hlutar = (Array.isArray(u.d.merged_from) ? u.d.merged_from : []).map((x) => Number(x && x.total_m_vsk)).filter((x) => x > 0);
+  const t = finnaTvitak(listi, { ...u, upphaedir: [u.total, ...hlutar] });
   if (t.sami) {
-    const drog = /^draft/i.test(String(t.sami.status || ''));
-    throw new Villa(409, `Reikningur á sama greiðanda og sömu upphæð er þegar til í Payday: ${t.sami.number ? 'R-' + t.sami.number : 'drög'}${drog ? ' (drög, ósend)' : ''}. Ekkert var stofnað.`, 'til');
+    const hluti = Math.abs(Number(t.sami.amountIncludingVat) - u.total) > 2;
+    throw new Villa(409, `${hluti ? 'Einn mánuður samreikningsins' : 'Reikningur á sama greiðanda og sömu upphæð'} er þegar til í Payday: ${heitiReiknings(t.sami)}. Ekkert var stofnað.`, 'til');
   }
-  return t.skyldir;
+  return { skyldir: t.skyldir, fyrri: null };
 }
+
+/** Var síðasti reikningur verksins lægri en drögin hans? Þá er haldið eftir af verkinu (Tindasel 90 %) þótt það sé óskráð. */
+async function haldidEftir(worksite) {
+  const drog = await sb(`invoice_drafts?worksite_name=eq.${encodeURIComponent(worksite)}&payday_invoice_id=not.is.null&merged_into=is.null&total_m_vsk=gt.0&select=payday_invoice_id,total_m_vsk,work_month&order=work_month.desc`);
+  if (!drog || !drog.length) return null;
+  const id = drog[0].payday_invoice_id;
+  const [i] = await sb(`invoices?id=eq.${encodeURIComponent(id)}&select=tilvisun,upphaed_total`);
+  const summa = drog.filter((x) => x.payday_invoice_id === id).reduce((t, x) => t + Number(x.total_m_vsk), 0);
+  const hlutfall = i ? Number(i.upphaed_total) / summa : 1;
+  return hlutfall > 0 && hlutfall < 0.98 ? `Síðasti reikningur verksins (R-${i.tilvisun}) var ${Math.round(hlutfall * 100)} % af drögunum. Er haldið eftir af þessu verki?` : null;
+}
+
+const heitiReiknings = (i) => (i.number ? 'R-' + i.number : 'drög') + (/^draft/i.test(String(i.status || '')) ? ' (ósent)' : '');
 
 async function athuga(body) {
   const u = await undirbua(body);
-  const [vidskiptavinur, skyldir] = await Promise.all([finnaVidskiptavin(u.kt), gaIPayday(u)]);
+  const [vidskiptavinur, { skyldir, fyrri }, eftir] = await Promise.all([finnaVidskiptavin(u.kt), gaIPayday(u), haldidEftir(u.worksite)]);
   const vidvaranir = [];
+  if (fyrri) vidvaranir.push(`Fyrri tilraun tókst: ${heitiReiknings(fyrri)} er í Payday (${kr(fyrri.amountIncludingVat)}). Ýttu á annan hvorn takkann til að merkja röðina; ekkert nýtt verður stofnað.`);
+  if (eftir) vidvaranir.push(eftir + ' Héðan er aðeins hægt að stofna drög.');
   if (u.meta && u.meta.sent) vidvaranir.push('Skjölin fóru í bókun ' + String(u.meta.sent_at || '').slice(0, 10).split('-').reverse().join('.') + '. Láttu bókarann vita, annars gæti hann skráð sama reikning.');
   if (!(u.meta && u.meta.wf_state && u.meta.wf_state.confirmed)) vidvaranir.push('Röðin er ekki merkt Staðfest.');
-  for (const i of skyldir) vidvaranir.push(`${i.number ? 'R-' + i.number : 'Drög'} á sama verk er þegar í Payday (${kr(i.amountIncludingVat)}).`);
+  for (const i of skyldir) vidvaranir.push(`Þegar í Payday: ${heitiReiknings(i)}, ${kr(i.amountIncludingVat)}, ${(i.customer || {}).name || ''}${i.reference ? ' · ' + i.reference : ''}. Er það sami reikningur?`);
   if (!vidskiptavinur) vidvaranir.push('Greiðandinn er ekki til í Payday og verður stofnaður.');
   return {
     ok: true, greidandi: (vidskiptavinur && vidskiptavinur.nafn) || u.d.customer_name, kt: u.kt, net: u.net, total: u.total,
     tilvisun: u.tilvisun || u.worksite, netfang: vidskiptavinur ? vidskiptavinur.netfang : String(u.d.netfang || ''), rafraent: !!(vidskiptavinur && vidskiptavinur.rafraent),
-    vidvaranir, ...dagsetningar(u.month, new Date().toISOString().slice(0, 10)),
+    vidvaranir, sed: skyldir.map((i) => i.id), adeins_drog: !!eftir, ...dagsetningar(u.month, new Date().toISOString().slice(0, 10)),
   };
 }
 
@@ -245,6 +280,19 @@ async function senda(reikningur, fylgiskjal) {
   return j;
 }
 
+const merkja = (lykill, patch) => sb('rpc/ky_wf_merge', { method: 'POST', body: { p_inv_key: lykill, p_patch: patch } });
+/** „Sent í bókun" læsir upphæðinni (drog-timar) og röðin bíður pörunar við Payday-reikninginn. */
+async function merkjaRod(lykill, skra) {
+  for (let i = 0; i < 3; i++) {
+    try {
+      await merkja(lykill, { payday: skra, payday_tilraun: null });
+      await sb(`krofur_yfirlit_meta?inv_key=eq.${encodeURIComponent(lykill)}`, { method: 'PATCH', prefer: 'return=minimal', body: { sent: true, sent_at: skra.at, sent_by: skra.by, updated_at: skra.at } });
+      return true;
+    } catch (_) { await new Promise((k) => setTimeout(k, 300 * (i + 1))); }
+  }
+  return false;
+}
+
 async function stofna(body) {
   const ham = body.ham === 'krafa' ? 'krafa' : body.ham === 'drog' ? 'drog' : null;
   if (!ham) throw new Villa(400, 'ham vantar (drog eða krafa)');
@@ -256,16 +304,28 @@ async function stofna(body) {
   const idar = [...new Set(Array.isArray(body.skjol) ? body.skjol.map(String) : [])];
   if (idar.length > 6) throw new Villa(400, 'Mest 6 skjöl');
 
-  const u = await undirbua(body);
+  let u = await undirbua(body);
+  if (dags < u.manudir[0] + '-01') throw new Villa(400, 'Reikningsdagurinn er á undan verkinu sjálfu');
   await takaFra(u, by);
   let losaMa = true;
   try {
-    // Gáð EFTIR frátekt: önnur vél sem var rétt búin að stofna sést þá í listanum.
-    u.meta = (await sb(`krofur_yfirlit_meta?inv_key=eq.${encodeURIComponent(body.inv_key)}&select=*`))[0] || null;
-    await gaIPayday(u);
+    // Allt lesið og gáð aftur EFTIR frátekt: drögin geta hafa breyst og önnur vél verið rétt búin að stofna.
+    u = await undirbua(body);
+    const { skyldir, fyrri } = await gaIPayday(u);
+    if (fyrri) {
+      const drog = /^draft/i.test(String(fyrri.status || ''));
+      const merkt = await merkjaRod(body.inv_key, { id: fyrri.id, nr: fyrri.number || null, stada: drog ? 'DRAFT' : 'SENT', upphaed: Math.round(Number(fyrri.amountIncludingVat)), manudir: u.manudir, at: new Date().toISOString(), by });
+      return { ok: true, var_til: true, ham: drog ? 'drog' : 'krafa', nr: fyrri.number || null, id: fyrri.id, merkt, ath: `Reikningurinn var þegar til frá fyrri tilraun (${kr(fyrri.amountIncludingVat)}). Ekkert nýtt var stofnað.` };
+    }
+    const sed = new Set((Array.isArray(body.sed) ? body.sed : []).map(String));
+    const nyr = skyldir.find((i) => !sed.has(String(i.id)));
+    if (nyr) throw new Villa(409, `Í Payday er kominn reikningur sem þú hefur ekki séð: ${heitiReiknings(nyr)}, ${kr(nyr.amountIncludingVat)}. Lokaðu glugganum og opnaðu hann aftur.`, 'skyldir');
+    if (ham === 'krafa') { const eftir = await haldidEftir(u.worksite); if (eftir) throw new Villa(409, eftir + ' Stofnaðu drög og lagaðu upphæðina í Payday.', 'geymslufe'); }
     const fylgiskjal = await saekjaFylgiskjal(u, idar);
     const vidskiptavinur = (await finnaVidskiptavin(u.kt)) || (await stofnaVidskiptavin(u.kt, u.d));
     const reikningur = smidaReikning({ ...u, vidskiptavinur, ham, dags, gjalddagi, eindagi });
+    // Skráð ÁÐUR en reikningurinn er stofnaður: tapist svarið finnst hann aftur þótt drögin breytist á meðan. Bregðist skráningin fer ekkert.
+    await merkja(body.inv_key, { payday_tilraun: { kt: u.kt, upphaed: u.total, tilvisun: reikningur.reference, dags, at: new Date().toISOString() } });
     let ut, anRafraens = false;
     try { ut = await senda(reikningur, fylgiskjal); }
     catch (e) {
@@ -275,17 +335,8 @@ async function stofna(body) {
       ut = await senda(reikningur, fylgiskjal);
     }
     losaMa = false;   // héðan í frá er reikningurinn til
-    const at = new Date().toISOString();
-    const skra = { id: ut.id, nr: ut.number || null, stada: ham === 'krafa' ? 'SENT' : 'DRAFT', upphaed: u.total, at, by };
-    let merkt = false;
-    for (let i = 0; i < 3 && !merkt; i++) {
-      try {
-        await sb('rpc/ky_wf_merge', { method: 'POST', body: { p_inv_key: body.inv_key, p_patch: { payday: skra } } });
-        // „Sent í bókun" læsir upphæðinni (drog-timar) og röðin bíður pörunar við Payday-reikninginn.
-        await sb(`krofur_yfirlit_meta?inv_key=eq.${encodeURIComponent(body.inv_key)}`, { method: 'PATCH', prefer: 'return=minimal', body: { sent: true, sent_at: at, sent_by: by, updated_at: at } });
-        merkt = true;
-      } catch (_) { await new Promise((k) => setTimeout(k, 300 * (i + 1))); }
-    }
+    const skra = { id: ut.id, nr: ut.number || null, stada: ham === 'krafa' ? 'SENT' : 'DRAFT', upphaed: u.total, manudir: u.manudir, at: new Date().toISOString(), by };
+    const merkt = await merkjaRod(body.inv_key, skra);
     if (merkt) losaMa = true;
     return {
       ok: true, ham, nr: skra.nr, id: skra.id, merkt, an_rafraens: anRafraens, fylgiskjal: !!fylgiskjal,
@@ -294,6 +345,7 @@ async function stofna(body) {
     };
   } catch (e) {
     if (e.ovist) losaMa = false;
+    else if (e.gate === 'hafnad') await merkja(body.inv_key, { payday_tilraun: null }).catch(() => {});   // víst að ekkert varð til
     throw e;
   } finally { if (losaMa) await losa(u); }
 }
@@ -302,6 +354,8 @@ const svar = (s, b) => ({ statusCode: s, headers: { 'content-type': 'application
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return svar(405, { error: 'POST aðeins' });
   if (!SUPABASE_URL || !SUPABASE_KEY) return svar(500, { error: 'Supabase env vantar' });
+  // Neyðarrofi varðarins opnar öll föll; þetta stofnar kröfur og lokast þá í staðinn.
+  if (require('./_vord').SLOKKT) return svar(503, { error: 'Innskráningarvörðurinn er óvirkur, svo ekki er hægt að stofna reikninga héðan' });
   let body; try { body = JSON.parse(event.body || '{}'); } catch (_) { return svar(400, { error: 'Ógilt JSON' }); }
   try {
     if (body.action === 'athuga') return svar(200, await athuga(body));
@@ -309,7 +363,7 @@ exports.handler = async (event) => {
     return svar(400, { error: 'óþekkt aðgerð' });
   } catch (e) { return svar(e.status || 502, { error: String(e.message || e).slice(0, 500), gate: e.gate || null }); }
 };
-Object.assign(exports, { dagsetningar, metaDrog, finnaTvitak, smidaReikning });
+exports.dagsetningar = dagsetningar;
 
 // ── Vörður: STRANGT. Fallið stofnar reikninga, svo óinnskráður fær 401 (sjá _vord.js) ──
 { const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'payday-senda', krefst: true }); }

@@ -48,7 +48,7 @@ og `applied`-sagan eru sannleikurinn. Byrjaðu aftur á skrefi 1.
 | Hvað | Brunaþéttingar / brunavarnir í sameign. **Móðurfélagið**; keypti Slökkvitæki fyrir nokkrum mánuðum. | Þjónusta og sala slökkvitækja, brunavarnaúttektir, búð. kt 600508-0400. |
 | Appið | Hubbinn `brunaholf.netlify.app` (`index.html`, ein skrá) | `slokkvitaeki.netlify.app` (POS, úttektir, kröfu-yfirlit) |
 | Reikningurinn verður til | Efnislisti í Gerð Reikninga → `invoice_drafts` | Sala í POS → `solur` |
-| Krafan fer í banka | Bókarinn (bokhald@brunaholf.is) býr til Payday-reikning eftir „Senda í bókun" | `payday-push.js` beint úr kröfu-yfirliti appsins |
+| Krafan fer í banka | „Krafa send" í Kröfu yfirliti → glugginn stofnar drög eða sendir kröfu beint í Payday (`payday-senda.js`, 30.12.2026). Bókarinn getur enn gert reikninginn eftir „Senda í bókun", aldrei bæði | `payday-push.js` beint úr kröfu-yfirliti appsins |
 | Sérfræðingur (agent) | `brunaholf/.claude/agents/bokari.md` | `slokkvitaeki/.claude/agents/sala-reikningar.md` |
 
 - **Sami Supabase-grunnur** (`osfdzskyvisifcwyjkuk`) undir báðum — `fyrirtaeki` (kúnnar

@@ -27,7 +27,7 @@
         + '#bh-payday-modal .bp-k{background:var(--card,#fff);color:var(--ink,#111);border:1px solid var(--line-2,#ccc);border-radius:14px;width:100%;max-width:560px;max-height:92vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.4);font-size:13.5px;line-height:1.4}'
         + '#bh-payday-modal .bp-k>div{padding:12px 18px}#bh-payday-modal .bp-h{border-bottom:1px solid var(--line-2,#ccc)}'
         + '#bh-payday-modal h3{margin:0;font-size:19px}#bh-payday-modal small{display:block;color:var(--muted,#666);font-size:12px}'
-        + '#bh-payday-modal .bp-r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#bh-payday-modal .bp-r label{font-size:12px;color:var(--muted,#666)}'
+        + '#bh-payday-modal .bp-r{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px}#bh-payday-modal .bp-r label{font-size:12px;color:var(--muted,#666)}'
         + '#bh-payday-modal input[type=date]{width:100%;box-sizing:border-box;height:44px;padding:0 8px;border:1px solid var(--edge,#bbb);border-radius:7px;background:var(--input-bg,#f6f3ec);color:var(--ink,#111);font:inherit}'
         + '#bh-payday-modal .bp-skjal{display:flex;gap:10px;align-items:center;min-height:44px;border-top:1px solid var(--line,#ddd);cursor:pointer;overflow-wrap:anywhere}#bh-payday-modal .bp-skjal input{width:18px;height:18px;flex:none}'
         + '#bh-payday-modal .bp-v{border:1px solid var(--warn,#a65f00);border-radius:9px;padding:9px 12px;margin-top:8px}#bh-payday-modal .bp-tomt{color:var(--warn,#a65f00)}'
@@ -60,7 +60,7 @@
         ['dags', 'gjalddagi', 'eindagi'].forEach(function (n) { if (!reitur(n).value) reitur(n).value = j[n]; });
         stada.innerHTML = '<b>' + esc(j.greidandi) + '</b> · kt. ' + esc(j.kt.slice(0, 6) + '-' + j.kt.slice(6)) + '<br>' + kr(j.net) + ' án vsk · <b>' + kr(j.total) + '</b> með vsk<br>Tilvísun: ' + esc(j.tilvisun)
           + (j.vidvaranir || []).map(function (v) { return '<div class="bp-v">' + esc(v) + '</div>'; }).join('');
-        w.querySelectorAll('[data-ham]').forEach(function (b) { b.disabled = false; });
+        w.querySelectorAll('[data-ham]').forEach(function (b) { b.disabled = b.getAttribute('data-ham') === 'krafa' && !!j.adeins_drog; });
       });
 
       w.querySelectorAll('[data-ham]').forEach(function (b) {
@@ -69,12 +69,13 @@
           var valin = Array.from(w.querySelectorAll('.bp-skjal input:checked')).map(function (c) { return pdf[+c.dataset.i].drive_file_id; });
           var leid = [svar.rafraent ? 'rafrænn reikningur' : '', svar.netfang ? 'póstur á ' + svar.netfang : ''].filter(Boolean).join(' og ');
           var spurt = (ham === 'krafa' ? 'Senda ' + kr(svar.total) + ' kröfu á ' + svar.greidandi + '?\n\nKrafan fer strax í bankann' + (leid ? ', ásamt: ' + leid : '') + '. Hún verður ekki afturkölluð héðan.' : '')
+            + (ham === 'krafa' && (svar.vidvaranir || []).length ? '\n\nATH: ' + svar.vidvaranir.join('\n') : '')
             + (valin.length ? '' : (ham === 'krafa' ? '\n\n' : '') + 'Ekkert fylgiskjal er valið.' + (ham === 'krafa' ? '' : ' Stofna drögin samt?'));
           if (spurt && !confirm(spurt)) return;
           upptekinn = true; laesa(true); stada.textContent = ham === 'krafa' ? 'Sendi kröfuna…' : 'Stofna drögin…';
-          var j = await kalla(Object.assign({ action: 'stofna', ham: ham, dags: reitur('dags').value, gjalddagi: reitur('gjalddagi').value, eindagi: reitur('eindagi').value, skjol: valin, by: o.by || null }, grunnur));
+          var j = await kalla(Object.assign({ action: 'stofna', ham: ham, dags: reitur('dags').value, gjalddagi: reitur('gjalddagi').value, eindagi: reitur('eindagi').value, skjol: valin, sed: svar.sed || [], by: o.by || null }, grunnur));
           upptekinn = false;
-          if (j.error) { laesa(false); return villa(j.error); }
+          if (j.error) { laesa(false); if (svar.adeins_drog) w.querySelector('[data-ham=krafa]').disabled = true; return villa(j.error); }
           loka({ stofnad: j });
         };
       });

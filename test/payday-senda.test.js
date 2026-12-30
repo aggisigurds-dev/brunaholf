@@ -14,7 +14,7 @@ delete process.env.URL;
 
 const KT = '1111111119', LYKILL = 'draftinv|Prufugata 1|2026-12';
 const PDF = async () => { const { PDFDocument } = require('pdf-lib'); const d = await PDFDocument.create(); d.addPage(); return Buffer.from(await d.save()); };
-let DB, PD, KOLL, pdfBytes;
+let DB, PD, KOLL, pdfBytes, BILAR;
 const svar = (j, status = 200) => ({ ok: status < 400, status, headers: new Headers(), json: async () => j, text: async () => JSON.stringify(j), arrayBuffer: async () => j });
 
 globalThis.fetch = async (input, init = {}) => {
@@ -27,21 +27,24 @@ globalThis.fetch = async (input, init = {}) => {
       const data = JSON.parse(form ? init.body.get('data') : init.body);
       const hegdun = PD.svor.shift() || 'ok';
       KOLL.push({ data, skjal: form ? Buffer.from(await init.body.get('attachment1').arrayBuffer()) : null });
-      if (hegdun === 'slitnar') { PD.invoices.push({ id: 'ny', number: 500, status: data.status, reference: data.reference, amountIncludingVat: 124000, customer: { ssn: KT } }); throw new Error('socket hang up'); }
+      if (hegdun === 'slitnar') { PD.invoices.push({ id: 'ny', number: 500, status: data.status, reference: data.reference, invoiceDate: data.invoiceDate, amountIncludingVat: 124000, customer: { ssn: KT } }); throw new Error('socket hang up'); }
       if (hegdun === 'xml') return svar({ message: 'Customer does not accept electronic invoices' }, 400);
       const ny = { id: 'ny', number: data.status === 'DRAFT' ? null : 500, status: data.status, reference: data.reference, amountIncludingVat: 124000, customer: { ssn: KT } };
       PD.invoices.push(ny);
       return svar(ny);
     }
     if (method === 'POST') throw new Error('óvænt skrif í Payday: ' + slod);
-    if (slod === '/invoices') return PD.nidri ? svar({}, 500) : svar({ invoices: PD.invoices });
+    // Strangasta tilfellið: síaður á reikningsdag sýnir listinn EKKI drög (óstaðfest hvernig Payday hagar sér).
+    const fra = u.searchParams.get('dateFrom'), an = u.searchParams.get('excludeStatus');
+    if (slod === '/invoices') return PD.nidri ? svar({}, 500) : svar({ invoices: PD.invoices.filter((i) => (!fra || (i.status !== 'DRAFT' && (i.invoiceDate || '2026-12-31') >= fra)) && i.status !== an) });
     if (slod.startsWith('/invoices/')) { const i = PD.invoices.find((x) => x.id === slod.slice(10)); return i ? svar(i) : svar({}, 404); }
     if (slod.startsWith('/customers/')) return svar(PD.customer);
     throw new Error('óþekkt ' + slod);
   }
   if (u.pathname.startsWith('/storage/')) return svar(pdfBytes);
   const tafla = u.pathname.replace('/rest/v1/', '');
-  const passar = (r) => [...u.searchParams].every(([k, v]) => (v.startsWith('eq.') ? String(r[k]) === v.slice(3) : v.startsWith('lt.') ? String(r[k]) < v.slice(3) : true));
+  const passar = (r) => [...u.searchParams].every(([k, v]) => (v === 'not.is.null' ? k.split('->').reduce((o, x) => (o ? o[x] : null), r) != null : v.startsWith('eq.') ? String(r[k]) === v.slice(3) : v.startsWith('lt.') ? String(r[k]) < v.slice(3) : true));
+  if (BILAR === tafla) return svar({}, 500);
   const radir = DB[tafla] || (DB[tafla] = []);
   if (method === 'GET') return svar(radir.filter(passar).map((r) => ({ ...r })));
   const body = init.body ? JSON.parse(init.body) : null;
@@ -59,7 +62,7 @@ const STOFNA = { action: 'stofna', ham: 'drog', dags: '2099-12-31', gjalddagi: '
 
 test.beforeEach(async () => {
   pdfBytes = pdfBytes || await PDF();
-  KOLL = [];
+  KOLL = []; BILAR = null;
   PD = { invoices: [], svor: [], nidri: false, customer: { id: 'k1', ssn: KT, name: 'Prufa ehf.', email: 'bokhald@prufa.test', sendElectronicInvoices: true } };
   DB = {
     invoice_drafts: [{ id: 7, worksite_name: 'Prufugata 1', work_month: '2026-12', status: 'draft', kennitala: '111111-1119', customer_name: 'Prufa ehf.', net_an_vsk: 100000, total_m_vsk: 124000, payday_invoice_id: null }],
@@ -145,8 +148,16 @@ test('tveir smellir og endurtekning eftir óvíst svar stofna aldrei tvo reiknin
   assert.equal((await kalla(STOFNA)).gate, 'ovist');
   assert.equal((await kalla(STOFNA)).gate, 'fratekid', 'strax aftur: enn frátekið');
   DB.app_kv.find((x) => x.key === 'payday_senda|7').updated_at = '2020-01-01T00:00:00.000Z';
-  assert.equal((await kalla(STOFNA)).gate, 'til', 'eftir 3 mín er gáð í Payday og reikningurinn fundinn');
+  // Tímar bættust við drögin á meðan: gamla upphæðin finnst samt og röðin er merkt, ekkert nýtt stofnað.
+  Object.assign(DB.invoice_drafts[0], { net_an_vsk: 110000, total_m_vsk: 136400 });
+  const r = await kalla({ ...STOFNA, upphaed: 136400 });
+  assert.equal(r.status, 200, r.error);
+  assert.equal(r.var_til, true);
   assert.equal(KOLL.length, 1);
+  const m = DB.krofur_yfirlit_meta[0];
+  assert.equal(m.wf_state.payday.upphaed, 124000);
+  assert.equal(m.sent, true);
+  assert.equal(m.wf_state.payday_tilraun, null);
 });
 
 test('náist ekki að gá í Payday fer ekkert og frátektin losnar', async () => {
@@ -171,9 +182,63 @@ test('drögin sjálf stöðva: breytt upphæð, ósamræmi í vsk, tvær kennit�
   assert.equal(KOLL.length, 0);
 });
 
+test('samreikningur: mánuður sem er þegar rukkaður stöðvar, líka eftir að hann er tekinn sundur', async () => {
+  DB.invoice_drafts[0].merged_from = [{ work_month: '2026-11', total_m_vsk: 50000 }];
+  PD.invoices = [{ id: 'n', number: 401, status: 'PAID', invoiceDate: '2026-11-30', reference: 'x', amountIncludingVat: 50000, customer: { ssn: KT } }];
+  assert.match((await kalla(STOFNA)).error, /Einn mánuður.*R-401/);
+  PD.invoices = [];
+  assert.equal((await kalla(STOFNA)).status, 200);
+  // Tekinn sundur: nóvember er aftur eigin drög, en reikningurinn náði yfir hann.
+  DB.invoice_drafts.push({ ...DB.invoice_drafts[0], id: 8, work_month: '2026-11', merged_from: null, net_an_vsk: 40000, total_m_vsk: 49600 });
+  DB.krofur_yfirlit_meta.push({ inv_key: 'draftinv|Prufugata 1|2026-11', wf_state: {} });
+  const r = await kalla({ ...STOFNA, inv_key: 'draftinv|Prufugata 1|2026-11', upphaed: 49600 });
+  assert.equal(r.gate, 'til');
+  assert.equal(KOLL.length, 1);
+});
+
+test('merge og unmerge hafna mánuði sem fór héðan í Payday', async () => {
+  const D = require('../netlify/functions/invoice-drafts.js');
+  const senda = async (b) => (await (D._innra || D.handler)({ httpMethod: 'POST', headers: {}, body: JSON.stringify(b) })).statusCode;
+  DB.krofur_yfirlit_meta[0].wf_state.payday = { id: 'ny' };
+  DB.invoice_drafts[0].merge_snapshot = { status: 'draft' };
+  assert.equal(await senda({ action: 'unmerge', worksite_name: 'Prufugata 1', work_month: '2026-12' }), 409);
+  assert.ok(DB.invoice_drafts[0].merge_snapshot, 'ekkert skrifað');
+});
+
+test('reikningur á sama verk með annan greiðanda: stöðvar þar til notandinn hefur séð hann', async () => {
+  PD.invoices = [{ id: 'a', number: 410, status: 'SENT', reference: 'prufugata 1', amountIncludingVat: 99000, customer: { ssn: '3333333339', name: 'Annar ehf.' } }];
+  assert.equal((await kalla(STOFNA)).gate, 'skyldir');
+  const s = await kalla({ action: 'athuga' });
+  assert.match(s.vidvaranir.join(), /R-410/);
+  assert.equal((await kalla({ ...STOFNA, sed: s.sed })).status, 200);
+});
+
+test('haldið var eftir af síðasta reikningi verksins: aðeins drög, ekki krafa', async () => {
+  DB.invoice_drafts.push({ id: 5, worksite_name: 'Prufugata 1', work_month: '2026-10', merged_into: null, total_m_vsk: 100000, payday_invoice_id: 77 });
+  DB.invoices = [{ id: 77, tilvisun: '396', upphaed_total: 90000 }];
+  assert.equal((await kalla({ action: 'athuga' })).adeins_drog, true);
+  assert.equal((await kalla({ ...STOFNA, ham: 'krafa' })).gate, 'geymslufe');
+  assert.equal(KOLL.length, 0);
+  assert.equal((await kalla(STOFNA)).status, 200);
+});
+
+test('drög í Payday finnast þótt listinn síaður á dagsetningu sýni þau ekki; bregðist skráning tilraunar fer ekkert', async () => {
+  PD.invoices = [{ id: 'd', number: null, status: 'DRAFT', reference: 'x', amountIncludingVat: 124000, customer: { ssn: KT } }];
+  assert.equal((await kalla(STOFNA)).gate, 'til');
+  PD.invoices = []; BILAR = 'rpc/ky_wf_merge';
+  assert.equal((await kalla(STOFNA)).status, 502);
+  assert.equal(KOLL.length, 0);
+});
+
+test('neyðarrofi varðarins lokar fallinu í stað þess að opna það', async () => {
+  process.env.HUB_VORD_STIG = 'slokkt';
+  try { assert.equal((await F.handler({ httpMethod: 'POST', headers: {}, body: '{}' })).statusCode, 503); } finally { delete process.env.HUB_VORD_STIG; }
+});
+
 test('dagsetningar: mánaðarlok verksins, aldrei gjalddagi í fortíð; röng röð stöðvuð', async () => {
   assert.deepEqual(F.dagsetningar('2026-12', '2026-12-30'), { dags: '2026-12-31', gjalddagi: '2026-12-31', eindagi: '2027-01-15' });
   assert.deepEqual(F.dagsetningar('2026-11', '2026-12-30'), { dags: '2026-11-30', gjalddagi: '2026-12-30', eindagi: '2027-01-14' });
   assert.equal((await kalla({ ...STOFNA, eindagi: '2099-12-01' })).status, 400);
   assert.equal((await kalla({ ...STOFNA, dags: '2099-02-31' })).status, 400);
+  assert.equal((await kalla({ ...STOFNA, dags: '2026-11-30' })).status, 400, 'á undan verkinu');
 });

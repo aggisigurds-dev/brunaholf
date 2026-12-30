@@ -214,6 +214,13 @@ async function sbPatchRows(filter, patch) {
 const nz = (v) => Number(v) || 0;
 const inList = (arr) => arr.map((m) => `"${String(m).replace(/"/g, '')}"`).join(',');
 
+// 30.12.2026: drög sem fóru beint í Payday (payday-senda.js) mega hvorki sameinast né taka sundur: mánuðurinn yrði stofnanlegur aftur.
+async function farinIPayday(ws, months) {
+  const r = await Promise.all(months.map((m) => sbRows(`krofur_yfirlit_meta?inv_key=eq.${encodeURIComponent('draftinv|' + ws + '|' + m)}&select=wf_state`)));
+  const i = r.findIndex((x) => x[0] && x[0].wf_state && (x[0].wf_state.payday || x[0].wf_state.payday_tilraun));
+  return i < 0 ? null : json(409, { error: months[i] + ' er kominn í Payday héðan. Mánuðunum verður ekki breytt eftir það.' });
+}
+
 async function mergeMonths(body) {
   const ws = String(body.worksite_name || '').trim();
   const months = [...new Set((body.months || []).map((m) => String(m).trim()).filter((m) => /^\d{4}-\d{2}$/.test(m)))].sort();
@@ -224,6 +231,7 @@ async function mergeMonths(body) {
   try { rows = await sbRows(`invoice_drafts?worksite_name=eq.${encodeURIComponent(ws)}&work_month=in.(${inList(months)})&select=*`); }
   catch (e) { return json(502, { error: e.message }); }
   if (rows.length !== months.length) return json(404, { error: 'Fann ekki drög fyrir alla mánuðina' });
+  try { const farinn = await farinIPayday(ws, months); if (farinn) return farinn; } catch (e) { return json(502, { error: e.message }); }
 
   const locked = rows.filter((r) => ['invoiced', 'sent', 'merged'].includes(String(r.status || '')));
   if (locked.length) return json(409, { error: 'Þessir mánuðir eru læstir (reikningur gerður eða þegar sameinaðir): ' + locked.map((r) => r.work_month).join(', ') });
@@ -272,6 +280,7 @@ async function unmergeMonths(body) {
   const t = rows[0];
   if (!t) return json(404, { error: 'Fann ekki drögin' });
   if (!t.merge_snapshot) return json(409, { error: 'Þessi drög eru ekki samreikningur' });
+  try { const farinn = await farinIPayday(ws, [month]); if (farinn) return farinn; } catch (e) { return json(502, { error: e.message }); }
 
   const snap = t.merge_snapshot || {};
   const patch = { updated_at: new Date().toISOString(), updated_by: body.updated_by || 'samreikningur', merged_from: null, merge_snapshot: null, period_from: null, period_to: null };
