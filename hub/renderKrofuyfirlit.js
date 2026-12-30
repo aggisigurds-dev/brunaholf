@@ -2349,7 +2349,7 @@ async function renderKrofuyfirlit(t){
             }
           }
           renderList();
-        }catch(err){ alert('Sending mistókst: '+((err&&err.message)||err)+'\n\n(Ath: RESEND_API_KEY þarf að vera stilltur + sendandi á staðfestu eldklar.is léni.)'); restore(); }
+        }catch(err){ alert('Sending mistókst: '+((err&&err.message)||err)+'\n\n(Pósturinn fer um Gmail úr pósthólfinu eldklar@eldklar.is. Athugaðu Sent þar áður en þú sendir aftur.)'); restore(); }
         return;
       }
     }
