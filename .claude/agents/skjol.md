@@ -749,11 +749,19 @@ reikningi í bunkanum („mars-mai stolpi - Skeiðarvogi 159 - …"). `sameAsFol
 nú möppuheiti sem félagsnafni og `nameInvoice` lætur heimilisfangið leiða þegar félag
 vantar. „Óþekkt" stendur aðeins eftir þegar hvorugt er til.
 
-**📂 Þrír útkomu-hamir** (radio `outmode`):
+**📂 Fjórir útkomu-hamir** (radio `outmode`; leiðrétt 30.12.2026: hér stóðu þrír):
 - `master` — óbreytt: endurnefnir, færir í meistaramöppurnar, tengir.
 - `quarantine` — **sóttkví**: raðar í undirmöppur INNI Í lesmöppunni og tengir ekkert.
 - `presort` — **reikninga-forflokkun**: skiptir bunka af nótum AÐEINS í tvennt
   (💵 Staðgreiðslunótur / 📄 Úttektarnótur + 📦 Annað) og telur skiptinguna.
+- `inplace` — **↩︎ endurnefna á staðnum**: endurnefnir án þess að færa eða tengja.
+
+⚠️ **Áður en þú segir að staðgreitt-vaktin virki ekki:** rofinn „Flokka staðgreitt
+sérstaklega“ vistast með stillingunum (`app_kv` `multitool_settings`, `s-stadgreitt`).
+Sé hann af flokkast slíkar nótur sem venjulegir reikningar og tengjast í `master`-ham.
+
+⚠️ `companyFromHeader` (félagsnafn lesið úr reikningshausnum) fyllir AÐEINS tillöguna
+`base_nafn` fyrir „🆕 stofna fyrirtæki“, aldrei skráarheitið (`proposed_name`).
 
 `POST {action:'quarantine-folders', src, mode}` býr möppurnar til (idempotent);
 `noLink` í `apply` sleppir gagnagrunns-skrefinu. Hver röð sýnir `stad_signal` /
