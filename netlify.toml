@@ -334,6 +334,12 @@
 [functions."payday-skjol-aaetlun-background"]
   schedule = "10 6 1,15 * *"
 
+# Efnislisti → „hvað var selt“ í Heimdalli (30.12.2026, Agnar: „lesa sjálfkrafa … frá nr. 409 og birtir aðeins þá sem stemma við upphæð“).
+# Sækir fylgiskjöl nýrra Brunahólfsreikninga, les efni og tíma og vistar í payday_linur.efnislisti. 45 mín eftir payday-pull.
+# Handvirk keyrsla/prufa: POST /api/efnislisti-lestur (stjórnandi). job_name efnislisti-lestur.
+[functions."efnislisti-lestur-background"]
+  schedule = "45 7,15 * * *"
+
 # Append-only backup of the Supabase document buckets into a Google Drive backup
 # folder — a durable second copy so the docs never live in one unbacked store.
 # Background function (15-min budget).

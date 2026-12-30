@@ -9,6 +9,7 @@ insert into public.automation_jobs (name, label, description, schedule, runner, 
   ('drog-timar',                'Tímar á drög',                          'Færir nýja tíma á opin drög.',                                    'Á 2 klst. fresti (:25)',                       'netlify', true),
   ('timavera-reconcile',        'Tímavera — næturspeglun 60 daga',       'Nær breytingum sem eru gerðar löngu eftir á.',                    'Daglega 04:40',                                'netlify', true),
   ('payday-reikningur-spegla',  'Payday — spegill reikninga',            'Staða og greiðslur reikninga Brunahólfs.',                        'Daglega 07:20 og 15:20',                       'netlify', true),
+  ('efnislisti-lestur',         'Efnislisti — lestur á nýjum reikningum', 'Les efni og tíma úr fylgiskjölum nýrra Brunahólfsreikninga (frá nr. 409) og birtir í Heimdalli þau sem stemma við upphæð.', 'Daglega 07:45 og 15:45', 'netlify', true),
   ('redder-read',               'Redder — lestur úr Drive',              'Les nýja efnisreikninga úr Drive.',                               'Daglega 09:50, 13:50 og 17:50',                'netlify', true),
   ('redder-bridge',             'Redder — úr pósti (brú)',               'Færir reikninga úr pósti í Drive.',                               'Á 30 mín. fresti (Task Scheduler)',            'luna-bridge', true),
   ('bok-lesa',                  'Bókhald — lestur fylgiskjala',          'Les ný fylgiskjöl úr pósti og Drive í kostnað.',                  'Daglega 06:05 og 14:05',                       'netlify', true),
@@ -25,8 +26,8 @@ insert into public.automation_jobs (name, label, description, schedule, runner, 
   ('gatt-vikupostur',           'Þjónustugátt — vikuleg samantekt',      'Fer aðeins á félög með kveikt á rofanum.',                        'Mánudaga 07:00',                               'netlify:slokkvitaeki', true),
   ('postur-jafnodum',           'Póstur — drög jafnóðum',                'Semur drög að svörum. Ekkert er sent.',                           'Á 30 mín. fresti',                             'netlify:slokkvitaeki', true),
   ('grunnvakt',                 'Grunnvaktin — svarar kerfið?',          'Sendir póst beint þegar grunnur eða vefur svarar ekki tvisvar í röð. Árangur er skráður á 6 klst. fresti.', 'Á 15 mín. fresti', 'netlify:slokkvitaeki', true),
-  ('ajour-vakandi',             'Ajour — innskráningu haldið vakandi',   'Skráir aðeins breytingar.',                                       'Skráir aðeins þegar staðan breytist', 'luna-bridge', true)
-  ('lunabridge-watcher',        'Takkavaktin (LunaBridge-Watcher)',      'heartbeat.js endurræsir hana ef hún frýs og skráir það.',         'Skráir aðeins þegar vaktin frýs og þegar hún er aftur í lagi', 'luna-bridge', true),
+  ('ajour-vakandi',             'Ajour — innskráningu haldið vakandi',   'Skráir aðeins breytingar.',                                       'Skráir aðeins þegar staðan breytist', 'luna-bridge', true),
+  ('lunabridge-watcher',        'Takkavaktin (LunaBridge-Watcher)',      'heartbeat.js endurræsir hana ef hún frýs og skráir það.',         'Skráir aðeins þegar vaktin frýs og þegar hún er aftur í lagi', 'luna-bridge', true)
 on conflict (name) do update
   set label       = coalesce(nullif(automation_jobs.label, ''), excluded.label),
       description = coalesce(nullif(automation_jobs.description, ''), excluded.description),

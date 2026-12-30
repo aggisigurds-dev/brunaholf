@@ -182,6 +182,7 @@ exports.handler = async (event) => {
   return { statusCode: 200, body: JSON.stringify(s) };
 };
 exports._unzip = unzip;
+exports._vinnaReikning = vinnaReikning;
 exports._oruggtNafn = oruggtNafn;
 
 // ── Vörður: innskráning (hub_user) eða tóki — sjá _vord.js. Aðeins stjórnandi: fallið sækir öll skjöl ársins. ──

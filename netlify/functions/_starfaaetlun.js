@@ -21,6 +21,7 @@ const STORF = {
   'redder-read':                { max: 16.5, bh: 'redder-read-background' },
   'bok-lesa':                   { max: 16.5, bh: 'bok-lesa-aaetlun-background' },
   'bok-teya-uppfaera':          { max: DAGLEGA, bh: 'bok-teya-uppfaera-background' },
+  'efnislisti-lestur':          { max: 16.5, bh: 'efnislisti-lestur-background' },
   'payday-skjol':               { max: 17 * 24 + 1, bh: 'payday-skjol-aaetlun-background' },
   'storage-backup':             { max: 18.5, bh: 'storage-backup-background' },
   'company-mail-upphitun':      { max: 13.5, bh: 'company-mail-upphitun-background', skrad: 6 },   // árangur skráður á 6 klst. fresti
