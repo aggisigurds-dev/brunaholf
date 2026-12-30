@@ -112,7 +112,7 @@ function veljari(f,reitur){
 function segja(texti,villa=false){s.bod=texti;s.bodVilla=villa;const b=$('#bokBod');if(b){b.textContent=texti;b.className=villa?'villa':''}if(!b||villa)ctx.flash?.(texti)}
 async function vista(id,reitur,gildi){
  const f=s.gogn?.faerslur.find(x=>x.id===id);if(!f)return
- segja('Vista…')
+ segja('Vista…');s.vistar=(s.vistar||0)+1
  try{
   const j=await saekja('','bok-faerslur',{action:'breyta',id,[reitur]:gildi||null})
   Object.assign(f,j.faersla);delete f._leit
@@ -121,6 +121,7 @@ async function vista(id,reitur,gildi){
   s.regla=reitur==='undirflokkur'&&gildi&&String(f.seljandi_kt||'').replace(/\D/g,'').length===10?{id,undirflokkur:gildi}:null
   segja('Vistað ✓')
  }catch(e){segja('Ekki vistað: '+e.message,true)}
+ s.vistar--
  if(el?.isConnected){endurteiknaUppl();endurteikna()}
 }
 // Sami flokkur á allt frá seljandanum, líka það sem kemur síðar. Handvirkt flokkuð skjöl haldast óbreytt.
@@ -172,7 +173,14 @@ function spjald(){
  return '<div class="workspace hasDoc bokOpid"><div id="preview" class="panel"><div class="split"><h2>'+ic('FileText',23)+'Frumrit</h2><button type="button" class="link" data-bok="saekja" disabled>'+ic('Download')+'Sækja skjal</button></div><div id="canvas">Sæki frumrit…</div></div>'+
  '<div class="panel review bokUppl">'+uppl()+'</div></div>'
 }
-const endurteiknaUppl=()=>{const u=$('.bokUppl');if(u&&s.opid)u.innerHTML=uppl()}
+// 30.12.2026: svar við vistun á „Vegna" endurteiknaði spjaldið undan þeim sem var byrjaður á athugasemdinni og textinn hvarf.
+// Beðið er þar til farið er úr reitnum og engin vistun er í gangi; vista() teiknar sjálf í lokin.
+function endurteiknaUppl(){
+ const u=$('.bokUppl');if(!u||!s.opid||s.vistar)return
+ const a=document.activeElement
+ if(a&&u.contains(a)&&a.matches('input[data-breyta]')){if(!a._bidur){a._bidur=true;a.addEventListener('blur',()=>{a._bidur=false;setTimeout(endurteiknaUppl)},{once:true})}return}
+ u.innerHTML=uppl()
+}
 function teikna(){
  if(!el?.isConnected)return
  const {esc,ic}=ctx,nu=new Date().getFullYear()
