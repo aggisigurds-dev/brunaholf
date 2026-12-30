@@ -105,9 +105,17 @@ og þess síðasta. Þetta er ÞÆR tölur sem verkkaupi sér um Brunahólf (15.
 - **Okkar blað:** „Fundarblað (ÞG)“ í stöðuskýrslunni (`/kjarni/skraning/skyrsla?fundarblad=1`, `Fundarblad.tsx`) býr til sama snið úr okkar talningu: hæðakort, blokk á svæði, 10.3 = Rafmagn,
   **10.1–10.2 í einni línu** (Ajour skráir ekki hvort gat er í gangi eða herbergi; til að skipta þarf gögn, t.d. gangasvæði á gatakortinu). Aðaláætlun, Áætl., tölur ÞG til samanburðar og athugasemdir
   eru breytanlegar og vistast í `skr_skyrslur.gogn.fundarblad`; sjálfgefin gildi eru úr fundi 86. Setja inn nýjar tölur ÞG og athugasemdir eftir hvern fund.
-- **Gögnin eru jafngömul og síðasti innflutningur.** Stöðuskýrslan (`skr_skraningar`) var síðast uppfærð 26.12.2026 kl. 15:38 af skrifstofuvélinni: 10.984 kláraðar, nýjasta klárað 15.12.2026 — SAMI dagur og fundur 86, svo samanburðurinn við ÞG er jafnaldra
+- **Gögnin eru jafngömul og síðasti innflutningur.** Stöðuskýrslan (`skr_skraningar`) var síðast uppfærð 26.12.2026 kl. 15:38 af skrifstofuvélinni: 10.984 kláraðar, nýjasta FRAMKVÆMDARdagsetning 15.12.2026 (dagur fundar 86; hakdagur nær til 25.12., 95 skráningar voru hakaðar eftir 15.12. og breyta samanburðinum um minna en 1 %, [C#5664]), svo samanburðurinn við ÞG stendur
   (stöðuskýrslan í heild: 81 %; fyrsta mælingin 18.12. notaði gögn til 07.12.). Fundarblaðið varar við ef nýjasta klárað verk er eldra en 4 daga (13 dagar 28.12.): fyrir næsta fund ÞG þarf nýjan innflutning, sjá gatakort.md,
   „Halda kortinu við Ajour“ (aðeins skrifstofuvélin hefur Ajour-innskráninguna). Innflutningurinn er handvirkur, svo athugaðu dagsetninguna áður en þú svarar.
+
+### D. Efnislisti desember 2026 — yfirferð 30.12.2026 (Dr. House + Jackie Chan, staðfest með SQL) [C#5660–5665]
+- **Tölurnar í glugganum stemma upp á krónu.** Verð/heild og Upphæð eru M. VSK, „Án vsk“ er heildin ÷ 1,24. Mismunurinn 581.482 á skjámynd 30.12. var VSK (596.131) − 3.1 (14.649), ekki villa (aðallotan ruglaði m. vsk og án vsk). Geymslufé 5 % er ekki í tölunni, Payday-reikningurinn er 95 %. [C#5661]
+- **Raunverulega villan: 56 göt endurflokkuð úr 2.2 í 2.1 eftir að þau voru rukkuð** (08.–22.12., allar Done í báðum flokkum, sannað með afritunum `public.backup_20261119e_skr_skraningar` og `innri.backup_20261226_skr_skraningar`).
+  Þær teljast nú nýjar á 2.1 (200.648 kr m. vsk í desember) á meðan 2.2 stendur í 309 vegna „aldrei í mínus“ (390.640 kr hanga þar umfram Ajour). Ákvörðun Agnars: láta standa, draga 56 frá 2.1 (og festa −56 í `LEIDR` svo það komi ekki aftur), eða kreditlína.
+  Raðnúmerin eru í C#5660. Endurflokkun endurdagsetur skráninguna í Ajour, svo „staðan núna − síðasti listi“ er rétta reglan, ekki mánuðir. [C#5660, C#5663]
+- **Júlí 2026 á 2.2 er eina frosna línan með stakar = heilar** (139 = 139, 2.714.948 kr; allar aðrar 2.x raðir eru 2:1). 1.357.474 kr munur ef 2:1 átti að gilda; hvort það er villa er ÓMÆLT (frosið úr blaðinu sem var sent ÞG). [C#5662]
+- **Annað sem er opið** (aukaverk án liðar, 76,1 m metraskrá án Ajour-skráningar, 1.1/1.3 án Ajour-flokks, 140 möguleg tvítök, Raf raufar ≥200 mm): C#5665. Ekkert af þessu er lagað; það eru ákvarðanir Agnars og skrifstofuvélarinnar.
 
 ### Keðjan sem tengir þær (mæld 20.11.2026 eftir innflutning úr Ajour, notaðu hana sem fyrirmynd, ekki sem gildandi tölur)
 ```
