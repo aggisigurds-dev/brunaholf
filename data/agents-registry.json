@@ -1,8 +1,8 @@
 {
  "generated": "2026-12-30",
  "agents": 58,
- "skills": 78,
- "a_odrum_velum": 9,
+ "skills": 79,
+ "a_odrum_velum": 3,
  "list": [
   {
    "id": "agent:3dwork",
@@ -3273,12 +3273,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/hradi.md",
-     "uppfaert": "2026-12-28",
-     "linur": 144
+     "uppfaert": "2026-12-30",
+     "linur": 146
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "kerfisheilsa",
@@ -3987,15 +3987,26 @@
    "rodd": "Stephen Hawking",
    "flokkur": "rodd",
    "svid": null,
-   "lysing": "Kerfisrýnirinn (Stephen Hawking) — fer yfir breytingu á ÖLLU kerfinu í einu, tölvu, síma og öppum, á þremur vefjum (Slökkvitæki-appið, Brunahólfs-hubbinn, Kjarni). Kontrast ≥ 4,5:1, snertimörk ≥ 44 px, síma-layout í 390 px, zoom/viewport í öppunum, PWA (manifest, service worker), fókus og lyklaborð, RLS (anon les tómt), Netlify-föll (staff-hlið, lyklar, CORS, villuleki), innerHTML með ótraustum texta. Lisbeth (kodafraedingur) kallar á hann áður en deploy; hann skilar ÞOLIR / ÞOLIR MEÐ SKILYRÐUM / ÞOLIR EKKI með skrá:línu og mælingu.",
+   "lysing": "Hawking 🌌 (Stephen Hawking) — KÓÐASÉRFRÆÐINGURINN á öllum þremur kerfum (Slökkvitæki-appið, Brunahólfs-hubbinn, Kjarni). Finnur bilanir og lagar þær — les villuskrár vefjanna og gagnagrunnsins, opnar hverja síðu í tölvu og síma, leitar að þekktum villumynstrum, staðfestir, lagar, prófar og stýrir skipuninni /codefix. Fer líka yfir breytingar annarra áður en þær birtast (kontrast ≥ 4,5:1, snertimörk ≥ 44 px, 390 px, PWA, RLS, Netlify-föll) og skilar ÞOLIR / ÞOLIR MEÐ SKILYRÐUM / ÞOLIR EKKI. Lisbeth (kodafraedingur) dæmir aðferðina í lagfæringum hans. Kallaðu á hann sjálfur þegar eitthvað bilar og orsökin er í kóða.",
    "serhaefing": [
-    "Fer yfir breytingu á ÖLLU kerfinu: tölva + sími (390 px) + öpp (app-skelin, br-* iframe) + þrír vefir",
-    "Kontrast ≥ 4,5:1 og snertimörk ≥ 44 px mæld, ekki giskuð; PWA (manifest, service worker, ?v=)",
-    "RLS: ný tafla/view án policy = ÞOLIR EKKI; anon les tómt ≠ ekki til",
-    "Netlify-föll: staff-hlið, lyklar aldrei í framenda, GET framkvæmir ekki verk, villuleki",
-    "Lisbeth kallar á hann í yfirferð eftir deploy; úrskurður ÞOLIR / ÞOLIR MEÐ SKILYRÐUM / ÞOLIR EKKI"
+    "Kóðasérfræðingurinn á öllum þremur kerfum: finnur bilunina, staðfestir hana, lagar og prófar. Stýrir skipuninni /codefix",
+    "Fylgist með: villum hjá notendum, tímasettum verkum sem falla, þöglum kveikjum, röngum fyrirspurnum, næturafritinu og Vercel-villum Kjarna",
+    "Heldur mynstralistanum (skill codefix): hver villa sem fannst er leituð uppi annars staðar",
+    "Rýni á breytingum annarra: tölva + sími (390 px) + öpp, kontrast ≥ 4,5:1, snertimörk ≥ 44 px, PWA, RLS, Netlify-föll",
+    "Úrskurður í rýni: ÞOLIR / ÞOLIR MEÐ SKILYRÐUM / ÞOLIR EKKI. Lisbeth dæmir aðferðina í hans eigin lagfæringum"
    ],
    "kveikjuord": [
+    "codefix",
+    "kóðavilla",
+    "kóðavillur",
+    "villur í kóða",
+    "laga kóða",
+    "kóðasérfræðingur",
+    "laga villu",
+    "virkar ekki",
+    "bilað",
+    "villumynstur",
+    "yfirferð á kóða",
     "kerfisrýni",
     "heildarrýni",
     "sími og tölva",
@@ -4011,9 +4022,10 @@
     "Stephen Hawking"
    ],
    "aldrei": [
-    "Skrifa kóða",
+    "Segja „lagað“ án prófs sem féll á gamla kóðanum",
+    "Dæma eigin lagfæringu",
+    "Snerta varða leið án netvarðar",
     "ÞOLIR án skjámyndar í síma OG tölvu",
-    "Samþykkja töflu/view án RLS",
     "Giska á kontrast"
    ],
    "tools": [
@@ -4021,6 +4033,9 @@
     "Read",
     "Grep",
     "Glob",
+    "Edit",
+    "Write",
+    "Skill",
     "ToolSearch",
     "mcp__supabase__execute_sql",
     "mcp__Supabase__execute_sql",
@@ -4033,12 +4048,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/kerfisrynir.md",
-     "uppfaert": "2026-12-28",
-     "linur": 140
+     "uppfaert": "2026-12-30",
+     "linur": 171
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": []
   },
   {
@@ -8372,8 +8387,7 @@
      "titill": "3dwork GitHub-sync",
      "hlutverk": "undiragent"
     }
-   ],
-   "onnur_vel": true
+   ]
   },
   {
    "id": "skill:add-feature",
@@ -8540,12 +8554,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/ajour/SKILL.md",
-     "uppfaert": "2026-12-30",
+     "uppfaert": "2026-12-29",
      "linur": 20
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-30",
+   "uppfaert": "2026-12-29",
    "sidur": []
   },
   {
@@ -8581,7 +8595,7 @@
     {
      "repo": "kjarni",
      "path": ".claude/skills/ajour-endpoint-capture/SKILL.md",
-     "uppfaert": "2026-08-17",
+     "uppfaert": "2026-08-18",
      "linur": 74
     }
    ],
@@ -8704,12 +8718,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/apex-constructions/SKILL.md",
-     "uppfaert": "2026-12-27",
+     "uppfaert": "2026-12-26",
      "linur": 20
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-27",
+   "uppfaert": "2026-12-26",
    "sidur": []
   },
   {
@@ -8800,12 +8814,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/arnold/SKILL.md",
-     "uppfaert": "2026-12-28",
+     "uppfaert": "2026-12-29",
      "linur": 30
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-29",
    "sidur": []
   },
   {
@@ -8834,8 +8848,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-19",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:bh-pdf",
@@ -9148,6 +9161,36 @@
    "sidur": []
   },
   {
+   "id": "skill:codefix",
+   "type": "skill",
+   "name": "codefix",
+   "emoji": "🧩",
+   "rodd": null,
+   "flokkur": "skill",
+   "svid": null,
+   "lysing": "Kóðayfirferð sem finnur OG lagar bilanir í kerfunum þremur (Slökkvitæki, Brunahólf, Kjarni) með einni skipun. Hawking (kerfisrynir) stjórnar — les raunverulegar villur úr skrám, opnar hverja síðu, leitar að þekktum villumynstrum í kóðanum, lagar, prófar, birtir og sannreynir í loftinu. Notaðu þegar Agnar vill góða yfirferð á kóða, þegar eitthvað er „alltaf að bila\", eða eftir stóra törn. Ein þekkt villa sem á að rekja víðar er skill villuleit; allsherjar úttekt með skýrslu er allsherjar-uttekt; hraði er frontend-profiler. Kveikjuorð — /codefix, codefix, kóðavillur, villur í kóða, laga kóða, yfirferð á kóða, önnur umferð, mætti kóða laga, fara yfir kerfin, virkar allt, Hawking lagaðu.",
+   "serhaefing": [],
+   "kveikjuord": [
+    "alltaf að bila"
+   ],
+   "aldrei": [],
+   "tools": [],
+   "heimili": [
+    "slokkvitaeki"
+   ],
+   "skrar": [
+    {
+     "repo": "slokkvitaeki",
+     "path": ".claude/skills/codefix/SKILL.md",
+     "uppfaert": "2026-12-30",
+     "linur": 85
+    }
+   ],
+   "afbrigdi": [],
+   "uppfaert": "2026-12-30",
+   "sidur": []
+  },
+  {
    "id": "skill:cowork-doc-sweep",
    "type": "skill",
    "name": "cowork-doc-sweep",
@@ -9181,7 +9224,7 @@
     {
      "repo": "kjarni",
      "path": ".claude/skills/cowork-doc-sweep/SKILL.md",
-     "uppfaert": "2026-08-17",
+     "uppfaert": "2026-08-18",
      "linur": 131
     }
    ],
@@ -9704,7 +9747,7 @@
     {
      "repo": "kjarni",
      "path": ".claude/skills/google-drive/SKILL.md",
-     "uppfaert": "2026-08-17",
+     "uppfaert": "2026-08-18",
      "linur": 126
     }
    ],
@@ -9773,7 +9816,8 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-29",
-   "sidur": []
+   "sidur": [],
+   "onnur_vel": true
   },
   {
    "id": "skill:grill-me",
@@ -9874,7 +9918,8 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-12-13",
-   "sidur": []
+   "sidur": [],
+   "onnur_vel": true
   },
   {
    "id": "skill:information-architecture",
@@ -9988,12 +10033,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/krofuyfirlit/SKILL.md",
-     "uppfaert": "2026-12-30",
+     "uppfaert": "2026-12-29",
      "linur": 20
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-30",
+   "uppfaert": "2026-12-29",
    "sidur": []
   },
   {
@@ -10025,12 +10070,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/landspitalinn/SKILL.md",
-     "uppfaert": "2026-12-30",
+     "uppfaert": "2026-12-29",
      "linur": 20
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-30",
+   "uppfaert": "2026-12-29",
    "sidur": []
   },
   {
@@ -10066,12 +10111,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/landsspitalinn/SKILL.md",
-     "uppfaert": "2026-12-30",
+     "uppfaert": "2026-12-29",
      "linur": 20
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-30",
+   "uppfaert": "2026-12-29",
    "sidur": []
   },
   {
@@ -10180,8 +10225,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-01",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:mobile-android-design",
@@ -10326,8 +10370,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-09-16",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:profa-fyrir-birtingu",
@@ -10403,12 +10446,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/rannsoknarhamur/SKILL.md",
-     "uppfaert": "2026-11-11",
+     "uppfaert": "2026-12-28",
      "linur": 140
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-11-11",
+   "uppfaert": "2026-12-28",
    "sidur": []
   },
   {
@@ -10443,12 +10486,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/reikningalota/SKILL.md",
-     "uppfaert": "2026-12-30",
+     "uppfaert": "2026-12-29",
      "linur": 20
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-30",
+   "uppfaert": "2026-12-29",
    "sidur": []
   },
   {
@@ -10552,12 +10595,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/samthykki-a-bord/SKILL.md",
-     "uppfaert": "2026-11-11",
+     "uppfaert": "2026-12-28",
      "linur": 130
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-11-11",
+   "uppfaert": "2026-12-28",
    "sidur": []
   },
   {
@@ -11011,8 +11054,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-19",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:using-superpowers",
@@ -11040,8 +11082,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-19",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:utlitsvel",
@@ -11413,8 +11454,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-06-23",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:webapp-testing",
@@ -11442,8 +11482,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-19",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   }
  ],
  "pages": [

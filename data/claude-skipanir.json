@@ -1,6 +1,6 @@
 {
   "_lysing": "Claude-skipanir á agentaborðinu í Jarvis (flipinn „Claude-skipanir“ í mælalínu agentanetsins, js/agentanet.js). Það sem Agnar skrifar í Claude-lotu og hvernig það er ræst. Bættu línu hér þegar ný skipun, skill eða plugin er sett upp. Skills og agentar í agentaskránni (js/agents-registry.js) birtast sjálfkrafa neðst og eiga ekki heima hér.",
-  "uppfaert": "2026-12-16",
+  "uppfaert": "2026-12-30",
   "hopar": [
     {
       "heiti": "Ráðgjafi og smíði",
@@ -139,6 +139,17 @@
       "skipanir": [
         { "skipun": "/landsspitalinn", "hvad": "Landspítalateymið (NLSH). Dr. House stjórnar.", "hvar": "alls staðar" },
         { "skipun": "/krofuyfirlit", "hvad": "Kröfu yfirlit Brunahólfs. Rukkarinn stjórnar.", "hvar": "alls staðar" },
+        {
+          "skipun": "/codefix",
+          "hvad": "Kóðateymið: finnur bilanir í kerfunum þremur, lagar þær, prófar og birtir. Hawking stjórnar.",
+          "hvar": "alls staðar",
+          "daemi": [
+            ["/codefix", "góð yfirferð á öllum þremur kerfum"],
+            ["/codefix brunaholf", "aðeins eitt kerfi: slokkvitaeki, brunaholf eða kjarni"],
+            ["/codefix <síða eða hvað er bilað>", "finna og laga það eina, og sömu villu annars staðar"],
+            ["/codefix vakt", "stutt: hvað hefur bilað síðan síðast"]
+          ]
+        },
         { "skipun": "/ajour", "hvad": "Ajour-teymið. Gagnaleiðslur stjórna.", "hvar": "alls staðar" }
       ]
     },

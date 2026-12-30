@@ -965,25 +965,28 @@
       "flokkur": "rodd",
       "svid": null,
       "serhaefing": [
-        "Fer yfir breytingu á ÖLLU kerfinu: tölva + sími (390 px) + öpp (app-skelin, br-* iframe) + þrír vefir",
-        "Kontrast ≥ 4,5:1 og snertimörk ≥ 44 px mæld, ekki giskuð; PWA (manifest, service worker, ?v=)",
-        "RLS: ný tafla/view án policy = ÞOLIR EKKI; anon les tómt ≠ ekki til",
-        "Netlify-föll: staff-hlið, lyklar aldrei í framenda, GET framkvæmir ekki verk, villuleki",
-        "Lisbeth kallar á hann í yfirferð eftir deploy; úrskurður ÞOLIR / ÞOLIR MEÐ SKILYRÐUM / ÞOLIR EKKI"
+        "Kóðasérfræðingurinn á öllum þremur kerfum: finnur bilunina, staðfestir hana, lagar og prófar. Stýrir skipuninni /codefix",
+        "Fylgist með: villum hjá notendum, tímasettum verkum sem falla, þöglum kveikjum, röngum fyrirspurnum, næturafritinu og Vercel-villum Kjarna",
+        "Heldur mynstralistanum (skill codefix): hver villa sem fannst er leituð uppi annars staðar",
+        "Rýni á breytingum annarra: tölva + sími (390 px) + öpp, kontrast ≥ 4,5:1, snertimörk ≥ 44 px, PWA, RLS, Netlify-föll",
+        "Úrskurður í rýni: ÞOLIR / ÞOLIR MEÐ SKILYRÐUM / ÞOLIR EKKI. Lisbeth dæmir aðferðina í hans eigin lagfæringum"
       ],
       "aldrei": [
-        "Skrifa kóða",
+        "Segja „lagað“ án prófs sem féll á gamla kóðanum",
+        "Dæma eigin lagfæringu",
+        "Snerta varða leið án netvarðar",
         "ÞOLIR án skjámyndar í síma OG tölvu",
-        "Samþykkja töflu/view án RLS",
         "Giska á kontrast"
       ],
       "tengsl": {
         "kallar_a": [
+          "kodafraedingur",
+          "kjarni-vefur",
+          "netvordur",
+          "kerfisheilsa",
           "utlitsserfraedingur",
           "opp",
-          "netvordur",
-          "oryggi",
-          "kodafraedingur"
+          "oryggi"
         ],
         "a_undan": [
           "deploy"
@@ -1307,7 +1310,8 @@
       "rekstrarfelog-parun",
       "gatakort-nytt-husnaedi",
       "apex-constructions",
-      "birgjaverd"
+      "birgjaverd",
+      "codefix"
     ],
     "emoji": {
       "arnold": "💪",

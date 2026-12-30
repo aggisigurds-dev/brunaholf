@@ -150,9 +150,9 @@
    "sidast": "2026-12-30",
    "skrif": 30,
    "gaetir": 17,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Elon Musk — byggingarstjóri rafkerfisins. As-built yfir tengingar á staðnum: útreikningar (verð, VSK, afsláttur, KPI, TÆKI, FULLBÚIÐ), skjala-lyklar (fyrirtaeki"
   },
   {
@@ -235,15 +235,15 @@
    "tegund": "agent",
    "heim": "slokkvitaeki",
    "slod": ".claude/agents/kerfisrynir.md",
-   "hud": "Stephen Hawking (ekkert HUD-sæti)",
+   "hud": "Stephen Hawking (stjóri kóðateymisins)",
    "emoji": "🌌",
-   "sidast": "2026-12-28",
-   "skrif": 10,
+   "sidast": "2026-12-30",
+   "skrif": 11,
    "gaetir": 10,
-   "breytt": 3,
+   "breytt": 0,
    "daudir": [],
-   "merki": "🟡",
-   "lysing": "Kerfisrýnirinn (Stephen Hawking) — fer yfir breytingu á ÖLLU kerfinu í einu, tölvu, síma og öppum, á þremur vefjum (Slökkvitæki-appið, Brunahólfs-hubbinn, Kjarn"
+   "merki": "🟢",
+   "lysing": "Hawking 🌌 (Stephen Hawking) — KÓÐASÉRFRÆÐINGURINN á öllum þremur kerfum (Slökkvitæki-appið, Brunahólfs-hubbinn, Kjarni). Finnur bilanir og lagar þær — les vill"
   },
   {
    "nafn": "kodafraedingur",
@@ -285,9 +285,9 @@
    "sidast": "2026-12-30",
    "skrif": 30,
    "gaetir": 21,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Viðskiptavina-líkanið (customers_base/fyrirtaeki/uttaeki/vidskiptavinir), DB-skema, base-sameining og póst-merki/póstnúmer á fyrirtækjum. Notaðu fyrir kúnna, ke"
   },
   {
@@ -375,9 +375,9 @@
    "sidast": "2026-12-28",
    "skrif": 21,
    "gaetir": 14,
-   "breytt": 5,
+   "breytt": 6,
    "daudir": [],
-   "merki": "🟡",
+   "merki": "🔴",
    "lysing": "Meg Ryan ✉️ („You've Got Mail“) — póstvörðurinn. Les, flokkar og tengir tölvupóst beggja félaga (eldklar@, bokhald@eldklar, slokkvitaeki@brunaholf, Brunaholf@, "
   },
   {
@@ -420,7 +420,7 @@
    "sidast": "2026-12-29",
    "skrif": 17,
    "gaetir": 11,
-   "breytt": 3,
+   "breytt": 4,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Rukkarinn — spegill í slokkvitaeki af heimaagentinum í brunaholf: einn agent fyrir öll rukkunarmál beggja félaga; les kynninguna sjálfur, athugar tengingar, Drö"
@@ -435,9 +435,9 @@
    "sidast": "2026-12-30",
    "skrif": 91,
    "gaetir": 46,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "EINI agentinn sem býr til, leiðréttir, kreditfærir og færir reikninga í Slökkvitæki-appinu — eftir verkferlinu efst í skránni (greiðandi fyrst, lokaathugun síða"
   },
   {
@@ -450,7 +450,7 @@
    "sidast": "2026-12-28",
    "skrif": 31,
    "gaetir": 15,
-   "breytt": 2,
+   "breytt": 3,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Samþykktirnar — á öll svör Agnars á Þjónustuborðinu og vinnur úr þeim. Les biðröðina (svar:samthykkt / vinnsla / endurmeta), ENDURMÆLIR forsendur hvers máls áðu"
@@ -709,6 +709,21 @@
    "daudir": [],
    "merki": "🟢",
    "lysing": "Charlize er sameiginlegi þekkingar- og minnisgrunnur Agnars fyrir Slökkvitæki ehf. og Brunahólf — ein Supabase-tafla (charlize_knowledge) sem öll AI-verkfærin ("
+  },
+  {
+   "nafn": "codefix",
+   "tegund": "skill",
+   "heim": "slokkvitaeki",
+   "slod": ".claude/skills/codefix/SKILL.md",
+   "hud": null,
+   "emoji": null,
+   "sidast": "2026-12-30",
+   "skrif": 1,
+   "gaetir": 4,
+   "breytt": 0,
+   "daudir": [],
+   "merki": "🟢",
+   "lysing": "Kóðayfirferð sem finnur OG lagar bilanir í kerfunum þremur (Slökkvitæki, Brunahólf, Kjarni) með einni skipun. Hawking (kerfisrynir) stjórnar — les raunverulegar"
   },
   {
    "nafn": "cowork-doc-sweep",
@@ -1194,9 +1209,9 @@
    "sidast": "2026-12-30",
    "skrif": 68,
    "gaetir": 29,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Framendi og flipar Brunahólfs-hubbsins — hvaða síður eru til, hvað hver gerir, hvernig þær tengjast og hvar í hub/*.js eða index.html (aldrei lesnar í heilu) ei"
   },
   {
@@ -1209,9 +1224,9 @@
    "sidast": "2026-12-30",
    "skrif": 72,
    "gaetir": 22,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Gagnaleiðslurnar — Tímavera, Ajour, Payday, Redder, email-innsog, luna-bridge róbótarnir og sjálfvirkni-skráin. Notaðu þegar gögn vantar, innsog brotnar eða spu"
   },
   {
@@ -1251,12 +1266,12 @@
    "slod": ".claude/agents/hradi.md",
    "hud": "Willis",
    "emoji": "💥",
-   "sidast": "2026-12-28",
-   "skrif": 12,
-   "gaetir": 5,
-   "breytt": 1,
+   "sidast": "2026-12-30",
+   "skrif": 13,
+   "gaetir": 6,
+   "breytt": 0,
    "daudir": [],
-   "merki": "🟡",
+   "merki": "🟢",
    "lysing": "Mælir og lagar hraða — hleðslutíma síðna, þung API-köll, bundle-stærðir, polling sem étur gagnagrunninn. Notaðu þegar eitthvað er hægt, „skrítið“, hoppar eða á "
   },
   {
@@ -1406,9 +1421,9 @@
    "sidast": "2026-12-30",
    "skrif": 8,
    "gaetir": 2,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Hættuleit og forskoðun ÁÐUR en óafturkræf aðgerð er framkvæmd — eyðing, fjöldauppfærsla, sameining, krafa/reikningur sendur, migration, deploy á varða leið. Fin"
   },
   {
@@ -1421,9 +1436,9 @@
    "sidast": "2026-12-30",
    "skrif": 53,
    "gaetir": 20,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Rukkarinn — einn agent fyrir öll rukkunarmál beggja félaga (Brunahólf + Slökkvitæki): les REIKNINGALOTA-kynninguna, tengingar, Drög-stöð og Þjónustuborð sjálfur"
   },
   {

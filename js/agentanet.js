@@ -31,7 +31,7 @@
     return '<i class="st st-' + st + '" title="' + esc(t) + '"></i>';
   }
   var API_LOTUR = '/api/lotur', API_STADA = '/api/charlize-stada', API_NOTES = '/api/agent-notes';
-  var STJORAR = ['fyrirtaeki', 'framendi', 'bord-flettur', 'kjarni-vefur', 'rukkari', 'tony-stark', 'odin'];   // odin 16.11.2026: umsjónarmaður samþykkta og Verkefnalistans
+  var STJORAR = ['fyrirtaeki', 'framendi', 'bord-flettur', 'kjarni-vefur', 'rukkari', 'tony-stark', 'odin', 'kerfisrynir'];   // kerfisrynir (Hawking) 30.12.2026: kóðateymið, /codefix · odin 16.11.2026: umsjónarmaður samþykkta og Verkefnalistans
   var STJORI_VEFUR = { framendi: 'brunaholf', 'bord-flettur': 'slokkvitaeki', 'kjarni-vefur': 'kjarni' };
   var VERDIR = ['netvordur', 'rambo', 'kodafraedingur', 'utlitsserfraedingur', 'oryggi', 'kerfisheilsa', 'tengingar', 'hradi', 'gagnaleidslur',
     'samthykktir', 'joker', 'thema', 'kort', 'prentun', 'adstod', 'villuleit', 'variant-analysis'];
@@ -47,7 +47,9 @@
     'tony-stark': ['black-widow', 'hawkeye', 'captain-america', 'spider-man', 'endurskodandi', 'logfraedingur',
       'joker', 'utlitsserfraedingur', 'kerfisrynir', 'hradi', 'jarvis'],
     // Óðinn (Agnar 16.11.2026: „handles samþykktir, verkefnalista allaround … sends agent on a mission to fix"): þeir sem hann sendir í verk.
-    odin: ['samthykktir', 'postur', 'rukkari', 'sala-reikningar', 'bokari', 'kunnaskra', 'kodafraedingur', 'bord-flettur', 'logfraedingur']
+    odin: ['samthykktir', 'postur', 'rukkari', 'sala-reikningar', 'bokari', 'kunnaskra', 'kodafraedingur', 'bord-flettur', 'logfraedingur'],
+    // Hawking (Agnar 30.12.2026: „gera hann af svona kóðasérfræðingi … skrá þá þarna almennilega inn“): teymið sem /codefix kallar saman.
+    kerfisrynir: ['kodafraedingur', 'kjarni-vefur', 'netvordur', 'kerfisheilsa', 'hradi', 'opp', 'utlitsserfraedingur', 'oryggi', 'villuleit', 'variant-analysis']
   };
   var NYIR = ['fyrirtaeki', 'postur', 'thjonustugatt', 'logfraedingur', 'endurskodandi', 'innkaupabokari', 'birgdastjori', 'kodafraedingur',
     'utlitsserfraedingur', 'opp', 'verkstadur', 'kjarni-vefur', 'artcraft', 'skraning'];   // merkið segir „nýr 04.11“: aðeins agentar frá þeim degi
