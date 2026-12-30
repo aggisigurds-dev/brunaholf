@@ -777,6 +777,8 @@ punktar. `ready` = allt grænt. Sameinuð/sleppt/rukkuð drög og `paid` í meta
 - **03 Efni · Kragar í Ajour (04.12.2026):** kassi í tímaverkum (`/api/ajour-kragar`, `_kragar.js`) sýnir kraga úr kláruðum Ajour-skráningum
   svo þeir gleymist ekki á reikningi. Pörun við efnið er eftir STÆRÐ (mm), ekki heiti; kragi án læsilegrar stærðar sést en fer ekki inn sjálfur.
   NLSH er undanskilið og Heklureitur sýnir ekki kassann. [C#3137]
+  Enska orðið „collar“ telst líka kragi. Athugasemdir eru stundum aðeins í texta gatsins. Ókannað 30.12.2026: hvort kragar
+  okt 2025 – mars 2026 voru rukkaðir (vistuðu drögin hafa enga kragalínu) — Verkefnalisti 4e1eb9e4.
 - **Efnishlutfall** = efni / reikningur án vsk (`c.matSum / c.net`), birt í Samantekt og haus 03; sama regla í 06.
 - **06 Fyrri reikningar:** ein röð per fyrri mánuð verkstaðarins úr drögunum (klst dagv. + yfirv., efni, %, m. vsk);
   greiðslustaða úr `/api/krofur-yfirlit?year=` — SAMA regla og Kröfu yfirlit (Payday greitt EÐA bankapörun; kredit,

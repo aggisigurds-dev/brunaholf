@@ -56,6 +56,9 @@ Verkið er talið á TVO vegu. Ruglaðu þeim aldrei saman og segðu alltaf hvor
   `app_kv['nlsh_metraskra']`) + kláruðum raufum utan hennar. Ummál stokks (L+L+B+B)/1000 úr lýsingu skráningar (`raufMetrar` í
   `_nlsh-model.js`) og handleiðrétting í `nlsh_raufar_metrar` gilda um þær. Helmingað eins og hinir (útboðið telur 102 m; lokatala
   nóvember 216,63 m (1×) = 108,3 m, mælt 24.12.2026). [C#3135] (leiðrétt 24.12.2026: hér stóð að ummálið úr lýsingunni væri eina heimildin)
+- **Opið á 2.11 (mælt 30.12.2026, Verkefnalisti 75885e06):** rauf 11679 gæti verið tvítalin (jafn stór og ónúmeruð lína í
+  skránni); 39 línur skrárinnar hafa ekkert verknúmer og parast því ekki; raufar 12866/12867 eru óklaraðar með spurningu
+  starfsmanns um hvernig eigi að loka mjög stóru opi.
 - **3.1 sameinar** „Raf göt", „Raf raufar (Metrar og Stk.)" og „Raflagnaþéttingar, göt og raufar".
 - **Nýr efnislisti = STAÐAN NÚNA − staðan á síðasta efnislista** (regla Agnars 04.12.2026), ekki lokanir Ajour per mánuð, því stærðum er
   breytt eftir á. Staðan núna = allt sem er klárað í Ajour í dag, líka án dagsetningar, + föst leiðrétting (`LEIDR`): 1.2 −35 og 3.1 bilið við
