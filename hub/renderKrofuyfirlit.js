@@ -2048,7 +2048,7 @@ async function renderKrofuyfirlit(t){
     function growNote(inp){
       if(!inp.clientWidth) return;
       inp.style.height='auto';
-      inp.style.height=Math.max(inp.scrollHeight,18)+'px';
+      inp.style.height=Math.max(inp.scrollHeight + inp.offsetHeight - inp.clientHeight,18)+'px';
     }
     listEl.querySelectorAll('.ky-note').forEach(inp=>{
       const stop = e=>e.stopPropagation();
