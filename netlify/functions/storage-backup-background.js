@@ -101,7 +101,7 @@ exports.handler = async (event) => {
       if (d.vantar) { vantar.push(slod); return; }
       if (!d.bytes) { fail++; villur.push(slod + ' (sókn ' + d.status + ')'); return; }
       const name = (item.path.split('/').pop() || 'skjal').replace(/^\d+_/, '');
-      const driveId = await uploadToDrive(drive, await mappa(item.bucket), name, d.bytes, item.path);
+      const driveId = await uploadToDrive(drive, await mappa(item.bucket), name, d.bytes, item.path, lysing(item));
       if (laust != null) laust -= d.bytes.length;
       await skraAfrit({ bucket: item.bucket, path: item.path, drive_file_id: driveId, size_bytes: d.bytes.length, backed_up_at: new Date().toISOString() });
       lokid.add(lykill(item));
@@ -149,6 +149,13 @@ exports.handler = async (event) => {
 
 const lykill = (w) => w.bucket + '\n' + w.path;
 
+// Lýsing Drive-skrárinnar: „<fata>/<slóð> md5:<md5>". Afritið segir þá sjálft hvaðan skráin kom þótt storage_backup_log tapist.
+const LYSING_HAMARK = 1000;           // stafir af slóð; lengsta slóðin er 192 (mælt 30.12.2026)
+function lysing(w) {
+  const slod = [...(w.bucket + '/' + w.path)];
+  return (slod.length > LYSING_HAMARK ? slod.slice(0, LYSING_HAMARK).join('') + '…' : slod.join('')) + (w.md5 ? ' md5:' + w.md5 : '');
+}
+
 // ── enumerate doc paths ─────────────────────────────────────────────────────
 async function gatherWantedPaths(listavillur = []) {
   const out = [];
@@ -182,7 +189,7 @@ async function gatherWantedPaths(listavillur = []) {
     try {
       for (const f of await listaFotu(bucket)) {
         if (bucket === 'samningar' && /\.(png|jpg|jpeg)$/i.test(f.path)) continue;
-        out.push({ bucket, path: f.path, size: f.size, breytt: f.breytt });
+        out.push({ bucket, path: f.path, size: f.size, breytt: f.breytt, md5: f.md5 });
       }
     } catch (e) { listavillur.push(bucket + ' (' + String((e && e.message) || e).slice(0, 100) + ')'); }
   }
@@ -194,7 +201,8 @@ async function gatherWantedPaths(listavillur = []) {
     || String(b.breytt || '').localeCompare(String(a.breytt || '')));
 }
 
-const skra = (path, x) => ({ path, size: Number(x.metadata && x.metadata.size) || 0, breytt: x.updated_at || x.created_at || '' });
+const skra = (path, x) => ({ path, size: Number(x.metadata && x.metadata.size) || 0, breytt: x.updated_at || x.created_at || '',
+  md5: (/^"?([0-9a-f]{32})"?$/.exec((x.metadata && x.metadata.eTag) || '') || [])[1] });   // eTag er md5 nema skráin hafi komið í hlutum
 const erGervi = (path) => /(^|\/)\.emptyFolderPlaceholder$/.test(path);
 const listakall = async (slod, body) => {
   const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${slod}`, {
@@ -333,13 +341,13 @@ async function ensureFolder(drive, name, parentId) {
   return mj.id;
 }
 
-async function uploadToDrive(drive, folderId, fileName, buf, path) {
+async function uploadToDrive(drive, folderId, fileName, buf, path, description) {
   const ending = (/\.([a-z0-9]+)$/i.exec(path) || [])[1];
   const mime = ({ png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', pdf: 'application/pdf',
     xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     csv: 'text/csv', txt: 'text/plain' })[String(ending || 'pdf').toLowerCase()] || 'application/octet-stream';
   const boundary = 'bh_' + Math.random().toString(36).slice(2);
-  const meta = JSON.stringify({ name: fileName, parents: [folderId], mimeType: mime });
+  const meta = JSON.stringify({ name: fileName, parents: [folderId], mimeType: mime, description });
   const pre = Buffer.from(
     `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n` +
     `--${boundary}\r\nContent-Type: ${mime}\r\n\r\n`, 'utf8');
