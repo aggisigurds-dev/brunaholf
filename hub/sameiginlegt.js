@@ -5340,7 +5340,7 @@ function snidTimabokPrentSida(S, name, month, rows, yfCfg){
 // EFNISLISTINN kemur sem HTML úr forskoðun ritilsins (#gr-doc), eins og gamla skjalið fær hann, með óvistuðum breytingum: hér er hann
 // LESINN úr því HTML-i, lína fyrir línu, og textinn fluttur óbreyttur yfir (ekkert reiknað, engu sleppt). Finnist ekki taflan, lína
 // með öðrum fjölda reita, eða samtölurnar þrjár, kastar fallið og gamla skjalið prentast. test/skjalasnid-prentskjol gætir þess að
-// forskoðunin sé í þeirri lögun sem lesið er úr. TÍMARNIR eru sömu línur og í gamla skjalinu, í tímaröð: ein tafla upp að 20 línum,
+// forskoðunin sé í þeirri lögun sem lesið er úr. TÍMARNIR eru sömu línur og í gamla skjalinu, í tímaröð: ein tafla upp að 10 línum,
 // annars tveir dálkar (þrír rúmast ekki með Poppins); yfir 92 línur skiptast þær á fleiri kort svo þær komist á síður.
 function snidVinnuskjalSida(S, name, month, docHtml, rows, yfCfg){
   const e = S.esc, hr = n => _phr(n);
@@ -5377,7 +5377,7 @@ function snidVinnuskjalSida(S, name, month, docHtml, rows, yfCfg){
   const t  = tbkYfSplit(sorted, yfCfg);
   const rs = tbkRowSplit(sorted, { on: t.on, thr: t.thr });
   const thaus = t.on ? ['Dags.', 'Starfsm.', ['Inn','c'], ['Út','c'], ['Dagv.','r'], ['Yfirv.','r'], ['Tímar','r']] : ['Dags.', 'Starfsm.', ['Inn','c'], ['Út','c'], ['Tímar','r']];
-  const tveir = sorted.length > 20, PER = 46;
+  const tveir = sorted.length > 10, PER = 46;
   // Tveir dálkar: hvor er 357 px. Breiddirnar eru mældar í Poppins (dagsetning 46/51 px, klukka 25/27 px við 9/10 px letur) svo dagsetning brotni aldrei;
   // nafnið fær afganginn og brotnar aðeins á orðabili.
   const breiddir = tveir ? (t.on ? ['64px','','32px','32px','35px','35px','44px'] : ['68px','','40px','40px','48px']) : (t.on ? ['104px','','70px','70px','90px','90px','90px'] : ['120px','','90px','90px','110px']);

@@ -167,8 +167,8 @@ for (const [nafn, t] of Object.entries(VIN)) {
 test('Vinnuskjal: stuttur tímalisti er ein tafla, langur fer í tvo dálka og mjög langur í fleiri en eitt kort', async () => {
   const fj = async (n) => { const r = await keyra('printVinnuskjal', [NAFN, MAN, efnisHtml(), H.timar(n, 1), { on: false, thr: 8 }]); return { toflur: timalinur(r.html, 'bh-vt').length, kort: (r.html.match(/Tímaskýrsla — mæting starfsmanna/g) || []).length }; };
   assert.deepStrictEqual(await fj(10), { toflur: 1, kort: 1 });
-  assert.deepStrictEqual(await fj(20), { toflur: 1, kort: 1 }, '20 línur: enn ein tafla, eins og í gamla skjalinu');
-  assert.deepStrictEqual(await fj(21), { toflur: 2, kort: 1 }, 'yfir 20 línur: tveir dálkar, eins og í gamla skjalinu');
+  assert.deepStrictEqual(await fj(10), { toflur: 1, kort: 1 }, '10 línur: ein tafla');
+  assert.deepStrictEqual(await fj(11), { toflur: 2, kort: 1 }, 'yfir 10 línur: tveir dálkar, svo skjalið rúmist á einu blaði með löngum efnislista (Agnar 02.09.2026)');
   assert.deepStrictEqual(await fj(30), { toflur: 2, kort: 1 });
   const stort = await keyra('printVinnuskjal', [NAFN, MAN, efnisHtml(), H.timar(30, 5), { on: false, thr: 8 }]);
   assert.ok(timalinur(stort.html, 'bh-vt').length >= 4 && (stort.html.match(/Tímaskýrsla — mæting starfsmanna/g) || []).length >= 2, '150 línur skiptast á kort svo þær komist á síður');
