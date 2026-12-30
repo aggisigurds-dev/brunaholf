@@ -529,7 +529,7 @@ const FORMS = [
     { titill:'Útlit',
       fields:[
         { key:'linubil', type:'number', label:'Línubil', def:1.5, min:1, max:2, step:0.05,
-          hint:'1,5 er rúmt; frumritið var 1,15. „Passa á eina síðu" finnur stærsta bilið sem kemst fyrir.' },
+          hint:'1,5 er rúmt; frumritið var 1,15. „Passa á eina síðu" finnur stærsta bilið sem kemst fyrir. Á við skjalið á skjánum og eldra PDF-útlitið; nýja skjalaútlitið raðar sér sjálft á síðuna.' },
         { key:'einsidu', type:'fitbtn', label:'' }
       ] },
     { titill:'Teikning',
@@ -649,6 +649,43 @@ const FORMS = [
       ${v.sig ? `<img class="sigimg" src="${esc(v.sig)}" alt="Undirskrift">` : ''}
     </div>
     ${v.teikning ? `<div class="teikning-sida"><p class="doc-title">${esc(v.stadur)}</p><p class="p12 doc-center">${esc(v.teikningTexti || 'Staðsetning brunaþéttinga á teikningu')}</p><img class="teikning" src="${esc(v.teikning)}" alt="Teikning"></div>` : ''}`,
+
+  /* ── Sama skjal í nýja skjalaútlitinu (30.12.2026). „Sækja PDF", „Vista í skjalasafn" og „Prenta" nota það; pdf hér að neðan er
+     varaleiðin og stendur óbreytt. Sami texti og sömu skilyrði og þar: auður reitur er ekki teiknaður, **x** er feitletrað í
+     málsgreinum (ekki í punktum), teikningin fær eigin síðu. m = myndirnar ({ sig, teikning, mal }), tilbúnar fyrir leiðina sem kallar.
+     Merkið í hausnum kemur í stað „BRUNAHÓLF EHF." og dagsetningin stendur í pillunni. ── */
+  snid: (v, S, m) => {
+    m = m || {};
+    const rik = t => S.esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+    const hreint = t => String(t == null ? '' : t).replace(/\*\*([^*]+)\*\*/g, '$1');
+    const tx = t => lines(t).length ? '<div class="kort bh-kb"><div class="tx">' + lines(t).map(rik).join('\n') + '</div></div>' : '';
+    const kafli = (heiti, inn) => (heiti || inn) ? S.kort(hreint(heiti), inn, { nr:false }) : '';
+    // Kort klofnar ekki milli blaða. Löng upptalning skiptist því í framhaldskort („…, framhald") við um 44 línur (línufjöldi áætlaður
+    // ríflega: 90 stafir í línu), svo ekkert kort verði hærra en blaðið.
+    const hlutar = l => { const ut = [[]]; let n = 0; l.forEach(x => { const h = Math.ceil(String(x.t).length / 90) + 0.5; if(ut[ut.length - 1].length && n + h > 44){ ut.push([]); n = 0; } ut[ut.length - 1].push(x); n += h; }); return ut; };
+    const kaflar = (heiti, l, inn) => !l.length ? kafli(heiti, '') : hlutar(l).map((b, i) => kafli(i && heiti ? hreint(heiti) + ', framhald' : heiti, inn(b))).join('');
+    const punktar = t => lines(t).map(x => ({ t: x }));
+    const listi = b => S.listi(b.map(x => x.t));
+    const mgr = lines(v.hvadVarGert).map(l => ({ t: l, h: '<p>' + rik(l) + '</p>' }))
+      .concat(v.umraedir ? [{ t: v.umraedir, h: '<p>' + rik(v.umraedir) + '</p>' }] : [], v.nidurstada ? [{ t: v.nidurstada, h: '<p class="bh-bi">' + rik(v.nidurstada) + '</p>' }] : []);
+    const haus = { heiti: hreint(v.hausTitill) + (v.stadur ? ' · ' + v.stadur : ''), pilla: v.dagsetningRaw || fmtDate(v.dagsetning), eb: hreint(v.hausTitill), titill: v.stadur,
+      haegri: '<b>Leyfisnúmer ' + S.esc(v.leyfisnumer) + '</b>' + S.esc((v.hausAbyrgd || '') + v.abyrgdarmadur), k: 1 };
+    const efni = tx(v.inngangur) +
+      kaflar(v.h1, mgr, b => '<div class="tv">' + b.map(x => x.h).join('') + '</div>') +
+      kaflar(v.h2, punktar(v.gaedavidmid), listi) + kaflar(v.h3, punktar(v.login), listi) + kaflar(v.h4, punktar(v.eftirlit), listi) +
+      tx(v.kvedja) +
+      '<div class="un bh-mk"><div class="bh-kv">' + S.esc(hreint(v.kvedja2)) + '</div><div class="l"><div class="e' + (m.sig ? ' us' : '') + '">' +
+        (m.sig ? '<img src="' + S.esc(m.sig) + '" alt="Undirskrift">' : '') + '<b>' + S.esc(hreint(v.fyrirhond)) + '</b>' + S.esc(v.abyrgdarmadur) + '</div></div></div>';
+    const sidur = [S.sida(Object.assign({}, haus, { efni }))];
+    if(v.teikning){
+      const k = m.mal ? Math.min(680 / m.mal[0], 800 / m.mal[1]) : 0;
+      const mynd = m.teikning ? '<img class="bh-tm" src="' + S.esc(m.teikning) + '" alt="Teikning"' + (k ? ' width="' + Math.round(m.mal[0] * k) + '" height="' + Math.round(m.mal[1] * k) + '"' : '') + '>' : '';
+      sidur.push(S.sida(Object.assign({}, haus, { buid:false, efni: S.kort(v.teikningTexti || 'Staðsetning brunaþéttinga á teikningu', '<div class="bh-tk">' + mynd + '</div>', { nr:false, heil:true }) })));
+    }
+    return S.skjal({ titill: pdfName(), sidur, css: '.bh-kb{overflow:hidden}.tv p.bh-bi{font-weight:600;font-style:italic;color:#0b1c3d}' +
+      '.un.bh-mk{padding-top:calc(10px + 4px*var(--k))}.bh-kv{color:#26385b;padding-bottom:calc(44px + 8px*var(--k))}' +
+      '.bh-tk{padding:12px 16px 16px;text-align:center;line-height:0}.bh-tk img{max-width:100%;max-height:800px;height:auto}' });
+  },
 
   /* ── Sama skjal teiknað í PDF (vektor). P = hjálpartólin neðar. ── */
   pdf: async (v, P) => {
@@ -1681,6 +1718,46 @@ function pdfTools(doc, LH){
   };
 }
 
+/* ── Nýja skjalaútlitið (30.12.2026) ───────────────────────────────────
+   Skjalasniðið er sama skrá og hubbinn notar, sótt einu sinni þegar síðan hleðst (prentglugginn verður að opnast beint úr smellinum).
+   Slóðin ber dagsetningu: skrár í þeirri möppu eru geymdar lengi í vafra og merkið sem hubbinn fær í birtingu nær ekki hingað.
+   Eyðublað með eiginleikann snid fær nýja útlitið. Berist sniðið ekki, sé neyðarrofinn á (viðmótsvalið skjalasnid_gamalt) eða bili
+   teikningin verður skjalið til í gamla smiðnum hér að neðan, eins og áður. Línubil og „Passa á eina síðu" eiga við gamla útlitið og
+   skjalið á skjánum: nýja útlitið raðar sér sjálft á síðuna. */
+let snid = null;
+try{
+  const s = document.createElement('script');
+  s.src = '/hub/skjalasnid.js?v=' + new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  s.onload = () => { try{ snid = (typeof skjalasnid === 'function') ? skjalasnid() : null; }catch(_){ snid = null; } };
+  document.head.appendChild(s);
+}catch(_){}
+
+// Myndir skjalsins fyrir PDF-leiðina: PDF-teikningin sér aðeins data:-slóðir. Mynd sem næst ekki er sleppt, eins og í gamla skjalinu.
+async function snidMyndir(v){
+  const m = { sig:'', teikning:'', mal:null };
+  if(v.sig) m.sig = (await imageData(v.sig)) || '';
+  if(v.teikning){ m.teikning = (await imageData(v.teikning)) || ''; if(m.teikning) m.mal = await imgDims(m.teikning); }
+  return m;
+}
+// PDF í nýja útlitinu sem base64, eða null: þá smíðar kallarinn gamla skjalið. Bilun í teikningunni er skráð (Villuvakt) og stoppar ekkert.
+async function snidPdfB64(){
+  if(!snid || !form || typeof form.snid !== 'function') return null;
+  try{
+    if(!snid.virkt()) return null;
+    snid.nytt();
+    const b64 = await snid.pdf(form.snid(values, snid, await snidMyndir(values)), { hvad: form.titill });
+    if(!b64 || typeof b64 !== 'string') throw new Error('PDF-ið kom tómt úr teikningunni.');
+    return b64;
+  }catch(e){ try{ snid.villa(form.titill, e); }catch(_){} return null; }
+}
+function saekjaSkra(b64, nafn){
+  const s = atob(b64), u = new Uint8Array(s.length);
+  for(let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+  const slod = URL.createObjectURL(new Blob([u], { type:'application/pdf' })), a = document.createElement('a');
+  a.href = slod; a.download = nafn; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(slod), 60000);
+}
+
 async function buildPdf(lhOverride){
   const lib = await loadJsPdf();
   const doc = new lib.jsPDF({ unit:'pt', format:'a4', compress:true });
@@ -1711,8 +1788,9 @@ async function saekjaPdf(){
   const btn = document.getElementById('btnDl');
   if(btn){ btn.disabled = true; btn.textContent = '⏳ Bý til PDF…'; }
   try{
-    const doc = await buildPdf();
-    doc.save(pdfName() + '.pdf');
+    const b64 = await snidPdfB64();
+    if(b64) saekjaSkra(b64, pdfName() + '.pdf');
+    else { const doc = await buildPdf(); doc.save(pdfName() + '.pdf'); }
   }catch(e){ alert('Tókst ekki að búa til PDF: ' + e.message); }
   finally{ if(btn){ btn.disabled = false; btn.textContent = '⬇︎ Sækja PDF'; } }
 }
@@ -1761,8 +1839,7 @@ async function vista(){
   if(btn) btn.disabled = true;
   if(st){ st.className = 'status'; st.textContent = '⏳ Bý til PDF og vista…'; }
   try{
-    const doc = await buildPdf();
-    const b64 = doc.output('datauristring').split(',')[1];
+    const b64 = (await snidPdfB64()) || (await buildPdf()).output('datauristring').split(',')[1];
     const body = {
       action:'save', form_id:form.id, titill:form.titill,
       stadur: values.stadur || '', dagsetning: values.dagsetning || null,
@@ -1790,6 +1867,14 @@ async function vista(){
 
 /* ── Prentun ───────────────────────────────────────────────────────── */
 function printDoc(){
+  // Nýja skjalaútlitið í prentglugga. Myndir bera fulla slóð því glugginn er auður. Tókst það ekki (snið vantar, neyðarrofi, smíðin
+  // bilar eða vafrinn lokar glugganum) prentast síðan sjálf eins og áður.
+  if(snid && form && typeof form.snid === 'function'){
+    const full = u => { try{ return u ? new URL(u, location.href).href : ''; }catch(_){ return u || ''; } };
+    let nytt = false;
+    try{ nytt = snid.prenta(form.titill, S => form.snid(values, S, { sig: full(values.sig), teikning: full(values.teikning) }), true); }catch(_){}
+    if(nytt) return;
+  }
   const prev = document.title;
   document.title = pdfName();
   window.addEventListener('afterprint', function once(){

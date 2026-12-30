@@ -122,6 +122,12 @@ Lagatilvísanir eða kröfur sem breytast (t.d. nýtt ákvæði í byggingarregl
 - Breytingar fara í `eydublod.html`. **Bumpa `UTGAFA`** við hverja breytingu —
   hún birtist í hausnum og er eina leiðin til að sjá strax hvort vafrinn situr á gömlu eintaki.
 - `doc()` (skjár) og `pdf()` (PDF) verða að breytast **saman** — annars víkur PDF-ið frá forskoðun.
+- **Nýja skjalaútlitið (30.12.2026):** „Sækja PDF“, „Vista í skjalasafn“ og „Prenta“ skila skjalinu í nýja útlitinu (`snid()` á eyðublaðinu í
+  `FORMS`, teiknað með `hub/skjalasnid.js`): blár haus með merki, dagsetning í pillu, kaflarnir sem kort, teikningin á eigin síðu. Ritillinn á
+  skjánum er enn í Word-útlitinu, og `pdf()` + prentun síðunnar eru varaleiðin (snið berst ekki, neyðarrofinn `skjalasnid_gamalt`, eða
+  teikningin bilar). **`snid()` verður að breytast með `doc()` og `pdf()`**: `test/skjalasnid-stadfesting.test.js` ber hvern texta saman.
+  Línubil og „Passa á eina síðu“ eiga aðeins við ritilinn og gamla PDF-ið; nýja útlitið raðar sér sjálft og er mynd af síðu með
+  leitanlegu textalagi (um 280–350 KB á síðu), ekki vektor-PDF.
 - Línubil á einum stað (`--lh` í CSS og `LH` í PDF lesa sama gildi) — ekki hardkóða.
 - Kveðjublokkin er ein heild (`P.need`) svo undirskrift slitni ekki frá nafni yfir á næstu síðu.
 - Skipti á leturskrám: staðfesta bold/italic með `TTFont(p)['name'].getDebugName(4)` — Google Fonts
