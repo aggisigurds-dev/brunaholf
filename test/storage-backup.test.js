@@ -31,7 +31,7 @@ global.fetch = async (url, init = {}) => {
     const b = JSON.parse(init.body), fra = Number(b.cursor || 0);
     return svar({ objects: f.slice(fra, fra + 2), folders: [], hasNext: fra + 2 < f.length, nextCursor: String(fra + 2) });
   }
-  if (u.includes('/storage/v1/object/list/')) return svar((s.fotur[u.split('/list/')[1]] || {})[JSON.parse(init.body).prefix] || []);
+  if (u.includes('/storage/v1/object/list/')) { const f = s.fotur[u.split('/list/')[1]]; return f === null ? svar({}, 544) : svar((f || {})[JSON.parse(init.body).prefix] || []); }
   if (u.includes('/storage/v1/object/')) return svar({});
   if (u.includes('/rest/v1/app_settings')) return svar([{ settings: {} }]);
   if (u.includes('/rest/v1/efnislisti_documents')) return svar([]);
@@ -189,4 +189,90 @@ test('sé geymslan í vanda er fötunni sleppt, ekki gengin möppu fyrir möppu'
       assert.match(s.keyrslur[0].detail, new RegExp('náði ekki að lista: kostnadur \\(list ' + st));
     } finally { global.fetch = fyrir; }
   }
+});
+
+test('flati listinn eins og geymslan svarar í raun (30.12.2026): slóðin er í „name", enginn „key"', async () => {
+  const flatt = { kostnadur: ['2026/a.pdf', '2026/b.pdf', 'c.pdf'].map((name, i) => ({ name, id: 'f' + i, updated_at: '2026-12-0' + (9 - i), metadata: { size: 10 } })) };
+  const r = await keyra({ flatt });
+  assert.strictEqual(r.backed_up, 4);
+  assert.deepStrictEqual(slodir(), ['kostnadur/2026/a.pdf', 'kostnadur/2026/b.pdf', 'kostnadur/c.pdf', 'samningar/12/1_samningur.pdf']);
+  assert.ok(!s.kall.some((k) => k.endsWith('/list/kostnadur')), 'engin möppuganga');
+});
+
+test('laust pláss í Drive stendur í keyrsluskránni þótt allt gangi', async () => {
+  await keyra({ laust: 20 * GB });
+  assert.strictEqual(s.keyrslur[0].status, 'success');
+  assert.match(s.keyrslur[0].detail, /laust í Drive: 20\.0 GB/);
+  await keyra({ laust: null });
+  assert.match(s.keyrslur[0].detail, /laust í Drive: óþekkt/);
+});
+
+// ── Stóru frumgagnaföturnar (30.12.2026): postur-vidhengi og skraning ──
+const stor = (n, forskeyti) => margar(n).map((x) => ({ ...x, name: forskeyti + x.name, metadata: { size: 16 * 1024 ** 2 } }));   // 64 skrár = 1 GB
+const MED_STORUM = { ...GRUNN, 'postur-vidhengi': { '': stor(32, 'v') }, skraning: { '': stor(160, 's') }, turbopaint: { '': stor(2, 't') } };
+const fjoldi = () => s.skrad.reduce((o, x) => ({ ...o, [x.bucket]: (o[x.bucket] || 0) + 1 }), {});
+
+test('viðhengi úr pósti og Skráning fara með, aftast, en TurboPaint ekki', async () => {
+  await keyra({ fotur: MED_STORUM, laust: 20 * GB });
+  assert.deepStrictEqual(fjoldi(), { kostnadur: 1, samningar: 1, 'postur-vidhengi': 32, skraning: 160 });
+  assert.deepStrictEqual([...new Set(s.skrad.map((x) => x.bucket))].slice(-2), ['postur-vidhengi', 'skraning']);
+  assert.strictEqual(s.keyrslur[0].status, 'success');
+  assert.ok(!s.kall.some((k) => k.includes('turbopaint')));
+});
+
+test('stóru föturnar bíða nema tvöföld stærð þess sem eftir er sé laus; hinar afritast eins og áður', async () => {
+  const r = await keyra({ fotur: MED_STORUM, laust: 5.9 * GB });          // 3 GB bíða → 6 GB þarf
+  assert.deepStrictEqual(fjoldi(), { kostnadur: 1, samningar: 1 });
+  assert.strictEqual(r.remaining, 192);
+  assert.strictEqual(s.keyrslur[0].status, 'error');
+  assert.match(s.keyrslur[0].detail, /eftir: postur-vidhengi 32, skraning 160 · 192 bíða vegna pláss í Drive · laust í Drive: 5\.9 GB/);
+  await keyra({ fotur: MED_STORUM, laust: null });
+  assert.deepStrictEqual(fjoldi(), { samningar: 1 }, 'óþekkt pláss: aðeins grunnföturnar');
+  // Það sem er komið telst ekki með: þegar aðeins hálft GB er eftir dugar sama pláss.
+  await keyra({ fotur: MED_STORUM, laust: 5.9 * GB, adur: stor(160, 's').map((x) => ({ bucket: 'skraning', path: x.name })) });
+  assert.deepStrictEqual(fjoldi(), { kostnadur: 1, samningar: 1, 'postur-vidhengi': 32 });
+});
+
+test('náist ekki að lista eina fötu halda hinar áfram og það er sagt frá', async () => {
+  await keyra({ fotur: { ...MED_STORUM, skraning: null }, laust: 20 * GB });
+  assert.deepStrictEqual(fjoldi(), { kostnadur: 1, samningar: 1, 'postur-vidhengi': 32 });
+  assert.strictEqual(s.keyrslur[0].status, 'error');
+  assert.match(s.keyrslur[0].detail, /náði ekki að lista: skraning \(list 544\)/);
+});
+
+// ── Slóðin í lýsingu Drive-skrárinnar (30.12.2026): endurheimt á að ganga þótt storage_backup_log tapist ──
+const MD5 = '0123456789abcdef0123456789abcdef';
+const lysigogn = () => s.hladid.map((b) => JSON.parse(b.split('\r\n\r\n')[1].split('\r\n--')[0]));
+const einSkra = (name, eTag) => ({ kostnadur: [{ name, id: 'x', updated_at: '2026-12-01', metadata: { size: 10, ...(eTag ? { eTag } : {}) } }] });
+
+test('lýsing nýrrar skrár ber fötu, fulla slóð með sérstöfum óbreyttum og md5 þegar það er þekkt', async () => {
+  const slod = '2026/þjónusta „æ" & 50% #1/12_reikningur \\ 😀.pdf';
+  await keyra({ fotur: {}, flatt: einSkra(slod, '"' + MD5 + '"') });
+  assert.strictEqual(lysigogn()[0].description, 'kostnadur/' + slod + ' md5:' + MD5);
+  assert.strictEqual(lysigogn()[0].name, 'reikningur \\ 😀.pdf', 'nafnið er óbreytt');
+  for (const eTag of [undefined, '"' + MD5 + '-3"']) {      // ekkert md5, eða fjölhluta-merki sem er ekki md5
+    await keyra({ fotur: {}, flatt: einSkra('a.pdf', eTag) });
+    assert.strictEqual(lysigogn()[0].description, 'kostnadur/a.pdf');
+  }
+});
+
+test('of löng slóð er stytt, md5 heldur sér og upphleðslan gengur', async () => {
+  const r = await keyra({ fotur: {}, flatt: einSkra('😀'.repeat(3000) + '/a.pdf', '"' + MD5 + '"') });
+  assert.strictEqual(r.backed_up, 1);
+  assert.strictEqual(r.failed, 0);
+  const d = lysigogn()[0].description;
+  assert.ok([...d].length <= 1040, 'lengd ' + [...d].length);
+  assert.match(d, new RegExp('^kostnadur/(😀)+… md5:' + MD5 + '$', 'u'));
+});
+
+test('lýsingin kostar ekkert aukakall og hreyfir ekki skrár sem eru komnar', async () => {
+  await keyra({ fotur: { kostnadur: { '': margar(10) } }, adur: [{ bucket: 'kostnadur', path: 'k0.pdf' }] });
+  assert.strictEqual(lysigogn().length, 9);
+  assert.ok(lysigogn().every((m) => /^kostnadur\/k[1-9]\.pdf$/.test(m.description)));
+  const kall = (re) => s.kall.filter((k) => re.test(k)).length;
+  assert.strictEqual(kall(/^GET .*\/storage\/v1\/object\/kostnadur\//), 9);
+  assert.strictEqual(kall(/^POST .*\/upload\/drive/), 9);
+  assert.strictEqual(kall(/^POST .*storage_backup_log/), 9);
+  assert.strictEqual(kall(/googleapis/), 9 + 5, 'plássið, tvær möppur (leit og stofnun) og ein upphleðsla á skrá');
+  assert.ok(!s.kall.some((k) => /^(DELETE|PATCH|PUT)/.test(k)));
 });

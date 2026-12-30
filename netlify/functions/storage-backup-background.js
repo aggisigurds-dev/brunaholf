@@ -13,8 +13,9 @@
 //
 // 16.12.2026 (verk a56fdd5f): skjalaföturnar eru gengnar í heild (Storage list), ekki aðeins slóðirnar sem
 // grunnurinn vísar á. Slóðirnar úr grunninum fylgja áfram með svo dauðir vísar sjáist. Undirskriftamyndir í
-// samningar eru ekki afritaðar. Stóru mynda- og gagnasöfnin (turbopaint, skraning, work3d, reference-images,
-// postur-vidhengi) eru ekki hér: þau þurfa ákvörðun um pláss.
+// samningar eru ekki afritaðar. turbopaint, work3d og reference-images eru ekki hér (turbopaint má endurgera).
+// 30.12.2026: postur-vidhengi og skraning (um 5,4 GB af frumgögnum) bættust við, aftast. Þær eru aðeins afritaðar þegar
+// tvöföld stærð þess sem eftir er af þeim er laus í Drive; annars bíða þær og keyrsluskráin segir frá.
 // Drive deilir kvóta með Gmail: viðbótarföturnar eru aðeins afritaðar meðan meira en VARASJODUR er laus.
 //
 // 24.12.2026: ein skrá í einu náði um 190 skrám á nóttu; 6.150 biðu og keyrslan sagðist græn. Nú eru SAMHLIDA skrár teknar
@@ -30,8 +31,9 @@ const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 const ROOT_FOLDER_NAME = 'Slökkvitæki – skjöl backup';
 const GRUNNFOTUR = ['samningar', 'efnislisti-pdf'];          // alltaf, eins og áður
+const STORFOTUR = ['postur-vidhengi', 'skraning'];
 const VIDBOTARFOTUR = ['kostnadur', 'verkbord-files', 'verkstadir', 'verkefnalisti', 'vasinn', 'payday-skjol',
-  'verkdagbok', 'eydublod', 'gatt', 'skjaladropp', 'skjalarinn', 'thjonustubeidni-attachments'];
+  'verkdagbok', 'eydublod', 'gatt', 'skjaladropp', 'skjalarinn', 'thjonustubeidni-attachments', ...STORFOTUR];
 const FOTUROD = ['kostnadur', 'payday-skjol', 'samningar', 'efnislisti-pdf'];   // þessar fyrst, svo hinar
 const VARASJODUR = 5 * 1024 ** 3;     // bæti í Drive sem verða að standa laus
 const MAX_PER_RUN = 3000;             // safety cap per invocation
@@ -84,6 +86,8 @@ exports.handler = async (event) => {
     const moppur = {};   // ein sókn per fötu, annars yrðu til tvær möppur þegar tvær skrár byrja samtímis
     const mappa = (bucket) => moppur[bucket] || (moppur[bucket] = ensureFolder(drive, bucket, rootId).catch((e) => { delete moppur[bucket]; throw e; }));
     let laust = await drivePlass(drive);   // null = óþekkt → aðeins grunnföturnar
+    const storEftir = pending.reduce((n, w) => n + (STORFOTUR.includes(w.bucket) ? w.size || 0 : 0), 0);
+    const storBida = !(laust != null && laust >= 2 * storEftir);
 
     // 4) Copy each pending object: download from Supabase → upload to Drive → log.
     // 16.11.2026: keyrslan sagði aðeins „6 villur" hverja nótt frá 11.11 og enginn vissi hvaða skrár. Þær voru sex
@@ -99,7 +103,7 @@ exports.handler = async (event) => {
       if (d.vantar) { vantar.push(slod); return; }
       if (!d.bytes) { fail++; villur.push(slod + ' (sókn ' + d.status + ')'); return; }
       const name = (item.path.split('/').pop() || 'skjal').replace(/^\d+_/, '');
-      const driveId = await uploadToDrive(drive, await mappa(item.bucket), name, d.bytes, item.path);
+      const driveId = await uploadToDrive(drive, await mappa(item.bucket), name, d.bytes, item.path, lysing(item));
       if (laust != null) laust -= d.bytes.length;
       await skraAfrit({ bucket: item.bucket, path: item.path, drive_file_id: driveId, size_bytes: d.bytes.length, backed_up_at: new Date().toISOString() });
       lokid.add(lykill(item));
@@ -110,6 +114,7 @@ exports.handler = async (event) => {
         if (iVinnslu && iVinnslu + staerd > MINNI_HAMARK) { await klukka.sofa(200); continue; }
         naest++;
         if (!GRUNNFOTUR.includes(item.bucket) && !(laust != null && laust - iVinnslu - staerd > VARASJODUR)) { plassStopp++; continue; }
+        if (storBida && STORFOTUR.includes(item.bucket)) { plassStopp++; continue; }
         iVinnslu += staerd;
         try { await afrita(item); } catch (e) {
           if (e && e.haetta) haett = haett || e.haetta;
@@ -131,7 +136,8 @@ exports.handler = async (event) => {
     if (haett) detail += ` · hætt fyrr: ${haett}`;
     if (vantar.length) detail += ` · ${vantar.length} skráð á fyrirtæki en finnast EKKI í geymslu (dauð slóð — laga færsluna, ekki afritunina): ${stutt(vantar)}`;
     if (villur.length) detail += ` · villur: ${stutt(villur)}`;
-    if (plassStopp) detail += ` · ${plassStopp} bíða vegna pláss í Drive (${laust == null ? 'staðan óþekkt' : (laust / 1024 ** 3).toFixed(1) + ' GB laus'})`;
+    if (plassStopp) detail += ` · ${plassStopp} bíða vegna pláss í Drive`;
+    detail += ` · laust í Drive: ${laust == null ? 'óþekkt' : laust === Infinity ? 'ótakmarkað' : (laust / 1024 ** 3).toFixed(1) + ' GB'}`;
     detail += listar;
     // „warn" = keyrslan gekk en eitthvað bíður næstu keyrslu. Grænt aðeins þegar allt er afritað.
     const stada = (fail || vantar.length || plassStopp || listavillur.length) ? 'error' : remaining > 0 ? 'warn' : 'success';
@@ -144,6 +150,13 @@ exports.handler = async (event) => {
 };
 
 const lykill = (w) => w.bucket + '\n' + w.path;
+
+// Lýsing Drive-skrárinnar: „<fata>/<slóð> md5:<md5>". Afritið segir þá sjálft hvaðan skráin kom þótt storage_backup_log tapist.
+const LYSING_HAMARK = 1000;           // stafir af slóð; lengsta slóðin er 192 (mælt 30.12.2026)
+function lysing(w) {
+  const slod = [...(w.bucket + '/' + w.path)];
+  return (slod.length > LYSING_HAMARK ? slod.slice(0, LYSING_HAMARK).join('') + '…' : slod.join('')) + (w.md5 ? ' md5:' + w.md5 : '');
+}
 
 // ── enumerate doc paths ─────────────────────────────────────────────────────
 async function gatherWantedPaths(listavillur = []) {
@@ -178,7 +191,7 @@ async function gatherWantedPaths(listavillur = []) {
     try {
       for (const f of await listaFotu(bucket)) {
         if (bucket === 'samningar' && /\.(png|jpg|jpeg)$/i.test(f.path)) continue;
-        out.push({ bucket, path: f.path, size: f.size, breytt: f.breytt });
+        out.push({ bucket, path: f.path, size: f.size, breytt: f.breytt, md5: f.md5 });
       }
     } catch (e) { listavillur.push(bucket + ' (' + String((e && e.message) || e).slice(0, 100) + ')'); }
   }
@@ -190,7 +203,8 @@ async function gatherWantedPaths(listavillur = []) {
     || String(b.breytt || '').localeCompare(String(a.breytt || '')));
 }
 
-const skra = (path, x) => ({ path, size: Number(x.metadata && x.metadata.size) || 0, breytt: x.updated_at || x.created_at || '' });
+const skra = (path, x) => ({ path, size: Number(x.metadata && x.metadata.size) || 0, breytt: x.updated_at || x.created_at || '',
+  md5: (/^"?([0-9a-f]{32})"?$/.exec((x.metadata && x.metadata.eTag) || '') || [])[1] });   // eTag er md5 nema skráin hafi komið í hlutum
 const erGervi = (path) => /(^|\/)\.emptyFolderPlaceholder$/.test(path);
 const listakall = async (slod, body) => {
   const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${slod}`, {
@@ -337,13 +351,13 @@ async function ensureFolder(drive, name, parentId) {
   return mj.id;
 }
 
-async function uploadToDrive(drive, folderId, fileName, buf, path) {
+async function uploadToDrive(drive, folderId, fileName, buf, path, description) {
   const ending = (/\.([a-z0-9]+)$/i.exec(path) || [])[1];
   const mime = ({ png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', pdf: 'application/pdf',
     xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     csv: 'text/csv', txt: 'text/plain' })[String(ending || 'pdf').toLowerCase()] || 'application/octet-stream';
   const boundary = 'bh_' + Math.random().toString(36).slice(2);
-  const meta = JSON.stringify({ name: fileName, parents: [folderId], mimeType: mime });
+  const meta = JSON.stringify({ name: fileName, parents: [folderId], mimeType: mime, description });
   const pre = Buffer.from(
     `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n` +
     `--${boundary}\r\nContent-Type: ${mime}\r\n\r\n`, 'utf8');
