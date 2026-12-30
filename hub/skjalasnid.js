@@ -14,6 +14,7 @@
 // venjulegu skriftumerki og kalla á sama fall. (Slóðin er ekki skrifuð hér: test/kljufa-hub leitar að henni í samsettum texta.)
 //
 // SMÍÐI:    S.sida({...}) → ein síða · S.skjal({ titill, sidur, css }) → heilt HTML-skjal sem stillir sig sjálft.
+// PRENTUN:  S.prenta(hvad, smida) → skjalið í prentglugga, prentað þegar letrið er komið. false → kallarinn prentar gamla útlitið.
 //           `css` = stílar sem aðeins þetta skjal þarf (forskeyti á klösum, t.d. `.bh-`), svo sniðið sjálft haldist lítið.
 // EININGAR: kort · adilar · tafla · reitir · samtolur · texti · listi · hakalisti · undirskrift · myndreitur · athugasemd · les.
 // SNIÐA:    snida(d) keyrir INNI í skjalinu (forskoðun, prentgluggi, PDF-rammi): þéttir, og komist efnið ekki á blaðið færast heil kort
@@ -264,6 +265,30 @@ function skjalasnid(){
     return t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, ' ').replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '');
   };
 
+  // ───────────────────────────── prentgluggi ─────────────────────────────
+  // FRÁVIK frá 604 (þar opnar hver smiður sinn glugga): EIN prentleið fyrir skjöl sem eru prentuð en ekki vistuð. smida(S) skilar HTML úr
+  // skjal(). Skjalið er smíðað ÁÐUR en glugginn opnast, svo aldrei opnast tveir. Skilar true þegar prentglugginn tók við skjalinu; false →
+  // kallarinn prentar gamla útlitið sitt óbreytt (neyðarrofinn er á, eða smíðin kastaði eða skilaði tómu: þá er bilunin skráð með villa()).
+  // Loki vafrinn sprettiglugganum er það ekki útlitsbilun: viðvörun og true, nema kallarinn eigi prentleið sem þarf engan glugga
+  // (anGlugga = true): þá false og hann notar hana.
+  // Prentað er þegar síðan er hlaðin og Poppins komið (annars prentast kerfisletur og síðuskiptin miðast við rangar hæðir), 150 ms síðar
+  // svo röðun síðna ljúki. Leturskráin er sótt af netinu: hangi sú beiðni kviknar load aldrei, og þá er prentað samt eftir 4 sekúndur.
+  const prenta = (hvad, smida, anGlugga) => {
+    let html = null;
+    try {
+      if (!virkt()) return false;
+      nytt();
+      html = smida(window.Skjalasnid);
+      if (!html || typeof html !== 'string' || html.indexOf('</body></html>') < 0) throw new Error('Skjalið kom tómt úr smíðinni.');
+    } catch (e) { villa(hvad, e); return false; }
+    const win = window.open('', '_blank');
+    if (!win) { if (anGlugga) return false; alert('Leyfðu sprettiglugga til að prenta.'); return true; }
+    const skrifta = '<script>(function(){var b=0,p=function(){if(b)return;b=1;setTimeout(function(){window.print()},150)},f=function(){try{Promise.all(["400","500","600","700"].map(function(w){return document.fonts.load(w+" 12px Poppins","Þjónusta")})).then(p,p)}catch(e){p()}};if(document.readyState==="complete")f();else addEventListener("load",f);setTimeout(p,4000)})()<\/script>';
+    win.document.write(html.replace('</body></html>', () => skrifta + '</body></html>'));
+    win.document.close();
+    return true;
+  };
+
   // ───────────────────────────── PDF (teiknari 602) ─────────────────────────────
   // Skjalið sjálft er teiknað (SVG foreignObject → mynd) svo PDF-ið er eins og blaðið á skjánum, og ósýnilegur texti lagður yfir svo leita megi
   // í því, afrita og LESA það. Leturskrár verða að vera innfelldar: mynd úr SVG sækir ekkert af netinu.
@@ -391,6 +416,6 @@ function skjalasnid(){
   }
 
   window.Skjalasnid = { virkt, villa, css, esc, thus, kr, les, nytt, kort, adilar, tafla, reitir, samtolur, texti, listi, hakalisti, undirskrift, myndreitur, athugasemd, ilagi, hak, strik, VID_OKKUR,
-    sida, skjal, snida, anSkrifta, iRamma, klippt, umrita, PDF, LOGO, pdf, pdfBlob };
+    sida, skjal, prenta, snida, anSkrifta, iRamma, klippt, umrita, PDF, LOGO, pdf, pdfBlob };
   return window.Skjalasnid;
 }

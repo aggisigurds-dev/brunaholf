@@ -5282,31 +5282,15 @@ function snidNlshSida(S, month, M, o){
     efni:'<div class="kort bh-kb">' + taflan + '<div class="bh-sb">' + S.samtolur([['án vsk', k0(Math.round(M.T.um/1.24))+' kr'], ['Upphæð í '+MAN_IS[mm-1]+' með vsk', k0(M.T.um)+' kr']]) + '</div></div>' });
 }
 //§ snidPrenta
-// Prentskjal í nýja skjalaútlitinu (30.12.2026). Smíðar skjalið, opnar prentglugga, skrifar það þangað og prentar þegar letrið er komið
-// og síðurnar hafa raðast. Skilar true þegar prentglugginn tók við skjalinu; false → kallarinn prentar gamla útlitið, sem stendur
-// ÓBREYTT (snið vantar, neyðarrofinn skjalasnid_gamalt er á, eða smíðin kastaði: þá er bilunin skráð í Villuvakt). Skjalið er smíðað
-// ÁÐUR en glugginn opnast, svo aldrei opnast tveir. Loki vafrinn sprettiglugganum er það ekki útlitsbilun: sama viðvörun og áður,
-// nema kallarinn eigi prentleið sem þarf engan glugga (anGlugga = true): þá er skilað false og hann notar hana.
+// Prentskjal í nýja skjalaútlitinu (30.12.2026): smíðar skjalið, opnar prentglugga og prentar þegar letrið er komið. Leiðin sjálf er
+// prenta() í skjalasniðinu (sama leið á síðum utan hubbsins). Skilar true þegar prentglugginn tók við skjalinu; false → kallarinn prentar
+// gamla útlitið, sem stendur ÓBREYTT (snið vantar, neyðarrofinn skjalasnid_gamalt er á, eða smíðin kastaði: þá er bilunin skráð í
+// Villuvakt). anGlugga = true: lokaður sprettigluggi skilar líka false, því kallarinn á prentleið sem þarf engan glugga.
 function snidPrenta(hvad, smida, anGlugga){
-  let html = null;
-  try {
-    const S = (typeof skjalasnid === 'function') ? skjalasnid() : null;
-    if(!S || !S.virkt()) return false;
-    S.nytt();
-    html = smida(S);
-    if(!html || typeof html !== 'string' || html.indexOf('</body></html>') < 0) throw new Error('Skjalið kom tómt úr smíðinni.');
-  } catch(e){
-    try { skjalasnid().villa(hvad, e); } catch(_){ try { console.warn('[skjalasnid] ' + hvad, e); } catch(__){} }
-    return false;
-  }
-  const win = window.open('', '_blank');
-  if(!win){ if(anGlugga) return false; alert('Leyfðu sprettiglugga til að prenta.'); return true; }
-  // Prentað þegar síðan er hlaðin og Poppins komið (annars prentast kerfisletur og síðuskiptin miðast við rangar hæðir), 150 ms síðar svo
-  // röðun síðna ljúki. Leturskráin er sótt af netinu: hangi sú beiðni kviknar load aldrei, og þá er prentað samt eftir 4 sekúndur.
-  const prenta = '<script>(function(){var b=0,p=function(){if(b)return;b=1;setTimeout(function(){window.print()},150)},f=function(){try{Promise.all(["400","500","600","700"].map(function(w){return document.fonts.load(w+" 12px Poppins","Þjónusta")})).then(p,p)}catch(e){p()}};if(document.readyState==="complete")f();else addEventListener("load",f);setTimeout(p,4000)})()<\/script>';
-  win.document.write(html.replace('</body></html>', () => prenta + '</body></html>'));
-  win.document.close();
-  return true;
+  let S = null;
+  try { S = (typeof skjalasnid === 'function') ? skjalasnid() : null; } catch(_){}
+  if(!S || typeof S.prenta !== 'function') return false;
+  return S.prenta(hvad, smida, anGlugga);
 }
 //§ snidTimabokPrentSida
 // Tímaskýrsla til prentunar (printTimabok) í nýja skjalaútlitinu. EFNIÐ er það sama og gamla prentskjalið ber: nýjasti dagur efst,

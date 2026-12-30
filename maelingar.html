@@ -43,6 +43,7 @@
   }
 </style>
 <script src="/js/islenskt-snid.js?v=20261224s"></script>
+<script src="/js/vidmot.js?v=1"></script>
 </head>
 <body>
 <header><h1>Mælingar húsa</h1><a href="/">Til baka í hubbinn</a></header>
@@ -62,6 +63,36 @@
   const HAEDIR = { kjallari: 'Kjallari', '1_haed': '1. hæð', '2_haed': '2. hæð', '3_haed': '3. hæð', '4_haed': '4. hæð', '5_haed': '5. hæð', ris: 'Ris', bilskur: 'Bílskúr' };
   const haedHeiti = (h) => HAEDIR[h] || h;
   let gogn = [], valid = 0, eydd = null;
+
+  // ── Prentun í nýja skjalaútlitinu (30.12.2026) ──
+  // Skjalasniðið er sama skrá og hubbinn notar, sótt einu sinni þegar síðan hleðst svo prentglugginn opnist beint úr smellinum.
+  // Slóðin ber dagsetningu: skrár í þeirri möppu eru geymdar lengi í vafra og merkið sem hubbinn fær í birtingu nær ekki hingað.
+  // Berist sniðið ekki, sé neyðarrofinn á (viðmótsvalið skjalasnid_gamalt) eða bili smíðin prentast gamla útgáfan (#prent) eins og áður.
+  let snid = null;
+  try {
+    const s = document.createElement('script');
+    s.src = '/hub/skjalasnid.js?v=' + new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    s.onload = () => { try { snid = (typeof skjalasnid === 'function') ? skjalasnid() : null; } catch (_) { snid = null; } };
+    document.head.appendChild(s);
+  } catch (_) {}
+  // Sama efni og #prent: heimilisfang, landnúmer, dagsetning, samanburður við skráningu og tafla á hverja hæð. Hæðir með allt að 20
+  // línum standa tvær og tvær hlið við hlið; lengri hæð fær fulla breidd svo taflan geti skipst milli blaða.
+  function prentSkjal(S, h) {
+    const yfirlit = S.tafla(['Hæð', ['Skráð m²', 'r'], ['Mælt m²', 'r'], ['Hlutfall', 'r']],
+      h.haedir.map((x) => [haedHeiti(x.haed) + (x.aaetlad ? ' (áætlað)' : ''), tala(x.skrad_m2), tala(x.maelt), x.vanskrad ? { h: S.esc(pros(x.hlutfall)) + ' <span class="ek">vanskráð</span>' } : pros(x.hlutfall)])
+        .concat([{ kl: 'al', c: ['Samtals', tala(h.skrad), tala(h.maelt), pros(h.hlutfall)] }]), { breiddir: ['', '150px', '150px', '190px'] });
+    let efni = S.kort('Samanburður við skráningu', yfirlit, { nr: false }), par = [];
+    const tomaPar = () => { if (par.length) efni += '<div class="tvo">' + par.join('') + '</div>'; par = []; };
+    h.haedir.forEach((x) => {
+      const radir = (x.ur_samtals ? x.samtals_rod : x.rymi).map((r) => [x.ur_samtals ? 'Hæðin öll' : r.rymi, tala(+r.m2)]);
+      const kort = S.kort(haedHeiti(x.haed), S.tafla(['Rými', ['m²', 'r']], radir.concat([{ kl: 'al', c: ['Samtals mælt', tala(x.maelt)] }]), { breiddir: ['', '120px'] }), { nr: false, heil: radir.length <= 20 });
+      if (radir.length > 20) { tomaPar(); efni += kort; return; }
+      par.push(kort); if (par.length === 2) tomaPar();
+    });
+    tomaPar();
+    return S.skjal({ titill: 'Rýmismæling — ' + h.heimilisfang, sidur: [S.sida({ heiti: 'Rýmismæling · ' + h.heimilisfang, pilla: new Date().toLocaleDateString('de-DE'), eb: 'Rýmismæling',
+      titill: h.heimilisfang, haegri: h.landnr ? '<b>Landnúmer ' + S.esc(h.landnr) + '</b>' : '', k: 1, buid: false, efni })] });
+  }
 
   async function kall(body) {
     const r = await fetch('/api/hus-maelingar', body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : undefined);
@@ -123,7 +154,11 @@
   document.addEventListener('click', async (e) => {
     const t = e.target.closest('button'); if (!t) return;
     if (t.dataset.hus != null) { valid = +t.dataset.hus; return teikna(); }
-    if (t.id === 'prenta') return window.print();
+    if (t.id === 'prenta') {
+      const h = gogn[valid];
+      if (h && snid && snid.prenta('Rýmismæling', (S) => prentSkjal(S, h), true)) return;
+      return window.print();   // gamla prentútgáfan (#prent): líka þegar vafrinn lokar sprettiglugganum
+    }
     if (t.id === 'afturkalla' && eydd) { const rad = eydd; eydd = null; return adgerd({ action: 'endurheimta', rad }, 'Línan er komin aftur.'); }
     if (t.classList.contains('eyda')) {
       const rod = t.closest('.rod');

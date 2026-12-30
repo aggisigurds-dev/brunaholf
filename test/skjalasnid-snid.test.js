@@ -197,3 +197,37 @@ test('kort með heil:true klofnar ekki milli síðna', () => {
   assert.ok(S.kort('', '<p>x</p>', { heil: true }).startsWith('<div class="heil kort"><p>'));
   assert.ok(/className\.indexOf\('kort'\) !== 0\) return false/.test(c.skjalasnid.toString()));
 });
+
+// FRÁVIK frá 604: ein prentleið fyrir skjöl sem opnast í prentglugga (hubbinn um snidPrenta, síður utan hans beint).
+test('prenta: skjalið er skrifað einu sinni í prentglugga með prentskriftu aftast; neyðarrofi, smíðavilla og lokaður gluggi skila réttu', () => {
+  const setja = (o) => {
+    o = o || {}; const gluggar = [], vidvaranir = [], villur = [];
+    const r = snid({ window: { open: () => { if (o.lokad) return null; const g = { skrifad: [], lokad: 0 }; g.document = { write: (t) => g.skrifad.push(t), close: () => g.lokad++ }; gluggar.push(g); return g; }, Villuvakt: { skra: (s) => villur.push(s) } }, vidmotLesa: o.gamalt ? () => true : undefined });
+    r.c.alert = (t) => vidvaranir.push(t);
+    return { S: r.S, gluggar, vidvaranir, villur };
+  };
+  const smida = (S) => S.skjal({ titill: 'Prufa — Dæmi ehf.', sidur: [S.sida({ heiti: 'Prufa', pilla: '30/12/2026', eb: 'Prufa', titill: 'Dæmi ehf.', efni: S.kort('Kort', S.texti('Texti')) })] });
+  const a = setja();
+  assert.strictEqual(a.S.prenta('Prufa', smida), true);
+  assert.strictEqual(a.gluggar.length, 1); assert.strictEqual(a.gluggar[0].skrifad.length, 1); assert.strictEqual(a.gluggar[0].lokad, 1);
+  const html = a.gluggar[0].skrifad[0], skriftur = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  assert.ok(/^<!DOCTYPE html>/.test(html) && /<\/script><\/body><\/html>$/.test(html));
+  assert.strictEqual(skriftur.length, 2, 'röðunarskriftan og prentskriftan');
+  assert.ok(/window\.print\(\)/.test(skriftur[1]) && !/window\.print\(\)/.test(skriftur[0]), 'prentað úr síðustu skriftunni, eftir röðun');
+  assert.ok(/document\.fonts\.load/.test(skriftur[1]) && /setTimeout\(p,4000\)/.test(skriftur[1]), 'beðið eftir letri, þó aldrei lengur en 4 sekúndur');
+  // neyðarrofi: ekkert smíðað, enginn gluggi
+  const b = setja({ gamalt: true }); let kallad = 0;
+  assert.strictEqual(b.S.prenta('Prufa', (S) => { kallad++; return smida(S); }), false);
+  assert.strictEqual(kallad, 0); assert.strictEqual(b.gluggar.length, 0);
+  // smíðin kastar eða skilar tómu: enginn gluggi, bilunin skráð
+  for (const vont of [() => { throw new Error('x'); }, () => '', () => '<p>ekki heilt skjal</p>']) {
+    const c = setja();
+    assert.strictEqual(c.S.prenta('Prufa', vont), false);
+    assert.strictEqual(c.gluggar.length, 0); assert.deepStrictEqual(c.villur, ['skjalasnid_pdf_brast: Prufa']);
+  }
+  // sprettigluggi lokaður: viðvörun og true (annars opnaði kallarinn annan glugga), nema kallarinn eigi leið án glugga
+  const d = setja({ lokad: true });
+  assert.strictEqual(d.S.prenta('Prufa', smida), true); assert.deepStrictEqual(d.vidvaranir, ['Leyfðu sprettiglugga til að prenta.']); assert.deepStrictEqual(d.villur, []);
+  const e = setja({ lokad: true });
+  assert.strictEqual(e.S.prenta('Prufa', smida, true), false); assert.deepStrictEqual(e.vidvaranir, []);
+});
