@@ -24,9 +24,13 @@ customers_base   ← KANÓNÍSKI hryggurinn. EIN röð per kennitölu.
 **Leiðrétt 24.12.2026:** hæsta base-id er 1361 (hér stóð „~1.083 raðir“ ódagsett, og 1.222 raðir 07.11.2026).
 
 **Forgangsröð þegar spurt er „hvar eru viðskiptavinirnir":**
-1. **`customers_base`** — kanóníski listinn („Allir viðskiptavinir")
+1. **`customers_base`** — kanóníski listinn (greiðandinn)
 2. **`fyrirtaeki` með `er_i_thjonustu=true`** — þjónustukúnnarnir sem reksturinn snýst um
 3. `vidskiptavinir` — **aldrei** fyrsta svar; það er legacy-þrepið
+
+**Leiðrétt 30.12.2026** (hér stóð að `customers_base` væri „Allir viðskiptavinir"): skjárinn með því nafni í Slökkvitækis-appinu
+(patch 157) les `fyrirtaeki`, svo röð sem er aðeins í `customers_base` sést þar ekki. Regla Agnars (09.09.2026): allt með
+kennitölu á heima í `fyrirtaeki` með customer_id strax við sölu; `vidskiptavinir` er rusl-flokkur. [C#5647]
 
 `solur` tengist á auðkenni: `customer_id` = `fyrirtaeki.id`, `customer_base_id` = `customers_base.id`. Sé auðkennið tómt (193 af
 1.450 sölum án staðar, 111 án base, mælt 24.12.2026) er `customer_kt` eina tengingin. `payday_invoices_slokk`
