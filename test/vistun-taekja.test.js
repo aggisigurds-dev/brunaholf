@@ -614,3 +614,65 @@ test('index.html: hub-bru.js (tókinn) er hlaðin á undan vistun-taekja.js og s
   assert.ok(!/_tmplBreytt/.test(HUB), 'minnisbundna _tmplBreytt (týnist við endurhleðslu) er farin');
   assert.ok(/BhVistun\.sameiginlegt\.setjaNanar\('pdf:'/.test(HUB) && /V\.flutta\(/.test(HUB) && /V\.varid\(/.test(HUB));
 });
+
+// ── Röð sem er ekki til enn er ekki villa (30.12.2026) ──────────────────────────────────────────────────────────────────────
+// Mælt 30.12.2026: hver síða hubbsins fékk 404 á GET /api/app-state?key=bh_sameiginlegt. Röðin verður fyrst til þegar einhver vistar sniðmát
+// eða logo, en hubbinn les hana 2,5 s eftir hverja hleðslu (hladaSnidmat). Tóm röð svarar nú 200 með tómu gildi, eins og bh_notandi og bh_drog.
+// hub_state VERÐUR áfram að svara 404: samstilling hubbsins les 404 sem „þjónninn á ekkert enn" (_serverHasRecord = false).
+test('bh_sameiginlegt: röðin er ekki til enn → 200 með tómu gildi (ekki 404), lestur býr ekki til röð; óinnskráður fær áfram 401', async () => {
+  nytt();
+  const r = await kall(1, 'GET', { q: { key: SAM } });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.j.value, { ui: {} });
+  assert.equal(r.j.updated_at, null);
+  assert.equal(KV[SAM], undefined, 'lestur býr ekki til röð');
+  assert.equal((await kall(null, 'GET', { q: { key: SAM } })).status, 401, 'hliðið stendur þótt röðin sé ekki til');
+  assert.equal((await kall(null, 'GET', { q: { key: SAM }, h: { cookie: 'hub_user=rusl.rusl' } })).status, 401, 'rusl-kaka');
+  const toki = await VORD.myntaToki();
+  assert.equal((await kall(null, 'GET', { q: { key: SAM }, h: { 'x-hub-toki': toki } })).status, 200, 'innfelld síða með gildan tóka');
+});
+
+test('app-state: aðrir lyklar svara áfram 404 þegar röðin er ekki til (samstilling hub_state les 404 sem „þjónninn á ekkert enn")', async () => {
+  nytt();
+  for (const key of ['hub_state', 'ky_settings', 'maeting_notur', 'multitool_settings', 'timavera_gogn_syn', 'kvittanir_templates']) {
+    assert.equal((await kall(1, 'GET', { q: { key } })).status, 404, key);
+  }
+  assert.equal((await kall(1, 'GET', { q: { key: 'ekki_til' } })).status, 400, 'óþekktur lykill');
+  assert.ok(/status === 404[\s\S]{0,200}_serverHasRecord = false/.test(HUB), 'hubbinn treystir á 404 fyrir hub_state');
+});
+
+// Sama staða á flipanum Skýrslur: röðin cg_reports verður fyrst til þegar notandi vistar skýrslu (mælt 30.12.2026: engin röð, 404 við hverja
+// teikningu flipans). Eini lesandinn (renderSkyrslur) tekur aðeins við fylki með innihaldi, svo tómt fylki breytir engu hjá honum.
+test('cg_reports: röðin er ekki til enn → 200 með tómu fylki (ekki 404), ekkert skrifað; lesandinn tekur aðeins fylki með innihaldi', async () => {
+  nytt();
+  const r = await kall(1, 'GET', { q: { key: 'cg_reports' } });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.j, { value: [], updated_at: null });
+  assert.equal(KV.cg_reports, undefined, 'lestur býr ekki til röð');
+  assert.ok(/app-state\?key=cg_reports[\s\S]{0,160}Array\.isArray\(j\.value\) && j\.value\.length/.test(HUB), 'renderSkyrslur hunsar tómt gildi');
+  // vistuð röð skilar sér óbreytt
+  await kall(1, 'POST', { body: { key: 'cg_reports', value: [{ name: 'Prófun', ids: ['CG-01'] }] } });
+  assert.deepEqual((await kall(1, 'GET', { q: { key: 'cg_reports' } })).j.value, [{ name: 'Prófun', ids: ['CG-01'] }]);
+});
+
+test('venjuleg hleðsla hubbsins á tómum þjóni: lestur sniðmáta og logos fær ekkert 404 og breytir engu', async () => {
+  nytt();
+  const t = taeki(1), stodur = [];
+  const saekja = t.ctx.fetch;
+  t.ctx.fetch = async (...a) => { const r = await saekja(...a); stodur.push(r.status); return r; };
+  assert.equal(await hub(t).hladaSnidmat(true), false, 'ekkert á þjóninum → ekkert breytist');
+  await t.V.sameiginlegt.hladaTilLs('logo_reiknings', 'brunaholfReikningurLogo', 1500);
+  assert.ok(stodur.length >= 1, 'hubbinn las röðina');
+  assert.deepEqual(stodur.filter((s) => s !== 200), [], 'allar beiðnir svöruðu 200');
+  assert.equal(JSON.stringify(await t.V.sameiginlegt.kort()), '{}');   // hluturinn er smíðaður í vm-samhenginu: borinn saman sem texti
+  assert.equal(KV[SAM], undefined, 'ekkert skrifað á þjóninn');
+  assert.deepEqual(t.ls, {}, 'ekkert skrifað í vafrann');
+});
+
+test('vafrinn þolir áfram eldri þjón sem svarar 404 á tóma röð: tómt, ekki villa', async () => {
+  nytt();
+  const t = taeki(1);
+  t.ctx.fetch = async () => ({ ok: false, status: 404, json: async () => ({ error: 'Not found' }) });
+  assert.equal(JSON.stringify(await t.V.sameiginlegt.kort()), '{}', '404 = ekkert vistað enn (null væri „náðist ekki“)');
+  assert.equal(await t.V.sameiginlegt.lesa('logo_reiknings'), null);
+});

@@ -560,7 +560,7 @@ og Landsbanka-kröfur teljast EKKI. Sótt úr `load()` í Kröfu yfirliti (ekki 
 
 ## Nýtt úr Charlize (03.12.2026)
 
-- Forsýning óbirtrar breytingar: Netlify byggir brunaholf aðeins af `main` og af PR (`deploy-preview-N--brunaholf.netlify.app`), aldrei af stakri grein (404, líka með `[deploy]`). Án PR: staðbundinn þjónn í vinnutré; þar virkar `/api` ekki. [C#2708]
+- Forsýning óbirtrar breytingar: Netlify byggir brunaholf aðeins af `main` og af PR (`deploy-preview-N--brunaholf.netlify.app`), aldrei af stakri grein (404, líka með `[deploy]`). Án PR: `node tools/local-proxy-serve.cjs 8788` úr vinnutrénu (skill `vidmotsprof`, kafli 5): skrár vinnutrésins, `/api` GET af lifandi síðu, skrif fá 405; Netlify-föll sem breytast í sömu breytingu keyra ekki. (leiðrétt 30.12.2026: hér stóð „staðbundinn þjónn í vinnutré; þar virkar `/api` ekki“, sem á aðeins við `npx serve` á 5601) [C#2708]
 
 ## Grunnreglur allra agenta (04.11.2026)
 1. Enginn ber of mikið: ef verk snertir annað svið → kallaðu á forráðamann þess (sjá Tengsl), ekki giska.

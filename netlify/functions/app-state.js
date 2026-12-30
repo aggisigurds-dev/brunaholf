@@ -3,7 +3,7 @@
 // Stores the user's tab/button/UI state in app_kv so it follows them
 // across browsers/devices instead of living only in localStorage.
 //
-//   GET  /api/app-state?key=hub_state   → { value, updated_at } or 404
+//   GET  /api/app-state?key=hub_state   → { value, updated_at } or 404 (lyklar í TOMT_GILDI: 200 með tómu gildi þegar röðin er ekki til)
 //   POST /api/app-state                 body { key, value }
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
@@ -24,6 +24,22 @@ const ALLOWED_KEYS = new Set([
   'bh_sameiginlegt',    // Lítil gögn sem notandi vistar og ALLIR nota: PDF-sniðmát seljenda og logo reiknings (17.12.2026, verk 840ed3ce). value.ui = { <nafn>: { ts, t } } — `patch.ui` sameinar eina færslu í einu. STRANGT hlið (innskráning/tóki) og aðeins nefndar færslur með stærðarþaki: sjá sameiginlegtSkrifa() neðar
   // 'bh_notandi' (stillingar eins notanda) er EKKI hér: það er aldrei sameiginleg röð, sjá notandi() neðar.
   // 'bh_drog' (óvistuð drög) er EKKI hér: það er aldrei sameiginleg röð, sjá drog() neðar.
+]);
+
+// ── Röð sem er ekki til enn (30.12.2026) ──────────────────────────────────────
+// Röð í app_kv verður fyrst til við fyrstu vistun. Fyrir lyklana hér er „engin röð" eðlileg staða sem síður lesa við venjulega hleðslu, svo
+// lestur svarar 200 með TÓMU gildi í stað 404 — eins og bh_notandi og bh_drog gera. Mælt 30.12.2026: hver síða hubbsins fékk 404 á
+// ?key=bh_sameiginlegt (hladaSnidmat les röðina 2,5 s eftir hverja hleðslu og enginn hafði vistað sniðmát eða logo).
+// Lykill fer AÐEINS hingað þegar ALLIR lesendur hans þola tómt 200-svar:
+//   · bh_sameiginlegt → { ui: {} }: eini lesandinn er saekja() í js/vistun-taekja.js, sem breytti 404 þegar í { value: { ui: {} } }.
+//   · cg_reports → []: eini lesandinn er renderSkyrslur (hub/renderSkyrslur.js), sem tekur aðeins við fylki með innihaldi; tómt fylki og 404
+//     skilja sjálfgefnu skýrslurnar eftir óbreyttar. Röðin var ekki til 30.12.2026 og flipinn Skýrslur fékk 404 við hverja teikningu.
+// hub_state má ALDREI fara hingað: samstilling hubbsins (syncFromServer í hub/sameiginlegt.js) les 404 sem „þjónninn á ekkert enn"
+// (_serverHasRecord = false) og ákveður út frá því hvort heil staða eða aðeins breytingar fara upp.
+// Hliðið er óbreytt: bh_sameiginlegt er strangt (krefst neðst), svo óinnskráður fær 401 áður en hingað er komið.
+const TOMT_GILDI = new Map([
+  ['bh_sameiginlegt', () => ({ ui: {} })],
+  ['cg_reports', () => []],
 ]);
 
 // ── Óvistuð drög (js/drog.js, 16.12.2026) ─────────────────────────────────────
@@ -279,7 +295,10 @@ exports.handler = async (event) => {
     });
     if (!r.ok) return json(r.status, { error: (await r.text()).slice(0, 300) });
     const arr = await r.json();
-    if (!arr.length) return json(404, { error: 'Not found' });
+    if (!arr.length) {
+      if (TOMT_GILDI.has(key)) return json(200, { value: TOMT_GILDI.get(key)(), updated_at: null });   // engin röð enn: tómt gildi, ekki villa (ekkert er skrifað)
+      return json(404, { error: 'Not found' });
+    }
     return json(200, arr[0]);
   }
 
