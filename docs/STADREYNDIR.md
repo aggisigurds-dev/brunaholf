@@ -1071,11 +1071,12 @@ felldar saman — sbr. árekstrarviðvörunina sem eitt þeirra bar. Hvert atri�
 ## 14. Umhverfi, verkfæri og aðflutt efni
 
 - **⚠️ `codecs.decode(s,'unicode_escape')` BROTNAR á build-dist bundle.** esbuild
-  skrifar broddstafi sem `\uXXXX`, en heildar-afkóðun deyr á
-  `UnicodeDecodeError: truncated \uXXXX escape` því bundleinn inniheldur líka bakstrik
-  sem eru ekki escape-sekvensar. **Notaðu escape-fyrir-escape:**
-  `re.sub(r'\\u([0-9a-fA-F]{4})', lambda m: chr(int(m.group(1),16)), s)`.
+  skrifar broddstafi sem `\xHH` (æ = `\xE6`, ð = `\xF0`), og `\uXXXX` aðeins fyrir
+  tákn ofan U+00FF. **Afkóðaðu escape-fyrir-escape, bæði sniðin:**
+  `re.sub(r'\\x([0-9a-fA-F]{2})|\\u([0-9a-fA-F]{4})', lambda m: chr(int(m.group(1) or m.group(2),16)), s)`.
   ASCII-tókenar (`br-skyrslustod`, `Playfair`, `grid-template-columns`) greppast beint.
+  *Sönnun:* lifandi búntin mæld 30.12.2026 — `\x` er í miklum meirihluta. (Leiðrétt
+  30.12.2026: hér stóð að broddstafir væru skrifaðir sem `\uXXXX`.)
 
 - **ECH/Chromium-gildran á AÐEINS við um útleið gegnum proxy.** `tools/bh-browser.cjs`
   þarf fyrir vefsíður á internetinu, en **`file://` og `http://localhost` virka með
