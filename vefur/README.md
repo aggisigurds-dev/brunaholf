@@ -4,23 +4,23 @@ Kyrrstæður vefur án smíðaskrefs: skrárnar í þessari möppu eru vefurinn 
 
 | Síða | Útgáfa |
 |---|---|
-| `index.html` | V2, aðalsíðan. Hönnunarkerfið Brunahólf V2: ljósblár grunnur, hvít spjöld með mjúkum skugga, letrið Poppins. |
+| `index.html` | V3, **aðalsíðan frá 9.12.2026**, sérskrár í `v3-skrar/`. Útlit núverandi brunaholf.is: dökkblár haus, hvítur grunnur, appelsínugul áhersla, letrið Questrial í fyrirsögnum og Inter í texta. |
+| `v2.html` | V2, geymd til hliðar (var aðalsíðan til 9.12.2026). Hönnunarkerfið Brunahólf V2: ljósblár grunnur, hvít spjöld með mjúkum skugga, letrið Poppins. |
 | `v1.html` | V1, geymd til hliðar. Hönnunarkerfið Brunahólf: dökkblár haus með flipum, pillulaga hnappar. |
-| `v3.html` | V3, geymd til hliðar. Útlit núverandi brunaholf.is: dökkblár haus, hvítur grunnur, appelsínugul áhersla, letrið Questrial í fyrirsögnum og Inter í texta. |
 
-Efni og virkni eru þau sömu í öllum þremur: forsíða, Brunaþéttingar, vefverslun (42 vörur, vörusíður, karfa) og Hafa samband á hverri sýn.
+Efni og virkni eru þau sömu í öllum þremur: forsíða, Brunaþéttingar, vefverslun (lifandi vörur, vörusíður, karfa) og Hafa samband á hverri sýn.
 
 ## Skipta um aðalútgáfu
 
-Aðalsíðan er sú sem heitir `index.html`. Til að gera aðra útgáfu að aðalsíðu: endurnefna `index.html` í `v2.html` og síðu hinnar útgáfunnar (`v1.html` eða `v3.html`) í `index.html`. Allar slóðir í síðunum eru afstæðar við þessa möppu. Eitt þarf að fylgja: listinn `window.BH_UTGAFUR` neðst í síðunum þremur (heiti og skrá hverrar útgáfu), sem bannerasafnið notar til að skipta á milli þeirra.
+Aðalsíðan er sú sem heitir `index.html` (nú V3). Til að gera aðra útgáfu að aðalsíðu: endurnefna `index.html` í `v3.html` og síðu hinnar útgáfunnar (`v1.html` eða `v2.html`) í `index.html`, og færa manifest-línuna með. Allar slóðir í síðunum eru afstæðar við þessa möppu. Eitt þarf að fylgja: listinn `window.BH_UTGAFUR` neðst í síðunum þremur (heiti og skrá hverrar útgáfu), sem bannerasafnið notar til að skipta á milli þeirra.
 
 ## Breytingar úr tillögunum í Claude
 
-Vefurinn er smíðaður úr þremur Claude-artifactum, tillögunum V2, V1 og V3, sem bera sömu skrár og hér. Fínpússun fer fram þar og er svo færð hingað. Hlekkirnir á tillögurnar eru í minninu undir efninu `vefsida`.
+Vefurinn er smíðaður úr þremur Claude-artifactum, tillögunum V2, V1 og V3, sem bera sömu skrár og hér. **Tillögurnar eru nú eldri en repóið** (V3 gert að aðalsíðu, myndskeið, stafsetning, heiti félagsins): berist breytingar úr þeim á að bera þær saman við skrárnar hér áður en nokkuð er fært. Skrárnar hér eru frumritið og smíðatólin eru ekki til lengur. Hlekkirnir á tillögurnar eru í minninu undir efninu `vefsida`.
 
-- Skrár aðalsíðunnar fara óbreyttar á sinn stað: `site/sida.css`, `ds/`, `verslun/gogn.js` og `verslun/verslun.css`.
+- Skrár V2 fara óbreyttar á sinn stað: `site/sida.css`, `ds/`, `verslun/gogn.js` og `verslun/verslun.css`.
 - Skrár hinna útgáfnanna fara undir `v1-skrar/` og `v3-skrar/`. Þar verður `url(../img/…)` í stílblaði að `url(../../img/…)`, því skráin liggur einni möppu dýpra.
-- `index.html` tillögunnar er aðeins innihald síðunnar. Hér stendur það í heilu HTML-skjali: það sem er ofan við fyrsta stak síðunnar í tillögunni (`<div class="bh2 …">` í V2, `<div class="bh …">` í V1, `<svg width="0" …>` í V3) fer inn í `<head>`, á eftir línunum sem þar standa fyrir, að frátöldum `<title>`, athugasemdinni og `claude:viewport-fit-sides`. Í `v1.html` og `v3.html` fá eigin skrár útgáfunnar forskeytið `v1-skrar/` eða `v3-skrar/`.
+- `index.html` tillögunnar er aðeins innihald síðunnar. Hér stendur það í heilu HTML-skjali: það sem er ofan við fyrsta stak síðunnar í tillögunni (`<div class="bh2 …">` í V2, `<div class="bh …">` í V1, `<svg width="0" …>` í V3) fer inn í `<head>`, á eftir línunum sem þar standa fyrir, að frátöldum `<title>`, athugasemdinni og `claude:viewport-fit-sides`. Í `v1.html` og `index.html` (V3) fá eigin skrár útgáfunnar forskeytið `v1-skrar/` eða `v3-skrar/`.
 - `site/router.js` og `verslun/verslun.js` eru sameiginleg öllum síðunum, og `verslun/verslun.css` er sameiginleg V2 og V1. Breytist þau í einni tillögunni þurfa hinar að fylgja.
 - Línan `<script>window.BH_UTGAFUR=…</script>` neðst í hverri síðu er aðeins hér, ekki í tillögunum, því hver tillaga stendur ein.
 - Sama gildir um `data-api` og `data-myndir` á `<script src="site/efni.js">` í `<head>`: þau eru aðeins hér. Án `data-api` sækir síðan ekkert og ritillinn er ekki í boði, og þannig eru tillögurnar.
@@ -32,7 +32,7 @@ Vefurinn er smíðaður úr þremur Claude-artifactum, tillögunum V2, V1 og V3,
 
 | Skrá | Hvað er í henni |
 |---|---|
-| `index.html`, `v1.html`, `v3.html` | Texti og uppbygging. Neðst í hverri eru stillingar leiðarskriftunnar (`window.BH_SITE`). |
+| `index.html` (V3), `v2.html`, `v1.html` | Texti og uppbygging. Neðst í hverri eru stillingar leiðarskriftunnar (`window.BH_SITE`). |
 | `site/sida.css`, `ds/` | Útlit V2 og hönnunarkerfi þess. |
 | `v1-skrar/` | Það sem V1 á ein: hönnunarkerfið (`ds/`), stílblaðið (`site/sida.css`) og vörugögnin (`verslun/gogn.js`). |
 | `v3-skrar/` | Það sem V3 á ein: stílblaðið (`site/sida.css`), stílblað verslunarinnar (`verslun/verslun.css`) og vörugögnin (`verslun/gogn.js`). |
@@ -44,7 +44,7 @@ Vefurinn er smíðaður úr þremur Claude-artifactum, tillögunum V2, V1 og V3,
 | `verslun/verslun.js` | Verslunin sjálf, tekin úr `vefverslun/` í kóðasafni Slökkvitækja-appsins og aðlöguð á átta stöðum sem taldir eru upp efst í skránni (sá áttundi sækir lifandi vörur). Sameiginleg öllum síðunum. |
 | `verslun/verslun.css` | Útlit verslunarinnar í V2 og V1. |
 | `verslun/gogn.js` | Stillingar verslunarinnar fyrir V2, þar á meðal litir hennar í `efni.thema`, og afrit af vörunum: það er sýnt þar til lifandi vörur berast (sjá Vörur og verslun). |
-| `manifest.webmanifest`, `img/app-192.png`, `img/app-512.png`, `img/app-maskable-512.png`, `img/apple-touch-icon.png` | Tákn fyrir heimaskjá síma: loginn úr merkinu á dökkbláum grunni. Allar síðurnar nefna `apple-touch-icon.png`; aðalsíðan nefnir líka manifestið, svo flýtileið af henni heitir Brunahólf og opnar aðalsíðuna í vafranum (`display: browser`, gestum er ekki boðið að setja upp app). Flýtileið af `v1.html` eða `v3.html` opnar þá síðu. Litla táknið í flipa vafrans er áfram `img/taknmynd.png`. |
+| `manifest.webmanifest`, `img/app-192.png`, `img/app-512.png`, `img/app-maskable-512.png`, `img/apple-touch-icon.png` | Tákn fyrir heimaskjá síma: loginn úr merkinu á dökkbláum grunni. Allar síðurnar nefna `apple-touch-icon.png`; aðalsíðan nefnir líka manifestið, svo flýtileið af henni heitir Brunahólf og opnar aðalsíðuna í vafranum (`display: browser`, gestum er ekki boðið að setja upp app). Flýtileið af `v1.html` eða `v2.html` opnar þá síðu. Litla táknið í flipa vafrans er áfram `img/taknmynd.png`. |
 | `img/`, `vv/v/`, `myndir/` | Merkið, myndskeiðið í forsíðuhausnum og myndir bannerasafnsins (þrjár þeirra í `img/banner/`), bakgrunnur innskráningarskjásins (`img/innskraning.webp`, sama mynd og á innskráningarsíðu þjónustugáttarinnar), vörumyndir (heitið er númer vörunnar) og myndir á vörusíðum. Sameiginlegar. |
 
 ## Slóðir
@@ -62,7 +62,7 @@ Hver síða er ein skrá með þremur sýnum sem skipt er á milli með #-slóð
 
 Leiðarskriftan reiðir sig á þessi stök í síðunum: `#heim`, `#brunasyn`, `#verslunarsyn`, `#vv-app`, `#kynning`, `#allar`, `#allar-n`, `.w-cart`, `#w-cart-n`, `#hafa-samband`, og valmyndarhlekkina með `data-spy`.
 
-Sé síða opnuð beint á kafla, t.d. `v3.html#hafa-samband`, skrunar leiðarskriftan aftur að honum á meðan síðan hleðst og lengist, þar til sá sem skoðar hreyfir síðuna sjálfur.
+Sé síða opnuð beint á kafla, t.d. `v2.html#hafa-samband`, skrunar leiðarskriftan aftur að honum á meðan síðan hleðst og lengist, þar til sá sem skoðar hreyfir síðuna sjálfur.
 
 ## Myndskeiðið í forsíðuhausnum
 
@@ -118,7 +118,7 @@ Forsíðuhausinn sýnir einn banner úr safni sem er sameiginlegt öllum útgáf
 | Hnappur eða hlekkur | „Hvert vísar hlekkurinn“ í spjaldi textans: `https://…`, `#kafli`, `tel:` eða `mailto:`. |
 | Kafli | Smella á autt svæði í honum, eða á heiti hans í spjaldi texta. Bakgrunnur, litur texta (nær til texta í kaflanum, nema hnappa og hlekkja), fela, færa framar eða aftar. Ritillinn varar við texta sem sést illa á bakgrunninum. |
 | Hvaða svæði sem er (ítarlegt) | Spjöld, listar, atriði og hnappar: bil innan í og utan um, mesta breidd og staða, lágmarkshæð, horn, rammi, skuggi, gegnsæi, bil milli staka, dálkar í grind og jöfnun texta. Spjaldið sýnir lykil svæðisins og svæðin utan um það og inni í því. |
-| Litir og letur síðunnar | Aðeins í aðalútgáfunni (V2). Einfalt: aðallitur, áherslulitur, bakgrunnur síðu og letur; tónar hvers litar fylgja sjálfkrafa. Ítarlegt: hver tónn, textalitir, línur, horn og mesta breidd efnis. Verði texti torlæsilegur varar ritillinn við og býður að laga textalitina. |
+| Litir og letur síðunnar | Aðeins í V2 (`v2.html`). **Á aðalsíðunni (V3) vantar þetta.** Einfalt: aðallitur, áherslulitur, bakgrunnur síðu og letur; tónar hvers litar fylgja sjálfkrafa. Ítarlegt: hver tónn, textalitir, línur, horn og mesta breidd efnis. Verði texti torlæsilegur varar ritillinn við og býður að laga textalitina. |
 | Falið | Það sem er falið sést dauft með strikalínu í ritlinum og er á lista í tóma spjaldinu („Falið á síðunni“), þar sem það er sýnt aftur. |
 | Litaval | 15 litir. Sérlitur er valinn af öllum litaskalanum og má bæta í litavalið. |
 | Mynd eða lógó | Hlaða upp, velja úr myndasafni, breyta hæð. Lógóið breytist á öllum stöðum í einu sé það valið. |
@@ -135,13 +135,13 @@ Forsíðuhausinn sýnir einn banner úr safni sem er sameiginlegt öllum útgáf
 
 **Breytingar sem texti.** Í „Fleiri aðgerðir“ er allt efnið sýnt sem JSON. „Setja inn“ skiptir öllum breytingunum út fyrir textann.
 
-**Það sem ritillinn gerir ekki.** Nýir kaflar, ný stök og ný tákn (íkon) eru í síðunni sjálfri og þurfa kóðabreytingu. Vörurnar koma lifandi úr vöruskránni og textar verslunarinnar úr `verslun/gogn.js` (sjá Vörur og verslun). Litir og letur síðunnar í heild eru aðeins í aðalútgáfunni. Í V3 standa kaflarnir í sýn sem ber engan lykil og verða því ekki færðir.
+**Það sem ritillinn gerir ekki.** Nýir kaflar, ný stök og ný tákn (íkon) eru í síðunni sjálfri og þurfa kóðabreytingu. Vörurnar koma lifandi úr vöruskránni og textar verslunarinnar úr `verslun/gogn.js` (sjá Vörur og verslun). Litir og letur síðunnar í heild eru aðeins í V2. Á aðalsíðunni (V3) standa efstu kaflarnir auk þess í sýn sem ber engan lykil og verða því ekki færðir (mælt 30.12.2026).
 
 ### Hvernig þetta er byggt
 
 - Breytingarnar eru **efni, ekki kóði**. Síðurnar í þessari möppu breytast ekki; efnið geymir aðeins það sem vikið var frá þeim. Sniðið stendur efst í `site/efni.js`: `t` (textar), `k` (svæði), `rod` (röð svæða), `utlit` (þematákn), `m` (myndir), `hetja` (banner), `litir`, `myndasafn`. `s` gildir alls staðar og `sm` á síma (mjórri en 701 px).
 - **Lyklar.** Hvert stak sem má breyta ber lykil: `data-e` á texta, `data-m` á mynd, `data-k` á svæði (kafli, haus, fótur, spjald, listi, atriði, hnappur með tákni). `data-mr` merkir svæðið sem mynd með `data-mf` fyllir (forsíðuhausinn). Lykill má aldrei breytast eða flytjast á annað stak, því vistaðar breytingar hanga á honum. Nýtt stak fær nýjan, einkvæman lykil á forminu `<sýn>.<kafli>.<heiti>`. Texti sem stendur við hlið tákns er vafinn í `<span data-e>`, svo táknið sé ekki hluti af því sem breytt er.
-- **Þema (V2).** Listinn `<script type="application/json" id="bh-utlit">` í haus `index.html`, á undan `site/efni.js`, telur upp táknin sem ritillinn má breyta: `k` táknið, `t` tegund (`l` litur, `f` letur, `px` mál), `n` heiti í ritlinum, `h` hópur, `v` upprunalegt gildi (það sama og í `ds/tokens.css`), `e` sést í einfalda hamnum, `af` tónn sem fylgir öðru tákni, `med` tákn sem breytast með, `min` og `max`. Litir í `ds/bundle.css` og `site/sida.css` vísa í táknin: `var(--…)`, eða `color-mix(in srgb,var(--…) N%,transparent)` þar sem liturinn er hálfgegnsær, með fasta litinn á undan fyrir vafra sem kunna ekki `color-mix`. Nýr litur í stílblaði á að vísa í tákn, annars fylgir hann ekki þemanu. Tákn sem er ekki á listanum breytist ekki, sama hvað stendur í efninu.
+- **Þema (V2).** Listinn `<script type="application/json" id="bh-utlit">` í haus `v2.html`, á undan `site/efni.js`, telur upp táknin sem ritillinn má breyta: `k` táknið, `t` tegund (`l` litur, `f` letur, `px` mál), `n` heiti í ritlinum, `h` hópur, `v` upprunalegt gildi (það sama og í `ds/tokens.css`), `e` sést í einfalda hamnum, `af` tónn sem fylgir öðru tákni, `med` tákn sem breytast með, `min` og `max`. Litir í `ds/bundle.css` og `site/sida.css` vísa í táknin: `var(--…)`, eða `color-mix(in srgb,var(--…) N%,transparent)` þar sem liturinn er hálfgegnsær, með fasta litinn á undan fyrir vafra sem kunna ekki `color-mix`. Nýr litur í stílblaði á að vísa í tákn, annars fylgir hann ekki þemanu. Tákn sem er ekki á listanum breytist ekki, sama hvað stendur í efninu.
 - **Þjónninn.** Fallið `netlify/functions/vefur-efni.js` (`/api/vefur-efni`) geymir drög, birta útgáfu og sögu í töflunum `vefur_efni` og `vefur_efni_saga` (`sql/2026-11-14_vefur_efni.sql`): RLS er á, engar reglur, aðeins fallið kemst í þær. Myndir fara í bucketinn `vefverslun` undir `vefur/`. Lestur á birtu efni er opinn; allt annað krefst innskráningar. Fallið hefur ekkert eigið lykilorð: það les cookie-ið `hub_user` sem `/api/hub-adgangar` setur við innskráningu og sannreynir það á sama hátt og það fall (`sessionUser` þar, `notandi` hér; breytist annað þarf hitt að fylgja). Skrif þurfa auk þess að koma frá síðunni sjálfri (hausinn `x-ritill` og `Origin` af listanum `UPPRUNI`).
 - **Hjá gestum.** `site/efni.js` sækir birta efnið og setur það á síðuna. Síðasta útgáfa er geymd í vafranum, svo síðan birtist rétt strax við næstu heimsókn; við fyrstu heimsókn bíður breytanlegt efni í mest 0,35 sekúndur eftir þjóninum svo eldri texti blikki ekki. Svar þjónsins er geymt á jaðrinum og getur verið nokkurra mínútna gamalt rétt eftir birtingu; vafri sem hefur séð nýrri útgáfu á síðustu tíu mínútum tekur eldra svar ekki fram yfir hana.
 - **Hreinsun.** Texti er hreinsaður tvisvar: á þjóninum við vistun og í vafranum áður en hann fer á síðuna. Aðeins þessi merki lifa: `b`, `strong`, `i`, `em`, `u`, `s`, `br`, `span`, `small`, `a`, `sup`, `sub`, með stílum og letri af lista. Klasi á texta stendur aðeins ef upprunalegi textinn í sama staki notar hann. Myndir mega aðeins koma úr þessari möppu eða úr `vefverslun/vefur/`. Stillingar (stærðir, letur, litir, bil, horn, rammar, skuggar, dálkar, slóðir hlekkja, staðsetning og hæð mynda, þematákn) eru prófaðar á sama hátt: aðeins þekktir reitir með gildi innan marka eru geymdir og notaðir, og ekkert frjálst CSS kemst á síðuna. Litir eru `#rgb` eða `#rrggbb`, án gegnsæis. Vefslóð þarf vélarheiti strax á eftir `https://` (enginn notandahluti, ekkert öfugt skástrik). Engin regla stílblaðsins sem efnislagið býr til nær inn í verslunina (`#vv-app`). Gallað gildi á einum stað stöðvar ekki hitt efnið. Listarnir eru á tveimur stöðum (`site/efni.js` og fallið) og þurfa að vera eins.
@@ -162,10 +162,10 @@ Hlekkur á Facebook-síðuna er í fætinum í öllum síðunum (`a.w-foot__fb` 
 
 - Hvaða vörur sjást: þær sem eru á forsíðu söluborðsins og þær sem ritill vefverslunarinnar bætir við, að frátöldum þeim sem hann felur. Vara án verðs er ekki sýnd, og ekki heldur vara sem ber síma, netfang, slóð, löng númer eða orð lengra en 40 stafir í heiti eða flokki.
 - Heiti: heitið í vöruskránni. Taflan `NOFN` í `verslun.js` gefur 20 vörum læsilegra heiti og gengur fyrir því; `efni.t["vara.<id>.nafn"] = {"x": "Nýtt heiti"}` í `gogn.js` gengur fyrir báðum.
-- Lýsing: yfirfarna lýsingin úr afritinu, aldrei beint úr vöruskránni. Lýsingardálkurinn þar er líka minnisblað starfsfólks (birgjanúmer, birgjareikningar, innkaupsverð), og sía sem leitar að slíku nær aldrei öllu. Ný eða breytt lýsing birtist því þegar afritið er endurnýjað, og ný vara hefur enga lýsingu þangað til. Fallið skilar engum lýsingum.
+- Lýsing: yfirfarna lýsingin úr afritinu, aldrei beint úr vöruskránni. Lýsingardálkur vöruskrárinnar er ekki yfirfarinn texti fyrir gesti. Ný eða breytt lýsing birtist því þegar afritið er endurnýjað, og ný vara hefur enga lýsingu þangað til. Fallið skilar engum lýsingum.
 - Myndir: smækkuðu myndirnar í `vv/v/<id>.webp` fylgja vefnum og eru notaðar meðan myndin í vöruskránni er sú sama og þegar afritið var gert (fingrafarið `ms`). Ný vara, eða vara sem fær nýja mynd, sýnir myndina beint úr vöruskránni í fullri stærð.
 - Röð: röðin í vöruskránni er röðin í versluninni, og fyrstu vörurnar sjást í vörukynningunni á forsíðunni.
-- Texti og myndir verslunarinnar sjálfrar (ekki varanna) eru í `gogn.js`: `efni.t["<lykill>"]` og `efni.m["<lykill>"]`. Lykillinn er `data-e` eða `data-m` á stakinu. Sé breytt í `verslun/gogn.js` þarf sama breyting að fara í `v1-skrar/verslun/gogn.js` og `v3-skrar/verslun/gogn.js`.
+- Texti og myndir verslunarinnar sjálfrar (ekki varanna) eru í `gogn.js`: `efni.t["<lykill>"]` og `efni.m["<lykill>"]`. Lykillinn er `data-e` eða `data-m` á stakinu. Sé breytt í `verslun/gogn.js` þarf sama breyting að fara í `v1-skrar/verslun/gogn.js` og `v3-skrar/verslun/gogn.js` (aðalsíðan les þá síðustu).
 
 **Hvernig síðan fer með lifandi vörur** (`verslun/verslun.js`, kaflinn „Lifandi vörur“). Breyti þær einhverju sem sést er verslunin teiknuð aftur, annars er ekkert snert. Ekki er teiknað meðan skrifað er í reit í versluninni, hnappi haldið niðri eða síðan skrunar. Það sem stendur í reitum körfunnar helst, og fókusinn stendur á sama hnappi þótt röð varanna breytist. Svarið er geymt í vafranum (`bh_vv_lifandi_v1`, aðeins skyndiminni) svo næsta heimsókn byrji á nýjustu vörum. Svarið er sannreynt bæði í fallinu og á síðunni: aðeins reitirnir sem taldir eru upp efst í fallinu fara inn, hver af sinni gerð, og vörutexti er alltaf settur á síðuna sem texti, aldrei sem HTML.
 
@@ -179,6 +179,8 @@ Verslunin er í prufuham: „Halda áfram í greiðslu“ sýnir skilaboð og se
 
 ## Áður en lénið er tengt
 
+Agnar 16.12.2026: lénið á ekki að færa strax (verk 003c3568 á Verkefnalistanum).
+
 1. Stofna sérstakan Netlify-vef fyrir þessa möppu: Base directory `vefur`, engin build-skipun, Publish directory `vefur`. Rót þessa kóðasafns er stjórnstöðin og á ekki að svara á léninu. Vefurinn þarf sömu `ignore`-reglu og er í `netlify.toml` í rótinni, annars kostar hver ýting birtingu. Netlify-vefur stjórnstöðvarinnar bætir auk þess skriftu hennar við hverja HTML-síðu sem hann ber fram, líka þessar; sérstakur vefur gerir það ekki.
 2. Taka línuna `<meta name="robots" content="noindex">` úr öllum síðunum.
 3. Ritillinn: fallið býr á vef stjórnstöðvarinnar. Á nýja léninu verður `data-api` á `<script src="site/efni.js">` að vera full slóð þangað (`https://brunaholf.netlify.app/api/vefur-efni`), svo gestir fái birta efnið. Innskráningin er cookie á vef stjórnstöðvarinnar og fylgir ekki beiðnum frá öðru léni: ritillinn er því áfram notaður á `brunaholf.netlify.app/vefur/?ritill`, ekki á nýja léninu, nema fallið og innskráningin flytjist með. Hlekkurinn „Innranet“ í fætinum vísar þá sjálfkrafa á `brunaholf.netlify.app/vefur/?innranet` (`site/efni.js` sér að þjónninn er á öðru léni). Lifandi vörur verslunarinnar fylgja sömu stillingu: slóð fallsins `vefur-vorur` er leidd af `data-api`, og fallið má lesa frá öðru léni.
@@ -187,7 +189,7 @@ Verslunin er í prufuham: „Halda áfram í greiðslu“ sýnir skilaboð og se
 
 ## Prófað 15.11.2026
 
-Skrárnar eins og þær standa hér voru keyrðar í vafra (Chromium):
+Skrárnar eins og þær stóðu 15.11, þegar V2 var aðalsíðan, voru keyrðar í vafra (Chromium):
 
 - Sex síður (forsíða, Brunaþéttingar, vörulisti, tvær vörusíður, karfa) í sjö breiddum frá 320 til 1440 px á hverri útgáfu: engin lárétt skrun, engar brotnar myndir, engir dauðir hlekkir, engar skriftuvillur.
 - Ferð kaupanda: valmynd, setja í körfu, flokkur, leit, röðun, vörusíða, karfa, greiðsluhnappurinn, beinar slóðir (líka beint á kaflann Hafa samband), til baka í vafra, valmynd og karfa á síma.

@@ -113,12 +113,13 @@ data from Ajour, Google Drive/Sheets/Gmail integration, and a tilbod
   Drive/Sheets/Gmail. See `netlify/functions/_google.js`.
 - **Static site**: `public/tilbod/` is the standalone tilbod generator.
 - **Nýja brunaholf.is (tillaga, `vefur/`, 13.11.2026):** kyrrstæður opinber vefur án smíðaskrefs, borinn fram á `/vefur/`.
-  `vefur/index.html` er V2 (aðalsíðan); `vefur/v1.html` (V1) og `vefur/v3.html` (V3, núverandi útlit) eru til hliðar: forsíða, Brunaþéttingar og vefverslunin.
+  `vefur/index.html` er **V3 (núverandi útlit) og aðalsíðan frá 9.12.2026**, með sérskrár í `vefur/v3-skrar/`; `vefur/v2.html` (V2) og `vefur/v1.html` (V1) eru til hliðar: forsíða, Brunaþéttingar og vefverslunin.
+  Smíðatólin eru ekki til lengur: skránum í `vefur/` er breytt beint. Claude-tillögurnar (artifacts) eru eldri en repóið. Lénið brunaholf.is er ekki tengt (Agnar 16.12: ekki strax).
   **Ritill á síðunni (`?ritill`, 14.11.2026):** texti, myndir, lógó, bannerar og litir breytast á síðunni sjálfri og vistast sem efni (ekki kóði) gegnum
   `/api/vefur-efni` (`netlify/functions/vefur-efni.js`) í töflunum `vefur_efni` / `vefur_efni_saga` (RLS á, engar reglur; `sql/2026-11-14_vefur_efni.sql`).
   Innskráning ritilsins er notendaskrá starfsmanna (`hub_adgangar`, cookie `hub_user` úr `/api/hub-adgangar`); aðeins Admin vistar og birtir, án innskráningar er prufuhamur.
   Tveir hamir: Einfalt (texti, myndir, kaflar, aðallitir) og Ítarlegt (`?ritill&hamur=itarlegt`: bil, horn, rammar, dálkar á hverju svæði, hvert þematákn). Útlit er líka efni:
-  `k` (svæði), `rod` (röð), `utlit` (þematákn af listanum `#bh-utlit` í haus V2). Claude breytir útliti gegnum ritilinn, ekki kóða: „Leiðbeiningar fyrir Claude“ í ritlinum,
+  `k` (svæði), `rod` (röð), `utlit` (þematákn af listanum `#bh-utlit`). Listinn er aðeins í `v2.html`: **á aðalsíðunni (V3) verður litum og letri síðunnar í heild ekki breytt, og efstu kaflar verða ekki færðir** (mælt 30.12.2026). Claude breytir útliti gegnum ritilinn, ekki kóða: „Leiðbeiningar fyrir Claude“ í ritlinum,
   eða `window.BH_RITILL.lysing()` og `.sameina({…})` í vafra.
   „Innranet“ í fæti hverrar síðu (`?innranet`, `site/innranet.js`) er innskráning starfsfólks á síðunni: þaðan í ritilinn og, með hlekkjum sem þjónninn
   afhendir eftir innskráningu (`INNRANET` í fallinu), í stjórnborð þjónustugáttar, Slökkvitæki-kerfið og stjórnstöðina.
@@ -126,7 +127,7 @@ data from Ajour, Google Drive/Sheets/Gmail integration, and a tilbod
   og ritillinn notar sama skjá. Verslunin á vefnum afhendir aðeins í Helluhrauni 10 (virka daga 9 til 17); heimsending er ekki í boði enn (README, kaflinn Vörur og verslun).
   **Lifandi vörur (15.11.2026):** heiti, verð, lager, mynd og vöruval verslunarinnar koma úr vöruskránni gegnum `/api/vefur-vorur`
   (`netlify/functions/vefur-vorur.js`: les `/api/vefverslun` í Slökkvitæki-appinu, enga lykla, hvítlisti reita, 5 mín. á CDN). Lýsingar eru ekki
-  lifandi: þær eru yfirfarnar í afritinu `verslun/gogn.js`, því lýsingar vöruskrárinnar geyma líka minnispunkta starfsfólks. Afritið er sýnt þar til
+  lifandi: þær eru yfirfarnar í afritinu `gogn.js` hverrar útgáfu (aðalsíðan les `v3-skrar/verslun/gogn.js`), því textar vöruskrárinnar eru ekki yfirfarnir fyrir gesti. Afritið er sýnt þar til
   lifandi vörur berast og þegar fallið næst ekki. Vörum er breytt í Slökkvitæki-kerfinu, ekki í `vefur/`. Tákn fyrir heimaskjá: `vefur/manifest.webmanifest`.
   Lyklar staka (`data-e`, `data-m`, `data-k`) mega aldrei breytast.
   Skrár, slóðir, skipti milli útgáfa, færsla breytinga úr Claude-tillögunum og það sem þarf áður en lénið er tengt: `vefur/README.md`.

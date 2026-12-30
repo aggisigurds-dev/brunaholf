@@ -612,3 +612,4 @@ og Landsbanka-kröfur teljast EKKI. Sótt úr `load()` í Kröfu yfirliti (ekki 
 
 - **30.12.2026** — tools/local-proxy-serve.cjs ber fram möppuna sem skriftan býr í, ekki cwd. Breytt Netlify-fall keyrir ekki þar og bein Supabase-skrif úr vafra fara framhjá 405-vörninni. Stöðva í Git Bash eftir PID úr netstat -ano með taskkill //PID <pid> //F.
 - **30.12.2026** — Síða sem vistar um leið og reitur er yfirgefinn má ekki endurteikna spjaldið þegar svarið kemur: textinn í næsta reit hvarf í Bókhaldi Heimdalls. Bíddu þar til farið er úr reitnum (`endurteiknaUppl` í heimdall/bokhald.js).
+- **30.12.2026** — Nýja brunaholf.is (`vefur/`) er ekki hluti af hubbnum: aðalsíðan er V3 (`vefur/index.html`, sérskrár í `vefur/v3-skrar/`), engin smíðaskref, skránum er breytt beint og `vefur/README.md` er leiðarvísirinn. Lyklar ritilsins (`data-e`, `data-m`, `data-k`) mega aldrei breytast. Eftir breytingu: prófa í tölvu og síma og ritilinn (`?ritill`).
