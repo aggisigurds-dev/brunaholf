@@ -2804,6 +2804,21 @@ async function renderGerdReikninga(t){
         .gr-modal-bg.boss.nl-ef .gb-kpi{margin:14px 18px 0}
         .gr-modal-bg.boss.nl-ef .gr-form{max-height:none;overflow:visible;padding:14px 18px 0}
         .gr-modal-bg.boss.nl-ef .gr-prev{padding:4px 18px 22px;overflow:visible}
+        .gr-modal-bg.boss.nl-ef #nle-ws{overflow-x:auto;-webkit-overflow-scrolling:touch}
+        /* Sími (30.12.2026): grunnreglan setur grid-area:main á form og prev, en þetta rist á ekkert „main" —
+           þá urðu til þrír dálkar (0 · 0 · 1132 px) og hausinn varð 24 px breiður. Mælt í 412 px. */
+        @media(max-width:860px){
+          .gr-modal-bg.boss.nl-ef .gr-modal{display:block}
+          .gr-modal-bg.boss.nl-ef .gr-form{grid-area:form;min-width:0;padding:12px 12px 0}
+          .gr-modal-bg.boss.nl-ef .gr-prev{grid-area:prev;display:block;min-width:0;padding:12px}
+          .gr-modal-bg.boss.nl-ef .gb-kpi{margin:0}
+          .gr-modal-bg.boss.nl-ef .gr-actions{margin:10px -12px 0}
+          .gr-modal-bg.boss.nl-ef .nle-doc{padding:16px 14px}
+          .gr-modal-bg.boss.nl-ef .nle-doc .nd-head{min-width:680px}
+          .gr-modal-bg.boss.nl-ef .nle-doc .nd-tot{margin-left:0 !important;width:min(340px,100%) !important;position:sticky;left:0}
+          .nl-ef .nle-note{overflow-wrap:anywhere}
+          .nl-ef .nle-chk{margin-left:0;min-height:44px}
+        }
         .nl-ef .nle-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px}
         .nl-ef .nle-bar select{height:34px;padding:0 8px;background:var(--input-bg,#f6f3ec);border:1px solid var(--edge,#c9c2b3);border-radius:4px;font:inherit;font-size:13px}
         .nl-ef .nle-note{font-size:12.5px;line-height:1.5;margin:0 0 10px;padding:8px 11px;border:1px solid var(--line-2,#d9d3c6);border-radius:5px;background:linear-gradient(180deg,#fbf9f5,#f1ede4);color:var(--ink-2,#4a463f)}

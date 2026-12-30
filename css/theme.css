@@ -1382,3 +1382,100 @@ body[data-skin="brunaholf"][data-v3] .gb2 .gb-saga-f{border-top-color:#cdd9ea;co
 body[data-skin="brunaholf"][data-v3] .gb2 .gb-tabs{background:#eef3fb;border-top-color:#cdd9ea}
 body[data-skin="brunaholf"][data-v3] .gb2 .gb-tabs button{color:#51607d}
 body[data-skin="brunaholf"][data-v3] .gb2 .gb-tabs button.active{color:#0b1c3d;border-image:none;border-bottom:3px solid #ff6702}
+
+/* ------------------------------------------------------------
+   BRUNAHÓLF V2/V3 — EFNISLISTI · NLSH (.nl-ef)
+   30.12.2026 (Agnar: „setja þetta í premium brunaholf v2 þemuna eins og er á síðunni").
+   Sömu tákn og .gb2 hér að ofan: dökkblár haus, hvít spjöld, appelsínugul áhersla.
+   Blaðið sjálft (.nle-doc) er prentskjalið og heldur sínu útliti. Boss-þemað óbreytt.
+   ------------------------------------------------------------ */
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef{background:rgba(7,28,62,.54);backdrop-filter:blur(3px)}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gr-modal{background:#e9f0fa;border:1px solid #cdd9ea;border-radius:10px;box-shadow:0 24px 64px rgba(2,25,60,.36);color:#0b1c3d}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gb-head{background:linear-gradient(180deg,#123a6e,#071c3e);border-bottom:1px solid #071c3e;color:#eef3fb}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gb-head::after{height:2px;background:#ff6702}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gb-title{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;-webkit-text-fill-color:#fff;filter:none;text-shadow:none;font-weight:700;letter-spacing:-.01em}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gb-plate{background:rgba(255,255,255,.1);border:1px solid rgba(255,103,2,.65);color:#ffd4b8;box-shadow:none;font-size:10.5px;letter-spacing:.06em;border-radius:4px}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gb-head .gb-meta{color:#a9c4ea}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gb-status{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;box-shadow:none}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gb-status.unsaved{background:linear-gradient(180deg,#c8500a,#9a3404);border-color:#7c2a03;color:#fff}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gb-status.unsaved .boss-led{background:#ffd29d;box-shadow:0 0 6px #ff914d}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gb-head .gr-x{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;box-shadow:none;border-radius:7px}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gb-head .gr-x:hover{background:rgba(255,255,255,.16)}
+/* Tölurnar efst: hvítt spjald, heildin í dökkbláum reit hægra megin. */
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gb-kpi{background:#fff;border:1px solid #cdd9ea;border-top:3px solid #ff6702;border-radius:7px;box-shadow:0 1px 2px rgba(2,25,60,.08);padding:0;flex-wrap:wrap;min-height:min-content}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gb-kpi .k{padding:11px 20px;margin:0;border-right:1px solid #e3ebf6;box-shadow:none;flex:1 1 auto}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gb-kpi .kl{color:#51607d;font-size:11px;font-weight:600;letter-spacing:0;text-transform:none}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gb-kpi .kv{color:#0b1c3d;font-size:16px;font-weight:700}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gb-kpi .k.total{flex:0 1 auto;margin-left:auto;padding:10px 22px;border-right:0;border-radius:0 0 6px 0;background:linear-gradient(180deg,#123a6e,#071c3e)}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gb-kpi .k.total .kl{color:#a9c4ea;text-transform:uppercase;letter-spacing:.08em;font-size:10px}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gb-kpi .k.total .kv{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;-webkit-text-fill-color:#fff;filter:none;text-shadow:none;font-size:26px;font-weight:700}
+/* Stikan, takkar og reitir. */
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-bar label{color:#0b1c3d}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-bar select,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .rf-h select{height:36px;background:#fff;border:1px solid #cdd9ea;border-radius:7px;color:#0b1c3d;box-shadow:none}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gr-btn{background:#fff;border:1px solid #cdd9ea;border-radius:7px;box-shadow:0 1px 2px rgba(2,25,60,.06);color:#0b1c3d;text-shadow:none}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gr-btn:hover{background:#eef3fb;border-color:#123a6e}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gr-btn:focus-visible,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-tbl input:focus-visible,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef select:focus-visible{outline:2px solid #ff6702;outline-offset:1px}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-chk input{accent-color:#c8500a}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef #nle-save{background:linear-gradient(180deg,#c8500a,#b34105) !important;border:1px solid #b34105 !important;border-radius:7px !important;color:#fff !important;text-shadow:none;box-shadow:0 1px 2px rgba(255,103,2,.35);font-weight:700 !important}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef #nle-save:hover{filter:brightness(1.08)}
+/* Athugasemdalínur. */
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-note{background:#fff;border:1px solid #dce5f2;border-left:3px solid #7f9cc7;border-radius:7px;color:#334a70}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-note b{color:#0b1c3d}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-note.nle-warn{background:#fdf4df;border-color:#f0d08f;border-left-color:#d98a00;color:#0b1c3d}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-note.nle-bad{background:#fdecea;border-color:#f0b8b1;border-left-color:#c0392b;color:#7a1d14}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-note button{border:1px solid #cdd9ea;border-radius:6px;background:#fff;color:#0b1c3d}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-note button:hover{background:#eef3fb;border-color:#123a6e}
+/* Taflan í hvítu spjaldi. */
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef #nle-ws{background:#fff;border:1px solid #cdd9ea;border-radius:7px;box-shadow:0 1px 2px rgba(2,25,60,.08);overflow-x:auto}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef #nle-ws .gr-loading{padding:18px;color:#51607d}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef #nle-ws .nle-note{margin:10px !important}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef #nle-ws > div:last-child:not(.nle-note):not(.gr-loading){padding:2px 12px 12px;color:#51607d !important}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-tbl th{background:#f6faff;color:#51607d;font-size:11px;font-weight:600;letter-spacing:0;text-transform:none;padding:9px 10px;border-bottom:1px solid #e3ebf6}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-tbl td{padding:5px 10px;border-bottom:1px solid #eef3fb;color:#0b1c3d}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-tbl tbody tr:hover td{background:#f6faff}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-tbl td.mut{color:#51607d}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-tbl td.now{color:#123a6e;font-weight:700}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-tbl th.st{background:#fdefc2;color:#0b1c3d}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-tbl td.st,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-tbl tbody tr:hover td.st,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-tbl tfoot td.st{background:#fff9e6}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-tbl input{background:#fff;border:1px solid #b9c9e0;border-radius:6px;box-shadow:none;color:#0b1c3d;font-weight:600}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-tbl input:disabled{background:#eef3fb;color:#51607d}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-tbl tr.nle-ed input{border-color:#ff6702;box-shadow:0 0 0 2px rgba(255,103,2,.16)}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-tbl tfoot td{background:#f6faff;border-top:2px solid #123a6e;border-bottom:0;padding-top:9px;padding-bottom:9px}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-tbl tfoot tr.nle-gat td{border-top:0;padding-top:3px;padding-bottom:6px;color:#334a70}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-link{color:#123a6e;text-decoration:underline;text-underline-offset:2px}
+/* Aðgerðastikan neðst. */
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gr-actions{background:#fff;border-top:1px solid #cdd9ea;margin:12px -18px 0;padding:10px 18px;box-shadow:0 -6px 14px rgba(2,25,60,.06)}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gr-actions .gb-grp{border:0;gap:8px}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-doc{border:1px solid #cdd9ea;border-radius:7px;box-shadow:0 1px 2px rgba(2,25,60,.08),0 14px 30px -18px rgba(2,25,60,.35)}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gr-prev{padding-top:16px}
+/* 2.11 aukaglugginn. */
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .rf-bg{background:rgba(7,28,62,.54)}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .rf{background:#fff;border:1px solid #cdd9ea;border-radius:10px;box-shadow:0 24px 64px rgba(2,25,60,.36)}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .rf-h{background:linear-gradient(180deg,#123a6e,#071c3e);border-bottom:2px solid #ff6702;color:#eef3fb}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .rf-h b{color:#fff;font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .rf-h span{color:#a9c4ea !important}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .rf-b{background:#fff;padding:0}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .rf-b td.d{color:#334a70}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .rf-a{background:#fff;border-top:1px solid #cdd9ea}
+@media (max-width:860px){
+  body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gb-kpi{border-radius:0;border-left:0;border-right:0;border-top:0}
+  body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gb-kpi .k.total{flex:1 1 100%;margin-left:0;padding:10px 14px;align-items:center;border-radius:0}
+  body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gb-kpi .k.total .kv{font-size:22px}
+  body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef #nle-save{flex:1 1 0;min-width:0;width:auto;min-height:46px}
+  body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gr-actions .gb-more{order:2;margin-left:0;flex:0 0 auto;width:auto}
+  body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gr-actions .gb-more .gr-btn{min-height:46px;padding:0 16px}
+  body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gb-head .gr-x{width:44px;height:44px}
+  body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gr-actions #nle-st:empty{display:none}
+  body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gr-actions .gb-grp{order:3}
+  body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gr-actions #nle-st{order:4}
+  body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gr-modal{border-radius:0;border:0}
+  body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gr-actions{margin:10px -12px 0;padding:10px 12px}
+  body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .gr-btn,
+  body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-bar select{min-height:44px}
+  body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.nl-ef .nle-tbl input{min-height:40px}
+}
