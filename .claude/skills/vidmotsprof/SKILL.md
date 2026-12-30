@@ -5,8 +5,9 @@ description: >
   staðbundinn þjónn (5601) með GET-köllum vísað á lifandi API, Playwright-route sem grípur
   öll skrif, PDF-ið fangað á leiðinni í /api/pdf-store og opnað með pdf.js. Notaðu áður en þú
   segir „lagað" um glugga, takka, reikning, drög eða PDF í index.html, og eftir [deploy] til að
-  staðfesta á lifandi síðu. Kveikjuorð: „prófa", „staðfesta", „virkar þetta", „sannreyna",
-  „skjáskot af PDF", „opnast glugginn".
+  staðfesta á lifandi síðu. Líka: óbirt breyting á grein prófuð í vafra án birtingar (kafli 5,
+  `tools/local-proxy-serve.cjs`). Kveikjuorð: „prófa", „staðfesta", „virkar þetta", „sannreyna",
+  „skjáskot af PDF", „opnast glugginn", „forskoðun", „prófa grein", „óbirt breyting".
 ---
 
 # Viðmótspróf án skrifa (Brunahólf)
@@ -120,6 +121,20 @@ Playwright-opnun á slokkvitaeki-síðu sendir óbeðin skrif sem route-reglan v
 endurræsingu þjónsins er gamalt; tvær lotur deila ekki port 8788 — ef hann er upptekinn er það hin lotan, navigate bara.
 Netlify-föll sem breytast í lotunni (verkkaupar.js) keyra EKKI staðbundið — framleiðslu-útgáfan svarar þar til deploy.
 Eftir [deploy]: `build.json` getur komið úr CDN-skyndiminni; mæla með `?t=<tímastimpill>` og Cache-Control: no-cache.
+
+### Óbirt breyting á grein prófuð í vafra án birtingar (mælt 30.12.2026, Verkefnalisti d42e33e6)
+
+1. Netlify byggir ekki stakar greinar (`<grein>--brunaholf.netlify.app` svarar 404). Ræstu `node tools/local-proxy-serve.cjs 8788` Í VINNUTRÉ
+   greinarinnar og opnaðu `http://localhost:8788/#flipi`. Þjónninn ber fram möppuna sem skriftan býr í (ekki cwd), beint af diski og án
+   skyndiminnis, líka óvistaðar skrár; `/api/*` GET svarar lifandi síðan, POST/PATCH/PUT/DELETE fá 405.
+2. Innskráning: formið er POST (405). Kakan er send áfram (curl: `/api/odin` 401 án köku, 200 með), svo settu köku lotunnar (uid 10) á localhost
+   með `document.cookie`, eða svaraðu `/api/hub-adgangar` með `{gate:false}` í route-reglu (kafli 1). Kökuleiðin er aðeins mæld með curl.
+3. Stöðvaðu þjóninn eftir PID: `netstat -ano | grep :8788`, svo `taskkill //PID <pid> //F` (`kill $!` á `cd … && node … &` drap skelina, ekki þjóninn).
+
+Leiðin nær EKKI yfir: (a) **Netlify-föll sem breytast í sömu breytingu**: `/api` er birta útgáfan; prófaðu fallið með `node --test` gegn `handler`.
+(b) **Vistun enda á milli**: skrif um `/api` fá 405, og síður sem skrifa BEINT í Supabase úr vafranum (`vidskiptavinir.html`, `verkkaupar.html`)
+fara framhjá þjóninum í lifandi gögn: þar þarf route-regluna úr kafla 1. (c) **`netlify.toml` og byggingarskrefið**: `/rekstur` gefur hubbinn,
+lokaðar slóðir (`/tools/…`) opnast, `/build.json` vantar og `check-inline-js`/`--merkja` keyra ekki (keyrðu `node tools/check-inline-js.cjs` sjálf).
 
 
 ## 6 · Innskráningarvarin föll og lifandi staðfesting (16.11.2026)
