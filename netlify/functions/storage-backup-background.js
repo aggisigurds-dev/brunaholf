@@ -129,7 +129,8 @@ exports.handler = async (event) => {
     if (haett) detail += ` · hætt fyrr: ${haett}`;
     if (vantar.length) detail += ` · ${vantar.length} skráð á fyrirtæki en finnast EKKI í geymslu (dauð slóð — laga færsluna, ekki afritunina): ${stutt(vantar)}`;
     if (villur.length) detail += ` · villur: ${stutt(villur)}`;
-    if (plassStopp) detail += ` · ${plassStopp} bíða vegna pláss í Drive (${laust == null ? 'staðan óþekkt' : (laust / 1024 ** 3).toFixed(1) + ' GB laus'})`;
+    if (plassStopp) detail += ` · ${plassStopp} bíða vegna pláss í Drive`;
+    detail += ` · laust í Drive: ${laust == null ? 'óþekkt' : laust === Infinity ? 'ótakmarkað' : (laust / 1024 ** 3).toFixed(1) + ' GB'}`;
     detail += listar;
     // „warn" = keyrslan gekk en eitthvað bíður næstu keyrslu. Grænt aðeins þegar allt er afritað.
     const stada = (fail || vantar.length || plassStopp || listavillur.length) ? 'error' : remaining > 0 ? 'warn' : 'success';
@@ -202,13 +203,14 @@ const listakall = async (slod, body) => {
 
 // Allar skrár í fötu. Flati listinn (list-v2) er ~1.000 skrár í kalli; möppugangan var eitt kall per möppu, um 5.000 köll og
 // 4 mínútur af keyrslunni. Svari flati listinn ekki eins og hann á að gera, eða sé hann tómur, er gengið möppu fyrir möppu.
+// Geymslan skilar heilu slóðinni í „name" og engum „key" (mælt 30.12.2026); kóðinn krafðist „key" og gekk því alltaf möppurnar.
 async function listaFotu(bucket) {
   try {
     const skrar = [];
     for (let cursor; ;) {
       const j = await listakall('list-v2/' + bucket, { prefix: '', limit: 1000, with_delimiter: false, ...(cursor ? { cursor } : {}) });
-      if (!j || !Array.isArray(j.objects) || j.objects.some((x) => typeof x.key !== 'string')) throw new Error('óvænt snið');
-      for (const x of j.objects) if (!erGervi(x.key)) skrar.push(skra(x.key, x));
+      if (!j || !Array.isArray(j.objects) || j.objects.some((x) => typeof (x.key || x.name) !== 'string')) throw new Error('óvænt snið');
+      for (const x of j.objects) { const slod = x.key || x.name; if (!erGervi(slod)) skrar.push(skra(slod, x)); }
       if (!j.hasNext) break;
       if (!j.nextCursor || j.nextCursor === cursor) throw new Error('bendil vantar');
       cursor = j.nextCursor;

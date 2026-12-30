@@ -164,6 +164,22 @@ test('flati listinn er notaður þegar hann svarar rétt, annars möppugangan', 
   assert.strictEqual(r.backed_up, 4, 'þrjár úr flata listanum og samningurinn úr möppugöngunni');
   assert.deepStrictEqual(slodir(), ['kostnadur/2026/a.pdf', 'kostnadur/2026/b.pdf', 'kostnadur/c.pdf', 'samningar/12/1_samningur.pdf']);
   assert.ok(!s.kall.some((k) => k.endsWith('/list/kostnadur')));
-  await keyra({ flatt: { kostnadur: [{ name: 'kvittun.jpg', id: 'c' }] } });   // „key" vantar → ekki treyst
+  await keyra({ flatt: { kostnadur: [{ id: 'c' }] } });   // engin slóð í svarinu → ekki treyst
   assert.deepStrictEqual(slodir(), ['kostnadur/kvittun.jpg', 'samningar/12/1_samningur.pdf']);
+});
+
+test('flati listinn eins og geymslan svarar í raun (30.12.2026): slóðin er í „name", enginn „key"', async () => {
+  const flatt = { kostnadur: ['2026/a.pdf', '2026/b.pdf', 'c.pdf'].map((name, i) => ({ name, id: 'f' + i, updated_at: '2026-12-0' + (9 - i), metadata: { size: 10 } })) };
+  const r = await keyra({ flatt });
+  assert.strictEqual(r.backed_up, 4);
+  assert.deepStrictEqual(slodir(), ['kostnadur/2026/a.pdf', 'kostnadur/2026/b.pdf', 'kostnadur/c.pdf', 'samningar/12/1_samningur.pdf']);
+  assert.ok(!s.kall.some((k) => k.endsWith('/list/kostnadur')), 'engin möppuganga');
+});
+
+test('laust pláss í Drive stendur í keyrsluskránni þótt allt gangi', async () => {
+  await keyra({ laust: 20 * GB });
+  assert.strictEqual(s.keyrslur[0].status, 'success');
+  assert.match(s.keyrslur[0].detail, /laust í Drive: 20\.0 GB/);
+  await keyra({ laust: null });
+  assert.match(s.keyrslur[0].detail, /laust í Drive: óþekkt/);
 });
