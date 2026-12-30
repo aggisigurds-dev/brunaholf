@@ -40,7 +40,7 @@ function hermaSupabase({ gleymdBilar = false } = {}) {
     if (init.method === 'HEAD') return svar(null, { haus: { 'content-range': '*/3' } });
     if (p.startsWith('v_service_gaps')) return gleymdBilar ? svar({ message: 'boom' }, { ok: false, status: 500 }) : svar(GLEYMD_RADIR);
     if (p.startsWith('v_veidin_tolur')) return svar(TOLUR);
-    if (p.startsWith('v_bundle_coverage')) return svar(BUNDLE);
+    if (p.startsWith('v_bundle_coverage')) return svar(BUNDLE.filter((r) => p.includes('yr=eq.' + r.yr + '&')));
     return svar([]);
   };
   return slodir;
