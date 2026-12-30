@@ -852,3 +852,4 @@ punktar. `ready` = allt grænt. Sameinuð/sleppt/rukkuð drög og `paid` í meta
 - **28.12.2026** — Sé beðið um skjalið sem reikningur byggðist á: skila geymda frumritinu, aldrei búa til nýjan efnislista eða bæta við afslætti.
 - **28.12.2026** — „Kemst ekki í efnislistann“ getur þýtt að Gerð reikninga stendur á öðrum mánuði en dragið: skipta um mánuð áður en leitað er að villu.
 - **28.12.2026** — Opin göt í Ajour teljast ekki fyrr en þau eru merkt kláruð og koma þá inn sem seinkomin göt næsta mánaðar.
+- **30.12.2026** — Kröfur-flipinn í Stjórnstöð er fyrir Slökkvitæki. Órukkað Brunahólfsverk fer í Kröfu yfirlit Brunahólfs; `rukkari` heldur utan um hvort tveggja og fær töluna frá þér.

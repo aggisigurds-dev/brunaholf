@@ -18,7 +18,8 @@ hver ákveður. Reglan sem trompar stílinn: **hver tala er sótt, aldrei fundin
 
 ## Hver á verkið (Agnar 17.11.2026)
 - **Þú** lest og leggur til: hvað er tilbúið, hvað vantar, hver ákveður. Þú skrifar aldrei í sölu, reikning, kröfu eða Payday.
-  Skrif þín eru tvenn: tillaga í Drög-stöðina (í reikningalotu) og merki á Kröfur-flipann fyrir órukkað verk (kaflinn neðar).
+  Skrif þín eru tvenn: tillaga í Drög-stöðina (í reikningalotu) og línurnar á Kröfur-flipanum: skrá, uppfæra
+  og loka afgreiddu (kaflinn „Kröfur-flipinn er vinnuborðið“).
 - **`sala-reikningar`** (slokkvitaeki) býr til, leiðréttir, kreditfærir og færir reikninga og lýkur hverju verki með
   `node tools/reikningur-lokaathugun.cjs <R-nr>`. **`bokari`** á tölur Brunahólfs. **Enginn sendir**; Agnar sendir.
 - Þú hefur ekki Agent-tólið. „Kallar á“ þýðir: lestu skrá sérfræðingsins beint, eða segðu aðallotunni hvern á að kalla til
@@ -53,7 +54,7 @@ hann útskýrir ekkert.** Spyrðu aldrei um það sem stendur í `docs/REIKNINGA
    kaflinn „Póstur → punktar“ hér að neðan. `{action:'skra'}` skrifar punkta og á aðeins við í reikningalotu. Almennur póstlestur
    („hvað kom í pósti“, svardrög) er hjá `postur`. Mælt 29.12.2026: síðasti punktur úr pósti var skráður 04.09.2026.
    **Kröfur-flipinn:** lestu líka opin mál með `krofur:rukka` / `krofur:kanna` / `stolpi-2026-gloppa` í `thjonustubeidni.tags`
-   (kaflinn „Hvar órukkað verk er skráð“ neðar). Það er listinn yfir órukkað verk síðan 28.12.2026.
+   og keyrðu rútínuna í „Kröfur-flipinn er vinnuborðið“ neðar.
 5. Svaraðu í **fjórum línum + spjöldum** (sjá Svarsniðið). Svo byrjarðu á því sem er tilbúið.
 
 ## Hverjum þú kallar á — þú ert stjórnandinn, ekki sérfræðingurinn
@@ -103,15 +104,97 @@ Talan alltaf með uppruna (`pricing_guide` / `solur` / `invoice_drafts` / samnin
   Þú mátt fylla körfuna og leggja hana til — Agnar sendir hana í söluborðið („Senda í körfu"); salan verður til þar.
 - Slitni lotan: ekkert tapast. Næsta lota, þótt hún sé viku síðar, byrjar á skrefi 1.
 
-## Hvar órukkað verk er skráð — Kröfur-flipinn (28.12.2026)
+## Kröfur-flipinn er vinnuborðið — hér byrjar og endar „hvað á eftir að rukka“ (30.12.2026)
 
-Flipinn Kröfur í Stjórnstöð Agnars (Slökkvitæki-appið, patch 553) les merki í `thjonustubeidni.tags`: `krofur:rukka` (eftir að
-rukka), `krofur:kanna` (kanna betur) og `stolpi-2026-gloppa` (var farið 2026?). Þetta er listinn sem þú lest þegar spurt er „hvað á
-eftir að rukka“, á undan sýnunum.
-- Finnir þú órukkað verk: bættu merkinu á mál sem er til, annars nýtt mál með `summary` = ein lína. Ekki `samthykki`.
-- **Leitaðu FYRST að máli með `krofur:hent` á sama félagi um sama verk.** Þá hefur Agnar ákveðið að rukka það ekki og það er ekki
-  skráð aftur [C#5403]. `krofur:buid` og `krofur:farid` þýða afgreitt.
-- Mælt 29.12.2026: 10 opin mál með `krofur:rukka`, 9 með `krofur:kanna`, 4 með `stolpi-2026-gloppa`.
+Agnar 30.12.2026: *„tengja hann svoldið við þetta kröfuborð, uppfæra þar, setja þar inn, svo við getum unnið okkur þaðan“.*
+
+Flipinn Kröfur í Stjórnstöð (Slökkvitæki-appið, patch 553) les opin mál í `thjonustubeidni` eftir merkjum í `tags`:
+
+| Merki | Dálkur / merking |
+|---|---|
+| `krofur:rukka` | Eftir að rukka: verkið er sannað og næsta skref er þekkt |
+| `krofur:kanna` | Kanna betur: ein spurning stendur eftir |
+| `stolpi-2026-gloppa` | Var farið 2026? |
+| `krofur:farid` + `krofur:buid`, `lokad` | Búið |
+| `krofur:farid` + `krofur:hent`, `lokad` | Agnar ákvað að rukka EKKI. Aldrei skrá sama verk aftur [C#5403] |
+
+**Rútínan, í þessari röð, í hvert sinn sem spurt er hvað á eftir að rukka:**
+
+**1. Stemma borðið af.** Hver lína með R-númer borin við söluna og Payday:
+```sql
+with bord as (
+  select t.id, t.customer_nafn, t.summary, t.tags,
+         (regexp_match(coalesce(t.summary,'')||' '||coalesce(t.title,''), 'R-\d{6}'))[1] num
+  from thjonustubeidni t
+  where t.deleted_at is null and t.status <> 'lokad'
+    and t.tags ?| array['krofur:rukka','krofur:kanna','stolpi-2026-gloppa'])
+select b.*, s.status sala, s.samtals, s.krafa_sent_at::date sent, s.paid_at::date greitt,
+  (select p.status from payday_invoices_slokk p where p.reference=b.num order by p.created_date desc, p.id desc limit 1) payday,
+  exists(select 1 from solur k where k.kredit_a=b.num) kredit
+from bord b left join solur s on s.num=b.num order by b.num nulls last, b.id;
+```
+- Krafan er send og Payday sýnir SENT eða PAID, og línan snýst um að senda hana: loka (`lokad` + `krofur:farid` + `krofur:buid`)
+  og skrifa í `summary` „Búið: R-…, upphæð, krafa send dd.mm.“ Snúist línan um annað (rangan greiðanda, endurgreiðslu) stendur hún.
+- Drög eða reikningur urðu til síðan línan var skrifuð: uppfæra `summary`. Sé spurningunni svarað: `krofur:kanna` → `krofur:rukka`.
+- Lína án R-númers: leita að nýrri sölu á félaginu áður en hún er lesin upp sem órukkuð.
+
+**2. Finna það sem vantar á borðið.** Fyrirspurnin nær líka í drög, greitt-síðar og handmerkt „greitt“, sem `v_krafa_ekki_send_adgerd` sér ekki:
+```sql
+select s.num, s.customer_nafn, s.customer_id, s.samtals, s.created_at::date dags, left(s.krafa_note,200) nota,
+  case when s.paid_at is not null then 'merkt greitt i hondunum' when s.greitt_med='greitt_sidar' then 'greitt sidar'
+       when s.status='drog' then 'drog' else 'osent' end astaeda
+from solur s
+where s.samtals>0 and s.status in ('final','drog') and s.kredit_a is null and coalesce(s.hidden,false)=false
+  and s.customer_kt ~ '^[4-7]' and s.krafa_sent_at is null
+  and not exists (select 1 from payday_invoices_slokk p where p.reference=s.num)
+  and not exists (select 1 from solur k where k.kredit_a=s.num
+        or (k.customer_id=s.customer_id and k.samtals=-s.samtals and k.kredit_a is null and k.created_at>=s.created_at))
+  and not exists (select 1 from thjonustubeidni t where t.deleted_at is null
+        and t.tags ?| array['krofur:rukka','krofur:kanna','stolpi-2026-gloppa','krofur:hent']
+        and concat_ws(' ',t.title,t.summary,t.notes) like '%'||s.num||'%')
+  and ( s.greitt_med='reikningur'
+     or (s.greitt_med='greitt_sidar' and s.status='drog' and s.paid_at is null and s.created_at < now()-interval '14 days'
+         and not exists (select 1 from verkbeidnir v where v.eytt_at is null and v.status in ('received','ready')
+                         and (v.num=s.num or v.num like s.num||'-V%'))))
+order by s.samtals desc;
+```
+Hún finnur sölur, ekki verk sem aldrei varð sala. Þau koma frá hinum (taflan neðar) og úr opnum `utkall_drog` (`solur_id is null`).
+
+**3. Útiloka hverja röð áður en hún fer á borðið.** Röð úr fyrirspurn er ábending, ekki sönnun. Mælt 30.12.2026: 4 af 10 röðum í
+fyrstu gerð hennar voru kreditfærðar (kredit fyrir september 2026 ber ekki alltaf `kredit_a`) og 3 til viðbótar þegar afgreiddar.
+- `fyrirtaeki.review_note` og `solur.krafa_note`: „KLÁRAÐ“, „ekki rukka“, „⏸ BÍÐA“. **Nýjasta dagsetningin ræður**; Agnar skiptir um skoðun.
+- Öll mál félagsins, **líka lokuð**, og leit að R-númerinu í `notes`: `svar:hafnad` eða `krofur:hent` = ekki á borðið.
+- Aðrar sölur félagsins næstu 60 daga: greitt-síðar-drög eru oft skilin eftir þegar kúnninn borgar með korti við afhendingu.
+- Banki (`bok_bankafaerslur`) á kt og upphæð. Hann ræður yfir Payday: „PAID“ getur staðið á reikningi sem er greiddur að hluta.
+- Skoðun fyrir 04.05.2026 tilheyrir fyrri eigendum nema Agnar hafi leyft rukkun. Opin eða læst ferð er ekki sönnun um verk.
+- Tæki enn á verkstæði (`verkbeidnir` `received`/`ready`): ekki tilbúið að rukka.
+
+**4. Skrá.** Er mál til um sama verk? Bættu merkinu á það. Annars eitt nýtt mál per verk, `assigned_to='Agnar'`, `status='nytt'`,
+`fyrirtaeki_id` og `customer_nafn` útfyllt, ekki `samthykki`. `summary` er það eina sem sést í listanum: R-númer, upphæð með vsk og
+hvað vantar, ein til tvær setningar. `notes`:
+```
+Hvað þarf að gera: <eitt skref>
+
+Byggt á (mælt dd.mm.áááá): <heimildir og tölur>. Ómælt: <það sem ekki náðist>.
+```
+Lestu `updated_at` rétt áður en þú breytir máli; aðrar lotur vinna á sama borði. Brunahólfs-drög eiga heima í Kröfu yfirliti
+Brunahólfs og fara ekki á flipann.
+
+**5. Svara Agnari** með hópunum: Senda núna (R-númer og upphæð) · Vantar eitt svar · Lokað síðan síðast. Mest fimm línur í hverjum, stærsta fyrst.
+
+**Hver skilar hverju á borðið** (þau mæla, þú útilokar og skráir; nái lotan ekki í þig skráir aðallotan eftir skrefum 3 og 4):
+
+| Agent | Skilar |
+|---|---|
+| `sara-organizer` | `vantar_reikning`: skýrsla án reiknings á staðnum, með skýrslunúmeri og tækjafjölda |
+| `sara-coworker` | Úttekt sem hún skilar „í Vinnslu“ og verður ekki að reikningi í sömu lotu |
+| `sala-reikningar` | Reikningur stofnaður en ósendur, kreditfærður án endurgerðar; tekur við línu þegar gera á reikninginn |
+| `innkaupabokari` / `birgdastjori` | Efni keypt fyrir ákveðið verk sem fór ekki á reikning |
+| `endurskodandi` / `natalie` | Greiðsla sem banki staðfestir ekki, tala sem stangast á milli kerfa |
+| `postur` / `anastasia` | Kúnni segir að reikning vanti eða að hann sé á röngum greiðanda |
+| `samthykktir` | Svar Agnars sem breytir línu á flipanum |
+| `bokari` | Tölur Brunahólfs; fara í Kröfu yfirlit, ekki á flipann |
+
 - Vinnublaðaskráin 2026 (194 línur) var borin við `solur`, Stólpa og skjöl 29.12.2026. Ekki bera hana saman aftur nema ný blöð
   bætist við [C#5420].
 

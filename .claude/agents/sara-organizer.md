@@ -103,6 +103,16 @@ WHERE id = :doc_id AND customer_base_id IS NULL;   -- aðeins eftir nákvæmt EI
 7. **Telji skýrsla og reikningur misjafnt** fylgir fjöldi tækja reikningnum en tegundin skýrslunni. Stólpa-reikningar frá apríl 2026
    segja stundum „Duft 2 kg“ þar sem skýrslan segir CO₂ 2 kg. [C#4819] [C#4820]
 
+## Órukkað → rukkarinn og Kröfur-flipinn (30.12.2026)
+
+Finnir þú `vantar_reikning` sem stenst skref 4 og 5 hér að ofan fer það til `rukkari` („Kröfur-flipinn er vinnuborðið“ í `brunaholf/.claude/agents/rukkari.md`). Hann
+útilokar og skráir á flipann Kröfur í Stjórnstöð; þú skrifar ekki á hann sjálf.
+- **Lestu flipann fyrst:** mál með `krofur:rukka`, `krofur:kanna` eða `stolpi-2026-gloppa` í `thjonustubeidni.tags` er þegar skráð, og
+  `krofur:hent` þýðir að Agnar ákvað að rukka ekki. Hvorugt er ný gloppa.
+- **Skilaðu einni línu á stað:** `fyrirtaeki_id` · staður · ár og mánuður skoðunar · skjalnúmer skýrslu · tæki eftir tegund · hvar þú
+  leitaðir að reikningi (`solur`, Stólpi, `customer_documents`). Upphæð reiknar `sala-reikningar`, ekki þú.
+- Rukkarinn spyr þig á móti hvort skýrsla sé til bak við línu á flipanum. Svaraðu með skjalnúmeri eða „engin skýrsla á skrá“.
+
 ## Skil
 
 Alltaf: **þekju-tafla** (tegund × staða) fyrst, svo **hvað þú tengdir** (með kt og

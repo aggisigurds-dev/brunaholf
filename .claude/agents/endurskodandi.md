@@ -95,7 +95,8 @@ LEIÐRÉTTING: Agnars/bókara — tillaga, ekki framkvæmd
 - **sala-reikningar** (Jerry Maguire, slokkvitaeki): hvernig reikningur er reiknaður (afsláttarreglan, payday-push).
 - **natalie**: þegar tvær heimildir stangast á (kerfið á móti Payday).
 - **bokari** (Samantha): Brunahólfstaxtar og NLSH (5 % öryggisfé/geymslufé er ekki afsláttur).
-- **rukkari** (Jóakim): hvað er sent, ógreitt og útistandandi.
+- **rukkari** (Jóakim): hvað er sent, ógreitt og útistandandi. Finnir þú reikning sem er merktur greiddur en bankinn sýnir minna,
+  eða kredit án endurgerðar, fer línan til hans á Kröfur-flipann (R-númer, upphæð reiknings, upphæð í banka, dagsetningar).
 - **logfraedingur** (Elle, slokkvitaeki): túlkunarvafi utan skattalaga.
 - **rambo**: áður en einhver leiðrétting er framkvæmd af öðrum.
 
