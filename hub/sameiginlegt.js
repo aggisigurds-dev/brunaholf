@@ -4015,12 +4015,16 @@ function drawGatEfnislistiPage(doc, logo, data){
 // valinn mánuður með svörtum haus, strik í auðum reitum, svört samtalslína og samtölukassi.
 // M = model() úr openNlshEfnislisti (sendir mánuðir frosnir). o.baraHeilar → fyrri mánuðir aðeins heilar.
 async function buildAndSaveNlshEfnislistiPdf(name, month, M, o){
+  const fileName = bhPdfName('Efnislisti', { ws:name, month });
+  const meta = { fileName, worksite_name:name, work_month:month, doc_type:'efnislisti_pdf' };   // aldrei yfirskrifa sent skjal
+  // Nýja skjalaútlitið fyrst (30.12.2026); gamli teiknarinn hér að neðan er varaleiðin.
+  const nytt = await snidPdfVista('Efnislisti NLSH', S => S.skjal({ titill:'Efnislisti — '+name, sidur:[snidNlshSida(S, month, M, o)], css:snidBhCss() }), meta);
+  if(nytt) return nytt;
   const lib = await loadJsPdf();
   const logo = await bhLogoDataUrl();
   const doc = new lib.jsPDF({ unit:'pt', format:'a4', orientation:'landscape', compress:true });
   drawNlshEfnislistiPage(doc, month, M, { ...(o||{}), logo });
-  const fileName = bhPdfName('Efnislisti', { ws:name, month });
-  return bhSavePdfToSupabase(doc, { fileName, worksite_name:name, work_month:month, doc_type:'efnislisti_pdf' });   // aldrei yfirskrifa sent skjal
+  return bhSavePdfToSupabase(doc, meta);
 }
 //§ nlshSkipting
 // Göt og raufametrar hvort í sínu lagi (04.12.2026, Agnar: „sýnt bara fjölda gata, það úr stokkar metrar, eða sýnt það
@@ -5092,6 +5096,19 @@ function snidBhCss(){
     '.tf.bh-ef td:first-child{overflow-wrap:anywhere}.tf.bh-ef+.sa>div{width:350px}',
     // Kort sem má ekki skipta milli síðna (samantekt á starfsmann): klasinn stendur FRAMAN við „kort", þá lætur snida() það í friði.
     '.heil.kort{break-inside:avoid}',
+    // NLSH (liggjandi blað): haus í tveimur eða þremur línum með mánaðahópum, valinn mánuður appelsínugulur. --f (sett á töfluna) minnkar
+    // letur og loft SAMAN þegar mánuðirnir eru margir; ekki zoom, því textalag PDF-skjalsins les leturstærðina úr stílnum.
+    '.kort.bh-kb{overflow:hidden}',
+    '.tf.bh-nl th,.tf.bh-nl td{padding:calc((2.6px + 2.4px*var(--k))*var(--f)) calc(6px*var(--f));font-size:calc(10.5px*var(--f))}',
+    '.tf.bh-nl thead tr:first-child th:first-child,.tf.bh-nl td:first-child{padding-left:14px}.tf.bh-nl thead tr:first-child th:last-child,.tf.bh-nl td:last-child{padding-right:14px}',
+    '.tf.bh-nl th{font-size:calc(9px*var(--f));letter-spacing:.04em;line-height:1.3;text-align:right;vertical-align:bottom;background:#0f2f5c;border-bottom:1px solid #0a244a}.tf.bh-nl th.l,.tf.bh-nl td.l{text-align:left}',
+    '.tf.bh-nl th.g{text-align:center;vertical-align:middle;border-bottom:1px solid rgba(255,255,255,.3);border-left:1px solid rgba(255,255,255,.18)}',
+    '.tf.bh-nl th.su{text-transform:none;white-space:nowrap;font-size:calc(9.5px*var(--f));color:#dbe6f6}.tf.bh-nl th.mi{text-align:center;border-left:1px solid rgba(255,255,255,.18)}',
+    '.tf.bh-nl th.nu{background:#b34105;color:#fff;border-color:#b34105}',
+    '.tf.bh-nl td{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.tf.bh-nl td.t{color:#b9c4d6}.tf.bh-nl td.nu{background:#fff4ec}.tf.bh-nl td.um{background:#eef4fc;font-weight:600;color:#0b1c3d}',
+    '.tf.bh-nl tr.hp td{border-top:1.5px solid #9fb2cf}',
+    '.tf.bh-nl tr.s td{background:#0f2f5c;color:#fff;font-weight:600;border-bottom:0}.tf.bh-nl tr.a td{background:#f6faff;color:#0b1c3d;border-bottom:1px solid #e3ebf6}.tf.bh-nl tbody tr:last-child td{border-bottom:0}',
+    '.bh-sb .sa>div{width:370px}',
   ].join('');
 }
 //§ snidEfnislistiSida
@@ -5182,4 +5199,65 @@ function snidTimabokSida(S, name, month, rows, yfCfg){
     : S.tafla(['Starfsmaður', ['Dagar','c'], ['Tímar','r']], empRows, { breiddir:['','110px','110px'] });
   return S.sida({ heiti:'Tímaskýrsla · '+(name||''), pilla: mm ? MAN[+mm-1]+' '+yy : monthLabelStatic(month), eb:'Tímaskýrsla · fylgiskjal með reikningi', titill: name, haegri:'<b>Brunahólf ehf</b>', k:0.35, buid:false,
     efni: S.kort('Mæting starfsmanna', maeting, { nr:false }) + S.kort('Samantekt á starfsmann', samantekt, { nr:false, heil:true }) });
+}
+//§ snidNlshSida
+// Efnislisti · NLSH (mánaðaruppgjörið sem fer til verkkaupa, liggjandi A4) í nýja skjalaútlitinu. EFNIÐ er það sama og
+// drawNlshEfnislistiPage teiknar: sömu verkliðir í sömu röð, sömu dálkar (o.baraHeilar → fyrri mánuðir aðeins heilar, annars stakar og
+// heilar), sömu tölur úr M með sama talnasniði, strik í auðum mánaðarreitum, samtalslína og skipting í göt og raufar (nlshSkipting).
+// Ekkert er reiknað upp á nýtt. Breytist annað fallið verður hitt að fylgja (test/skjalasnid-nlsh). Lesarinn (_efnislisti-lestur.js)
+// þekkir skjalið á orðinu „verkþættir" í yfirskriftinni og les eina töflulínu á verklið: reitirnir verða að standa hver í sínum dálki.
+// Samtölurnar eru síðustu línur töflunnar (ekki <tfoot>): skiptist taflan milli síðna fylgja þær síðustu verkliðunum.
+function snidNlshSida(S, month, M, o){
+  o = o || {};
+  const e = S.esc;
+  const manNafn = o.manNafn || (ym => ym);
+  const q = (x, d) => { const n = Number(x)||0; if(!n) return ''; return n.toLocaleString('is-IS', { minimumFractionDigits: d||0, maximumFractionDigits: d==null?2:d }); };
+  const k0 = n => (Math.round(Number(n)||0)).toLocaleString('is-IS');
+  const [yy, mm] = month.split('-').map(Number), sidasti = new Date(yy, mm, 0).getDate();
+  const MAN_IS = ['janúar','febrúar','mars','apríl','maí','júní','júlí','ágúst','september','október','nóvember','desember'];
+  const STUTT = ['jan.','feb.','mars','apr.','maí','júní','júlí','ágú.','sept.','okt.','nóv.','des.'];
+  const manStutt = ym => { const [y, m] = String(ym).split('-'); return ['Jan','Feb','Mar','Apr','Maí','Jún','Júl','Ágú','Sep','Okt','Nóv','Des'][+m-1]+' '+String(y).slice(2); };
+  const cur = M.man.length - 1, BH = !!o.baraHeilar, prev = M.man.slice(0, cur), nR = BH ? 2 : 3, D = '–';
+  const th = (v, kl, sp) => '<th' + (kl ? ' class="' + kl + '"' : '') + (sp || '') + '>' + v + '</th>';
+  const td = (v, kl) => '<td' + (kl ? ' class="' + kl + '"' : '') + '>' + v + '</td>';
+  const fix = (t, kl) => th(e(t.toUpperCase()).replace(/\n/g, '<br>'), kl, ' rowspan="' + nR + '"');
+  // ── Haus: fastir dálkar ná yfir allar hauslínur; mánuðirnir í hópum ──
+  const haus = '<thead><tr>' + fix('Verk nr.', 'l') + fix('Verkliðir', 'l') + fix('Fjöldi') + fix('Ein.verð\nm/vsk') +
+    th('HEILDAR LOKANIR', 'g', ' colspan="2"') +
+    (prev.length ? th(BH ? 'HEILAR LOKANIR PER MÁNUÐ' : 'LOKANIR PER MÁNUÐ', 'g', ' colspan="' + (BH ? prev.length : prev.length*2) + '"') : '') +
+    th(e(manNafn(month).toUpperCase()), 'g nu', ' colspan="2"' + (BH ? '' : ' rowspan="2"')) +
+    fix('Upphæð heild\nm/vsk') + fix('Upphæð í '+STUTT[mm-1]+'\nm/vsk') + '</tr>' +
+    (BH
+      ? '<tr>' + th('Stakar', 'su') + th('Heilar', 'su') + prev.map(m => th(e(manStutt(m.month)), 'su')).join('') + th('st.', 'su nu') + th('heil.', 'su nu') + '</tr>'
+      : '<tr>' + th('Stakar', 'su', ' rowspan="2"') + th('Heilar', 'su', ' rowspan="2"') + prev.map(m => th(e(manStutt(m.month)), 'su mi', ' colspan="2"')).join('') + '</tr>' +
+        '<tr>' + prev.map(() => th('st.', 'su') + th('heil.', 'su')).join('') + th('st.', 'su nu') + th('heil.', 'su nu') + '</tr>') + '</thead>';
+  // ── Verkliðir, samtals, og göt og raufametrar hvort í sínu lagi. Reitur = [texti, klasi, feitletrað] ──
+  const c = (t, kl, feitt) => [t == null ? '' : String(t), kl || '', !!feitt];
+  const strik = () => c(D, 't');
+  const hopur = vn => String(vn).split('.')[0];
+  const radir = M.rows.map(r => [c(r.v.verk_nr, 'l', 1), c(r.v.label, 'l'), c(r.v.fjoldi!=null ? q(r.v.fjoldi) : ''), c(k0(r.v.rate)), c(q(r.st)), c(q(r.heilar, 1), '', 1),
+    ...prev.flatMap(m => { const l = m.lines[r.i]; const h = l.delta_heilar ? c(q(l.delta_heilar, 1)) : strik(); return BH ? [h] : [l.delta ? c(q(l.delta)) : strik(), h]; }),
+    c(q(r.delta), 'nu'), c(q(r.dH, 1), 'nu', 1), c(k0(r.heild)), c(k0(r.um), 'um')]);
+  const samt = [[c(''), c('Samtals Verk + Metrar', 'l'), c(''), c(''), c(q(M.T.st)), c(q(M.T.h, 1)),
+    ...prev.flatMap(m => { const dH = m.lines.reduce((a, l) => a + (l.delta_heilar||0), 0); return BH ? [c(q(dH, 1))] : [c(q(m.totals.delta, 1)), c(q(dH, 1))]; }),
+    c(q(M.T.d, 1)), c(q(M.T.dH, 1)), c(k0(M.T.heild)), c(k0(M.T.um))]]
+    .concat(nlshSkipting(M).map(g => [c(''), c(g.label, 'l'), c(''), c(''), c(q(g.st)), c(q(g.heilar, 1)),
+      ...g.man.flatMap(x => BH ? [c(q(x.h, 1))] : [c(q(x.st)), c(q(x.h, 1))]), c(q(g.d)), c(q(g.dH, 1)), c(k0(g.heild)), c(k0(g.um))]));
+  const tr = (r, kl) => '<tr' + (kl ? ' class="' + kl + '"' : '') + '>' + r.map(x => td(x[2] ? '<b>' + e(x[0]) + '</b>' : e(x[0]), x[1])).join('') + '</tr>';
+  const bolur = radir.map((r, i) => tr(r, i > 0 && hopur(M.rows[i].v.verk_nr) !== hopur(M.rows[i-1].v.verk_nr) ? 'hp' : '')).join('') + samt.map((r, j) => tr(r, j ? 'a' : 's')).join('');
+  // ── Dálkabreiddir (px við fulla stærð; heitisdálkurinn tekur afganginn). Hver dálkur fær grunnbreidd sniðsins eða það sem breiðasta
+  //    talan í honum þarf (áætlað: tölustafur 6,9 px · punktur/komma 2,8 · annað 6 · feitt 3 % breiðara · loft 12 px). Kortið er 1041 px
+  //    á liggjandi blaði: rúmist dálkarnir ekki með heitinu minnkar allt saman (--f), svo taflan fer aldrei út af kortinu. ──
+  const tb = (t, feitt) => { let w = 0; for (const s of t) w += /\d/.test(s) ? 6.9 : /[.,]/.test(s) ? 2.8 : 6; return w * (feitt ? 1.03 : 1); };
+  const GRUNN = [50, 0, 52, 62, 56, 56].concat(BH ? prev.map(() => prev.length > 6 ? 48 : 54) : prev.flatMap(() => [36, 42]), [50, 54, 92, 92]);
+  const tharf = i => Math.max(0, ...radir.map(r => tb(r[i][0], r[i][2] || r[i][1] === 'um')), ...samt.map((r, j) => tb(r[i][0], j === 0)));
+  const B = GRUNN.map((g, i) => i === 1 ? 0 : Math.max(g, Math.ceil(tharf(i) + 12 + (i === GRUNN.length - 1 ? 8 : 0))));
+  const heiti = Math.max(200, Math.ceil(tharf(1) + 20));
+  const f = Math.min(1, Math.floor(1041 / (B.reduce((a, x) => a + x, 0) + heiti) * 1000) / 1000);
+  const taflan = '<table class="tf bh-nl" style="--f:' + f + '"><colgroup>' + B.map(x => '<col' + (x ? ' style="width:' + Math.round(x*f*10)/10 + 'px"' : '') + '>').join('') + '</colgroup>' +
+    haus + '<tbody>' + bolur + '</tbody></table>';
+  return S.sida({ ls:true, heiti:'Efnislisti · NLSH', pilla: String(sidasti).padStart(2,'0')+'/'+String(mm).padStart(2,'0')+'/'+yy,
+    eb:'Landsspítalinn · 5.–6. hæð · Samtals kláraðir verkþættir per mánuð', titill:'Nýi Landsspítalinn Hringbraut',
+    haegri:'<b>Brunahólf ehf</b>' + e('Uppgjör '+MAN_IS[mm-1]+' '+yy), k:0.5, buid:false,
+    efni:'<div class="kort bh-kb">' + taflan + '<div class="bh-sb">' + S.samtolur([['án vsk', k0(Math.round(M.T.um/1.24))+' kr'], ['Upphæð í '+MAN_IS[mm-1]+' með vsk', k0(M.T.um)+' kr']]) + '</div></div>' });
 }

@@ -82,7 +82,7 @@ const afkoda = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&qu
 const bolur = (html) => String(html).replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<head[\s\S]*?<\/head>/i, '');
 // Sýnilegur texti, bil þjöppuð
 const an = (html) => afkoda(bolur(html).replace(/<br\s*\/?>/gi, ' ').replace(/<\/(td|th|div|h1|h2|b|span|small|li|p|tr)>/gi, ' ').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
-const reitatexti = (h) => afkoda(h.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+const reitatexti = (h) => afkoda(h.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
 // Töfluraðir: [{ kl, reitir: [texti, …] }] í skjalaröð (thead, tbody og tfoot)
 function trRadir(html) {
   const ut = [];
@@ -94,7 +94,7 @@ function trRadir(html) {
 }
 // Töflur skjalsins hver fyrir sig: [{ kl, haus: [texti, …], bolur: [{ kl, reitir }] }]
 function toflur(html) {
-  return [...bolur(html).matchAll(/<table class="([^"]*)">([\s\S]*?)<\/table>/g)].map((m) => {
+  return [...bolur(html).matchAll(/<table class="([^"]*)"[^>]*>([\s\S]*?)<\/table>/g)].map((m) => {
     const haus = (/<thead>([\s\S]*?)<\/thead>/.exec(m[2]) || ['', ''])[1], bol = (/<tbody>([\s\S]*?)<\/tbody>/.exec(m[2]) || ['', ''])[1];
     return { kl: m[1], haus: trRadir('<body>' + haus).flatMap((r) => r.reitir), bolur: trRadir('<body>' + bol) };
   });
@@ -142,4 +142,36 @@ const reikna = (c) => {
 const NOFN = ['jón dæmason', 'anna prófsdóttir', 'łukasz przykładowy', 'karl-jóhann prófsson', 'þórdís dæmadóttir'];
 const timar = (nDagar, nMenn, yfir) => { const r = []; for (let d = 0; d < nDagar; d++) for (let m = 0; m < nMenn; m++) { const h = yfir && (d + m) % 3 === 0 ? 10.5 : 8; r.push({ date: '2026-11-' + String(1 + (d % 30)).padStart(2, '0'), employee: NOFN[m % NOFN.length], time_in: '08:00', time_out: h > 8 ? '18:30' : '16:00', hours: h }); } return r; };
 
-module.exports = { src, fall, fasti, samhengi, gerviJsPdf, an, trRadir, toflur, saRadir, lesaraRadir, gamlarLesaraRadir, gamlirTextar, afkoda, RATE, reikna, timar };
+// NLSH-líkan í sömu lögun og model() í openNlshEfnislisti skilar (M.man, M.rows, M.T). Heiti verkliða eru almenn lýsing á lögnum;
+// einingaverð, fjöldi og lokanir eru tilbúin. o.tomt → engar lokanir í valda mánuðinum (auðir reitir og strik).
+const NLSH_VERK = [
+  { verk_nr: '2.1', label: 'Ø20-34 plaströr', rate: 8000, fjoldi: 500 }, { verk_nr: '2.2', label: '(35-50) plaströr m eldv. kraga', rate: 21000, fjoldi: 450, full: true },
+  { verk_nr: '2.3', label: 'Ø75-100 plaströr', rate: 26000, fjoldi: 120 }, { verk_nr: '2.4', label: 'Ø15-35 stálrör', rate: 8500, fjoldi: 700 },
+  { verk_nr: '2.5', label: 'Ø40-50 stálrör', rate: 9000, fjoldi: 900 }, { verk_nr: '2.8', label: 'Ø125-160 loftstokkar', rate: 13000, fjoldi: 400 },
+  { verk_nr: '2.10', label: 'Ø400-630 loftstokkar', rate: 52000, fjoldi: null }, { verk_nr: '2.11', label: 'Frágangur raufa m. stokkum (m)', rate: 12500, fjoldi: 90, metrar: true },
+  { verk_nr: '1.1', label: 'Ø100-150 Gólf/Hæðarskil', rate: 41000, fjoldi: 40, full: true }, { verk_nr: '1.2', label: 'Ø160-200 Gólf/Hæðarskil', rate: 60000, fjoldi: 80, full: true },
+  { verk_nr: '3.1', label: 'Rafmagnsraufar', rate: 10500, fjoldi: 650 }];
+function nlshLikan(nMan, o) {
+  o = o || {};
+  const r3 = (x) => Math.round(x * 1000) / 1000, verk = NLSH_VERK;
+  const stada = verk.map(() => ({ stada: 0, heilar: 0, upphaed: 0 }));
+  const man = [];
+  for (let k = 0; k < nMan; k++) {
+    const sidasti = k === nMan - 1;
+    const lines = verk.map((v, i) => {
+      let delta = v.metrar ? ((i + k) % 4) * 1.5 + 0.5 : ((i * 7 + k * 5) % 9) * (o.stort ? 130 : 2);
+      if ((i + k) % 5 === 0 || (o.tomt && sidasti)) delta = 0;
+      const dH = r3(delta * (v.full ? 1 : 0.5)), um = Math.round(dH * v.rate), s = stada[i];
+      s.stada = r3(s.stada + delta); s.heilar = r3(s.heilar + dH); s.upphaed += um;
+      return { delta, delta_heilar: dH, stada: s.stada, heilar: s.heilar, upphaed: s.upphaed, upphaed_man: um, studull: v.full ? 1 : 0.5 };
+    });
+    const d = new Date(2026, 12 - nMan + k, 1);
+    man.push({ month: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'), lines, totals: { delta: r3(lines.reduce((a, l) => a + l.delta, 0)) } });
+  }
+  const valinn = man[man.length - 1];
+  const rows = verk.map((v, i) => { const l = valinn.lines[i]; return { v, i, l, st: l.stada, delta: l.delta, dH: l.delta_heilar, heilar: l.heilar, heild: l.upphaed, um: l.upphaed_man }; });
+  const T = rows.reduce((a, r) => { a.st += r.st; a.h += r.heilar; a.d += r.delta; a.dH += r.dH; a.heild += r.heild; a.um += r.um; return a; }, { st: 0, h: 0, d: 0, dH: 0, heild: 0, um: 0 });
+  return { man, valinn, fyrri: man.length > 1 ? man[man.length - 2] : null, rows, T };
+}
+
+module.exports = { src, fall, fasti, samhengi, gerviJsPdf, an, trRadir, toflur, saRadir, lesaraRadir, gamlarLesaraRadir, gamlirTextar, afkoda, RATE, reikna, timar, nlshLikan };

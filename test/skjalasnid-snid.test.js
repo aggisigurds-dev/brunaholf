@@ -145,6 +145,13 @@ test('textalagið: stafir cp1252 standa óbreyttir, stafir utan þess eru umrita
   assert.strictEqual(S.umrita('漢'), '?');
 });
 
+// Mælt í Chromium 30.12.2026: undir CSS zoom (sniðið velur --z 0,9–1 þegar síða er full) skilar getComputedStyle().fontSize ÓZOOMAÐRI
+// stærð en getClientRects() zoomuðum hnitum. Textalagið var því letrað allt að 11 % of stórt á slíkum síðum (9 pt í stað 8,57 við z 0,952).
+test('textalagið: leturstærðin fylgir zoom síðunnar, svo orðin í ósýnilega laginu eru jafnstór og á myndinni', () => {
+  const t = lesa();
+  assert.ok(/px0 = \(parseFloat\(st\.fontSize\) \|\| 12\) \* \(n\.parentElement\.currentCSSZoom \|\| 1\)/.test(t), 'leturstærð margfölduð með virku zoom einingarinnar (1 þar sem vafrinn kann það ekki)');
+});
+
 test('PDF-stillingar: síðumynd í hóflegri upplausn', () => {
   const { S } = snid();
   assert.ok(S.PDF.skali >= 2 && S.PDF.skali <= 3, 'skali');

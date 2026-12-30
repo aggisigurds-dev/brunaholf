@@ -344,7 +344,8 @@ function skjalasnid(){
       while ((n = gongu.nextNode())) {
         const t = n.nodeValue; if (!t.trim()) continue;
         if (les ? !n.parentElement.closest('.les,[data-les]') : n.parentElement.closest('[data-pdf="nei"]')) continue;
-        const st = d.defaultView.getComputedStyle(n.parentElement), px0 = parseFloat(st.fontSize) || 12, re = /\S+/g; let m, lina = null; const linur = [];
+        // FRÁVIK frá 604: undir zoom (--z < 1) er fontSize ózoomuð en hnitin zoomuð (mælt í Chromium 30.12.2026); leturstærðin er því margfölduð með virku zoom.
+        const st = d.defaultView.getComputedStyle(n.parentElement), px0 = (parseFloat(st.fontSize) || 12) * (n.parentElement.currentCSSZoom || 1), re = /\S+/g; let m, lina = null; const linur = [];
         while ((m = re.exec(t))) {
           const g = d.createRange(); g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length); const r = g.getClientRects()[0]; if (!r) continue;
           if (lina && Math.abs(lina.y - r.bottom) < 3) lina.t += ' ' + m[0]; else linur.push(lina = { t: m[0], x: r.left, y: r.bottom });
