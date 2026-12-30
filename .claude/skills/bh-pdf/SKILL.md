@@ -10,9 +10,35 @@ description: >
 
 # PDF-skjöl Brunahólfs (jsPDF)
 
-Hönnunin er Agnars „Report redesign with summary" (06.10.2026, d87db13). Öll skjöl eru teiknuð
-í `index.html` (grep — aldrei lesa skrána í heild), nema forsíða PDF-pakkans úr Kröfu yfirliti: `netlify/functions/krofu-pakki.js`
+Hönnunin er Agnars „Report redesign with summary" (06.10.2026, d87db13). Gömlu teiknararnir eru í
+`hub/sameiginlegt.js` (grep — aldrei lesa skrána í heild; fyrir 25.12.2026 voru þeir í `index.html`), nema forsíða PDF-pakkans úr Kröfu yfirliti: `netlify/functions/krofu-pakki.js`
 (pdf-lib, 19.12.2026; leiðrétt 24.12.2026: hér stóð „öll" án undantekningar). Minni: `project-efnislisti-pdf-utlit`.
+
+## Nýja skjalaútlitið („Skjalasnið", 30.12.2026) fer FYRST
+
+Agnar bað um eitt útlit á öll skjöl: útlit Heildarsamningsins (dökkblár haus með merki og pillu, appelsínugul lína, yfirskrift og
+titill, hvít kort með appelsínugulri brún, Poppins, dökkbláir töfluhausar). Sniðið býr í `hub/skjalasnid.js` (eitt fall,
+`const S = skjalasnid()`), flutt úr Slökkvitæki-appinu (604) og stendur eitt hér. Hver smiður reynir nýja útlitið fyrst og
+**gamli jsPDF-teiknarinn hér að neðan stendur óbreyttur sem varaleið** (snið vantar, neyðarrofinn `skjalasnid_gamalt` er á, eða
+teikningin brást: skráð í Villuvakt sem `skjalasnid_pdf_brast: <skjal>`). Vistun og prentun stoppa aldrei á útlitinu.
+
+| Skjal | Nýja síðan | Leið |
+|---|---|---|
+| Efnislisti · Efnislisti göt · Tímaskýrsla · samsett skjal · Efnislisti NLSH (liggjandi) | `snidEfnislistiSida`, `snidGatEfnislistiSida`, `snidTimabokSida`, `snidNlshSida` | `snidPdfVista` → `S.pdf` (mynd af síðu + ósýnilegt textalag) → sama `/api/pdf-store` |
+| Tímaskýrsla til prentunar · Vinnuskjal · Verðskrá-uppgjör gataverka | `snidTimabokPrentSida`, `snidVinnuskjalSida`, `snidGataUppgjorSida` | `snidPrenta` → `S.prenta` (prentgluggi) |
+| Innsend brunakerfisskoðun (flipinn Skoðanir) | `snidSkodunSida` | `snidPrenta(…, true)`: lokaður sprettigluggi → `window.print()` eins og áður |
+| Rýmismæling (`maelingar.html`) | `prentSkjal` í síðunni | síðan sækir sniðið sjálf og kallar `S.prenta` |
+
+Reglur sem próf gæta (`test/skjalasnid-*.test.js`):
+
+- **Efnið kemur úr sömu gögnum og sömu segðum og gamla skjalið.** Breytist gamli teiknarinn verður nýja síðan að fylgja; prófin bera
+  hvern reit saman. Engin tala er reiknuð upp á nýtt.
+- **Lesarar:** `netlify/functions/_efnislisti-lestur.js` og `efnislisti-amount.js` lesa textalag efnislista-PDF. Prófin keyra þá á
+  textalagi nýja skjalsins. Breyttu ekki röð eða orðalagi dálka án þess að keyra þau.
+- Sérstílar skjala Brunahólfs eru í `snidBhCss()` (forskeyti `.bh-`), ekki í sniðinu sjálfu. Frávik frá 604 eru merkt „FRÁVIK" í
+  `hub/skjalasnid.js`.
+- Enn í gamla útlitinu: Staðfesting brunalokana (`eydublod.html`), Tilboð sameignar (`public/tilbod/index.html`) og forsíða
+  PDF-pakkans (`netlify/functions/krofu-pakki.js`).
 
 ## Hvar hvað býr
 
