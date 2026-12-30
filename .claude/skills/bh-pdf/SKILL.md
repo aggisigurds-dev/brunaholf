@@ -29,6 +29,7 @@ teikningin brást: skráð í Villuvakt sem `skjalasnid_pdf_brast: <skjal>`). Vi
 | Innsend brunakerfisskoðun (flipinn Skoðanir) | `snidSkodunSida` | `snidPrenta(…, true)`: lokaður sprettigluggi → `window.print()` eins og áður |
 | Rýmismæling (`maelingar.html`) | `prentSkjal` í síðunni | síðan sækir sniðið sjálf og kallar `S.prenta` |
 | Staðfesting brunalokana (`eydublod.html`) | `snid()` á eyðublaðinu í `FORMS` | síðan sækir sniðið sjálf: `S.pdf` fyrir „Sækja PDF“ og „Vista í skjalasafn“ (sama kall á `/api/eydublod`), `S.prenta` fyrir „Prenta“ |
+| Tilboð sameignar, bæði skjölin (`public/tilbod/index.html`, „Prenta“) | `snidTilbod` í síðunni | LESIÐ úr forskoðuninni (`#preview`) og kastar ef hún ber eitthvað óþekkt; síðan sækir sniðið sjálf og kallar `S.prenta`. Breytist `renderUppsetning` / `renderSamningur` (nýtt stak, nýr stíll) verður `snidTilbod` að þekkja það, annars prentast síðan eins og áður |
 
 Reglur sem próf gæta (`test/skjalasnid-*.test.js`):
 
@@ -38,7 +39,7 @@ Reglur sem próf gæta (`test/skjalasnid-*.test.js`):
   textalagi nýja skjalsins. Breyttu ekki röð eða orðalagi dálka án þess að keyra þau.
 - Sérstílar skjala Brunahólfs eru í `snidBhCss()` (forskeyti `.bh-`), ekki í sniðinu sjálfu. Frávik frá 604 eru merkt „FRÁVIK" í
   `hub/skjalasnid.js`.
-- Enn í gamla útlitinu: Tilboð sameignar (`public/tilbod/index.html`), forsíða PDF-pakkans (`netlify/functions/krofu-pakki.js`) og
+- Enn í gamla útlitinu: Word-skjal tilboðsvélarinnar („Sækja .docx“ í `public/tilbod/index.html`), forsíða PDF-pakkans (`netlify/functions/krofu-pakki.js`) og
   ritill Staðfestingar brunalokana á skjánum (skjalið sem fer út er í nýja útlitinu).
 
 ## Hvar hvað býr

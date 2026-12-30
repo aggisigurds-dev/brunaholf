@@ -503,6 +503,7 @@
 <script src="/js/hub-bru.js"></script>
 <script src="/js/sb-starfstok.js"></script>
 <script src="/js/drog.js?v=20261216inn"></script><!-- óvistuð drög fylgja manni milli tækja -->
+<script src="/js/vidmot.js?v=1"></script><!-- viðmótsval hubbsins: neyðarrofi nýja skjalaútlitsins (skjalasnid_gamalt). Ekki til á staka tilboðsvefnum -->
 <script>
 // ============================================================
 // State management
@@ -1198,7 +1199,99 @@ document.getElementById('btn-save').addEventListener('click', () => {
   const old = btn.textContent; btn.textContent = 'Vistað ✓';
   setTimeout(() => btn.textContent = old, 1500);
 });
-document.getElementById('btn-print').addEventListener('click', () => window.print());
+// ============================================================
+// Prentun í nýja skjalaútlitinu (30.12.2026)
+// ============================================================
+// Skjalasniðið er sama skrá og hubbinn notar, sótt einu sinni þegar síðan hleðst (prentglugginn verður að opnast beint úr smellinum).
+// Slóðin ber dagsetningu: skrár í þeirri möppu eru geymdar lengi í vafra. Á staka tilboðsvefnum er skráin ekki til: þar prentast
+// síðan eins og áður.
+let snid = null;
+try {
+  const s = document.createElement('script');
+  s.src = '/hub/skjalasnid.js?v=' + new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  s.onload = () => { try { snid = (typeof skjalasnid === 'function') ? skjalasnid() : null; } catch (_) { snid = null; } };
+  document.head.appendChild(s);
+} catch (_) {}
+
+// Tilboðið í nýja útlitinu, LESIÐ úr forskoðuninni (html = #preview eins og renderUppsetning / renderSamningur teikna hana): hver
+// setning, hvert magn og hvert verð er því það sama og á skjánum, og ekkert er reiknað né orðað hér. Bréfhausinn verður Seljandi / Til,
+// tilboðsnúmerið stendur hægra megin við titilinn og dagsetningin í pillunni, hver kafli verður kort með sama númeri, verðtaflan fær
+// samtölurnar í samtölureit og undirritunin stendur aftast. Þekki lesturinn eitthvað ekki (nýtt stak, laus texti, kafli úr röð,
+// skökk tafla) KASTAR hann: þá prentast síðan sjálf eins og áður, aldrei hálft skjal.
+function snidTilbod(S, html) {
+  const afk = (t) => String(t).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+  const inn = (t) => {   // texti málsgreinar, punkts eða reits: aðeins feitletrun, skáletrun og línuskil mega standa
+    const h = String(t).replace(/<strong>/g, '<b>').replace(/<\/strong>/g, '</b>').replace(/\s+/g, ' ').trim();
+    if (/<(?!\/?(b|em)>|br\s*\/?>)/.test(h)) throw new Error('Óþekkt merking í texta tilboðsins.');
+    return h;
+  };
+  const brot = (t) => String(t).split(/<br\s*\/?>/).map(afk).filter(Boolean);
+  const tafla = (t) => {
+    const hausar = [...t.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((x) => afk(x[1]));
+    const radir = [...t.replace(/<thead>[\s\S]*?<\/thead>/, '').matchAll(/<tr([^>]*)>([\s\S]*?)<\/tr>/g)].map((r) => ({ a: r[1], c: [...r[2].matchAll(/<td([^>]*)>([\s\S]*?)<\/td>/g)].map((c) => ({ a: c[1], h: inn(c[2]) })) }));
+    if (!hausar.length || !radir.length || radir.some((r) => r.c.length !== hausar.length)) throw new Error('Tafla í tilboðinu er ekki eins og búist var við.');
+    const erSamt = (r) => /class="(subtotal|total)"/.test(r.a), samt = radir.filter(erSamt), linur = radir.filter((r) => !erSamt(r));
+    if (samt.some((r) => r.c.slice(1, -1).some((c) => afk(c.h))) || (samt.length && !/class="total"/.test(samt[samt.length - 1].a))) throw new Error('Samtölur tilboðsins eru ekki eins og búist var við.');
+    const jofn = (j) => { const a = (linur[0] || samt[0]).c[j].a; return /num/.test(a) ? 'r' : /ctr/.test(a) ? 'c' : ''; };
+    return S.tafla(hausar.map((h, j) => (jofn(j) ? [h, jofn(j)] : h)), linur.map((r) => { const c = r.c.map((x) => ({ h: x.h })); return /style=/.test(r.a) ? { kl: 'al', c } : c; }),
+      { kl: 'tt', breiddir: hausar.map((h, j) => (jofn(j) === 'r' ? '112px' : jofn(j) === 'c' ? '62px' : '')) }) +
+      (samt.length ? '<div class="bh-sb">' + S.samtolur(samt.map((r) => [afk(r.c[0].h), afk(r.c[r.c.length - 1].h)])) + '</div>' : '');
+  };
+  const re = /<img\b[^>]*>|<div class="(briefhaus|vidtakandi|meta)">([\s\S]*?)<\/div>|<div class="schematic-wrap">\s*(<svg[\s\S]*?<\/svg>)\s*<\/div>|<div class="signatures">([\s\S]*?<\/div>)\s*<\/div>|<(h1|h2|h3|h4|p|ul|table)\b([^>]*)>([\s\S]*?)<\/\5>/g;
+  if (String(html).replace(re, '').trim()) throw new Error('Forskoðun tilboðsins ber efni sem nýja útlitið þekkir ekki.');
+  const h = { eb: '', titill: '', dags: '', haegri: [], seljandi: null, til: null }, kort = [];
+  let nu = null, undir = '', n = 0, m;
+  const loka = () => {
+    if (!nu) return;
+    let ut = '', mgr = [];   // samliggjandi málsgreinar fara saman í einn textareit
+    const tomaMgr = () => { if (mgr.length) ut += '<div class="tv">' + mgr.join('') + '</div>'; mgr = []; };
+    nu.inn.forEach((x) => { if (x.p) mgr.push(x.p); else { tomaMgr(); ut += x.h; } });
+    tomaMgr(); kort.push(S.kort(nu.heiti, ut, { heil: true })); nu = null;   // kafli klofnar aldrei milli síðna: verðlínur og samtölur standa saman
+  };
+  const baeta = (x) => { if (!nu) throw new Error('Efni stendur utan kafla í tilboðinu.'); nu.inn.push(x); };
+  re.lastIndex = 0;
+  while ((m = re.exec(html))) {
+    if (m[1] === 'briefhaus') { const nafn = /<strong>([\s\S]*?)<\/strong>/.exec(m[2]); h.seljandi = { eb: 'Seljandi', nafn: nafn ? afk(nafn[1]) : '', linur: brot(m[2].replace(/<strong>[\s\S]*?<\/strong>/, '')) }; }
+    else if (m[1] === 'vidtakandi') { const st = [...m[2].matchAll(/<strong>([\s\S]*?)<\/strong>/g)].map((x) => afk(x[1])); if (st.length !== 2) throw new Error('Viðtakandi tilboðsins er ekki eins og búist var við.');
+      h.til = { eb: st[0].replace(/:$/, ''), nafn: st[1], linur: brot(m[2].replace(/<strong>[\s\S]*?<\/strong>/g, '')) }; }
+    else if (m[1] === 'meta') { const sp = [...m[2].matchAll(/<span>([\s\S]*?)<strong>([\s\S]*?)<\/strong>\s*<\/span>/g)]; if (!sp.length || m[2].replace(/<span>[\s\S]*?<\/span>/g, '').trim()) throw new Error('Númer og dagsetning tilboðsins eru ekki eins og búist var við.');
+      sp.forEach((x) => { if (/^Dagsetning/.test(afk(x[1]))) h.dags = afk(x[2]); else h.haegri.push(afk(x[1]) + ' ' + afk(x[2])); }); }
+    else if (m[3]) { const vb = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(m[3]);   // hærri en breið (mörg hæðaskil) → stór mynd, annars þétt
+      baeta({ h: '<div class="bh-my' + (vb && +vb[2] > +vb[1] ? ' bh-ha' : '') + '">' + m[3] + '</div>' }); }
+    else if (m[4]) { const bl = [...m[4].matchAll(/<div class="sigblock">([\s\S]*?)<\/div>/g)]; if (!bl.length || m[4].replace(/<div class="sigblock">[\s\S]*?<\/div>/g, '').trim()) throw new Error('Undirritun tilboðsins er ekki eins og búist var við.');
+      loka(); undir = '<div class="un"><div class="l">' + bl.map((b) => '<div>' + inn(b[1]).replace(/_{5,}/g, '<span class="autt"></span>') + '</div>').join('') + '</div></div>'; }
+    else if (m[5] === 'h1') h.eb = afk(m[7]);
+    else if (m[5] === 'h2') h.titill = afk(m[7]);
+    else if (m[5] === 'h3') { const k = /^(\d+)\.\s+(.+)$/.exec(afk(m[7])); if (!k || +k[1] !== ++n) throw new Error('Kaflar tilboðsins eru ekki í röð.'); loka(); nu = { heiti: k[2], inn: [] }; }
+    else if (m[5] === 'h4') baeta({ h: '<div class="bh-uh">' + S.esc(afk(m[7])) + '</div>' });
+    else if (m[5] === 'p') { let t = inn(m[7]), kl = []; const heil = /^<em>([\s\S]*)<\/em>$/.exec(t);
+      if (heil && !/<\/?em>/.test(heil[1])) { t = heil[1]; kl.push('bh-it'); } else if (/font-style:\s*italic/.test(m[6])) kl.push('bh-it');
+      if (/font-size/.test(m[6]) || kl.length) kl.push('bh-sm'); if (/text-align:\s*center/.test(m[6])) kl.push('bh-ct');
+      baeta({ p: '<p' + (kl.length ? ' class="' + kl.join(' ') + '"' : '') + '>' + t + '</p>' }); }
+    else if (m[5] === 'ul') { const li = [...m[7].matchAll(/<li>([\s\S]*?)<\/li>/g)]; if (!li.length || m[7].replace(/<li>[\s\S]*?<\/li>/g, '').trim()) throw new Error('Listi í tilboðinu er ekki eins og búist var við.');
+      baeta({ h: '<ul class="ul">' + li.map((x) => '<li>' + inn(x[1]) + '</li>').join('') + '</ul>' }); }
+    else if (m[5] === 'table') baeta({ h: tafla(m[7]) });
+  }
+  loka();
+  if (!kort.length || !h.titill || !h.seljandi || !h.til || !undir) throw new Error('Tilboðið er ekki heilt í forskoðuninni.');
+  return S.skjal({ titill: [h.eb ? h.eb.charAt(0) + h.eb.slice(1).toLowerCase() : 'Tilboð', h.titill, h.til.nafn].filter(Boolean).join(' — '),
+    sidur: [S.sida({ felag: /slökkvit/i.test(h.seljandi.nafn) ? 'sl' : 'bh', heiti: 'Tilboð · ' + h.titill, pilla: h.dags, eb: h.eb, titill: h.titill,
+      haegri: h.haegri.map((x) => '<b>' + S.esc(x) + '</b>').join(''), k: 0.5, buid: false, efni: S.adilar(h.seljandi, h.til) + kort.join('') + undir })],
+    // Skýringarmyndin er mest 460 px há: þá rúmast hún á fyrstu síðu uppsetningartilboðs með innganginum (annars stæði síðan hálftóm).
+    // Mynd sem er hærri en hún er breið (mörg hæðaskil) yrði ólæsileg svo smá: hún fær allt að 720 px og lendir á eigin síðu.
+    // Hámarkið tryggir líka að kort myndarinnar komist alltaf á eina síðu (kort klofnar ekki og of hátt kort klippist í prentun).
+    css: '.bh-uh{padding:calc(7px + 3px*var(--k)) 16px 0;font-weight:600;font-size:12.5px;color:#0b1c3d}.bh-uh+.ul,.tv+.ul{padding-top:3px}.tv:has(+.ul){padding-bottom:0}' +
+      '.tv p.bh-it{font-style:italic}.tv p.bh-sm{font-size:10.5px;line-height:1.45;color:#4a5b7a}.tv p.bh-ct{text-align:center}.tv p b{font-weight:600;color:#0b1c3d}' +
+      '.bh-my{padding:4px 16px 8px}.bh-my svg{display:block;max-width:100%;max-height:460px;width:auto;height:auto;margin:0 auto}.bh-my.bh-ha svg{max-height:720px}.bh-sb .sa>div{width:370px}.un .l>div b{margin-bottom:2px}' });
+}
+
+document.getElementById('btn-print').addEventListener('click', () => {
+  // Nýja útlitið í prentglugga. Tókst það ekki (snið vantar, neyðarrofi, lesturinn þekkir ekki forskoðunina eða vafrinn lokar
+  // glugganum) prentast síðan sjálf eins og áður.
+  let nytt = false;
+  try { if (snid) nytt = snid.prenta('Tilboð sameignar', (S) => snidTilbod(S, document.getElementById('preview').innerHTML), true); } catch (_) {}
+  if (!nytt) window.print();
+});
 
 // ============================================================
 // .docx download
