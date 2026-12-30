@@ -6,20 +6,23 @@
 // 🌅 Dagurinn — heiðarleg byrjunarsíða. ENGIN fölsk „lifandi" merki:
 // hvert ástand er RAUNVERULEGUR tímastimpill úr gagnagrunninum.
 async function renderDagurinn(t){
+  const today = new Date();
+  const dayName = ['Sunnudagur','Mánudagur','Þriðjudagur','Miðvikudagur','Fimmtudagur','Föstudagur','Laugardagur'];
+  const monthName = ['janúar','febrúar','mars','apríl','maí','júní','júlí','ágúst','september','október','nóvember','desember'];
+  const dateTitle = dayName[today.getUTCDay()]+' '+today.getUTCDate()+'. '+monthName[today.getUTCMonth()]+' '+today.getUTCFullYear();
   $view.innerHTML = `
-    <div class="rg-wrap">
-      <div class="rg-header">
-        <div>
-          <div style="font-size:10.5px;font-weight:600;letter-spacing:2.5px;color:var(--gold-deep);text-transform:uppercase;margin-bottom:6px">STJÓRNSTÖÐ · STAÐA GAGNA</div>
-          <h1 class="rg-h1">Dagurinn <span class="rg-sub" id="dg-meta">Sækir…</span></h1>
-          <div class="rg-sub-line">Heiðarlegt yfirlit — engin „lifandi" merki, hvert ástand er raunverulegur tímastimpill úr gagnagrunninum.</div>
-        </div>
-        <div class="rg-controls">
-          <button id="dg-refresh" class="tv-btn" type="button"><span class="tv-refresh-icon">↻</span> Sækja</button>
-        </div>
+    <div class="rg-wrap dg-hq">
+      <div class="dg-hero">
+        <div class="dg-kicker">Stjórnstöð · Brunahólf</div>
+        <h1>Dagurinn</h1>
+        <div class="dg-date">${dateTitle}</div>
       </div>
-
-      <h3 class="dg-h3">Samstilling <span class="dg-note">— hversu fersk eru gögnin í raun</span></h3>
+      <div class="dg-section">
+        <h2>Staða gagna</h2>
+        <span id="dg-meta" role="status">Sækir…</span>
+        <button id="dg-refresh" type="button"><span aria-hidden="true">↻</span> Sækja</button>
+      </div>
+      <div class="dg-counts" id="dg-counts" role="group" aria-label="Sía gagnalindir eftir stöðu"></div>
       <div id="dg-sync" class="dg-sync"><div class="dg-loading">Sækir…</div></div>
 
       <div id="dg-skv" class="dg-skv" style="display:none"></div>
@@ -30,7 +33,7 @@ async function renderDagurinn(t){
         <div id="dg-yf-body" class="dg-yf-body"><div class="dg-loading">Sækir…</div></div>
       </details>
 
-      <h3 class="dg-h3">Claude mælir með</h3>
+      <h3 class="dg-h3">Tillögur að næstu skrefum</h3>
       <div id="dg-reco" class="dg-card"><div class="dg-loading">Sækir…</div></div>
 
       <div class="dg-grid">
@@ -57,15 +60,10 @@ async function renderDagurinn(t){
       .dg-dot.aging{background:var(--warn)}
       .dg-dot.stale{background:var(--red)}
       .dg-dot.unknown{background:var(--muted-2)}
-      .dg-srow-ico{font-size:16px}
       .dg-srow-label{font-weight:600;font-size:13.5px;color:var(--ink)}
       .dg-srow-real{font-size:12.5px;color:var(--ink);margin-top:7px}
       .dg-srow-real b{font-weight:600}
       .dg-srow-sync{font-size:11px;color:var(--muted-2);margin-top:2px}
-      .dg-srow-verdict{font-size:12px;margin-top:6px;font-weight:600}
-      .dg-srow-verdict.fresh{color:var(--green)}
-      .dg-srow-verdict.aging{color:var(--warn)}
-      .dg-srow-verdict.stale,.dg-srow-verdict.unknown{color:var(--red)}
       .dg-mbox-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
       .dg-mbox{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:9px 12px;box-shadow:var(--shadow-sm)}
       .dg-mbox.bad{border-color:var(--red);background:var(--red-bg)}
@@ -305,51 +303,44 @@ async function renderDagurinn(t){
       recentEmails = Array.isArray(j.recent_emails) ? j.recent_emails : [];
       emailAccounts = Array.isArray(j.email_accounts) ? j.email_accounts : [];
 
-      // Mockup 06: raðað eftir aldri gagna — verst fyrst (stale → aging → fresh).
-      const _rank = {stale:0, unknown:1, aging:2, fresh:3};
-      sources = sources.slice().sort((a,b)=>{
-        const ra=_rank[a.status]??1, rb=_rank[b.status]??1;
-        if(ra!==rb) return ra-rb;
-        return (b.age_days??-1)-(a.age_days??-1);
-      });
+      // Sama flokkun ræður bæði talningu og röð. Tölvupóstur hefur sérviðvörun frá öðrum degi.
+      const status = s => s.key==='email' && s.age_days!=null && s.age_days>=2 ? 'stale'
+        : ['stale','aging','fresh'].includes(s.status) ? s.status : 'unknown';
+      const names = {stale:'Þarf uppfærslu',unknown:'Óþekkt',aging:'Fljótlega',fresh:'Í lagi'};
+      const keys = Object.keys(names);
+      sources = sources.slice().sort((a,b)=>keys.indexOf(status(a))-keys.indexOf(status(b)) || (b.age_days??-1)-(a.age_days??-1));
+      const counts = document.getElementById('dg-counts');
+      counts.innerHTML = keys.filter(k=>sources.some(s=>status(s)===k)).map(k=>
+        `<button type="button" data-status="${k}" aria-pressed="false"><b>${sources.filter(s=>status(s)===k).length}</b>${names[k]}</button>`).join('');
+      counts.onclick = e=>{
+        const btn = e.target.closest('button'); if(!btn) return;
+        const filter = btn.getAttribute('aria-pressed')==='true' ? '' : btn.dataset.status;
+        counts.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.status===filter)));
+        syncBox.querySelectorAll('.dg-srow').forEach(row=>row.hidden=!!filter && row.dataset.status!==filter);
+        $meta.textContent = (filter ? syncBox.querySelectorAll('.dg-srow:not([hidden])').length+' af ' : '')+sources.length+' gagnalindir';
+      };
       syncBox.innerHTML = sources.map(s=>{
-        const st = s.status || 'unknown';
+        const st = status(s);
         const age = s.age_days;
-        // Heiðarlegur úrskurður — alltaf byggt á age_days/status úr gagnagrunni.
-        let verdict;
-        if(s.key === 'email' && age != null && age >= 2){
-          // 2026-07-30: Google-hólfin sækjast núna beint úr skýi (gmail-ingest)
-          // — bridge-tölvan á aðeins við um Office365-hólfin (@brunaholf.is).
-          verdict = '🔴 Tölvupóstur hefur ekki samstillst í '+age+' daga — sæktu í Bakendi „☁️ Gmail úr skýi"; @brunaholf.is hólfin þurfa bridge-tölvuna.';
-        } else if(st === 'fresh'){
-          verdict = '✓ Í lagi';
-        } else if(st === 'aging'){
-          verdict = '⚠️ '+age+' daga gömul — uppfærðu fljótlega';
-        } else if(st === 'stale'){
-          verdict = '🔴 '+age+' daga gömul — þarf uppfærslu';
-        } else {
-          verdict = '❔ Engin gögn / óþekkt staða';
-        }
-        const realLine = s.newest_real
-          ? `Nýjustu gögn: <b>${fmtDate(s.newest_real)}</b>`+(age!=null?` (${relDays(age)})`:'')
-          : `Nýjustu gögn: <b>—</b>`;
-        const syncLine = s.last_import ? `Síðast samstillt: ${relTime(s.last_import)}` : 'Síðast samstillt: óþekkt';
-        return `<div class="dg-srow">
+        const emailWarn = s.key==='email' && age != null && age >= 2;
+        const detail = [s.aukalina, emailWarn ? 'Sæktu Gmail í Bakenda með „Gmail úr skýi“. Fyrir @brunaholf.is þarf brúartölvuna.' : ''].filter(Boolean).map(x=>esc(x)).join('<br>');
+        const source = esc(s.label||s.key||'Ónefnd gagnalind');
+        const date = s.newest_real ? fmtDate(s.newest_real) : 'Óþekkt';
+        const sync = s.last_import ? relTime(s.last_import) : 'óþekkt';
+        return `<div class="dg-srow" data-status="${st}">
           <div class="dg-srow-top">
-            <span class="dg-dot ${st}" title="${esc(st)}"></span>
-            <span class="dg-srow-ico">${esc(s.icon||'')}</span>
-            <span class="dg-srow-label">${esc(s.label||s.key||'')}</span>
+            <span class="dg-srow-label">${source}</span>
+            <span class="dg-state">${names[st]}</span>
           </div>
-          <div class="dg-srow-real">${realLine}</div>
-          <div class="dg-srow-sync">${esc(syncLine)}</div>
-          ${s.aukalina ? `<div class="dg-srow-sync">${esc(s.aukalina)}</div>` : ''}
-          <div class="dg-srow-verdict ${st}">${verdict}</div>
+          <div class="dg-srow-real">Nýjustu gögn <b>${esc(date)}</b>${age==null?'':' · '+esc(relDays(age))}</div>
+          <div class="dg-srow-sync">Síðast samstillt ${esc(sync)}</div>
+          ${detail ? `<details class="dg-more"${emailWarn?' open':''}><summary aria-label="Nánar um ${source}">Nánar</summary><div>${detail}</div></details>` : ''}
         </div>`;
       }).join('');
       if(!sources.length) syncBox.innerHTML = '<div class="dg-loading">Engar gagnalindir.</div>';
       $meta.textContent = sources.length+' gagnalindir';
 
-      // ----- 📬 Email-pósthólf — áminning um hvaða pósthólf þarf að tengja -----
+      // ----- Pósthólf — áminning um hvaða pósthólf þarf að tengja -----
       // Sett sem systkini á eftir #dg-sync (ekki inni í grid-inu).
       const mailHostId = 'dg-mailboxes';
       let mailHost = document.getElementById(mailHostId);
@@ -376,8 +367,8 @@ async function renderDagurinn(t){
             <span class="dg-mbox-stat">${line}</span>
           </div>`;
         }).join('');
-        mailHost.innerHTML = '<h3 class="dg-h3" style="margin-top:16px">📬 Email-pósthólf '
-          + '<span class="dg-note">— hvaða pósthólf eru tengd</span></h3>'
+        mailHost.innerHTML = '<h3 class="dg-h3" style="margin-top:16px">Pósthólf '
+          + '<span class="dg-note"></span></h3>'
           + '<div class="dg-mbox-grid">'+rows+'</div>';
       } else if(mailHost){
         mailHost.remove();
@@ -385,6 +376,7 @@ async function renderDagurinn(t){
     }catch(e){
       if(farinn()) return;
       syncBox.innerHTML = '<div class="dg-err">Villa: '+esc(e.message||e)+'</div>';
+      document.getElementById('dg-counts').replaceChildren();
       $meta.textContent = 'Villa við samstillingu';
     }
 
@@ -396,7 +388,7 @@ async function renderDagurinn(t){
     try{
       const recs = [];
       // Uppfærslu-ábendingar úr ferskleika
-      sources.filter(s=>s.status==='aging' || s.status==='stale').forEach(s=>{
+      sources.filter(s=>s.status==='aging' || s.status==='stale' || (s.key==='email' && s.age_days>=2)).forEach(s=>{
         const when = s.newest_real ? relTime(s.newest_real) : (s.last_import ? relTime(s.last_import) : 'óþekkt');
         // 2026-07-30: vísanir uppfærðar á LIFANDI leiðirnar (sync-úttekt).
         // Gamla sjálfgefna vísunin benti á Drive-xlsx leiðina sem er RETIRED
@@ -428,6 +420,8 @@ async function renderDagurinn(t){
 
       if(recs.length){
         recoBox.innerHTML = '<ul class="dg-list">'+recs.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+      } else if(!sources.length || sources.some(s=>s.status!=='fresh')){
+        recoBox.innerHTML = '<div class="dg-loading">Ekki tókst að staðfesta stöðu allra gagnalinda.</div>';
       } else {
         recoBox.innerHTML = '<div class="dg-ok">✓ Allt í góðu — engar aðgerðir í bið.</div>';
       }

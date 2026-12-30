@@ -231,10 +231,11 @@ async function renderKrofuyfirlit(t){
 
   $view.innerHTML = `
     <div class="kyf-wrap">
+      <button class="kyf-mobile kyf-tools-toggle" type="button" aria-expanded="false">Verkfæri</button>
       <div class="kyf-head">
         <div>
           <div class="boss-kicker">Innheimta · ${FULLMON[_now.getMonth()]} ${_now.getFullYear()}</div>
-          <h1 class="boss-h1" style="margin-top:6px">Kröfu yfirlit</h1>
+          <h1 class="boss-h1" style="margin-top:6px">Kröfuyfirlit</h1>
           <div class="boss-sub" id="kyf-meta">Þrepaskipt kröfu-yfirlit — ógreitt → ósent → tími eftir · Sækir…</div>
           <div class="boss-meta" id="kyf-fresh">Síðasta uppfærsla: …</div>
         </div>
@@ -267,6 +268,7 @@ async function renderKrofuyfirlit(t){
 
       <div class="boss-panel kyf-toolbar kyf-print-hide">
         <input class="kyf-search boss-field" type="search" placeholder="Leita (viðskiptavinur · kt · R-nr)…">
+        <button class="kyf-mobile kyf-pick" type="button" aria-pressed="false" title="Velja kröfur í PDF-pakka">PDF-val</button>
         <div class="boss-seg kyf-vfs">
           ${[['company','🏢 Fyrirtæki'],['all','Allt'],['t1','Ógreitt'],['likely','🏦 Líklega greitt'],['t2','Ósent'],['t3','Áunnið'],['greitt','✅ Greitt']].map(([k,label])=>
             `<button class="kyf-vf${k==='company'?' active':''}" data-vf="${k}" type="button">${label}</button>`).join('')}
@@ -330,6 +332,23 @@ async function renderKrofuyfirlit(t){
     </div>`;
 
   // Group flat tier-3 rows into debtor-cards { customer, kt, invoices, outstanding_kr, oldest_due }.
+  // Farsímasýn sýnir sömu aðgerðir og PDF-val og tölvusýn. Ekki endurteikna listann
+  // þegar skipt er um sýn, svo opnar raðir og óvistaður punktur haldist.
+  const mobileWrap = $view.querySelector('.kyf-wrap');
+  const toolsBtn = mobileWrap.querySelector('.kyf-tools-toggle');
+  toolsBtn.onclick = () => {
+    const open = mobileWrap.classList.toggle('kyf-tools-open');
+    toolsBtn.setAttribute('aria-expanded', String(open));
+    toolsBtn.textContent = open ? 'Loka' : 'Verkfæri';
+  };
+  const pickBtn = mobileWrap.querySelector('.kyf-pick');
+  function showPick(show){
+    mobileWrap.classList.toggle('kyf-picking', show);
+    pickBtn.setAttribute('aria-pressed', String(show));
+    pickBtn.textContent = show ? 'Ljúka vali' : 'PDF-val';
+  }
+  pickBtn.onclick = () => showPick(!mobileWrap.classList.contains('kyf-picking'));
+
   function groupTier3(rows){
     const by = new Map();
     for(const r of rows){
@@ -1052,6 +1071,7 @@ async function renderKrofuyfirlit(t){
       <div class="ky-invrow${tier===2?' ky-t2':''}">
         <div class="ky-row${lp?' ky-likely':''}" data-key="${esc(inv.inv_key)}"${(inv._hidden||inv._done)?' style="opacity:.5"':''}>
           ${pakkiHak(inv, inv.bidur_porun?2:tier)}${t2chk||''}<span class="ky-caret2">▸</span>${kyStadaPilla(kyStada(inv, tier))}
+          <button class="kyf-mobile ky-more" type="button" aria-expanded="false" aria-label="Sundurliðun og aðgerðir"></button>
           <div class="ky-main">
             <div class="ky-ws"><span class="n">${rnum}</span>${mtagHtml}${perHtml}${tier===1?agingPill(inv.days_overdue):(tier===2&&inv.gamalt?aldursPilla(inv.work_month):'')}</div>
             <div class="ky-sub">${gj}${sub}</div>
@@ -1060,6 +1080,7 @@ async function renderKrofuyfirlit(t){
             ${sendPdfLine}
             ${reikPdfLine}
             ${tillagaHtml(inv)}
+            <span class="kyf-mobile ky-note-preview"></span>
             ${noteInline}
           </div>
           ${tier===2?'<span style="flex:1 1 0;min-width:0"></span>':''}
@@ -1991,8 +2012,10 @@ async function renderKrofuyfirlit(t){
 
     // Collapsible cards: click header toggles its invoice rows + caret.
     listEl.querySelectorAll('.ky-card-head').forEach(h=>{
+      h.setAttribute('aria-expanded', String(h.nextElementSibling.style.display !== 'none'));
       const toggle = ()=>{ const rowsEl = h.nextElementSibling; const car = h.querySelector('.ky-caret');
         if(!rowsEl) return; const open = rowsEl.style.display==='none';
+        h.setAttribute('aria-expanded', String(open));
         rowsEl.style.display = open?'block':'none'; if(car) car.textContent = open?'▾':'▸'; };
       h.addEventListener('click', e=>{ if(e.target.closest('.ky-greid-btn, .ky-wsm, .ky-name-lk')) return; toggle(); });
       h.addEventListener('keydown', e=>{ if(e.target.closest('.ky-greid-btn, .ky-wsm, .ky-name-lk')) return; if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle(); } });
@@ -2012,20 +2035,28 @@ async function renderKrofuyfirlit(t){
     }));
     // Feature 1 — smellur á röð opnar/lokar sundurliðun (ekki á reit/aðgerð).
     listEl.querySelectorAll('.ky-row').forEach(r=>r.addEventListener('click',(e)=>{
-      if(e.target.closest('.ky-act, .ky-note, input, button')) return;
+      if(e.target.closest('.ky-act, .ky-note, input, button:not(.ky-more), a')) return;
       const wrap = r.closest('.ky-invrow'); if(!wrap) return;
       const det = wrap.querySelector('.ky-detail'); if(!det) return;
       const open = det.style.display==='none';
       det.style.display = open ? 'block' : 'none';
       wrap.classList.toggle('open', open);
+      r.querySelector('.ky-more').setAttribute('aria-expanded', String(open));
+      if(open && r.querySelector('.ky-note')) growNote(r.querySelector('.ky-note'));
     }));
     // Feature 2 — minnispunktur vistast á blur/change (í krofur_yfirlit_meta).
+    function growNote(inp){
+      if(!inp.clientWidth) return;
+      inp.style.height='auto';
+      inp.style.height=Math.max(inp.scrollHeight,18)+'px';
+    }
     listEl.querySelectorAll('.ky-note').forEach(inp=>{
       const stop = e=>e.stopPropagation();
       inp.addEventListener('click', stop);
       inp.addEventListener('mousedown', stop);
       // Vex með textanum (textarea) — hæð = scrollHeight; keyrt strax fyrir vistaða punkta.
-      const grow = ()=>{ inp.style.height='auto'; inp.style.height = Math.max(inp.scrollHeight, 18)+'px'; };
+      const preview = inp.closest('.ky-row').querySelector('.ky-note-preview');
+      const grow = ()=>{ preview.textContent = inp.value.trim(); growNote(inp); };
       grow();
       inp.addEventListener('input', grow);
       inp.addEventListener('keydown', e=>{
@@ -2673,7 +2704,7 @@ async function renderKrofuyfirlit(t){
   const pkShare = $view.querySelector('.kyf-pk-share');
   if(pkShare) pkShare.addEventListener('click', ()=>{ if(pakkiNidurst && pakkiNidurst.ok && window.bhKrofuPakki) window.bhKrofuPakki.deila(pakkiNidurst.blob, pakkiNidurst.filename); });
   const pkClear = $view.querySelector('.kyf-pk-clear');
-  if(pkClear) pkClear.addEventListener('click', ()=>{ pakkiVal.clear(); pakkiHreinsaNidurstodu(); renderList(); updatePakkiBar(); });
+  if(pkClear) pkClear.addEventListener('click', ()=>{ showPick(false); pakkiVal.clear(); pakkiHreinsaNidurstodu(); renderList(); updatePakkiBar(); });
   // „👤 Ég" — hver notandinn er (skráð á vinnuflæði-skref). Smellur → breyta.
   const meBtn = $view.querySelector('.kyf-me');
   const KY_TEAM = ['Annþór','Agnar','Hákon']; // 28.12.2026: Andri og Elías eru hættir (Agnar)
