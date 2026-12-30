@@ -31,7 +31,7 @@ global.fetch = async (url, init = {}) => {
     const b = JSON.parse(init.body), fra = Number(b.cursor || 0);
     return svar({ objects: f.slice(fra, fra + 2), folders: [], hasNext: fra + 2 < f.length, nextCursor: String(fra + 2) });
   }
-  if (u.includes('/storage/v1/object/list/')) return svar((s.fotur[u.split('/list/')[1]] || {})[JSON.parse(init.body).prefix] || []);
+  if (u.includes('/storage/v1/object/list/')) { const f = s.fotur[u.split('/list/')[1]]; return f === null ? svar({}, 544) : svar((f || {})[JSON.parse(init.body).prefix] || []); }
   if (u.includes('/storage/v1/object/')) return svar({});
   if (u.includes('/rest/v1/app_settings')) return svar([{ settings: {} }]);
   if (u.includes('/rest/v1/efnislisti_documents')) return svar([]);
@@ -182,4 +182,37 @@ test('laust pláss í Drive stendur í keyrsluskránni þótt allt gangi', async
   assert.match(s.keyrslur[0].detail, /laust í Drive: 20\.0 GB/);
   await keyra({ laust: null });
   assert.match(s.keyrslur[0].detail, /laust í Drive: óþekkt/);
+});
+
+// ── Stóru frumgagnaföturnar (30.12.2026): postur-vidhengi og skraning ──
+const stor = (n, forskeyti) => margar(n).map((x) => ({ ...x, name: forskeyti + x.name, metadata: { size: 16 * 1024 ** 2 } }));   // 64 skrár = 1 GB
+const MED_STORUM = { ...GRUNN, 'postur-vidhengi': { '': stor(32, 'v') }, skraning: { '': stor(160, 's') }, turbopaint: { '': stor(2, 't') } };
+const fjoldi = () => s.skrad.reduce((o, x) => ({ ...o, [x.bucket]: (o[x.bucket] || 0) + 1 }), {});
+
+test('viðhengi úr pósti og Skráning fara með, aftast, en TurboPaint ekki', async () => {
+  await keyra({ fotur: MED_STORUM, laust: 20 * GB });
+  assert.deepStrictEqual(fjoldi(), { kostnadur: 1, samningar: 1, 'postur-vidhengi': 32, skraning: 160 });
+  assert.deepStrictEqual([...new Set(s.skrad.map((x) => x.bucket))].slice(-2), ['postur-vidhengi', 'skraning']);
+  assert.strictEqual(s.keyrslur[0].status, 'success');
+  assert.ok(!s.kall.some((k) => k.includes('turbopaint')));
+});
+
+test('stóru föturnar bíða nema tvöföld stærð þess sem eftir er sé laus; hinar afritast eins og áður', async () => {
+  const r = await keyra({ fotur: MED_STORUM, laust: 5.9 * GB });          // 3 GB bíða → 6 GB þarf
+  assert.deepStrictEqual(fjoldi(), { kostnadur: 1, samningar: 1 });
+  assert.strictEqual(r.remaining, 192);
+  assert.strictEqual(s.keyrslur[0].status, 'error');
+  assert.match(s.keyrslur[0].detail, /eftir: postur-vidhengi 32, skraning 160 · 192 bíða vegna pláss í Drive · laust í Drive: 5\.9 GB/);
+  await keyra({ fotur: MED_STORUM, laust: null });
+  assert.deepStrictEqual(fjoldi(), { samningar: 1 }, 'óþekkt pláss: aðeins grunnföturnar');
+  // Það sem er komið telst ekki með: þegar aðeins hálft GB er eftir dugar sama pláss.
+  await keyra({ fotur: MED_STORUM, laust: 5.9 * GB, adur: stor(160, 's').map((x) => ({ bucket: 'skraning', path: x.name })) });
+  assert.deepStrictEqual(fjoldi(), { kostnadur: 1, samningar: 1, 'postur-vidhengi': 32 });
+});
+
+test('náist ekki að lista eina fötu halda hinar áfram og það er sagt frá', async () => {
+  await keyra({ fotur: { ...MED_STORUM, skraning: null }, laust: 20 * GB });
+  assert.deepStrictEqual(fjoldi(), { kostnadur: 1, samningar: 1, 'postur-vidhengi': 32 });
+  assert.strictEqual(s.keyrslur[0].status, 'error');
+  assert.match(s.keyrslur[0].detail, /náði ekki að lista: skraning \(list 544\)/);
 });

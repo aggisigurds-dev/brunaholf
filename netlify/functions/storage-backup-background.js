@@ -13,8 +13,9 @@
 //
 // 16.12.2026 (verk a56fdd5f): skjalaföturnar eru gengnar í heild (Storage list), ekki aðeins slóðirnar sem
 // grunnurinn vísar á. Slóðirnar úr grunninum fylgja áfram með svo dauðir vísar sjáist. Undirskriftamyndir í
-// samningar eru ekki afritaðar. Stóru mynda- og gagnasöfnin (turbopaint, skraning, work3d, reference-images,
-// postur-vidhengi) eru ekki hér: þau þurfa ákvörðun um pláss.
+// samningar eru ekki afritaðar. turbopaint, work3d og reference-images eru ekki hér (turbopaint má endurgera).
+// 30.12.2026: postur-vidhengi og skraning (um 5,4 GB af frumgögnum) bættust við, aftast. Þær eru aðeins afritaðar þegar
+// tvöföld stærð þess sem eftir er af þeim er laus í Drive; annars bíða þær og keyrsluskráin segir frá.
 // Drive deilir kvóta með Gmail: viðbótarföturnar eru aðeins afritaðar meðan meira en VARASJODUR er laus.
 //
 // 24.12.2026: ein skrá í einu náði um 190 skrám á nóttu; 6.150 biðu og keyrslan sagðist græn. Nú eru SAMHLIDA skrár teknar
@@ -30,8 +31,9 @@ const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 const ROOT_FOLDER_NAME = 'Slökkvitæki – skjöl backup';
 const GRUNNFOTUR = ['samningar', 'efnislisti-pdf'];          // alltaf, eins og áður
+const STORFOTUR = ['postur-vidhengi', 'skraning'];
 const VIDBOTARFOTUR = ['kostnadur', 'verkbord-files', 'verkstadir', 'verkefnalisti', 'vasinn', 'payday-skjol',
-  'verkdagbok', 'eydublod', 'gatt', 'skjaladropp', 'skjalarinn', 'thjonustubeidni-attachments'];
+  'verkdagbok', 'eydublod', 'gatt', 'skjaladropp', 'skjalarinn', 'thjonustubeidni-attachments', ...STORFOTUR];
 const FOTUROD = ['kostnadur', 'payday-skjol', 'samningar', 'efnislisti-pdf'];   // þessar fyrst, svo hinar
 const VARASJODUR = 5 * 1024 ** 3;     // bæti í Drive sem verða að standa laus
 const MAX_PER_RUN = 3000;             // safety cap per invocation
@@ -82,6 +84,8 @@ exports.handler = async (event) => {
     const moppur = {};   // ein sókn per fötu, annars yrðu til tvær möppur þegar tvær skrár byrja samtímis
     const mappa = (bucket) => moppur[bucket] || (moppur[bucket] = ensureFolder(drive, bucket, rootId).catch((e) => { delete moppur[bucket]; throw e; }));
     let laust = await drivePlass(drive);   // null = óþekkt → aðeins grunnföturnar
+    const storEftir = pending.reduce((n, w) => n + (STORFOTUR.includes(w.bucket) ? w.size || 0 : 0), 0);
+    const storBida = !(laust != null && laust >= 2 * storEftir);
 
     // 4) Copy each pending object: download from Supabase → upload to Drive → log.
     // 16.11.2026: keyrslan sagði aðeins „6 villur" hverja nótt frá 11.11 og enginn vissi hvaða skrár. Þær voru sex
@@ -108,6 +112,7 @@ exports.handler = async (event) => {
         if (iVinnslu && iVinnslu + staerd > MINNI_HAMARK) { await klukka.sofa(200); continue; }
         naest++;
         if (!GRUNNFOTUR.includes(item.bucket) && !(laust != null && laust - iVinnslu - staerd > VARASJODUR)) { plassStopp++; continue; }
+        if (storBida && STORFOTUR.includes(item.bucket)) { plassStopp++; continue; }
         iVinnslu += staerd;
         try { await afrita(item); } catch (e) {
           if (e && e.haetta) haett = haett || e.haetta;
