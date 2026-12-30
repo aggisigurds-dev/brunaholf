@@ -26,7 +26,7 @@ export function movements({docs=[],sales=[],bank=[],local=[]}){
  const signature=(no,date,value)=>[String(no||'').replace(/^0+(?=\d)/,''),date,Number(value)].join('|')
  const index=new Map()
  for(const f of docs){
-  const x={type:'Kaup',name:f.seljandi,kt:f.seljandi_kt,date:f.dags,no:f.reikningsnr,amount:f.upphaed,currency:curr(f),doc:f.id,label:f.tegund==='kreditreikningur'?'Kreditreikningur':f.tegund==='kvittun'?'Kvittun':'Reikningur'}
+  const x={type:'Kaup',name:f.seljandi,kt:f.seljandi_kt,date:f.dags,no:f.reikningsnr,amount:f.upphaed,currency:curr(f),doc:f.id,note:f.samantekt||f.vorur||'',goods:f.vorur||'',vegna:f.vegna||'',tilvisun:f.tilvisun||'',label:f.tegund==='kreditreikningur'?'Kreditreikningur':f.tegund==='kvittun'?'Kvittun':'Reikningur'}
   const k=signature(x.no,x.date,x.amount)
   if(!index.has(k))index.set(k,[])
   index.get(k).push(x);items.push(x)

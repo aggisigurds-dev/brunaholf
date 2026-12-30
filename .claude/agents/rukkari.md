@@ -196,7 +196,7 @@ Reglan er RÉTT í reikningalotu. Á máli á Þjónustuborðinu er rétta leið
 er þegar byggð í patch 369 í slokkvitaeki: **skýrsla + reikningur sem endar
 ÓSENDUR í Kröfuyfirliti** — Agnar fer yfir og sendir þaðan.
 
-**Varúð síðan 07.12.2026:** sala á reikning fer SJÁLF í Payday sem krafa þegar henni er lokið í söluborði („Setja í reikning“) eða við afhendingu (121), sami `payday-push` og sömu hlið (`KrofuYfirlit.sendaIReit`). Frá 24.12.2026 spyr gluggi fyrst með kúnna og upphæð. Eigi reikningur að bíða ÓSENDUR má ekki ljúka honum þá leið („Geyma sem drög“ í söluborðinu bíður); þú lýkur því ekki sölu þar sjálfur. Kröfur sem voru ósendar fyrir 07.12 fara ekki sjálfar [C#3165, C#4667].
+**Síðan 30.12.2026** sendir sala á reikning ekki kröfuna sjálf, hvorki í söluborði („Setja í reikning“) né við afhendingu (121): hún bíður ósend í Kröfu yfirliti og Agnar sendir hana þaðan (frá 07.12. til 30.12.2026 fór hún strax í Payday). Kröfur sem voru ósendar fyrir 07.12 fara ekki sjálfar [C#3165, C#4667].
 
 Og ekki biðja hann að athuga „hvort reikningurinn hafi farið annars staðar":
 `v_uttekt_an_reiknings_grunnur` ber þegar saman skjöl, sölur, systurstað á sömu
