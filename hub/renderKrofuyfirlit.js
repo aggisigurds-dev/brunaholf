@@ -901,7 +901,7 @@ async function renderKrofuyfirlit(t){
         ${false&&rv?wfBtn('rev','review','👔','Yfirferð','var(--blue-deep)',rvOn?'Taka úr yfirferð (afturkalla beiðni)':'Senda Efnislistann í yfirferð til yfirmanns (birtist í The Big Boss appinu)',rvOn):''}
         ${wfBtn('conf','confirm','✓','Staðfest','var(--green)',conf?'Staðfest — smelltu aftur til að af-staðfesta':'Staðfesta',conf)}
         ${withCap(wfBtn('send','send','📤',inv.sent?'Sent í bókun':'Senda í bókun','var(--green)',inv.sent?'Þegar sent í bókun':'Senda skjölin á bókarann — þú velur hvaða skjöl fara með',!!inv.sent), estCap)}
-        ${wfBtn('mark','sentmark','📨','Krafa send','var(--green)',sentMarked(inv)?('Krafa merkt send'+(inv.done_by?' af '+esc(inv.done_by):'')+(inv.done_at?' '+fmtDate(inv.done_at):'')+' — smelltu til að afmerkja (vistast fyrir allar tölvur)'):'Merkja að krafan sé send — verður grænt og vistast fyrir allar tölvur',sentMarked(inv))}
+        ${wfBtn('mark','sentmark','📨','Krafa send','var(--green)',sentMarked(inv)?('Krafa merkt send'+(inv.done_by?' af '+esc(inv.done_by):'')+(inv.done_at?' '+fmtDate(inv.done_at):'')+' — smelltu til að afmerkja (vistast fyrir allar tölvur)'):'Stofna drög í Payday, senda kröfu eða merkja aðeins að hún sé send',sentMarked(inv))}
       </span>
       ${rvHtml}
     </span>`;
@@ -917,7 +917,9 @@ async function renderKrofuyfirlit(t){
     : c.tegund==='annar_greidandi' ? 'sama upphæð en annar greiðandi: '+c.customer
     : (c.munur>0?'+':'−')+fmtKr(Math.abs(c.munur))+' miðað við drögin';
   function tillagaHtml(inv){
-    return (inv.tillogur||[]).map(c=>{
+    const pd = inv.wf && inv.wf.payday;
+    const iPayday = pd ? '<div class="ky-till ky-till-drog">'+(pd.stada==='DRAFT' ? '📝 Drög stofnuð í Payday '+dagStutt(pd.at)+'. Kláraðu þau í Payday.' : '📨 Krafa send úr kerfinu '+dagStutt(pd.at)+(pd.nr?' · R-'+esc(pd.nr):''))+'</div>' : '';
+    return iPayday + (inv.tillogur||[]).filter(c=>!(pd && c.tegund==='payday_drog')).map(c=>{
       if(c.tegund==='payday_drog') return '<div class="ky-till ky-till-drog">📝 Komið í Payday sem drög ('+fmtKr(c.amount)+') en ekki sent — parast þegar bókarinn sendir reikninginn.</div>';
       const drog = [inv.inv_key, ...(c.med||[]).map(m=>m.draft)];
       return '<div class="ky-till"><span>💡 Payday <b>R-'+esc(c.tilvisun)+'</b> · '+fmtKr(c.amount)+' · '+dagStutt(c.utgafudagur||c.gjalddagi)+' · '+esc(porunSkyring(c))+'</span>'
@@ -2294,6 +2296,23 @@ async function renderKrofuyfirlit(t){
         // 05.09.2026 (Agnar: „not synced between computers“): merkið býr í krofur_yfirlit_meta.done
         // á þjóninum — sama leið og Staðfest/Sent — ekki lengur í state.ui (sem hver tölva yfirskrifaði).
         const on = !sentMarked(iv); const by = bhMe();
+        // 30.12.2026 (Agnar: „tengja payday inn á brunaholf líka"): drög úr Gerð reikninga fara héðan beint í Payday, sem drög eða
+        // send krafa (js/payday-senda.js → /api/payday-senda). „Merkja aðeins" er gamla merkið óbreytt; afmerking spyr einskis.
+        if(on && iv.worksite && iv.work_month && String(key).startsWith('draftinv|') && typeof bhPaydayGluggi==='function'){
+          const ws=iv.worksite, wm=iv.work_month;
+          let skjol = EFDOCS[ws+'|'+wm] || [];
+          try{ const fr = await fetch('/api/efnislisti-docs?worksite='+encodeURIComponent(ws)+'&month='+encodeURIComponent(wm), { cache:'no-store' }); const fj = fr.ok ? await fr.json() : null; if(fj && Array.isArray(fj.rows)) skjol = EFDOCS[ws+'|'+wm] = fj.rows; }catch(_){}
+          const val = await bhPaydayGluggi({ inv_key:key, upphaed:iv.amount, kt:iv.kt, titill:(iv.customer||ws)+' · '+wsDisp(ws)+' · '+wm, skjol: window.bhBokunSkjol.velja(skjol).skjol, by });
+          if(!val) return;
+          if(val.stofnad){
+            const s = val.stofnad, at = new Date().toISOString();
+            wfPatchLocal(key, { sent:true, sent_at:at, sent_by:by, wf:Object.assign({}, iv.wf, { payday:{ id:s.id, nr:s.nr, stada:s.ham==='krafa'?'SENT':'DRAFT', at, by } }) });
+            renderList();
+            kyTilkynna((s.ham==='krafa' ? '✓ Krafan er send'+(s.nr?' · R-'+s.nr:'')+(s.netfang?' · póstur á '+s.netfang:'')+(s.an_rafraens?' · án rafræns reiknings, móttakandinn tekur ekki við honum':'') : '✓ Drögin eru í Payday. Ekkert fór til viðskiptavinarins.')+(s.ath?' '+s.ath:''), !!s.ath);
+            fetch('/api/payday-pull').then(r=>{ if(r.ok) load(true); }).catch(()=>{});   // ný krafa parast við drögin strax
+            return;
+          }
+        }
         iv.done = on; iv.done_by = on ? (by||null) : null; iv.done_at = on ? new Date().toISOString() : null;
         if(SENTMARK[key]) delete SENTMARK[key];
         b.classList.toggle('on', on);

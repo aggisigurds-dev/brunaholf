@@ -1,0 +1,315 @@
+// payday-senda.js — drög í Kröfu yfirliti → reikningur í Payday Brunahólfs (30.12.2026, Agnar: „geturðu reynt að tengja
+// payday inn á brunaholf líka"). Áður sló bókarinn hvern reikning inn eftir pósti („Senda í bókun").
+//
+//   POST /api/payday-senda  { action:'athuga', inv_key, upphaed, kt }
+//        → les aðeins: greiðandi, upphæð, dagsetningar, hvað fer hvert, viðvaranir og það sem stöðvar. Stofnar ekkert.
+//   POST /api/payday-senda  { action:'stofna', ham:'drog'|'krafa', inv_key, upphaed, kt, dags, gjalddagi, eindagi, skjol:[drive_file_id], by }
+//        drog  = DRAFT í Payday. Ekkert fer til viðskiptavinarins; reikningurinn er kláraður í Payday.
+//        krafa = SENT: krafa í banka, rafrænn reikningur og póstur eftir stillingum viðskiptavinarins í Payday.
+//
+// Sniðið er það sem bókarinn notar (mælt á R-384 til R-408): EIN lína „Útseld vinna og efni" án vsk, tilvísun = tilvísun
+// greiðanda eða verkstaðurinn, texti „Sjá sundurliðun í fylgiskjölum / Vegna …", dagsett á mánaðarlok verksins.
+//
+// TVÍRUKKUN er hættan: bókarinn getur verið búinn að skrá sama mánuð. Því er (1) drögin tekin frá í app_kv (einkvæmur lykill),
+// (2) gáð BEINT í Payday að sama greiðanda og sömu upphæð frá upphafi verkmánaðar, og (3) óvíst svar (tenging slitnar, 5xx)
+// losar ekki frátektina, svo næsta tilraun gáir fyrst. Náist ekki að gá fer ekkert.
+'use strict';
+const pull = require('./payday-pull.js');
+
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const FRATEKT_MS = 3 * 60 * 1000;
+const LINA = 'Útseld vinna og efni';
+
+class Villa extends Error { constructor(status, message, gate) { super(message); this.status = status; this.gate = gate; } }
+const tolur = (s) => String(s == null ? '' : s).replace(/\D/g, '');
+const kr = (n) => Math.round(Number(n) || 0).toLocaleString('de-DE') + ' kr';
+const dagur = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) && !isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s ? s : null);
+const baetaDogum = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+const manadarlok = (m) => { const [a, b] = m.split('-').map(Number); return new Date(Date.UTC(a, b, 0)).toISOString().slice(0, 10); };
+const ogilt = (s) => /^(cancel|credit)/i.test(String(s || ''));
+
+async function sb(slod, opts = {}) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/${slod}`, {
+    method: opts.method || 'GET',
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'content-type': 'application/json', ...(opts.prefer ? { Prefer: opts.prefer } : {}) },
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  if (!r.ok) throw Object.assign(new Villa(502, `Gagnagrunnur: ${slod.split('?')[0]} ${r.status}`), { http: r.status });
+  return r.json().catch(() => null);
+}
+
+async function payday(slod, opts = {}) {
+  const token = await pull.getAccessToken();
+  const haus = { Accept: 'application/json', Authorization: `Bearer ${token}`, 'Api-Version': pull.API_VERSION };
+  const form = opts.body && typeof FormData !== 'undefined' && opts.body instanceof FormData;
+  if (opts.body && !form) haus['Content-Type'] = 'application/json';
+  return fetch(pull.API_BASE + slod, { method: opts.method || 'GET', headers: haus, body: opts.body ? (form ? opts.body : JSON.stringify(opts.body)) : undefined, signal: AbortSignal.timeout(opts.frestur || 15000) });
+}
+
+function lesaLykil(lykill) {
+  const m = /^draftinv\|(.+)\|(\d{4}-(?:0[1-9]|1[0-2]))$/.exec(String(lykill || ''));
+  if (!m) throw new Villa(400, 'Aðeins drög úr Gerð reikninga fara í Payday héðan');
+  return { worksite: m[1], month: m[2] };
+}
+
+// Hrein föll (prófuð sér) ────────────────────────────────────────────────────────────────────────────────────────────
+function dagsetningar(month, idag) {
+  const dags = manadarlok(month);
+  const gjalddagi = dags > idag ? dags : idag;
+  return { dags, gjalddagi, eindagi: baetaDogum(gjalddagi, 15) };
+}
+
+/** Hvað stöðvar drögin, áður en Payday er spurt. Skilar kt greiðanda. */
+function metaDrog({ d, meta, kort, upphaed, kt }) {
+  if (d.payday_invoice_id != null) throw new Villa(409, 'Drögin hanga þegar á Payday-reikningi', 'tengt');
+  if (d.merged_into || ['void', 'skipped', 'merged', 'invoiced'].includes(String(d.status || ''))) throw new Villa(409, 'Þetta eru ekki opin drög (sameinuð, felld eða þegar reikningsfærð)', 'stada');
+  if (meta && (meta.paid || meta.done)) throw new Villa(409, 'Röðin er þegar merkt ' + (meta.paid ? 'greidd' : 'send'), 'stada');
+  if (/landssp[ií]tal|landsspital|nlsh/i.test(d.worksite_name) || (kort || []).some((k) => Number(k.retention_pct) > 0)) {
+    throw new Villa(409, 'Geymslufé dregst af þessu verki, svo upphæð draganna er ekki reikningsupphæðin. Reikninginn þarf að gera í Payday.', 'geymslufe');
+  }
+  const net = Math.round((Number(d.net_an_vsk) || 0) * 100) / 100, total = Math.round(Number(d.total_m_vsk) || 0);
+  if (!(net > 0) || !(total > 0)) throw new Villa(409, 'Drögin bera enga upphæð', 'upphaed');
+  if (Math.abs(net * 1.24 - total) > 1.5) throw new Villa(409, `Upphæðirnar stemma ekki: ${kr(net)} án vsk gera ${kr(net * 1.24)}, drögin segja ${kr(total)}. Vistaðu Efnislistann aftur.`, 'upphaed');
+  if (meta && meta.amount_override != null && Math.abs(Number(meta.amount_override) - total) > 1) throw new Villa(409, 'Upphæðinni var breytt handvirkt á röðinni og hún stemmir ekki við drögin', 'upphaed');
+  if (Math.abs(Number(upphaed) - total) > 1 || !Number.isFinite(Number(upphaed))) throw new Villa(409, `Drögin hafa breyst: þau eru nú ${kr(total)}. Endurhladdu síðuna.`, 'breytt');
+  const kts = [...new Set([tolur(d.kennitala), ...(kort || []).map((k) => tolur(k.kt_greidanda))].filter((x) => x.length === 10))];
+  if (!kts.length) throw new Villa(409, 'Kennitölu greiðanda vantar. Settu hana á með ✎ Greiðandi.', 'kt');
+  if (kts.length > 1 || (tolur(kt) && tolur(kt) !== kts[0])) throw new Villa(409, 'Drögin og verkstaðurinn bera ekki sömu kennitölu greiðanda. Lagaðu hana með ✎ Greiðandi.', 'kt');
+  return { net, total, kt: kts[0] };
+}
+
+const norm = (s) => String(s || '').normalize('NFC').toLowerCase().replace(/\s+/g, '');
+/** Reikningar í Payday sem gætu verið sami reikningur. sami = stöðvar, skyldir = viðvörun. */
+function finnaTvitak(listi, { kt, total, tilvisun, worksite }) {
+  const lifandi = (listi || []).filter((i) => i && !ogilt(i.status) && tolur((i.customer || {}).ssn) === kt && Number(i.amountIncludingVat) > 0);
+  const sami = lifandi.find((i) => Math.abs(Number(i.amountIncludingVat) - total) <= 2) || null;
+  const heiti = [tilvisun, worksite].filter(Boolean).map(norm);
+  return { sami, skyldir: lifandi.filter((i) => i !== sami && heiti.includes(norm(i.reference))) };
+}
+
+function smidaReikning({ net, vidskiptavinur, tilvisun, worksite, ham, dags, gjalddagi, eindagi }) {
+  const krafa = ham === 'krafa';
+  return {
+    customer: { id: vidskiptavinur.id },
+    description: 'Sjá sundurliðun í fylgiskjölum\nVegna ' + [tilvisun, worksite].filter((x, i, a) => x && a.indexOf(x) === i).join(', '),
+    reference: tilvisun || worksite,
+    invoiceDate: dags, dueDate: gjalddagi, finalDueDate: eindagi, currencyCode: 'ISK',
+    status: krafa ? 'SENT' : 'DRAFT',
+    createClaim: true,
+    createElectronicInvoice: krafa && vidskiptavinur.rafraent,
+    sendEmail: krafa && !!vidskiptavinur.netfang,
+    lines: [{ description: LINA, quantity: 1, unitPriceExcludingVat: net, vatPercentage: 24, discountPercentage: 0 }],
+  };
+}
+
+// Payday: lestur ─────────────────────────────────────────────────────────────────────────────────────────────────────
+async function sidur(slod, lykill, mest) {
+  const ut = [];
+  for (let page = 1; page <= mest; page++) {
+    const r = await payday(`${slod}${slod.includes('?') ? '&' : '?'}perpage=100&page=${page}`);
+    const j = r.ok ? await r.json().catch(() => null) : null;
+    const a = Array.isArray(j) ? j : j && (j[lykill] || j.data || j.items);
+    if (!Array.isArray(a)) throw new Villa(502, 'Náði ekki að gá í Payday (' + r.status + '). Ekkert var stofnað, reyndu aftur.', 'payday');
+    ut.push(...a);
+    if (a.length < 100) return ut;
+  }
+  throw new Villa(502, 'Náði ekki að fara yfir allan listann í Payday. Ekkert var stofnað.', 'payday');
+}
+const reikningarFra = (fra) => sidur(`/invoices?dateFrom=${fra}`, 'invoices', 10);
+
+const mota = (c) => ({ id: c.id, nafn: c.name || '', netfang: String(c.email || '').trim(), rafraent: c.sendElectronicInvoices === true });
+async function finnaVidskiptavin(kt) {
+  const [v] = await sb(`payday_vidskiptavinir?ssn=eq.${kt}&select=payday_id`);
+  if (v && v.payday_id) {
+    const r = await payday('/customers/' + encodeURIComponent(v.payday_id));
+    const c = r.ok ? await r.json().catch(() => null) : null;
+    if (c && c.id && tolur(c.ssn) === kt) return mota(c);
+  }
+  const c = (await sidur('/customers', 'customers', 10)).find((x) => tolur(x.ssn) === kt && !x.archived);
+  return c ? mota(c) : null;
+}
+async function stofnaVidskiptavin(kt, d) {
+  const r = await payday('/customers', { method: 'POST', body: { ssn: kt, name: d.customer_name || undefined, email: String(d.netfang || '').split(/[,;]/)[0].trim() || undefined, language: 'is' } });
+  const c = await r.json().catch(() => null);
+  if (!r.ok || !c || !c.id) throw new Villa(502, 'Payday gat ekki stofnað viðskiptavininn (' + r.status + '). Enginn reikningur var stofnaður.', 'payday');
+  if (tolur(c.ssn) !== kt) throw new Villa(502, 'Payday skilaði viðskiptavini með aðra kennitölu. Enginn reikningur var stofnaður.', 'payday');
+  return mota(c);
+}
+
+async function undirbua(body) {
+  const { worksite, month } = lesaLykil(body.inv_key);
+  const e = encodeURIComponent;
+  const [[d], [meta], kort] = await Promise.all([
+    sb(`invoice_drafts?worksite_name=eq.${e(worksite)}&work_month=eq.${e(month)}&select=*`),
+    sb(`krofur_yfirlit_meta?inv_key=eq.${e(body.inv_key)}&select=*`),
+    sb(`customer_worksite_map?worksite_name=eq.${e(worksite)}&select=kt_greidanda,tilvisun,retention_pct`),
+  ]);
+  if (!d) throw new Villa(404, `Drög finnast ekki: ${worksite} ${month}`);
+  const { net, total, kt } = metaDrog({ d, meta, kort, upphaed: body.upphaed, kt: body.kt });
+  const tilvisun = String(d.tilvisun || '').trim() || String(((kort || []).find((k) => k.tilvisun) || {}).tilvisun || '').trim() || null;
+  return { d, meta: meta || null, worksite, month, net, total, kt, tilvisun };
+}
+
+/** Er reikningurinn þegar til? Spyr Payday sjálft, ekki spegilinn. */
+async function gaIPayday(u) {
+  const fyrri = u.meta && u.meta.wf_state && u.meta.wf_state.payday;
+  if (fyrri && fyrri.id) {
+    const r = await payday('/invoices/' + encodeURIComponent(fyrri.id));
+    if (r.status !== 404) {
+      const i = r.ok ? await r.json().catch(() => null) : null;
+      if (!i) throw new Villa(502, 'Náði ekki að gá í Payday (' + r.status + '). Ekkert var stofnað, reyndu aftur.', 'payday');
+      if (!ogilt(i.status)) throw new Villa(409, `Þessi drög eru þegar í Payday (${i.number ? 'R-' + i.number : 'drög'}).`, 'til');
+    }
+  }
+  const manudir = (Array.isArray(u.d.merged_from) ? u.d.merged_from : []).map((x) => (String(typeof x === 'string' ? x : (x && (x.work_month || x.month)) || '').match(/\d{4}-\d{2}/) || [])[0]).filter(Boolean);
+  const fra = [u.month, ...manudir].sort()[0] + '-01';
+  const t = finnaTvitak(await reikningarFra(fra), u);
+  if (t.sami) {
+    const drog = /^draft/i.test(String(t.sami.status || ''));
+    throw new Villa(409, `Reikningur á sama greiðanda og sömu upphæð er þegar til í Payday: ${t.sami.number ? 'R-' + t.sami.number : 'drög'}${drog ? ' (drög, ósend)' : ''}. Ekkert var stofnað.`, 'til');
+  }
+  return t.skyldir;
+}
+
+async function athuga(body) {
+  const u = await undirbua(body);
+  const [vidskiptavinur, skyldir] = await Promise.all([finnaVidskiptavin(u.kt), gaIPayday(u)]);
+  const vidvaranir = [];
+  if (u.meta && u.meta.sent) vidvaranir.push('Skjölin fóru í bókun ' + String(u.meta.sent_at || '').slice(0, 10).split('-').reverse().join('.') + '. Láttu bókarann vita, annars gæti hann skráð sama reikning.');
+  if (!(u.meta && u.meta.wf_state && u.meta.wf_state.confirmed)) vidvaranir.push('Röðin er ekki merkt Staðfest.');
+  for (const i of skyldir) vidvaranir.push(`${i.number ? 'R-' + i.number : 'Drög'} á sama verk er þegar í Payday (${kr(i.amountIncludingVat)}).`);
+  if (!vidskiptavinur) vidvaranir.push('Greiðandinn er ekki til í Payday og verður stofnaður.');
+  return {
+    ok: true, greidandi: (vidskiptavinur && vidskiptavinur.nafn) || u.d.customer_name, kt: u.kt, net: u.net, total: u.total,
+    tilvisun: u.tilvisun || u.worksite, netfang: vidskiptavinur ? vidskiptavinur.netfang : String(u.d.netfang || ''), rafraent: !!(vidskiptavinur && vidskiptavinur.rafraent),
+    vidvaranir, ...dagsetningar(u.month, new Date().toISOString().slice(0, 10)),
+  };
+}
+
+// Fylgiskjöl: Payday skjalfestir aðeins `attachment1`, svo fleiri en eitt PDF eru sameinuð í eitt.
+async function saekjaFylgiskjal(u, idar) {
+  if (!idar.length) return null;
+  const e = encodeURIComponent;
+  const til = await sb(`efnislisti_documents?worksite_name=eq.${e(u.worksite)}&work_month=eq.${e(u.month)}&select=drive_file_id,doc_type,title`);
+  const skjal = require('./skjal.js');
+  const pdf = [];
+  for (const id of idar) {
+    const s = (til || []).find((x) => x.drive_file_id === id);
+    if (!s || ['innra', 'payday_reikningur'].includes(s.doc_type)) throw new Villa(400, 'Skjalið tilheyrir ekki þessum drögum eða má ekki fara út', 'skjal');
+    const r = await skjal._innra({ httpMethod: 'GET', queryStringParameters: { id }, headers: {} });
+    const b = r && r.statusCode === 200 ? Buffer.from(r.body, 'base64') : null;
+    if (!b || b.subarray(0, 5).toString('latin1') !== '%PDF-') throw new Villa(502, `Náði ekki í skjalið „${s.title || 'skjal'}" sem PDF. Ekkert var stofnað.`, 'skjal');
+    pdf.push(b);
+  }
+  let bytes = pdf[0];
+  if (pdf.length > 1) {
+    const { PDFDocument } = require('pdf-lib');
+    const ut = await PDFDocument.create();
+    for (const b of pdf) { const inn = await PDFDocument.load(b); for (const s of await ut.copyPages(inn, inn.getPageIndices())) ut.addPage(s); }
+    bytes = Buffer.from(await ut.save());
+  }
+  return { bytes, nafn: `${u.worksite} - Efnislisti - ${u.month}.pdf`.replace(/[\\/:*?"<>|]/g, '-') };
+}
+
+// Frátekt: app_kv.key er einkvæmur, svo aðeins ein vél fær röðina. Eldri en 3 mín = tilraun sem dó; hún er yfirtekin og þá er gáð í Payday.
+const fratektLykill = (u) => 'payday_senda|' + u.d.id;
+async function takaFra(u, by) {
+  const at = new Date().toISOString(), value = { at, by: by || null };
+  try { await sb('app_kv', { method: 'POST', prefer: 'return=minimal', body: { key: fratektLykill(u), value, updated_at: at } }); return; }
+  catch (e) { if (e.http !== 409) throw e; }
+  const r = await sb(`app_kv?key=eq.${encodeURIComponent(fratektLykill(u))}&updated_at=lt.${encodeURIComponent(new Date(Date.now() - FRATEKT_MS).toISOString())}`, { method: 'PATCH', prefer: 'return=representation', body: { value, updated_at: at } });
+  if (!r || !r.length) throw new Villa(409, 'Þessi reikningur er þegar í vinnslu (eða svar vantaði frá Payday). Reyndu aftur eftir 3 mínútur.', 'fratekid');
+}
+const losa = (u) => sb(`app_kv?key=eq.${encodeURIComponent(fratektLykill(u))}`, { method: 'DELETE', prefer: 'return=minimal' }).catch(() => {});
+
+async function senda(reikningur, fylgiskjal) {
+  const ovist = (t) => Object.assign(new Villa(502, `Óvíst hvort reikningurinn varð til (${t}). Reyndu aftur eftir 3 mínútur: þá er fyrst gáð í Payday.`, 'ovist'), { ovist: true });
+  let r, txt;
+  // Tókinn er sóttur á undan: bregðist hann er víst að ekkert fór.
+  await pull.getAccessToken();
+  try {
+    let body = reikningur;
+    if (fylgiskjal) {
+      body = new FormData();
+      body.append('data', JSON.stringify(reikningur));
+      body.append('attachment1', new Blob([fylgiskjal.bytes], { type: 'application/pdf' }), fylgiskjal.nafn);
+    }
+    r = await payday('/invoices', { method: 'POST', body, frestur: 20000 });
+    txt = await r.text();
+  } catch (e) { throw ovist('tengingin slitnaði'); }
+  if (r.status >= 500 || r.status === 408) throw ovist('Payday svaraði ' + r.status);
+  if (!r.ok) throw Object.assign(new Villa(502, `Payday hafnaði reikningnum (${r.status}): ${txt.slice(0, 300)}`, 'hafnad'), { txt });
+  let j = null; try { j = JSON.parse(txt); } catch (_) { /* neðar */ }
+  if (!j || !j.id) throw ovist('svarið var ólæsilegt');
+  return j;
+}
+
+async function stofna(body) {
+  const ham = body.ham === 'krafa' ? 'krafa' : body.ham === 'drog' ? 'drog' : null;
+  if (!ham) throw new Villa(400, 'ham vantar (drog eða krafa)');
+  const dags = dagur(body.dags), gjalddagi = dagur(body.gjalddagi), eindagi = dagur(body.eindagi);
+  if (!dags || !gjalddagi || !eindagi) throw new Villa(400, 'Dagsetningu vantar eða hún er ógild');
+  if (gjalddagi < dags || eindagi < gjalddagi) throw new Villa(400, 'Röð dagsetninga er röng: reikningsdagur, gjalddagi, eindagi');
+  if (eindagi < new Date().toISOString().slice(0, 10)) throw new Villa(400, 'Eindaginn er liðinn');
+  const by = body.by ? String(body.by).slice(0, 40) : null;
+  const idar = [...new Set(Array.isArray(body.skjol) ? body.skjol.map(String) : [])];
+  if (idar.length > 6) throw new Villa(400, 'Mest 6 skjöl');
+
+  const u = await undirbua(body);
+  await takaFra(u, by);
+  let losaMa = true;
+  try {
+    // Gáð EFTIR frátekt: önnur vél sem var rétt búin að stofna sést þá í listanum.
+    u.meta = (await sb(`krofur_yfirlit_meta?inv_key=eq.${encodeURIComponent(body.inv_key)}&select=*`))[0] || null;
+    await gaIPayday(u);
+    const fylgiskjal = await saekjaFylgiskjal(u, idar);
+    const vidskiptavinur = (await finnaVidskiptavin(u.kt)) || (await stofnaVidskiptavin(u.kt, u.d));
+    const reikningur = smidaReikning({ ...u, vidskiptavinur, ham, dags, gjalddagi, eindagi });
+    let ut, anRafraens = false;
+    try { ut = await senda(reikningur, fylgiskjal); }
+    catch (e) {
+      // Móttakandinn tekur ekki við rafrænum reikningi: Payday hafnar öllu. Sent án hans, krafan og pósturinn standa.
+      if (e.ovist || !reikningur.createElectronicInvoice || !/electronic invoice/i.test(e.txt || '')) throw e;
+      reikningur.createElectronicInvoice = false; anRafraens = true;
+      ut = await senda(reikningur, fylgiskjal);
+    }
+    losaMa = false;   // héðan í frá er reikningurinn til
+    const at = new Date().toISOString();
+    const skra = { id: ut.id, nr: ut.number || null, stada: ham === 'krafa' ? 'SENT' : 'DRAFT', upphaed: u.total, at, by };
+    let merkt = false;
+    for (let i = 0; i < 3 && !merkt; i++) {
+      try {
+        await sb('rpc/ky_wf_merge', { method: 'POST', body: { p_inv_key: body.inv_key, p_patch: { payday: skra } } });
+        // „Sent í bókun" læsir upphæðinni (drog-timar) og röðin bíður pörunar við Payday-reikninginn.
+        await sb(`krofur_yfirlit_meta?inv_key=eq.${encodeURIComponent(body.inv_key)}`, { method: 'PATCH', prefer: 'return=minimal', body: { sent: true, sent_at: at, sent_by: by, updated_at: at } });
+        merkt = true;
+      } catch (_) { await new Promise((k) => setTimeout(k, 300 * (i + 1))); }
+    }
+    if (merkt) losaMa = true;
+    return {
+      ok: true, ham, nr: skra.nr, id: skra.id, merkt, an_rafraens: anRafraens, fylgiskjal: !!fylgiskjal,
+      netfang: reikningur.sendEmail ? vidskiptavinur.netfang : null, rafraent: reikningur.createElectronicInvoice,
+      ath: merkt ? null : 'Reikningurinn er kominn í Payday en röðin merktist ekki hér. Ekki stofna hann aftur.',
+    };
+  } catch (e) {
+    if (e.ovist) losaMa = false;
+    throw e;
+  } finally { if (losaMa) await losa(u); }
+}
+
+const svar = (s, b) => ({ statusCode: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, body: JSON.stringify(b) });
+exports.handler = async (event) => {
+  if (event.httpMethod !== 'POST') return svar(405, { error: 'POST aðeins' });
+  if (!SUPABASE_URL || !SUPABASE_KEY) return svar(500, { error: 'Supabase env vantar' });
+  let body; try { body = JSON.parse(event.body || '{}'); } catch (_) { return svar(400, { error: 'Ógilt JSON' }); }
+  try {
+    if (body.action === 'athuga') return svar(200, await athuga(body));
+    if (body.action === 'stofna') return svar(200, await stofna(body));
+    return svar(400, { error: 'óþekkt aðgerð' });
+  } catch (e) { return svar(e.status || 502, { error: String(e.message || e).slice(0, 500), gate: e.gate || null }); }
+};
+Object.assign(exports, { dagsetningar, metaDrog, finnaTvitak, smidaReikning });
+
+// ── Vörður: STRANGT. Fallið stofnar reikninga, svo óinnskráður fær 401 (sjá _vord.js) ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'payday-senda', krefst: true }); }
