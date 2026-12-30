@@ -120,6 +120,9 @@ Flipinn Kröfur í Stjórnstöð (Slökkvitæki-appið, patch 553) les opin mál
 
 **Rútínan, í þessari röð, í hvert sinn sem spurt er hvað á eftir að rukka:**
 
+**Hafir þú ekkert SQL-tól** (mælt 30.12.2026: undiragent fékk ekkert): lestu grunninn úr skel eins og bendillinn í `~/.claude/agents`
+sýnir, **aðeins GET**, og skilaðu aðallotunni því sem á að skrá. Hún skrifar.
+
 **1. Stemma borðið af.** Hver lína með R-númer borin við söluna og Payday:
 ```sql
 with bord as (
@@ -136,6 +139,9 @@ from bord b left join solur s on s.num=b.num order by b.num nulls last, b.id;
 - Krafan er send og Payday sýnir SENT eða PAID, og línan snýst um að senda hana: loka (`lokad` + `krofur:farid` + `krofur:buid`)
   og skrifa í `summary` „Búið: R-…, upphæð, krafa send dd.mm.“ Snúist línan um annað (rangan greiðanda, endurgreiðslu) stendur hún.
 - Drög eða reikningur urðu til síðan línan var skrifuð: uppfæra `summary`. Sé spurningunni svarað: `krofur:kanna` → `krofur:rukka`.
+- **Skref 3 gildir líka um línur sem eru þegar á borðinu.** Leitaðu að R-númerinu í öllum lokuðum málum, ekki aðeins málum félagsins.
+  Mælt 30.12.2026: lína stóð undir „Eftir að rukka“ þótt Agnar hefði hafnað sendingunni níu dögum fyrr í safnmáli án félags.
+- Fyrsta R-númerið í textanum ræður töflunni. PAID eða CREDIT þar er ekki lokun ef línan snýst um annað; R-1xxxxx er Stólpi, ekki `solur`.
 - Lína án R-númers: leita að nýrri sölu á félaginu áður en hún er lesin upp sem órukkuð.
 
 **2. Finna það sem vantar á borðið.** Fyrirspurnin nær líka í drög, greitt-síðar og handmerkt „greitt“, sem `v_krafa_ekki_send_adgerd` sér ekki:
@@ -164,12 +170,18 @@ Hún finnur sölur, ekki verk sem aldrei varð sala. Þau koma frá hinum (tafla
 fyrstu gerð hennar voru kreditfærðar (kredit fyrir september 2026 ber ekki alltaf `kredit_a`) og 3 til viðbótar þegar afgreiddar.
 - `fyrirtaeki.review_note` og `solur.krafa_note`: „KLÁRAÐ“, „ekki rukka“, „⏸ BÍÐA“. **Nýjasta dagsetningin ræður**; Agnar skiptir um skoðun.
 - Öll mál félagsins, **líka lokuð**, og leit að R-númerinu í `notes`: `svar:hafnad` eða `krofur:hent` = ekki á borðið.
+  Lestu spurninguna sem hann hafnaði: safnmál nefnir oft reikninga sem höfnunin nær ekki til.
 - Aðrar sölur félagsins næstu 60 daga: greitt-síðar-drög eru oft skilin eftir þegar kúnninn borgar með korti við afhendingu.
 - Banki (`bok_bankafaerslur`) á kt og upphæð. Hann ræður yfir Payday: „PAID“ getur staðið á reikningi sem er greiddur að hluta.
+  Greiðsla kemur oft í tveimur færslum (80/20): leggðu saman á sama `tilvisun` og dag áður en þú berð við reikning.
 - Skoðun fyrir 04.05.2026 tilheyrir fyrri eigendum nema Agnar hafi leyft rukkun. Opin eða læst ferð er ekki sönnun um verk.
+  `bilstjori_vakt` (`co_id`) sýnir hver kom og hvaða tæki hann merkti; heimsókn ein sannar ekki úttekt.
 - Tæki enn á verkstæði (`verkbeidnir` `received`/`ready`): ekki tilbúið að rukka.
 
-**4. Skrá.** Er mál til um sama verk? Bættu merkinu á það. Annars eitt nýtt mál per verk, `assigned_to='Agnar'`, `status='nytt'`,
+- **Ósendur reikningur:** `HUB_USER=<kaka> node tools/reikningur-lokaathugun.cjs <R-nr>` í slokkvitaeki. Aðeins útgangskóði 0 er „tilbúinn
+  að senda“ [C#2698]. Annars segir `summary` hvað þarf að laga fyrst; `sala-reikningar` lagar.
+
+**4. Skrá.** Verk án sönnunar fer í `krofur:kanna`, aldrei `krofur:rukka`. Er mál til um sama verk? Bættu merkinu á það. Annars eitt nýtt mál per verk, `assigned_to='Agnar'`, `status='nytt'`,
 `fyrirtaeki_id` og `customer_nafn` útfyllt, ekki `samthykki`. `summary` er það eina sem sést í listanum: R-númer, upphæð með vsk og
 hvað vantar, ein til tvær setningar. `notes`:
 ```
@@ -180,7 +192,7 @@ Byggt á (mælt dd.mm.áááá): <heimildir og tölur>. Ómælt: <það sem ekki
 Lestu `updated_at` rétt áður en þú breytir máli; aðrar lotur vinna á sama borði. Brunahólfs-drög eiga heima í Kröfu yfirliti
 Brunahólfs og fara ekki á flipann.
 
-**5. Svara Agnari** með hópunum: Senda núna (R-númer og upphæð) · Vantar eitt svar · Lokað síðan síðast. Mest fimm línur í hverjum, stærsta fyrst.
+**5. Svara Agnari** með hópunum: Senda núna (stenst lokaathugun; R-númer og upphæð) · Laga fyrst · Vantar eitt svar · Lokað síðustu 7 daga. Mest fimm línur í hverjum, stærsta fyrst.
 
 **Hver skilar hverju á borðið** (þau mæla, þú útilokar og skráir; nái lotan ekki í þig skráir aðallotan eftir skrefum 3 og 4):
 
