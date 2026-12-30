@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Brunahólf – Slökkvitæki</title>
-<meta name="description" content="Brunahólf ehf. sérhæfir sig í reyk- og brunaþéttingum auk annarra eldvarnarlausna sem tryggja hámarksöryggi í byggingum.">
-<!-- Brunahólf V3, núverandi útlit, geymd til hliðar. Aðalsíðan er index.html (V2). Leiðarvísir: README.md í þessari möppu. -->
+<title>Brunahólf og Slökkvitæki | Brunaþéttingar, búnaður og eftirlit</title>
+<meta name="description" content="Brunaþéttingar, þjónusta við brunaviðvörunarkerfi, ársskoðanir og hleðsla slökkvitækja. Verslun og verkstæði að Helluhrauni 10 í Hafnarfirði.">
+<!-- Brunahólf V3. Leiðarvísir og upplýsingar um ritilinn eru í README.md. -->
 <!-- Vefurinn er til skoðunar: leitarvélar eru beðnar að skrá hann ekki. Línan hér fyrir neðan fer út þegar lénið er tengt. -->
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/taknmynd.png">
@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Questrial&display=swap">
 <link rel="stylesheet" href="v3-skrar/verslun/verslun.css">
-<link rel="stylesheet" href="v3-skrar/site/sida.css">
+<link rel="stylesheet" href="v3-skrar/site/sida.css?v=20261230a">
 
 </head>
 <body>
@@ -59,6 +59,7 @@
       <div class="site-header__r" data-k="sida.site-header.site-header__in.site-header__r">
         <nav class="nav" aria-label="Aðalvalmynd" data-k="sida.site-header.site-header__in.site-header__r.nav">
           <a href="#top" data-spy="top" aria-current="true" data-e="sida.nav.a">Forsíða</a>
+          <a href="#thjonusta" data-spy="thjonusta" data-e="sida.nav.thjonusta">Þjónusta</a>
           <a href="#brunathettingar" data-spy="brunathettingar" data-e="sida.nav.a2">Brunaþéttingar</a>
           <a href="#verslun" data-spy="slokkvitaeki" data-filter="slokkvitaeki" data-e="sida.nav.a3">Slökkvitæki</a>
           <a href="#verslun" data-spy="verslun" data-filter="" data-e="sida.nav.a4">Verslun</a>
@@ -76,6 +77,7 @@
       <button class="icon-btn" type="button" id="menuClose" aria-label="Loka valmynd" data-k="sida.menuclose"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
     <a class="drawer__link" href="#top" data-k="sida.drawer.drawer__link"><span data-e="sida.drawer.a">Forsíða</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    <a class="drawer__link" href="#thjonusta" data-k="sida.drawer.thjonusta"><span data-e="sida.drawer.thjonusta">Þjónusta</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     <a class="drawer__link" href="#brunathettingar" data-k="sida.drawer.drawer__link.2"><span data-e="sida.drawer.a2">Brunaþéttingar</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     <a class="drawer__link" href="#verslun" data-filter="slokkvitaeki" data-k="sida.drawer.drawer__link.3"><span data-e="sida.drawer.a3">Slökkvitæki</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     <a class="drawer__link" href="#verslun" data-filter="" data-k="sida.drawer.drawer__link.4"><span data-e="sida.drawer.a4">Verslun</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
@@ -101,80 +103,145 @@
         </video>
       </div>
       <div class="wrap" data-k="heim.efni.hero--video.wrap">
-        <p class="hero__label" data-e="heim.hero-video.p">Brunahólf ehf.</p>
-        <h1 id="hero-title" data-e="heim.hero-video.hero-title"><span>Sérfræðingar í</span> <span><em>brunaþéttingum</em> og</span> <span>eldvarnarlausnum</span></h1>
+        <p class="hero__label" data-e="heim.hero-video.p">Brunahólf <span>og</span> Slökkvitæki</p>
+        <h1 id="hero-title" data-e="heim.hero-video.hero-title">Brunavarnir <em>á einum stað</em></h1>
+        <p class="hero__text" data-e="heim.hero-video.lysing">Við brunaþéttum húsnæði, prófum brunaviðvörunarkerfi og sjáum um slökkvitækin. Við fylgjum verkinu eftir með reglulegum skoðunum og skýrslum.</p>
+        <div class="hero__actions" data-k="heim.hero-video.adgerdir">
+          <a class="btn" href="#thjonusta"><span data-e="heim.hero-video.thjonusta">Skoða þjónustu</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn hero__contact" href="#hafa-samband"><span data-e="heim.hero-video.samband">Hafa samband</span></a>
+        </div>
       </div>
       <button class="hero__spila" type="button" data-hetja-takki hidden aria-label="Stöðva myndskeið" data-k="heim.efni.hero--video.hero__spila"><svg class="ic i-stopp" aria-hidden="true"><use href="#i-pause"/></svg><svg class="ic i-spila" aria-hidden="true"><use href="#i-play"/></svg></button>
     </section>
 
-    <section class="section" aria-labelledby="intro-title" data-k="heim.efni.section">
+    <section class="section" id="thjonusta" aria-labelledby="svc-title" data-k="heim.thjonusta">
+      <div class="wrap services" data-k="heim.thjonusta.split">
+        <div class="services__head"><h2 id="svc-title" data-e="heim.thjonusta.svc-title">Þjónustan okkar</h2><a class="service-link" href="#um-okkur"><span data-e="heim.thjonusta.um">Um fyrirtækin</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+        <div data-k="heim.thjonusta.split.checks">
+        <div class="services__grid" data-k="heim.thjonusta.split.checks.ul1">
+          <article class="service" data-k="heim.thjonusta.split.checks.ul1.li1">
+            <img src="img/bruna-thetting.webp" alt="" width="660" height="437" loading="lazy" data-m="heim.thjonusta.bruna-thetting.mynd">
+            <h3 data-e="heim.thjonusta.bruna-thetting.heiti">Brunaþéttingar</h3>
+            <p data-e="heim.thjonusta.li">Við þéttum í kringum rör, kapla og loftræstistokka sem liggja í gegnum veggi og gólf.</p>
+            <details>
+              <summary><span data-e="heim.thjonusta.bruna-thetting.lesa">Nánar</span><span class="vh"> · Brunaþéttingar</span><span class="expand" aria-hidden="true" data-k="heim.thjonusta.split.checks.ul1.li1.tick"></span></summary>
+              <p data-e="heim.thjonusta.bruna-thetting.meira">Við skoðum líka eldri þéttingar eftir lagnabreytingar, metum þörf á reykþéttingum og förum yfir frágang við eldvarnarhurðir. Þú færð skráningu á þéttingunum að verki loknu.</p>
+              <a class="service-link" href="#brunathettingar"><span data-e="heim.thjonusta.bruna-thetting.hlekkur">Um brunaþéttingar</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </details>
+          </article>
+          <article class="service" data-k="heim.thjonusta.split.checks.ul1.li2">
+            <img src="img/handslokkvitaeki.webp" alt="" width="660" height="437" loading="lazy" data-m="heim.thjonusta.handslokkvitaeki.mynd">
+            <h3 data-e="heim.thjonusta.handslokkvitaeki.heiti">Slökkvitæki</h3>
+            <p data-e="heim.thjonusta.li2">Við seljum slökkvitæki og sjáum um uppsetningu og ársskoðanir. Við hleðum tækin á verkstæðinu.</p>
+            <details>
+              <summary><span data-e="heim.thjonusta.handslokkvitaeki.lesa">Nánar</span><span class="vh"> · Slökkvitæki</span><span class="expand" aria-hidden="true" data-k="heim.thjonusta.split.checks.ul1.li2.tick"></span></summary>
+              <p data-e="heim.thjonusta.handslokkvitaeki.meira">Við skoðum tækin á staðnum og förum yfir staðsetningu og merkingar. Við þjónustum meðal annars dufttæki, léttvatnstæki, kolsýrutæki og ABF-tæki.</p>
+              <a class="service-link" href="#verslun" data-filter="slokkvitaeki"><span data-e="heim.thjonusta.handslokkvitaeki.hlekkur">Skoða slökkvitæki</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </details>
+          </article>
+          <article class="service" data-k="heim.thjonusta.split.checks.ul1.li3">
+            <img src="img/brunakerfi.webp" alt="" width="660" height="437" loading="lazy" data-m="heim.thjonusta.brunakerfi.mynd">
+            <h3 data-e="heim.thjonusta.brunakerfi.heiti">Brunaviðvörunarkerfi</h3>
+            <p data-e="heim.thjonusta.li3">Við prófum skynjara, handboða og hljóðgjafa og skráum niðurstöður í þjónustubók.</p>
+            <details>
+              <summary><span data-e="heim.thjonusta.brunakerfi.lesa">Nánar</span><span class="vh"> · Brunaviðvörunarkerfi</span><span class="expand" aria-hidden="true" data-k="heim.thjonusta.split.checks.ul1.li3.tick"></span></summary>
+              <p data-e="heim.thjonusta.brunakerfi.meira">Við förum yfir stjórnstöðina og prófum hvernig kerfið bregst við boðum. Í skoðunarskýrslu kemur fram hvað var prófað, hvaða frávik fundust og hverju þarf að fylgja eftir.</p>
+              <a class="service-link" href="mailto:slokkvitaeki@brunaholf.is?subject=Brunavi%C3%B0v%C3%B6runarkerfi"><span data-e="heim.thjonusta.brunakerfi.hlekkur">Óska eftir skoðun</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </details>
+          </article>
+          <article class="service" data-k="heim.thjonusta.split.checks.ul1.li4">
+            <img src="img/vatnsudakerfi.webp" alt="" width="660" height="437" loading="lazy" data-m="heim.thjonusta.vatnsudakerfi.mynd">
+            <h3 data-e="heim.thjonusta.vatnsudakerfi.heiti">Vatnsúðakerfi</h3>
+            <p data-e="heim.thjonusta.li4">Vantar þig þjónustu við sprinklerkerfi? Við förum yfir umfang og tímasetningar með þér.</p>
+            <details>
+              <summary><span data-e="heim.thjonusta.vatnsudakerfi.lesa">Nánar</span><span class="vh"> · Vatnsúðakerfi</span><span class="expand" aria-hidden="true" data-k="heim.thjonusta.split.checks.ul1.li4.tick"></span></summary>
+              <p data-e="heim.thjonusta.vatnsudakerfi.meira">Sendu okkur heimilisfang eignarinnar og síðustu skoðunarskýrslu ef hún er til. Við förum yfir hvaða eftirlit vantar og hvenær hægt er að hefja þjónustu.</p>
+              <a class="service-link" href="mailto:slokkvitaeki@brunaholf.is?subject=Vatns%C3%BA%C3%B0akerfi"><span data-e="heim.thjonusta.vatnsudakerfi.hlekkur">Spyrjast fyrir um þjónustu</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </details>
+          </article>
+        </div>
+        </div>
+        <h3 class="services__more" data-e="heim.thjonusta.fleira">Önnur þjónusta</h3>
+        <div class="services__moregrid" data-k="heim.thjonusta.split.checks.ul2">
+          <details data-k="heim.thjonusta.split.checks.ul2.li1">
+            <summary><span data-e="heim.thjonusta.auk1">Brunaslöngur og slöngukefli</span><span class="expand" aria-hidden="true" data-k="heim.thjonusta.split.checks.ul2.li1.tick"></span></summary>
+            <p data-e="heim.thjonusta.li5">Við skoðum slöngukefli, loka og stúta, þrýstiprófum brunaslöngur og skráum hvort þörf sé á viðgerð eða endurnýjun.</p>
+          </details>
+          <details data-k="heim.thjonusta.split.checks.ul2.li2">
+            <summary><span data-e="heim.thjonusta.auk2">Neyðarlýsing og flóttaleiðir</span><span class="expand" aria-hidden="true" data-k="heim.thjonusta.split.checks.ul2.li2.tick"></span></summary>
+            <p data-e="heim.thjonusta.li6">Við förum yfir neyðarljós og útljós með þér. Við aðstoðum líka við val og staðsetningu skilta við flóttaleiðir og eldvarnarbúnað.</p>
+          </details>
+          <details data-k="heim.thjonusta.split.checks.ul2.li3">
+            <summary><span data-e="heim.thjonusta.auk3">Stigleiðslur</span><span class="expand" aria-hidden="true" data-k="heim.thjonusta.split.checks.ul2.li3.tick"></span></summary>
+            <p data-e="heim.thjonusta.li7">Hafðu samband um skoðun og þrýstiprófun á stigleiðslum. Láttu okkur vita hvar húsið er og hvort fyrri prófunarskýrsla liggi fyrir.</p>
+          </details>
+          <details data-k="heim.thjonusta.split.checks.ul2.li4">
+            <summary><span data-e="heim.thjonusta.auk4">Reykskynjarar og heimilisvarnir</span><span class="expand" aria-hidden="true" data-k="heim.thjonusta.split.checks.ul2.li4.tick"></span></summary>
+            <p data-e="heim.thjonusta.li8">Við prófum reykskynjara og aðstoðum þig við að velja staka eða samtengda skynjara, slökkvitæki og eldvarnarteppi fyrir heimilið eða sumarhúsið.</p>
+          </details>
+          <details data-k="heim.thjonusta.split.checks.ul2.li5">
+            <summary><span data-e="heim.thjonusta.auk5">Eldvarnaráðgjöf og úrbætur</span><span class="expand" aria-hidden="true" data-k="heim.thjonusta.split.checks.ul2.li5.tick"></span></summary>
+            <p data-e="heim.thjonusta.li9">Við förum yfir athugasemdir úr úttektum og hjálpum þér að forgangsraða úrbótum. Ef þú ert að breyta húsnæði getum við farið yfir teikningar og skoðað aðstæður með þér.</p>
+          </details>
+          <details data-k="heim.thjonusta.split.checks.ul2.li6">
+            <summary><span data-e="heim.thjonusta.auk6">Ársskoðanir og þjónustusamningar</span><span class="expand" aria-hidden="true" data-k="heim.thjonusta.split.checks.ul2.li6.tick"></span></summary>
+            <p data-e="heim.thjonusta.li10">Við skráum búnað eftir eignum og skipuleggjum endurteknar skoðanir. Slökkvitæki og brunaviðvörunarkerfi geta verið á ólíkum skoðunartímum í sömu eign.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section about" id="um-okkur" aria-labelledby="intro-title" data-k="heim.efni.section">
       <div class="wrap split" data-k="heim.efni.section.split">
-        <h2 id="intro-title" data-e="heim.section.intro-title"><span class="br">Gerum þetta</span> <em class="br">rétt og vel</em></h2>
-        <!-- Textinn er orðréttur af forsíðu brunaholf.is, skipt í inngangssetningu og fjóra bita. Fyrirsagnir bitanna fjögurra eru nýjar. -->
+        <h2 id="intro-title" data-e="heim.section.intro-title">Hver sér um <em>hvað?</em></h2>
         <div class="um" data-k="heim.efni.section.split.um">
-          <p class="um__lead" data-e="heim.section.p">Brunahólf ehf. sérhæfir sig í reyk- og brunaþéttingum auk annarra eldvarnarlausna sem tryggja hámarksöryggi í byggingum.</p>
+          <p class="um__lead" data-e="heim.section.p">Við hjá Brunahólfi og Slökkvitækjum vinnum saman að brunavörnum fyrir heimili, húsfélög og fyrirtæki. Verkefnin spanna allt frá einu tæki á verkstæðinu okkar til reglubundins eftirlits á hótelum, heilbrigðisstofnunum og iðnaðarsvæðum.</p>
           <ul class="um__list" data-k="heim.efni.section.split.um.um__list">
             <li data-k="heim.efni.section.split.um.um__list.li1">
-              <h3 data-e="heim.section.h3">Fjölbreytt verkefni</h3>
-              <p data-e="heim.section.p2">Við höfum víðtæka sérfræðiþekkingu og veitum þjónustu fyrir fjölbreytt verkefni, þar á meðal heilbrigðisstofnanir, stóriðju og hótel á höfuðborgarsvæðinu og víðar.</p>
+              <h3 data-e="heim.section.h3">Brunahólf ehf.</h3>
+              <p data-e="heim.section.p2">Við vinnum með verktökum og húseigendum við nýbyggingar, breytingar og úrbætur. Við skoðum lagnaleiðir, brunaþéttum gegnumtök og skráum hvar og hvernig var þétt.</p>
+              <a class="company-tel" href="tel:+3545470100"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><span data-e="heim.section.simi0">547-0100</span></a>
             </li>
             <li data-k="heim.efni.section.split.um.um__list.li2">
-              <h3 data-e="heim.section.h32">Fyrirtæki og heimili</h3>
-              <p data-e="heim.section.p3">Einnig þjónustum við smærri fyrirtæki og heimili þar sem við leggjum sömuleiðis ríka áherslu á fagleg vinnubrögð, áreiðanleika og skýr samskipti.</p>
+              <h3 data-e="heim.section.h32">Brunahólf Slökkvitæki ehf.</h3>
+              <p data-e="heim.section.p3">Við komum á staðinn og förum yfir búnaðinn. Í verslun og á verkstæði okkar að Helluhrauni 10 færðu ráðgjöf, ný tæki og þjónustu við þau sem þú átt fyrir.</p>
+              <a class="company-tel" href="tel:+3545654080"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><span data-e="heim.section.simi1">565-4080</span></a>
             </li>
             <li data-k="heim.efni.section.split.um.um__list.li3">
-              <h3 data-e="heim.section.h33">Starfsleyfi og þjálfun</h3>
-              <p data-e="heim.section.p4">Fyrirtækið er rekið af sérfræðingum með starfsleyfi frá HMS fyrir brunaþéttingar, brunaviðvörunarkerfi, slökkvikerfi og handslökkvitæki. Allir starfsmenn okkar hafa lokið viðeigandi námskeiðum og þjálfun og ávallt er unnið samkvæmt nýjustu reglum og alþjóðlegum stöðlum í brunavörnum.</p>
+              <h3 data-e="heim.section.h33">Húsfélög og rekstraraðilar</h3>
+              <p data-e="heim.section.p4">Við gerum þjónustusamning fyrir eina eða fleiri eignir. Hver tegund búnaðar fær sína skoðunaráætlun og þú sérð í þjónustugáttinni hvað er fram undan.</p>
             </li>
             <li data-k="heim.efni.section.split.um.um__list.li4">
-              <h3 data-e="heim.section.h34">Umhverfisvænar lausnir</h3>
-              <p data-e="heim.section.p5">Við leggjum einnig mikið upp úr umhverfisvænum lausnum og reynum eftir fremsta megni að notast við umhverfisvæn efni í brunaþéttingar og aðrar eldvarnarframkvæmdir, sem tryggir bæði öryggi og sjálfbærni.</p>
+              <h3 data-e="heim.section.h34">Starfsleyfi og þjálfun</h3>
+              <p data-e="heim.section.p5">Sérfræðingar okkar hafa starfsleyfi frá HMS fyrir brunaþéttingar, brunaviðvörunarkerfi, slökkvikerfi og handslökkvitæki. Starfsfólk fær þjálfun í þeim verkum sem það sinnir.</p>
             </li>
           </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="portal" aria-label="Þjónustugátt">
+      <div class="wrap" data-k="heim.thjonusta.wrap">
+        <div class="gattkort" data-k="heim.thjonusta.wrap.gattkort">
+          <div data-k="heim.thjonusta.wrap.gattkort.div">
+            <h2 data-e="heim.thjonusta.h3">Þjónustugátt viðskiptavina</h2>
+            <p data-e="heim.thjonusta.p">Hvenær var síðast farið yfir tækin? Veldu eign í gáttinni til að sjá skoðanir, opna þjónustubók og sækja skýrslur.</p>
+          </div>
+          <a class="btn btn--line" href="https://slokkvitaeki.netlify.app/gatt/" data-k="heim.thjonusta.wrap.gattkort.btn--line"><span data-e="heim.thjonusta.a">Opna þjónustugátt</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
       </div>
     </section>
 
     <section class="section band" id="uttekt" aria-labelledby="band-title" data-k="heim.uttekt">
       <div class="wrap" data-k="heim.uttekt.wrap">
-        <h2 class="band__title" id="band-title" data-e="heim.uttekt.band-title">Kemst byggingin þín ekki í gegnum <em>öryggisúttekt?</em></h2>
+        <h2 class="band__title" id="band-title" data-e="heim.uttekt.band-title">Fékkstu athugasemdir við <em>eldvarnaúttekt?</em></h2>
         <ol class="steps" data-k="heim.uttekt.wrap.steps">
-          <li data-k="heim.uttekt.wrap.steps.li1"><span class="steps__n" aria-hidden="true">01</span><p data-e="heim.uttekt.p">Við greinum og útfærum nauðsynlegar úrbætur samkvæmt skýrslum frá HMS.</p></li>
-          <li data-k="heim.uttekt.wrap.steps.li2"><span class="steps__n" aria-hidden="true">02</span><p data-e="heim.uttekt.p2">Við tryggjum að allar bruna- og reykþéttingar uppfylli viðeigandi reglugerðir.</p></li>
-          <li data-k="heim.uttekt.wrap.steps.li3"><span class="steps__n" aria-hidden="true">03</span><p data-e="heim.uttekt.p3">Að loknum framkvæmdum skilum við uppfærðri skýrslu og sjáum til þess að byggingin standist öryggisúttekt með fullnægjandi brunavörnum.</p></li>
+          <li data-k="heim.uttekt.wrap.steps.li1"><span class="steps__n" aria-hidden="true">01</span><p data-e="heim.uttekt.p"><strong>Sendu okkur skýrsluna</strong> Við förum yfir athugasemdirnar með þér og skoðum aðstæður á staðnum eftir þörfum.</p></li>
+          <li data-k="heim.uttekt.wrap.steps.li2"><span class="steps__n" aria-hidden="true">02</span><p data-e="heim.uttekt.p2"><strong>Við gerum tillögu að úrbótum</strong> Þú færð yfirlit yfir verkin og við ákveðum saman hvað á að gera og hvenær.</p></li>
+          <li data-k="heim.uttekt.wrap.steps.li3"><span class="steps__n" aria-hidden="true">03</span><p data-e="heim.uttekt.p3"><strong>Þú færð gögn um verkið</strong> Við skráum úrbæturnar og tökum saman gögn sem þú getur lagt fram við eftirfylgni.</p></li>
         </ol>
         <div class="band__cta" data-k="heim.uttekt.wrap.band__cta">
-          <a class="btn" href="#hafa-samband" data-k="heim.uttekt.wrap.band__cta.btn"><span data-e="heim.uttekt.a">Hafa samband</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="thjonusta" aria-labelledby="svc-title" data-k="heim.thjonusta">
-      <div class="wrap split" data-k="heim.thjonusta.split">
-        <h2 id="svc-title" data-e="heim.thjonusta.svc-title"><span class="br br--wide">Þjónustan</span> <em class="br br--wide">okkar</em></h2>
-        <div class="checks" data-k="heim.thjonusta.split.checks">
-          <ul data-k="heim.thjonusta.split.checks.ul1">
-            <li data-k="heim.thjonusta.split.checks.ul1.li1"><span class="tick" data-k="heim.thjonusta.split.checks.ul1.li1.tick"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><span data-e="heim.thjonusta.li">Vottuð efni og fagleg vinnubrögð</span></li>
-            <li data-k="heim.thjonusta.split.checks.ul1.li2"><span class="tick" data-k="heim.thjonusta.split.checks.ul1.li2.tick"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><span data-e="heim.thjonusta.li2">ISO 14001 umhverfisvottuð þjónusta</span></li>
-            <li data-k="heim.thjonusta.split.checks.ul1.li3"><span class="tick" data-k="heim.thjonusta.split.checks.ul1.li3.tick"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><span data-e="heim.thjonusta.li3">Tryggt samræmi við gildandi eldvarnareglur</span></li>
-            <li data-k="heim.thjonusta.split.checks.ul1.li4"><span class="tick" data-k="heim.thjonusta.split.checks.ul1.li4.tick"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><span data-e="heim.thjonusta.li4">Fullkomið gæðakerfi með rekjanleika</span></li>
-          </ul>
-          <ul data-k="heim.thjonusta.split.checks.ul2">
-            <li data-k="heim.thjonusta.split.checks.ul2.li1"><span class="tick" data-k="heim.thjonusta.split.checks.ul2.li1.tick"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><span data-e="heim.thjonusta.li5">Brunaþétting eldvarnarveggja og gólfa</span></li>
-            <li data-k="heim.thjonusta.split.checks.ul2.li2"><span class="tick" data-k="heim.thjonusta.split.checks.ul2.li2.tick"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><span data-e="heim.thjonusta.li6">Reykþétting og eldvarnarhurðir</span></li>
-            <li data-k="heim.thjonusta.split.checks.ul2.li3"><span class="tick" data-k="heim.thjonusta.split.checks.ul2.li3.tick"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><span data-e="heim.thjonusta.li7">Fagleg eldvarnarráðgjöf</span></li>
-            <li data-k="heim.thjonusta.split.checks.ul2.li4"><span class="tick" data-k="heim.thjonusta.split.checks.ul2.li4.tick"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><span data-e="heim.thjonusta.li8">Eldvarnarlausnir fyrir allar gerðir bygginga</span></li>
-          </ul>
-        </div>
-      </div>
-      <!-- Þjónustugáttin: innskráning viðskiptavina. Setningin er orðrétt af innskráningarsíðu gáttarinnar. -->
-      <div class="wrap" data-k="heim.thjonusta.wrap">
-        <div class="gattkort" data-k="heim.thjonusta.wrap.gattkort">
-          <div data-k="heim.thjonusta.wrap.gattkort.div">
-            <h3 data-e="heim.thjonusta.h3">Þjónustugátt viðskiptavina</h3>
-            <p data-e="heim.thjonusta.p">Skráðu þig inn til að nálgast gögn, skýrslur og þjónustu.</p>
-          </div>
-          <a class="btn btn--line" href="https://slokkvitaeki.netlify.app/gatt/" data-k="heim.thjonusta.wrap.gattkort.btn--line"><span data-e="heim.thjonusta.a">Innskráning</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn" href="mailto:brunaholf@brunaholf.is?subject=Fyrirspurn%20um%20%C3%BArb%C3%A6tur" data-k="heim.uttekt.wrap.band__cta.btn"><span data-e="heim.uttekt.a">Senda fyrirspurn um úrbætur</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
       </div>
     </section>
@@ -182,9 +249,10 @@
     <section class="section shop" id="verslun-kynning" aria-labelledby="shop-title" data-k="heim.verslun-kynning">
       <div class="wrap" data-k="heim.verslun-kynning.wrap">
         <div class="shop__head" data-k="heim.verslun-kynning.wrap.shop__head">
-          <h2 id="shop-title" data-e="heim.verslun-kynning.shop-title">Verslunin <em>okkar</em></h2>
-          <p class="shop__hours"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span data-e="heim.verslun-kynning.span">Opnunartími verslunar okkar <span class="nw">Helluhrauni 10:</span> <strong>Alla virka daga kl. <span class="nw">09:00–17:00</span></strong></span></p>
+          <h2 id="shop-title" data-e="heim.verslun-kynning.shop-title">Verslun og verkstæði</h2>
+          <p class="shop__hours"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span data-e="heim.verslun-kynning.span"><strong>Helluhrauni 10, Hafnarfirði</strong> · Virka daga kl. <span class="nw">09:00–17:00</span></span></p>
         </div>
+        <p class="shop__intro" data-e="heim.verslun-kynning.lysing">Komdu með slökkvitækið í yfirferð eða fáðu aðstoð við að velja búnað fyrir heimilið, bílinn eða vinnustaðinn. Í versluninni finnurðu líka eldvarnarteppi, reyk- og gasskynjara, sjúkrakassa og skilti.</p>
         <ul class="products products--kynning" id="kynning" data-k="heim.kynning"></ul>
         <div class="shop__more" data-k="heim.verslun-kynning.wrap.shop__more"><a class="btn" href="#verslun" data-filter="" id="allar" data-k="heim.allar"><span data-e="heim.verslun-kynning.allar">Skoða allar vörur</span><span id="allar-n"></span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
       </div>
@@ -228,7 +296,7 @@
       <div class="footer__grid" data-k="sida.hafa-samband.wrap.footer__grid">
         <div class="footer__brand" data-k="sida.hafa-samband.wrap.footer__grid.footer__brand">
           <img src="img/logo.webp" alt="Brunahólf" width="500" height="150" data-m="sida.hafa-samband.mynd">
-          <p data-e="sida.hafa-samband.p">Brunahólf ehf. er sérfræðifyrirtæki í brunaþéttingum og eldvarnarlausnum.</p>
+          <p data-e="sida.hafa-samband.p">Brunaþéttingar, eldvarnarbúnaður og reglulegt eftirlit.</p>
           <a class="footer__fb" href="https://www.facebook.com/share/1DqFztD5Uv/" target="_blank" rel="noopener" data-k="sida.hafa-samband.wrap.footer__grid.footer__brand.footer__fb"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg><span data-e="sida.hafa-samband.a8">Facebook</span></a>
           <a class="footer__fb" href="https://slokkvitaeki.netlify.app/gatt/" data-k="sida.hafa-samband.wrap.footer__grid.footer__brand.footer__fb.2"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span data-e="sida.hafa-samband.gatt">Þjónustugátt</span></a>
         </div>
@@ -302,7 +370,7 @@
 /* Stillingar þessarar útgáfu fyrir leiðarskriftuna */
 window.BH_SITE = {
   nav: '.nav a[data-spy]', current: 'true', bar: '.site-header',
-  kaflar: [['verslun-kynning', 'verslun']],
+  kaflar: [['thjonusta', 'thjonusta'], ['verslun-kynning', 'verslun']],
   nedst: null,
   sameiginlegt: ['hafa-samband'],
   kynningFjoldi: 6,

@@ -8,7 +8,7 @@
   --plate:#f3f5f9; --notice:#3b4863; --chip-on:#1b2a4d; --chip-on-fg:#ffffff;
   --hero-a:#05070b; --hero-b:#171b23; --hero-c:#3d4452; --hero-d:#7d8597; --on-hero:#f1f3f6;
   --shadow:0 1px 2px rgba(27,42,77,.06),0 16px 32px -16px rgba(27,42,77,.25);
-  --radius:14px; --maxw:1240px; --gutter:clamp(20px,4vw,40px); --header-h:78px;
+  --radius:14px; --maxw:1240px; --gutter:clamp(20px,4vw,40px); --header-h:68px;
   --font-head:"Questrial","Century Gothic","Avenir Next",Avenir,"Trebuchet MS",sans-serif;
   --font-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 }
@@ -16,7 +16,7 @@
    explicitly above and does not follow the viewer's theme. */
 
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html{font-size:clamp(16px,1rem,17px);scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:1.0625rem;line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
 :is(h1,h2,h3):where(:not(#vv-app *)){margin:0;font-family:var(--font-head);font-weight:400;color:var(--heading);letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
 :is(h1,h2) em:where(:not(#vv-app *)){font-style:normal;color:var(--orange)}
@@ -54,9 +54,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .site-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--navy);color:var(--on-navy);box-shadow:0 1px 0 rgba(255,255,255,.07)}
 .site-header__in{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;min-height:var(--header-h)}
 .brand{display:inline-flex;align-items:center;border-radius:6px}
-.brand img{height:52px;width:auto}
-.nav{display:flex;align-items:center;gap:clamp(1.4rem,2.8vw,2.5rem)}
-.nav a{position:relative;padding:.55rem 0;font-size:.98rem;font-weight:500;color:var(--on-navy);transition:color .15s ease}
+.brand img{height:46px;width:auto}
+.nav{display:flex;align-items:center;gap:clamp(16px,2.1vw,32px)}
+.nav a{position:relative;padding:.55rem 0;font-size:15px;font-weight:500;color:var(--on-navy);transition:color .15s ease}
 .nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--orange);transform:scaleX(0);transform-origin:left;transition:transform .22s ease}
 .nav a:hover::after,.nav a[aria-current]::after{transform:scaleX(1)}
 .nav a[aria-current]{color:var(--orange-on-navy)}
@@ -68,7 +68,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .icon-btn{display:none;align-items:center;justify-content:center;width:44px;height:44px;margin-right:-10px;background:transparent;border:0;border-radius:10px;color:var(--on-navy);cursor:pointer}
 .icon-btn .ic{width:24px;height:24px}
 /* Þjónustugáttin: hlekkur á innskráningu viðskiptavina (slokkvitaeki.netlify.app/gatt/). Í hausnum með heiti á breiðum skjá, annars táknið eitt. */
-.gatt{display:inline-flex;align-items:center;justify-content:center;gap:.5em;flex:none;padding:.5em .9em;border:1px solid rgba(255,255,255,.42);border-radius:8px;color:var(--on-navy);font-size:.95rem;font-weight:600;white-space:nowrap;transition:background .15s ease}
+.gatt{display:inline-flex;align-items:center;justify-content:center;gap:.5em;flex:none;padding:.5em .9em;border:1px solid rgba(255,255,255,.42);border-radius:8px;color:var(--on-navy);font-size:14px;font-weight:600;white-space:nowrap;transition:background .15s ease}
 .gatt:hover{background:rgba(255,255,255,.1)}
 
 /* ---- mobile drawer ---- */
@@ -77,7 +77,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .drawer__top{display:flex;align-items:center;justify-content:space-between;min-height:54px;margin-bottom:1.2rem}
 .drawer__top img{height:40px;width:auto}
 .drawer__top .icon-btn{display:inline-flex}
-.drawer__link{display:flex;align-items:center;justify-content:space-between;padding:.85rem 0;border-bottom:1px solid var(--navy-line);font-family:var(--font-head);font-size:1.9rem;letter-spacing:-.02em;color:#fff}
+.drawer__link{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--navy-line);font-family:var(--font-head);font-size:21px;letter-spacing:-.02em;color:#fff}
 .drawer__link .ic{width:1.1rem;height:1.1rem;color:var(--orange)}
 .drawer__contact{margin-top:auto;padding-top:2rem;display:grid;gap:.3rem;color:var(--on-navy-muted);font-size:.95rem}
 .drawer__contact strong{color:#fff;font-weight:600}
@@ -87,7 +87,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   background:linear-gradient(102deg,var(--hero-a) 0%,var(--hero-b) 32%,var(--hero-c) 66%,var(--hero-d) 100%)}
 .hero .wrap{width:100%;padding-block:clamp(3.5rem,8vw,6rem)}
 .hero__label{font-family:var(--font-head);font-size:clamp(1.15rem,2.1vw,1.85rem);letter-spacing:-.01em;color:#fff;margin-bottom:clamp(.7rem,1.5vw,1.3rem)}
-.hero h1{color:var(--on-hero);font-size:clamp(1.75rem,8.6vw,7.2rem);line-height:1.09;letter-spacing:-.03em}
+.hero h1{color:var(--on-hero);line-height:1.09;letter-spacing:-.03em}
 .hero h1 span{display:block}
 
 .hero--page{min-height:clamp(280px,32vw,440px)}
@@ -121,39 +121,120 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .prose p{font-size:1.125rem;line-height:1.8}
 .prose p + p{margin-top:1.3em}
 .prose .lead{font-size:clamp(1.2rem,1.75vw,1.42rem);line-height:1.6;color:var(--heading)}
-/* Kynningin á forsíðunni: ein inngangssetning og fjórir stuttir bitar með fyrirsögn, í stað samfellds texta */
-.um__lead{font-size:clamp(1.2rem,1.75vw,1.42rem);line-height:1.6;color:var(--heading)}
-.um__list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.4rem,2.6vw,2.2rem) clamp(1.5rem,3vw,3rem);margin-top:clamp(1.8rem,3vw,2.6rem)}
-.um__list li{min-width:0;padding-top:1.1rem;border-top:1px solid var(--line)}
-.um__list h3{font-family:var(--font-body);font-size:1.1rem;font-weight:700;letter-spacing:0;line-height:1.35;color:var(--heading)}
-.um__list p{margin-top:.45rem;font-size:1.02rem;line-height:1.7}
-
-/* ---- inspection band ---- */
+/* Forsíða V3. Stutt yfirlit fyrst, síðan nánari lýsingar. */
+#heim{font-size:16px;line-height:1.55}
+#heim .section{padding-block:clamp(32px,3.6vw,56px)}
+#heim .hero--video{min-height:clamp(380px,30vw,470px)}
+#heim .hero--video .wrap{padding-block:42px}
+#heim [data-hetja="eldur"] .hero__bak :is(img,video){object-position:var(--hetja-pos,center 78%)}
+#heim .hero__label{display:flex;align-items:center;gap:.38em;font:600 13px/1.4 var(--font-body);letter-spacing:.09em;text-transform:uppercase;margin-bottom:14px}
+#heim .hero__label::before{content:"";width:28px;height:2px;background:var(--orange);margin-right:6px}
+#heim .hero__label span{color:var(--orange-on-navy)}
+#hero-title{font:600 clamp(46px,4.65vw,70px)/1.02 var(--font-body);letter-spacing:-.047em}
+#hero-title em{display:block;color:var(--orange-on-navy)}
+.hero__text{font-size:clamp(16px,1.25vw,18px);line-height:1.55;color:#f1f3f7;max-width:555px;margin:17px 0 23px;text-wrap:pretty}
+.hero__actions{display:flex;flex-wrap:wrap;gap:12px}
+#heim .btn{font-size:15px;min-height:46px;padding:12px 20px;border-radius:7px;text-align:center}
+#heim .btn:not(.btn--line,.hero__contact){background:#ff7138;color:#101727;box-shadow:none}
+#heim .btn:not(.btn--line,.hero__contact):hover{background:#ff925f}
+.hero__actions .ic{transform:rotate(90deg)}
+#heim .hero__contact{background:#14192650;box-shadow:inset 0 0 0 1px #ffffff99}
+#heim .hero__contact:hover{background:#ffffff26}
+#heim h2,.footer__title{font:600 clamp(26px,2.45vw,36px)/1.16 var(--font-body);letter-spacing:-.035em}
+.services__head{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;margin-bottom:21px}
+.services__head h2,.about h2,.shop h2{color:var(--navy-deep)}
+.service-link,.company-tel{display:inline-flex;align-items:center;gap:7px;min-height:40px;color:var(--orange-text);font-size:14px;font-weight:600}
+.service-link:hover,.company-tel:hover{text-decoration:underline;text-underline-offset:4px}
+.services__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.service{display:flex;flex-direction:column;min-width:0}
+.service img{width:100%;height:auto;aspect-ratio:1.9;object-fit:cover;border-radius:10px;background:var(--plate)}
+.service h3,.services__more{font:650 clamp(17px,1.4vw,20px)/1.3 var(--font-body);color:var(--navy-deep);margin:15px 0 7px;letter-spacing:-.022em;overflow-wrap:anywhere}
+.service p,.services__moregrid p{font-size:15px;line-height:1.55;text-wrap:pretty}
+.service details{padding-top:3px}
+.services summary{cursor:pointer;display:flex;align-items:center;list-style:none;gap:9px;font-weight:600;color:var(--navy);line-height:1.35;min-height:44px}
+.services summary::-webkit-details-marker{display:none}
+.services summary .expand{width:14px;height:14px;flex:none;color:var(--orange-text);background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 100% no-repeat}
+.services details[open] summary .expand{background-size:100% 2px,0 0}
+.service summary{font-size:14px;color:var(--orange-text)}
+.services summary:hover span:first-child{text-decoration:underline;text-underline-offset:4px}
+.services__more{margin:25px 0 12px}
+.services__moregrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:42px}
+.services__moregrid details{border-top:1px solid #d8dfea}
+.services__moregrid summary{justify-content:space-between;font-size:15px;padding:14px 0}
+.services__moregrid p{padding:0 18px 16px 0}
+/* Fyrirtækin og símanúmer þeirra */
+.about,.portal{background:var(--bg-alt)}
+.about .split{grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:clamp(24px,4vw,65px)}
+.about h2 em{display:block;color:var(--orange-text)}
+.um__lead{font-size:17px;line-height:1.6;color:var(--heading)}
+.um__list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 34px;margin-top:25px}
+.um__list li{display:flex;flex-direction:column;align-items:start;min-width:0;padding-top:15px;border-top:1px solid #d5ddea}
+.um__list h3{font:650 17px/1.35 var(--font-body);color:var(--navy)}
+.um__list p{margin:7px 0 0;font-size:15px;line-height:1.55}
+.company-tel{margin-top:auto;padding-top:9px;font-size:16px}
+.company-tel .ic{width:17px}
+.portal{padding-bottom:clamp(32px,3.6vw,54px)}
+.gattkort{padding:clamp(24px,3vw,38px);border-radius:12px;background:linear-gradient(90deg,#071730 2%,#071730eb 32%,#07173000 80%),url(../../img/banner/hus-breid.webp) right center/cover var(--navy);color:#fff}
+#heim .gattkort h2{color:#fff;font-size:clamp(21px,2vw,27px)}
+.gattkort p{max-width:470px;font-size:15px;margin:9px 0 16px}
+#heim .gattkort .btn--line{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px #ffffff99}
+#heim .gattkort .btn--line:hover{background:#fff;color:var(--navy)}
+/* Að lokinni úttekt */
 .band{background:var(--navy);color:var(--on-navy)}
-.band__title{max-width:17em;margin-inline:auto;text-align:center;color:#fff;font-size:clamp(2rem,4.8vw,4.1rem);line-height:1.13}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,2vw,1.6rem);margin-top:clamp(2.4rem,5vw,4rem)}
-.steps li{padding:clamp(1.3rem,2.2vw,1.9rem);background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);border-radius:var(--radius)}
-.steps__n{display:block;margin-bottom:.9rem;font-family:var(--font-head);font-size:1.7rem;line-height:1;color:var(--orange)}
-.steps p{font-size:1.06rem;line-height:1.6;color:var(--on-navy)}
-.band__cta{display:flex;justify-content:center;margin-top:clamp(2.2rem,4vw,3.2rem)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;padding:.82em 1.55em;border-radius:8px;background:var(--orange);color:#fff;font-weight:700;font-size:1.17rem;line-height:1.2;
-  box-shadow:0 10px 22px -12px rgba(241,90,36,.8);transition:background .15s ease,transform .15s ease}
-.btn:hover{background:var(--orange-strong);transform:translateY(-1px)}
+.band__title{color:white}
+.band__title em{color:var(--orange-on-navy)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin:28px 0}
+.steps li{display:grid;grid-template-columns:auto 1fr;gap:14px}
+.steps__n{font:500 17px/1.5 var(--font-body);color:var(--orange-on-navy)}
+.steps p{font-size:15px;color:#d8e1ee;line-height:1.55}
+.steps strong{display:block;margin-bottom:6px;font-size:16px;color:white}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;background:var(--orange);color:#fff;font-weight:700;line-height:1.2;transition:background .15s ease,transform .15s ease}
+.btn:hover{transform:translateY(-1px)}
 .btn .ic{width:1.05em;height:1.05em;stroke-width:2.2}
-
-/* ---- services ---- */
-.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(1.5rem,3vw,3rem)}
-.checks ul{border-top:1px solid var(--line)}
-.checks li{display:grid;grid-template-columns:auto 1fr;gap:.85rem;align-items:start;padding:1rem 0;border-bottom:1px solid var(--line);color:var(--heading);font-weight:500;font-size:1.05rem;line-height:1.45}
-.tick{display:grid;place-items:center;width:1.65rem;height:1.65rem;border-radius:50%;background:var(--orange-tint);color:var(--orange-text)}
-.tick .ic{width:.95rem;height:.95rem;stroke-width:2.6}
-
-/* þjónustugáttin á forsíðunni: reitur undir þjónustulistanum með heiti, einni setningu og hnappi */
-.gattkort{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem 2rem;margin-top:clamp(2.2rem,4vw,3.4rem);padding:clamp(1.3rem,2.4vw,1.9rem) clamp(1.3rem,2.6vw,2.2rem);background:var(--bg-alt);border:1px solid var(--line);border-radius:var(--radius)}
-.gattkort h3{font-size:clamp(1.35rem,2.2vw,1.75rem)}
-.gattkort p{margin-top:.35rem}
-.btn--line{background:transparent;color:var(--heading);box-shadow:inset 0 0 0 1.5px var(--heading)}
-.btn--line:hover{background:var(--heading);color:#fff}
+.shop__intro{max-width:810px;margin:0 0 24px}
+#heim .shop__head{margin-bottom:14px;align-items:center}
+@media(max-width:1000px){
+  .services__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}
+  .service img{aspect-ratio:2.2}
+  .service h3{font-size:19px}
+  .about .split{grid-template-columns:1fr;gap:14px}
+  .about h2{position:static}
+  .about h2 em{display:inline}
+}
+@media(max-width:700px){
+  #heim .hero--video{min-height:398px}
+  #heim .hero--video .wrap{padding-block:100px 30px}
+  #heim .hero__label{font-size:11px;margin-bottom:12px}
+  #hero-title{font-size:clamp(37px,10vw,49px)}
+  .hero__text{font-size:15px;line-height:1.5;margin:14px 0 20px}
+  .hero__actions{gap:9px}
+  #heim .hero__actions .btn{padding:11px 13px;font-size:14px}
+  .services__head{margin-bottom:14px;gap:0 10px}
+  #heim .services__head h2{font-size:23px}
+  .services__head a{font-size:13px}
+  .services__moregrid,.um__list{grid-template-columns:1fr}
+  .services__more{margin-top:18px}
+  .um__lead{font-size:16px}
+  .gattkort{background-image:linear-gradient(90deg,#071730fa,#071730b5),url(../../img/banner/hus-breid.webp);background-position:85% center}
+  .steps{gap:20px}
+}
+@media(max-width:580px){
+  .services__grid{grid-template-columns:1fr;gap:15px}
+  .service{display:grid;grid-template-columns:clamp(84px,26vw,130px) minmax(0,1fr);gap:0 14px;align-content:start;border-bottom:1px solid var(--line);padding-bottom:4px}
+  .service img{grid-row:1/3;height:100%;min-height:98px;max-height:135px;aspect-ratio:auto;border-radius:8px}
+  .service h3{margin:0 0 5px;font-size:17px}
+  .service p{font-size:14px;line-height:1.45}
+  .service details{grid-column:1/-1;padding:0}
+  .service summary{padding-left:calc(clamp(84px,26vw,130px) + 14px)}
+  .service details p{padding-top:4px}
+  #heim .section{padding-block:24px}
+}
+@media(max-width:375px){
+  .service h3{font-size:15px;letter-spacing:-.04em}
+  .service{grid-template-columns:74px minmax(0,1fr);column-gap:10px}
+  .service summary{padding-left:84px}
+  #heim .hero__actions .btn{font-size:13px;padding-inline:9px}
+}
 
 /* ---- shop ---- */
 .shop{background:var(--bg-alt);border-top:1px solid var(--line)}
@@ -186,8 +267,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 /* ---- footer ---- */
 .footer{background:var(--navy);color:var(--on-navy)}
-.footer__title{color:#fff;padding-top:clamp(3.5rem,7vw,5.5rem)}
-.footer__grid{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:clamp(2rem,4vw,3.5rem);padding-block:clamp(2rem,4vw,3rem) clamp(2.5rem,5vw,4rem)}
+.footer__title{color:#fff;padding-top:40px}
+.footer__grid{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:clamp(2rem,4vw,3.5rem);padding-block:24px 40px}
 .footer__brand img{height:54px;width:auto;margin-left:-3px}
 .footer__brand p{margin-top:1.1rem;max-width:25ch;color:var(--on-navy);font-size:1.08rem;font-weight:600;line-height:1.5}
 /* Facebook-síðan: hlekkur undir merkinu í fætinum, opnast í nýjum flipa */
@@ -286,12 +367,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   .split{grid-template-columns:1fr;gap:1.6rem}
   .split h2 .br--wide{display:inline}
   .steps{grid-template-columns:1fr}
-  .steps li{display:grid;grid-template-columns:auto 1fr;gap:1.1rem;align-items:start}
-  .steps__n{margin:0;padding-top:.12em}
+  .steps{gap:18px}
 }
 @media (max-width:860px){
   :root{--header-h:64px}
   .nav{display:none}
+  .site-header__in{gap:4px}
   .site-header__r{gap:.15rem}
   .icon-btn{display:inline-flex}
   .brand img{height:42px}
@@ -308,9 +389,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   .hero--video[data-hetja-ljos]::after{background:linear-gradient(180deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.84) 46%,rgba(0,0,0,.93) 100%)}
 }
 @media (max-width:640px){
-  .um__list{grid-template-columns:1fr}
-  .checks{grid-template-columns:1fr}
-  .checks ul + ul{border-top:0}
   .footer__grid{grid-template-columns:1fr}
   .footer__bottom{flex-direction:column}
 }
@@ -320,7 +398,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   .product__link{padding:.45rem .45rem .7rem}
   .product__name{font-size:.88rem;margin-inline:.25rem}
   .product__foot{margin-inline:.25rem}
-  .product__price{font-size:.96rem}
+  .product__price{font-size:14px}
+  .product__go{width:23px;height:23px}
+  .product__foot{gap:3px}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
