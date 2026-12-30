@@ -35,11 +35,14 @@ const SVAR_DOCS = [
 const SVAR_PAIRS = [{ solur_id: 1670, report_doc_id: 14290, invoice_doc_id: 14291, service_type: 'brunakerfi' }];
 
 const sott = [];
+let linuVilla = false;
 const fyrri = global.fetch;
 global.fetch = async (url) => {
   const u = decodeURIComponent(String(url));
   sott.push(u);
   let body = [];
+  if (u.includes('/payday_linur?') && linuVilla) return { ok: false, status: 500, headers: { get: () => null }, text: async () => 'bilað', json: async () => ({}) };
+  if (u.includes('/payday_linur?')) body = [{ tilvisun: '901', linur: [{ lysing: 'Kragi 55mm', magn: 6 }] }];
   if (u.includes('/payday_invoices_slokk?')) body = SVAR_SLOKK;
   else if (u.includes('/invoices?')) body = SVAR_BH;
   else if (u.includes('/payday_skjol?')) body = SVAR_SKJOL;
@@ -104,4 +107,16 @@ test('Hrágagna-viðmótið sýnir Payday-töflu Slökkvitækja og sendir felag'
   assert.match(src, /\['pdf_url', 'Reikningur', 'skjol'\]/);
   assert.match(src, /\['fylgiskjol', 'Fylgiskjal', 'skjol'\]/);
   assert.match(src, /target="_blank" rel="noopener"/);
+});
+
+test('vörulínur Brunahólfs fylgja reikningnum; náist þær ekki standa upphæðirnar og svarið segir frá', async () => {
+  let j = JSON.parse((await kalla({ tafla: 'reikningar', ar: '2026', felag: 'brunaholf' })).body);
+  assert.strictEqual(j.radir[0].vorur, '6 × Kragi 55mm');
+  linuVilla = true;
+  const svar = await kalla({ tafla: 'reikningar', ar: '2026', felag: 'brunaholf' });
+  linuVilla = false;
+  assert.strictEqual(svar.statusCode, 200);
+  j = JSON.parse(svar.body);
+  assert.strictEqual(j.radir[0].samtals, 1240);
+  assert.strictEqual(j.linur_vantar, true);
 });

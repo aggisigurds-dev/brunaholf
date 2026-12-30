@@ -40,7 +40,7 @@ export function movements({docs=[],sales=[],bank=[],local=[]}){
  }
  for(const r of sales){
   if(!r.telst)continue
-  items.push({type:'Sala',name:r.vidskiptavinur||r.nafn,kt:r.kt,date:r.dags,no:r.num||r.tilvisun||r.reikn_nr,amount:r.samtals,pdf:r.pdf_url,voided:['CANCELLED','CREDIT','VOID'].includes(String(r.stada).toUpperCase())&&r.uppruni==='payday',label:r.kredit?'Kreditnóta':r.stada||'Sala',paid:r.greitt,due:r.gjalddagi})
+  items.push({type:'Sala',name:r.vidskiptavinur||r.nafn,kt:r.kt,date:r.dags,no:r.num||r.tilvisun||r.reikn_nr,amount:r.samtals,note:r.vorur||'',goods:r.vorur||'',vegna:r.verkstadur||'',pdf:r.pdf_url,voided:['CANCELLED','CREDIT','VOID'].includes(String(r.stada).toUpperCase())&&r.uppruni==='payday',label:r.kredit?'Kreditnóta':r.stada||'Sala',paid:r.greitt,due:r.gjalddagi})
  }
  for(const r of bank)items.push({type:'Banki',name:r.motadili,kt:r.motadili_kt,date:r.bokunardagur,no:r.tilvisun||r.tilvisunarnr,amount:r.upphaed,label:r.skyring_greidslu||r.skyring||'Bankafærsla',tx:r.id,pair:r.por})
  for(const x of items){

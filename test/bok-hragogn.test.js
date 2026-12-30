@@ -143,3 +143,11 @@ test('sölutegund hverrar raðar leggst upp í tegundir Rekstrarskýrslunnar', (
     assert.strictEqual(sum, a.sl.tegundir[k][12], k);
   }
 });
+
+test('vorutexti: sama vara lögð saman, afsláttartexti af, magn 1 sleppt, allar þrjár línugerðir', () => {
+  const { vorutexti } = require('../netlify/functions/_bok-hragogn');
+  assert.strictEqual(vorutexti([{ qty: 1, desc: 'Hleðsla 6L · −10% afsl.' }, { qty: 1, desc: 'Hleðsla 6L · −10% afsl.' }, { qty: 1, desc: 'Teppi' }]), '2 × Hleðsla 6L · Teppi');
+  assert.strictEqual(vorutexti([{ lysing: 'CO2 pr. kg', magn: 2.2 }, { lysing: '', ath: 'Aðeins athugasemd', magn: 1 }]), '2,2 × CO2 pr. kg · Aðeins athugasemd');
+  assert.strictEqual(vorutexti([{ desc: 'Skil', qty: -3 }]), '−3 × Skil');
+  assert.strictEqual(vorutexti(null), '');
+});

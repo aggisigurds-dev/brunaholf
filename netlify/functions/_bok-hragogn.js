@@ -115,7 +115,7 @@ function reikningarAr(ar, radirInn) {
     const telst = r.source === 'payday' && d.slice(0, 4) === ars;
     if (telst) manudir[+d.slice(5, 7) - 1] += tala(r.hofudstoll);
     return { id: r.id, dags: d, gjalddagi: dagur(r.gjalddagi) || '', tilvisun: r.tilvisun || '', vidskiptavinur: r.customer_name || '', kt: r.kt_greidanda || '',
-      an_vsk: r2(r.hofudstoll), samtals: r2(r.upphaed_total), stada: r.status || '', greitt: dagur(r.greidsla_date) || '', uppruni: r.source || '', telst,
+      an_vsk: r2(r.hofudstoll), samtals: r2(r.upphaed_total), stada: r.status || '', greitt: dagur(r.greidsla_date) || '', uppruni: r.source || '', verkstadur: r.worksite_match || '', telst,
       astaeda: telst ? '' : r.source !== 'payday' ? 'Afrit kröfu úr Landsbankanum — sami reikningur er í Payday' : !d ? 'Enginn útgáfudagur (drög)' : 'Annað ár',
       pdf_url: null, fylgiskjol: [] };
   }).sort((a, b) => String(b.dags).localeCompare(String(a.dags)));
@@ -210,4 +210,16 @@ function festaSlokkSkjol(radir, gogn, supabaseUrl, lykill) {
   return radir;
 }
 
-module.exports = { flokkaSolu, solurAr, stolpiAr, teyaAr, bankiAr, reikningarAr, paydaySlokkAr, festaBhSkjol, festaSlokkSkjol, skjalNafn, opinberSlod, APP_FRA, VSK };
+// Hvað var selt, í einum streng: „2 × Duft 2 kg · Veggfesting“. Sama vara á fleiri línum er lögð saman; afsláttartexti línunnar er tekinn af.
+// Tekur línur úr solur (desc/qty), reikningslinur (lysing/magn) og payday_linur (lysing/ath/magn). Aðeins til birtingar.
+function vorutexti(linur) {
+  const m = new Map();
+  for (const l of Array.isArray(linur) ? linur : []) {
+    if (!l) continue;
+    const heiti = String(l.desc || l.lysing || l.ath || '').replace(/\s*·\s*[−-]\s*\d+(?:[.,]\d+)?\s*%\s*afsl\.?/gi, '').replace(/\s+/g, ' ').trim();
+    if (heiti) m.set(heiti, (m.get(heiti) || 0) + tala(l.qty != null ? l.qty : l.magn));
+  }
+  return [...m].map(([h, n]) => { const x = Math.round(n * 100) / 100; return (x && x !== 1 ? String(x).replace('.', ',').replace('-', '−') + ' × ' : '') + h; }).join(' · ').slice(0, 1500);
+}
+
+module.exports = { vorutexti, flokkaSolu, solurAr, stolpiAr, teyaAr, bankiAr, reikningarAr, paydaySlokkAr, festaBhSkjol, festaSlokkSkjol, skjalNafn, opinberSlod, APP_FRA, VSK };

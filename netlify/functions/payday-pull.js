@@ -143,16 +143,43 @@ exports.handler = async (event) => {
       }
     } catch (e) { greidVilla = ' · greiðendur ✗ ' + String(e.message || e).slice(0, 80); }
 
+    // 30.12.2026: vörulínur reikninganna (hvað var selt) → payday_linur, sem Heimdall → Viðskiptaaðilar sýnir. Sér sókn á eftir
+    // reikningunum svo villa hér felli hvorki þá né upphæðirnar. Sjálfgefið síðustu 45 dagar; ?linurFra=2025-01-01 fyllir eldra.
+    let linur = 0, linuVilla = '';
+    try {
+      const fra = isoDate(p.linurFra) || new Date(Date.now() - 45 * 86400000).toISOString().slice(0, 10);
+      const med = [];
+      for (let s = 1; s <= 50; s++) {
+        const items = extractItems(await fetchInvoicesPage(token, s, 100, fra, until, 'lines'));
+        med.push(...items);
+        if (items.length < 100) break;
+      }
+      const radir = new Map();
+      for (const raw of med) {
+        const r = mapInvoice(raw);
+        if (r && r.tilvisun && Array.isArray(raw.lines)) radir.set(r.tilvisun, { tilvisun: r.tilvisun, payday_uuid: r.payday_uuid, linur: mapLinur(raw.lines), updated_at: now });
+      }
+      if (med.length && !radir.size) throw new Error('engar línur í svari Payday');
+      if (radir.size) {
+        const g = await fetch(`${SUPABASE_URL}/rest/v1/payday_linur?on_conflict=tilvisun`, {
+          method: 'POST',
+          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify([...radir.values()]),
+        });
+        if (g.ok) linur = radir.size; else linuVilla = ' · línur ✗ ' + g.status;
+      }
+    } catch (e) { linuVilla = ' · línur ✗ ' + String(e.message || e).slice(0, 80); }
+
     await logRun({
       status: 'success',
-      detail: `${invoices.length} reikningar · ${upserted} upsert · ${greidendur} greiðendur${greidVilla}`,
+      detail: `${invoices.length} reikningar · ${upserted} upsert · ${greidendur} greiðendur${greidVilla} · línur á ${linur}${linuVilla}`,
       started_at: startedAt,
     }).catch(()=>{});
 
     return json(200, {
       ok: true,
       api_base: API_BASE,
-      fetched_raw: allRaw.length, invoices: invoices.length, upserted,
+      fetched_raw: allRaw.length, invoices: invoices.length, upserted, linur, linuVilla: linuVilla || null,
       since: since || null, until: until || null,
     });
   } catch (e) {
@@ -223,13 +250,14 @@ async function writeCachedToken(value) {
 
 // ---- Fetch + map ------------------------------------------------------------
 
-async function fetchInvoicesPage(token, page, pageSize, since, until) {
+async function fetchInvoicesPage(token, page, pageSize, since, until, include) {
   const params = new URLSearchParams();
   // Payday uses perpage + page (verified from apidoc collection).
   params.set('perpage', String(pageSize));
   params.set('page', String(page));
   if (since) params.set('dateFrom', since);
   if (until) params.set('dateTo', until);
+  if (include) params.set('include', include);
   const url = API_BASE + INVOICES_PATH + '?' + params.toString();
   const r = await fetch(url, {
     headers: {
@@ -266,6 +294,12 @@ function extractPagingMeta(resp, page, pageSize, gotCount) {
   // Heuristic: if we got fewer than a full page, we're done.
   if (gotCount < pageSize) return { totalPages: page };
   return { totalPages: page + 1 }; // keep paging until we run out
+}
+
+function mapLinur(lines) {
+  return [...lines].sort((a, b) => (a.position || 0) - (b.position || 0))
+    .map((l) => ({ lysing: String(l.description || '').trim(), ath: String(l.comment || '').trim(), magn: Number(l.quantity) || 0 }))
+    .filter((l) => l.lysing || l.ath);
 }
 
 function mapInvoice(raw) {

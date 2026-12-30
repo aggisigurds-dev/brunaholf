@@ -95,7 +95,7 @@ async function render(){
   if(key==='local')return cache.local??=localDocs()
   if(key==='sales'){
    const parts=firm==='brunaholf'?['reikningar']:['solur','stolpi']
-   return cache.sales??=Promise.all(parts.map(t=>api(`bok-hragogn?ar=${year}&tafla=${t}&felag=${firm}`))).then(list=>list.flatMap(x=>x.radir||[]))
+   return cache.sales??=Promise.all(parts.map(t=>api(`bok-hragogn?ar=${year}&tafla=${t}&felag=${firm}`))).then(list=>Object.assign(list.flatMap(x=>x.radir||[]),{linurVantar:list.some(x=>x.linur_vantar)}))
   }
   if(key==='prev')return cache.prev??=(year>=now-1?api('rekstrarreikningur?ar='+(year-1)):Promise.resolve(null))
   return cache[key]??=api(paths[key]+'?ar='+year)
@@ -110,6 +110,7 @@ async function render(){
  const login='/adgangar.html?next='+encodeURIComponent(location.pathname+location.search+location.hash)
  let warning=auth?hint(`Stjórnandaaðgang þarf til að lesa bókhaldið. <a href="${login}">Skrá inn</a>`,true):errors.length?hint('Ekki náðist í öll gögn · '+errors.join(', ')+'. '+button('refresh','Reyna aftur','','link'),true):''
  if(Object.keys(data.rep?.villur||{}).length)warning+=hint('Hluta af gögnum vantar í reikningsskil. Skoðaðu skýringar við einstaka liði.',true)
+ if(data.sales?.linurVantar)warning+=hint('Ekki náðist í vörulínur allra sölureikninga. '+button('refresh','Reyna aftur','','link'),true)
  const docs=data.docs?cleanDocs(data.docs.faerslur,firm):null
  const bank=data.bank?.faerslur.filter(x=>x.felag===firm)
  const local=(data.local||[]).filter(x=>firmKey(x.company)===firm&&String(x.date||'').startsWith(year+'-'))

@@ -65,10 +65,20 @@ async function slokkSkjol(soluIds, numer, paydayIds) {
   return { solur, docs: [...reikDocs, ...reportDocs], pairs };
 }
 
+// Vörulínur eru viðbót við tölurnar: náist þær ekki standa upphæðirnar samt og svarið ber linur_vantar svo síðan geti sagt frá því.
+async function festaVorur(ut, saekja, lykill) {
+  try {
+    const eftir = new Map();
+    for (const [k, l] of await saekja()) { if (!eftir.has(k)) eftir.set(k, []); eftir.get(k).push(...l); }
+    for (const r of ut.radir) r.vorur = H.vorutexti(eftir.get(lykill(r)));
+  } catch (_) { ut.linur_vantar = true; }
+  return ut;
+}
+
 async function solur(ar) {
   const fraTs = ar + '-01-01T00:00:00Z', tilTs = (ar + 1) + '-01-01T00:00:00Z';
   // stofnaðar á árinu + kreditnótur síðar (teljast í mánuði frumsölunnar) — sama gluggi og rekstrarskyrsla.js saekjaAr
-  const cols = 'select=id,num,status,is_credit,credit_of,hidden,customer_nafn,customer_kt,vidskiptategund,greitt_med,upphaed_an_vsk,vsk_upphaed,samtals,created_at,paid_at,krafa_sent_at';
+  const cols = 'select=linur,id,num,status,is_credit,credit_of,hidden,customer_nafn,customer_kt,vidskiptategund,greitt_med,upphaed_an_vsk,vsk_upphaed,samtals,created_at,paid_at,krafa_sent_at';
   const [rodin, voidRadir] = await Promise.all([
     allt('solur', cols + '&created_at=gte.' + fraTs + '&order=id.asc'),
     allt('solur', 'select=id&status=eq.void&order=id.asc'),
@@ -80,6 +90,7 @@ async function solur(ar) {
   const ut = H.solurAr(ar, rodin.filter((r) => String(r.created_at) < tilTs || r.credit_of != null), voidRadir.map((r) => r.id), frum);
   const skjol = await slokkSkjol(ut.radir.map((r) => r.id), ut.radir.map((r) => r.num), []);
   H.festaSlokkSkjol(ut.radir, skjol, URL_(), (r) => ({ id: r.id, reference: r.num }));
+  await festaVorur(ut, async () => rodin.map((r) => [Number(r.id), Array.isArray(r.linur) ? r.linur : []]), (r) => Number(r.id));
   return Object.assign(ut, { felag: 'slokkvitaeki' });
 }
 
@@ -91,7 +102,12 @@ async function stolpi(ar) {
   ]);
   const k = (r) => r.reikn_nr + '|' + r.dags + '|' + Number(r.upphaed);
   const tgKort = new Map(tg.map((r) => [k(r), r.tegund_solu]));
-  return Object.assign(H.stolpiAr(rodin.map((r) => Object.assign({}, r, { tegund_solu: tgKort.get(k(r)) || '' }))), { felag: 'slokkvitaeki' });
+  const ut = H.stolpiAr(rodin.map((r) => Object.assign({}, r, { tegund_solu: tgKort.get(k(r)) || '' })));
+  // Línurnar bera R-númer; öll Stólpanúmer eru sex stafa svo textabilið er líka talnabil.
+  const nr = rodin.map((r) => String(r.reikn_nr)).filter((n) => /^\d{6}$/.test(n)).sort();
+  await festaVorur(ut, async () => (nr.length ? await allt('reikningslinur', 'select=reikningur_nr,lysing,magn&reikningur_nr=gte.R-' + nr[0] + '&reikningur_nr=lte.R-' + nr[nr.length - 1] + '&order=reikningur_nr.asc,linu_nr.asc,id.asc') : [])
+    .map((l) => [String(l.reikningur_nr).replace(/^R-/, ''), [l]]), (r) => String(r.reikn_nr));
+  return Object.assign(ut, { felag: 'slokkvitaeki' });
 }
 
 exports.handler = async (event) => {
@@ -132,9 +148,10 @@ exports.handler = async (event) => {
         H.festaSlokkSkjol(ut.radir, skjol, URL_(), (x) => ({ reference: x.reference, payday_id: x.payday_id }));
         return B.json(200, Object.assign({ tafla: 'reikningar', ar, felag: 'slokkvitaeki' }, ut));
       }
-      const r = await allt('invoices', 'select=id,tilvisun,customer_name,kt_greidanda,utgafudagur,gjalddagi,hofudstoll,upphaed_total,status,greidsla_date,source&or=(utgafudagur.gte.' + fra + ',and(utgafudagur.is.null,gjalddagi.gte.' + fra + '))&or=(utgafudagur.lte.' + til + ',and(utgafudagur.is.null,gjalddagi.lte.' + (ar + 1) + '-01-31))&order=id.asc');
+      const r = await allt('invoices', 'select=id,tilvisun,customer_name,kt_greidanda,utgafudagur,gjalddagi,hofudstoll,upphaed_total,status,greidsla_date,source,worksite_match&or=(utgafudagur.gte.' + fra + ',and(utgafudagur.is.null,gjalddagi.gte.' + fra + '))&or=(utgafudagur.lte.' + til + ',and(utgafudagur.is.null,gjalddagi.lte.' + (ar + 1) + '-01-31))&order=id.asc');
       const ut = H.reikningarAr(ar, r);
       H.festaBhSkjol(ut.radir, await bhSkjol(ut.radir.map((x) => x.id)));
+      await festaVorur(ut, async () => (await allt('payday_linur', 'select=tilvisun,linur&order=tilvisun.asc')).map((l) => [String(l.tilvisun), l.linur || []]), (x) => String(x.tilvisun));
       return B.json(200, Object.assign({ tafla: 'reikningar', ar, felag: 'brunaholf' }, ut));
     }
     return B.json(400, { error: 'Óþekkt tafla' });
