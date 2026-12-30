@@ -3393,6 +3393,8 @@ async function renderGerdReikninga(t){
 
   // Printable detailed Verðskrá-form for Dalvegur/Heklureitur (göt + bönd/kragar).
   function printGataDoc(name, month, holes, totals, calc, kragi, bordi){
+    // Nýja skjalaútlitið fyrst (30.12.2026); bregðist það prentast gamla skjalið hér að neðan, óbreytt.
+    if(snidPrenta('Verðskrá — uppgjör', S => S.skjal({ titill:'Verðskrá — '+name+' — '+monthLabel(month), sidur:[snidGataUppgjorSida(S, { name, manudur: monthLabel(month), holes, totals, calc, kragi, bordi, fmt })], css:snidBhCss() }))) return;
     const VSK = 1.24;
     const qtyByKey = {}; for(const l of calc.lines) qtyByKey[`${l.band_cat}|${l.size_mm}`] = l;
     const bandTable = (cat, arr) => arr.map(r=>{

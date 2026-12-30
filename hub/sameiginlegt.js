@@ -4256,6 +4256,8 @@ function drawEfnislistiPage(doc, logo, data){
 
 // Print the (possibly edited) tímaskýrsla as HTML.
 async function printTimabok(name, month, rows, yfCfg){
+  // Nýja skjalaútlitið fyrst (30.12.2026); bregðist það prentast gamla skjalið hér að neðan, óbreytt.
+  if(snidPrenta('Tímaskýrsla til prentunar', S => S.skjal({ titill:'Tímaskýrsla — '+name+' — '+monthLabelStatic(month), sidur:[snidTimabokPrentSida(S, name, month, rows, yfCfg)], css:snidBhCss() }))) return;
   const hr = n => _phr(n);
   const dmy = s => { const p=String(s||'').split('-'); return p.length===3? `${p[2]}/${p[1]}/${p[0]}` : (s||''); };
   if(yfCfg === undefined) yfCfg = tbkSavedYf(name, month);
@@ -4327,6 +4329,8 @@ async function printTimabok(name, month, rows, yfCfg){
 // Skalinn stoppar í 0,45 — neðar er þetta hvort eð er ólæsilegt og þá er réttara
 // að leyfa annarri síðu að fljóta með en að prenta eitthvað sem enginn les.
 function printVinnuskjal(name, month, docHtml, rows, yfCfg){
+  // Nýja skjalaútlitið fyrst (30.12.2026); bregðist það prentast gamla skjalið hér að neðan, óbreytt.
+  if(snidPrenta('Vinnuskjal', S => S.skjal({ titill:'Vinnuskjal — '+name+' — '+monthLabelStatic(month), sidur:[snidVinnuskjalSida(S, name, month, docHtml, rows, yfCfg)], css:snidBhCss() }))) return;
   const hr = n => _phr(n);
   const dmy = s => { const p=String(s||'').split('-'); return p.length===3? `${p[2]}/${p[1]}/${p[0]}` : (s||''); };
   if(yfCfg === undefined) yfCfg = tbkSavedYf(name, month);
@@ -5109,6 +5113,20 @@ function snidBhCss(){
     '.tf.bh-nl tr.hp td{border-top:1.5px solid #9fb2cf}',
     '.tf.bh-nl tr.s td{background:#0f2f5c;color:#fff;font-weight:600;border-bottom:0}.tf.bh-nl tr.a td{background:#f6faff;color:#0b1c3d;border-bottom:1px solid #e3ebf6}.tf.bh-nl tbody tr:last-child td{border-bottom:0}',
     '.bh-sb .sa>div{width:370px}',
+    // Prentskjöl (tímaskýrsla til prentunar, vinnuskjal, verðskrá-uppgjör): þéttari töflulínur, dagssamtala, samtölureitir undir töflu.
+    '.tf.bh-th td{padding-top:calc(2.6px + 3px*var(--k));padding-bottom:calc(2.6px + 3px*var(--k))}',
+    '.tf .bh-ds td{background:#f6faff;color:#4a5b7a;font-style:italic;border-bottom:1px solid #cdd9ea}.tf .bh-ds td.r{font-style:normal;font-weight:600;color:#0b1c3d}',
+    '.bh-gt{background:#f6faff;border-top:1.5px solid #0b2851;border-radius:0 0 7px 7px}.bh-gt b{font-size:15px;font-weight:700;color:#0b1c3d}',
+    // Vinnuskjal: þétt tímatafla (ein eða tvær hlið við hlið) og fótur með samantekt á starfsmann og samtölu tímanna.
+    '.tf.bh-vt th,.tf.bh-ve th{padding-top:3px;padding-bottom:3px;font-size:9.5px}.tf.bh-vt td,.tf.bh-ve td{padding-top:1.8px;padding-bottom:1.8px;font-size:11px}.tf.bh-vt td:first-child{font-weight:600;color:#0b1c3d}',
+    '.bh-vc{display:grid;grid-template-columns:1fr 1fr;align-items:start}.bh-vc>table+table{border-left:1px solid #cdd9ea}',
+    '.tf.bh-v2{table-layout:fixed}.tf.bh-v2 th{padding-left:3px;padding-right:3px;letter-spacing:.03em;font-size:8.5px}.tf.bh-v2 td{padding-left:3px;padding-right:3px;font-size:10px}.tf.bh-v2.bh-v9 td{font-size:9px}',
+    '.tf.bh-v2 th:first-child,.tf.bh-v2 td:first-child{padding-left:12px;white-space:nowrap}.tf.bh-v2 th:last-child,.tf.bh-v2 td:last-child{padding-right:12px}',
+    '.bh-vf{display:grid;grid-template-columns:1fr 268px;align-items:stretch;background:#f6faff;border-top:1.5px solid #0b2851;border-radius:0 0 7px 7px}',
+    '.bh-vs{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:6px 16px;border-left:1px solid #cdd9ea;color:#4a5b7a}.bh-vs>div{display:flex;justify-content:space-between;gap:12px}',
+    '.bh-vs b{color:#0b1c3d;font-weight:700;font-variant-numeric:tabular-nums}.bh-vs>div:last-child b{font-size:13.5px}',
+    '.bh-vf .tf th{background:none;color:#4a5b7a;border-bottom:1px solid #cdd9ea}.bh-vf .tf tr:last-child td{border-bottom:0}',
+    '.bh-st .sa{border-top:0}',
   ].join('');
 }
 //§ snidEfnislistiSida
@@ -5260,4 +5278,165 @@ function snidNlshSida(S, month, M, o){
     eb:'Landsspítalinn · 5.–6. hæð · Samtals kláraðir verkþættir per mánuð', titill:'Nýi Landsspítalinn Hringbraut',
     haegri:'<b>Brunahólf ehf</b>' + e('Uppgjör '+MAN_IS[mm-1]+' '+yy), k:0.5, buid:false,
     efni:'<div class="kort bh-kb">' + taflan + '<div class="bh-sb">' + S.samtolur([['án vsk', k0(Math.round(M.T.um/1.24))+' kr'], ['Upphæð í '+MAN_IS[mm-1]+' með vsk', k0(M.T.um)+' kr']]) + '</div></div>' });
+}
+//§ snidPrenta
+// Prentskjal í nýja skjalaútlitinu (30.12.2026). Smíðar skjalið, opnar prentglugga, skrifar það þangað og prentar þegar letrið er komið
+// og síðurnar hafa raðast. Skilar true þegar prentglugginn tók við skjalinu; false → kallarinn prentar gamla útlitið, sem stendur
+// ÓBREYTT (snið vantar, neyðarrofinn skjalasnid_gamalt er á, eða smíðin kastaði: þá er bilunin skráð í Villuvakt). Skjalið er smíðað
+// ÁÐUR en glugginn opnast, svo aldrei opnast tveir. Loki vafrinn sprettiglugganum er það ekki útlitsbilun: sama viðvörun og áður.
+function snidPrenta(hvad, smida){
+  let html = null;
+  try {
+    const S = (typeof skjalasnid === 'function') ? skjalasnid() : null;
+    if(!S || !S.virkt()) return false;
+    S.nytt();
+    html = smida(S);
+    if(!html || typeof html !== 'string' || html.indexOf('</body></html>') < 0) throw new Error('Skjalið kom tómt úr smíðinni.');
+  } catch(e){
+    try { skjalasnid().villa(hvad, e); } catch(_){ try { console.warn('[skjalasnid] ' + hvad, e); } catch(__){} }
+    return false;
+  }
+  const win = window.open('', '_blank');
+  if(!win){ alert('Leyfðu sprettiglugga til að prenta.'); return true; }
+  // Prentað þegar síðan er hlaðin og Poppins komið (annars prentast kerfisletur og síðuskiptin miðast við rangar hæðir), 150 ms síðar svo
+  // röðun síðna ljúki. Leturskráin er sótt af netinu: hangi sú beiðni kviknar load aldrei, og þá er prentað samt eftir 4 sekúndur.
+  const prenta = '<script>(function(){var b=0,p=function(){if(b)return;b=1;setTimeout(function(){window.print()},150)},f=function(){try{Promise.all(["400","500","600","700"].map(function(w){return document.fonts.load(w+" 12px Poppins","Þjónusta")})).then(p,p)}catch(e){p()}};if(document.readyState==="complete")f();else addEventListener("load",f);setTimeout(p,4000)})()<\/script>';
+  win.document.write(html.replace('</body></html>', () => prenta + '</body></html>'));
+  win.document.close();
+  return true;
+}
+//§ snidTimabokPrentSida
+// Tímaskýrsla til prentunar (printTimabok) í nýja skjalaútlitinu. EFNIÐ er það sama og gamla prentskjalið ber: nýjasti dagur efst,
+// dagsetning á fyrstu línu hvers dags, samtala á hvern dag, dagvinna og yfirvinna þegar yfirvinna er á, samtala og samantekt á
+// starfsmann. Sömu föll og sömu segðir (tbkYfSplit, tbkRowSplit, _phr); ekkert er reiknað upp á nýtt. Breytist annað fallið verður hitt
+// að fylgja (test/skjalasnid-prentskjol).
+function snidTimabokPrentSida(S, name, month, rows, yfCfg){
+  const e = S.esc, hr = n => _phr(n);
+  const dmy = s => { const p=String(s||'').split('-'); return p.length===3? `${p[2]}/${p[1]}/${p[0]}` : (s||''); };
+  if(yfCfg === undefined) yfCfg = tbkSavedYf(name, month);
+  const sorted = rows.slice().sort((a,b)=> String(b.date).localeCompare(String(a.date)) || String(a.employee).localeCompare(String(b.employee),'is'));
+  const t = tbkYfSplit(sorted, yfCfg);
+  const rsArr = tbkRowSplit(sorted, { on: t.on, thr: t.thr });
+  const rsMap = new Map(sorted.map((r,i)=>[r, rsArr[i]]));
+  const byDate = {}; for(const r of sorted){ (byDate[r.date]=byDate[r.date]||[]).push(r); }
+  const f = x => ({ h: '<b>' + e(x) + '</b>' });
+  const radir = [];
+  Object.keys(byDate).sort().reverse().forEach(d=>{
+    const list = byDate[d]; const dayH = list.reduce((s,r)=>s+(Number(r.hours)||0),0);
+    const dayDv = list.reduce((s,r)=>s+((rsMap.get(r)||{}).dv||0),0), dayYf = list.reduce((s,r)=>s+((rsMap.get(r)||{}).yf||0),0);
+    list.forEach((r,i)=>{
+      const s = rsMap.get(r)||{dv:0,yf:0};
+      const fremst = [i===0 ? f(dmy(d)) : '', r.employee||'', r.time_in||'', r.time_out||''];
+      radir.push(t.on ? fremst.concat([hr(s.dv), s.yf>0?hr(s.yf):'', hr(r.hours)]) : fremst.concat([hr(r.hours)]));
+    });
+    radir.push({ kl:'bh-ds', c: t.on ? ['', 'Samtals '+dmy(d), '', '', hr(dayDv), dayYf>0?hr(dayYf):'', hr(dayH)] : ['', 'Samtals '+dmy(d), '', '', hr(dayH)] });
+  });
+  const reitur = (h, g) => '<div><span>' + e(h) + '</span><b>' + e(g) + '</b></div>';
+  const samt = t.on
+    ? '<div class="gi bh-gt" style="grid-template-columns:1fr 1.4fr 1fr">' + reitur('Dagvinna', hr(t.dv)) + reitur('Yfirvinna (yfir '+tbkThrTxt(t.thr)+' klst/dag)', hr(t.yf)) + reitur('Tímar alls', hr(t.total)) + '</div>'
+    : '<div class="gi bh-gt" style="grid-template-columns:1fr">' + reitur('Tímar alls', hr(t.total)) + '</div>';
+  const maeting = t.on
+    ? S.tafla(['Dagsetning', 'Starfsmaður', ['Inn','c'], ['Út','c'], ['Dagvinna','r'], ['Yfirvinna','r'], ['Tímar','r']], radir, { kl:'tt bh-th', breiddir:['104px','','62px','62px','84px','84px','84px'] })
+    : S.tafla(['Dagsetning', 'Starfsmaður', ['Inn','c'], ['Út','c'], ['Tímar','r']], radir, { kl:'tt bh-th', breiddir:['120px','','90px','90px','110px'] });
+  const empRows = Object.keys(t.byEmp).sort((a,b)=>a.localeCompare(b,'is')).map(x=>{
+    const m = t.byEmp[x];
+    return t.on ? [x, String(m.days.size), hr(m.dv), hr(m.yf), f(hr(m.hours))] : [x, String(m.days.size), f(hr(m.hours))];
+  });
+  const samantekt = t.on
+    ? S.tafla(['Starfsmaður', ['Dagar','r'], ['Dagvinna','r'], ['Yfirvinna','r'], ['Tímar','r']], empRows, { breiddir:['','100px','100px','100px','100px'] })
+    : S.tafla(['Starfsmaður', ['Dagar','r'], ['Tímar','r']], empRows, { breiddir:['','110px','110px'] });
+  return S.sida({ heiti:'Tímaskýrsla · '+(name||''), pilla: monthLabelStatic(month), eb:'Tímaskýrsla · fylgiskjal með reikningi', titill: name, haegri:'<b>Brunahólf ehf</b>', k:0.5, buid:false,
+    efni: S.kort('Mæting starfsmanna', maeting + samt, { nr:false }) + S.kort('Samantekt á starfsmann', samantekt, { nr:false, heil:true }) });
+}
+//§ snidVinnuskjalSida
+// Vinnuskjal (printVinnuskjal: efnislisti og tímaskýrsla á einu blaði fyrir starfsmann á staðnum) í nýja skjalaútlitinu.
+// EFNISLISTINN kemur sem HTML úr forskoðun ritilsins (#gr-doc), eins og gamla skjalið fær hann, með óvistuðum breytingum: hér er hann
+// LESINN úr því HTML-i, lína fyrir línu, og textinn fluttur óbreyttur yfir (ekkert reiknað, engu sleppt). Finnist ekki taflan, lína
+// með öðrum fjölda reita, eða samtölurnar þrjár, kastar fallið og gamla skjalið prentast. test/skjalasnid-prentskjol gætir þess að
+// forskoðunin sé í þeirri lögun sem lesið er úr. TÍMARNIR eru sömu línur og í gamla skjalinu, í tímaröð: ein tafla upp að 20 línum,
+// annars tveir dálkar (þrír rúmast ekki með Poppins); yfir 92 línur skiptast þær á fleiri kort svo þær komist á síður.
+function snidVinnuskjalSida(S, name, month, docHtml, rows, yfCfg){
+  const e = S.esc, hr = n => _phr(n);
+  const dmy = s => { const p=String(s||'').split('-'); return p.length===3? `${p[2]}/${p[1]}/${p[0]}` : (s||''); };
+  // ── efnislistinn úr forskoðuninni ──
+  const html = String(docHtml||'');
+  const afk = s => String(s).replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+  const txt = h => afk(String(h||'').replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
+  const stak = re => { const m = re.exec(html); return m ? m[1] : ''; };
+  const dags = txt(stak(/<div class="gr-doc-meta"[^>]*>\s*<div[^>]*>([\s\S]*?)<\/div>/));
+  const ws = txt(stak(/<div class="gr-doc-ws"[^>]*>([\s\S]*?)<\/div>/)) || name || '';
+  const kaupi = stak(/<div class="gr-doc-cust"[^>]*>([\s\S]*?)<\/div>/).split(/<br\s*\/?>/i).map(txt);
+  const vegna = txt(stak(/<div class="gr-doc-vegna"[^>]*>([\s\S]*?)<\/div>/));
+  const tafla = /<table class="gr-efni"[^>]*>([\s\S]*?)<\/table>/.exec(html);
+  if(!tafla) throw new Error('Efnislistinn fannst ekki í forskoðuninni.');
+  const trs = h => [...h.matchAll(/<tr([^>]*)>([\s\S]*?)<\/tr>/g)].map(m => ({ kl: (/class="([^"]*)"/.exec(m[1])||[])[1]||'', td: [...m[2].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(x => x[1]) }));
+  const haus = trs(stak(/<table class="gr-efni"[^>]*>[\s\S]*?<thead[^>]*>([\s\S]*?)<\/thead>/))[0];
+  const bolur = trs((/<tbody[^>]*>([\s\S]*?)<\/tbody>/.exec(tafla[1])||[])[1]||'');
+  if(!haus || haus.td.length !== 4 || !bolur.length) throw new Error('Efnislistinn í forskoðuninni er ekki í þekktri lögun.');
+  const radir = [], samt = [];
+  for(const r of bolur){
+    if(r.kl === 'sec' && r.td.length === 1) radir.push({ fy: txt(r.td[0]) });
+    else if((r.kl === 'sub' || r.kl === 'grand') && r.td.length === 2) samt.push([txt(r.td[0].replace(/<span[^>]*>\s*fast verð\s*<\/span>/, '(fast verð)')), txt(r.td[1])]);
+    else if(!r.kl && r.td.length === 4) radir.push([txt(r.td[0]), txt(r.td[1]), txt(r.td[2]), { h: '<b>' + e(txt(r.td[3])) + '</b>' }]);
+    else throw new Error('Óþekkt lína í efnislistanum: ' + r.kl + ' (' + r.td.length + ' reitir).');
+  }
+  if(samt.length !== 3 || bolur[bolur.length-1].kl !== 'grand') throw new Error('Samtölur efnislistans fundust ekki.');
+  const a = { eb:'Verktaki', nafn:'Brunahólf ehf', linur:['Verkstaður: '+ws, vegna] };
+  const b = kaupi.some(Boolean) ? { eb:'Verkkaupi', nafn: kaupi[0], linur: kaupi.slice(1) } : null;
+  const efni = S.kort('Sundurliðun', S.tafla([txt(haus.td[0]) || 'Liður', [txt(haus.td[1]),'r'], [txt(haus.td[2]),'r'], [txt(haus.td[3]),'r']], radir, { kl:'bh-ef bh-th', breiddir:['','150px','120px','150px'] }) + S.samtolur(samt), { nr:false });
+  // ── tímarnir (sama röð, sömu föll og sömu segðir og í printVinnuskjal) ──
+  if(yfCfg === undefined) yfCfg = tbkSavedYf(name, month);
+  const sorted = (rows||[]).slice().sort((x,y)=> String(x.date).localeCompare(String(y.date)) || String(x.employee).localeCompare(String(y.employee),'is'));
+  const t  = tbkYfSplit(sorted, yfCfg);
+  const rs = tbkRowSplit(sorted, { on: t.on, thr: t.thr });
+  const thaus = t.on ? ['Dags.', 'Starfsm.', ['Inn','c'], ['Út','c'], ['Dagv.','r'], ['Yfirv.','r'], ['Tímar','r']] : ['Dags.', 'Starfsm.', ['Inn','c'], ['Út','c'], ['Tímar','r']];
+  const tveir = sorted.length > 20, PER = 46;
+  // Tveir dálkar: hvor er 357 px. Breiddirnar eru mældar í Poppins (dagsetning 46/51 px, klukka 25/27 px við 9/10 px letur) svo dagsetning brotni aldrei;
+  // nafnið fær afganginn og brotnar aðeins á orðabili.
+  const breiddir = tveir ? (t.on ? ['64px','','32px','32px','35px','35px','44px'] : ['68px','','40px','40px','48px']) : (t.on ? ['104px','','70px','70px','90px','90px','90px'] : ['120px','','90px','90px','110px']);
+  // Ein tímatafla úr línum [fra, til): dagsetningin stendur á fyrstu línu hvers dags og alltaf efst í töflunni.
+  const ttafla = (fra, til) => S.tafla(thaus, sorted.slice(fra, til).map((r, i)=>{
+    const s = rs[fra + i] || { dv:0, yf:0 }, sidasti = sorted[fra + i - 1];
+    const fremst = [(i===0 || String(r.date) !== String(sidasti.date)) ? dmy(r.date) : '', r.employee||'', r.time_in||'', r.time_out||''];
+    return t.on ? fremst.concat([hr(s.dv), s.yf>0?hr(s.yf):'', hr(r.hours)]) : fremst.concat([hr(r.hours)]);
+  }), { kl:'tt bh-vt' + (tveir ? ' bh-v2' + (t.on ? ' bh-v9' : '') : ''), breiddir });
+  const empRows = Object.keys(t.byEmp).sort((x,y)=>x.localeCompare(y,'is')).map(x=>{
+    const m = t.byEmp[x];
+    return t.on ? [x, String(m.days.size), hr(m.dv), hr(m.yf), hr(m.hours)] : [x, String(m.days.size), hr(m.hours)];
+  });
+  const reitur = (h, g) => '<div><span>' + e(h) + '</span><b>' + e(g) + '</b></div>';
+  const fotur = '<div class="bh-vf">' + (empRows.length ? S.tafla(t.on ? ['Starfsmaður', ['Dagar','r'], ['Dagv.','r'], ['Yfirv.','r'], ['Tímar','r']] : ['Starfsmaður', ['Dagar','r'], ['Tímar','r']], empRows, { kl:'tt bh-ve' }) : '<div></div>') +
+    '<div class="bh-vs">' + (t.on ? reitur('Dagvinna', hr(t.dv)) + reitur('Yfirvinna (yfir '+tbkThrTxt(t.thr)+' klst/dag)', hr(t.yf)) : '') + reitur('Tímar alls', hr(t.total)) + '</div></div>';
+  let timar = '';
+  if(!sorted.length) timar = S.kort('Tímaskýrsla', '<div class="tv"><p>' + e('Engar tímafærslur skráðar fyrir '+monthLabelStatic(month)+'.') + '</p></div>', { nr:false });
+  else if(!tveir) timar = S.kort('Tímaskýrsla — mæting starfsmanna', ttafla(0, sorted.length) + fotur, { nr:false });
+  else for(let i = 0; i < sorted.length; i += 2*PER){
+    const n = Math.min(2*PER, sorted.length - i), per = Math.ceil(n/2), sidast = i + 2*PER >= sorted.length;
+    timar += S.kort('Tímaskýrsla — mæting starfsmanna' + (i ? ', framhald' : ''), '<div class="bh-vc">' + ttafla(i, i+per) + (n > per ? ttafla(i+per, i+n) : '') + '</div>' + (sidast ? fotur : ''), { nr:false, heil:true });
+  }
+  return S.sida({ heiti:'Vinnuskjal · '+ws, pilla: dags, eb:'Vinnuskjal — efnislisti og tímaskýrsla', titill: ws, k:0, buid:false, efni: S.adilar(a, b) + efni + timar });
+}
+//§ snidGataUppgjorSida
+// Verðskrá — uppgjör gataverks (printGataDoc í Gerð reikninga) í nýja skjalaútlitinu. EFNIÐ er það sama og gamla prentskjalið ber:
+// göt eftir stærðum, kragar og borðar sem eitthvað er skráð á, og samtölurnar. Tölurnar koma úr sömu gögnum með sömu segðum og sama
+// talnasniði (d.fmt er talnasnið kallarans); breytist annað fallið verður hitt að fylgja (test/skjalasnid-prentskjol).
+function snidGataUppgjorSida(S, d){
+  const e = S.esc, fmt = d.fmt, VSK = 1.24;
+  const f = x => ({ h: '<b>' + e(x) + '</b>' });
+  const qtyByKey = {}; for(const l of d.calc.lines) qtyByKey[`${l.band_cat}|${l.size_mm}`] = l;
+  const bond = (cat, arr) => arr.map(r=>{
+    const l = qtyByKey[`${cat}|${r.size_mm}`];
+    if(!l) return null;
+    return [r.size_label, fmt(r.rate_an_vsk)+' kr', String(l.qty), f(fmt(Math.round(l.qty*r.rate_an_vsk*VSK))+' kr')];
+  }).filter(Boolean);
+  const bondTafla = radir => S.tafla(['Stærð', ['Einingaverð án vsk','r'], ['Einingar','r'], ['Samtals m.vsk','r']], radir, { kl:'bh-th', breiddir:['','190px','120px','160px'] });
+  const kragi = bond('kragi', d.kragi), bordi = bond('bordi', d.bordi);
+  const got = d.holes.map(h => [h.size_label||h.group||'', String(h.stakar||0), fmt(h.rate_an_vsk)+' kr', f(fmt(h.m_vsk)+' kr')])
+    .concat([{ kl:'al', c:['Göt samtals m.vsk', '', '', { h:'<span class="sx">' + e(fmt(d.totals.holes_m_vsk)+' kr') + '</span>' }] }]);
+  const samt = (d.calc.bands_m_vsk>0 ? [['Bönd/Kragar samtals m.vsk', fmt(d.calc.bands_m_vsk)+' kr']] : []).concat([['Samtals m.vsk', fmt(d.calc.total_m_vsk)+' kr']]);
+  return S.sida({ heiti:'Verðskrá — uppgjör · '+(d.name||''), pilla: d.manudur, eb:'Verðskrá — uppgjör', titill: d.name, haegri:'<b>Brunahólf ehf</b>kláraðir verkþættir', k:1, buid:false,
+    efni: S.kort('Brunalokanir (göt)', S.tafla(['Stærð', ['Einingar','r'], ['Einingaverð án vsk','r'], ['Samtals m.vsk','r']], got, { kl:'bh-th', breiddir:['','120px','190px','160px'] }), { nr:false }) +
+      (kragi.length ? S.kort('Eldvarnarkragi', bondTafla(kragi), { nr:false }) : '') +
+      (bordi.length ? S.kort('Eldvarnar borði / band / háþenslukítti', bondTafla(bordi), { nr:false }) : '') +
+      '<div class="kort bh-kb bh-st">' + S.samtolur(samt) + '</div>' });
 }
