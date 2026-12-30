@@ -66,3 +66,9 @@ Skilyrði áður en keyrt er: <ef einhver>
 
 - **03.12.2026** — Samstillt við Charlize 03.12.2026 — 0 nýjar, 0 leiðréttar
 - **24.12.2026** — Samstillt við Charlize 24.12.2026 — 0 nýjar, 1 leiðrétt
+
+- **30.12.2026** — DDL á lifandi töflu: mældu lock_timeout keyrandans (postgres = 0) og hlutverkanna (authenticator = 8s) og krefstu set local lock_timeout í færslunni; annars raðast sala á eftir DDL-inu og fellur. Sama gildir um þurrkeyrslu og afturköllun. Neyðarstopp án lása er create or replace function með tómu falli.
+
+- **30.12.2026** — Þurrkeyrsla með rollback: aldrei INSERT í solur án forsetts num, því nextval á reikningaröðinni rúllar ekki til baka. Segðu alltaf hvaða raðnúmer þurrkeyrslan étur.
+
+- **30.12.2026** — set_config(…, true) í BEFORE-kveikju ásamt frestaðri kveikju: síðasta röð færslunnar merkir allar. Teldu fjölraða færslur í dagbok (sama ts, fleiri rod_id) áður en merkingin er talin rétt.

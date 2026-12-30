@@ -607,3 +607,7 @@ og Landsbanka-kröfur teljast EKKI. Sótt úr `load()` í Kröfu yfirliti (ekki 
 - **28.12.2026** — Viðskiptavinaprófíllinn í hubbnum hefur sex flipa: Reikningar (fyrstur), Samskipti, Samningur, Staðir & teikningar, Tímar og Greining. Tímagreining er sér síða (`#timagreining`). [C#4874]
 - **28.12.2026** — Samstillt við Charlize 28.12.2026 (reglur frá 24.–28.12.) — 1 nýjar, 0 leiðréttar.
 - **28.12.2026** — Prósenta á spjaldi er reiknuð af tölu sem sést við hliðina; falin samanburðartala ruglar.
+
+- **30.12.2026** — /api/app-state svarar 404 á röð sem er ekki til nema lykillinn sé í TOMT_GILDI (netlify/functions/app-state.js). Lykill sem er lesinn við hleðslu fer þangað þegar allir lesendur þola tómt gildi; hub_state aldrei, því samstillingin les 404 sem „þjónninn á ekkert enn“.
+
+- **30.12.2026** — tools/local-proxy-serve.cjs ber fram möppuna sem skriftan býr í, ekki cwd. Breytt Netlify-fall keyrir ekki þar og bein Supabase-skrif úr vafra fara framhjá 405-vörninni. Stöðva í Git Bash eftir PID úr netstat -ano með taskkill //PID <pid> //F.
