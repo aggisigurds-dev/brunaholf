@@ -235,6 +235,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   .service summary{padding-left:84px}
   #heim .hero__actions .btn{font-size:13px;padding-inline:9px}
 }
+/* Loginn er við hægri brún myndskeiðsins. Halda honum í ramma á mjóum skjá. */
+@media(max-width:700px){
+  #heim [data-hetja="eldur"] .hero__bak :is(img,video){object-position:var(--hetja-pos,94% center)}
+  #heim [data-hetja="eldur"]::after{background:linear-gradient(180deg,#0001,#0003 20%,#000a 52%,#000d),linear-gradient(90deg,#0008,transparent 96%)}
+}
+.services__moregrid p a{display:inline-block;color:var(--orange-text);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 
 /* ---- shop ---- */
 .shop{background:var(--bg-alt);border-top:1px solid var(--line)}
