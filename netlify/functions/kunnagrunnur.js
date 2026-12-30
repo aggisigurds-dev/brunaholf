@@ -26,9 +26,9 @@ exports.handler = async (event) => {
     } catch (_) {}
 
     const [fyr, base, docs] = await Promise.all([
-      fetchAll('fyrirtaeki', 'select=id,nafn,kennitala,heimilisfang,er_i_thjonustu,status,is_bank_only,customer_base_id,deleted_at'),
-      fetchAll('customers_base', 'select=id,nafn,kennitala'),
-      fetchAll('customer_documents', 'select=id,doc_type,year,customer_base_id,fyrirtaeki_id,drive_file_id,reviewed,is_duplicate,customer_name,notes,found_by'),
+      fetchAll('fyrirtaeki', 'select=id,nafn,kennitala,heimilisfang,er_i_thjonustu,status,is_bank_only,customer_base_id,deleted_at&order=id.asc'),
+      fetchAll('customers_base', 'select=id,nafn,kennitala&order=id.asc'),
+      fetchAll('customer_documents', 'select=id,doc_type,year,customer_base_id,fyrirtaeki_id,drive_file_id,reviewed,is_duplicate,customer_name,notes,found_by&order=id.asc'),
     ]);
 
     const ktCount = {};

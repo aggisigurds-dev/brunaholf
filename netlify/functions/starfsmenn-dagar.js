@@ -62,8 +62,8 @@ exports.handler = async (event) => {
   let ajour, timar;
   try {
     ajour = await fetchAll('ajour_registrations',
-      `select=serial_number,category,execution_date,checked_date,registration_status&project_name=eq.${encodeURIComponent(NLSH_AJOUR)}`);
-    let tq = `select=date,hours,employee,project,time_in,time_out&date=gte.${fraS}&date=lte.${tilS}`;
+      `select=serial_number,category,execution_date,checked_date,registration_status&project_name=eq.${encodeURIComponent(NLSH_AJOUR)}&order=id.asc`);
+    let tq = `select=date,hours,employee,project,time_in,time_out&date=gte.${fraS}&date=lte.${tilS}&order=id.asc`;
     if (!alltVerk) tq += `&project=in.(${NLSH_TIMAVERA.map(n => `"${n}"`).join(',')})`;
     timar = await fetchAll('timavera_entries', tq);
   } catch (e) { return json(502, { error: e.message }); }

@@ -206,6 +206,12 @@
        stada 'innskraning' → listinn er aðeins fyrir innskráða (svarið sleppti honum)
        stada 'villa'       → texti segir hvað brást
      lykill = `k` á kortinu · svar = JSON úr /api/veidin · kortaTala = talan sem kortið sýnir (úr ?tolur=1). */
+  // Árin sem pörin ná yfir (svar.bundle_ar úr /api/veidin): '2026' eða '2026–2027'. Vanti þau í svarið gildir líðandi ár.
+  function parAr(svar) {
+    const b = svar && svar.bundle_ar;
+    return b && b.fra && b.til ? (b.fra === b.til ? String(b.fra) : b.fra + '–' + b.til) : String(VIEW_AR);
+  }
+
   function uppgjor(lykill, svar, kortaTala) {
     const k = KORT[lykill];
     if (!k) return { stada: 'villa', texti: 'Þetta kort á engan lista.' };
@@ -228,7 +234,7 @@
     const mk = { amber: (r) => radAmber(r, nuAr), rukkud_an_skyrslu: (r) => radRukkud(r, nuAr), bundle_gloppur: radPar, gleymd: radGleymd }[k.listi];
     const radir = rows.map(mk);
     const kt = tala(kortaTala);
-    const ut = { stada: 'ok', radir, eining: einingTexti(radir.length, k), skyring: k.skyring, samantekt: radir.length ? samantekt(lykill, rows, nuAr) : '', athugasemd: '', tomt: '' };
+    const ut = { stada: 'ok', radir, eining: einingTexti(radir.length, k), skyring: k.listi === 'bundle_gloppur' ? k.skyring.replace(String(VIEW_AR), parAr(svar)) : k.skyring, samantekt: radir.length ? samantekt(lykill, rows, nuAr) : '', athugasemd: '', tomt: '' };
     if (kt != null && kt !== radir.length) {
       ut.athugasemd = 'Talan á kortinu er ' + kt + ' en listinn sýnir ' + radir.length + ' — tölurnar eru lesnar sitt í hvoru lagi og stemma ekki núna.';
     }
@@ -244,7 +250,7 @@
     KORT, VIEW_AR, PROFIL_APP,
     snidKt, dagsetning, fjoldi, einingTexti, tegundHeiti,
     astaedaAmber, astaedaRukkud, astaedaPar, astaedaGleymd,
-    gleymd, samantekt, uppgjor,
+    gleymd, samantekt, uppgjor, parAr,
     tengillBase, tengillStadur,
   };
 });

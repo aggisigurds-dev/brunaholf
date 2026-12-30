@@ -224,7 +224,16 @@ async function renderNLSH(t){
       const body=(box.querySelector('#nl-note-body').value||'').trim();
       if(!body){ box.querySelector('#nl-note-body').focus(); return; }
       const btn=box.querySelector('#nl-note-send'); btn.disabled=true; btn.textContent='Sendi…';
-      try{ await fetch('/api/nlsh-notes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({author,body})}); }catch(_){}
+      // Sama og í nlsh.html: textinn helst nema þjónninn hafi staðfest.
+      let ok=false;
+      try{ const r=await fetch('/api/nlsh-notes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({author,body})}); ok=r.ok; }catch(_){}
+      if(!ok){
+        btn.disabled=false; btn.textContent='Senda';
+        let er=box.querySelector('#nl-note-err');
+        if(!er){ er=document.createElement('div'); er.id='nl-note-err'; er.style.cssText='color:#dc2626;font-size:12px;font-weight:600;padding:4px 6px'; box.appendChild(er); }
+        er.textContent='Ekki vistað — reyndu aftur';
+        return;
+      }
       box.querySelector('#nl-note-body').value=''; loadNotes();
     };
   }

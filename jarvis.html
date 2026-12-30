@@ -1117,7 +1117,7 @@ html.embedded[data-thema="ragnarok"] .klukka .t{font-size:28px}
   </div>
 </div>
 
-<script src="/js/veidi-listar.js?v=20261224s"></script><!-- skotmarkalistarnir (raðir + ástæður), sjá „Skotmarkalistar" hér neðar -->
+<script src="/js/veidi-listar.js?v=20261230a"></script><!-- skotmarkalistarnir (raðir + ástæður), sjá „Skotmarkalistar" hér neðar -->
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1938,6 +1938,7 @@ function vlTeikna(el, k, u, tala){
       '<button type="button" class="vl-takki vl-reyna">Reyna aftur</button>');
     return;
   }
+  if(u.skyring) el.skyring.textContent = u.skyring;      // pörin: árabilið kemur með svarinu
   el.undir.innerHTML = '<b>'+u.radir.length+'</b> '+esc(u.eining)+(u.samantekt ? ' · '+esc(u.samantekt) : '');
   if(u.athugasemd){ el.ath.textContent = u.athugasemd; el.ath.hidden = false; }
   if(!u.radir.length){
@@ -2214,13 +2215,14 @@ async function sakja(){
       // FAST: 2026-07-30 er staða um mánuði síðan. Núna vs start — svo sést hvort veiðin virkar.
       // Aldrei færa þessa dagsetningu yfir á í dag — þá hverfur framvindan.
       const GRUNN_DAGS = '2026-07-30';
+      const parAr = window.VeidiListar ? VeidiListar.parAr(ve) : '2026';   // pörin ná yfir 2026 til líðandi árs
       const skotmork = [
         { k:'engin_skyrsla_25_26', t:'Hvorki 2025 né 2026 skýrsla', laegra:true },
         { k:'amber_felog', t:'Skoðuð en engin skýrsla', laegra:true },
         { k:'rukkud_an_skyrslu', t:'Rukkuð 2026 án skýrslu', laegra:true },
         { k:'gleymd_felog', t:'Gleymd félög', laegra:true },
-        { k:'bundle_reikn_vantar', t:'Skýrsla 2026 án reiknings', laegra:true },
-        { k:'bundle_skyrsla_vantar', t:'Reikningur 2026 án skýrslu', laegra:true },
+        { k:'bundle_reikn_vantar', t:'Skýrsla '+parAr+' án reiknings', laegra:true },
+        { k:'bundle_skyrsla_vantar', t:'Reikningur '+parAr+' án skýrslu', laegra:true },
         { k:'skjol_an_ars', t:'Skjöl án árs', laegra:true }
       ];
       const thekja = [

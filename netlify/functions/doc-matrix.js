@@ -42,7 +42,7 @@ exports.handler = async (event) => {
     // „Í þjónustu" er ekki dálkur á customers_base (03.11.2026: dálkurinn er ekki til og
     // fyrirspurnin skilaði 500) — hún er leidd af stöðunum, eins og customer.js gerir.
     const [baseRows, sites] = await Promise.all([
-      fetchAll('customers_base', `select=id,nafn,kennitala&order=nafn.asc`),
+      fetchAll('customers_base', `select=id,nafn,kennitala&order=nafn.asc,id.asc`),
       fetchAll('fyrirtaeki', `select=customer_base_id&er_i_thjonustu=eq.true&deleted_at=is.null&customer_base_id=not.is.null`),
     ]);
     const iThjonustu = new Set(sites.map(s => s.customer_base_id));

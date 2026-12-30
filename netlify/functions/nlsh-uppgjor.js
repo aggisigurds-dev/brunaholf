@@ -82,7 +82,7 @@ exports.handler = async (event) => {
   // Bill by the month work was finished → checked_date; rows with no checked_date
   // fall back to execution_date so nothing is dropped.
   const dateFilter = `or=(and(checked_date.gte.${start},checked_date.lt.${end}),and(checked_date.is.null,execution_date.gte.${start},execution_date.lt.${end}))`;
-  let q = `select=serial_number,category_group,registration_status&${projFilter}&${dateFilter}`;
+  let q = `select=serial_number,category_group,registration_status&${projFilter}&${dateFilter}&order=serial_number.asc,project_name.asc,checklist_item.asc`;   // einkvæm röðun: annars geta síðurnar (1000 raðir) skarast
   if (onlyDone) q += `&registration_status=eq.Done`;
 
   let rows;

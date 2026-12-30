@@ -377,6 +377,16 @@ document.addEventListener('keydown', e => {
   else if (el.dataset.c && G){ e.preventDefault(); const [grp,i]=el.dataset.c.split(':'); openModal(GRP[grp][+i], grp); }
 });
 
+// Pörin ná yfir 2026 til líðandi árs (bundle_ar í svarinu); fyrirsagnir þeirra fylgja: „2026" eða „2026–2027".
+function merkjaParAr(b){
+  if (!b || !b.fra || !b.til) return;
+  const ar = b.fra === b.til ? String(b.fra) : b.fra + '–' + b.til;
+  for (const c of [...GAUGE, ...MARK]) if (c.k.startsWith('bundle_')) {
+    c.t0 = c.t0 || c.t; c.sk0 = c.sk0 || c.sk;
+    c.t = c.t0.replace('2026', ar); c.sk = c.sk0.replace('2026', ar);
+  }
+}
+
 /* ── sækja ───────────────────────────────────────────────────────────────── */
 async function saekja(){
   const stada = document.getElementById('stada');
@@ -384,7 +394,7 @@ async function saekja(){
     const r = await fetch('/api/veidin');
     const g = await r.json();
     if (!r.ok) throw new Error(g.error || r.status);
-    G = g;
+    G = g; merkjaParAr(g.bundle_ar);
     stada.textContent = 'lifandi · ' + g.nuna.dags;
     renderGauges();
     renderCards();

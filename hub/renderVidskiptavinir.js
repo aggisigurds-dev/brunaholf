@@ -1553,6 +1553,15 @@ function renderVidskiptavinir(t) {
     ov.querySelector('#vkm-cancel').onclick = () => ov.remove();
     ov.addEventListener('click', e => { if(e.target===ov) ov.remove(); });
 
+    // Skrifar kt og heimilisfang á systkinaverkstaði; skilar heitum þeirra sem ekki vistuðust.
+    async function vkmSystkini(siblings, kt, addr) {
+      const svor = await Promise.all(siblings.map(sib => fetch('/api/pricing-guide', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ worksite_name: sib.worksite_name, kennitala: kt, heimilisfang: addr }),
+      }).then(r => r.ok, () => false)));
+      return siblings.filter((_, i) => !svor[i]).map(sib => sib.worksite_name);
+    }
+
     ov.querySelector('#vkm-save').onclick = async () => {
       const wsName = ov.querySelector('#vkm-ws').value.trim();
       const cName = ov.querySelector('#vkm-cn').value.trim();
@@ -1578,16 +1587,19 @@ function renderVidskiptavinir(t) {
       try {
         let r = await fetch('/api/pricing-guide', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
         if (!r.ok) throw new Error((await r.json()).error || 'HTTP '+r.status);
+        let fellu = [];
         // Propagate kt/heimilisfang to siblings of same customer
         if (!isNew && (kt !== (d.kennitala||'') || addr !== (d.heimilisfang||''))) {
           const siblings = allRows.filter(row => row.customer_name === d.customer_name && row.worksite_name !== wsName);
-          await Promise.all(siblings.map(sib => fetch('/api/pricing-guide', {
-            method:'POST', headers:{'Content-Type':'application/json'},
-            body: JSON.stringify({ worksite_name: sib.worksite_name, kennitala: kt, heimilisfang: addr }),
-          })));
+          fellu = await vkmSystkini(siblings, kt, addr);
         }
         // prófíll greiðandans er úreltur eftir nýjan/breyttan taxta — sóttur aftur þegar listinn endurhlaðst (16.11.2026)
         for (const n of [cName, d.customer_name]) if (n && VKDETAIL[n]) VKDETAIL[n].__urelt = true;
+        if (fellu.length) {
+          alert('"'+wsName+'" vistaðist, en kennitala og heimilisfang fóru ekki á:\n\n• '+fellu.join('\n• ')+'\n\nÝttu aftur á Vista til að reyna aftur.');
+          btn.textContent = '💾 Vista'; btn.disabled = false; load();
+          return;
+        }
         ov.remove(); load();
       } catch(e) {
         btn.textContent = '⚠ Villa: '+(e.message||e); btn.disabled = false;

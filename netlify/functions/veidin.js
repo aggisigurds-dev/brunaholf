@@ -24,7 +24,7 @@
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const { thekja } = require('./_thekja');
+const { thekjaFra, arabil } = require('./_thekja');
 const VL = require('../../js/veidi-listar.js');   // listar.gleymd: sama ástæðutexta og Jarvis-yfirlagið (UMD)
 
 // Veiði-grunnlínan, tekin 2026-07-30 fyrir veiðina (STAÐREYNDIR §2).
@@ -138,7 +138,7 @@ async function tolurHamur(){
   //    sbCount kyngir því sem null. HEAD sækir engar raðir hvort eð er, svo `*`
   //    kostar ekkert og getur ekki brotnað á dálkanafni.
   // Pörin eru leiðrétt (_thekja.js): talið úr sýninni einni sagði hún 144 órukkaða þar sem 17 voru.
-  const pörin = thekja(thekjuSaekja, curYear).catch(() => null);
+  const pörin = thekjaFra(thekjuSaekja, curYear).catch(() => null);
   const [tolur, huntRows, amberN, enginSkN, rukkudN, radir,
          systkiniN, blobN, hudN, driveN] = await Promise.all([
     sbGet('v_veidin_tolur?select=*'),
@@ -194,7 +194,7 @@ async function tolurHamur(){
     if (k === 'dags') continue;
     if (typeof nuna[k] === 'number') delta[k] = nuna[k] - BASELINE[k];
   }
-  return json(200, { baseline: BASELINE, nuna, delta, tolur: true });
+  return json(200, { baseline: BASELINE, nuna, delta, tolur: true, bundle_ar: arabil(curYear) });
 }
 
 // Úttektir sem bíða — ein létt sýn, fyrir forsíðu hubbsins (24.12.2026). Sama tala og kortið í Slökkvitæki-appinu.
@@ -226,7 +226,7 @@ exports.handler = async (event) => {
       sbGet('v_veidin_amber?select=*&order=sidasta_skodun.desc'),
       sbGet('v_veidin_engin_skyrsla?select=*&order=felag.asc.nullslast'),
       sbGet('v_veidin_rukkud_an_skyrslu?select=*&order=felag.asc.nullslast'),
-      thekja(thekjuSaekja, curYear),
+      thekjaFra(thekjuSaekja, curYear),
       adgP,
       gleymdP,
     ]);
@@ -265,7 +265,7 @@ exports.handler = async (event) => {
       peningaListar = { kredit_an_endurgerdar: kredit, krafa_adgerd: krafaAdg, krafa_breid: krafaBreid,
         verk_an_reiknings: verkAnR, skodun_gleymd: skodunGl, taekjatolur_misraemi: taekjaMis, skeytamidlun_vantar: skeytaV };
     } catch (_) { /* viðbót — peningatölurnar standa þótt listarnir vanti */ }
-    // 📦 Bundle-pör þessa árs — sjá v_bundle_coverage. „gloppur" = ókláruð pör
+    // 📦 Bundle-pör frá 2026 til líðandi árs — sjá v_bundle_coverage. „gloppur" = ókláruð pör
     // (vantar reikning fyrst, svo vantar skýrslu, svo billed-via-Payday).
     const gOrder = { vantar_reikning: 0, vantar_skyrslu: 1, reikn_payday: 2 };
     const bundleGloppur = bundle.filter(b => b.stada !== 'klarad')
@@ -307,7 +307,7 @@ exports.handler = async (event) => {
     const gleymdListi = gleymdSvar && gleymdSvar.rows ? gleymdSvar.rows : null;
     const adgangur = adg.starfsmadur ? { starfsmadur: true } : { starfsmadur: false, villa: adg.villa };
     const villur = gleymdSvar && gleymdSvar.villa ? { gleymd: gleymdSvar.villa } : null;
-    return json(200, { baseline: BASELINE, nuna, delta,
+    return json(200, { baseline: BASELINE, nuna, delta, bundle_ar: arabil(curYear),   // árin sem pörin ná yfir
       listar: {
         amber, engin_skyrsla: enginSk, rukkud_an_skyrslu: rukkud, bundle_gloppur: bundleGloppur,
         systkini_kt: systkini, blob_graen: blobGraen, hud_buid_gloppa: hudGloppa,

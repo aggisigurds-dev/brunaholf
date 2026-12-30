@@ -5,6 +5,8 @@
 
 async function renderKrofuyfirlit(t){
   const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  // Merkið við minnispunkt; punktur sem þjónninn staðfesti ekki segir það þar til næsta vistun tekst.
+  function kyPunktMerki(ovistad){ return ovistad ? '⚠ Ekki vistað' : '📝'; }
   const fmtKr = n => (Math.round(Number(n)||0)).toLocaleString('is-IS').replace(/,/g,'.') + ' kr';
   // Boss-þema: talan sjálf í mono/Playfair, „kr" sem lítill hali (.boss-kr).
   const fmtNum = n => (Math.round(Number(n)||0)).toLocaleString('is-IS').replace(/,/g,'.');
@@ -1053,8 +1055,8 @@ async function renderKrofuyfirlit(t){
     // Minnispunktur — dauf-strikaður reitur; 📝 fyllist þegar punktur er til.
     // Þrep 2: í EFRI línuna (inni í nafna-blokkinni) svo röðin styttist og takkarnir komist á skjáinn.
     const note = inv.note || '';
-    const noteHtml = tier===2 ? '' : `<div class="ky-notewrap"><span class="ky-note-ic" style="${note?'':'opacity:.35'}">📝</span><textarea class="ky-note" rows="1" data-key="${esc(inv.inv_key)}" placeholder="minnispunktur…">${esc(note)}</textarea></div>`;
-    const noteInline = tier===2 ? `<div class="ky-notewrap" style="width:auto;margin-top:3px"><span class="ky-note-ic" style="font-size:10px;${note?'':'opacity:.35'}">📝</span><textarea class="ky-note" rows="1" data-key="${esc(inv.inv_key)}" placeholder="minnispunktur…" style="font-size:10.5px">${esc(note)}</textarea></div>` : '';
+    const noteHtml = tier===2 ? '' : `<div class="ky-notewrap"><span class="ky-note-ic" style="${note||inv.note_ovistad?'':'opacity:.35'}">${kyPunktMerki(inv.note_ovistad)}</span><textarea class="ky-note" rows="1" data-key="${esc(inv.inv_key)}" placeholder="minnispunktur…">${esc(note)}</textarea></div>`;
+    const noteInline = tier===2 ? `<div class="ky-notewrap" style="width:auto;margin-top:3px"><span class="ky-note-ic" style="font-size:10px;${note||inv.note_ovistad?'':'opacity:.35'}">${kyPunktMerki(inv.note_ovistad)}</span><textarea class="ky-note" rows="1" data-key="${esc(inv.inv_key)}" placeholder="minnispunktur…" style="font-size:10.5px">${esc(note)}</textarea></div>` : '';
     // Sundurliðun — opnast við smell á röð.
     const detailCells = [
       ['Gjalddagi', inv.gjalddagi ? inv.gjalddagi.split('-').reverse().join('/') : '—'],
@@ -2050,6 +2052,9 @@ async function renderKrofuyfirlit(t){
       inp.style.height='auto';
       inp.style.height=Math.max(inp.scrollHeight + inp.offsetHeight - inp.clientHeight,18)+'px';
     }
+    async function kyVistaPunkt(key, val){
+      try{ return (await fetch('/api/krofur-yfirlit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'save', inv_key:key, note:val})})).ok; }catch(_){ return false; }
+    }
     listEl.querySelectorAll('.ky-note').forEach(inp=>{
       const stop = e=>e.stopPropagation();
       inp.addEventListener('click', stop);
@@ -2068,10 +2073,11 @@ async function renderKrofuyfirlit(t){
         const val = inp.value.trim();
         const ic = inp.parentElement && inp.parentElement.querySelector('.ky-note-ic');
         if(ic) ic.style.opacity = val ? '1' : '.22';
-        try{ await fetch('/api/krofur-yfirlit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'save', inv_key:key, note:val})}); }catch(_){}
+        const ok = await kyVistaPunkt(key, val);
+        if(ic){ ic.textContent = kyPunktMerki(!ok); if(!ok) ic.style.opacity = '1'; }
         // Halda punkti í minni svo endur-render (fela/greitt) týni honum ekki fyrir næstu sókn.
         for(const bag of [state.data&&state.data.tier1, state.data&&state.data.tier2, state.tier3]){
-          for(const d of ((bag&&bag.debtors)||[])) for(const iv of (d.invoices||[])) if(iv.inv_key===key) iv.note = val||null;
+          for(const d of ((bag&&bag.debtors)||[])) for(const iv of (d.invoices||[])) if(iv.inv_key===key){ iv.note = val||null; iv.note_ovistad = !ok; }
         }
       };
       inp.addEventListener('change', save);

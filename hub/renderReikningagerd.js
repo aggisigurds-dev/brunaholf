@@ -81,6 +81,16 @@ function renderReikningagerd(t){
   const $host = document.getElementById('rg-grid-host');
   let lastData = null;
 
+  // Gögnin í „rei"-merkinguna. Nótan á drögunum er vinnunóta (oft með reikningsnúmeri sem flokkunin les), svo merkingin skrifar aðeins nótu
+  // þegar VITAÐ er að engin drög séu til (30.12.2026). drog = undefined: drögin náðust ekki.
+  function rgReiGogn(worksite, work_month, status, drog){
+    const ut = { worksite_name: worksite, work_month, status, updated_by: 'rg-grid-toggle' };
+    if (Array.isArray(drog) && !drog.some(d => d.worksite_name === worksite && d.work_month === work_month))
+      ut.notes = status === 'invoiced'
+        ? 'Merkt sem rukkað handvirkt í Reikningagerð (bundlað í annan reikning eða sent of seint)'
+        : 'Aftekið handvirkt merkingu';
+    return ut;
+  }
   function setMeta(s){
     const el = document.getElementById('rg-meta');
     if(el) el.textContent = s;
@@ -434,22 +444,16 @@ function renderReikningagerd(t){
         lastData.manual_billed[key] = !currentlyBilled;  // optimistic
         render();
         try {
-          await fetch('/api/invoice-drafts', {
+          const r = await fetch('/api/invoice-drafts', {
             method:'POST', headers:{'Content-Type':'application/json'},
-            body: JSON.stringify({
-              worksite_name: worksite,
-              work_month: work_month,
-              status: newStatus,
-              notes: newStatus === 'invoiced'
-                ? `Merkt sem rukkað handvirkt í Reikningagerð (bundlað í annan reikning eða sent of seint)`
-                : `Aftekið handvirkt merkingu`,
-              updated_by: 'rg-grid-toggle',
-            }),
+            body: JSON.stringify(rgReiGogn(worksite, work_month, newStatus, window.__rgDrog)),
           });
+          if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'HTTP ' + r.status);
         } catch(e) {
           // revert on error
           lastData.manual_billed[key] = currentlyBilled;
           render();
+          alert('Merkingin vistaðist ekki (' + worksite + ' ' + work_month + '): ' + (e.message || e));
         }
       };
     });

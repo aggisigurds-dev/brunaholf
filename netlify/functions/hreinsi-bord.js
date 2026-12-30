@@ -100,9 +100,9 @@ function ktFromText(t) {
 async function computeBuckets() {
   const nextYear = new Date().getFullYear() + 1;
   const [docs, fyr, bases] = await Promise.all([
-    sbGet('customer_documents?select=id,doc_type,year,customer_base_id,fyrirtaeki_id,drive_file_id,customer_name,notes,is_duplicate'),
-    sbGet('fyrirtaeki?select=id,nafn,heimilisfang,kennitala,customer_base_id,er_i_thjonustu,deleted_at'),
-    sbGet('customers_base?select=id,nafn,kennitala'),
+    sbGet('customer_documents?select=id,doc_type,year,customer_base_id,fyrirtaeki_id,drive_file_id,customer_name,notes,is_duplicate&order=id.asc'),
+    sbGet('fyrirtaeki?select=id,nafn,heimilisfang,kennitala,customer_base_id,er_i_thjonustu,deleted_at&order=id.asc'),
+    sbGet('customers_base?select=id,nafn,kennitala&order=id.asc'),
   ]);
 
   const fyrById = {};                 // id → fyrirtaeki row (live or deleted)

@@ -60,10 +60,10 @@ exports.handler = async (event) => {
   try {
     // ATH: EKKI síað á registration_status — við þurfum bæði Done og ólokið.
     ajour = await fetchAll('ajour_registrations',
-      `select=serial_number,category,checked_date,execution_date,registration_status&project_name=eq.${encodeURIComponent(NLSH_AJOUR)}`);
+      `select=serial_number,category,checked_date,execution_date,registration_status&project_name=eq.${encodeURIComponent(NLSH_AJOUR)}&order=id.asc`);
     const tvIn = NLSH_TIMAVERA.map(n => `"${n}"`).join(',');
     hours = await fetchAll('timavera_entries',
-      `select=date,hours,employee,project&project=in.(${tvIn})&date=gte.${fraS}&date=lte.${tilS}`);
+      `select=date,hours,employee,project&project=in.(${tvIn})&date=gte.${fraS}&date=lte.${tilS}&order=id.asc`);
   } catch (e) { return json(502, { error: e.message }); }
 
   // ── Göt: eitt serial = eitt gat. Sama afvöfnun og borðið. ────────────────

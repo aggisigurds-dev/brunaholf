@@ -102,11 +102,11 @@ exports.handler = async (event) => {
 
   let ajour, hours, overrides;
   try {
-    let q = `select=serial_number,category_group,category,checked_date,execution_date,registration_status&project_name=eq.${encodeURIComponent(NLSH_AJOUR)}`;
+    let q = `select=serial_number,category_group,category,checked_date,execution_date,registration_status&project_name=eq.${encodeURIComponent(NLSH_AJOUR)}&order=serial_number.asc,project_name.asc,checklist_item.asc`;   // sýnin á ekkert id; þessir þrír dálkar eru einkvæmir saman
     if (onlyDone) q += `&registration_status=eq.Done`;
     ajour = await fetchAll('skr_hub_skraningar', q);
     const tvIn = NLSH_TIMAVERA.map(n => `"${n}"`).join(',');
-    hours = await fetchAll('timavera_entries', `select=date,hours,employee,project&project=in.(${tvIn})`);
+    hours = await fetchAll('timavera_entries', `select=date,hours,employee,project&project=in.(${tvIn})&order=id.asc`);
     overrides = await fetchVerkOverrides();
   } catch (e) { return json(502, { error: e.message }); }
 

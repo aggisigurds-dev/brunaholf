@@ -205,7 +205,7 @@ exports.handler = async (event) => {
   let slokk = null;
   try {
     const solur = await fetchAll('solur',
-      `select=id,num,customer_nafn,customer_kt,samtals,greitt_med,invoiced_at,created_at&status=eq.final&created_at=gte.${from}&created_at=lt.${to}`);
+      `select=id,num,customer_nafn,customer_kt,samtals,greitt_med,invoiced_at,created_at&status=eq.final&created_at=gte.${from}&created_at=lt.${to}&order=id.asc`);
     const ogreiddar = await fetchAll('v_krafa_ogreidd', 'select=id,num,customer_nafn,customer_kt,samtals,dags,krafa_sent_at,dagar,i_bid&flokkur=in.(innheimta,a_bid)&order=id.asc')
       .catch(() => { warnings.push('v_krafa_ogreidd lestur mistókst — ógreiddar kröfur Slökkvitækis vantar, talan er ómæld'); return null; });
     const ogreiddId = new Set((ogreiddar || []).map((r) => String(r.id)));
@@ -267,7 +267,7 @@ exports.handler = async (event) => {
 
     // ── Ókláraðar ársskoðanir: equipment past due for annual inspection ──────
     const overdue = await fetchAll('uttaeki',
-      `select=client,next_insp,last_insp,status&next_insp=not.is.null&next_insp=lte.${today}`).catch(() => []);
+      `select=client,next_insp,last_insp,status&next_insp=not.is.null&next_insp=lte.${today}&order=id.asc`).catch(() => []);
     const insMap = new Map();
     let overdueEquip = 0;
     for (const u of overdue) {

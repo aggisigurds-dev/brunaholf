@@ -1881,6 +1881,15 @@ async function renderGerdReikninga(t){
       let tvDoc = null;
       function tvRender(){ const sl = K('gr-tv-slot'); if(!sl) return; sl.innerHTML = tvDoc ? '<span class="gb-tv-link" id="gr-tv-open" title="Opna skjáskotið úr Tímaveru — frumtímarnir">🖼 Tímavera-skjáskot</span>' : ''; const o = K('gr-tv-open'); if(o) o.onclick = tvOpen; }
       function tvOpen(){ if(!tvDoc) return; const lb = document.createElement('div'); lb.className = 'gb-lightbox'; lb.innerHTML = '<div class="c">Tímavera · frumtímar · ' + escapeHtml(monthLabelStatic(month)) + ' · smelltu til að loka</div><img src="' + escapeAttr(tvDoc.public_url || '') + '" alt="Tímavera skjáskot">'; lb.onclick = () => lb.remove(); document.body.appendChild(lb); }
+      // Nýja skjáskotið fyrst, það gamla út aðeins þegar hitt er staðfest (30.12.2026: áður var eytt á undan, svo misheppnuð sending skildi ekkert eftir).
+      // Hvert skjáskot fær nýja slóð í pdf-store. Skilar false ef gamla skjalið situr eftir.
+      async function tvSkipta(gamalt, gogn){
+        const r = await fetch('/api/pdf-store', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(gogn) });
+        const j = await r.json().catch(() => ({})), villa = j.error || j.recErr;   // recErr: skráin fór upp en skráðist ekki á verkið
+        if(!r.ok || villa || !j.id) throw new Error(villa || ('HTTP ' + r.status));
+        if(!gamalt || gamalt === j.id) return true;
+        try{ return (await fetch('/api/efnislisti-docs', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ drive_file_id: gamalt }) })).ok; }catch(_){ return false; }
+      }
       async function tvLoad(){ try{ const r = await fetch('/api/efnislisti-docs?doc_type=innra'); const j = r.ok ? await r.json() : { rows: [] }; tvDoc = (j.rows || []).find(x => x.worksite_name === name && x.work_month === month && String(x.title || '').startsWith(TV_PREFIX)) || null; }catch(_){ tvDoc = null; } tvRender(); }
       const tvBtn = K('gr-tv-btn'), tvFile = K('gr-tv-file');
       if(tvBtn && tvFile){
@@ -1891,10 +1900,8 @@ async function renderGerdReikninga(t){
           try{
             if(f.size > 4 * 1024 * 1024) throw new Error('Skjáskotið er stærra en 4 MB');
             const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = () => rej(new Error('Gat ekki lesið skrána')); fr.readAsDataURL(f); });
-            if(tvDoc && tvDoc.drive_file_id){ try{ await fetch('/api/efnislisti-docs', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ drive_file_id: tvDoc.drive_file_id }) }); }catch(_){} }
-            const r = await fetch('/api/pdf-store', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ fileName: TV_PREFIX + ' ' + month + ' · ' + f.name, contentBase64: b64, mimeType: f.type || 'image/png', worksite_name: name, work_month: month, doc_type: 'innra' }) });
-            const j = await r.json().catch(() => ({})); if(!r.ok || j.error) throw new Error(j.error || ('HTTP ' + r.status));
-            if($st) $st.textContent = '🖼 Tímavera-skjáskot vistað (innra — sendist ekki)';
+            const eytt = await tvSkipta(tvDoc && tvDoc.drive_file_id, { fileName: TV_PREFIX + ' ' + month + ' · ' + f.name, contentBase64: b64, mimeType: f.type || 'image/png', worksite_name: name, work_month: month, doc_type: 'innra' });
+            if($st) $st.textContent = eytt ? '🖼 Tímavera-skjáskot vistað (innra — sendist ekki)' : '⚠ Nýja skjáskotið er vistað en það gamla eyddist ekki — eyddu því í skjalalistanum';
             await tvLoad(); if(typeof window.__grReloadPdfList === 'function') window.__grReloadPdfList();
           }catch(err){ if($st) $st.textContent = '✗ ' + (err.message || err); }
           e.target.value = '';

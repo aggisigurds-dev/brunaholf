@@ -126,7 +126,7 @@ exports.handler = async (event) => {
 
     // ---- service companies (live sites in service) ----
     const sites = await fetchAll('fyrirtaeki',
-      'select=id,nafn,kennitala,netfang,customer_base_id&er_i_thjonustu=eq.true&deleted_at=is.null');
+      'select=id,nafn,kennitala,netfang,customer_base_id&er_i_thjonustu=eq.true&deleted_at=is.null&order=id.asc');
 
     // ---- base-level emails (only usable when a base has ONE live service site) ----
     const baseIds = [...new Set(sites.map(s => s.customer_base_id).filter(Boolean))];
@@ -243,7 +243,7 @@ exports.handler = async (event) => {
     // brings it to ~1.5s. See fetchAllParallel.
     const rows = await fetchAllParallel('email_digest',
       'select=sender_email,to_addresses,subject,snippet,body_preview,is_question,received_at,folder' +
-      `&received_at=gte.${encodeURIComponent(sinceIso)}&order=received_at.desc`);
+      `&received_at=gte.${encodeURIComponent(sinceIso)}&order=received_at.desc,id.asc`);
 
     // newest INBOUND per company email + collect SENT recipients timeline, and
     // scan ALL inbound in the window for "signals" (uppsögn/flutt/eigendaskipti/

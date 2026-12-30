@@ -230,7 +230,7 @@ function renderWorksites(t){
       const cur = w.status.billing_status || 'unreviewed';
       const idx = WS_STATUS_ORDER.indexOf(cur);
       const next = WS_STATUS_ORDER[(idx + 1) % WS_STATUS_ORDER.length];
-      await updateStatus(project, { billing_status: next });
+      if (!await updateStatus(project, { billing_status: next })) return;
       w.status.billing_status = next;
       renderList();
       // Refresh summary KPIs
@@ -245,7 +245,7 @@ function renderWorksites(t){
       const project = card.dataset.project;
       const url = prompt('Líma inn Google Drive slóð fyrir "'+project+'":');
       if (!url) return;
-      await updateStatus(project, { drive_folder_url: url });
+      if (!await updateStatus(project, { drive_folder_url: url })) return;
       const w = lastData.worksites.find(x => x.project === project);
       w.status.drive_folder_url = url;
       renderList();
@@ -254,7 +254,12 @@ function renderWorksites(t){
       const cust = el.dataset.customer;
       // Get current info
       let cur = {};
-      try { cur = (await (await fetch('/api/customer-info?name=' + encodeURIComponent(cust))).json()).rows?.[0] || {}; } catch {}
+      // Náist skráningin ekki er hætt við: tómir reitir hér myndu yfirskrifa það sem er skráð.
+      try {
+        const r = await fetch('/api/customer-info?name=' + encodeURIComponent(cust));
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        cur = (await r.json()).rows?.[0] || {};
+      } catch (err) { alert('Næ ekki í skráninguna á '+cust+': '+err.message); return; }
       const method = prompt(`Greiðsluleið fyrir ${cust}\n("payday" / "bank-direct" / "mix" / blank)`, cur.payment_method || '');
       if (method === null) return;
       const retentionStr = prompt(`Öryggisfé (%) fyrir ${cust}\n(t.d. 10, 0, blank)`, String(cur.retention_pct || 0));
@@ -264,7 +269,7 @@ function renderWorksites(t){
       const notes = prompt(`Athugasemd fyrir ${cust}`, cur.general_notes || '');
       if (notes === null) return;
       try {
-        await fetch('/api/customer-info', {
+        const r = await fetch('/api/customer-info', {
           method:'POST', headers:{'Content-Type':'application/json'},
           body: JSON.stringify({
             customer_name: cust,
@@ -274,6 +279,7 @@ function renderWorksites(t){
             general_notes: notes.trim() || null,
           }),
         });
+        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'HTTP ' + r.status);
         await load(true);
       } catch(err) { alert('Villa: '+err.message); }
     }));
@@ -293,13 +299,17 @@ function renderWorksites(t){
     }));
   }
 
+  // Skilar true aðeins þegar þjónninn staðfesti; skjárinn breytist ekki fyrr.
   async function updateStatus(project_name, patch){
     try {
-      await fetch('/api/worksites', {
+      const r = await fetch('/api/worksites', {
         method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ project_name, year: selectedYear, ...patch }),
+        // „Bæði árin" er ekki ár í töflunni: þá fer skráningin á líðandi ár
+        body: JSON.stringify({ project_name, year: selectedYear === 'combined' ? new Date().getFullYear() : selectedYear, ...patch }),
       });
-    } catch (e) { alert('Villa: '+e.message); }
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'HTTP ' + r.status);
+      return true;
+    } catch (e) { alert('Vistaðist ekki: '+e.message); return false; }
   }
 
   function renderSummary(s){
@@ -476,7 +486,7 @@ function renderWorksites(t){
           span.querySelectorAll('.ws-drive-link').forEach(a => a.addEventListener('contextmenu', async (e) => {
             e.preventDefault();
             if (!confirm('Festa "'+a.textContent.replace(/ ↗$/,'')+'" sem Drive-möppu fyrir '+project+'?')) return;
-            await updateStatus(project, { drive_folder_url: a.href });
+            if (!await updateStatus(project, { drive_folder_url: a.href })) return;
             w.status.drive_folder_url = a.href;
             renderList();
           }));

@@ -121,4 +121,14 @@ async function thekja(saekja, ar) {
   return leidretta(radir, { ar, solur, kredit, skjol, linur, skyrslur, felog, payday });
 }
 
-module.exports = { leidretta, thekja };
+// ÁRAMÓT (30.12.2026): órukkuð skýrsla hættir ekki að vera órukkuð 1. janúar. Hvert ár frá RUKK_FRA (sama ár og biðröðin í kerfi-kort.js)
+// er talið sér og raðirnar lagðar saman; hver röð ber sitt ár í `yr`.
+const RUKK_FRA = 2026;
+const arabil = (til) => ({ fra: RUKK_FRA, til: Math.max(RUKK_FRA, Number(til) || RUKK_FRA) });
+async function thekjaFra(saekja, til) {
+  const { fra, til: sidast } = arabil(til), ar = [];
+  for (let y = fra; y <= sidast; y++) ar.push(y);
+  return (await Promise.all(ar.map((y) => thekja(saekja, y)))).flat();
+}
+
+module.exports = { leidretta, thekja, thekjaFra, arabil, RUKK_FRA };

@@ -66,7 +66,7 @@ exports.handler = async (event) => {
       // ~30k-row table on every call → ~23s). received_at≥dateFrom cuts it to the
       // current 1–2 year window; email→worksite matching only needs in-window mail.
       tolurMode ? [] : fetchAllPages(`email_digest?select=id,account,sender_email,sender_name,subject,snippet,received_at&folder=neq.SENT&received_at=gte.${dateFrom}`),
-      sb(`worksite_status?year=in.(${statusYears.join(',')})&select=*`),
+      sb('worksite_status?select=*&order=year.asc,id.asc'),
       // ALLIR reikningar: ógreitt frá eldri árum og kreditpör týnast ef síað er á gjalddaga hér (síað á árið neðar).
       fetchAllPages(`invoices?select=*&order=gjalddagi.desc.nullslast`),
       fetchAjourCountsRange(dateFrom, dateTo),
@@ -154,8 +154,7 @@ exports.handler = async (event) => {
       }
     }
 
-    const statusByProject = {};
-    for (const s of statuses) statusByProject[s.project_name] = s;
+    const statusByProject = sameinaStodur(statuses, statusYears);
 
     // Build customer↔worksite mapping
     const mapByWorksite = {};
@@ -350,6 +349,27 @@ async function lesaUppgert(warnings) {
   return ut;
 }
 
+// ÁRAMÓT (30.12.2026): ein röð er til per verk og ár. Áður réð síðasta röðin í heilu lagi og aðeins árin sem beðið var um voru lesin, svo
+// Drive-mappa og Payday-slóð hurfu 1. janúar. Nú er sameinað reit fyrir reit (nýrra gildi ræður, null telst óskráð). Slóðirnar fylgja
+// verkinu og erfast frá fyrri árum; rukkunarstaða, nótur og reikningsreitir gilda aðeins fyrir árin sem beðið er um. Tóm slóð ('') er
+// slóð sem var tekin af: hún stöðvar erfðina og birtist sem null.
+const SLODIR = ['drive_folder_url', 'payday_url'];
+function sameinaStodur(radir, arin) {
+  const ut = {}, hamark = Math.max(...arin), iBili = new Set(arin.map(Number));
+  for (const r of (radir || []).slice().sort((a, b) => Number(a.year) - Number(b.year))) {
+    if (Number(r.year) > hamark) continue;
+    const o = ut[r.project_name] || (ut[r.project_name] = { billing_status: 'unreviewed', notes: null, drive_folder_url: null,
+      contract_url: null, payday_url: null, invoice_amount: null, invoice_date: null });
+    for (const k of Object.keys(r)) {
+      if (r[k] == null || (!iBili.has(Number(r.year)) && !SLODIR.includes(k))) continue;
+      if (k === 'billing_status' && r[k] === 'unreviewed') continue;   // sjálfgildi nýrrar raðar, ekki ákvörðun
+      o[k] = r[k];
+    }
+  }
+  for (const o of Object.values(ut)) for (const k of SLODIR) o[k] = o[k] || null;
+  return ut;
+}
+
 async function updateStatus(event) {
   let body;
   try { body = JSON.parse(event.body || '{}'); }
@@ -361,6 +381,7 @@ async function updateStatus(event) {
   const allowed = ['billing_status','notes','drive_folder_url','contract_url','payday_url','invoice_amount','invoice_date','updated_by'];
   const payload = { project_name, year, updated_at: new Date().toISOString() };
   for (const k of allowed) if (body[k] !== undefined) payload[k] = body[k];
+  for (const k of SLODIR) if (payload[k] === null) payload[k] = '';   // slóð tekin af: má ekki erfast aftur frá fyrra ári
 
   const r = await fetch(`${SUPABASE_URL}/rest/v1/worksite_status?on_conflict=project_name,year`, {
     method: 'POST',
@@ -505,4 +526,4 @@ function json(statusCode, payload) {
 function resp(statusCode, body, headers) { return { statusCode, headers, body }; }
 
 // ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
-{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'worksites' }); }
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports._sameinaStodur = sameinaStodur; exports.handler = _V.vafinn(exports.handler, { fall: 'worksites' }); }

@@ -123,7 +123,7 @@ test('?tolur=1 er jafnlétt og áður: engin innskráningarathugun, engin lestur
   assert.strictEqual(r.kodi, 200);
   assert.strictEqual(kall.n, 0, 'hver() má ekki kallast fyrir ?tolur=1');
   assert.strictEqual(saektSyn(slodir, 'v_service_gaps').length, 0);
-  assert.deepStrictEqual(Object.keys(r.body).sort(), ['baseline', 'delta', 'nuna', 'tolur']);
+  assert.deepStrictEqual(Object.keys(r.body).sort(), ['baseline', 'bundle_ar', 'delta', 'nuna', 'tolur']);
   assert.strictEqual(r.body.tolur, true);
   assert.strictEqual(r.body.listar, undefined);
   assert.strictEqual(r.body.nuna.gleymd_felog, 2);

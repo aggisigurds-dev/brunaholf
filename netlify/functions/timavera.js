@@ -31,7 +31,12 @@ exports.handler = async (event) => {
     const [rows, meta, kort] = await Promise.all([fetchAll(year), fetchMeta(), fetchKort()]);
     const allar = siaRadir(rows, { known: kort.known, aliasMap: kort.aliasMap });
     const sidad = siaRadir(allar, { flokkar, starfsmadur });
-    const report = build(sidad, year, weeksWindow, topN, meta);
+    // ÁRAMÓT (30.12.2026): séu vikur ársins færri en glugginn er vikugrafið (og „síðasti skráði dagur") fyllt með vikum fyrir áramót.
+    // Ársölur, mánuðir og starfsmenn telja áfram aðeins árið.
+    const adur = new Set(rows.map((r) => isoWeekKey(new Date(r.date + 'T00:00:00Z')))).size <= weeksWindow
+      ? siaRadir(siaRadir(await fetchBil(dagsMinus(year + '-01-01', weeksWindow * 7), dagsMinus(year + '-01-01', 1)), { known: kort.known, aliasMap: kort.aliasMap }), { flokkar, starfsmadur })
+      : [];
+    const report = build(sidad, year, weeksWindow, topN, meta, adur);
     const fk = {}; for (const k of TF.ROD) fk[k] = 0;
     for (const r of allar) fk[r.flokkur] += Number(r.hours) || 0;
     for (const k of TF.ROD) fk[k] = round1(fk[k]);
@@ -44,15 +49,17 @@ exports.handler = async (event) => {
   }
 };
 
-async function fetchAll(year) {
+const fetchAll = (year) => fetchBil(`${year}-01-01`, `${year}-12-31`);
+function dagsMinus(dags, n) { const d = new Date(dags + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); }
+async function fetchBil(fra, til) {
   const out = [];
   const pageSize = 1000;
   let from = 0;
   while (true) {
     const url = `${SUPABASE_URL}/rest/v1/timavera_entries` +
       `?select=date,hours,employee,project` +
-      `&date=gte.${year}-01-01&date=lte.${year}-12-31` +
-      `&order=date.asc`;
+      `&date=gte.${fra}&date=lte.${til}` +
+      `&order=date.asc,id.asc`;
     const r = await fetch(url, {
       headers: {
         'apikey': SUPABASE_KEY,
@@ -116,10 +123,12 @@ function siaRadir(rows, opts) {
   return out;
 }
 
-function build(rows, year, weeksWindow, topN, meta) {
+// adur: raðir frá því fyrir áramót — fara aðeins í vikugrafið, og í „síðasta skráða dag" meðan árið á enga færslu.
+function build(rows, year, weeksWindow, topN, meta, adur = []) {
   // Latest date in the data — what we treat as "today"
   let latestDate = null;
   for (const r of rows) if (!latestDate || r.date > latestDate) latestDate = r.date;
+  if (!latestDate) for (const r of adur) if (!latestDate || r.date > latestDate) latestDate = r.date;
   const today = latestDate;
 
   // Aggregates
@@ -154,6 +163,19 @@ function build(rows, year, weeksWindow, topN, meta) {
     s.days.add(r.date);
     byStaff.set(r.employee, s);
 
+    if (r.date === today) {
+      todayStaff.set(r.employee, (todayStaff.get(r.employee) || 0) + h);
+      todayProject.set(r.project, (todayProject.get(r.project) || 0) + h);
+    }
+  }
+
+  const adurKlst = new Map();
+  for (const r of adur) {
+    const h = Number(r.hours) || 0, wKey = isoWeekKey(new Date(r.date + 'T00:00:00Z'));
+    adurKlst.set(r.project, (adurKlst.get(r.project) || 0) + h);
+    weeksSet.add(wKey);
+    if (!byProjectWeek.has(r.project)) byProjectWeek.set(r.project, {});
+    byProjectWeek.get(r.project)[wKey] = (byProjectWeek.get(r.project)[wKey] || 0) + h;
     if (r.date === today) {
       todayStaff.set(r.employee, (todayStaff.get(r.employee) || 0) + h);
       todayProject.set(r.project, (todayProject.get(r.project) || 0) + h);
@@ -198,18 +220,20 @@ function build(rows, year, weeksWindow, topN, meta) {
     }),
   };
 
-  // Weekly series for top projects
+  // Weekly series for top projects (rétt eftir áramót eiga fá verk tíma á árinu: stærstu verkin fyrir áramót fylla upp í topN)
+  const vikuVerk = topProjectNames.concat([...adurKlst.entries()].sort((a, b) => b[1] - a[1]).map(([p]) => p)
+    .filter((p) => !topProjectNames.includes(p))).slice(0, topN);
   const weekly = {
     weeks,
     weekLabels: weeks.map(weekLabel),
-    series: topProjectNames.map(project => ({
+    series: vikuVerk.map(project => ({
       project,
       data: weeks.map(w => round1(byProjectWeek.get(project)?.[w] || 0)),
     })),
     other: weeks.map(w => {
       let sum = 0;
       for (const [proj, wp] of byProjectWeek.entries()) {
-        if (!topProjectNames.includes(proj)) sum += wp[w] || 0;
+        if (!vikuVerk.includes(proj)) sum += wp[w] || 0;
       }
       return round1(sum);
     }),

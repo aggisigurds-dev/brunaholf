@@ -397,23 +397,29 @@ function wireStation(){
     }
     async function batchSave(items){
       setSt('Vista ' + items.length + '…');
+      let ok = 0;   // aðeins staðfest svör teljast vistuð
       for (let i = 0; i < items.length; i += 6)
-        await Promise.all(items.slice(i, i + 6).map(it => fetch('/api/match-station', {
+        ok += (await Promise.all(items.slice(i, i + 6).map(it => fetch('/api/match-station', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(Object.assign({ action: 'save', id: it.id }, it.patch)) })));
+          body: JSON.stringify(Object.assign({ action: 'save', id: it.id }, it.patch)) }).then(r => r.ok, () => false)))).filter(Boolean).length;
+      return ok;
+    }
+    function batchSt(sogn, ok, alls, vidbot){
+      if (ok === alls) setSt(sogn + ' ' + alls + ' skjöl ✓' + vidbot, 'var(--green)');
+      else setSt(sogn + ' ' + ok + ' af ' + alls + ' skjölum — ' + (alls - ok) + ' vistuðust ekki, reyndu aftur', 'var(--red)');
     }
     async function connectObvious(){
       if (!COMPANY) return;
       const items = DOCS.filter(d => !d.fyrirtaeki_id && d.suggest_loc_id && d.suggest_conf === 'high').map(d => ({ id: d.id, patch: { fyrirtaeki_id: d.suggest_loc_id } }));
       if (!items.length) return;
-      try { await batchSave(items); await loadBoard(COMPANY.id); setSt('Tengdi ' + items.length + ' skjöl ✓ — yfirfaraðu og staðfestu', 'var(--green)'); }
+      try { const ok = await batchSave(items); await loadBoard(COMPANY.id); batchSt('Tengdi', ok, items.length, ' — yfirfaraðu og staðfestu'); }
       catch (e) { setSt('Villa: ' + e.message, 'var(--red)'); }
     }
     async function confirmLinked(){
       if (!COMPANY) return;
       const items = DOCS.filter(d => d.fyrirtaeki_id && !d.reviewed).map(d => ({ id: d.id, patch: { reviewed: true } }));
       if (!items.length) return;
-      try { await batchSave(items); await loadBoard(COMPANY.id); setSt('Staðfesti ' + items.length + ' skjöl ✓', 'var(--green)'); }
+      try { const ok = await batchSave(items); await loadBoard(COMPANY.id); batchSt('Staðfesti', ok, items.length, ''); }
       catch (e) { setSt('Villa: ' + e.message, 'var(--red)'); }
     }
 

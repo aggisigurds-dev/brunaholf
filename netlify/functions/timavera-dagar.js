@@ -26,7 +26,7 @@ exports.handler = async (event) => {
   let rows;
   try {
     rows = await fetchAll('timavera_entries',
-      `select=date,time_in,time_out,hours,employee,project&date=gte.${floor}&order=date.desc`);
+      `select=date,time_in,time_out,hours,employee,project&date=gte.${floor}&order=date.desc,id.asc`);
   } catch (e) { return json(502, { error: e.message }); }
 
   const hhmm = (s) => { const m = String(s || '').match(/\d{1,2}:\d{2}/); return m ? m[0].padStart(5, '0') : ''; };

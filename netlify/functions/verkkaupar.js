@@ -198,7 +198,7 @@ function kortleggjaReikninga(invs, allDrafts, pg, map, aliasMap = {}) {
 async function timaveraMaster(ar) {
   const fra = ar + '-01-01', til = (ar + 1) + '-01-01';
   const [tv, aliases, pg, map, drafts, invs, bank] = await Promise.all([
-    sbAll(`timavera_entries?select=date,hours,employee,project&date=gte.${fra}&date=lt.${til}`),
+    sbAll(`timavera_entries?select=date,hours,employee,project&date=gte.${fra}&date=lt.${til}&order=id.asc`),
     sb('project_aliases?select=canonical_name,alias'),
     sb('pricing_guide?select=worksite_name,dagvinna_rate,customer_name,kennitala'),
     sbAll('customer_worksite_map?select=worksite_name,customer_name,kt_greidanda'),
@@ -428,7 +428,7 @@ async function list(innskradur) {
     sbAll('customer_worksite_map?select=customer_name,worksite_name,kt_greidanda,confidence,tilvisun,retention_pct'),
     sbAll('krofur_yfirlit_meta?select=inv_key,hidden,paid,done,sent,note,sent_at,wf_state'),
     // Virkni = líka unnir tímar (180 d.), ekki aðeins reikningar og drög (16.12.2026)
-    sbAll('timavera_entries?select=date,project&date=gte.' + N.dagaFra(idag, 180) + '&order=date.desc').catch(() => []),
+    sbAll('timavera_entries?select=date,project&date=gte.' + N.dagaFra(idag, 180) + '&order=date.desc,id.asc').catch(() => []),
     sb('project_aliases?select=canonical_name,alias').catch(() => []),
   ]);
   const { metaBy, tenging, tvitekin } = flokkunarGrunnur({ pg, inv, drafts, map, meta });
@@ -542,8 +542,8 @@ async function nytt() {
     sbAll('customer_worksite_map?select=customer_name,worksite_name,kt_greidanda,confidence,netfang'),
     sbAll('invoice_drafts?select=worksite_name,customer_name,kennitala,total_m_vsk,status,merged_into,work_month,payday_invoice_id'),
     sbAll('krofur_yfirlit_meta?select=inv_key,hidden,paid,done,sent,sent_at,wf_state'),
-    sbAll('timavera_entries?select=date,hours,employee,project&date=gte.' + fra45 + '&order=date.desc'),
-    sbAll('email_digest?select=id,account,folder,sender_name,sender_email,to_addresses,subject,snippet,received_at&received_at=gte.' + fra14 + 'T00:00:00Z' + ekkiPersonulegt + '&order=received_at.desc').catch(() => []),
+    sbAll('timavera_entries?select=date,hours,employee,project&date=gte.' + fra45 + '&order=date.desc,id.asc'),
+    sbAll('email_digest?select=id,account,folder,sender_name,sender_email,to_addresses,subject,snippet,received_at&received_at=gte.' + fra14 + 'T00:00:00Z' + ekkiPersonulegt + '&order=received_at.desc,id.asc').catch(() => []),
     sb('invoices?select=id,source,tilvisun,customer_name,kt_greidanda,upphaed_total,status,utgafudagur,gjalddagi,greidsla_date&source=eq.payday&or=(utgafudagur.gte.' + fra14 + ',greidsla_date.gte.' + fra14 + ',gjalddagi.gte.' + fra14 + ')&limit=500').catch(() => []),
     sb('payday_vidskiptavinir?select=ssn,netfang&netfang=not.is.null&limit=2000').catch(() => []),
     sb('field_entries?select=id,kind,worksite_name,author,employee,item_label,note,status,category,created_at&kind=in.(beidni,verk)&created_at=gte.' + fra30 + 'T00:00:00Z&order=created_at.desc&limit=60').catch(() => []),
@@ -826,7 +826,7 @@ async function detail(name, medPost) {
       let faerslur = [];
       if (candArr.length) {
         const inList = candArr.map((w) => '"' + String(w).replace(/"/g, '') + '"').join(',');
-        faerslur = await sbAll(`timavera_entries?select=date,hours,employee,project&project=in.(${encodeURIComponent(inList)})&order=date.desc`).catch(() => []);
+        faerslur = await sbAll(`timavera_entries?select=date,hours,employee,project&project=in.(${encodeURIComponent(inList)})&order=date.desc,id.asc`).catch(() => []);
       }
       // Tímaverðið per verkstaður: verðskrá (dagvinna_rate) → síðast rukkaði taxti → síðustu drög → sjálfgefið, js/taxtar.js (sama röð og wsCard/„＋ Skrá taxta")
       const rateFor = (ws) => {

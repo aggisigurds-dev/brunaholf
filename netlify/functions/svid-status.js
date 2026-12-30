@@ -16,7 +16,7 @@ const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const ANTHROPIC    = process.env.ANTHROPIC_API_KEY;
 const SELF         = process.env.URL || 'https://brunaholf.netlify.app';
-const { thekja }   = require('./_thekja');
+const { thekjaFra, arabil } = require('./_thekja');
 const P            = require('./_portal');
 
 /* ── sviðin ───────────────────────────────────────────────────────────────── */
@@ -121,7 +121,7 @@ function avarp(notandi, kyn) {
 
 async function safnaPor() {
   const ar = new Date().getFullYear();
-  const raðir = await thekja(sb, ar);
+  const raðir = await thekjaFra(sb, ar), { fra, til } = arabil(ar);
   const t = {};
   (raðir || []).forEach(r => {
     const k = `${r.kind}/${r.stada}`;
@@ -129,7 +129,7 @@ async function safnaPor() {
   });
   const summa = (s) => Object.keys(t).filter(k => k.endsWith('/' + s)).reduce((a, k) => a + t[k], 0);
   return {
-    ar,
+    ar: fra === til ? ar : `${fra}–${til}`,
     klarad:          summa('klarad'),
     vantar_reikning: summa('vantar_reikning'),
     vantar_skyrslu:  summa('vantar_skyrslu'),
@@ -285,7 +285,7 @@ async function safnaJarvis() {
     q(sbCount('verkefnalisti?status=eq.i_vinnu'), null),
     q(apiGet('/api/kerfisheilsa'), { counts: {}, services: [] }),
     q(apiGet('/api/debtors'), { totals: {} }),
-    q(thekja(sb, ar).then(r => r.filter(x => x.stada === 'vantar_reikning').length), null),
+    q(thekjaFra(sb, ar).then(r => r.filter(x => x.stada === 'vantar_reikning').length), null),
     q(sb('v_veidin_hunt_tolur?select=*').then(r => (r && r[0]) || {}), {}),
   ]);
   const hc = heilsa.counts || {};

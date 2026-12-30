@@ -126,7 +126,7 @@ async function aggregateInCode(){
 
   // Add total Tímavera hours per worksite (for the equation top of Vinnustofa)
   const [te, aliases] = await Promise.all([
-    fetchAll('timavera_entries', 'select=project,hours,date&date=gte.2025-09-01'),
+    fetchAll('timavera_entries', 'select=project,hours,date&date=gte.2025-09-01&order=id.asc'),
     fetchAll('project_aliases', 'select=alias,canonical_name'),
   ]);
   const aliasMap = new Map(aliases.map(a => [a.alias, a.canonical_name]));

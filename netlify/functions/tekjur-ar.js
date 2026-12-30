@@ -45,9 +45,9 @@ exports.handler = async (event) => {
 
   const warnings = [];
   let invoices = [], stolpi = [], solur = [];
-  try { invoices = await sbAll('invoices', "select=utgafudagur,upphaed_total,hofudstoll,source,status&source=eq.payday&status=in.(PAID,SENT)"); }
+  try { invoices = await sbAll('invoices', "select=utgafudagur,upphaed_total,hofudstoll,source,status&source=eq.payday&status=in.(PAID,SENT)&order=id.asc"); }
   catch (e) { warnings.push('invoices (Brunahólf Payday) lestur mistókst: ' + e.message); }
-  try { stolpi = await sbAll('stolpi_reikningar', 'select=dags,upphaed,tegund'); }
+  try { stolpi = await sbAll('stolpi_reikningar', 'select=dags,upphaed,tegund&order=reikn_nr.asc'); }
   catch (e) { warnings.push('stolpi_reikningar (Slökkvitæki Stólpi) lestur mistókst: ' + e.message); }
   try { solur = await sbAll('solur', 'select=id,status,created_at,samtals,upphaed_an_vsk,is_credit,credit_of&status=in.(final,void)&order=id.asc'); }
   catch (e) { warnings.push('solur (Slökkvitæki) lestur mistókst: ' + e.message); }
