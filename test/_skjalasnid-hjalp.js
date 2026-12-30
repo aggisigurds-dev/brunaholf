@@ -92,6 +92,13 @@ function trRadir(html) {
   }
   return ut;
 }
+// Töflur skjalsins hver fyrir sig: [{ kl, haus: [texti, …], bolur: [{ kl, reitir }] }]
+function toflur(html) {
+  return [...bolur(html).matchAll(/<table class="([^"]*)">([\s\S]*?)<\/table>/g)].map((m) => {
+    const haus = (/<thead>([\s\S]*?)<\/thead>/.exec(m[2]) || ['', ''])[1], bol = (/<tbody>([\s\S]*?)<\/tbody>/.exec(m[2]) || ['', ''])[1];
+    return { kl: m[1], haus: trRadir('<body>' + haus).flatMap((r) => r.reitir), bolur: trRadir('<body>' + bol) };
+  });
+}
 // Samtölulínur: [[heiti, gildi], …]
 const saRadir = (html) => [...bolur(html).matchAll(/<div class="r(?: alls)?"><span>([\s\S]*?)<\/span><b>([\s\S]*?)<\/b><\/div>/g)].map((m) => [reitatexti(m[1]), reitatexti(m[2])]);
 /* Raðirnar eins og lesarinn fær þær úr textalaginu: [síða, [reitir]]. Hver töflulína og samtölulína er ein röð (bútar hennar fá sama y í
@@ -118,4 +125,21 @@ function gamlarLesaraRadir(doc) {
 // Hver texti sem gamla skjalið ber (textar + töflureitir), bil þjöppuð
 const gamlirTextar = (doc) => [...doc.textar.map((t) => t.t), ...doc.toflur.flatMap((t) => [...t.head, ...t.body, ...t.foot].flat())].map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
 
-module.exports = { src, fall, fasti, samhengi, gerviJsPdf, an, trRadir, saRadir, lesaraRadir, gamlarLesaraRadir, gamlirTextar, afkoda };
+// ───────────── tilbúin gögn ─────────────
+// Sama lögun og grPdfData() í hub/renderGerdReikninga.js skilar (c = útreikningur ritilsins). Tölurnar eru tilbúnar; prófin bera
+// aðeins saman hvað skjölin SÝNA, þau reikna ekkert sjálf.
+const RATE = { km: 190, ferd: 6500, vsk: 24, sma: 275, stadf: 25000 };
+const reikna = (c) => {
+  const x = Object.assign({ dvH: 0, dvR: 12900, evH: 0, evR: 18900, km: 0, fr: 0, gj: 0, stadf: 0, sma: 0, matLines: [], discPct: 0, fixed: 0 }, c);
+  x.dvAmt = Math.round(x.dvH * x.dvR); x.evAmt = Math.round(x.evH * x.evR); x.kmAmt = Math.round(x.km * 190); x.frAmt = Math.round(x.fr * 6500); x.gjAmt = x.gj;
+  x.matSum = x.matLines.reduce((a, m) => a + m.total, 0);
+  x.net0 = x.dvAmt + x.evAmt + x.kmAmt + x.frAmt + x.gjAmt + x.matSum + x.sma + x.stadf;
+  x.disc = Math.round(x.net0 * x.discPct / 100); x.net = x.net0 - x.disc; x.vsk = Math.round(x.net * 0.24); x.total = x.net + x.vsk;
+  x.displayTotal = x.fixed > 0 ? x.fixed : x.total;
+  return x;
+};
+// Tímafærslur: nDagar dagar × nMenn starfsmenn; yfir = annar hver langur dagur (10,5 klst)
+const NOFN = ['jón dæmason', 'anna prófsdóttir', 'łukasz przykładowy', 'karl-jóhann prófsson', 'þórdís dæmadóttir'];
+const timar = (nDagar, nMenn, yfir) => { const r = []; for (let d = 0; d < nDagar; d++) for (let m = 0; m < nMenn; m++) { const h = yfir && (d + m) % 3 === 0 ? 10.5 : 8; r.push({ date: '2026-11-' + String(1 + (d % 30)).padStart(2, '0'), employee: NOFN[m % NOFN.length], time_in: '08:00', time_out: h > 8 ? '18:30' : '16:00', hours: h }); } return r; };
+
+module.exports = { src, fall, fasti, samhengi, gerviJsPdf, an, trRadir, toflur, saRadir, lesaraRadir, gamlarLesaraRadir, gamlirTextar, afkoda, RATE, reikna, timar };

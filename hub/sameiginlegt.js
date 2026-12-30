@@ -3805,14 +3805,18 @@ function tbkSavedYf(name, month){
 
 // Build the Tímaskýrsla PDF (vector) and upload to Drive.
 async function buildAndSaveTimabokPdf(name, month, rows, overwrite, yfCfg){
+  const fileName = bhPdfName('Tímaskýrsla', { ws:name, month });
+  // Geymt á Supabase (ekkert Google-innskráning) — sést strax í „Vistuð PDF-skjöl".
+  const meta = { fileName, worksite_name:name, work_month:month, doc_type:'timabok_pdf', overwrite };
+  // Nýja skjalaútlitið fyrst (30.12.2026); gamli teiknarinn hér að neðan er varaleiðin.
+  const nytt = await snidPdfVista('Tímaskýrsla', S => S.skjal({ titill:'Tímaskýrsla — '+name, sidur:[snidTimabokSida(S, name, month, rows, yfCfg)], css:snidBhCss() }), meta);
+  if(nytt) return nytt;
   const lib = await loadJsPdf();
   const logo = await bhLogoDataUrl();
   const doc = new lib.jsPDF({ unit:'pt', format:'a4', compress:true });
   doc.__playfair = await bhPdfPlayfair(doc);
   drawTimabokPage(doc, logo, name, month, rows, yfCfg);
-  const fileName = bhPdfName('Tímaskýrsla', { ws:name, month });
-  // Geymt á Supabase (ekkert Google-innskráning) — sést strax í „Vistuð PDF-skjöl".
-  return bhSavePdfToSupabase(doc, { fileName, worksite_name:name, work_month:month, doc_type:'timabok_pdf', overwrite });
+  return bhSavePdfToSupabase(doc, meta);
 }
 //§ bhPdfPlayfair
 async function bhPdfPlayfair(doc){
@@ -4127,6 +4131,12 @@ function drawNlshEfnislistiPage(doc, month, M, o){
 // Geymt sem efnislisti_pdf (pdf-store þekkir aðeins tvær tegundir) undir eigin
 // titli — fer með í „Senda kröfu" viðhengin og birtist í „Vistuð PDF-skjöl".
 async function buildAndSaveCombinedPdf(name, month, data, rows, yfCfg, overwrite){
+  const fileName = bhPdfName('Efnislisti', { ws:data.ws||name, month }); // nafnið sem Agnar bað um — 2 síður samt
+  // Eigin tegund (04.09.2026) svo samsetta skjalið sjáist sér í Kröfuyfirliti og skjalalistum.
+  const meta = { fileName, worksite_name:name, work_month:month, doc_type:'efnislisti_timabok_pdf', overwrite };
+  // Nýja skjalaútlitið fyrst (30.12.2026): efnislistinn fremst, tímaskýrslan á eftir. Gamli teiknarinn hér að neðan er varaleiðin.
+  const nytt = await snidPdfVista('Efnislisti og tímaskýrsla', S => S.skjal({ titill:'Efnislisti — '+(data.ws||name), sidur:[snidEfnislistiSida(S, data), snidTimabokSida(S, name, month, rows, yfCfg)], css:snidBhCss() }), meta);
+  if(nytt) return nytt;
   const lib = await loadJsPdf();
   const logo = await bhLogoDataUrl();
   const doc = new lib.jsPDF({ unit:'pt', format:'a4', compress:true });
@@ -4134,9 +4144,7 @@ async function buildAndSaveCombinedPdf(name, month, data, rows, yfCfg, overwrite
   drawEfnislistiPage(doc, logo, data);
   doc.addPage();
   drawTimabokPage(doc, logo, name, month, rows, yfCfg);
-  const fileName = bhPdfName('Efnislisti', { ws:data.ws||name, month }); // nafnið sem Agnar bað um — 2 síður samt
-  // Eigin tegund (04.09.2026) svo samsetta skjalið sjáist sér í Kröfuyfirliti og skjalalistum.
-  return bhSavePdfToSupabase(doc, { fileName, worksite_name:name, work_month:month, doc_type:'efnislisti_timabok_pdf', overwrite });
+  return bhSavePdfToSupabase(doc, meta);
 }
 //§ tbkLoadRows
 // Tímaskýrslu-raðir fyrir samsetta PDF-ið: vistað eintak (timabok_edits, sama
@@ -5139,4 +5147,39 @@ function snidGatEfnislistiSida(S, data){
   return S.sida({ heiti:'Efnislisti · '+(data.ws||''), pilla: dmy(data.fra)+' til '+dmy(data.til), eb:'Verðskrá / tilboð', titill: data.ws||'', k:1,
     efni: S.adilar({ eb:'Verktaki', nafn:'Brunahólf ehf', linur:['Verkstaður: '+(data.ws||'')] }, b)
       + S.kort('Sundurliðun', S.tafla(['', ['Án vsk','r'], ['Magn','r'], ['Samtals','r']], radir, { kl:'bh-ef', breiddir:['','150px','120px','150px'] }) + samt, { nr:false }) });
+}
+//§ snidTimabokSida
+// Tímaskýrslan (fylgiskjal með reikningi) í nýja skjalaútlitinu. EFNIÐ er það sama og drawTimabokPage teiknar: sömu línur í sömu röð
+// (elst efst, svo eftir nafni), sömu nöfn (hástafur aðeins í birtingu), sömu tölur og sama yfirvinnuskipting (tbkYfSplit / tbkRowSplit).
+// Breytist annað fallið verður hitt að fylgja (test/skjalasnid-timaskyrsla). Samantekt á starfsmann klofnar aldrei milli síðna
+// (Agnar 28.12.2026): kortið er „heil kort". Eitt blað þegar það kemst fyrir: sniðið þéttir loftið og minnkar letrið um mest 10 %.
+function snidTimabokSida(S, name, month, rows, yfCfg){
+  const e = S.esc;
+  const MAN = ['Janúar','Febrúar','Mars','Apríl','Maí','Júní','Júlí','Ágúst','September','Október','Nóvember','Desember'];
+  const [yy, mm] = String(month||'').split('-');
+  const sorted = rows.slice().sort((a,b)=> String(a.date).localeCompare(String(b.date)) || String(a.employee).localeCompare(String(b.employee),'is'));
+  if(yfCfg === undefined) yfCfg = tbkSavedYf(name, month);
+  const t = tbkYfSplit(sorted, yfCfg);
+  const dmy = s => { const p=String(s||'').split('-'); return p.length===3? `${p[2]}/${p[1]}/${p[0]}` : (s||''); };
+  const rs = tbkRowSplit(sorted, { on: t.on, thr: t.thr });
+  const nafn = x => String(x||'').replace(/(^|[\s-])(\p{Ll})/gu, (m, sp, ch) => sp + ch.toUpperCase());
+  const f = x => ({ h: '<b>' + e(x) + '</b>' });   // feitletruð tala (tímar alls á línu)
+  const radir = sorted.map((r,i)=> t.on
+    ? [dmy(r.date), nafn(r.employee), r.time_in||'', r.time_out||'', _phr(rs[i].dv), rs[i].yf>0?_phr(rs[i].yf):'', f(_phr(r.hours))]
+    : [dmy(r.date), nafn(r.employee), r.time_in||'', r.time_out||'', f(_phr(r.hours))]);
+  // Samtalan: án yfirvinnu er hún lokalína töflunnar; með yfirvinnu standa dagvinna og yfirvinna sundurliðuð fyrir ofan „Tímar alls".
+  if(!t.on) radir.push({ kl:'al', c:['', '', '', 'Tímar alls', { h:'<span class="sx">' + e(_phr(t.total)) + '</span>' }] });
+  const maeting = t.on
+    ? S.tafla(['Dagsetning', 'Starfsmaður', ['Inn','c'], ['Út','c'], ['Dagvinna','r'], ['Yfirvinna','r'], ['Tímar','r']], radir, { kl:'tt', breiddir:['104px','','62px','62px','84px','84px','84px'] })
+      + S.samtolur([['Dagvinna', _phr(t.dv)], ['Yfirvinna (yfir '+tbkThrTxt(t.thr)+' klst/dag)', _phr(t.yf)], ['Tímar alls', _phr(t.total)]])
+    : S.tafla(['Dagsetning', 'Starfsmaður', ['Inn','c'], ['Út','c'], ['Tímar','r']], radir, { breiddir:['150px','','90px','90px','110px'] });
+  const empRows = Object.keys(t.byEmp).sort((a,b)=>a.localeCompare(b,'is')).map(x=>{
+    const m = t.byEmp[x];
+    return t.on ? [nafn(x), String(m.days.size), _phr(m.dv), _phr(m.yf), f(_phr(m.hours))] : [nafn(x), String(m.days.size), f(_phr(m.hours))];
+  });
+  const samantekt = t.on
+    ? S.tafla(['Starfsmaður', ['Dagar','c'], ['Dagvinna','r'], ['Yfirvinna','r'], ['Tímar','r']], empRows, { breiddir:['','90px','100px','100px','100px'] })
+    : S.tafla(['Starfsmaður', ['Dagar','c'], ['Tímar','r']], empRows, { breiddir:['','110px','110px'] });
+  return S.sida({ heiti:'Tímaskýrsla · '+(name||''), pilla: mm ? MAN[+mm-1]+' '+yy : monthLabelStatic(month), eb:'Tímaskýrsla · fylgiskjal með reikningi', titill: name, haegri:'<b>Brunahólf ehf</b>', k:0.35, buid:false,
+    efni: S.kort('Mæting starfsmanna', maeting, { nr:false }) + S.kort('Samantekt á starfsmann', samantekt, { nr:false, heil:true }) });
 }

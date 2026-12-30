@@ -130,7 +130,8 @@ function skjalasnid(){
   let nr = 0;
   const nytt = () => { nr = 0; };
   // Tómt heiti = kort án hauss (t.d. frjáls texti sem á enga fyrirsögn í skjalinu); það fær ekkert númer.
-  const kort = (heiti, inn, o) => { o = o || {}; if (!heiti) return '<div class="kort">' + inn + '</div>'; return '<div class="kort"><div class="kh">' + (o.nr === false ? '' : '<i>' + (++nr) + '</i> ') + '<h2>' + esc(heiti) + '</h2>' + (o.haegri ? '<span class="kx">' + o.haegri + '</span>' : '') + '</div>' + inn + '</div>'; };
+  // FRÁVIK: o.heil → klasinn „heil kort": síðuskiptingin (skipta í snida) klýfur aðeins einingar sem byrja á „kort", svo þetta kort flyst heilt.
+  const kort = (heiti, inn, o) => { o = o || {}; const kl = o.heil ? 'heil kort' : 'kort'; if (!heiti) return '<div class="' + kl + '">' + inn + '</div>'; return '<div class="' + kl + '"><div class="kh">' + (o.nr === false ? '' : '<i>' + (++nr) + '</i> ') + '<h2>' + esc(heiti) + '</h2>' + (o.haegri ? '<span class="kx">' + o.haegri + '</span>' : '') + '</div>' + inn + '</div>'; };
   // Aðilakortin tvö efst: { eb, nafn, linur: [], les: [] }
   // b má vanta: þá stendur eitt kort (t.d. sérverð, þar sem aðeins viðskiptavinurinn er nefndur).
   const adilar = (a, b) => '<div class="ad">' + [a, b].filter(Boolean).map(x => '<div>' + les(x.les || '') + '<div class="eb">' + esc(x.eb) + '</div><b>' + esc(x.nafn) + '</b><span>' + (x.linur || []).filter(Boolean).map(esc).join('<br>') + '</span></div>').join('') + '</div>';
@@ -266,10 +267,12 @@ function skjalasnid(){
   // ───────────────────────────── PDF (teiknari 602) ─────────────────────────────
   // Skjalið sjálft er teiknað (SVG foreignObject → mynd) svo PDF-ið er eins og blaðið á skjánum, og ósýnilegur texti lagður yfir svo leita megi
   // í því, afrita og LESA það. Leturskrár verða að vera innfelldar: mynd úr SVG sækir ekkert af netinu.
-  // FRÁVIK: upplausn og JPEG-gæði síðumyndarinnar (í 604: 2,5 og 0,88). Mælt 30.12.2026 í Chromium á efnislista, KB á síðu
-  // (venjuleg síða · síða þéttsetin töflu): 3/0,92 = 575 · 2,5/0,88 = 398 · 494 · 2/0,90 = 302 · 375 · 2/0,85 = 261 · 321 · 2/0,80 = 235 · 288.
-  // Valið 2/0,85: um 300 KB á síðu, og letrið (líka smáa letrið) er skarpt í 400 dpi nærmynd. Undir skala 2 (192 dpi) mýkist letrið á prenti.
-  const PDF = { skali: 2, gaedi: 0.85 };
+  // FRÁVIK: upplausn og JPEG-gæði síðumyndarinnar (í 604: 2,5 og 0,88). Mælt 30.12.2026 í Chromium, KB á síðu
+  // (venjulegur efnislisti · síða full af efnislínum · síða full af tímafærslum):
+  //   3/0,92 = 575 · 2,5/0,88 = 398 · 494 · 2/0,90 = 302 · 375 · 466 · 2/0,85 = 261 · 321 · 397 · 2/0,80 = 235 · 288 · 354.
+  // Valið 2/0,80: venjuleg síða vel undir 300 KB og þéttsetin tafla um 300–350 KB; letrið (líka smáa letrið) er skarpt í 400 dpi
+  // nærmynd. Undir skala 2 (192 dpi) mýkist letrið á prenti, og undir 0,80 fer að sjást suð við stafina.
+  const PDF = { skali: 2, gaedi: 0.8 };
   let leturP = null, jspdfP = null;
   const b64 = blob => new Promise((ok, nei) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = nei; r.readAsDataURL(blob); });
   const leturInnfellt = () => {

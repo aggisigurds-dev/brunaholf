@@ -180,3 +180,13 @@ test('pdf(): hleðari síðunnar sem bregst er bilun í teikningu, ekki þögn',
   vm.runInContext(lesa(), d);
   await assert.rejects(() => d.skjalasnid().pdf('<html></html>'), /PDF-einingunni/);
 });
+
+// Síðuskiptingin klýfur kort með töflu á línumörkum. Kort sem má ekki klofna (samantekt á starfsmann í tímaskýrslu) fær klasann
+// „heil kort": skipta() í snida() tekur aðeins einingar sem BYRJA á „kort“, svo kortið flyst heilt á næstu síðu.
+test('kort með heil:true klofnar ekki milli síðna', () => {
+  const { S, c } = snid();
+  assert.ok(S.kort('Samantekt', '<p>x</p>', { nr: false, heil: true }).startsWith('<div class="heil kort"><div class="kh"><h2>Samantekt</h2>'));
+  assert.ok(S.kort('Venjulegt', '<p>x</p>', { nr: false }).startsWith('<div class="kort"><div class="kh">'));
+  assert.ok(S.kort('', '<p>x</p>', { heil: true }).startsWith('<div class="heil kort"><p>'));
+  assert.ok(/className\.indexOf\('kort'\) !== 0\) return false/.test(c.skjalasnid.toString()));
+});

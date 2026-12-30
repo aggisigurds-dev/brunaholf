@@ -12,16 +12,7 @@ const L = require('../netlify/functions/_efnislisti-lestur.js');
 const FOLL = ['snidPdfVista', 'snidBhCss', 'snidEfnislistiSida', 'snidGatEfnislistiSida', 'drawEfnislistiPage', 'drawGatEfnislistiPage', 'buildAndSaveEfnislistiPdf', 'buildAndSaveGatEfnislistiPdf'];
 
 // ── tilbúin gögn, sama lögun og grPdfData() / pdfData() í hub/renderGerdReikninga.js ──
-const reikna = (c) => {
-  const x = Object.assign({ dvH: 0, dvR: 12900, evH: 0, evR: 18900, km: 0, fr: 0, gj: 0, stadf: 0, sma: 0, matLines: [], discPct: 0, fixed: 0 }, c);
-  x.dvAmt = Math.round(x.dvH * x.dvR); x.evAmt = Math.round(x.evH * x.evR); x.kmAmt = Math.round(x.km * 190); x.frAmt = Math.round(x.fr * 6500); x.gjAmt = x.gj;
-  x.matSum = x.matLines.reduce((a, m) => a + m.total, 0);
-  x.net0 = x.dvAmt + x.evAmt + x.kmAmt + x.frAmt + x.gjAmt + x.matSum + x.sma + x.stadf;
-  x.disc = Math.round(x.net0 * x.discPct / 100); x.net = x.net0 - x.disc; x.vsk = Math.round(x.net * 0.24); x.total = x.net + x.vsk;
-  x.displayTotal = x.fixed > 0 ? x.fixed : x.total;
-  return x;
-};
-const RATE = { km: 190, ferd: 6500, vsk: 24, sma: 275, stadf: 25000 };
+const { reikna, RATE } = H;
 const efni = (n) => Array.from({ length: n }, (_, i) => ({ label: 'Brunaþéttiefni nr. ' + (i + 1), price: 1000 + i * 150, qty: (i % 4) + 1, total: (1000 + i * 150) * ((i % 4) + 1) }));
 const DAEMI = {
   stutt: { ws: 'Dæmigata 1', cust: 'Dæmi ehf.', kt: '000000-0000', addr: 'Dæmigata 1, 000 Dæmibær', tilv: '', fra: '2026-11-01', til: '2026-11-30', dateText: '', vegna: '', notes: 'innri nóta sem prentast aldrei',
