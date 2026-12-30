@@ -85,6 +85,28 @@ body.an-lock #jvt-launch,body.an-lock #jvt-panel{display:none!important}
 .an-ov .an-sp .an-h{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin-top:10px}.an-ov .an-sp .an-h span{color:var(--mut)}
 .an-ov .an-sp .an-chips{display:flex;flex-wrap:wrap;gap:6px}.an-ov .an-sp .an-chip{font-size:10px;padding:3px 7px;border:1px solid var(--edge);color:var(--ink)}.an-ov .an-sp .an-chip.hae{border-color:var(--bad);color:var(--bad)}.an-ov .an-sp .an-chip.ok{border-color:var(--ok);color:var(--ok)}.an-ov .an-sp .an-chip.var{border-color:var(--warn);color:var(--warn)}
 .an-ov .an-sp .an-tom,.an-ov .an-sp .an-villa{font-size:10.5px;color:var(--mut)}.an-ov .an-sp .an-villa{color:var(--bad)}
+/* Claude-skipanir (13.12.2026): skipunin í letri forritara, lýsingin undir, Afrita hægra megin */
+.an-ov .kc.kc-claude{border-color:var(--acc)}
+@media (min-width:1201px){.an-ov .an-side.an-side-breid{flex-basis:460px}}   /* ≤1200 px stendur spjaldið undir netinu (lína 224) */
+.an-ov .an-sp .an-cs code{display:block;font-family:'JetBrains Mono',ui-monospace,Consolas,monospace;font-size:11.5px;color:var(--acc-hi);white-space:pre-wrap;overflow-wrap:anywhere}
+.an-ov .an-sp .an-cs .n i{color:var(--muted);font-size:10.5px;line-height:1.45;margin-top:2px}
+.an-ov .an-sp .an-cs .n i em{font-style:normal;color:var(--acc);white-space:nowrap}
+.an-ov .an-sp .an-cs.an-cs-d{padding:3px 0 3px 14px;border-bottom-style:dashed}
+.an-ov .an-sp .an-cs.an-cs-d code{font-size:10.5px;color:var(--ink)}
+.an-ov .an-sp .an-cs .an-lnk{flex:none;align-self:center}
+/* Stjarnan (uppáhald): útlína þegar ekki valið, fyllt í áherslulit þegar valið */
+.an-ov .an-sp .an-stj{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:1px solid transparent;background:none;color:var(--muted);cursor:pointer}
+.an-ov .an-sp .an-stj svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.an-ov .an-sp .an-stj:hover,.an-ov .an-sp .an-stj:focus-visible{color:var(--acc-hi);border-color:var(--edge)}
+.an-ov .an-sp .an-stj.an-stj-a{color:var(--acc-hi)}.an-ov .an-sp .an-stj.an-stj-a svg{fill:currentColor}
+.an-ov .an-sp .an-h.an-h-up{color:var(--acc-hi)}
+.an-ov .an-sp .an-cs.an-cs-up{background:rgba(255,255,255,.03)}
+.an-ov .an-sp .an-toc{position:sticky;top:0;z-index:1;flex:none;display:flex;overflow-x:auto;scrollbar-width:thin;gap:5px;padding:7px 0;margin-bottom:2px;background:#07090d;border-bottom:1px solid var(--edge)}
+.an-ov .an-sp .an-toc-b{font:inherit;font-size:11px;letter-spacing:.03em;padding:4px 8px;border:1px solid var(--edge);background:none;color:var(--ink);cursor:pointer;white-space:nowrap;flex:none}
+.an-ov .an-sp .an-toc-b:hover,.an-ov .an-sp .an-toc-b:focus-visible{color:var(--acc-hi);border-color:var(--acc)}
+/* Ein lína sem rennt er til hliðar: í fimm línum huldi límda stikan hálfan listann. */
+@media (pointer:coarse){.an-ov .an-sp .an-toc-b{min-height:40px;font-size:13px;padding:6px 11px}}
+@media (pointer:coarse){.an-ov .an-sp .an-cs .an-lnk{min-height:40px;min-width:64px;font-size:11px}.an-ov .an-sp .an-stj{width:40px;height:40px}.an-ov .an-sp .an-stj svg{width:20px;height:20px}.an-ov .an-leit{font-size:16px;min-height:44px}}
 /* Staðapunktur (04.11.2026): grænn ≤ 24 klst · gulur ≤ 7 d · rauður ekki kallaður */
 .an-ov .st{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);box-shadow:0 0 6px var(--bad-in);vertical-align:middle;margin-right:5px;flex:none}
 .an-ov .st-g{background:var(--ok);box-shadow:0 0 7px var(--ok-glow)}
@@ -135,6 +157,9 @@ body.an-lock #jvt-launch,body.an-lock #jvt-panel{display:none!important}
 .an-ov .gw:hover{border-color:var(--acc);color:var(--acc-hi)}
 .an-ov .gw-bad{border-color:var(--bad);color:var(--bad);box-shadow:inset 0 0 10px var(--bad-in)}
 .an-ov .gw-warn{border-color:var(--warn);color:var(--warn)}
+/* 17.11.2026: skill (ekki agent) á netinu — punktalína og lítið merki, sjá erSkill() í js/agentanet.js */
+.an-ov .nd-skill,.an-ov .gw-skill{border-style:dotted}
+.an-ov .tg-skill{display:inline-block;margin-left:5px;padding:0 4px;border:1px solid currentColor;border-radius:3px;font-style:normal;font-weight:600;font-size:8.5px;line-height:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.8;vertical-align:1px}
 .an-ov .gw-acc{border-color:var(--acc);color:var(--acc)}
 .an-ov .led{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);margin-right:8px}
 
@@ -194,6 +219,7 @@ body.an-lock #jvt-launch,body.an-lock #jvt-panel{display:none!important}
 .an-btn:disabled{opacity:.45;cursor:default}
 .an-open{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 2px;padding:10px 12px;background:rgba(79,216,255,.08);border:1px solid var(--cy-dim);color:var(--cy);font:inherit;font-size:11px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;text-align:left}
 .an-open:hover{background:rgba(79,216,255,.18);color:#fff}
+a.an-open{text-decoration:none;min-height:44px}
 .an-open svg{width:14px;height:14px;flex:0 0 14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .an-h{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 3px;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--cy2);font-weight:700}
 .an-h span{color:var(--ink3);letter-spacing:.06em;font-weight:400}
@@ -245,3 +271,15 @@ body.an-lock #jvt-launch,body.an-lock #jvt-panel{display:none!important}
   .an-ov .btn-ok,.an-ov .btn-gh{height:44px;font-size:14px;padding:0 18px}
   .an-ov .an-bs-fot{font-size:10px;padding:8px 10px}
 }
+
+/* ── Óðinn: reglubók og handbók í hliðarspjaldinu (16.11.2026) ── */
+.an-ov .od-hop{margin-top:4px}
+.an-ov .od-r{cursor:pointer}
+.an-ov .od-r:hover,.an-ov .od-r.od-opid{color:var(--acc-hi)}
+.an-ov .od-r:focus-visible{outline:1px solid var(--acc);outline-offset:2px}
+.an-ov .od-d{margin:4px 0 10px 14px;padding:8px 0 8px 10px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:5px}
+.an-ov .od-d p{margin:0}
+.an-ov .od-d ol{margin:0;padding-left:18px;color:var(--ink)}
+.an-ov .od-l{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.an-ov .od-t{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.an-ov .od-t .btn-out{height:30px;padding:0 10px;font-size:10.5px}

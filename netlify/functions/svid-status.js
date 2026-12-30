@@ -16,6 +16,8 @@ const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const ANTHROPIC    = process.env.ANTHROPIC_API_KEY;
 const SELF         = process.env.URL || 'https://brunaholf.netlify.app';
+const { thekjaFra, arabil } = require('./_thekja');
+const P            = require('./_portal');
 
 /* ── sviðin ───────────────────────────────────────────────────────────────── */
 const SVID = {
@@ -119,7 +121,7 @@ function avarp(notandi, kyn) {
 
 async function safnaPor() {
   const ar = new Date().getFullYear();
-  const raðir = await sb(`v_bundle_coverage?yr=eq.${ar}&select=kind,stada`);
+  const raðir = await thekjaFra(sb, ar), { fra, til } = arabil(ar);
   const t = {};
   (raðir || []).forEach(r => {
     const k = `${r.kind}/${r.stada}`;
@@ -127,11 +129,12 @@ async function safnaPor() {
   });
   const summa = (s) => Object.keys(t).filter(k => k.endsWith('/' + s)).reduce((a, k) => a + t[k], 0);
   return {
-    ar,
+    ar: fra === til ? ar : `${fra}–${til}`,
     klarad:          summa('klarad'),
     vantar_reikning: summa('vantar_reikning'),
     vantar_skyrslu:  summa('vantar_skyrslu'),
     reikn_payday:    summa('reikn_payday'),
+    reikningur_a_skra: (raðir || []).filter(r => r.reikningur_a_skra).length,   // þar af klárað með reikningi úr Stólpa/Drive
     sundurlidad: t,
   };
 }
@@ -210,8 +213,9 @@ async function safnaGogn() {
 async function safnaSkjol() {
   const j = await apiGet('/api/service-gaps');
   const c = j.counts || {};
-  return { tengd_skjol: c.linked_total || 0, med_stad: c.med_stad || 0,
-    an_stadar: c.an_stadar || 0, otengd: c.unlinked || 0 };
+  // linked_total/med_stad/an_stadar telja FÉLÖG (ekki skjöl); aðeins unlinked telur skjöl.
+  return { felog_med_skjol_utan_thjonustu: c.linked_total || 0, thar_af_med_stad: c.med_stad || 0,
+    thar_af_an_stadar: c.an_stadar || 0, otengd_skjol: c.unlinked || 0 };
 }
 // ── 💥 Hraði (Willis) — mælir 2 lykil-endapunkta raðbundið (engin sprengja) ─
 async function safnaHradi() {
@@ -281,7 +285,7 @@ async function safnaJarvis() {
     q(sbCount('verkefnalisti?status=eq.i_vinnu'), null),
     q(apiGet('/api/kerfisheilsa'), { counts: {}, services: [] }),
     q(apiGet('/api/debtors'), { totals: {} }),
-    q(sbCount(`v_bundle_coverage?yr=eq.${ar}&stada=eq.vantar_reikning`), null),
+    q(thekjaFra(sb, ar).then(r => r.filter(x => x.stada === 'vantar_reikning').length), null),
     q(sb('v_veidin_hunt_tolur?select=*').then(r => (r && r[0]) || {}), {}),
   ]);
   const hc = heilsa.counts || {};
@@ -398,7 +402,8 @@ exports.handler = async (event) => {
         headers: { 'content-type': 'application/json', 'x-api-key': ANTHROPIC, 'anthropic-version': '2023-06-01' },
         body: JSON.stringify({
           model: 'claude-sonnet-5',
-          max_tokens: 220,
+          thinking: { type: 'disabled' },   // 26.12.2026: annars telst hugsunin í max_tokens og svarið kemur tómt (nýrri módel hafna þessu)
+          max_tokens: 400,
           system:
             `You are ${s.name}, a specialist in a fire-safety business system ` +
             `(Brunahólf ehf / Slökkvitæki ehf, Iceland).\n` +
@@ -413,13 +418,14 @@ exports.handler = async (event) => {
         }),
       });
       const j = await r.json();
-      text = (j && j.content && j.content[0] && j.content[0].text || '').trim();
+      text = ((j && j.content) || []).filter((c) => c.type === 'text').map((c) => c.text).join('').trim();
+      if (!text) console.warn('[svid-status] ekkert svar frá Claude:', r.status, (j && (j.stop_reason || (j.error && j.error.message))) || '');
     } catch (_) { /* fellur á einföldu útgáfuna */ }
   }
   text = text || einfold(lykill, tolur);
   const generated_at = new Date().toISOString();
   await writeCache(lykill, notandi, { text, tolur, generated_at }).catch(() => {});
-  await P.log({ agent: 'jarvis:' + lykill, action: 'samantekt', target: notandi, output: { tolur, text: String(text).slice(0, 400) } });
+  await P.log({ agent: 'jarvis:' + lykill, action: 'samantekt', target: notandi, output: { tolur, text: String(text).slice(0, 400) } }).catch(() => {});
 
   return json(200, { ok: true, svid: lykill, name: s.name, emoji: s.emoji, rodd: s.rodd,
     voice_id: s.voice_id, agent: s.agent, text, tolur, generated_at, cached: false });
@@ -484,3 +490,6 @@ function json(code, obj) {
     headers: Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, cors()),
     body: JSON.stringify(obj) };
 }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'svid-status' }); }

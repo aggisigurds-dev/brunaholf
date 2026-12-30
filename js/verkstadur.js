@@ -18,6 +18,10 @@
   'use strict';
   if (window.BhVerkstadur) return;
   const SLOKK = 'https://slokkvitaeki.netlify.app';
+  // 16.12.2026: föll Slökkvitækis krefjast innskráningar og kakan fylgir ekki milli vefja. Þau eru því sótt um brúna
+  // /api/sl-bru á ÞESSUM vef, sem ber kökuna áfram (netlify/functions/sl-bru.js).
+  const BRU = '/api/sl-bru?f=';
+  const teiknSlod = (u) => { const m = /^(?:https:\/\/slokkvitaeki\.netlify\.app)?\/\.netlify\/functions\/teikn-mynd\?(.+)$/.exec(String(u || '')); return m ? BRU + 'teikn-mynd&' + m[1] : u; };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const dmy = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; };
   const me = () => { try { return (typeof window.bhMe === 'function' ? window.bhMe() : '') || ''; } catch (_) { return ''; } };
@@ -34,6 +38,28 @@
   // Supabase-smækkun: ALLTAF resize=contain — width eitt sér SKER myndina (mælt 21.10.2026).
   const smaekka = (u, w) => /\/storage\/v1\/object\/public\//.test(u || '') ? u.replace('/storage/v1/object/public/', '/storage/v1/render/image/public/') + '?width=' + (w || 240) + '&resize=contain' : u;
   const imgMedVaraleid = (u, w) => `<img src="${esc(smaekka(u, w))}" alt="" loading="lazy" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=${esc(JSON.stringify(u))}}">`;
+  // Smámynd teikningar úr skjalasafni Reykjavíkur (18.11.2026 — villur #1306–#1427, „Náði ekki í img", 28 raðir á tveimur vikum).
+  // RÓTIN: hus-upplysingar skilar `thumb` sem beinni FotoWeb-slóð (…/fotoweb/cache/v2/…<lykill>.jpg) og safnið skiptir um
+  // lykilinn á 1–2 dögum. MÆLT 18.11: 12 af 13 geymdum slóðum (frá 02.10 til 16.11) svara 404, aðeins sú frá 17.11 svarar 200.
+  // Slóðin var geymd í verkstadur_info.teikningar og sett beint í <img> → auður rammi og ein villuröð per mynd.
+  // LAGFÆRING: nota og geyma ENGA FotoWeb-cache-slóð. `infoUrl` er varanlegur permalink; Slökkvitækja-fallið teikn-mynd flettir
+  // forskoðuninni upp í hvert sinn (?staerd=N — sama leið og séruppdrættir fengu 05.11.2026) og svarið liggur í varanlegu
+  // CDN-minni í ár. Gamlar raðir með dauðu `thumb` lagast því án þess að gögnum sé breytt.
+  // Náist myndin samt ekki (safnið niðri) kemur staðgengill í stað brotinnar myndar; tengillinn á blaðið virkar áfram.
+  const FOTOWEB_CACHE = /\/fotoweb\/cache\//i;
+  const RVK_PERMALINK = /^https:\/\/skjalasafn\.reykjavik\.is\/fotoweb\/archives\/.+\.info$/i;
+  const anCacheSlodar = (u) => (u && !FOTOWEB_CACHE.test(String(u))) ? String(u) : null;
+  const teiknSmamynd = (t) => {
+    const info = String((t && t.infoUrl) || '');
+    if (RVK_PERMALINK.test(info)) return BRU + 'teikn-mynd&staerd=400&url=' + encodeURIComponent(info);
+    return anCacheSlodar(t && t.thumb) || '';
+  };
+  const teiknMynd = (t) => {
+    const u = teiknSmamynd(t);
+    return u
+      ? `<img src="${esc(u)}" alt="" loading="lazy" onerror="var s=document.createElement('span');s.className='kyvs-pdf';s.textContent='Mynd vantar';this.replaceWith(s)">`
+      : '<span class="kyvs-pdf">PDF</span>';
+  };
   const myndUrl = (ws) => (VSI[ws] && VSI[ws].mynd_url) || '';
   const inni = (ws) => myndUrl(ws) ? imgMedVaraleid(myndUrl(ws), 240) : '<span>＋ mynd</span>';
   function smamynd(ws, titill) {
@@ -84,7 +110,7 @@
   }
   // Landeignaskrá: „Skúlagata 26 (101) - L 101118" → {gata, postnr, landnr}
   async function leit(q) {
-    const r = await fetch(SLOKK + '/.netlify/functions/landnr?leit=' + encodeURIComponent(q)); const j = await r.json().catch(() => ({}));
+    const r = await fetch(BRU + 'landnr&leit=' + encodeURIComponent(q)); const j = await r.json().catch(() => ({}));
     const seen = new Set(), out = [];
     for (const x of (j.results || [])) {
       const m = /^(.+?)\s*\((\d{3})\)\s*-\s*L\s*(\d+)/.exec(String(x.label || '')); if (!m) continue;
@@ -101,11 +127,11 @@
     return j;
   }
   async function saekja(ws, heimilisfang, heimild, nyMynd) {
-    const hu = await fetch(SLOKK + '/.netlify/functions/hus-upplysingar?heimilisfang=' + encodeURIComponent(heimilisfang)).then((r) => r.json()).catch(() => ({}));
+    const hu = await fetch(BRU + 'hus-upplysingar&heimilisfang=' + encodeURIComponent(heimilisfang)).then((r) => r.json()).catch(() => ({}));
     const e = hu.eign || null;
     const fullt = e && e.label ? (e.label + (e.postnr ? ', ' + e.postnr : '')) : heimilisfang;
-    const hm = await fetch(SLOKK + '/api/husmynd', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ address: fullt }) }).then((r) => r.json()).catch(() => ({}));
-    const res = (hu.results || []).map((t) => ({ filename: t.filename, infoUrl: t.infoUrl, thumb: t.thumb || null, lysing: t.lysing || '', tegund: t.tegund || '', dags: t.dags || '', haed: t.haed || [], stig: t.stig || [], grunnmynd: !!t.grunnmynd, urelt: !!t.urelt }));
+    const hm = await fetch(BRU + 'husmynd', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ address: fullt }) }).then((r) => r.json()).catch(() => ({}));
+    const res = (hu.results || []).map((t) => ({ filename: t.filename, infoUrl: t.infoUrl, thumb: anCacheSlodar(t.thumb), lysing: t.lysing || '', tegund: t.tegund || '', dags: t.dags || '', haed: t.haed || [], stig: t.stig || [], grunnmynd: !!t.grunnmynd, urelt: !!t.urelt }));
     res.sort((a, b) => (a.urelt - b.urelt) || (b.grunnmynd - a.grunnmynd) || String(b.dags).localeCompare(String(a.dags)));
     const body = { action: 'vista', ws, heimilisfang, heimilisfang_heimild: heimild,
       nytt_heimilisfang: ((VSI[ws] || {}).heimilisfang || '') !== heimilisfang,
@@ -152,7 +178,7 @@
     const kort = haedir.map((h) => {
       const f = h.frum || {}, s = h.skurdur || {}, t = tala(h);
       const ok = f.b > 0 && s.w > 0 && s.h > 0;
-      const mynd = h.image_url ? `<div class="kyvs-bhm" style="padding-top:${ok ? (s.h / s.w * 100).toFixed(1) : 70}%"><img src="${esc(/^https?:/.test(h.image_url) ? h.image_url : SLOKK + h.image_url)}" alt="" loading="lazy" style="${ok ? `width:${(f.b / s.w * 100).toFixed(2)}%;left:${(-s.x / s.w * 100).toFixed(2)}%;top:${(-s.y / s.h * 100).toFixed(2)}%` : 'width:100%;left:0;top:0'}"></div>` : '<div class="kyvs-bhm"></div>';
+      const mynd = h.image_url ? `<div class="kyvs-bhm" style="padding-top:${ok ? (s.h / s.w * 100).toFixed(1) : 70}%"><img src="${esc(/teikn-mynd\?/.test(h.image_url) ? teiknSlod(h.image_url) : /^https?:/.test(h.image_url) ? h.image_url : SLOKK + h.image_url)}" alt="" loading="lazy" style="${ok ? `width:${(f.b / s.w * 100).toFixed(2)}%;left:${(-s.x / s.w * 100).toFixed(2)}%;top:${(-s.y / s.h * 100).toFixed(2)}%` : 'width:100%;left:0;top:0'}"></div>` : '<div class="kyvs-bhm"></div>';
       const tolur = t.ei != null ? `<span class="kyvs-bhei">${esc(t.ei)} EI-merki</span> · ${esc(t.eld || 0)} eldveggir · <b>${esc(t.holf || 0)} brunahólf</b>${t.hurdir != null ? ' · ' + esc(t.hurdir) + ' hurðir' : ''}` : `<span style="color:var(--muted)">${esc(t.ath || 'ekki mælt')}</span>`;
       return `<a class="kyvs-bh" href="${esc(slod)}" target="_blank" rel="noopener" title="${esc(h.nafn)} — opna Teikninguna í Slökkvitæki (3D → Brunahólf)">${mynd}<span class="kyvs-tl">${esc(h.nafn)}</span><span class="kyvs-td">${tolur}</span></a>`;
     }).join('');
@@ -172,7 +198,7 @@
       const kort = v.heimilisfang ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((e.label ? e.label + ', ' + (e.postnr || '') : v.heimilisfang) + ' Ísland') : '';
       const flis = [e.landnr ? 'Landnr. L' + esc(e.landnr) : '', til.haedir ? esc(til.haedir) + ' hæðir' : '', til.kjallari === 'yes' ? 'kjallari' : '', til.jardhaed === 'yes' ? 'jarðhæð' : '', til.ris === 'yes' ? 'ris' : '']
         .filter(Boolean).map((x) => `<span class="kyvs-f">${x}</span>`).join('');
-      const tHtml = tl.slice(0, 24).map((t) => `<a class="kyvs-tk${t.urelt ? ' urelt' : ''}" href="${esc(t.infoUrl || '#')}" target="_blank" rel="noopener" title="${esc([t.tegund, t.lysing, t.dags].filter(Boolean).join(' · '))}">${t.thumb ? `<img src="${esc(t.thumb)}" alt="" loading="lazy">` : '<span class="kyvs-pdf">PDF</span>'}<span class="kyvs-tl">${esc(t.lysing || t.filename || 'Teikning')}</span><span class="kyvs-td">${esc(t.dags ? dmy(t.dags) : '')}${t.urelt ? ' · úrelt' : ''}</span></a>`).join('');
+      const tHtml = tl.slice(0, 24).map((t) => `<a class="kyvs-tk${t.urelt ? ' urelt' : ''}" href="${esc(t.infoUrl || '#')}" target="_blank" rel="noopener" title="${esc([t.tegund, t.lysing, t.dags].filter(Boolean).join(' · '))}">${teiknMynd(t)}<span class="kyvs-tl">${esc(t.lysing || t.filename || 'Teikning')}</span><span class="kyvs-td">${esc(t.dags ? dmy(t.dags) : '')}${t.urelt ? ' · úrelt' : ''}</span></a>`).join('');
       el.innerHTML = `
         <div class="kyvs-efst${opts.innfellt ? ' innf' : ''}">
           <div class="kyvs-vinstri">
@@ -306,5 +332,5 @@
   }
 
   // info(ws): röð verkstaðarins úr skyndiminninu (heimilisfang, mynd) — Viðskiptavinir · Staðir & teikningar (03.11.2026)
-  window.BhVerkstadur = { hlada, smamynd, bordi, mala, opna, teikna, mynd: myndUrl, tillaga, info: (ws) => VSI[ws] || null };
+  window.BhVerkstadur = { hlada, smamynd, bordi, mala, opna, teikna, mynd: myndUrl, tillaga, info: (ws) => VSI[ws] || null, teiknSmamynd };
 })();

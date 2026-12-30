@@ -104,10 +104,10 @@ exports.handler = async (event) => {
   let fyr, docs;
   try {
     [fyr, docs] = await Promise.all([
-      fetchAll('fyrirtaeki', 'select=id,nafn,kennitala,heimilisfang,customer_base_id,er_i_thjonustu,deleted_at&deleted_at=is.null'),
+      fetchAll('fyrirtaeki', 'select=id,nafn,kennitala,heimilisfang,customer_base_id,er_i_thjonustu,deleted_at&deleted_at=is.null&order=id.asc'),
       fetchAll('customer_documents',
         'select=id,doc_type,year,doc_date,fyrirtaeki_id,customer_base_id,drive_file_id,storage_path,is_duplicate,customer_name' +
-        '&or=(doc_type.eq.brunakerfi,doc_type.eq.uttektarskyrsla)&is_duplicate=eq.false'),
+        '&or=(doc_type.eq.brunakerfi,doc_type.eq.uttektarskyrsla)&is_duplicate=eq.false&order=id.asc'),
     ]);
   } catch (e) {
     return json(502, { error: e.message });
@@ -252,3 +252,6 @@ async function fetchAll(table, qs) {
   }
   return out;
 }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'brunakerfi-yfirlit' }); }

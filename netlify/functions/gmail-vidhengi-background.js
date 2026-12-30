@@ -12,7 +12,7 @@
 // message_id og unique(account, gmail_msg_id, filename).
 'use strict';
 const P = require('./_portal');
-const { handler: ingest } = require('./gmail-ingest');
+const _gi = require('./gmail-ingest'); const ingest = _gi._innra || _gi.handler; // lota 13: óvarinn handler — vörðurinn (_vord) er fyrir HTTP, ekki bein innri köll
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -58,3 +58,7 @@ exports.handler = async (event) => {
   await stada(jobId, log);
   return { statusCode: 200, body: JSON.stringify({ ok: true, jobId, log }) };
 };
+
+// ── Vörður: innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki), annars 401 — bakfylling skrifar í grunn og geymslu
+//    (STRANGT, sjá _vord.js) ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'gmail-vidhengi-background', krefst: true }); }

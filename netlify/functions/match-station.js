@@ -291,8 +291,9 @@ async function saveDoc(body) {
   // Reikninga-tegund (2026-08-22, Agnar): þrír hakreitir á reikningaröð víxla
   // vidskiptategund milli slökkvitæki (uttekt) · brunakerfi · almennt/búð (bud).
   // Tómt val ⇒ 'ovisst'. Aðeins þessi gildi leyfð.
+  // 28.11.2026: + 'vatnsudakerfi' (Úðaslökkvikerfis reikningur, Skjölun) og 'slokkvikerfi' — áður féll valið þegjandi í null.
   if ('vidskiptategund' in body) {
-    patch.vidskiptategund = ['uttekt', 'brunakerfi', 'bud', 'ovisst'].includes(body.vidskiptategund)
+    patch.vidskiptategund = ['uttekt', 'brunakerfi', 'vatnsudakerfi', 'slokkvikerfi', 'bud', 'ovisst'].includes(body.vidskiptategund)
       ? body.vidskiptategund : null;
   }
   const r = await fetch(`${SUPABASE_URL}/rest/v1/customer_documents?id=eq.${id}`, {
@@ -404,3 +405,6 @@ async function addSite(body) {
   if (!res.ok) throw new Error('add-site: ' + res.error);
   return { ok: true, site: res.row, existed: res.hvernig === 'reuse', astaeda: res.astaeda || null };
 }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'match-station' }); }

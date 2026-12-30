@@ -27,6 +27,14 @@
 //     → fetch + map worklogs (default 14 days back), return rows + what the
 //       reconcile WOULD delete, NO write of any kind.
 //
+//   GET /api/timavera-pull?saga=1&from=YYYY-MM-DD&to=YYYY-MM-DD[&starfsmadur=nafn]   (28.11.2026)
+//     → breytingasaga: hvenær hver færsla var raunverulega slegin inn, hver bjó hana til, hvort staðsetning
+//       fylgdi og athugasemdir. Aðeins lestur, aðeins innskráður stjórnandi (fellur lokað), hvítlisti reita.
+//
+//   POST /api/timavera-pull {action:'hratt', from, to}   (11.12.2026)
+//     → bakfylling hrárra gagna í `timavera_hratt` fyrir tímabilið. Snertir EKKI timavera_entries. Aðeins stjórnandi.
+//       Venjulega keyrslan hér að neðan skrifar líka í `timavera_hratt` (_timavera-hratt.js), svo taflan helst fersk.
+//
 //   GET /api/timavera-pull[?days=N|&from=YYYY-MM-DD&to=YYYY-MM-DD]
 //     → real run: fetch → map → upsert on_conflict=entry_key → spegla gluggann,
 //       stamp timavera_meta, log automation_runs(job_name='timavera-pull').
@@ -54,6 +62,8 @@
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const API_BASE = (process.env.TIMAVERA_API_BASE || 'https://api.timavera.is/api/v1').replace(/\/+$/, '');
+
+const H = require('./_timavera-hratt');
 
 const JOB_NAME = 'timavera-pull';
 const KV_KEY = 'timavera_api_key';
@@ -94,6 +104,21 @@ exports.handler = async (event) => {
         projects: projs.length,
         project_names: projs.slice(0, 30).map(pr => pr.name),
       });
+    }
+
+    // Breytingasaga (28.11.2026): ?saga=1&from=…&to=… skilar hráu stimplunum sem timavera_entries geymir EKKI —
+    // hvenær færslan var raunverulega slegin inn (original_start_time/original_end_time), hver bjó hana til,
+    // hvort staðsetning fylgdi og athugasemdir starfsmanns. AÐEINS LESTUR, skrifar hvergi. Krefst innskráðs
+    // stjórnanda (hub_user-kakan) og fellur LOKAÐ: þetta eru starfsmannagögn, ekki rekstrartölur.
+    if (p.saga === '1' || p.saga === 'true') {
+      const hv = await require('./_vord').hver(event);
+      if (!hv || hv.villa || !hv.stjornandi) {
+        return json(hv && (hv.villa === 502 || hv.villa === 503) ? hv.villa : 401, { error: 'Innskráning stjórnanda' });
+      }
+      const hra = await tvGet(apiKey, '/worklogs?from=' + encodeURIComponent(from) + '&to=' + encodeURIComponent(to));
+      const sia = String(p.starfsmadur || '').trim().toLowerCase();
+      const faerslur = hra.map(sagaRod).filter((r) => r && (!sia || r.starfsmadur.toLowerCase().includes(sia)));
+      return json(200, { ok: true, saga: true, from, to, sott: hra.length, faerslur });
     }
 
     const started = new Date().toISOString();
@@ -167,6 +192,12 @@ exports.handler = async (event) => {
       }
     }
 
+    // Hrá gögn (11.12.2026): sama svar fer óstytt í `timavera_hratt` (ein röð per færslu, breytingasaga, horfnar
+    // færslur merktar). Þetta kemur Á EFTIR tímunum og í eigin try: bilun hér má aldrei fella timavera_entries.
+    let hratt = null;
+    try { hratt = await H.samstilla({ logs, from, to, win, force }); }
+    catch (e) { hratt = { villa: String(e.message || e).slice(0, 200) }; }
+
     // Stamp timavera_meta like the desktop bridge + Drive path do.
     await fetch(`${SUPABASE_URL}/rest/v1/timavera_meta?on_conflict=id`, {
       method: 'POST',
@@ -179,12 +210,15 @@ exports.handler = async (event) => {
 
     const detail = upserted + ' færslur (' + from.slice(0, 10) + '→' + to.slice(0, 10) + ')'
       + (reconciled ? ', ' + reconciled + ' úreltar hreinsaðar' : '')
-      + (reconcileBlocked ? ', SPEGLUN STÖÐVUÐ' : '');
-    await logRun({ status: reconcileBlocked ? 'warning' : 'success', detail, started_at: started });
+      + (reconcileBlocked ? ', SPEGLUN STÖÐVUÐ' : '')
+      + (hratt && hratt.villa ? ', HRÁ GÖGN BILUÐU: ' + hratt.villa.slice(0, 80)
+        : hratt ? ', hrá gögn: ' + hratt.nyjar + ' nýjar, ' + hratt.breyttar + ' breyttar, ' + hratt.horfnar + ' horfnar' : '');
+    await logRun({ status: reconcileBlocked || (hratt && (hratt.villa || hratt.stodvad)) ? 'warning' : 'success', detail, started_at: started });
     return json(200, {
       ok: true, from, to, fetched: logs.length, upserted,
       open_skipped: openSkipped, bad_skipped: badSkipped,
       reconcile_window: win, reconciled, reconcile_blocked: reconcileBlocked,
+      hratt,
     });
   } catch (e) {
     const msg = String(e.message || e);
@@ -229,6 +263,28 @@ async function handlePost(event) {
   if (action === 'has-key') {
     const k = process.env.TIMAVERA_API_KEY || (await readKvKey());
     return json(200, { ok: true, has_key: !!k, source: process.env.TIMAVERA_API_KEY ? 'env' : (k ? 'app_kv' : null) });
+  }
+
+  // Bakfylling hrárra gagna (11.12.2026): { action:'hratt', from:'YYYY-MM-DD', to:'YYYY-MM-DD' } sækir tímabilið úr
+  // Tímaveru og skrifar AÐEINS í timavera_hratt. timavera_entries (tímar á reikninga) er ósnert, svo eldri mánuði má
+  // sækja án þess að speglunin eyði neinu þar. Aðeins innskráður stjórnandi; mest 100 dagar í kalli.
+  if (action === 'hratt') {
+    const hv = await require('./_vord').hver(event);
+    if (!hv || hv.villa || !hv.stjornandi) {
+      return json(hv && (hv.villa === 502 || hv.villa === 503) ? hv.villa : 401, { error: 'Innskráning stjórnanda' });
+    }
+    const from = isoOrNull(body.from), to = isoOrNull(body.to);
+    if (!from || !to || to <= from) return json(400, { error: 'Vantar from og to (YYYY-MM-DD), to á eftir from' });
+    if (Date.parse(to) - Date.parse(from) > 100 * 86400e3) return json(400, { error: 'Mest 100 dagar í einu kalli' });
+    const apiKey = process.env.TIMAVERA_API_KEY || (await readKvKey());
+    if (!apiKey) return json(409, { error: 'Enginn Tímavera API-lykill', need_key: true });
+    try {
+      const logs = await tvGet(apiKey, '/worklogs?from=' + encodeURIComponent(from) + '&to=' + encodeURIComponent(to));
+      const hratt = await H.samstilla({ logs, from, to, win: wholeDayWindow(from, to), force: body.force === true });
+      return json(200, { ok: true, from, to, hratt });
+    } catch (e) {
+      return json(500, { error: String(e.message || e).slice(0, 300) });
+    }
   }
 
   return json(400, { error: 'Óþekkt action' });
@@ -295,6 +351,35 @@ function mapWorkLog(w) {
     source_file: 'timavera-api',
   };
 }
+
+// Ein hrá færsla → röð í breytingasögunni (?saga=1). HVÍTLISTI: aðeins það sem þarf til að sjá hvenær og hvernig
+// færslan varð til. Símanúmer, hlutverk, innskráningartími og annað úr employee-hlutnum fer ALDREI út.
+function sagaRod(w) {
+  if (!w || typeof w !== 'object' || !w.start_time) return null;
+  const starfsmadur = String((w.employee && w.employee.name) || '').trim();
+  if (!starfsmadur) return null;
+  return {
+    id: w.id == null ? null : w.id,
+    starfsmadur,
+    verk: String((w.project && w.project.name) || '').trim(),
+    inn: w.start_time,
+    ut: w.end_time || null,
+    sek: w.total_time == null ? null : Number(w.total_time),
+    inn_slegid: w.original_start_time || null,
+    ut_slegid: w.original_end_time || null,
+    upphaflegt_verk_id: w.original_project_id == null ? null : w.original_project_id,
+    buid_til_af: typeof w.created_by === 'string' ? w.created_by : null,
+    stadsetning: w.has_location === true ? true : (w.has_location === false ? false : null),
+    samthykkt: w.approved === true,
+    athugasemdir: (Array.isArray(w.work_log_comments) ? w.work_log_comments : []).map((c) => ({
+      texti: String((c && c.comment) || '').slice(0, 500),
+      skrad: (c && c.created) || null,
+      af: c && typeof c.created_by === 'string' ? c.created_by : null,
+      mynd: !!(c && (c.img_width || c.img_blurhash)),
+    })),
+  };
+}
+exports._sagaRod = sagaRod;
 
 // date|employee|project of a raw work log — the entry_key without `time_in`.
 // Used to shield a group from the reconcile while one of its logs is open.
@@ -437,3 +522,6 @@ function isoOrNull(v) {
   const d = new Date(String(v));
   return isNaN(d.getTime()) ? null : d.toISOString();
 }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'timavera-pull' }); }

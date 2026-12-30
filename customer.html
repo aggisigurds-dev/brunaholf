@@ -2,6 +2,8 @@
 <html lang="is">
 <head>
 <meta charset="utf-8">
+<script src="/js/islenskt-snid.js?v=20261224s"></script>
+<script src="/js/hub-bru.js"></script><!-- lota 13: innfelld síða fær tóka frá appinu (_vord.js) -->
 <meta name="color-scheme" content="light"/>
 <!-- Chrome Android Force Dark endurlitar síður sjálfkrafa og gerði sumar
      hub-síður ólæsilegar í síma Agnars. `only light` er opt-out Blink.
@@ -11,7 +13,7 @@
 <title>Kúnna-yfirlit · Brunahólf</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  :root { --bg:#f4f6f9; --panel:#fff; --line:#e2e6ec; --fg:#0f172a; --muted:#64748b;
+  :root { --bg:#f4f6f9; --panel:#fff; --line:#e2e6ec; --fg:#0f172a; --muted:#475569;
           --accent:#2563eb; --ok:#1f7a4d; --warn:#9a6400; --err:#b42318; --purple:#6b3fd4; }
   * { box-sizing:border-box; }
   body { margin:0; font:14px/1.45 Inter,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--fg); }
@@ -83,6 +85,13 @@
   .stat-paid { color:var(--ok); }
   .stat-sent { color:var(--warn); }
 
+  /* Hreyfingaryfirlit (per-company movement overview) */
+  .hy-chart { display:flex; align-items:flex-end; gap:4px; height:56px; margin-top:4px; }
+  .hy-col { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:3px; min-width:0; }
+  .hy-bar { width:100%; max-width:22px; background:#e2e8f0; border-radius:3px 3px 0 0; }
+  .hy-bar.on { background:var(--accent); }
+  .hy-m { font-size:9px; color:var(--muted); text-transform:uppercase; letter-spacing:.02em; }
+
   .empty { color:var(--muted); font-style:italic; font-size:13px; }
   pre.err { background:#fee2e2; color:var(--err); padding:8px 10px; border-radius:6px; font:12px ui-monospace,Menlo,monospace; }
 
@@ -133,10 +142,85 @@ function fmtKr(n) { return Math.round(Number(n)||0).toLocaleString('is-IS').repl
 function fmtDate(d) { if (!d) return ''; const m = d.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${parseInt(m[3])}. ${MONTHS[parseInt(m[2])]} ${m[1]}` : d; }
 function el(id) { return document.getElementById(id); }
 
+// Gata-verkefni (hole-billing verkstaðir) → kúnnar sem bera þá. Birtir les-only gata-stöðu á prófíl kúnnans
+// (25.11.2026, Agnar: „Heklureitur-stöðu á fyrirtækjaprófílinn þeirra"). Lykill = kennitala án bandstriks.
+const GATA_WORKSITE_CUSTOMERS = {
+  '6809212020': ['Heklureitur'],  // Framkvæmdafélagið Laugavegur ehf.
+  '5601922319': ['Heklureitur'],  // Eykt ehf.
+};
+function fmtMonthShort(m) { return m ? (String(m).slice(5) + '.' + String(m).slice(0, 4)) : ''; }
+async function fillGataCard(box, ws) {
+  let j;
+  try { j = await fetch('/api/gata-uppgjor?worksite=' + encodeURIComponent(ws) + '&aunnid=1', { cache: 'no-store' }).then(r => r.ok ? r.json() : null); }
+  catch (_) { box.innerHTML = '<div class="empty">Náði ekki í gata-stöðu.</div>'; return; }
+  const a = j && j.aunnid;
+  if (!a) { box.innerHTML = '<div class="empty">Engin gata-staða.</div>'; return; }
+  const opin = a.open_drafts || [];
+  const kpi = (l, v, strong) => `<div style="min-width:150px"><div class="meta" style="font-size:11px">${esc(l)}</div><div style="font-weight:${strong ? 800 : 700};font-size:${strong ? 16 : 14}px${strong ? ';color:var(--warn)' : ''}">${v}</div></div>`;
+  box.innerHTML =
+    `<div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:8px">`
+    + kpi('Áunnið · eftir að senda', fmtKr(a.unsent_m_vsk) + ' kr', true)
+    + kpi('Göt kláruð (alls)', fmtKr(a.current_got) + ' göt')
+    + `</div>`
+    + (opin.length
+        ? `<div class="meta" style="font-size:12px;margin-bottom:4px">Opin drög (óútgefin): ` + opin.map(d => fmtMonthShort(d.work_month) + ' — ' + fmtKr(d.total_m_vsk) + ' kr').join(' · ') + `</div>`
+        : `<div class="meta" style="font-size:12px;margin-bottom:4px">Engin opin drög — allt sent.</div>`)
+    + `<div class="meta" style="font-size:11px">Áunnið = Efnislistar mánaðarins sem eru ekki enn komnir í reikning — allt annað er sent og greitt (sjá Reikningar-spjaldið). Les-only.</div>`;
+}
+
+// Hreyfingaryfirlit: aggregate this company's Brunahólf/Payday invoices by month/year (billed, m. vsk).
+// Les-only; útgefnar fjárhæðir (utgafudagur, fallback gjalddagi), ekki innheimt.
+function renderHreyfingar(invoices) {
+  if (!invoices || !invoices.length) return '';
+  // Telja hverja hreyfingu EINU sinni: landsbankinn_krafnir er innheimtuspegill
+  // sömu Payday-reikninga (sama upphæð, enginn utgafudagur) — annars tvítalning.
+  invoices = invoices.filter(i => i && i.source !== 'landsbankinn_krafnir');
+  if (!invoices.length) return '';
+  const CY = new Date().getUTCFullYear();
+  const dOf = i => (i.utgafudagur || i.gjalddagi || '');
+  const amt = i => Number(i.upphaed_total != null ? i.upphaed_total : i.hofudstoll) || 0;
+  const byYear = {};
+  const monthSum = Array(13).fill(0), monthCnt = Array(13).fill(0);
+  let lastDate = '';
+  for (const i of invoices) {
+    const dt = dOf(i); if (!dt) continue;
+    const y = Number(String(dt).slice(0, 4)), m = Number(String(dt).slice(5, 7));
+    byYear[y] = byYear[y] || { c: 0, s: 0 };
+    byYear[y].c++; byYear[y].s += amt(i);
+    if (y === CY && m >= 1 && m <= 12) { monthSum[m] += amt(i); monthCnt[m]++; }
+    if (String(dt) > lastDate) lastDate = String(dt);
+  }
+  const cy = byYear[CY] || { c: 0, s: 0 };
+  let mx = 0; for (let m = 1; m <= 12; m++) mx = Math.max(mx, monthSum[m]);
+  let bars = '';
+  for (let m = 1; m <= 12; m++) {
+    const h = mx > 0 ? Math.max(2, Math.round(Math.max(0, monthSum[m]) / mx * 48)) : 2;
+    const on = monthSum[m] > 0;
+    const tip = MONTHS[m] + ' ' + CY + ': ' + fmtKr(monthSum[m]) + ' kr' + (monthCnt[m] ? (' · ' + monthCnt[m] + ' reikn') : '');
+    bars += `<div class="hy-col" title="${esc(tip)}"><div class="hy-bar${on ? ' on' : ''}" style="height:${h}px"></div><div class="hy-m">${MONTHS[m]}</div></div>`;
+  }
+  const yrs = Object.keys(byYear).map(Number).sort((a, b) => b - a).slice(0, 3);
+  const yrLine = yrs.map(y => `<b>${y}</b>: ${byYear[y].c} · ${fmtKr(byYear[y].s)} kr`).join('  ·  ');
+  const kpi = (l, v, strong, cls) => `<div style="min-width:120px"><div class="meta" style="font-size:11px">${esc(l)}</div><div style="font-weight:${strong ? 800 : 700};font-size:${strong ? 17 : 14}px${cls ? ';color:var(' + cls + ')' : ''}">${v}</div></div>`;
+  const openKr = (LAST_DATA && LAST_DATA.summary && LAST_DATA.summary.ar_open_kr) || 0;
+  let h = '<div class="card"><h2>📈 Hreyfingaryfirlit (Brunahólf) — ' + CY + '</h2>';
+  h += '<div style="display:flex;gap:22px;flex-wrap:wrap;margin-bottom:10px">';
+  h += kpi('Reikningað í ár', fmtKr(cy.s) + ' kr', true);
+  h += kpi('Hreyfingar í ár', cy.c + ' reikn');
+  h += kpi('Síðasta hreyfing', lastDate ? fmtDate(lastDate) : '—');
+  if (openKr > 0) h += kpi('Óinnheimt', fmtKr(openKr) + ' kr', false, '--err');
+  h += '</div>';
+  h += '<div class="hy-chart">' + bars + '</div>';
+  h += '<div class="meta" style="font-size:11px;margin-top:6px">Reikningað per mánuð ' + CY + ' (m. vsk)' + (yrLine ? ' · Per ár — ' + yrLine : '') + '</div>';
+  h += '<div class="meta" style="font-size:11px;margin-top:2px">Les-only · útgefnir Payday-reikningar þessa félags, ekki innheimt.</div>';
+  h += '</div>';
+  return h;
+}
+
 // Pre-load service-customer dropdown
 async function loadDropdown() {
   try {
-    const r = await fetch('/api/doc-matrix?from=2023&to=2026');
+    const r = await fetch('/api/doc-matrix?from=2023&to=' + new Date().getFullYear());
     const d = await r.json();
     const opts = (d.rows || [])
       .filter(r => r.er_i_thjonustu)
@@ -200,7 +284,7 @@ function render(d) {
   }
   if (summary.ar_open_kr > 0) html += '<span class="b due">' + fmtKr(summary.ar_open_kr) + ' kr óinnheimt</span>';
   if (summary.dup_count > 0) html += '<span class="b vantar">' + summary.dup_count + ' tvítak</span>';
-  const slReikThisYear = docs.filter(d => d.doc_type === 'reikningur' &&
+  const slReikThisYear = docs.filter(d => d.doc_type === 'reikningur' && !d.is_duplicate &&
     (d.year === yearNow || (d.doc_date && d.doc_date.startsWith(String(yearNow)))));
   if (slReikThisYear.length) {
     const sum = slReikThisYear.reduce((s, x) => s + (Number(x.amount) || 0), 0);
@@ -212,6 +296,16 @@ function render(d) {
     html += `<span class="b ${cls}" title="${esc(last_contact.from || '')}${last_contact.subject ? ' — ' + esc(last_contact.subject) : ''}">✉️ Síðast í sambandi: ${esc(fmtDate(last_contact.received_at))}${last_contact.unreplied ? ' (ósvarað)' : ''}</span>`;
   }
   html += '</div></div>';
+
+  // Hreyfingaryfirlit (Brunahólf/Payday) — þessa félags eigin hreyfingar í ár, les-only
+  // (25.11.2026, Agnar: „gera hreyfingaryfirlitið inn í company profile hjá brunaholf").
+  html += renderHreyfingar(invoices);
+
+  // Gata-staða (les-only) — aðeins fyrir kúnna sem bera hole-billing verkstaði (Heklureitur o.fl.)
+  const gataWs = GATA_WORKSITE_CUSTOMERS[String(base.kennitala || '').replace(/\D/g, '')] || [];
+  for (const ws of gataWs) {
+    html += '<div class="card"><h2>🧱 ' + esc(ws) + ' — gata-staða</h2><div class="gata-card" data-ws="' + esc(ws) + '"><div class="meta">Hleð…</div></div></div>';
+  }
 
   // AI advisor
   if (ai_flags && ai_flags.length) {
@@ -258,8 +352,11 @@ function render(d) {
   }
 
   // Slökkvitæki invoices (OCR'd PDFs from customer_documents)
+  // 21.12.2026 (bókari, beiðni #215 — Teitur Jónasson tvítekinn reikningur): tvítekin skjöl (is_duplicate,
+  // sett af kunnaskra-dedup-rökfræðinni) voru áður samt talin og sýnd hér, ólíkt `loose` hér fyrir neðan sem
+  // útilokar þau nú þegar. Birtingarfix — engin gögn breytt, `is_duplicate`/`dup_of` standa óhögguð.
   const slInv = docs
-    .filter(d => d.doc_type === 'reikningur')
+    .filter(d => d.doc_type === 'reikningur' && !d.is_duplicate)
     .sort((a, b) => (b.doc_date || '').localeCompare(a.doc_date || ''));
   if (slInv.length) {
     const slTotal = slInv.reduce((s, x) => s + (Number(x.amount) || 0), 0);
@@ -300,7 +397,8 @@ function render(d) {
     html += '<div class="card"><h2>💰 Reikningar (Brunahólf / Payday) — ' + invoices.length + '</h2>';
     html += '<table class="inv"><thead><tr><th>Nr</th><th>Dags</th><th class="num">Upphæð</th><th>Staða</th><th>Greitt</th></tr></thead><tbody>';
     for (const i of invoices.slice(0, 50)) {
-      const stCl = /paid|greidd/i.test(i.status || '') ? 'stat-paid' : 'stat-sent';
+      // „Ógreidd" inniheldur „greidd" — neitunin athuguð fyrst
+      const stCl = /paid|greidd/i.test(i.status || '') && !/[óo]grei/i.test(i.status || '') ? 'stat-paid' : 'stat-sent';
       html += `<tr><td>${esc(i.tilvisun || '')}</td>`;
       html += `<td>${esc(fmtDate(i.gjalddagi))}</td>`;
       html += `<td class="num">${fmtKr(i.upphaed_total || i.hofudstoll)} kr</td>`;
@@ -316,6 +414,7 @@ function render(d) {
   html += '<details><summary>Sjá raw JSON</summary><pre style="font:11px ui-monospace,Menlo,monospace;overflow:auto;background:#f8fafc;padding:10px;border-radius:6px">' + esc(JSON.stringify(d, null, 2)) + '</pre></details>';
 
   el('out').innerHTML = html;
+  document.querySelectorAll('.gata-card').forEach(box => fillGataCard(box, box.dataset.ws));
 }
 
 function renderDocRow(i) {
@@ -397,7 +496,7 @@ function docLink(doc) {
   // gamli textinn kallaði 241 slíkt skjal tengingarlaust að ósekju. Grátt merki
   // hér þýðir núna: HVORUG uppspretta á skrá.
   if (!doc.view_url) {
-    return `<span class="doc-link" style="background:#f1f5f9;color:#94a3b8" title="Hvorki Drive-skrá né Supabase-skrá að baki þessari röð">(${esc(doc.doc_type)} — engin skrá)</span>`;
+    return `<span class="doc-link" style="background:#f1f5f9;color:#4b5568" title="Hvorki Drive-skrá né Supabase-skrá að baki þessari röð">(${esc(doc.doc_type)} — engin skrá)</span>`;
   }
   const cls = doc.reviewed ? 'doc-link reviewed' : (doc.is_duplicate ? 'doc-link dup' : 'doc-link');
   let label = doc.doc_type;

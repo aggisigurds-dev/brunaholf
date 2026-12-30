@@ -46,12 +46,57 @@ async function keyra(arg = process.argv.slice(2)) {
   try { inn = JSON.parse(await G.lesaStdin(1500) || '{}'); } catch (_) {}
   const cwd = inn.cwd || process.cwd();
   if (arg.includes('--notandi') && G.verkefniHefur(cwd, 'lotu-byrjun.cjs', 'lotu-hookar.cjs')) return G.ljuka('', 0);
+  const skoda = arg.includes('--texti');   // skoðunarhamur: ekkert skrifað á vélina og ekkert sótt af netinu
+  // Er vélin með nýjustu útgáfu lotukerfisins? Athugað mest á 3 klst. fresti, SAMHLIÐA lotuminninu hér að neðan (tefur
+  // því ekki), og les aðeins — sjá _uppfaera.cjs. require er inni í try: vanti skrá eða sé hún gölluð heldur lotan áfram.
+  let UPP = null, bid = null;
+  try { UPP = require('./_uppfaera.cjs'); if (!skoda) bid = UPP.athuga().catch(() => null); } catch (_) {}
   let texti;
   try { texti = await smida(cwd); } catch (e) { texti = 'Lotuminnið (charlize_sessions) svarar ekki — haldið áfram.'; }
-  texti = KEFLI + '\n' + texti;
-  if (arg.includes('--texti')) return G.ljuka(texti + '\n', 0);
+  // 18.11.2026 (Agnar: „burt með þessar lokanir“): hver ný lota fær kaflann um innskráningu, falinn vafraglugga og skjöl
+  // sem mega ekki í repó — og kaflarnir í ~/.claude/CLAUDE.md eru hafðir eins og frumritið (claude-global/CLAUDE.md), því
+  // notendaskráin var aðeins til á einni vél. Bilun hér má aldrei fella lotuna.
+  let lokanir = '';
+  try {
+    const LOK = require('./_lokanir.cjs');
+    lokanir = LOK.texti() + '\n';
+    if (!skoda) {
+      const l = LOK.linaUmSkra(LOK.tryggjaNotandaskra());   // kafla skipt út í skrá eigandans → lotan er látin vita, með slóð á afritið
+      if (l) lokanir += l + '\n';
+      LOK.tryggjaVinnuskjol(); LOK.merkja(inn.session_id);
+    }
+  } catch (_) {}
+  // 03.12.2026: agentar repóanna eiga að vera kallanlegir úr hvaða möppu sem lota er ræst í (bendlar í ~/.claude/agents,
+  // slokkvitaeki/tools/agenta-bendlar.cjs). Þessi hookur keyrir líka úr ~/.claude/settings.json, svo vélin lagar sig sjálf
+  // þótt lotan sé ræst utan repó-rótar og git-hookarnir séu ekki virkjaðir. Skrifar aðeins það sem vantar; fellir aldrei lotu.
+  if (!skoda) try { bendlatol(G.REPO.slokkvitaeki).samstilla({ skrifa: true }); } catch (_) {}
+  // Sé vélin á eftir fær lotan eina línu um að sækja nýju útgáfuna (annars situr lagfæring á vélinni þar sem hún var skrifuð).
+  try { const ferskt = bid ? await bid : null; const l = UPP ? UPP.lina({ ferskt }) : ''; if (l) lokanir += l + '\n'; } catch (_) {}
+  texti = KEFLI + '\n' + lokanir + texti;
+  if (skoda) return G.ljuka(texti + '\n', 0);
   return G.ljuka(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: texti } }) + '\n', 0);
 }
 
-module.exports = { keyra, smida };
+/* Bendlatólið eins og það er á aðalgrein origin. Aðalmappa slokkvitaeki er oft á grein annarrar lotu eða á eftir (mælt
+ * 24.12.2026: 128 commit), og þá skrifaði gamla útgáfan gamla bendla yfir þá nýju í hverri lotubyrjun. Slóðin er samt sú
+ * sem liggur í möppunni, svo tólið finnur rót repósins rétt. Finnist aðalgreinin ekki ræður útgáfan í möppunni. */
+function bendlatol(rot, sott) {
+  const path = require('path');
+  const skra = path.join(rot, 'tools', 'agenta-bendlar.cjs');
+  const git = sott || ((grein) => require('child_process').execFileSync('git', ['-C', rot, 'show', grein + ':tools/agenta-bendlar.cjs'],
+    { stdio: ['ignore', 'pipe', 'ignore'], timeout: 4000 }).toString());
+  for (const grein of ['origin/HEAD', 'origin/master', 'origin/main']) {
+    try {
+      const Module = require('module');
+      const m = new Module(skra, module);
+      m.filename = skra;
+      m.paths = Module._nodeModulePaths(path.dirname(skra));
+      m._compile(git(grein), skra);
+      if (typeof m.exports.samstilla === 'function') return m.exports;
+    } catch (_) { /* næsta grein */ }
+  }
+  return require(skra);
+}
+
+module.exports = { keyra, smida, bendlatol };
 if (require.main === module) keyra().catch(() => G.ljuka('', 0));

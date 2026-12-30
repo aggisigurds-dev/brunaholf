@@ -9,7 +9,8 @@ description: >
   „stilla af teikningu" eða „gera gatakort fyrir <verk>". Eigandi: agentinn `gatakort` (Jackie Chan). Fyrirmyndin er NLSH
   (verk 4), skráð í NLSH-DAGBOK.md í sömu möppu. Kóðinn og tólin eru í Kjarna (apps/slokkvitaeki/tools/skraning-gatakort-*).
   Kveikjuorð: mappa upp húsnæði, kortleggja nýja hæð, gatakort fyrir nýtt verk, púsla saman teikningum, bæta við lagi,
-  setja fagteikningu yfir, stilla af teikningu, nýtt húsnæði á gatakort
+  setja fagteikningu yfir, stilla af teikningu, nýtt húsnæði á gatakort, hurðaop og línur, uppfæra gatakort úr Ajour,
+  breyta í Ajour, skýrsla til eftirlits
 ---
 
 # Gatakort fyrir nýtt húsnæði
@@ -72,7 +73,7 @@ Hvert `.cjs`-tól sem á `.py`-systur með sama heiti (`-skr-festa`, `-tillogur`
 og breyttu heitinu sem `.cjs` kallar á. Listinn er mældur með leit í tólunum 14.11.2026; leitaðu sjálfur aftur
 (`grep -n "NLSH\|heiti=eq\|Brunayfirlit\|5790\|230, 265" tools/skraning-gatakort-*`) því tólin breytast.
 
-- **⚠ Verkheitið er fast í sex tólum.** `-aaetlud.cjs`, `-flisar-upp.cjs`, `-para.cjs`, `-skr-festa.cjs`, `-vidbot-stutar.cjs` fletta
+- **⚠ Verkheitið er fast í sjö tólum** (mælt í Kjarna 24.12.2026; leiðrétt 24.12.2026: hér stóð „sex“, `-innflutningur.cjs` vantaði). `-aaetlud.cjs`, `-flisar-upp.cjs`, `-innflutningur.cjs`, `-para.cjs`, `-skr-festa.cjs`, `-vidbot-stutar.cjs` fletta
   upp `skr_verk` með heitinu `NLSH 5-6. hæð · gatakort`, og `-log.cjs` hefur það í `VERK`. Þau taka EKKI `--verk`. Óbreytt lesa þau
   og skrifa í NLSH-verkið, sama hvaða möppu þú gefur þeim.
 - **Heiti yfirlitsblaða.** `-aaetlud.cjs`, `-para.cjs`, `-log.cjs`, `-flisar-upp.cjs` finna yfirlitsblað hæðar með
@@ -105,6 +106,40 @@ og breyttu heitinu sem `.cjs` kallar á. Listinn er mældur með leit í tólunu
 1. Biddu um leyfi fyrir hverri sókn: heiti skráar, uppruni, stærð. Skrárnar fara í eigin tóma möppu undir `Documents\<VERK>\`.
 2. Fyrir hverja hæð: eitt yfirlitsblað (PDF, helst vektor), og fyrir hvert fag annaðhvort yfirlitsblað eða öll hlutablöðin.
 3. Skráðu útgáfu og dagsetningu hvers blaðs í `skra.json` í möppunni.
+
+### Hvaða skjöl nýtast (lærdómur NLSH 15.11.2026, Agnar: „við lærum í leiðinni“)
+
+Sæktu í þessari röð. Þetta segir hvað hvert skjal gefur gatakortinu, ekki hvað er til.
+
+| Gagnsemi | Skjal (NLSH-númer) | Hvað það gefur |
+|---|---|---|
+| Ómissandi | **Brunahólfun / brunayfirlit** (A285-31/A286-31) | rauðu EI-veggirnir; allt annað er borið við þá |
+| Mjög mikil | **Gataplan burðarvirkis** (M814/M815/M816) | hvert gat í plötu MEÐ STÆRÐ í texta („ø160“, „150 x 300“) og ásamerki → liðir 1.1/1.2/1.3 beint, óskráð göt sjást. Ajour hefur oft einn gólfflokk. |
+| Mjög mikil | **Lagnaleiðir rafmagns** (R1150/R1160) | kapalstigar; krossar við rauðan vegg = raf-gegnumtök. Engin ásamerki → fylgni við loftræsiblað sama hlutanúmers |
+| Mjög mikil | **Vatnslagnir í lit** (M115/M116) | rautt/blátt = heitt/kalt, brúnt = hiti/kæling, GRÆNT = frárennsli (vaskar, klósett, niðurföll) |
+| Mikil | **Loftræsing hlutablöð** (M215/M216) | fylltir stokkar; ásamerki |
+| Mikil | **Úðakerfi hlutablöð** (M315/M316) | lagnir svartar, DN-merkingar; ásamerki (sum blöð án → fylgni) |
+| Mikil | **Lyfjaloft hlutablöð** (M715/M716) | grænar koparlagnir inn í hverja stofu; ásamerki |
+| Mikil | **Almennar skýringar fags** (M109) | TÆKJANÚMER: -NX00_T salerni, -NY10_T handlaug, -UB10_T sturta, -KN10_T niðurfall … → lesa tæki af vektortexta M115/M116 og vita hvaða tæki hver lögn þjónar (salerni = Ø75-100, handlaug/sturta = Ø35-50 kragi) |
+| Miðlungs | **Veggjayfirlit** (A400-20, A400-21) | hvaða veggtegund hefur EI-kröfu (t.d. lagnaveggur IV-2.24 án EI, IV-2.7 EI60) |
+| Lítil | Lágspenna, smáspenna, brunaviðvörun (R3/R5/R6) | aðallega TÆKI, fáar leiðir → lög til stuðnings, engin sjálfvirk göt |
+| Engin á kort | Kerfismyndir (M049, M349, M449, M549, M649, M749), einlínumyndir (R37x0) | engar staðsetningar |
+| Óskoðað | Upphengjur (U), gólfhiti (M515/M516), þakblöð (M117/M217/M317/M717, R1170) | spyrja hvort þak sé í verkinu |
+
+**Kröfuskjal brunaþéttinga:** lestu „Almennar skýringar“ hvers fags (NLSH: M109-01/-02, M209-01, M329-01, M709-002, R1080-01) og
+veggjayfirlit (A400-20), og skrifaðu `<VERK>-BRUNATHETTINGAR.md` hér í möppunni: hvernig hver lagnategund er þétt gegnum hvaða byggingarhluta,
+EI-kröfur, efni lagna (ræður útboðslið) og tækjanúmer. Fyrirmynd: `NLSH-BRUNATHETTINGAR.md` (16.11.2026).
+
+**Fyrirmyndaraðferð (sterkust):** séu hús eða hæðir eins (mældu hliðrun af dökkum súlubeltum yfirlits eða FFT-fylgni veggja), er
+fullskráður hluti besta heimildin um hvar göt eru: varpaðu skráningum hans á hina hlutana; þar sem hvorki skráning né áætlað gat er innan
+~1,35 m vantar gat. Á NLSH náðu krossar á raflagnateikningu aðeins ~40 % raf-gata sem fyrirmyndin sýndi (`NLSH-DAGBOK.md` 16.11.2026).
+
+**Búðu aldrei til áætluð göt úr YFIRLITSMYND fags (M195/M395/M795) þegar hlutablöð eru til:** á NLSH féllu 36 af 40 úðapunktum
+úr M395 þegar hlutablöð M315 komu (15.11.2026). Yfirlitsmyndir duga sem lög til að skoða, ekki til krossa.
+
+Gataplön og hlutablöð með **ásamerkjum** stillast af upp á 0,1 pt (blað → fagblað sama hlutanúmers → grunnur, sjá
+`scratchpad/raf/stilla_asar.py` í NLSH-lotu 15.11). Blöð án ásamerkja: FFT-fylgni arkitektagrunns (`-fylgni.py`), athuga frávik
+við systurblöð sama hlutanúmers og leiðrétta > 12 pt í miðgildið.
 
 **Staðfest þegar:** `skra.json` telur öll blöð og engin hæð er án yfirlitsblaðs. Vanti yfirlitsblað: STOPP (þá þarf að púsla því
 saman úr hlutablöðum fyrst, sama aðferð og skref 3b, og segja Agnari að grunnurinn sé samsettur). Sé yfirlitsblað SKÖNNUN (mynd í
@@ -192,6 +227,20 @@ Bættu skránum í `VEGGIR` og `NEMAR` í `KortClient.tsx`. Keyra aftur ef yfirl
 
 **Staðfest þegar:** `-veggir.py` prentar hlutfall miðlínu innan 1,5 px frá bút (96 % á NLSH; undir 90 %: skoða litamörkin, ekki halda áfram).
 
+### 6b. Hurðaop, glerveggir og línur Agnars (NLSH 18.11.2026)
+Rauðu veggirnir einir eru ekki brunaskilin: brunahurðir og glerveggir í brunaskilum eru op í rauðu línunni.
+1. **Brunahurðaop úr teikningu:** síaðu BLÁTT úr 4x flísum grunnmyndar. Lamir H = það horn umgjarðarinnar sem flestir bogapunktar eru
+   jafnlangt frá; opið er sú hlið frá H sem ber ekkert blátt og á rautt við endana. Staðfestu með E-merkingu (E30, EI30, EI60 …) í
+   TEXTALAGI brunayfirlitsins innan ~1,9 m, og lengdu línuna í allt að 2 × blaðbreidd (tvöfaldar hurðir ná í hinn vegginn).
+   Tól NLSH: `scratchpad/gat/maela3.py` + `maela4.py` (afrit í `_vinnuskjol/nlsh-loftstaerdir-20261118`). Þekja á NLSH: 89 % merkinga.
+2. **Línur Agnars:** hann teiknar á kortinu (Lína í stillingum gatakorts): rauð = brunaveggur, blá = hurðaop/glerveggur, græn = má
+   festast en telst ekki brunaskil, strokleður fjarlægir. Geymt í `skr_verk.stillingar` (`vegglinur`, `hurdalinur`, `graenlinur`,
+   `hurdalinurFaldar`). Biddu hann að teikna það sem tólið finnur ekki; giskaðu ekki á op.
+3. **Veggjamyndin fyrir skref 7:** rauðir veggir + staðfest hurðaop + sjálfvirkar bláar línur sem standa + línur Agnars, málaðar
+   **5 px** (ekki þykkari, þá missir rafmagn stað). Hún er gefin skr-festa sem `--yfirlit`.
+
+**Staðfest þegar:** fjöldi E-merkinga og hve margar eiga op er skráð í dagbók; veggjamyndin er vistuð með heiti sem segir hvaða línur eru í henni.
+
 ## Skref 7 — Færa punkta á skurðpunkt og para
 
 ```
@@ -203,8 +252,16 @@ Regla færslunnar: næsti skurðpunktur síns lags og RAUÐS brunaveggjar innan 
 fyrir þinn kvarða), annars svört vegglína innan 20 px. Punkturinn lendir SÍN megin við vegginn. Handvirkar færslur eru aldrei snertar.
 `--afturkalla --write` tekur allar sjálfvirkar færslur hæðar til baka.
 
+**Eitt lag á flokk** (LAGSKRAR í skr-festa, NLSH 18.11): hver flokkahópur festist við SITT lag (loft → loftræsing, plast/stál →
+vatnslagnir í lit, úði → úða-hlutablöð, rafmagn → lagnaleiðir). Milliloft festast á hringtákn frárennslis, sér tól
+(`tools/skraning-gatakort-milliloft/`). `--hopar a,b` takmarkar færsluna við valda hópa.
+
+**Prófaðu á handfærslum Agnars áður en þú skrifar:** fyrir hvern hóp, miðgildi fjarlægðar frá stað tólsins að stað sem Agnar valdi
+og fjöldi innan 8 px, með gömlu og nýju lagi/veggjamynd. Færðu aðeins hópa sem batna mælanlega. Taktu afrit af `skr_faerslur` fyrst
+(`innri.backup_<dags>_skr_faerslur`; afrit fara í skemað `innri`, ekki `public` [C#3717]; leiðrétt 24.12.2026: hér vantaði skemað). Handfærðir punktar eru aldrei snertir; mældu það eftir á.
+
 **Staðfest þegar:** deild breyttist hjá engri skráningu (teldu deild af stöðu fyrir og eftir; á NLSH: 0); miðgildi færslu er undir
-0,6 m (á NLSH 0,18–0,29 m, rafmagn 0,53–0,59 m); `-para.cjs` hefur verið keyrt EFTIR færsluna.
+0,6 m (á NLSH 0,18–0,29 m, rafmagn 0,53–0,59 m); `-para.cjs` hefur verið keyrt EFTIR færsluna; handfærðir 0 snertir.
 
 ## Skref 8 — Áætluð göt, tillögur og kerfi (eftir því sem gögn eru til)
 
@@ -228,7 +285,45 @@ ekki prósentu.
 
 **Staðfest þegar:** hver áætlunartala í skýrslunni á heimild í dagbókinni, og „Afstemming við Ajour" gengur upp á skráningu.
 
-## Skref 10 — Sannprófun og birting
+### 9b. Skýrslan til verkkaupa eða eftirlits (NLSH 19.–20.11.2026)
+- **Tónn:** engir fyrirvarar, ekkert „við vitum ekki", lítið af skýringum, varfærin prósenta (NLSH: 10 % álag á reiknaða áætlun).
+  Hreinskilnin fer í svarið til Agnars, ekki í skýrsluna.
+- **Ein tala á hlut:** samantektarreitir, töflur og texti nota sömu töluna (`kl` = klárað upp að áætlun hluta). Hrár done-fjöldi
+  og „utan áætlunar" sjást aðeins sem sundurliðun (starfsmannatafla: Alls = innan + utan).
+- **Metraliðir** (t.d. raufar meðfram köntuðum stokkum) hafa ekki áætlun í stökum: sýndu þá í metrum úr Lokið útboðsliðarins
+  (`gogn.utbod[nr].lokid`), helst sömu tölu og uppgjörið.
+- **Starfsmenn:** nöfn eins og á skírteinum (`gogn.starfsmenn_nofn`), þeir sem unnu ekki í verkinu faldir (`gogn.starfsmenn_fela`),
+  þjálfunartexti sem passar við skírteinalistann (`gogn.thjalfun`).
+- **Efni og verkferli** (`Efni.tsx`): hver vara með DoP og ETA frá framleiðanda (Protecta og FSi á NLSH), verkferlið í skrefum eftir
+  orðum Agnars með tilvísunum í heild (DoP, ETA, leiðbeiningar), ekki greinar sem ekki hafa verið lesnar.
+- **PDF:** `scratchpad/prenta_skyrslu.cjs <út.pdf> 0.65 1400` (Playwright úr luna-bridge). Útgáfur fara í samvinnumálið með -vN.
+- **Allt fer út í gegnum Agnar eða stjórnandann.** Þú sendir ekkert.
+
+## Skref 10 — Viðhald: uppfæra kortið úr Ajour
+
+Þegar Agnar spyr um stöðu, eða áður en skýrsla er prentuð:
+```
+node C:/Users/Slokkvitaeki/luna-bridge/ajour-export-allt.js --project <heiti> --no-photos --no-pdf   # aðeins lestur í Ajour
+node tools/skraning-gatakort-innflutningur[-<verk>].cjs                                            # þurrkeyrsla
+-- create table innri.backup_<dags>_skr_skraningar as select * from skr_skraningar where verk_id=<id>;   -- leiðrétt 24.12.2026: hér vantaði innri
+node tools/skraning-gatakort-innflutningur[-<verk>].cjs --write
+```
+Berðu saman við afritið per skráningu: staða, flokkur, `eytt`, hnit. Faldar raðir sem tólið hlífir (ofan frá, án teikningar) og
+handbreytt svið eiga að standa. Breyttust hnit: `-para.cjs` aftur. Lestu svo lifandi skýrsluna og segðu hvaða tölur breyttust.
+
+**Staðfest þegar:** fjöldi og done = Ajour; samanburður við afrit skráður (t.d. NLSH 20.11: 18 stöðubreytingar, 1 flokkabreyting, ekkert annað).
+
+## Skref 11 — Breytingar í Ajour sjálfu (aðeins með orðum Agnars)
+
+Vefurinn (`brunaholf.ajoursystem.net`) tekur breytingar; innskráning brúarinnar (`luna-bridge/ajour-state.json`) dugar til lesturs.
+- Kláruð skráning er læst fyrir flokkabreytingu. Leiðin: Done af → Change group → Done á. Það **þurrkar gátlistahökin** og færir
+  skráninguna í uppgjörsmánuðinn sem hún er endurhökuð í. Lestu og afritaðu hökin fyrst, prófaðu á EINNI, staðfestu PUT 200 og teljarana.
+- Athugaðu áður hvort skráningin var rukkuð í frosnum mánuði (bókari / Dr. House): þá kemur breytingin ekki fram í reikningi af sjálfu sér.
+- **Eyðing í Ajour:** aldrei sjálfur. Kláraðar skráningar eru í rukkuðum mánuðum; eyðing skapar misræmi við reikninga.
+
+**Staðfest þegar:** hver breytt skráning er talin upp í dagbók með hökum fyrir og eftir, og næsti útflutningur sýnir breytinguna.
+
+## Skref 12 — Sannprófun og birting
 
 1. `npx tsc --noEmit -p .` úr `apps/slokkvitaeki` (sía út artcraft/ImageZoom).
 2. Commit á `skraning-nlsh-kort` → ýta á main (skipunin er í agentaskránni). Aldrei `vercel --prod`.
@@ -265,4 +360,7 @@ ekki prósentu.
 - [ ] Skýrsla: heimild hverrar áætlunartölu; afstemming gengur upp.
 - [ ] tsc hreint; lifandi síða prófuð með skrif lokuð (hvaða hæðir, console-villur 0).
 - [ ] Ekki prófað / ÓMÆLT: listi (t.d. „ekki prófað á síma Agnars").
+- [ ] Hurðaop: fjöldi E-merkinga og hve margar eiga op; línur Agnars lesnar (fjöldi per lit) og hvaða veggjamynd var notuð.
+- [ ] Hver hópur í sjálfvirku færslunni prófaður á handfærslum Agnars (miðgildi og innan 8 px, fyrir/eftir); afrit `skr_faerslur` tekið.
+- [ ] Skýrsla út á við: sama tala í reitum, töflum og texta; metraliðir í metrum; engir fyrirvarar í skýrslunni sjálfri.
 - [ ] Dagbók verksins uppfærð í sama commit.

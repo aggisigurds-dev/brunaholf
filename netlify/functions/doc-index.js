@@ -10,12 +10,15 @@
 // For each PDF in the folder it: reads the text, REQUIRES the Slökkvitæki
 // issuer kt (600508-0400) so vendor invoices are skipped, takes the customer
 // kt (the non-issuer kt), classifies, matches kt→customers_base, and upserts
-// customer_documents (deduped on drive_file_id). dry=1 reports without writing.
+// customer_documents. dry=1 reports without writing. Dedup: drive_file_id, and for
+// invoices also the invoice number (_tvitak.js) — a second copy of the same invoice
+// in another folder is reported in `duplicates`, never inserted.
 
 const pdf = require('pdf-parse');
 const { freshAccessToken, json, cors } = require('./_google');
 const { sitesByBases, sitesForBase, resolveSite, siteWriteAllowed, vidskiptategundSkjals } = require('./_spine');
 const KV = require('./_ktvorn');
+const { finnaTvitak, stolpaNumer } = require('./_tvitak');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -75,7 +78,7 @@ exports.handler = async (event) => {
 
   const stats = {
     folder, dry, scanned: 0, indexed: 0, dupSkip: 0,
-    notSlokkvitaeki: 0, noKt: 0, errors: 0, unmatched: [], added: [],
+    notSlokkvitaeki: 0, noKt: 0, errors: 0, unmatched: [], added: [], duplicates: [],
   };
 
   try {
@@ -91,7 +94,13 @@ exports.handler = async (event) => {
         const text = await readPdfText(f.id, token);
         const norm = (text || '').replace(/\s+/g, ' ');
         const ktName = customerKtFromName(f.name);
-        const hasIssuer = norm.replace(/\D/g, '').indexOf(ISSUER_KT) !== -1;
+        // Full kt (600508-0400) is the normal issuer mark, but older/"Stólpi"-sourced
+        // invoices never print it — only the Slökkvitæki VSK number, 98107 (customer VSK
+        // is never printed, so this is safe: drive-multitool.js's slokkviIssuer() uses the
+        // same mark). Without it, a whole Stólpi batch (no kt, filename has no "R-nnnnnn"
+        // either) silently misses doc-index entirely — measured 13.12.2026, 165 files in
+        // "2026 Reikningar úttektarskýrslur" all fell to notSlokkvitaeki.
+        const hasIssuer = norm.replace(/\D/g, '').indexOf(ISSUER_KT) !== -1 || /VSK\s*nr\.?\s*:?\s*98107|\b98107\b/i.test(norm);
         // Trust a canonical Slökkvitæki filename when the PDF text can't be read (scanned
         // reports): a customer kt in the name + a report/invoice signature in the name.
         const nameVouches = !!ktName && (nameIsReport(f.name) || nameIsInvoice(f.name));
@@ -102,11 +111,18 @@ exports.handler = async (event) => {
         const year = extractYear(norm) || yearFromName(f.name);
         const amount = doc_type === 'reikningur' ? extractAmount(norm) : null;
         const base = await matchBase(kt);
+        const invoice_number = doc_type === 'reikningur' ? invoiceNumber(f.name, norm) : null;
+        // Ný skrá (engin röð enn) fyrir reikning sem þegar er skráður → ekkert sett inn.
+        if (!existing && invoice_number) {
+          const til = await finnaTvitak({ url: SUPABASE_URL, headers: sbHeaders(), invoice_number, baseId: base ? base.id : null, amount, date: invoiceDate(norm),
+            kredit: /kredit/i.test(f.name) || /kredit\s*reikning|kreditreikning/i.test(norm), driveFileId: f.id });
+          if (til) { stats.dupSkip++; stats.duplicates.push({ file: f.name, drive_file_id: f.id, invoice_number, existing_id: til.id }); continue; }
+        }
         const company = companyName(f.name, norm);
         // Tengireglan (_spine): staðurinn AÐEINS með sönnun (stimpill/einn staður/
         // heimilisfang í skráarheiti) — annars fyrirtaeki_id ósnert, aldrei giskað.
-        let site = null;
-        if (base) { try { site = resolveSite(f.name, await sitesForBase(base.id)); } catch (_) {} }
+        let site = null, fjolstada = false;
+        if (base) { try { const stadir = await sitesForBase(base.id); fjolstada = stadir.length > 1; site = resolveSite(f.name, stadir); } catch (_) {} }
         const rec = { file: f.name, drive_file_id: f.id, kt: dash(kt), company, doc_type, year, base_id: base ? base.id : null, base_name: base ? base.nafn : null, site_id: site ? site.id : null, site_name: site ? site.nafn : null };
         if (!base) stats.unmatched.push(rec);
         if (!dry) {
@@ -115,7 +131,10 @@ exports.handler = async (event) => {
           else await insertDoc({
             customer_base_id: base ? base.id : null,
             fyrirtaeki_id: siteOk ? site.id : null,
+            // Margir staðir og engin sönnun: kerfið spyr („vantar stað" í Skýrslu-stöð), giskar aldrei.
+            ...(fjolstada && !siteOk ? { needs_site: true } : {}),
             doc_type, year, drive_file_id: f.id, source: 'gdrive', found_by: 'code', amount,
+            ...(invoice_number ? { invoice_number } : {}),
             // vidskiptategund (Pakki 8): stimpluð við innlestur — sala → línur
             // (PDF-textinn) → búðarmappa (mappan sem verið er að skanna) → ovisst.
             vidskiptategund: doc_type === 'reikningur'
@@ -226,10 +245,26 @@ function extractYear(s) {
   return null;
 }
 function extractAmount(s) {
-  const m = s.match(/til\s+greiðslu\s*:?\s*([\d.]+)/i); if (!m) return null;
+  const m = s.match(/til\s+greiðslu\s*(?:isk\s*)?:?\s*([\d.]+)/i); if (!m) return null;
   const n = parseInt(m[1].replace(/\./g, ''), 10); return Number.isFinite(n) ? n : null;
 }
 const dash = kt => kt.length === 10 ? kt.slice(0, 6) + '-' + kt.slice(6) : kt;
+// Útgáfudagur reiknings (yyyy-mm-dd) fyrir tvítakaleitina: fyrsta dd.mm.áá í textanum.
+function invoiceDate(s) {
+  const m = String(s || '').match(/(?<![\d.])(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})(?![\d.])/);
+  return m ? (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : null;
+}
+
+// Reikningsnúmer: úr skráarheitinu („… - R 108285 - …", „X_reikn_105530_07-2024"), annars „Reikningur nr" eða
+// Stólpa-númerið (stolpaNumer í _tvitak.js) úr textanum.
+function invoiceNumber(name, text) {
+  const n = String(name || '');
+  const m = n.match(/(?:^|[\s_\-])R[\s_\-]?(\d{5,7})(?!\d)/i) || n.match(/reikn[_\s-]*(\d{5,7})/i)
+    || String(text || '').match(/Reikningur\s*nr\.?\s*:?\s*(\d{5,7})\b/i);
+  if (m) return 'R-' + m[1];
+  const s = stolpaNumer(text);
+  return s ? 'R-' + s : null;
+}
 
 // ── Supabase REST ────────────────────────────────────────────────────────────
 function sbHeaders(extra) { return Object.assign({ apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }, extra || {}); }
@@ -362,3 +397,6 @@ async function insertDoc(row) {
   });
   if (!r.ok) throw new Error('insert ' + r.status + ' ' + (await r.text()).slice(0, 200));
 }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'doc-index' }); }

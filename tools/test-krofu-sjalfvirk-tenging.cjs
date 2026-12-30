@@ -45,7 +45,7 @@ let pass = 0, fail = 0;
 const ok = (c, msg) => { if (c) { pass++; console.log('  ✓ ' + msg); } else { fail++; console.log('  ✗ ' + msg); } };
 
 (async () => {
-  const r = await H.handler({ httpMethod: 'GET', headers: {}, queryStringParameters: {} });
+  const r = await (H._innra || H.handler)({ httpMethod: 'GET', headers: {}, queryStringParameters: {} });
   const j = JSON.parse(r.body);
   const t2 = [].concat(...j.tier2.debtors.map((d) => d.invoices));
   const t1 = [].concat(...j.tier1.debtors.map((d) => d.invoices));

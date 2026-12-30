@@ -160,7 +160,7 @@ exports.handler = async (event) => {
       const dashed = baseKtDigits.slice(0, 6) + '-' + baseKtDigits.slice(6);
       const rIn = await sbGet(
         `invoices?or=(kt_greidanda.eq.${encodeURIComponent(dashed)},kt_greidanda.eq.${baseKtDigits})` +
-        `&select=tilvisun,source,customer_name,kt_greidanda,gjalddagi,eindagi,hofudstoll,upphaed_total,status,greidsla_date,worksite_match,imported_at` +
+        `&select=tilvisun,source,customer_name,kt_greidanda,utgafudagur,gjalddagi,eindagi,hofudstoll,upphaed_total,status,greidsla_date,worksite_match,imported_at` +
         `&order=gjalddagi.desc.nullslast&limit=500`
       );
       if (rIn.ok) invoices = await rIn.json();
@@ -204,10 +204,11 @@ async function fetchLastContact(base, sites) {
     .map(clean).filter(e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)))];
   if (!emails.length) return null;
   try {
-    const inList = emails.map(e => `"${e}"`).join(',');
+    // Listinn kóðaður í heild: netfang með & eða + braut annars síuna (PostgREST 400, „síðasti póstur" hvarf þegjandi).
+    const inList = encodeURIComponent('(' + emails.map(e => `"${e.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`).join(',') + ')');
     const rows = await sbGet(
       `email_digest?select=sender_email,to_addresses,subject,snippet,received_at,folder` +
-      `&sender_email=in.(${inList})&order=received_at.desc&limit=200`
+      `&sender_email=in.${inList}&order=received_at.desc&limit=200`
     ).then(r => r.ok ? r.json() : []);
     let inbound = null;
     for (const m of rows) {
@@ -256,7 +257,7 @@ function buildSummary(docs, invoices, sites) {
           if (d.fyrirtaeki_id) covered.add(Number(d.fyrirtaeki_id));
           else if (liveSites.length === 1) covered.add(Number(liveSites[0].id));
         }
-      } else if (t === 'reikningur') {
+      } else if (t === 'reikningur' && !d.is_duplicate) {
         if (!last_reikningur_year || y > last_reikningur_year) last_reikningur_year = y;
       }
     }
@@ -267,7 +268,10 @@ function buildSummary(docs, invoices, sites) {
     // gloppa, sem gaf falskt viðvörunarflagg á þau 241 skjöl sem eiga fína
     // Supabase-skrá en engan Drive-hlekk.
     if (!d.drive_file_id && !d.storage_path) missing_file++;
-    if (t === 'reikningur' && d.amount) reikningur_amount_total += Number(d.amount) || 0;
+    // 21.12.2026 (bókari, beiðni #215 — Teitur Jónasson): is_duplicate útilokað hér eins og á
+    // uttektarskyrsla hér fyrir ofan — annars tvítekur/þrítekur sama reikning (103.232 kr. taldist
+    // þrisvar: frumrit + tvö tvítök). Birtingarfix, ekkert í customer_documents breytt.
+    if (t === 'reikningur' && !d.is_duplicate && d.amount) reikningur_amount_total += Number(d.amount) || 0;
   }
 
   // Open AR = unpaid, non-draft, non-cancelled, non-credit invoices with no
@@ -441,3 +445,6 @@ function cors() {
 function json(code, body) {
   return { statusCode: code, headers: { 'Content-Type': 'application/json', ...cors() }, body: JSON.stringify(body) };
 }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'customer' }); }

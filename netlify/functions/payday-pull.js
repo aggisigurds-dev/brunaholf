@@ -143,16 +143,43 @@ exports.handler = async (event) => {
       }
     } catch (e) { greidVilla = ' · greiðendur ✗ ' + String(e.message || e).slice(0, 80); }
 
+    // 30.12.2026: vörulínur reikninganna (hvað var selt) → payday_linur, sem Heimdall → Viðskiptaaðilar sýnir. Sér sókn á eftir
+    // reikningunum svo villa hér felli hvorki þá né upphæðirnar. Sjálfgefið síðustu 45 dagar; ?linurFra=2025-01-01 fyllir eldra.
+    let linur = 0, linuVilla = '';
+    try {
+      const fra = isoDate(p.linurFra) || new Date(Date.now() - 45 * 86400000).toISOString().slice(0, 10);
+      const med = [];
+      for (let s = 1; s <= 50; s++) {
+        const items = extractItems(await fetchInvoicesPage(token, s, 100, fra, until, 'lines'));
+        med.push(...items);
+        if (items.length < 100) break;
+      }
+      const radir = new Map();
+      for (const raw of med) {
+        const r = mapInvoice(raw);
+        if (r && r.tilvisun && Array.isArray(raw.lines)) radir.set(r.tilvisun, { tilvisun: r.tilvisun, payday_uuid: r.payday_uuid, linur: mapLinur(raw.lines), verk: mapVerk(raw), updated_at: now });
+      }
+      if (med.length && !radir.size) throw new Error('engar línur í svari Payday');
+      if (radir.size) {
+        const g = await fetch(`${SUPABASE_URL}/rest/v1/payday_linur?on_conflict=tilvisun`, {
+          method: 'POST',
+          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify([...radir.values()]),
+        });
+        if (g.ok) linur = radir.size; else linuVilla = ' · línur ✗ ' + g.status;
+      }
+    } catch (e) { linuVilla = ' · línur ✗ ' + String(e.message || e).slice(0, 80); }
+
     await logRun({
       status: 'success',
-      detail: `${invoices.length} reikningar · ${upserted} upsert · ${greidendur} greiðendur${greidVilla}`,
+      detail: `${invoices.length} reikningar · ${upserted} upsert · ${greidendur} greiðendur${greidVilla} · línur á ${linur}${linuVilla}`,
       started_at: startedAt,
     }).catch(()=>{});
 
     return json(200, {
       ok: true,
       api_base: API_BASE,
-      fetched_raw: allRaw.length, invoices: invoices.length, upserted,
+      fetched_raw: allRaw.length, invoices: invoices.length, upserted, linur, linuVilla: linuVilla || null,
       since: since || null, until: until || null,
     });
   } catch (e) {
@@ -223,13 +250,14 @@ async function writeCachedToken(value) {
 
 // ---- Fetch + map ------------------------------------------------------------
 
-async function fetchInvoicesPage(token, page, pageSize, since, until) {
+async function fetchInvoicesPage(token, page, pageSize, since, until, include) {
   const params = new URLSearchParams();
   // Payday uses perpage + page (verified from apidoc collection).
   params.set('perpage', String(pageSize));
   params.set('page', String(page));
   if (since) params.set('dateFrom', since);
   if (until) params.set('dateTo', until);
+  if (include) params.set('include', include);
   const url = API_BASE + INVOICES_PATH + '?' + params.toString();
   const r = await fetch(url, {
     headers: {
@@ -268,6 +296,18 @@ function extractPagingMeta(resp, page, pageSize, gotCount) {
   return { totalPages: page + 1 }; // keep paging until we run out
 }
 
+function mapLinur(lines) {
+  return [...lines].sort((a, b) => (a.position || 0) - (b.position || 0))
+    .map((l) => ({ lysing: String(l.description || '').trim(), ath: String(l.comment || '').trim(), magn: Number(l.quantity) || 0 }))
+    .filter((l) => l.lysing || l.ath);
+}
+
+// Verkið sem reikningurinn er fyrir: „Vegna …“ í lýsingu Payday, annars tilvísunin. Aðeins texti til birtingar, aldrei auðkenni.
+function mapVerk(raw) {
+  const m = String(raw.description || '').match(/^[ \t]*Vegna[ \t]+(.+)$/im);
+  return (m ? m[1] : String(raw.reference || '')).trim().slice(0, 200) || null;
+}
+
 function mapInvoice(raw) {
   if (!raw || typeof raw !== 'object') return null;
   // Try a wide range of field names — Payday's exact shape varies and we want
@@ -299,6 +339,7 @@ function mapInvoice(raw) {
   const dueDate = isoDate(pickRaw(raw, 'dueDate', 'due_date', 'gjalddagi'));
   const finalDue = isoDate(pickRaw(raw, 'finalDueDate', 'final_due_date', 'eindagi', 'claimFinalDueDate'));
   const paidAt = isoDate(pickRaw(raw, 'paidDate', 'paidAt', 'paid_at', 'paymentDate', 'payment_date', 'greidsla', 'greidsla_date'));
+  const invoiceDate = isoDate(pickRaw(raw, 'invoiceDate', 'invoice_date', 'utgafudagur', 'issueDate', 'date'));
 
   const status = pickStr(raw, 'status', 'state', 'paymentStatus', 'staða');
 
@@ -319,6 +360,7 @@ function mapInvoice(raw) {
     gjalddagi: dueDate,
     eindagi: finalDue,
     greidsla_date: paidAt,
+    utgafudagur: invoiceDate,
     status: status ? String(status).trim() : null,
   };
 }
@@ -400,5 +442,10 @@ function isoDate(v) {
 
 // 16.10.2026: payday-invoice-pdf.js endurnýtir tókann (sama app_kv-skyndiminni) og slóðirnar.
 exports.getAccessToken = getAccessToken;
+exports.mapVerk = mapVerk;
+exports.mapLinur = mapLinur;
 exports.API_BASE = API_BASE;
 exports.API_VERSION = API_VERSION;
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'payday-pull' }); }

@@ -5,9 +5,8 @@
 //
 //   POST /api/punktur-greining { id, force? }  → { ok, ai, cached, locked? }
 //
-// ÖRYGGI — fail-CLOSED: gervigreind kostar. Fallið neitar (503, locked:true) þar til
-// HUB_STAFF_PASSWORD er sett í Netlify og krefst þá gilds starfsmanna-session. Þetta er
-// viljandi öfugt við luna.js sem er opið. Auk þess: hámark 60 köll/klst (app_kv) og
+// ÖRYGGI — LOKAÐ: gervigreind kostar. Vörðurinn neðst (_vord.js, krefst: true) hafnar óinnskráðum (401).
+// 27.12.2026: áður beið fallið eftir HUB_STAFF_PASSWORD, sem var aldrei sett, og svaraði því öllum 503. Auk þess: hámark 60 köll/klst (app_kv) og
 // skyndiminni á sha256(raw + samhengi) svo sami punktur er aldrei greiddur tvisvar.
 
 const crypto = require('crypto');
@@ -21,7 +20,7 @@ const isMonth = (s) => /^\d{4}-\d{2}$/.test(String(s || ''));
 const lc = (s) => String(s || '').trim().toLowerCase();
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 async function all(qs) { const r = await P.sbGet(qs); if (!r.ok) throw new Error('Supabase ' + r.status); return r.json(); }
-function monthsAgo(n) { const d = new Date(); d.setMonth(d.getMonth() - n); return d.toISOString().slice(0, 7); }
+const monthsAgo = require('../../js/manudir.js').fyrir;
 
 // Skemað sem Claude VERÐUR að fylgja. Engin talna-/lengdarmörk (ekki stutt í json_schema),
 // null gegnum anyOf, additionalProperties:false alls staðar.
@@ -48,8 +47,6 @@ exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Allow-Methods': 'POST,OPTIONS' }, body: '' };
   if (event.httpMethod !== 'POST') return P.json(405, { error: 'POST only' });
   if (!P.dbReady()) return P.json(500, { error: 'Supabase env missing' });
-  if (!P.hubConfigured()) return P.json(503, { locked: true, error: 'Flokkunin er læst þar til starfsmanna-innskráning er virk (HUB_STAFF_PASSWORD í Netlify). Þangað til: veldu verkið handvirkt.' });
-  const g = P.requireStaff(event); if (g) return g;
   if (!ANTHROPIC) return P.json(503, { locked: true, error: 'ANTHROPIC_API_KEY vantar í Netlify' });
 
   let b; try { b = JSON.parse(event.body || '{}'); } catch { return P.json(400, { error: 'Invalid JSON' }); }
@@ -107,9 +104,9 @@ exports.handler = async (event) => {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-api-key': ANTHROPIC, 'anthropic-version': '2023-06-01' },
         body: JSON.stringify({
-          model: MODEL, max_tokens: 700, system,
+          model: MODEL, max_tokens: 4000, system,   // hugsunin telst með; 27.12.2026: effort 'low' heldur svartímanum niðri (án hugsunar urðu spurningarnar bull)
           messages: [{ role: 'user', content: user }],
-          output_config: { format: { type: 'json_schema', schema: SCHEMA } },
+          output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
         }),
       });
       const j = await r.json().catch(() => ({}));
@@ -146,3 +143,6 @@ async function rateLimit() {
   await P.sbPost('app_kv?on_conflict=key', { key, value: { n: n + 1 }, updated_at: new Date().toISOString() }, { Prefer: 'resolution=merge-duplicates,return=minimal' }).catch(() => {});
   return null;
 }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'punktur-greining', krefst: true }); }

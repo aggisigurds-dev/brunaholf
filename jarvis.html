@@ -2,6 +2,9 @@
 <html lang="is">
 <head>
 <meta charset="utf-8">
+<script src="/js/islenskt-snid.js?v=20261224s"></script>
+<script src="/js/hub-bru.js"></script><!-- lota 13: innfelld síða fær tóka frá appinu (_vord.js) -->
+<script src="/js/sb-starfstok.js?v=20261206a"></script><!-- 23.11.2026: starfsmannatákn á bein Supabase-köll (anon fær 401 síðan 09:36) -->
 <!-- Villuvöktun: FYRST og ÓSEINKAÐ, svo hún grípi líka villur í
      boot-kóðanum. `defer` hefði látið hana ræsast Á EFTIR inline-
      scriptunum og þá sæist einmitt versta tegundin ekki. -->
@@ -9,16 +12,16 @@
 <!-- Radd-prufa: sjálf-innihaldið 🎙️ spjald (raddir + Fish-prufa). Sprautar sig
      sjálft inn á DOM-ready svo ein <script>-lína dugar. Slökkt með
      window.JARVIS_VOICE_NO_TESTER=true. -->
-<script defer src="/js/jarvis-voice.js?v=3"></script>
+<script defer src="/js/jarvis-voice.js?v=4"></script>
 <!-- Agentaskrá (28.10.2026): 📖-takki á Sérfræðingar-spjaldinu opnar glugga úr js/agents-registry.js (búið til af
      tools/build-agents-registry.cjs úr .claude/agents + .claude/skills). Spjaldið sjálft (lifandi staða úr data/agentar-stada.json) er óbreytt. -->
-<script defer src="/js/agents-registry.js?v=20261104"></script>
-<script defer src="/js/agents-panel.js?v=20261028"></script>
+<script defer src="/js/agents-registry.js?v=20261228"></script>
+<script defer src="/js/agents-panel.js?v=20261213c"></script>
 <!-- 04.11.2026 Agentakerfið 2.0 fasi 5: Agentanetið (lag 2) — hringurinn er tilbúinn íhlutur (jarvis-ring), útlit í css/agentanet.css -->
 <link rel="stylesheet" href="/css/jarvis-ring.css?v=20261104">
-<link rel="stylesheet" href="/css/agentanet.css?v=20261104g">
+<link rel="stylesheet" href="/css/agentanet.css?v=20261228">
 <script defer src="/js/jarvis-ring.js?v=20261104"></script>
-<script defer src="/js/agentanet.js?v=20261114a"></script>
+<script defer src="/js/agentanet.js?v=20261230a"></script>
 <script defer src="/js/spyrja-agent.js?v=20261104a"></script>
 <!-- Útlit (Klassískt ↔ Ragnarök, Agnar 11.09.2026): eigindið á <html> er sett HÉR, áður en
      nokkuð málast, svo Ragnarök blikki ekki klassískt fyrst. Stillingin er á tækinu
@@ -27,6 +30,7 @@
 <script src="/js/vidmot.js?v=1"></script>
 <script>(function(){var t=null;try{t=new URLSearchParams(location.search).get('thema');}catch(_){}try{if(t==='ragnarok'||t==='klassiskt'){localStorage.setItem('jarvis_thema_v1',t);if(window.Vidmot)Vidmot.setja('jarvis_thema_v1',t);}else{t=(window.Vidmot&&Vidmot.lesa('jarvis_thema_v1',null))||localStorage.getItem('jarvis_thema_v1');}}catch(_){}if(t==='ragnarok'){document.documentElement.setAttribute('data-thema','ragnarok');var l=document.createElement('link');l.id='rg-letur';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap';document.head.appendChild(l);}})();</script>
 <script src="/js/ragnarok.js?v=2"></script>
+<script src="/js/ragnarok-ring.js?v=2" defer></script>
 
 <meta name="color-scheme" content="dark"/>
 <!-- Chrome Android Force Dark endurlitar síður sjálfkrafa og gerði sumar
@@ -35,7 +39,67 @@
      undir 15% birtu, texti yfir 80%). „light“ hér gaf ljós UA-viðmót
      (skrunstikur, reiti, sjálfvirka útfyllingu) ofan á næstum svartan flöt.
      Sama lagfæring og reyndist í slokkvitaeki (verk 58ddf148). -->
-<style>html{color-scheme:dark}html,body{color-scheme:only dark}</style>
+<style>html{color-scheme:dark}html,body{color-scheme:only dark}
+
+  /* ── Skýrleiki og skipulag (13.12.2026, Agnar: „hálf erfitt að lesa þetta … hálf blörry“ og „reyna skipuleggja allt betur“) ── */
+  html:not([data-thema="ragnarok"]) body{font-size:14px;letter-spacing:.02em}
+  html:not([data-thema="ragnarok"]) body,html:not([data-thema="ragnarok"]) body *{text-shadow:none!important}
+  /* skannlínulagið lá yfir öllum stöfum og gerði þá loðna */
+  html:not([data-thema="ragnarok"]) body::after{display:none}
+  html:not([data-thema="ragnarok"]) body::before{opacity:.15}
+  html:not([data-thema="ragnarok"]) .spjald{background:#030d19;box-shadow:none;border-color:#2f7099}
+  html:not([data-thema="ragnarok"]) .markmid{background:#030d19;border-color:#2f7099}
+  html:not([data-thema="ragnarok"]) .vkort{background:#071a2e;border-color:#3b86b5}
+  html:not([data-thema="ragnarok"]) .spjald>h2,html:not([data-thema="ragnarok"]) .mtitill,html:not([data-thema="ragnarok"]) .veidikort-heiti,html:not([data-thema="ragnarok"]) .vkort h3,html:not([data-thema="ragnarok"]) .maelir .lina,html:not([data-thema="ragnarok"]) .undirmerki{letter-spacing:.08em}
+  html:not([data-thema="ragnarok"]) .vkort h3,html:not([data-thema="ragnarok"]) .veidikort-heiti{color:#d9efff;font-size:11.5px}
+  html:not([data-thema="ragnarok"]) .vkort .big{font-size:25px;color:#fff;font-weight:700}
+  html:not([data-thema="ragnarok"]) .mtala{color:#fff;font-weight:700}
+  html:not([data-thema="ragnarok"]) .mbase{color:#a9c9e2}
+  html:not([data-thema="ragnarok"]) .ubtn{color:#d5ebfb}
+  html:not([data-thema="ragnarok"]) .mrein{height:18px;background:#0b2033}
+  html:not([data-thema="ragnarok"]) .mrein i{background:linear-gradient(90deg,#0a5076,#0d6f9c);box-shadow:none}
+  html:not([data-thema="ragnarok"]) .mrein span{font-size:12px;color:#fff;letter-spacing:.06em}
+  html:not([data-thema="ragnarok"]) .rein i{box-shadow:none}
+  /* Löngu listarnir fá eigin skrun: síðan var yfir 9.000 px og miðdálkurinn tómur */
+  #sfr-efni{max-height:420px;overflow-y:auto;overflow-x:hidden}
+  #tg-efni,#on-efni{max-height:440px;overflow:auto}
+  #an-lotur{max-height:460px;overflow:auto}
+  #an-got{max-height:300px;overflow:auto}
+  @media(max-width:960px){#sfr-efni,#tg-efni,#on-efni,#an-lotur{max-height:330px}}
+  /* daufu línurnar náðu ekki 4,5:1 */
+  html:not([data-thema="ragnarok"]) .sfr-rod.sfr-dim{opacity:1}
+  html:not([data-thema="ragnarok"]) .sfr-rod.sfr-dim .sfr-r{color:#8fc4e4}
+  html:not([data-thema="ragnarok"]) .sfr-meta .sfr-heim{opacity:.9}
+  html:not([data-thema="ragnarok"]) .sfr-rod.sfr-hvit .sfr-n,html:not([data-thema="ragnarok"]) .sfr-rod.sfr-hvit .sfr-r{opacity:1}
+  .spjald>h2{flex-wrap:wrap}
+  .sfr-rod{grid-template-columns:22px minmax(96px,128px) 1fr}
+  .sfr-rod .sfr-n{overflow-wrap:anywhere;min-width:0;white-space:normal;overflow:visible}
+  .spjald .an-h,.spjald .an-h span,.spjald .an-chip,.spjald .an-chip b,.spjald .an-rod .m,.spjald .an-btn{font-size:11.5px}
+  /* Efsta röðin: Vélarrými · Agentaskrá · Agentanet til vinstri, flipar í miðju, ⚙ ⛶ til hægri */
+  .utlitsrod .tskra{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.02em;color:#bfe0fb;background:#071423;border:1px solid #2a5577;border-radius:9px;padding:8px 13px;cursor:pointer;white-space:nowrap}
+  .utlitsrod .tskra:hover{border-color:#3d8fd0;color:#fff}
+  .utlitsrod .tskra svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  @media(min-width:641px){
+    .hud .utlitsrod{padding:0;justify-content:flex-start}
+    .utlitsrod #velarrymi,.utlitsrod #spjaldval,.utlitsrod #fskjar{position:static;top:auto;left:auto;right:auto;transform:none}
+    .utlitsrod #velarrymi{order:1}
+    .utlitsrod #ag-open{order:2}
+    .utlitsrod #an-open-sfr{order:3}
+    .utlitsrod .ubtn{order:4}
+    .utlitsrod .ubtn[data-utlit="adal"]{margin-left:auto}
+    .utlitsrod #spjaldval{order:5;margin-left:auto}
+    .utlitsrod #fskjar{order:6}
+    /* Ragnarök raðar sjálft (0 · 1 · 2): nýju takkarnir fylgja Vélarrými */
+    html[data-thema="ragnarok"] .utlitsrod #ag-open,html[data-thema="ragnarok"] .utlitsrod #an-open-sfr{order:0}
+  }
+  html[data-thema="ragnarok"] .utlitsrod .tskra{background:#0b0b0b;border-color:#6a5020;color:#f3e4bf;border-radius:2px}
+  /* miðlungsbreidd (hub-ramminn ~780 px): allt í einni röð */
+  @media(min-width:641px) and (max-width:900px){
+    .hud .utlitsrod{gap:5px}
+    .hud .utlitsrod .ubtn,.hud .utlitsrod .tskra,.hud .utlitsrod #velarrymi{padding:8px 8px;font-size:12px;letter-spacing:0}
+    .hud .utlitsrod .em{display:none}
+  }
+</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#020814">
 <!-- Uppsetjanlegt app: opnaðu jarvis.html í Chrome á tölvunni/símanum → „Setja
@@ -45,9 +109,9 @@
      hafa ENGIN áhrif þegar síðan er innfelld sem iframe í hubbinu — manifest
      efsta ramma ræður, svo hub-appið helst óbreytt. -->
 <link rel="manifest" href="/manifest-jarvis.json?v=1">
-<link rel="icon" type="image/png" sizes="192x192" href="/img/brunaholf-icon-192.png?v=flame1">
-<link rel="icon" type="image/png" sizes="512x512" href="/img/brunaholf-icon-512.png?v=flame1">
-<link rel="apple-touch-icon" sizes="180x180" href="/img/brunaholf-apple-180.png?v=flame1">
+<link rel="icon" type="image/png" sizes="192x192" href="/img/brunaholf-icon-192.png?v=flame2blue">
+<link rel="icon" type="image/png" sizes="512x512" href="/img/brunaholf-icon-512.png?v=flame2blue">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/brunaholf-apple-180.png?v=flame2blue">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -60,15 +124,15 @@
      ef ekkert er að frétta stendur það, í stað þess að láta línurnar rúlla.
      ══════════════════════════════════════════════════════════════════ */
   :root{
-    --bg:#020814; --bg2:#04101f;
-    --cy:#4fd8ff; --cy2:#1d7fa8; --cy-dim:#1b4a63;
-    --ink:#cfeeff; --ink2:#79b4d0; --ink3:#3f7391;
-    --ok:#43f5a0; --var:#ffc746; --hae:#ff5a6e;
+    --bg:#000204; --bg2:#01060d;
+    --cy:#4fe0ff; --cy-hi:#d8faff; --cy2:#4fc8f0; --cy-dim:#2d7aa8;
+    --ink:#ffffff; --ink2:#e6f5ff; --ink3:#c2e0f4;
+    --ok:#39ffa6; --ok-hi:#c8ffe9; --var:#ffd978; --hae:#ff5a8f;
     --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
   }
   *{box-sizing:border-box}
   body{margin:0;background:
-      radial-gradient(1200px 700px at 50% 42%,#0a2340 0%,transparent 60%),
+      radial-gradient(1200px 700px at 50% 42%,#051528 0%,transparent 60%),
       linear-gradient(180deg,var(--bg2),var(--bg) 70%);
     background-attachment:fixed;color:var(--ink);
     font:13px/1.5 var(--mono);letter-spacing:.04em;min-height:100vh;overflow-x:hidden}
@@ -85,24 +149,24 @@
 
   /* ── Haus ───────────────────────────────────────────────── */
   .haus{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;
-    border:1px solid var(--cy-dim);padding:10px 14px;position:relative;
-    background:linear-gradient(180deg,rgba(79,216,255,.07),transparent)}
-  .haus::before,.haus::after{content:"";position:absolute;width:14px;height:14px;border:1px solid var(--cy)}
+    border:1px solid var(--cy); padding:10px 14px;position:relative;
+    background:linear-gradient(180deg,rgba(79,216,255,.1),rgba(1,4,10,.4))}
+  .haus::before,.haus::after{content:"";position:absolute;width:14px;height:14px;border:1px solid var(--cy-hi);filter:drop-shadow(0 0 6px var(--cy))}
   .haus::before{left:-1px;top:-1px;border-right:0;border-bottom:0}
   .haus::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
-  .merki{font-size:15px;letter-spacing:.42em;color:var(--cy);text-shadow:0 0 14px rgba(79,216,255,.6);font-weight:700}
-  .undirmerki{color:var(--ink3);font-size:10.5px;letter-spacing:.2em;margin-top:3px;text-transform:uppercase}
+  .merki{font-size:15px;letter-spacing:.42em;color:var(--cy-hi);text-shadow:0 0 18px var(--cy),0 0 4px #fff;font-weight:700}
+  .undirmerki{color:var(--ink2);font-size:12px;letter-spacing:.2em;margin-top:3px;text-transform:uppercase}
   .pillur{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-  .p{border:1px solid var(--cy-dim);padding:2px 9px;font-size:10px;letter-spacing:.14em;
+  .p{border:1px solid var(--cy-dim);padding:2px 9px;font-size:11.5px;letter-spacing:.14em;
     color:var(--ink2);text-transform:uppercase}
-  .p.on{border-color:var(--ok);color:var(--ok);box-shadow:0 0 12px rgba(67,245,160,.22) inset}
-  .p.vara{border-color:var(--var);color:var(--var)}
-  .p.hae{border-color:var(--hae);color:var(--hae);animation:blikk 1.1s infinite}
+  .p.on{border-color:var(--ok);color:var(--ok-hi);background:rgba(57,255,166,.08);box-shadow:0 0 14px rgba(57,255,166,.35) inset,0 0 10px rgba(57,255,166,.25);text-shadow:0 0 8px rgba(57,255,166,.5)}
+  .p.vara{border-color:var(--var);color:var(--var);background:rgba(255,207,82,.07);box-shadow:0 0 10px rgba(255,207,82,.2) inset}
+  .p.hae{border-color:var(--hae);color:#fff;background:rgba(255,61,120,.14);box-shadow:0 0 14px rgba(255,61,120,.4) inset;animation:blikk 1.1s infinite}
   @keyframes blikk{50%{opacity:.35}}
   .klukka{margin-left:auto;text-align:right}
-  .klukka .t{font-size:27px;color:var(--cy);letter-spacing:.08em;text-shadow:0 0 18px rgba(79,216,255,.5);
+  .klukka .t{font-size:27px;color:var(--cy-hi);letter-spacing:.08em;text-shadow:0 0 20px var(--cy);
     font-variant-numeric:tabular-nums}
-  .klukka .d{color:var(--ink3);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase}
+  .klukka .d{color:var(--ink3);font-size:12px;letter-spacing:.2em;text-transform:uppercase}
 
   /* ── Grind ──────────────────────────────────────────────── */
   .grind{display:grid;gap:12px;margin-top:12px;
@@ -111,50 +175,52 @@
   .dalkur{display:flex;flex-direction:column;gap:12px;min-width:0}
 
   .spjald{border:1px solid var(--cy-dim);padding:10px 12px;position:relative;
-    background:linear-gradient(180deg,rgba(10,35,64,.55),rgba(2,12,25,.5))}
-  .spjald>h2{margin:0 0 8px;font-size:10px;letter-spacing:.26em;color:var(--cy2);
-    text-transform:uppercase;display:flex;align-items:center;gap:7px}
-  .spjald>h2::before{content:"";width:5px;height:5px;background:var(--cy);
-    box-shadow:0 0 8px var(--cy);transform:rotate(45deg)}
-  .spjald>h2 span{margin-left:auto;color:var(--ink3);letter-spacing:.1em}
+    background:linear-gradient(180deg,rgba(14,42,70,.6),rgba(1,5,11,.75));box-shadow:0 0 0 1px rgba(79,224,255,.05) inset}
+  .spjald>h2{margin:0 0 8px;font-size:11.5px;letter-spacing:.26em;color:var(--cy-hi);
+    text-shadow:0 0 8px rgba(79,224,255,.4);text-transform:uppercase;display:flex;align-items:center;gap:7px}
+  .spjald>h2::before{content:"";width:5px;height:5px;background:var(--cy-hi);
+    box-shadow:0 0 10px var(--cy);transform:rotate(45deg)}
+  .spjald>h2 span{margin-left:auto;color:var(--ink2);letter-spacing:.1em}
 
   /* mælastikur */
   .maelir{margin-bottom:7px}
-  .maelir .lina{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink2);
+  .maelir .lina{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);
     letter-spacing:.1em;text-transform:uppercase}
-  .maelir .lina b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:0}
-  .rein{height:5px;background:rgba(79,216,255,.1);margin-top:3px;position:relative;overflow:hidden}
-  .rein i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--cy2),var(--cy));
-    box-shadow:0 0 10px rgba(79,216,255,.6);transition:width .8s ease}
-  .rein.ok i{background:linear-gradient(90deg,#1c8f5e,var(--ok));box-shadow:0 0 10px rgba(67,245,160,.5)}
-  .rein.var i{background:linear-gradient(90deg,#8a6407,var(--var));box-shadow:0 0 10px rgba(255,199,70,.5)}
-  .rein.hae i{background:linear-gradient(90deg,#8f1f2c,var(--hae));box-shadow:0 0 10px rgba(255,90,110,.5)}
+  .maelir .lina b{color:var(--cy-hi);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:0;text-shadow:0 0 6px rgba(79,224,255,.35)}
+  .rein{height:6px;background:rgba(79,216,255,.08);margin-top:3px;position:relative;overflow:hidden;border-radius:1px}
+  .rein i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--cy2),var(--cy-hi));
+    box-shadow:0 0 14px rgba(79,224,255,.8);transition:width .8s ease}
+  .rein.ok i{background:linear-gradient(90deg,#17a06b,var(--ok-hi));box-shadow:0 0 14px rgba(57,255,166,.7)}
+  .rein.var i{background:linear-gradient(90deg,#a3790c,var(--var));box-shadow:0 0 14px rgba(255,207,82,.6)}
+  .rein.hae i{background:linear-gradient(90deg,#a3113f,var(--hae));box-shadow:0 0 14px rgba(255,61,120,.7)}
 
   /* straumur */
   .straumur{max-height:186px;overflow:auto;display:flex;flex-direction:column;gap:2px}
-  .straumur div{font-size:10.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .straumur div{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .straumur .kl{color:var(--cy2)}
-  .straumur .ok{color:var(--ok)} .straumur .vara{color:var(--var)} .straumur .hae{color:var(--hae)}
+  .straumur .ok{color:var(--ok-hi)} .straumur .vara{color:var(--var)} .straumur .hae{color:var(--hae)}
 
   /* miðjan */
   /* Hnötturinn á efri hlutann, stjórntækin neðst (flex-end) — ekkert liggur
      ofan á miðjunni. Striginn teiknar miðju hnattarins í 42% hæð. */
-  .kjarni{border:1px solid var(--cy-dim);position:relative;min-height:520px;
+  .kjarni{border:1px solid var(--cy);position:relative;min-height:520px;
     display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
-    background:radial-gradient(circle at 50% 40%,rgba(29,127,168,.16),transparent 62%)}
+    background:radial-gradient(circle at 50% 40%,rgba(42,158,201,.22),rgba(1,4,10,.4) 62%)}
   #kjarna-canvas{position:absolute;inset:0;width:100%;height:100%}
+  #rg-hringur{display:none;position:absolute;left:50%;top:37%;transform:translate(-50%,-50%);pointer-events:none;z-index:0}
+  html[data-thema="ragnarok"] #rg-hringur{display:block}
   .kjarni>.malrofi{position:absolute;top:10px;right:10px;z-index:3}
   .mid{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;
     gap:10px;padding:12px 16px 16px;width:100%}
   #hnappur{width:96px;height:96px;border-radius:50%;cursor:pointer;
-    background:radial-gradient(circle at 50% 40%,rgba(79,216,255,.24),rgba(2,12,25,.85));
-    border:1px solid var(--cy);color:var(--cy);font:inherit;font-size:10.5px;letter-spacing:.2em;
+    background:radial-gradient(circle at 50% 40%,rgba(79,224,255,.3),rgba(1,4,10,.9));
+    border:1px solid var(--cy-hi);color:var(--cy-hi);font:inherit;font-size:12px;letter-spacing:.2em;
     text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-    box-shadow:0 0 34px rgba(79,216,255,.3),inset 0 0 28px rgba(79,216,255,.16)}
+    box-shadow:0 0 40px rgba(79,224,255,.45),inset 0 0 28px rgba(79,224,255,.22)}
   #hnappur .ic{font-size:25px}
-  #hnappur.on{border-color:var(--hae);color:var(--hae);
-    box-shadow:0 0 46px rgba(255,90,110,.45),inset 0 0 30px rgba(255,90,110,.2)}
-  .heyri{font-size:10.5px;letter-spacing:.2em;color:var(--ink3);text-transform:uppercase;min-height:14px}
+  #hnappur.on{border-color:var(--hae);color:#fff;
+    box-shadow:0 0 54px rgba(255,61,120,.6),inset 0 0 30px rgba(255,61,120,.3)}
+  .heyri{font-size:12px;letter-spacing:.2em;color:var(--ink3);text-transform:uppercase;min-height:14px}
   .talid{max-width:560px;text-align:center;color:var(--ink);font-size:14px;letter-spacing:.02em;
     min-height:20px;line-height:1.5}
   .svar{max-width:600px;border:1px solid var(--cy-dim);padding:11px 14px;
@@ -163,7 +229,7 @@
   .svar b{color:var(--cy)}
   .malrofi{display:flex;gap:6px}
   .malrofi button{border:1px solid var(--cy-dim);background:transparent;color:var(--ink3);
-    font:inherit;font-size:10px;letter-spacing:.16em;padding:3px 10px;cursor:pointer;text-transform:uppercase}
+    font:inherit;font-size:11.5px;letter-spacing:.16em;padding:3px 10px;cursor:pointer;text-transform:uppercase}
   .malrofi button.on{border-color:var(--cy);color:var(--cy);box-shadow:0 0 12px rgba(79,216,255,.2) inset}
 
   /* ratsjá */
@@ -173,25 +239,25 @@
   /* markmið */
   .markmid{border:1px solid var(--cy-dim);margin-top:12px;padding:11px 14px;
     background:linear-gradient(180deg,rgba(79,216,255,.07),transparent)}
-  .mtitill{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.24em;
+  .mtitill{display:flex;justify-content:space-between;font-size:11.5px;letter-spacing:.24em;
     color:var(--cy2);text-transform:uppercase}
-  .mtala{font-size:31px;color:var(--cy);letter-spacing:.04em;margin:5px 0 2px;
-    text-shadow:0 0 20px rgba(79,216,255,.45);font-variant-numeric:tabular-nums}
-  .mtexti{color:var(--ink2);font-size:11px}
+  .mtala{font-size:31px;color:var(--cy-hi);letter-spacing:.04em;margin:5px 0 2px;
+    text-shadow:0 0 22px var(--cy);font-variant-numeric:tabular-nums}
+  .mtexti{color:var(--ink2);font-size:12px}
   .mrein{height:9px;background:rgba(79,216,255,.1);margin-top:9px;position:relative;overflow:hidden}
   .mrein i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--cy2),var(--cy));
     box-shadow:0 0 14px rgba(79,216,255,.55)}
   /* Prósentan situr yfir MIÐJUNNI en fyllingin nær aðeins 37% — dökkur texti
      hvarf því ofan í bakgrunninn. Ljós texti með skugga les á báðum hlutum. */
   .mrein span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    font-size:9px;letter-spacing:.2em;color:#eaf8ff;font-weight:700;
+    font-size:11px;letter-spacing:.2em;color:#eaf8ff;font-weight:700;
     text-shadow:0 0 6px rgba(2,16,25,.95),0 1px 2px rgba(2,16,25,.9)}
-  .mfotur{display:flex;justify-content:space-between;color:var(--ink3);font-size:10px;margin-top:5px;
+  .mfotur{display:flex;justify-content:space-between;color:var(--ink3);font-size:11.5px;margin-top:5px;
     letter-spacing:.1em}
 
   .villa{color:var(--hae)}
   a{color:var(--cy)}
-  .tenglar{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:10.5px;
+  .tenglar{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:12px;
     letter-spacing:.16em;text-transform:uppercase}
   .tenglar a{text-decoration:none;color:var(--ink3);border-bottom:1px solid transparent}
   .tenglar a:hover{color:var(--cy);border-color:var(--cy-dim)}
@@ -264,9 +330,9 @@
 .maelagrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .maelir{background:rgba(8,16,26,.5);border:1px solid #14283c;border-radius:9px;padding:5px 4px 7px;text-align:center}
 .maelir svg{width:100%;height:auto;display:block}
-.mlabel{font-size:10.5px;color:var(--ink3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mlabel{font-size:12px;color:var(--ink3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mval{font-size:13px;font-weight:800;letter-spacing:.02em}
-.mbase{font-size:9px;color:#5f7690;margin-top:-1px}
+.mbase{font-size:11px;color:#5f7690;margin-top:-1px}
 
 #velarrymi{position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:40;
   font-size:12.5px;font-weight:600;letter-spacing:.03em;color:#8fc4f0;text-decoration:none;
@@ -285,10 +351,10 @@
 .sfr-rod{display:grid;grid-template-columns:22px minmax(70px,92px) 1fr;gap:6px;align-items:baseline;padding:5px 0;border-bottom:1px solid rgba(90,190,255,.06)}
 .sfr-e{font-size:13px;text-align:center}
 .sfr-n{font-size:12px;font-weight:700;color:#cfe6ff;white-space:nowrap}
-.sfr-r{font-size:10.5px;color:#6fa9cf;line-height:1.35}
-.sfr-fot{margin-top:7px;font-size:9.5px;letter-spacing:.04em;color:#4d84ad;text-align:center;line-height:1.45}
+.sfr-r{font-size:12px;color:#6fa9cf;line-height:1.35}
+.sfr-fot{margin-top:7px;font-size:11.5px;letter-spacing:.04em;color:#4d84ad;text-align:center;line-height:1.45}
 .sfr-hop{border:1px solid rgba(79,216,255,.12);margin:8px 0 0;padding:0 8px 4px;background:rgba(79,216,255,.03)}
-.sfr-hop>summary{cursor:pointer;list-style:none;padding:8px 2px;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--cy2);font-weight:700}
+.sfr-hop>summary{cursor:pointer;list-style:none;padding:8px 2px;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--cy2);font-weight:700}
 .sfr-hop>summary::-webkit-details-marker{display:none}
 .sfr-hop>summary::after{content:" ▾";color:var(--ink3)}
 .sfr-hop:not([open])>summary::after{content:" ▸"}
@@ -296,33 +362,83 @@
 .sfr-rod.sfr-dim .sfr-r{color:#6fa9cf}
 .sfr-rod.sfr-vl{border-left:2px solid var(--var);padding-left:5px;margin-left:-7px}
 /* Sérfræðinga-staðan úr /data/agentar-stada.json (16.10.2026): síðast skrifað · skrif · merki */
-.sfr-meta{display:block;font-size:9.5px;letter-spacing:.04em;color:var(--ink3);margin-top:2px;line-height:1.5}
+.sfr-meta{display:block;font-size:11.5px;letter-spacing:.04em;color:var(--ink3);margin-top:2px;line-height:1.5}
 .sfr-meta time{font-variant-numeric:tabular-nums}
 .sfr-meta .sfr-heim{opacity:.75}
-.sfr-merki{font-style:normal;font-size:9px;vertical-align:1px}
+.sfr-merki{font-style:normal;font-size:11px;vertical-align:1px}
 .sfr-rod.sfr-raud .sfr-n{color:var(--hae)}
 .sfr-rod.sfr-gul .sfr-n{color:var(--var)}
 .sfr-rod.sfr-hvit .sfr-n,.sfr-rod.sfr-hvit .sfr-r{opacity:.6}
 .sfr-samtala{font-weight:400;letter-spacing:.06em;text-transform:none;color:var(--ink3);margin-left:4px}
 .sfr-vilt{color:var(--var)}
 .kveikjur{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.kveikjur span{border:1px solid var(--cy-dim);padding:2px 7px;font-size:10px;color:var(--ink2);letter-spacing:.04em}
+.kveikjur span{border:1px solid var(--cy-dim);padding:2px 7px;font-size:11.5px;color:var(--ink2);letter-spacing:.04em}
 .huntlisti{margin-top:10px}
 .huntlisti details{border:1px solid var(--cy-dim);margin:6px 0;padding:0;background:rgba(79,216,255,.04)}
-.huntlisti summary{cursor:pointer;padding:8px 10px;font-size:10.5px;color:var(--ink2);display:flex;gap:8px;align-items:center}
+.huntlisti summary{cursor:pointer;padding:8px 10px;font-size:12px;color:var(--ink2);display:flex;gap:8px;align-items:center}
 .huntlisti summary b{color:var(--cy);margin-left:auto;font-variant-numeric:tabular-nums}
-.huntlisti ul{margin:0;padding:0 12px 10px 28px;font-size:11px;color:var(--ink);line-height:1.45}
-.huntlisti .ath{padding:0 12px 10px;font-size:10px;color:var(--ink3);line-height:1.4}
+.huntlisti ul{margin:0;padding:0 12px 10px 28px;font-size:12px;color:var(--ink);line-height:1.45}
+.huntlisti .ath{padding:0 12px 10px;font-size:11.5px;color:var(--ink3);line-height:1.4}
 
 .veidikort{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:8px;margin-top:6px}
-.veidikort-heiti{margin:14px 0 4px;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3)}
+.veidikort-heiti{margin:14px 0 4px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3)}
 .vkort{border:1px solid var(--cy-dim);padding:8px 10px;background:rgba(79,216,255,.05)}
 .vkort.jakt{border-color:rgba(255,179,64,.38);background:rgba(255,179,64,.05)}
-.vkort h3{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin:0 0 4px;font-weight:600}
-.vkort .big{font-size:22px;color:var(--cy);font-variant-numeric:tabular-nums;letter-spacing:.02em}
-.vkort .dlt{font-size:11px;margin-left:6px;font-weight:700}
+.vkort h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin:0 0 4px;font-weight:600}
+.vkort .big{font-size:22px;color:var(--cy-hi);font-variant-numeric:tabular-nums;letter-spacing:.02em;text-shadow:0 0 10px rgba(79,224,255,.4)}
+.vkort .dlt{font-size:12px;margin-left:6px;font-weight:700}
 .vkort .dlt.good{color:var(--ok)} .vkort .dlt.bad{color:var(--hae)} .vkort .dlt.zero{color:var(--ink3)}
-.vkort .base{font-size:9px;color:var(--ink3);margin-top:3px;line-height:1.35}
+.vkort .base{font-size:11px;color:var(--ink3);margin-top:3px;line-height:1.35}
+
+/* ── Skotmarkalistar (17.12.2026, Agnar: „opnaðu þau svo ég sjái hvað er verið að tala um") ──────────────────────────
+   Fimm kort á Meginmarkmiði (Skoðuð en engin skýrsla · Rukkuð án skýrslu · Gleymd félög · Skýrsla án reiknings ·
+   Reikningur án skýrslu) opna yfirlag með félögunum/stöðunum á bak við töluna. Raðirnar og ástæðutextinn koma úr
+   /js/veidi-listar.js. Stærðir viljandi stærri en annars staðar á síðunni: síðan er oft í 65 % síðuzoomi í appinu. */
+.vkort.klikk{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:rgba(79,224,255,.2)}
+.vkort.klikk:hover{border-color:var(--cy)}
+.vkort.klikk:focus-visible{outline:2px solid var(--cy-hi);outline-offset:2px}
+.vkort .opna{margin-top:5px;font-size:12px;letter-spacing:.04em;color:var(--cy);font-weight:700}
+.vl-bak{position:fixed;inset:0;z-index:100060;display:flex;justify-content:center;background:rgba(0,3,8,.92)}
+.vl-bak[hidden]{display:none}
+.vl{--vl-bg:#030d19;--vl-rod:#071a2e;--vl-lina:#2f7099;width:100%;max-width:780px;height:100%;min-height:0;display:flex;flex-direction:column;
+  background:var(--vl-bg);color:var(--ink);border-left:1px solid var(--vl-lina);border-right:1px solid var(--vl-lina);
+  padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+.vl-haus{flex:none;display:flex;align-items:flex-start;gap:10px;padding:12px 12px 10px;border-bottom:1px solid var(--vl-lina)}
+.vl-tit{flex:1;min-width:0}
+.vl-tit h2{margin:0;font-size:19px;line-height:1.25;letter-spacing:.02em;font-weight:700;color:#fff;text-transform:none;overflow-wrap:anywhere}
+.vl-undir{margin-top:4px;font-size:14px;line-height:1.4;color:var(--ink2)}
+.vl-undir b{color:var(--cy-hi);font-variant-numeric:tabular-nums;font-size:16px}
+.vl-loka{flex:none;width:52px;height:52px;padding:0;border:1px solid var(--vl-lina);background:var(--vl-rod);color:var(--ink);
+  font-size:24px;line-height:1;border-radius:10px;cursor:pointer;touch-action:manipulation}
+.vl-loka:hover,.vl-loka:focus-visible{border-color:var(--cy);outline:none}
+.vl-skyring{flex:none;margin:0;padding:8px 12px 4px;font-size:14px;line-height:1.45;color:var(--ink2)}
+.vl-ath{flex:none;margin:6px 12px 2px;padding:8px 10px;border:1px solid rgba(255,179,64,.55);background:rgba(255,179,64,.09);
+  color:var(--var);font-size:14px;line-height:1.45}
+.vl-efni{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 12px 32px}
+.vl-listi{list-style:none;margin:0;padding:0}
+.vl-rod{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;min-height:76px;padding:10px 0;
+  border-top:1px solid rgba(79,216,255,.18)}
+.vl-rod:first-child{border-top:0}
+.vl-rod.an-tengils{grid-template-columns:minmax(0,1fr)}
+.vl-txt{min-width:0}
+.vl-nafn{font-size:17px;font-weight:700;line-height:1.3;color:#fff;overflow-wrap:anywhere}
+.vl-kt{display:inline-block;margin-left:4px;font-family:var(--mono);font-size:14px;font-weight:500;color:var(--ink2);white-space:nowrap}
+.vl-astaeda{margin-top:3px;font-size:15.5px;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+.vl-auka{margin-top:2px;font-size:14px;line-height:1.4;color:var(--ink3);overflow-wrap:anywhere}
+.vl-opna,.vl-takki{display:inline-flex;align-items:center;justify-content:center;min-width:76px;min-height:48px;padding:0 14px;
+  border:1px solid var(--cy-dim);background:rgba(79,216,255,.1);color:var(--cy);font-weight:700;font-size:14px;line-height:1.2;font-family:inherit;
+  text-decoration:none;border-radius:10px;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.vl-opna:hover,.vl-opna:focus-visible,.vl-takki:hover,.vl-takki:focus-visible{border-color:var(--cy);color:var(--cy-hi);outline:none}
+.vl-stada{padding:22px 4px;font-size:16px;line-height:1.5;color:var(--ink)}
+.vl-stada.villa{color:var(--var)}
+.vl-stada p{margin:0 0 12px}
+html.vl-opid,html.vl-opid body{overflow:hidden}
+body:has(.vl-bak:not([hidden])) #jvt-launch,body:has(.vl-bak:not([hidden])) #jvt-panel{display:none!important}
+html[data-thema="ragnarok"] .vl{--vl-bg:#0a0a0a;--vl-rod:#141414;--vl-lina:rgba(201,160,74,.5)}
+html[data-thema="ragnarok"] .vl-tit h2,html[data-thema="ragnarok"] .vl-nafn{color:#fff3cf}
+html[data-thema="ragnarok"] .vl-rod{border-top-color:rgba(201,160,74,.25)}
+html[data-thema="ragnarok"] .vl-opna,html[data-thema="ragnarok"] .vl-takki{background:rgba(246,220,149,.08);border-color:rgba(201,160,74,.5)}
+html[data-thema="ragnarok"] .vkort .opna{color:#f6dc95}
 
 .sfr-rod.sfr-cw{border-left:2px solid #3ecf8e;padding-left:5px;margin-left:-7px}
 
@@ -330,8 +446,8 @@
 .on-haus{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
 .on-tala{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .on-tala.heilt{color:var(--ok)} .on-tala.brotid{color:var(--litur-rautt,#ff8f6b)}
-.on-undir{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
-.on-stodnad{margin-left:auto;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+.on-undir{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.on-stodnad{margin-left:auto;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
   color:var(--litur-gult,#ffb84d);border:1px solid rgba(255,184,77,.4);padding:2px 6px}
 .on-rod{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid rgba(79,216,255,.08)}
 .on-rod:first-of-type{border-top:0}
@@ -339,17 +455,17 @@
 .on-dot.graent{background:var(--ok);box-shadow:0 0 6px var(--ok)}
 .on-dot.rautt{background:var(--litur-rautt,#ff8f6b);box-shadow:0 0 8px var(--litur-rautt,#ff8f6b)}
 .on-dot.villa{background:var(--litur-gult,#ffb84d);box-shadow:0 0 6px var(--litur-gult,#ffb84d)}
-.on-nafn{font-size:11px;color:var(--ink);font-weight:700;letter-spacing:.02em}
-.on-msg{font-size:11px;color:var(--ink2);line-height:1.45;margin-top:2px;word-break:break-word}
+.on-nafn{font-size:12px;color:var(--ink);font-weight:700;letter-spacing:.02em}
+.on-msg{font-size:12px;color:var(--ink2);line-height:1.45;margin-top:2px;word-break:break-word}
 .on-tenglar{margin-top:4px;display:flex;flex-wrap:wrap;gap:6px}
 /* Tengill beint i kodann sem a ad laga - thad er munurinn a yfirlitsbladi og verkfaeri. */
-.on-tengill{font-size:10px;letter-spacing:.04em;color:var(--cy);text-decoration:none;
+.on-tengill{font-size:11.5px;letter-spacing:.04em;color:var(--cy);text-decoration:none;
   border:1px solid rgba(79,216,255,.3);padding:1px 6px;background:rgba(79,216,255,.06)}
 .on-tengill:hover{background:rgba(79,216,255,.18);color:#fff}
-.on-graen-listi{margin-top:9px;font-size:10px;color:var(--ink3);line-height:1.6;
+.on-graen-listi{margin-top:9px;font-size:11.5px;color:var(--ink3);line-height:1.6;
   letter-spacing:.03em;border-top:1px solid rgba(79,216,255,.08);padding-top:7px}
 .on-graen-listi b{color:var(--ok);font-weight:700}
-.sfr-badge{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.02em;color:#0a3d28;background:#3ecf8e;border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}
+.sfr-badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.02em;color:#0a3d28;background:#3ecf8e;border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}
 @media(max-width:640px){
   .sfr-rod{grid-template-columns:24px 1fr;gap:2px 8px;padding:8px 0}
   .sfr-n{grid-column:2;grid-row:1;white-space:normal}
@@ -369,10 +485,10 @@
     overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .utlitsrod::-webkit-scrollbar{display:none}
   .utlitsrod .em{display:none}
-  .utlitsrod .ubtn,.utlitsrod #velarrymi{order:1;position:static;transform:none;flex:1 0 auto;
+  .utlitsrod .ubtn,.utlitsrod #velarrymi,.utlitsrod .tskra{order:1;position:static;transform:none;flex:1 0 auto;
     display:inline-flex;align-items:center;justify-content:center;height:44px;min-height:44px;min-width:44px;padding:0 6px;
     font-size:12px;letter-spacing:.01em;line-height:1;white-space:nowrap;text-decoration:none;border-radius:10px}
-  .utlitsrod #velarrymi{order:2}
+  .utlitsrod #velarrymi,.utlitsrod .tskra{order:2}
   .utlitsrod #spjaldval,.utlitsrod #fskjar{position:static;top:auto;transform:none;flex:0 0 40px;width:40px;min-width:40px;height:44px;
     padding:0;font-size:17px;border-radius:10px}
   .utlitsrod #spjaldval{order:3}
@@ -397,7 +513,7 @@
   .an-ov .an-bs-top{padding:8px 12px 10px;gap:6px 10px}
   .an-ov .an-bs-top .tab{order:1;margin:0 6px 0 auto;min-width:44px;min-height:40px;padding:0;justify-content:center}
   .an-ov .an-bs-f{order:2;flex:1 1 100%;margin-left:0;gap:6px}
-  .an-ov .an-bs-f .gw{flex:0 0 auto;min-height:40px;padding:0 6px;font-size:10.5px;display:inline-flex;align-items:center;justify-content:center}
+  .an-ov .an-bs-f .gw{flex:0 0 auto;min-height:40px;padding:0 6px;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
   /* Raddir-takkinn (fljótandi, z-index efstur) lá yfir skýringartexta Biðstofunnar neðst */
   body:has(.an-ov:not([hidden])) #jvt-launch,body:has(.an-ov:not([hidden])) #jvt-panel{display:none!important}
 }
@@ -406,7 +522,7 @@
    Sömu gögn og Kerfis-vitals teljast úr — ekkert aukakall. Hópur með eitthvað rautt/gult opnast
    sjálfur; heill hópur er samanbrotinn svo spjaldið verði ekki 20 kort á hæð. */
 .tg-hop{border:1px solid rgba(79,216,255,.12);margin:8px 0 0;padding:0 8px 6px;background:rgba(79,216,255,.03)}
-.tg-hop>summary{cursor:pointer;list-style:none;padding:8px 2px;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+.tg-hop>summary{cursor:pointer;list-style:none;padding:8px 2px;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
   color:var(--cy2);font-weight:700;display:flex;gap:8px;align-items:baseline}
 .tg-hop>summary::-webkit-details-marker{display:none}
 .tg-hop>summary b{margin-left:auto;color:var(--ink3);font-weight:600;letter-spacing:.06em;white-space:nowrap}
@@ -421,15 +537,15 @@
 .raudt .tg-led{background:var(--hae);box-shadow:0 0 8px var(--hae)}
 .graat .tg-led{background:var(--ink3);box-shadow:none}
 .tg-nafn{font-size:12px;font-weight:700;color:var(--ink);letter-spacing:.02em;min-width:0;overflow-wrap:anywhere}
-.tg-undir{font-size:10px;color:var(--ink3);margin-top:2px;overflow-wrap:anywhere}
-.tg-stada{font-size:11px;color:var(--ink2);margin-top:5px;line-height:1.45;overflow-wrap:anywhere}
-.tg-meta{font-size:9.5px;color:var(--ink3);margin-top:3px}
-.tg-hvernig{margin-top:7px;border:1px solid rgba(79,216,255,.14);background:rgba(2,8,20,.6);font-size:10.5px;line-height:1.55;color:var(--ink2)}
-.tg-hvernig>summary{cursor:pointer;padding:5px 9px;font-size:9.5px;letter-spacing:.08em;color:var(--ink3)}
+.tg-undir{font-size:11.5px;color:var(--ink3);margin-top:2px;overflow-wrap:anywhere}
+.tg-stada{font-size:12px;color:var(--ink2);margin-top:5px;line-height:1.45;overflow-wrap:anywhere}
+.tg-meta{font-size:11.5px;color:var(--ink3);margin-top:3px}
+.tg-hvernig{margin-top:7px;border:1px solid rgba(79,216,255,.14);background:rgba(2,8,20,.6);font-size:12px;line-height:1.55;color:var(--ink2)}
+.tg-hvernig>summary{cursor:pointer;padding:5px 9px;font-size:11.5px;letter-spacing:.08em;color:var(--ink3)}
 .tg-hvernig>div{padding:0 9px 8px;overflow-wrap:anywhere}
-.tg-hvernig code{color:var(--cy);font-size:10px}
+.tg-hvernig code{color:var(--cy);font-size:11.5px}
 .tg-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.tg-btn{font:inherit;font-size:10.5px;letter-spacing:.04em;color:var(--ink2);background:transparent;border:1px solid var(--cy-dim);
+.tg-btn{font:inherit;font-size:12px;letter-spacing:.04em;color:var(--ink2);background:transparent;border:1px solid var(--cy-dim);
   padding:4px 9px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;min-height:28px}
 .tg-btn:hover{border-color:var(--cy);color:var(--cy)}
 .tg-btn[disabled]{opacity:.55;cursor:progress}
@@ -444,7 +560,7 @@
 .rg-bar,.rg-protokoll,.rg-knapp{display:none}
 .utlitsrod .em,.svidrod .em{font-style:normal}
 .kjarni>.thema-horn{position:absolute;top:10px;left:10px;z-index:3}
-#thema-rofi{border:1px solid var(--cy-dim);background:transparent;color:var(--ink3);font:inherit;font-size:10px;
+#thema-rofi{border:1px solid var(--cy-dim);background:transparent;color:var(--ink3);font:inherit;font-size:11.5px;
   letter-spacing:.16em;padding:3px 10px;cursor:pointer;text-transform:uppercase}
 #thema-rofi:hover{border-color:var(--cy);color:var(--cy)}
 @keyframes rg-flokt{0%,92%,100%{opacity:1}93%{opacity:.4}95%{opacity:1}97%{opacity:.6}}
@@ -452,9 +568,9 @@
 
 html[data-thema="ragnarok"]{
   --bg:#020202; --bg2:#080808;
-  --cy:#f6dc95; --cy2:#e6b04a; --cy-dim:rgba(201,160,74,.35);
+  --cy:#f6dc95; --cy-hi:#fff3cf; --cy2:#e6b04a; --cy-dim:rgba(201,160,74,.35);
   --ink:#f3e4bf; --ink2:#bf9a5d; --ink3:#9c7a45;
-  --ok:#f6dc95; --var:#ffb27a; --hae:#ff5a36;
+  --ok:#f6dc95; --ok-hi:#fff3cf; --var:#ffb27a; --hae:#ff5a36;
   --mono:'Chakra Petch',ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   /* litir sem JS setur í inline-stíl sem var(--litur-…, klassískur litur) */
   --litur-graent:#f6dc95; --litur-gult:#ffb27a; --litur-rautt:#ff6a3d; --litur-thagg:#e6b04a; --litur-dauft:#9c7a45;
@@ -539,10 +655,10 @@ html[data-thema="ragnarok"] .malrofi button.on{background:linear-gradient(180deg
 html[data-thema="ragnarok"] .nbtn{min-height:44px;padding:0 18px;font-size:13px;letter-spacing:.02em}
 html[data-thema="ragnarok"] .notandarod{gap:8px;margin-top:12px}
 html[data-thema="ragnarok"] .malrofi{gap:6px}
-html[data-thema="ragnarok"] .malrofi button{min-height:36px;padding:0 14px;font-size:11px;letter-spacing:.16em}
+html[data-thema="ragnarok"] .malrofi button{min-height:36px;padding:0 14px;font-size:12px;letter-spacing:.16em}
 html[data-thema="ragnarok"] .kjarni>.malrofi{top:14px;right:16px}
 html[data-thema="ragnarok"] .kjarni>.thema-horn{top:14px;left:16px}
-html[data-thema="ragnarok"] #thema-rofi{min-height:36px;padding:0 14px;font-size:11px;letter-spacing:.16em}
+html[data-thema="ragnarok"] #thema-rofi{min-height:36px;padding:0 14px;font-size:12px;letter-spacing:.16em}
 html[data-thema="ragnarok"] #perf-btn,
 html[data-thema="ragnarok"] #on-btn{width:24px;height:22px;padding:0;font-size:12px;line-height:1;color:#f6dc95;cursor:pointer;vertical-align:middle}
 
@@ -579,11 +695,11 @@ html[data-thema="ragnarok"] .rg-bar{display:block;width:100%;height:7px;margin-t
     linear-gradient(180deg,#fff0c0 0%,#c9982f 30%,#6e4a12 55%,#b8862c 80%,#3e2a0c 100%);
   box-shadow:0 1px 0 rgba(255,240,200,.35) inset,0 2px 6px rgba(0,0,0,.8)}
 html[data-thema="ragnarok"] .rg-protokoll{display:flex;justify-content:space-between;align-items:center;gap:12px;
-  margin-top:8px;font-size:9px;font-weight:700;letter-spacing:.16em;color:#e6b04a;white-space:nowrap}
+  margin-top:8px;font-size:11px;font-weight:700;letter-spacing:.16em;color:#e6b04a;white-space:nowrap}
 html[data-thema="ragnarok"] .rg-armed{padding:1px 6px;border:1px solid #e6b04a;color:#fff1c4}
-html[data-thema="ragnarok"] .undirmerki{margin-top:8px;font-size:10px;letter-spacing:.24em;color:#bf9a5d}
+html[data-thema="ragnarok"] .undirmerki{margin-top:8px;font-size:11.5px;letter-spacing:.24em;color:#bf9a5d}
 html[data-thema="ragnarok"] .pillur{gap:8px;margin-top:14px}
-html[data-thema="ragnarok"] .p{border:1px solid transparent;border-radius:1px;padding:5px 10px;font-size:10px;letter-spacing:.18em;color:#d3ac66;
+html[data-thema="ragnarok"] .p{border:1px solid transparent;border-radius:1px;padding:5px 10px;font-size:11.5px;letter-spacing:.18em;color:#d3ac66;
   background:linear-gradient(#161616,#161616) padding-box,var(--rg-dauft);box-shadow:none}
 html[data-thema="ragnarok"] .p.on{color:#ffe9b8;background:linear-gradient(#161616,#161616) padding-box,linear-gradient(135deg,#f3dc9c,#8f6a22,#e7c66f) border-box}
 html[data-thema="ragnarok"] .p.vara{color:#ffc494;background:linear-gradient(#1a0c06,#1a0c06) padding-box,linear-gradient(135deg,#ffb26b,#8a3d10,#ff9a4a) border-box;animation:rg-blikk 2.4s ease-in-out infinite}
@@ -591,15 +707,15 @@ html[data-thema="ragnarok"] .p.hae{color:#ffb09a;background:linear-gradient(#1f0
 html[data-thema="ragnarok"] .klukka .t{font-size:36px;line-height:1;font-weight:600;letter-spacing:.12em;margin-top:4px;text-shadow:none;
   background:linear-gradient(180deg,#fff6d8 0%,#f3d582 40%,#b3832f 58%,#ffe9b0 80%,#d1a13a 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(255,200,90,.45))}
-html[data-thema="ragnarok"] .klukka .d{margin-top:6px;font-size:10px;letter-spacing:.26em;color:#bf9a5d}
+html[data-thema="ragnarok"] .klukka .d{margin-top:6px;font-size:11.5px;letter-spacing:.26em;color:#bf9a5d}
 
 /* spjöldin og mælistikurnar (gagnaleiðslur, vitals) */
-html[data-thema="ragnarok"] .spjald>h2{font-size:10px;letter-spacing:.3em;color:#f6dc95;margin-bottom:10px}
+html[data-thema="ragnarok"] .spjald>h2{font-size:11.5px;letter-spacing:.3em;color:#f6dc95;margin-bottom:10px}
 html[data-thema="ragnarok"] .spjald>h2::before{width:7px;height:7px;background:linear-gradient(135deg,#fff1c4,#b8862c);box-shadow:0 0 6px rgba(255,210,120,.7)}
 html[data-thema="ragnarok"] .spjald>h2 span{color:#9c7a45}
 html[data-thema="ragnarok"] .maelir{border:1px solid transparent;border-radius:2px;padding:8px 10px 10px;text-align:left;background:var(--rg-innri),var(--rg-kort)}
 html[data-thema="ragnarok"] .maelagrid .maelir{padding:6px 4px 8px;text-align:center}
-html[data-thema="ragnarok"] .maelir .lina{font-size:10px;letter-spacing:.14em;color:#f3e4bf}
+html[data-thema="ragnarok"] .maelir .lina{font-size:11.5px;letter-spacing:.14em;color:#f3e4bf}
 html[data-thema="ragnarok"] .maelir .lina b{color:#f6dc95}
 html[data-thema="ragnarok"] .rein{height:5px;margin-top:6px;background:#161616}
 html[data-thema="ragnarok"] .rein i,
@@ -626,7 +742,7 @@ html[data-thema="ragnarok"] .kveikjur span{border-color:rgba(201,160,74,.35);col
 
 /* kjarninn og TALA-hnappurinn — eldhringurinn sjálfur er teiknaður á striga (RgKjarni) */
 html[data-thema="ragnarok"] .mid{gap:14px;padding:12px 16px 22px}
-html[data-thema="ragnarok"] .heyri{font-size:10px;letter-spacing:.3em;color:#bf9a5d}
+html[data-thema="ragnarok"] .heyri{font-size:11.5px;letter-spacing:.3em;color:#bf9a5d}
 html[data-thema="ragnarok"] .talid{color:#f3e4bf}
 html[data-thema="ragnarok"] .svar{border:1px solid transparent;border-radius:2px;background:var(--rg-innri),var(--rg-kort);color:#f3e4bf}
 html[data-thema="ragnarok"] .svar b{color:#f6dc95}
@@ -651,7 +767,7 @@ html[data-thema="ragnarok"] .svidsvar{color:#bf9a5d}
 html[data-thema="ragnarok"] .svidsvar b{color:#f6dc95}
 
 /* meginmarkmið, veiðikortin og hunt-listarnir */
-html[data-thema="ragnarok"] .mtitill{font-size:10px;letter-spacing:.3em;color:#f6dc95}
+html[data-thema="ragnarok"] .mtitill{font-size:11.5px;letter-spacing:.3em;color:#f6dc95}
 html[data-thema="ragnarok"] .mtala{font-size:30px;font-weight:600;line-height:1.1;margin:10px 0 4px;text-shadow:none;
   background:var(--rg-gulltala);-webkit-background-clip:text;background-clip:text;color:transparent}
 html[data-thema="ragnarok"] .mtexti{color:#bf9a5d}
@@ -659,18 +775,18 @@ html[data-thema="ragnarok"] .mrein{height:9px;background:#161616}
 html[data-thema="ragnarok"] .mrein i{background:var(--rg-gullrein);box-shadow:0 0 10px rgba(255,210,120,.6)}
 html[data-thema="ragnarok"] .mrein span{color:#fff6d8;text-shadow:0 0 6px rgba(0,0,0,.95),0 1px 2px rgba(0,0,0,.9)}
 html[data-thema="ragnarok"] .mfotur{color:#9c7a45}
-html[data-thema="ragnarok"] .veidikort-heiti{font-size:9px;letter-spacing:.16em;color:#9c7a45}
+html[data-thema="ragnarok"] .veidikort-heiti{font-size:11px;letter-spacing:.16em;color:#9c7a45}
 html[data-thema="ragnarok"] .vkort{border:1px solid transparent;border-radius:2px;padding:10px 10px 12px;background:var(--rg-innri),var(--rg-kort)}
 html[data-thema="ragnarok"] .vkort.jakt{background:var(--rg-innri),linear-gradient(135deg,#a8561a,#1a1a1a 45%,#7a3a0c) border-box}
-html[data-thema="ragnarok"] .vkort h3{font-size:8.5px;letter-spacing:.14em;line-height:1.4;color:#bf9a5d}
+html[data-thema="ragnarok"] .vkort h3{font-size:10.5px;letter-spacing:.14em;line-height:1.4;color:#bf9a5d}
 html[data-thema="ragnarok"] .vkort .big{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin-top:4px}
 html[data-thema="ragnarok"] .vkort .big .tala{font-size:26px;font-weight:600;line-height:1;
   background:var(--rg-gulltala);-webkit-background-clip:text;background-clip:text;color:transparent}
-html[data-thema="ragnarok"] .vkort .dlt{margin-left:0;font-size:10px;font-weight:500;padding:2px 6px;border-radius:1px}
+html[data-thema="ragnarok"] .vkort .dlt{margin-left:0;font-size:11.5px;font-weight:500;padding:2px 6px;border-radius:1px}
 html[data-thema="ragnarok"] .vkort .dlt.good{background:rgba(201,160,74,.18);color:#f6dc95}
 html[data-thema="ragnarok"] .vkort .dlt.bad{background:rgba(216,112,42,.2);color:#ffb27a}
 html[data-thema="ragnarok"] .vkort .dlt.zero{background:rgba(120,100,60,.14);color:#9c7a45}
-html[data-thema="ragnarok"] .vkort .base{font-size:8.5px;color:#9c7a45;margin-top:6px}
+html[data-thema="ragnarok"] .vkort .base{font-size:10.5px;color:#9c7a45;margin-top:6px}
 html[data-thema="ragnarok"] .huntlisti details{border:1px solid transparent;border-radius:2px;background:var(--rg-innri),var(--rg-kort)}
 html[data-thema="ragnarok"] .huntlisti summary{color:#bf9a5d;letter-spacing:.1em}
 html[data-thema="ragnarok"] .huntlisti summary b{color:#f6dc95}
@@ -680,16 +796,16 @@ html[data-thema="ragnarok"] .huntlisti .ath{color:#9c7a45}
 /* öryggisnetið */
 html[data-thema="ragnarok"] .on-tala{font-size:30px;font-weight:600}
 html[data-thema="ragnarok"] .on-tala.heilt .tala{background:var(--rg-gulltala);-webkit-background-clip:text;background-clip:text;color:transparent}
-html[data-thema="ragnarok"] .on-undir{font-size:9px;letter-spacing:.1em;color:#bf9a5d}
+html[data-thema="ragnarok"] .on-undir{font-size:11px;letter-spacing:.1em;color:#bf9a5d}
 html[data-thema="ragnarok"] .on-stodnad{color:#ffb27a;border-color:rgba(255,178,122,.4)}
 html[data-thema="ragnarok"] .on-rod{border-top-color:rgba(201,160,74,.12);padding:8px 0}
 html[data-thema="ragnarok"] .on-dot{width:8px;height:8px;flex-basis:8px}
 html[data-thema="ragnarok"] .on-dot.graent{background:linear-gradient(135deg,#fff1c4,#b8862c);box-shadow:0 0 6px rgba(255,210,120,.7)}
 html[data-thema="ragnarok"] .on-nafn{font-size:12px;font-weight:500;color:#f6dc95}
-html[data-thema="ragnarok"] .on-msg{font-size:10.5px;line-height:1.6;color:#bf9a5d}
+html[data-thema="ragnarok"] .on-msg{font-size:12px;line-height:1.6;color:#bf9a5d}
 html[data-thema="ragnarok"] .on-tengill{color:#ffcf6a;border-color:rgba(255,207,106,.3);background:rgba(255,170,60,.06)}
 html[data-thema="ragnarok"] .on-tengill:hover{background:rgba(255,170,60,.18);color:#fff6d8}
-html[data-thema="ragnarok"] .on-graen-listi{color:#7d6238;border-top-color:rgba(201,160,74,.12);font-size:9.5px;line-height:1.8}
+html[data-thema="ragnarok"] .on-graen-listi{color:#7d6238;border-top-color:rgba(201,160,74,.12);font-size:11.5px;line-height:1.8}
 html[data-thema="ragnarok"] .on-graen-listi b{color:#f6dc95;font-weight:500}
 
 /* spjaldavalið og tenglarnir neðst (hættuborði eins og yfir valmyndinni í hönnuninni) */
@@ -709,7 +825,7 @@ html[data-thema="ragnarok"] .tenglar a:hover{color:#f6dc95;border-color:rgba(201
 
 /* tengingar — þjónustukortin eins og í hönnuninni: saumaður málmrammi, gullrönd til vinstri, glóandi ljós */
 html[data-thema="ragnarok"] .tg-hop{border:0;background:transparent;padding:0;margin:12px 0 0}
-html[data-thema="ragnarok"] .tg-hop>summary{font-size:10px;font-weight:500;letter-spacing:.3em;color:#bf9a5d;padding:6px 2px 2px}
+html[data-thema="ragnarok"] .tg-hop>summary{font-size:11.5px;font-weight:500;letter-spacing:.3em;color:#bf9a5d;padding:6px 2px 2px}
 html[data-thema="ragnarok"] .tg-hop>summary b{color:#9c7a45;font-weight:500;letter-spacing:.08em}
 html[data-thema="ragnarok"] .tg-kort{border:1.5px solid transparent;border-radius:2px;padding:12px 12px 12px 16px;margin-top:8px;overflow:hidden;
   background:var(--rg-innri),var(--rg-hnappmalmur);box-shadow:0 6px 18px rgba(0,0,0,.7)}
@@ -722,16 +838,16 @@ html[data-thema="ragnarok"] .gult .tg-led{background:radial-gradient(circle at 3
 html[data-thema="ragnarok"] .raudt .tg-led{background:radial-gradient(circle at 35% 35%,#ffd0c0,#ff5a36 60%,#7a1405);box-shadow:0 0 10px rgba(255,80,40,.9)}
 html[data-thema="ragnarok"] .graat .tg-led{background:radial-gradient(circle at 35% 35%,#bf9a5d,#4a3210);box-shadow:none}
 html[data-thema="ragnarok"] .tg-nafn{font-size:14px;font-weight:500;color:#f6dc95;letter-spacing:0}
-html[data-thema="ragnarok"] .tg-undir{font-size:10px;color:#9c7a45;margin-top:3px}
+html[data-thema="ragnarok"] .tg-undir{font-size:11.5px;color:#9c7a45;margin-top:3px}
 html[data-thema="ragnarok"] .tg-stada{font-size:12px;color:#f3e4bf;margin-top:8px}
-html[data-thema="ragnarok"] .tg-meta{font-size:9.5px;color:#9c7a45;margin-top:4px}
+html[data-thema="ragnarok"] .tg-meta{font-size:11.5px;color:#9c7a45;margin-top:4px}
 html[data-thema="ragnarok"] .tg-hvernig{margin-top:10px;border:1px solid rgba(201,160,74,.35);border-radius:1px;background:#050505;color:#d3ac66;line-height:1.6}
-html[data-thema="ragnarok"] .tg-hvernig>summary{color:#bf9a5d;letter-spacing:.14em;text-transform:uppercase;font-size:9px;padding:7px 10px}
+html[data-thema="ragnarok"] .tg-hvernig>summary{color:#bf9a5d;letter-spacing:.14em;text-transform:uppercase;font-size:11px;padding:7px 10px}
 html[data-thema="ragnarok"] .tg-hvernig>div{padding:0 10px 10px}
 html[data-thema="ragnarok"] .tg-hvernig code{color:#ffcf6a}
 html[data-thema="ragnarok"] .tg-acts{gap:8px;margin-top:10px}
 html[data-thema="ragnarok"] .tg-btn{min-height:36px;padding:0 12px;border:1px solid transparent;border-radius:2px;white-space:nowrap;
-  background:var(--rg-innri),var(--rg-hnappmalmur);color:#f3e4bf;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.02em}
+  background:var(--rg-innri),var(--rg-hnappmalmur);color:#f3e4bf;font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.02em}
 html[data-thema="ragnarok"] .tg-btn:hover{color:#fff1c4;box-shadow:0 0 14px rgba(255,200,90,.45)}
 
 html.embedded[data-thema="ragnarok"] .klukka .t{font-size:28px}
@@ -811,7 +927,7 @@ html.embedded[data-thema="ragnarok"] .klukka .t{font-size:28px}
         <!-- 16.10.2026: listinn kemur úr /data/agentar-stada.json (skrifað daglega af
              slokkvitaeki/tools/audit-agentar.cjs --json úr auto-sync-brunaholf.ps1). Kyrrstæði
              listinn hér fyrir neðan er BAKFALL — sýndur með „staða ekki sótt" falli sóknin. -->
-        <h2>Sérfræðingar <span id="sfr-teljari">26 á diski</span></h2>
+        <h2>Sérfræðingar <span id="sfr-teljari">sæki…</span></h2>
         <div id="sfr-efni">
         <details class="sfr-hop" open>
           <summary>Raddir á HUD · 18</summary>
@@ -869,7 +985,7 @@ html.embedded[data-thema="ragnarok"] .klukka .t{font-size:28px}
           <span>systkini-kt</span><span>fölsk staðreynd</span><span>röng join</span>
           <span>hits[0]</span><span>Tengireglan</span>
         </div>
-        <div class="ath" style="margin-top:8px;font-size:10px;color:var(--ink3);line-height:1.45">Þekkt: Plaza, Center/Pizzan, Hotel Grandi, Heimaleiga 293, Hlaðvarpinn, Steypustöðin 2026. Límsetning: <code>villuleit: sama mynstur og Plaza</code>. Sjá <code>docs/TRIGGERS.md</code>.</div>
+        <div class="ath" style="margin-top:8px;font-size:11.5px;color:var(--ink3);line-height:1.45">Þekkt: Plaza, Center/Pizzan, Hotel Grandi, Heimaleiga 293, Hlaðvarpinn, Steypustöðin 2026. Límsetning: <code>villuleit: sama mynstur og Plaza</code>. Sjá <code>docs/TRIGGERS.md</code>.</div>
       </div>
       <div class="spjald" data-spjald="krofur">
         <h2>Kröfur &amp; útistandandi <span id="kr-uppf">—</span></h2>
@@ -884,6 +1000,10 @@ html.embedded[data-thema="ragnarok"] .klukka .t{font-size:28px}
     <!-- ── miðja ── -->
     <div class="dalkur">
       <div class="kjarni">
+        <!-- Ragnarök: kjarnahringurinn úr Kjarna (<ragnarok-ring>, /js/ragnarok-ring.js) — Agnar 17.11.2026:
+             „færa þann sem er inn á kjarna inn á Golden Jarvis". Sést aðeins í Ragnarök-útliti; striginn teiknar
+             agnahnöttinn og kjarnann ofan á hann, en EKKI sína eigin hringumgjörð (RgKjarni.hringir) á meðan. -->
+        <ragnarok-ring id="rg-hringur" bearings density="0.5" aria-hidden="true"></ragnarok-ring>
         <canvas id="kjarna-canvas"></canvas>
         <!-- Málrofinn er STILLING → út í hornið. Aðgerðin (TALA) er neðst á
              miðásnum, svo agnahnötturinn í miðjunni sé óskertur. -->
@@ -933,6 +1053,16 @@ html.embedded[data-thema="ragnarok"] .klukka .t{font-size:28px}
         <div class="huntlisti" id="huntlisti"></div>
         <div class="mtexti" id="m-grunn" style="margin-top:8px">Grunnlínan 2026-07-30 er <b>staða um mánuði síðan</b> — núna vs start, ekki dagsins tala. Hunt-kortin eru ný skotmörk án nýrrar grunnlínu. <a href="/veidin.html">Veiðin →</a></div>
       </div>
+      <div class="spjald" data-spjald="lotur">
+        <!-- 04.11.2026 Agentakerfið 2.0 (fasi 5): teiknað af js/agentanet.js — /api/lotur — Stop-hookurinn tools/lotu-lok.cjs skrifar -->
+        <h2>Lotur síðustu 7 daga <span>charlize_sessions</span></h2>
+        <div id="an-lotur"><div style="color:var(--ink3)">sæki…</div></div>
+      </div>
+      <div class="spjald" data-spjald="got">
+        <!-- 04.11.2026 Agentakerfið 2.0 (fasi 5): teiknað af js/agentanet.js — /api/lotur got[] + síður án eiganda; tillaga vistast í agent_notes -->
+        <h2>Göt &amp; tillögur <span>router → agent_notes</span></h2>
+        <div id="an-got"><div style="color:var(--ink3)">sæki…</div></div>
+      </div>
     </div>
 
     <!-- ── hægri ── -->
@@ -972,16 +1102,6 @@ html.embedded[data-thema="ragnarok"] .klukka .t{font-size:28px}
         <h2>Öryggisnet — verðir <button id="on-btn" title="Lesa stöðuna aftur">↻</button> <span id="on-uppf">—</span></h2>
         <div id="on-efni"><div style="color:var(--ink3)">sæki…</div></div>
       </div>
-      <div class="spjald" data-spjald="lotur">
-        <!-- 04.11.2026 Agentakerfið 2.0 (fasi 5): teiknað af js/agentanet.js — /api/lotur — Stop-hookurinn tools/lotu-lok.cjs skrifar -->
-        <h2>Lotur síðustu 7 daga <span>charlize_sessions</span></h2>
-        <div id="an-lotur"><div style="color:var(--ink3)">sæki…</div></div>
-      </div>
-      <div class="spjald" data-spjald="got">
-        <!-- 04.11.2026 Agentakerfið 2.0 (fasi 5): teiknað af js/agentanet.js — /api/lotur got[] + síður án eiganda; tillaga vistast í agent_notes -->
-        <h2>Göt &amp; tillögur <span>router → agent_notes</span></h2>
-        <div id="an-got"><div style="color:var(--ink3)">sæki…</div></div>
-      </div>
     </div>
   </div>
 
@@ -997,6 +1117,7 @@ html.embedded[data-thema="ragnarok"] .klukka .t{font-size:28px}
   </div>
 </div>
 
+<script src="/js/veidi-listar.js?v=20261230a"></script><!-- skotmarkalistarnir (raðir + ástæður), sjá „Skotmarkalistar" hér neðar -->
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1130,6 +1251,20 @@ function teiknaRgKnapp(t, dt){
   x.globalCompositeOperation = 'source-over';
 }
 
+// Kjarnahringurinn úr Kjarna: stærð og miðja fylgja hnettinum (cx, cy, R í CSS-pixlum).
+// Hringur vefíhlutarins (r1) er 40 % af stærðinni → stærð 3,4·R setur hann á ~1,36·R, þar sem gráðutölurnar voru.
+// Endurteiknum aðeins þegar stærðin breytist — size-eigindið smíðar skuggatréð upp á nýtt.
+const rgHringur = document.getElementById('rg-hringur');
+let rgHringStaerd = 0;
+function stillaRgHring(cxC, cyC, Rc){
+  if(!rgHringur) return;
+  const st = Math.round(Rc*3.4);
+  if(st > 40 && Math.abs(st - rgHringStaerd) > 2){ rgHringStaerd = st; rgHringur.setAttribute('size', String(st)); }
+  rgHringur.style.left = cxC + 'px'; rgHringur.style.top = cyC + 'px';
+  const talar = !!(hnapp && hnapp.classList.contains('on'));
+  if(rgHringur.hasAttribute('active') !== talar) rgHringur.toggleAttribute('active', talar);
+}
+
 function teiknaKjarna(nu){
   requestAnimationFrame(teiknaKjarna);   // raða næsta ramma FYRST → stök teikni-villa frystir aldrei hnöttinn
   // Ragnarök: hnötturinn stærri og ofar — hringirnir og gráðutölurnar ná út í 1,5·R.
@@ -1161,7 +1296,7 @@ function teiknaKjarna(nu){
   const kalt  = RG ? (a) => `rgba(255,178,86,${a})` : (a) => `rgba(150,205,255,${a})`;
   const maeli = (a) => `rgba(120,205,255,${a})`;
 
-  if(RG) RgKjarni.hringir(kx, cx, cy, R, dpr, tSek, true);   // Ragnarök-umgjörðin kemur í stað mælihringjanna
+  if(RG) stillaRgHring(cx/dpr, cy/dpr, R/dpr);   // Ragnarök-umgjörðin = <ragnarok-ring> úr Kjarna (17.11.2026), í stað RgKjarni.hringir
   else {
   // ── Mælitækin: ÞRÍR hringir, hver á sínum hraða og átt ──────────────────
   // 1) Punktahringur innst — réttsælis
@@ -1581,13 +1716,15 @@ var SFR_ROD = ['jarvis','bokari','sara-coworker','sara-organizer','kunnaskra','s
   'hradi','tengingar','kerfisheilsa','rambo','hype','rukkari','oryggi','prentun','kort','elon-musk','natalie','joker',
   'eldklar-postur','samthykktir'];
 var SFR_TAKN = { 'netvordur':'🛡️', 'adstod':'🆘', 'bord-flettur':'📋', 'sala-reikningar':'🧾', 'thema':'🎨', 'framendi':'🖥️', 'villuleit':'🔍' };
-var SFR_MERKI_KLASI = { '🔴':'sfr-raud', '🟡':'sfr-gul', '⚪':'sfr-hvit', '🟢':'' };
+var SFR_MERKI_KLASI = { '🔴':'sfr-raud', '🟡':'sfr-gul', '⚪':'sfr-hvit', '▫':'sfr-hvit', '🟢':'' };
+// 17.12.2026: grænt þýðir „mælt og uppfært". Agent sem vísar í enga kóðaskrá er ómældur, ekki grænn (16 slíkir sýndust „uppfærður").
+function sfrMerki(a){ var m = a.merki || '🟢'; return (m === '🟢' && a.gaetir === 0) ? '▫' : m; }
 
 function sfrDags(iso){ return iso ? iso.slice(8,10)+'.'+iso.slice(5,7)+'.'+iso.slice(0,4) : '—'; }
 function sfrEsc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
 function sfrRod(a, nafn, emoji, auka){
-  var merki = a.merki || '🟢';
+  var merki = sfrMerki(a);
   // Lýsingin úr skránni er langur frontmatter-texti — ein setning (eða 72 stafir) dugar í röðina, restin í title.
   var hlut = SFR_HLUTVERK[a.nafn] || ((a.lysing || '').split(/(?<=[.!?])\s|\s[—–-]\s/)[0] || '').slice(0, 72).replace(/[\s,;:]+$/, '') ;
   if(!SFR_HLUTVERK[a.nafn] && (a.lysing || '').length > hlut.length) hlut += '…';
@@ -1597,7 +1734,7 @@ function sfrRod(a, nafn, emoji, auka){
     '\n' + a.slod + ' (' + a.heim + ')';
   var skyr = merki === '🔴' ? (a.daudir && a.daudir.length ? 'dauður vísir' : a.breytt + ' á eftir')
            : merki === '🟡' ? a.breytt + ' á eftir'
-           : merki === '⚪' ? 'ósnertur 30+ d' : 'uppfærður';
+           : merki === '⚪' ? 'ósnertur 30+ d' : merki === '▫' ? 'engar skrár að mæla' : 'uppfærður';
   return '<div class="sfr-rod ' + (auka || '') + ' ' + (SFR_MERKI_KLASI[merki] || '') + '" title="' + sfrEsc(title) + '">' +
     '<span class="sfr-e">' + (emoji || '•') + '</span>' +
     '<span class="sfr-n">' + sfrEsc(nafn) + '</span>' +
@@ -1611,6 +1748,21 @@ function sfrRod(a, nafn, emoji, auka){
 function sfrHopur(titill, tala, radir, opid){
   return '<details class="sfr-hop"' + (opid ? ' open' : '') + '><summary>' + sfrEsc(titill) + ' · ' + tala + '</summary>' +
     '<div class="sfr-listi">' + radir.join('') + '</div></details>';
+}
+
+/* Ein heimild um fjöldann (28.12.2026, Agnar: tölurnar á borðinu stemmdu ekki): agentaskráin, js/agents-registry.js, sú sama
+ * og miðjan, Claude-skipanir og 📖-glugginn lesa. Stöðuskráin mælir aðeins agenta og skills tveggja repóa; hinir sjást í sínum hópi. */
+function sfrFjoldi(annars){ var R = window.AGENTS_REGISTRY; return R && R.agents ? R.agents + ' agentar · ' + R.skills + ' skills' : annars; }
+function sfrUtanMaelingar(maeld){
+  var R = window.AGENTS_REGISTRY; if(!R || !R.list) return '';
+  var til = {}; maeld.forEach(function(a){ til[a.tegund + ':' + a.nafn] = 1; });
+  var utan = R.list.filter(function(e){ return !til[e.type + ':' + e.name]; });
+  if(!utan.length) return '';
+  var ag = utan.filter(function(e){ return e.type === 'agent'; }).length;
+  return sfrHopur('Án mælingar (Kjarni, innflutt og á vélunum)', ag + ' agentar · ' + (utan.length - ag) + ' skills', utan.map(function(e){
+    return '<div class="sfr-rod sfr-dim" title="' + sfrEsc(e.lysing) + '"><span class="sfr-e">' + sfrEsc(e.emoji || '▫') + '</span><span class="sfr-n">' + sfrEsc(e.name) +
+      '</span><span class="sfr-r">' + sfrEsc(String(e.lysing || '').slice(0, 72)) + '<span class="sfr-meta"><time>' + sfrDags(e.uppfaert) + '</time> · ' + e.type + '</span></span></div>';
+  }), false);
 }
 
 function teiknaSerfraedinga(j){
@@ -1631,8 +1783,12 @@ function teiknaSerfraedinga(j){
   var lenRadir = len.map(function(a){ return sfrRod(a, a.nafn, SFR_TAKN[a.nafn] || '▫', 'sfr-dim'); });
   var skRadir  = skills.map(function(a){ return sfrRod(a, a.nafn, SFR_TAKN[a.nafn] || '◦', a.nafn === 'villuleit' ? 'sfr-vl' : 'sfr-dim'); });
 
-  var teljari = {}; allt.forEach(function(a){ teljari[a.merki] = (teljari[a.merki] || 0) + 1; });
-  var vilt = (teljari['🔴'] || 0) + (teljari['🟡'] || 0);
+  var teljari = {}; allt.forEach(function(a){ var m = sfrMerki(a); teljari[m] = (teljari[m] || 0) + 1; });
+  // 16.12.2026: sami agentinn býr í báðum repóum og var talinn tvisvar. Haus og hópar telja nöfn; skrárnar í sviga.
+  var einstakir = function(l){ var s = {}; l.forEach(function(a){ s[a.nafn] = 1; }); return Object.keys(s).length; };
+  var talid = function(l){ var n = einstakir(l); return n + (n !== l.length ? ' (' + l.length + ' skrár)' : ''); };
+  var rautt = function(a){ return a.merki === '🔴' || a.merki === '🟡'; };
+  var vilt = einstakir(agentar.filter(rautt)) + einstakir(skills.filter(rautt));
 
   // Opin hópur = þar sem eitthvað er rautt/gult; heill hópur má vera samanbrotinn á síma.
   var opidHud = true;
@@ -1641,14 +1797,15 @@ function teiknaSerfraedinga(j){
 
   rot.innerHTML =
     sfrHopur('Raddir á HUD', hudTala + (hud.length !== hudTala ? ' (' + hud.length + ' skrár)' : ''), hudRadir, opidHud) +
-    sfrHopur('Lén á diski', len.length, lenRadir, opidLen) +
-    sfrHopur('Skills', skills.length, skRadir, opidSk);
-  if(tel) tel.innerHTML = agentar.length + ' agentar · ' + skills.length + ' skills' +
+    sfrHopur('Lén á diski', talid(len), lenRadir, opidLen) +
+    sfrHopur('Skills', talid(skills), skRadir, opidSk) +
+    sfrUtanMaelingar(allt);
+  if(tel) tel.innerHTML = sfrFjoldi(einstakir(agentar) + ' agentar · ' + einstakir(skills) + ' skills') +
     (vilt ? ' <span class="sfr-vilt">· ' + vilt + ' þarf athygli</span>' : '');
   var fot = document.getElementById('sfr-fot');
   if(fot) fot.innerHTML = 'Staða úr git til ' + sfrDags(j.nyjast) + ' · ' +
-    ['🟢','🟡','🔴','⚪'].map(function(m){ return m + (teljari[m] || 0); }).join(' ') +
-    ' · 🟢 uppfærður · 🟡 1–5 skrár á eftir · 🔴 6+ eða dauður vísir · ⚪ ósnertur 30+ daga';
+    ['🟢','🟡','🔴','⚪','▫'].map(function(m){ return m + (teljari[m] || 0); }).join(' ') +
+    ' · 🟢 uppfærður · 🟡 1–5 skrár á eftir · 🔴 6+ eða dauður vísir · ⚪ ósnertur 30+ daga · ▫ engar skrár að mæla';
   return true;
 }
 
@@ -1663,7 +1820,7 @@ async function saekjaSerfraedingar(thvinga){
     if(!teiknaSerfraedinga(j)) throw new Error('tómt svar');
   }catch(e){
     var tel = document.getElementById('sfr-teljari');
-    if(tel) tel.innerHTML = '<span class="sfr-vilt">staða ekki sótt</span> · 26 á diski';
+    if(tel) tel.innerHTML = '<span class="sfr-vilt">staða ekki sótt</span> · ' + sfrFjoldi('fjöldi óþekktur');
     var fot = document.getElementById('sfr-fot');
     if(fot) fot.textContent = 'Staða ekki sótt — /data/agentar-stada.json svaraði ekki (' + (e && e.message || e) + '). Listinn er sá sem síðast fékkst, eða kyrrstæði listinn.';
     SFR_SIDAST = nu - 3600000 + 120000;   // reyna aftur eftir 2 mín, ekki fulla ferð
@@ -1688,15 +1845,27 @@ var HUNT = [
 ];
 var VEIDI_FULL = null;    // fulla svarið, sótt í mesta lagi einu sinni per hleðslu
 var VEIDI_SOKN = null;    // sókn í gangi — fimm smellir í röð mega ekki gefa fimm köll
-async function hladaHunt(){
-  if(!VEIDI_FULL){
-    if(!VEIDI_SOKN){
-      VEIDI_SOKN = fetch('/api/veidin', {cache:'no-store'})
-        .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
-    }
-    VEIDI_FULL = await VEIDI_SOKN;
-    VEIDI_SOKN = null;
+var VEIDI_FULL_T = 0;     // hvenær VEIDI_FULL var sótt (skotmarkalistarnir endurnýja eftir 2 mín)
+var VEIDI_VILLA = '';     // hvers vegna síðasta sókn brást ('' = engin villa)
+// EIN sókn á /api/veidin fyrir hunt-listana OG skotmarkalistana. Skilar svarinu eða null (þá segir VEIDI_VILLA hvað brást).
+// thvinga=true sækir upp á nýtt þótt til sé eldra eintak; misheppnuð sókn skilar null og skilur VEIDI_FULL eftir óbreytt.
+async function veidiFullSaekja(thvinga){
+  if(VEIDI_FULL && !thvinga) return VEIDI_FULL;
+  if(!VEIDI_SOKN){
+    VEIDI_SOKN = fetch('/api/veidin', {cache:'no-store'}).then(async function(r){
+      var j = null; try{ j = await r.json(); }catch(_){}
+      if(!r.ok){ VEIDI_VILLA = (j && (j.error || j.villa)) ? String(j.error || j.villa) : 'HTTP ' + r.status; return null; }
+      if(!j || typeof j !== 'object'){ VEIDI_VILLA = 'svarið var ekki JSON'; return null; }
+      VEIDI_VILLA = ''; return j;
+    }).catch(function(e){ VEIDI_VILLA = (e && e.message) || 'netvilla'; return null; });
   }
+  var j = await VEIDI_SOKN;
+  VEIDI_SOKN = null;
+  if(j){ VEIDI_FULL = j; VEIDI_FULL_T = Date.now(); }
+  return j;
+}
+async function hladaHunt(){
+  if(!VEIDI_FULL) await veidiFullSaekja(false);
   var L = (VEIDI_FULL && VEIDI_FULL.listar) || {};
   HUNT.forEach(function(c){
     var ul = document.querySelector('[data-hunt-ul="'+c.k+'"]');
@@ -1712,6 +1881,159 @@ async function hladaHunt(){
 document.addEventListener('toggle', function(ev){
   var d = ev.target;
   if(d && d.tagName === 'DETAILS' && d.hasAttribute('data-hunt') && d.open) hladaHunt();
+}, true);
+
+/* ── Skotmarkalistar: smellur á kort opnar lista (17.12.2026) ──────────────────────────────────────────────
+ * Agnar (úr síma): „opnaðu þau svo ég sjái hvað er verið að tala um". Fimm kort á Meginmarkmiði eru smellanleg
+ * (VeidiListar.KORT í /js/veidi-listar.js). Talan kemur eftir sem áður úr ?tolur=1; LISTINN er sóttur þegar smellt er
+ * (veidiFullSaekja, sama sókn og hunt-listarnir), og endurnýjaður ef eintakið er eldra en 2 mín. Yfirlagið er inni í
+ * síðunni (ekki nýr flipi), lokast með ✕, Esc og snertingu utan við það, og segir hreint út ef sóknin brást eða
+ * listinn er aðeins fyrir innskráða — aldrei tómur listi sem „0". Rökin um hvað er sýnt: VeidiListar.uppgjor().
+ * Raðir tengja á Kúnna-yfirlit (customer.html?base=<félag>) eða fyrirtækjaprófíl Slökkvitækis (staðir) — innan appsins
+ * opnast prófíllinn þar gegnum sömu skilaboð og index.html (slokk-open-company), annars í nýjum flipa. */
+var VL_FERSKT_MS = 120000;     // lista-eintak yngra en þetta er endurnotað
+var VL_NU = 0;                 // teljari: sein svör fyrir lokað yfirlag eða annað kort eru hunsuð
+var VL_SIDAST = null;          // {lykill,titill,tala} — „Reyna aftur" og fókusinn sem fer til baka
+function vlBua(){
+  var bak = document.getElementById('vl-bak');
+  if(!bak){
+    bak = document.createElement('div');
+    bak.id = 'vl-bak'; bak.className = 'vl-bak'; bak.hidden = true;
+    bak.innerHTML =
+      '<section class="vl" role="dialog" aria-modal="true" aria-labelledby="vl-titill">'+
+        '<header class="vl-haus"><div class="vl-tit"><h2 id="vl-titill"></h2><div class="vl-undir" id="vl-undir"></div></div>'+
+          '<button type="button" class="vl-loka" id="vl-loka" aria-label="Loka listanum">✕</button></header>'+
+        '<p class="vl-skyring" id="vl-skyring"></p>'+
+        '<div class="vl-ath" id="vl-ath" hidden></div>'+
+        '<div class="vl-efni" id="vl-efni" aria-live="polite"></div>'+
+      '</section>';
+    document.body.appendChild(bak);
+  }
+  return { bak:bak, titill:bak.querySelector('#vl-titill'), undir:bak.querySelector('#vl-undir'), skyring:bak.querySelector('#vl-skyring'),
+           ath:bak.querySelector('#vl-ath'), efni:bak.querySelector('#vl-efni'), loka:bak.querySelector('#vl-loka') };
+}
+function VL_EIN(tala, k){ return tala == null ? k.eining : VeidiListar.einingTexti(tala, k); }
+function vlOpid(){ var b = document.getElementById('vl-bak'); return !!(b && !b.hidden); }
+function vlRodHtml(r){
+  var t = r.tengill;
+  var tengill = t ? '<a class="vl-opna" href="'+esc(t.url)+'" target="_blank" rel="noopener"'+(t.tegund === 'stadur' ? ' data-stadur="'+esc(t.id)+'"' : '')+
+    ' title="'+esc(t.lysing)+'" aria-label="'+esc(t.lysing+': '+r.nafn)+'">'+esc(t.texti)+' ›</a>' : '';
+  return '<li class="vl-rod'+(t ? '' : ' an-tengils')+'"><div class="vl-txt"><div class="vl-nafn">'+esc(r.nafn)+
+    (r.kt ? ' <span class="vl-kt">'+esc(r.kt)+'</span>' : '')+'</div><div class="vl-astaeda">'+esc(r.astaeda)+'</div>'+
+    (r.auka ? '<div class="vl-auka">'+esc(r.auka)+'</div>' : '')+'</div>'+tengill+'</li>';
+}
+function vlStada(el, klassi, html){ el.efni.innerHTML = '<div class="vl-stada'+(klassi ? ' '+klassi : '')+'" role="'+(klassi === 'villa' ? 'alert' : 'status')+'">'+html+'</div>'; }
+function vlTeikna(el, k, u, tala){
+  el.ath.hidden = true; el.ath.textContent = '';
+  if(u.stada === 'innskraning'){
+    el.undir.innerHTML = '<b>'+esc(tala == null ? '—' : tala)+'</b> '+esc(VL_EIN(tala, k));
+    vlStada(el, '', '<p><b>Innskráning þarf.</b> Þessi listi sýnir nöfn og kennitölur félaga og er aðeins sendur innskráðum starfsmönnum.</p>'+
+      '<p>Opnaðu J.A.R.V.I.S. innan úr Slökkvitæki-appinu eða skráðu þig inn á Brunahólf.</p>'+
+      '<a class="vl-takki" href="/adgangar.html" target="_blank" rel="noopener">Innskráning ›</a>');
+    return;
+  }
+  if(u.stada !== 'ok'){
+    el.undir.innerHTML = '<b>'+esc(tala == null ? '—' : tala)+'</b> '+esc(VL_EIN(tala, k))+' · listinn kom ekki';
+    vlStada(el, 'villa', '<p><b>Næ ekki í listann.</b> '+esc(u.texti || '')+'</p>'+
+      '<button type="button" class="vl-takki vl-reyna">Reyna aftur</button>');
+    return;
+  }
+  if(u.skyring) el.skyring.textContent = u.skyring;      // pörin: árabilið kemur með svarinu
+  el.undir.innerHTML = '<b>'+u.radir.length+'</b> '+esc(u.eining)+(u.samantekt ? ' · '+esc(u.samantekt) : '');
+  if(u.athugasemd){ el.ath.textContent = u.athugasemd; el.ath.hidden = false; }
+  if(!u.radir.length){
+    // Tómur listi: kortið segir töluna, listinn kom tómur — fyrirsögnin má ekki segja „0 …" nema kortið segi það líka.
+    el.undir.innerHTML = '<b>'+esc(tala == null ? '—' : tala)+'</b> '+esc(VL_EIN(tala, k))+(/^Ekkert/.test(u.tomt || '') ? '' : ' · listinn kom tómur');
+    vlStada(el, u.tomt && /^Ekkert/.test(u.tomt) ? '' : 'villa', '<p>'+esc(u.tomt || 'Listinn er tómur.')+'</p>'+
+      (/^Ekkert/.test(u.tomt || '') ? '' : '<button type="button" class="vl-takki vl-reyna">Reyna aftur</button>'));
+    return;
+  }
+  el.efni.innerHTML = '<ol class="vl-listi">'+u.radir.map(vlRodHtml).join('')+'</ol>';
+  el.efni.scrollTop = 0;
+}
+async function opnaVeidiLista(lykill, titill, tala, thvinga){
+  var VL = window.VeidiListar, k = VL && VL.KORT[lykill];
+  if(!k) return;
+  var nr = ++VL_NU, el = vlBua();
+  VL_SIDAST = { lykill:lykill, titill:titill, tala:tala };
+  el.titill.textContent = titill || '';
+  el.skyring.textContent = k.skyring;
+  el.ath.hidden = true;
+  el.undir.innerHTML = '<b>'+esc(tala == null ? '—' : tala)+'</b> '+esc(VL_EIN(tala, k));
+  vlStada(el, '', 'Sæki lista…');
+  el.bak.hidden = false;
+  document.documentElement.classList.add('vl-opid');
+  try{ el.loka.focus({ preventScroll:true }); }catch(_){}
+  var svar = VEIDI_FULL;
+  var gamalt = !svar || (Date.now() - VEIDI_FULL_T) > VL_FERSKT_MS;
+  // „Innskráning þarf" er ekki látið standa í skyndiminni: notandinn kann að hafa skráð sig inn síðan (eða tókinn kom seint).
+  var anInnskr = !!(k.krefstInnskraningar && svar && svar.adgangur && svar.adgangur.starfsmadur === false);
+  if(gamalt || anInnskr || thvinga) svar = await veidiFullSaekja(true);
+  if(nr !== VL_NU) return;                       // lokað eða annað kort opnað á meðan sótt var
+  if(!svar){
+    el.undir.innerHTML = '<b>'+esc(tala == null ? '—' : tala)+'</b> '+esc(VL_EIN(tala, k))+' · listinn kom ekki';
+    vlStada(el, 'villa', '<p><b>Næ ekki í listann.</b> /api/veidin svaraði ekki: '+esc(VEIDI_VILLA || 'óþekkt villa')+'.</p>'+
+      '<button type="button" class="vl-takki vl-reyna">Reyna aftur</button>');
+    return;
+  }
+  vlTeikna(el, k, VL.uppgjor(lykill, svar, tala), tala);
+}
+function lokaVeidiLista(){
+  var b = document.getElementById('vl-bak');
+  if(!b || b.hidden) return;
+  b.hidden = true; VL_NU++;                      // ógilda sókn sem er í gangi
+  document.documentElement.classList.remove('vl-opid');
+  // Kortin eru teiknuð upp á nýtt á 2 mín fresti — leita að kortinu aftur í stað þess að muna hnútinn.
+  var s = VL_SIDAST, kort = s && document.querySelector('.vkort.klikk[data-veidi="'+s.lykill+'"]');
+  if(kort){ try{ kort.focus({ preventScroll:true }); }catch(_){} }
+}
+// Innan appsins: opna prófíl staðarins þar (sömu skilaboð og slOpnaProfil í index.html); svari appið ekki → nýr flipi.
+function opnaStadarProfil(id, url){
+  var APP = (window.VeidiListar && VeidiListar.PROFIL_APP) || 'https://slokkvitaeki.netlify.app';
+  if(window.parent && window.parent !== window){
+    var ok = false;
+    var onAck = function(e){
+      var d = e.data || {};
+      if(e.origin === APP && d.type === 'slokk-open-company-ack' && String(d.id) === String(id)){ ok = true; removeEventListener('message', onAck); }
+    };
+    addEventListener('message', onAck);
+    try{ window.parent.postMessage({ type:'slokk-open-company', id:Number(id) }, APP); }catch(_){}
+    setTimeout(function(){ removeEventListener('message', onAck); if(!ok) window.open(url, '_blank', 'noopener'); }, 900);
+    return;
+  }
+  window.open(url, '_blank', 'noopener');
+}
+document.addEventListener('click', function(ev){
+  var t = ev.target; if(!t || !t.closest) return;
+  var kort = t.closest('.vkort.klikk[data-veidi]');
+  if(kort){
+    var tl = kort.getAttribute('data-tala');
+    opnaVeidiLista(kort.getAttribute('data-veidi'), kort.getAttribute('data-titill'), tl === '' || tl == null ? null : Number(tl));
+    return;
+  }
+  if(!vlOpid()) return;
+  var stadur = t.closest('.vl-opna[data-stadur]');
+  if(stadur){ ev.preventDefault(); opnaStadarProfil(stadur.getAttribute('data-stadur'), stadur.href); return; }
+  if(t.closest('.vl-reyna') && VL_SIDAST){ opnaVeidiLista(VL_SIDAST.lykill, VL_SIDAST.titill, VL_SIDAST.tala, true); return; }
+  if(t.closest('#vl-loka') || t.id === 'vl-bak') lokaVeidiLista();
+});
+document.addEventListener('keydown', function(ev){
+  if(vlOpid()){
+    if(ev.key === 'Escape'){ ev.preventDefault(); ev.stopPropagation(); lokaVeidiLista(); return; }
+    if(ev.key === 'Tab'){                         // fókus helst inni í yfirlaginu
+      var f = Array.prototype.slice.call(document.getElementById('vl-bak').querySelectorAll('a[href],button')).filter(function(x){ return x.offsetParent !== null; });
+      if(!f.length) return;
+      var fyrst = f[0], sidast = f[f.length-1];
+      if(ev.shiftKey && (document.activeElement === fyrst || !document.getElementById('vl-bak').contains(document.activeElement))){ ev.preventDefault(); sidast.focus(); }
+      else if(!ev.shiftKey && document.activeElement === sidast){ ev.preventDefault(); fyrst.focus(); }
+    }
+    return;
+  }
+  if((ev.key === 'Enter' || ev.key === ' ') && ev.target && ev.target.classList && ev.target.classList.contains('klikk') && ev.target.hasAttribute('data-veidi')){
+    ev.preventDefault();
+    var k = ev.target, tl = k.getAttribute('data-tala');
+    opnaVeidiLista(k.getAttribute('data-veidi'), k.getAttribute('data-titill'), tl === '' || tl == null ? null : Number(tl));
+  }
 }, true);
 
 /* ── Tengingar (úr Golden Jarvis MkII, 11.09.2026) ─────────────────────────
@@ -1737,12 +2059,21 @@ function tgTalning(t){
   if(t.dagar != null) return t.label + ': ' + (t.dagar === 0 ? 'í dag' : t.dagar + ' daga gamall');
   return '';
 }
+// EIN talningarregla fyrir tengingar (16.12.2026): mælarnir efst og spjaldið sýndu sitt hvora töluna. Persónulega
+// pósthólfið hans Agnars og „ekki útfært" (grátt) eru utan talningar alls staðar.
+// (Agnar: „ekki flækja aggisigurds@gmail.com inn í þetta" — hvorki kort, takki né tala.)
+function tgVirkar(services){
+  return (services || []).filter(s => !/aggisigurds@gmail\.com/i.test((s.id || '') + ' ' + (s.heiti || '')));
+}
+function tgTalid(services){
+  const s = tgVirkar(services), n = st => s.filter(x => x.status === st).length;
+  return { graent: n('graent'), gult: n('gult'), raudt: n('raudt'), gratt: n('graat'), alls: s.length - n('graat') };
+}
 function teiknaTengingar(services){
   const box = document.getElementById('tg-efni');
   if(!box) return;
-  // Persónulega pósthólfið hans Agnars á ekki heima hér (Agnar: „ekki flækja aggisigurds@gmail.com inn í þetta"):
-  // hvorki kortið né „📥 Sækja póst núna"-takkinn, sem myndi soga persónulegan póst inn í email_digest.
-  services = services.filter(s => !/aggisigurds@gmail\.com/i.test((s.id || '') + ' ' + (s.heiti || '')));
+  // Persónulega pósthólfið fær hvorki kort né „📥 Sækja póst núna"-takka, sem myndi soga persónulegan póst inn í email_digest.
+  services = tgVirkar(services);
   const hopar = [], eftir = {};
   services.forEach(s => {
     const k = s.hopur || 'Annað';
@@ -1751,7 +2082,7 @@ function teiknaTengingar(services){
   });
   const u = document.getElementById('tg-uppf');
   if(!hopar.length){
-    box.innerHTML = '<div style="color:var(--ink3);font-size:11px">engar tengingar skráðar</div>';
+    box.innerHTML = '<div style="color:var(--ink3);font-size:12px">engar tengingar skráðar</div>';
     if(u) u.textContent = '—';
     return;
   }
@@ -1776,18 +2107,18 @@ function teiknaTengingar(services){
       (takkar ? '<div class="tg-acts">' + takkar + '</div>' : '') +
     '</div>';
   };
-  let iLagi = 0, aths = 0;
   box.innerHTML = hopar.map(k => {
     const listi = eftir[k].slice().sort((a, b) => (TG_ROD[a.status] ?? 2) - (TG_ROD[b.status] ?? 2));
     const ok = listi.filter(s => s.status === 'graent').length;
+    const virk = listi.filter(s => s.status !== 'graat').length;   // grátt = ekki útfært, telst ekki í nefnara
     const slaem = listi.filter(s => s.status === 'raudt' || s.status === 'gult').length;
-    iLagi += ok; aths += slaem;
     const hid = 'h:' + k, opin = TG_OPIN[hid] != null ? TG_OPIN[hid] : slaem > 0;
     return '<details class="tg-hop" data-tg="' + esc(hid) + '"' + (opin ? ' open' : '') + '><summary>' + esc(k) +
-      '<b>' + ok + '/' + listi.length + (slaem ? ' · ' + slaem + ' að athuga' : ' í lagi') + '</b></summary>' +
+      '<b>' + ok + '/' + virk + (slaem ? ' · ' + slaem + ' að athuga' : ' í lagi') + (virk < listi.length ? ' · ' + (listi.length - virk) + ' ekki útfært' : '') + '</b></summary>' +
       listi.map(kort).join('') + '</details>';
   }).join('');
-  if(u) u.textContent = iLagi + '/' + services.length + ' í lagi' + (aths ? ' · ' + aths + ' að athuga' : '');
+  const t = tgTalid(services), aths = t.gult + t.raudt;
+  if(u) u.textContent = t.graent + '/' + t.alls + ' í lagi' + (aths ? ' · ' + aths + ' að athuga' : '') + (t.gratt ? ' · ' + t.gratt + ' ekki útfært' : '');
 }
 async function prufaTengingu(id, btn){
   const adur = btn.textContent;
@@ -1836,13 +2167,10 @@ async function sakja(){
     ]);
 
     // ── vitals
-    if(h && h.counts){
-      const c = h.counts, alls = (c.graent||0)+(c.gult||0)+(c.raudt||0);
-      const teng = (h.services||[]).filter(s => !/ferskleiki/i.test(s.hopur));
-      const raud = teng.filter(s=>s.status==='raudt').length;
-      const gul  = teng.filter(s=>s.status==='gult').length;
+    if(h && h.services){
+      const c = tgTalid(h.services), alls = c.alls, raud = c.raudt, gul = c.gult;
       $('#vitals').innerHTML =
-        stika('Tengingar í lagi', (c.graent||0)+'/'+alls, alls?100*(c.graent||0)/alls:0, raud?'var':'ok') +
+        stika('Tengingar í lagi', c.graent+'/'+alls, alls?100*c.graent/alls:0, raud?'var':'ok') +
         stika('Þarfnast athugunar', String(gul), alls?100*gul/alls:0, gul?'var':'ok') +
         stika('Ótengt', String(raud), alls?100*raud/alls:0, raud?'hae':'ok');
       $('#k-uppf').textContent = new Date().toLocaleTimeString('is-IS',{hour:'2-digit',minute:'2-digit'});
@@ -1857,10 +2185,10 @@ async function sakja(){
     VELAR = (v && v.velar) || [];
     $('#v-fjoldi').textContent = VELAR.length ? VELAR.filter(x=>x.status==='graent').length+'/'+VELAR.length+' í sambandi' : 'engin skráð';
     $('#velalisti').innerHTML = VELAR.length ? VELAR.map(x =>
-      '<div style="font-size:10.5px;color:var(--ink2);display:flex;justify-content:space-between;gap:8px">'+
+      '<div style="font-size:12px;color:var(--ink2);display:flex;justify-content:space-between;gap:8px">'+
       '<span>'+esc(x.vel)+'</span><span style="color:var(--'+(x.status==='graent'?'ok':x.status==='gult'?'var':'hae')+')">'+
       (x.aldur_min==null?'—':x.aldur_min<60?x.aldur_min+' mín':Math.round(x.aldur_min/60)+' klst')+'</span></div>').join('')
-      : '<div style="font-size:10.5px;color:var(--ink3)">Settu upp lífsmarkið á vélunum til að sjá þær hér.</div>';
+      : '<div style="font-size:12px;color:var(--ink3)">Settu upp lífsmarkið á vélunum til að sjá þær hér.</div>';
 
     // ── gagnaleiðslur
     if(g && g.sources){
@@ -1887,13 +2215,14 @@ async function sakja(){
       // FAST: 2026-07-30 er staða um mánuði síðan. Núna vs start — svo sést hvort veiðin virkar.
       // Aldrei færa þessa dagsetningu yfir á í dag — þá hverfur framvindan.
       const GRUNN_DAGS = '2026-07-30';
+      const parAr = window.VeidiListar ? VeidiListar.parAr(ve) : '2026';   // pörin ná yfir 2026 til líðandi árs
       const skotmork = [
         { k:'engin_skyrsla_25_26', t:'Hvorki 2025 né 2026 skýrsla', laegra:true },
         { k:'amber_felog', t:'Skoðuð en engin skýrsla', laegra:true },
         { k:'rukkud_an_skyrslu', t:'Rukkuð 2026 án skýrslu', laegra:true },
         { k:'gleymd_felog', t:'Gleymd félög', laegra:true },
-        { k:'bundle_reikn_vantar', t:'Skýrsla 2026 án reiknings', laegra:true },
-        { k:'bundle_skyrsla_vantar', t:'Reikningur 2026 án skýrslu', laegra:true },
+        { k:'bundle_reikn_vantar', t:'Skýrsla '+parAr+' án reiknings', laegra:true },
+        { k:'bundle_skyrsla_vantar', t:'Reikningur '+parAr+' án skýrslu', laegra:true },
         { k:'skjol_an_ars', t:'Skjöl án árs', laegra:true }
       ];
       const thekja = [
@@ -1901,12 +2230,12 @@ async function sakja(){
         { k:'stadir_med_samning', t:'Staðir með þjónustusamning', laegra:false, af:'stadir_i_thjonustu' },
         { k:'felog_med_netfang', t:'Félög með netfang', laegra:false, af:'felog_i_thjonustu' },
         { k:'skyrslur_2026_reviewed', t:'2026-skýrslur fact-checkaðar', laegra:false, af:'skyrslur_2026' },
-        { k:'bundle_por', t:'Pör kláruð (skýrsla+reikn.)', laegra:false, af:'skyrslur_2026' }
+        { k:'bundle_por', t:'Pör kláruð (skýrsla+reikn.)', laegra:false, af:'bundle_alls' }
       ];
       const nyHunt = [
         { k:'systkini_kt', t:'Systkini-kt án eigin skýrslu', skyr:'deila kt, skýrslan situr á öðrum stað' },
         { k:'blob_graen_an_skyrslu', t:'Blob-græn án skýrslu', skyr:'systkini merkt Búið 2026 í blob' },
-        { k:'hud_buid_vs_skyrsla', t:'HUD Búið vs skýrsla', skyr:'blob Búið '+(n.hud_buid_2026??'—')+' minus skýrslur '+(n.stadir_med_2026_skyrslu??'—') },
+        { k:'hud_buid_vs_skyrsla', t:'HUD Búið vs skýrsla', skyr:'blob Búið '+(n.hud_buid_2026??'—')+' mínus skýrslur '+(n.stadir_med_2026_skyrslu??'—') },
         { k:'drive_tvitok', t:'Drive-tvítök 2026', skyr:(n.drive_2026_radir??'—')+' raðir · '+(n.drive_2026_distinct??'—')+' Drive · '+(n.drive_tvitok??'—')+' is_duplicate' }
       ];
       function veidiKortHtml(c, jakt){
@@ -1922,8 +2251,13 @@ async function sakja(){
         const skjolL = ((VEIDI_FULL||{}).listar||{}).skjol_an_ars;
         if (c.k==='skjol_an_ars' && nu===1 && skjolL && skjolL[0])
           extra += (extra?' · ':'')+'doc '+skjolL[0].doc_id;
-        return '<div class="vkort'+(jakt?' jakt':'')+'"><h3>'+esc(c.t)+'</h3><div class="big"><span class="tala">'+esc(nu)+'</span> <span class="dlt '+cls+'">'+dlt+'</span></div>'+
-          '<div class="base">grunnlína '+(b.dags||GRUNN_DAGS)+' (staða um mánuði síðan): '+esc(grunn)+(extra?('<br>'+esc(extra)):'')+'</div></div>';
+        // Engin grunnlína (pörin: talningarreglan breyttist 17.12.2026) → hvorki „undefined" né „±0".
+        var base = grunn == null ? 'engin grunnlína' : 'grunnlína '+(b.dags||GRUNN_DAGS)+' (staða um mánuði síðan): '+esc(grunn);
+        // Fimm kortanna opnast á lista (VeidiListar.KORT, sjá „Skotmarkalistar" ofar). Vanti js/veidi-listar.js verða þau venjuleg kort.
+        const klikk = !!(window.VeidiListar && VeidiListar.KORT[c.k]);
+        const klikkEig = klikk ? ' role="button" tabindex="0" data-veidi="'+esc(c.k)+'" data-titill="'+esc(c.t)+'" data-tala="'+esc(nu == null ? '' : nu)+'" aria-label="'+esc(c.t+': '+(nu == null ? 'tala vantar' : nu)+'. Opna lista.')+'"' : '';
+        return '<div class="vkort'+(jakt?' jakt':'')+(klikk?' klikk':'')+'"'+klikkEig+'><h3>'+esc(c.t)+'</h3><div class="big"><span class="tala">'+esc(nu == null ? '—' : nu)+'</span>'+(grunn == null ? '' : ' <span class="dlt '+cls+'">'+dlt+'</span>')+'</div>'+
+          '<div class="base">'+base+(extra?('<br>'+esc(extra)):'')+'</div>'+(klikk?'<div class="opna">Sjá lista ›</div>':'')+'</div>';
       }
       function huntKortHtml(c){
         const nu = n[c.k];
@@ -2043,10 +2377,10 @@ document.addEventListener('visibilitychange', function(){ if(synilegt()) sakja()
 /* -- Utlit (4 forstillingar) + gogn i nyju spjoldin --------------------- */
 (function(){
   var UTLIT = {
-    adal:      { heiti:'Adal',      spjold:['vitals','oryggisnet','serfraedingar','sidukort','minni','villuleit','fjarskipti','velar','hljod','tengingar','gogn','markmid','lotur','got'] },
+    adal:      { heiti:'Aðal',      spjold:['vitals','oryggisnet','serfraedingar','sidukort','minni','villuleit','fjarskipti','velar','hljod','tengingar','gogn','markmid','lotur','got'] },
     kerfi:     { heiti:'Kerfi',     spjold:['vitals','oryggisnet','perf','fjarskipti','velar','tengingar','gogn'] },
-    thjonusta: { heiti:'Thjonusta', spjold:['thekja','gloppur','verk','markmid','villuleit'] },
-    fjarmal:   { heiti:'Fjarmal',   spjold:['krofur','thekja','markmid'] }
+    thjonusta: { heiti:'Þjónusta', spjold:['thekja','gloppur','verk','markmid','villuleit'] },
+    fjarmal:   { heiti:'Fjármál',   spjold:['krofur','thekja','markmid'] }
   };
   // 15.10.2026: útlitsvalið og sérsniðin eru vidmot-val (eins á öllum vélum). Sérsnið: EINN lykill per útlit
   // (jarvis_utlit_sersnid.<utlit>) með map {spjald:true} — fylki sameinast ekki. Gömlu localStorage-lyklarnir
@@ -2118,10 +2452,10 @@ document.addEventListener('visibilitychange', function(){ if(synilegt()) sakja()
       var j = await soek('/api/debtors');
       var t = j.totals || {};
       document.getElementById('kr-efni').innerHTML =
-        lina('Utistandandi', kr(t.outstanding_kr), 'var(--litur-rautt,#ff8f6b)') +
-        lina('Fjoldi reikninga', (t.outstanding_n||0)) +
+        lina('Útistandandi', kr(t.outstanding_kr), 'var(--litur-rautt,#ff8f6b)') +
+        lina('Fjöldi reikninga', (t.outstanding_n||0)) +
         lina('Skuldunautar', (t.debtor_count||0)) +
-        lina('Greitt i banka?', kr(t.bank_paid_kr), 'var(--litur-graent,#5fd39a)');
+        lina('Greitt í banka?', kr(t.bank_paid_kr), 'var(--litur-graent,#5fd39a)');
       stimp('kr-uppf');
     }catch(e){ villa('kr-efni'); }
   }
@@ -2130,10 +2464,10 @@ document.addEventListener('visibilitychange', function(){ if(synilegt()) sakja()
       var j = await soek('/api/svid-status?svid=por&tolur=1');
       var t = j.tolur || {};
       document.getElementById('th-efni').innerHTML =
-        lina('Klarud por', (t.klarad||0), 'var(--litur-graent,#5fd39a)') +
+        lina('Kláruð pör', (t.klarad||0), 'var(--litur-graent,#5fd39a)') +
         lina('Vantar reikning', (t.vantar_reikning||0), 'var(--litur-gult,#ffb84d)') +
-        lina('Vantar skyrslu', (t.vantar_skyrslu||0), 'var(--litur-gult,#ffb84d)') +
-        lina('I Payday', (t.reikn_payday||0));
+        lina('Vantar skýrslu', (t.vantar_skyrslu||0), 'var(--litur-gult,#ffb84d)') +
+        lina('Í Payday', (t.reikn_payday||0));
       stimp('th-uppf');
     }catch(e){ villa('th-efni'); }
   }
@@ -2144,10 +2478,10 @@ document.addEventListener('visibilitychange', function(){ if(synilegt()) sakja()
       var j = await soek('/api/service-gaps?tolur=1');
       var c = j.counts || {};
       document.getElementById('gl-efni').innerHTML =
-        lina('Tengd skjol', (c.linked_total||0), 'var(--litur-graent,#5fd39a)') +
-        lina('Med stad', (c.med_stad||0)) +
-        lina('An stadar', (c.an_stadar||0), 'var(--litur-gult,#ffb84d)') +
-        lina('Otengd', (c.unlinked||0), 'var(--litur-rautt,#ff8f6b)');
+        lina('Félög með skjöl, ekki í þjónustu', (c.linked_total||0), 'var(--litur-graent,#5fd39a)') +
+        lina('Þar af með stað', (c.med_stad||0)) +
+        lina('Þar af án staðar', (c.an_stadar||0), 'var(--litur-gult,#ffb84d)') +
+        lina('Ótengd skjöl', (c.unlinked||0), 'var(--litur-rautt,#ff8f6b)');
       stimp('gl-uppf');
     }catch(e){ villa('gl-efni'); }
   }
@@ -2207,11 +2541,17 @@ document.addEventListener('visibilitychange', function(){ if(synilegt()) sakja()
     { key:'dss',       label:'Gagnalindir',       url:'/api/data-sources-status', base:3100 }
   ];
   async function _measure(t){
+    // 23.11.2026: anon hefur ekkert GRANT á app_settings síðan 09:36 (rls_starfsfolk_20261123) → mælirinn sýndi falskt
+    // NIÐRI (401). Starfsmannatáknið (js/sb-starfstok.js) er sótt ÁÐUR en klukkan fer af stað, svo kallið til
+    // /api/sb-toki teljist ekki með í svartíma gagnagrunnsins.
+    var sbTok = null;
+    if (t.apikey && window.__sbToki) { try { sbTok = await window.__sbToki(); } catch(e){ sbTok = null; } }
     var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
     var code = 0;
     try{
       var ctrl = new AbortController(), to = setTimeout(function(){ ctrl.abort(); }, 12000);
       var h = t.apikey ? { apikey: t.apikey } : {};
+      if (sbTok) h.Authorization = 'Bearer ' + sbTok;
       var r = await fetch(t.url, { headers:h, cache:'no-store', signal:ctrl.signal });
       clearTimeout(to); code = r.status; await r.arrayBuffer();
     }catch(e){ code = 0; }
@@ -2316,7 +2656,7 @@ document.addEventListener('visibilitychange', function(){ if(synilegt()) sakja()
           + '<span class="on-dot" style="background:var(--litur-thagg,#e8c547);box-shadow:0 0 6px var(--litur-thagg,#e8c547)"></span>'
           + '<div style="min-width:0;flex:1">'
             + '<div class="on-nafn">' + hreinsaSkilabod(v.nafn)
-              + ' <span style="color:var(--litur-thagg,#e8c547);font-weight:700;letter-spacing:.1em;font-size:9px">ÞAGGAÐUR</span></div>'
+              + ' <span style="color:var(--litur-thagg,#e8c547);font-weight:700;letter-spacing:.1em;font-size:11px">ÞAGGAÐUR</span></div>'
             + '<div class="on-msg">' + hreinsaSkilabod(v.skilabod) + '</div>'
             + (tenglar.length ? '<div class="on-tenglar">' + tenglar.join('') + '</div>' : '')
           + '</div></div>';
@@ -2374,12 +2714,12 @@ document.addEventListener('visibilitychange', function(){ if(synilegt()) sakja()
 /* -- Spjaldaval: ritar sersnid a VIRKA utlitid ------------------------- */
 (function(){
   var HEITI = {
-    vitals:'◆ Kerfis-vitals', fjarskipti:'◆ Fjarskipti', velar:'◆ Velar',
-    hljod:'◆ Hljodnemi', gogn:'◆ Gagnaleidslur', tengingar:'◆ Tengingar', markmid:'◆ Meginmarkmid', serfraedingar:'◆ Serfraedingar',
-    villuleit:'◆ Villuleit (hindra kludur)',
-    krofur:'◆ Krofur & utistandandi', thekja:'◆ Thekja — por',
-    gloppur:'◆ Thjonustu-gloppur', verk:'◆ Verkefni', perf:'◆ Thrystingur (frammistada)',
-    sidukort:'◆ Sidukort (agentar - sidur)', lotur:'◆ Lotur sidustu 7 daga', got:'◆ Got & tillogur', minni:'◆ Minnid (Charlize)'
+    vitals:'◆ Kerfis-vitals', fjarskipti:'◆ Fjarskipti', velar:'◆ Vélar',
+    hljod:'◆ Hljóðnemi', gogn:'◆ Gagnaleiðslur', tengingar:'◆ Tengingar', markmid:'◆ Meginmarkmið', serfraedingar:'◆ Sérfræðingar',
+    villuleit:'◆ Villuleit (hindra klúður)',
+    krofur:'◆ Kröfur & útistandandi', thekja:'◆ Þekja — pör',
+    gloppur:'◆ Þjónustu-gloppur', verk:'◆ Verkefni', perf:'◆ Þrýstingur (frammistaða)',
+    sidukort:'◆ Síðukort (agentar - síður)', lotur:'◆ Lotur síðustu 7 daga', got:'◆ Göt & tillögur', minni:'◆ Minnið (Charlize)'
   };
   var ov = document.getElementById('svalmynd');
   var listi = document.getElementById('svallisti');
@@ -2393,7 +2733,7 @@ document.addEventListener('visibilitychange', function(){ if(synilegt()) sakja()
     var u = U(); if(!u) return;
     var virk = u.spjold(u.nuv());
     var haus = ov.querySelector('h3');
-    if(haus) haus.textContent = '⚙ Spjold — ' + (u.allt[u.nuv()] || {}).heiti;
+    if(haus) haus.textContent = '⚙ Spjöld — ' + (u.allt[u.nuv()] || {}).heiti;
     listi.innerHTML = Object.keys(HEITI).map(function(k){
       return '<label><input type="checkbox" data-s="' + k + '"' +
              (virk.indexOf(k) !== -1 ? ' checked' : '') + '><span>' + HEITI[k] + '</span></label>';
@@ -2443,8 +2783,12 @@ document.addEventListener('visibilitychange', function(){ if(synilegt()) sakja()
   var reload = document.getElementById('svidreload');
   var curSvid = null;
   function esc2(x){ return String(x).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
+  // 16.12.2026: geymd samantekt frá því í ágúst bar aðeins klukkuna og leit út eins og í dag.
   function stimp(iso){ if(!iso) return ''; try{ var d=new Date(iso), p=function(n){return String(n).padStart(2,'0');};
-    return p(d.getHours())+':'+p(d.getMinutes()); }catch(e){ return ''; } }
+    var kl = p(d.getHours())+':'+p(d.getMinutes()), nu = new Date();
+    if(d.toDateString() === nu.toDateString()) return kl;
+    var dagar = Math.round((new Date(nu.toDateString()) - new Date(d.toDateString())) / 86400000);
+    return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+' '+kl+' · '+dagar+(dagar % 10 === 1 && dagar % 100 !== 11 ? ' dags' : ' daga')+' gamalt'; }catch(e){ return ''; } }
   var playing = false;
   function _sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
   // bíður eftir að rödd klári (jarvis:done) — með timeout-varaleið svo raðspilun hangi aldrei
@@ -2515,6 +2859,17 @@ document.addEventListener('visibilitychange', function(){ if(synilegt()) sakja()
   if(allBtn) allBtn.addEventListener('click', playAll);
 })();
 
+</script>
+<script>
+// 13.12.2026: í einum dálki (sími, app) fara Lotur og Göt neðst, annars lentu þau á undan stöðuspjöldunum.
+(function(){
+  var mq = window.matchMedia('(max-width:960px)'), d = document.querySelectorAll('.grind > .dalkur');
+  var l = document.querySelector('[data-spjald="lotur"]'), g = document.querySelector('[data-spjald="got"]');
+  if(d.length < 3 || !l || !g) return;
+  function rada(){ var s = d[mq.matches ? 2 : 1]; s.appendChild(l); s.appendChild(g); }
+  if(mq.addEventListener) mq.addEventListener('change', rada);
+  rada();
+})();
 </script>
 </body>
 </html>

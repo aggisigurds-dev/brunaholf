@@ -60,10 +60,10 @@ exports.handler = async (event) => {
   try {
     // ATH: EKKI síað á registration_status — við þurfum bæði Done og ólokið.
     ajour = await fetchAll('ajour_registrations',
-      `select=serial_number,category,checked_date,execution_date,registration_status&project_name=eq.${encodeURIComponent(NLSH_AJOUR)}`);
+      `select=serial_number,category,checked_date,execution_date,registration_status&project_name=eq.${encodeURIComponent(NLSH_AJOUR)}&order=id.asc`);
     const tvIn = NLSH_TIMAVERA.map(n => `"${n}"`).join(',');
     hours = await fetchAll('timavera_entries',
-      `select=date,hours,employee,project&project=in.(${tvIn})&date=gte.${fraS}&date=lte.${tilS}`);
+      `select=date,hours,employee,project&project=in.(${tvIn})&date=gte.${fraS}&date=lte.${tilS}&order=id.asc`);
   } catch (e) { return json(502, { error: e.message }); }
 
   // ── Göt: eitt serial = eitt gat. Sama afvöfnun og borðið. ────────────────
@@ -218,3 +218,6 @@ async function fetchAll(table, qs) {
 function cors() { return { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, OPTIONS', 'access-control-allow-headers': 'content-type' }; }
 function json(s, p) { return resp(s, JSON.stringify(p), { 'content-type': 'application/json', ...cors() }); }
 function resp(statusCode, body, headers) { return { statusCode, headers, body }; }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'nlsh-starfsmadur' }); }

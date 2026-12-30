@@ -26,7 +26,7 @@ exports.handler = async (event) => {
   let rows;
   try {
     rows = await fetchAll('timavera_entries',
-      `select=date,time_in,time_out,hours,employee,project&date=gte.${floor}&order=date.desc`);
+      `select=date,time_in,time_out,hours,employee,project&date=gte.${floor}&order=date.desc,id.asc`);
   } catch (e) { return json(502, { error: e.message }); }
 
   const hhmm = (s) => { const m = String(s || '').match(/\d{1,2}:\d{2}/); return m ? m[0].padStart(5, '0') : ''; };
@@ -165,3 +165,6 @@ async function fetchAll(table, qs) {
 function cors() { return { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, OPTIONS', 'access-control-allow-headers': 'content-type' }; }
 function json(s, p) { return resp(s, JSON.stringify(p), { 'content-type': 'application/json', ...cors() }); }
 function resp(statusCode, body, headers) { return { statusCode, headers, body }; }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'timavera-dagar' }); }

@@ -38,7 +38,7 @@
       fb: { lang: "en-US", rate: 0.84, pitch: 0.68, pref: /alex|aaron|arthur|david|google us english/i }
     },
     arnold: {
-      name: "Arnold", emoji: "💪", role: "Slökkvitækja-layout á teikningar (í þjálfun) · öryggið — RLS & lyklar",
+      name: "Arnold", emoji: "💪", role: "Slökkvitæki á teikningar og kröfur um búnað · les öryggissviðið",
       voice_id: "2270085c19e14054b63e0e451593e0f0",   // Fish — Arnold Schwarzenegger
       sample: "Agnar. Three invoices, still drafts. Stop whining and send them. Do it. Do it now!",
       fb: { lang: "en-US", rate: 0.92, pitch: 0.58, pref: /alex|david|aaron|rishi/i }
@@ -85,7 +85,7 @@
       fb: { lang: "en-US", rate: 0.98, pitch: 0.92, pref: /alex|david|aaron|google us english/i }
     },
     statham: {
-      name: "Jason Statham", emoji: "🥊", role: "Rukkarinn — ógreitt",
+      name: "Jason Statham", emoji: "🥊", role: "Gagnaleiðslur — Tímavera, Ajour, Payday, póstur",
       voice_id: "656b4b83522644d9b1d11e31afb90cfd",   // Fish — Jason Statham
       sample: "Three invoices. Forty days overdue. I know exactly where they are. Consider it handled.",
       fb: { lang: "en-GB", rate: 1.00, pitch: 0.82, pref: /daniel|arthur|george|uk english male|ryan/i }
@@ -115,7 +115,7 @@
       fb: { lang: "en-US", rate: 0.96, pitch: 0.85, pref: /alex|david|aaron|google us english/i }
     },
     charlize: {
-      name: "Charlize Theron", emoji: "❄️", role: "Verkstaðir",
+      name: "Charlize Theron", emoji: "❄️", role: "Kúnnaskráin — fyrirtæki og kennitölur",
       voice_id: "97f77cf6e657419ab543e9d94dcf10a0",   // Fish — Charlize Theron
       sample: "Landspítalinn is on schedule. Four hundred holes closed this month. No mistakes, no excuses.",
       fb: { lang: "en-US", rate: 0.97, pitch: 1.00, pref: /samantha|ava|allison|female/i }

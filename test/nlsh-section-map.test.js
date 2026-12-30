@@ -13,7 +13,7 @@ const {
   tallyBySection,
   sectionStatus,
   crewCopy,
-} = require('../netlify/functions/nlsh-section-map');
+} = require('../netlify/functions/_nlsh-section-map');
 
 test('eight named wings, S4 cell is the S4+S5 pair', () => {
   assert.equal(SECTIONS.length, 8);
@@ -162,7 +162,7 @@ test('status and crew copy', () => {
 });
 
 test('6H: 6H.pdf = S1+S2 (talið einu sinni á S1), Brunayfirlit 6H = S4+S5, rafmagnsþéttingar eru flokkur', () => {
-  const { ALL_SECTIONS } = require('../netlify/functions/nlsh-section-map');
+  const { ALL_SECTIONS } = require('../netlify/functions/_nlsh-section-map');
   assert.equal(SECTIONS.length, 8);
   assert.equal(ALL_SECTIONS.length, 12);
   assert.deepEqual(matchSectionIds('6H.pdf'), ['6h-s1', '6h-s2']);

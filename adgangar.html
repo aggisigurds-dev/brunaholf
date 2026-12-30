@@ -2,6 +2,8 @@
 <html lang="is">
 <head>
 <meta charset="utf-8">
+<script src="/js/islenskt-snid.js?v=20261224s"></script>
+<script src="/js/hub-bru.js"></script><!-- lota 13: innfelld síða fær tóka frá appinu (_vord.js) -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Aðgangar — Brunahólf</title>
@@ -9,13 +11,13 @@
      bjó „Bæta við heimaskjá" til grátt „N" (netlify.app). Sömu skrár og index.html. Viljandi EKKERT manifest: flýtileið héðan
      opnar innskráninguna, sem sendir innskráðan áfram á ?next=. -->
 <meta name="application-name" content="Brunahólf">
-<link rel="icon" type="image/png" sizes="32x32" href="/img/brunaholf-favicon-32.png?v=flame1">
-<link rel="icon" type="image/png" sizes="192x192" href="/img/brunaholf-icon-192.png?v=flame1">
-<link rel="icon" type="image/png" sizes="512x512" href="/img/brunaholf-icon-512.png?v=flame1">
-<link rel="apple-touch-icon" sizes="180x180" href="/img/brunaholf-apple-180.png?v=flame1">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/brunaholf-favicon-32.png?v=flame2blue">
+<link rel="icon" type="image/png" sizes="192x192" href="/img/brunaholf-icon-192.png?v=flame2blue">
+<link rel="icon" type="image/png" sizes="512x512" href="/img/brunaholf-icon-512.png?v=flame2blue">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/brunaholf-apple-180.png?v=flame2blue">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
 <style>
-:root{--ink:#1a1714;--ink2:#4a453b;--mut:#6b655a;--line:#e4dccb;--line2:#d9d2c2;--paper:#f3efe6;--card:#fbf9f4;--gold:#c9a24a;--gold-d:#8a6a14;--red:#b3261e}
+:root{--ink:#1a1714;--ink2:#4a453b;--mut:#6b655a;--line:#e4dccb;--line2:#d9d2c2;--paper:#f3efe6;--card:#fbf9f4;--gold:#c9a24a;--gold-d:#7a5c10;--red:#b3261e}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:"Inter",system-ui,sans-serif;font-size:14px;line-height:1.5}
 button,input{font:inherit}
@@ -83,6 +85,7 @@ h1{margin:2px 0 0;font-family:"Playfair Display",serif;font-weight:700;font-size
 .reitur{height:44px;width:100%;padding:0 12px;border-radius:6px;border:1px solid var(--line2);background:#fff;color:var(--ink);font-size:14.5px}
 .reitur:focus{outline:none;border-color:var(--gold-d);box-shadow:0 0 0 2px var(--gold-d)}
 .reitur::placeholder{color:#7a7262}
+.reitur[aria-invalid=true]{border-color:var(--red)}
 .reitur.nn{font-family:"JetBrains Mono",monospace;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 .reitur.nn::placeholder{font-family:"Inter",sans-serif;font-weight:400;letter-spacing:0;text-transform:none}
 .fld{display:flex;flex-direction:column;gap:6px}
@@ -141,10 +144,11 @@ h1{margin:2px 0 0;font-family:"Playfair Display",serif;font-weight:700;font-size
   function goNext() { var n = nextUrl(); if (n) { location.replace(n); return true; } return false; }
 
   // ── net ──
-  function api(method, body, qs) {
+  function api(method, body, qs, signal) {
     var url = '/api/hub-adgangar' + (qs ? '?' + qs : '');
     var opt = { method: method, headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin' };
     if (body) opt.body = JSON.stringify(body);
+    if (signal) opt.signal = signal;
     return fetch(url, opt).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; return j; }); });
   }
   function toast(msg, bad) {
@@ -247,12 +251,42 @@ h1{margin:2px 0 0;font-family:"Playfair Display",serif;font-weight:700;font-size
       '<div class="fld"><label class="lbl" for="pf">Póstfang</label><input class="reitur" id="pf" type="email" autocomplete="email" placeholder="Póstfang"></div>' +
       '<div id="e"></div><button class="go" type="submit">Senda í tölvupósti ' + I.arrow + '</button></form>' +
       '<div class="foot"><button class="lnk" id="bk" type="button">Til baka í innskráningu</button></div></main>';
+    // „Sent" birtist AÐEINS þegar þjónninn svaraði 200 + ok. Annars villa sem skjálesari les og takkinn opnast aftur.
+    var f = $('#f'), reitur = $('#pf'), btn = $('#f .go');
+    function hreinsa() { $('#e').innerHTML = ''; reitur.removeAttribute('aria-invalid'); reitur.removeAttribute('aria-describedby'); }
+    function villa(texti, iReit) {
+      btn.disabled = false;
+      if (iReit) reitur.setAttribute('aria-invalid', 'true');
+      reitur.setAttribute('aria-describedby', 'e');
+      $('#e').innerHTML = '<div class="err" role="alert">' + I.warn + esc(texti) + '</div>';
+      (iReit ? reitur : btn).focus();
+    }
     $('#bk').addEventListener('click', function () { S.view = 'login'; paint(); });
-    $('#f').addEventListener('submit', function (ev) {
-      ev.preventDefault(); var pf = $('#pf').value.trim(); if (!pf) return;
-      var btn = $('#f .go'); btn.disabled = true;
-      api('POST', { action: 'gleymt', postfang: pf }).then(function (j) {
-        $('#f').innerHTML = '<p class="nm" style="font-size:17px;margin:0">Tölvupóstur sendur</p><p class="meta" style="margin:0;font-size:13.5px">' + esc((j && j.skilabod) || 'Ef póstfangið er skráð sendum við notandanafn og lykilorð þangað.') + ' Athugaðu líka ruslpóstinn.</p>';
+    reitur.addEventListener('input', hreinsa);
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault(); if (btn.disabled) return;
+      var pf = reitur.value.trim();
+      hreinsa();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pf) || pf.length > 120) { villa('Sláðu inn gilt póstfang.', true); return; }
+      btn.disabled = true;
+      var stopp = new AbortController(), timi = setTimeout(function () { stopp.abort(); }, 30000);
+      api('POST', { action: 'gleymt', postfang: pf }, null, stopp.signal).then(function (j) {
+        if (stopp.signal.aborted) throw new Error('timi');
+        clearTimeout(timi);
+        if (!f.isConnected) return; // notandinn er farinn til baka
+        if (j._status !== 200 || !j.ok) {
+          villa(j._status === 429 ? 'Of margar tilraunir á stuttum tíma. Bíddu í nokkrar mínútur og reyndu aftur.'
+            : j._status === 400 ? 'Beiðnin var ekki tekin gild. Athugaðu póstfangið og reyndu aftur.'
+            : 'Ekki tókst að senda. Reyndu aftur eftir augnablik.');
+          return;
+        }
+        f.innerHTML = '<p class="nm" style="font-size:17px;margin:0">Tölvupóstur sendur</p><p class="meta" style="margin:0;font-size:13.5px">' + esc(j.skilabod || 'Ef póstfangið er skráð sendum við notandanafn og lykilorð þangað.') + ' Athugaðu líka ruslpóstinn.</p>';
+      }).catch(function () {
+        clearTimeout(timi);
+        if (!f.isConnected) return;
+        villa(stopp.signal.aborted ? 'Svar barst ekki. Athugaðu tölvupóstinn áður en þú reynir aftur.'
+          : navigator.onLine === false ? 'Ekkert netsamband. Athugaðu tenginguna og reyndu aftur.'
+          : 'Næ ekki sambandi við þjóninn. Reyndu aftur.');
       });
     });
   }

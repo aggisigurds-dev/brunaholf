@@ -2,6 +2,8 @@
 <html lang="is">
 <head>
 <meta charset="utf-8">
+<script src="/js/islenskt-snid.js?v=20261224s"></script>
+<script src="/js/hub-bru.js"></script><!-- lota 13: innfelld síða fær tóka frá appinu (_vord.js) -->
 <meta name="color-scheme" content="light"/>
 <!-- Chrome Android Force Dark endurlitar síður sjálfkrafa og gerði sumar
      hub-síður ólæsilegar í síma Agnars. `only light` er opt-out Blink.
@@ -13,12 +15,31 @@
 <script src="/js/theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/theme.css?v=4">
-<link rel="stylesheet" href="/css/fjarmalyfirlit.css?v=5">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=IBM+Plex+Mono:wght@500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/theme.css?v=20261225c">
+<link rel="stylesheet" href="/css/fjarmalyfirlit.css?v=14">
   <script src="/js/dags-snid.js?v=20260918b"></script>
+<style>
+  /* Tekjur eftir ári — söguleg reikninguð tekjusamantekt, bæði félög */
+  .fy-ta{margin:22px 0 8px}
+  .fy-ta .ta-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .fy-ta .ta-head h2{font-family:'Playfair Display',Georgia,serif;font-size:20px;margin:0;color:var(--boss-ink,#141210)}
+  .fy-ta .ta-sub{font-size:12px;color:var(--boss-muted,#6b6257)}
+  .ta-wrap{overflow-x:auto;border:1px solid var(--boss-line,#e7e0d4);border-radius:14px;background:var(--boss-panel,#fff)}
+  table.ta{width:100%;border-collapse:collapse;font-size:13px;min-width:460px}
+  table.ta th,table.ta td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--boss-line,#eee5d6);font-variant-numeric:tabular-nums}
+  table.ta th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--boss-muted,#8a7f70);font-weight:700;background:var(--boss-wash,#faf7f1)}
+  table.ta td.ar,table.ta th.ar{text-align:left;font-weight:700}
+  table.ta td .mv{display:block;font-size:10.5px;color:var(--boss-muted,#9a9185);font-weight:400;margin-top:1px}
+  table.ta td.tot{font-weight:800;color:var(--boss-gold-deep,#8a6a1f)}
+  table.ta tr.cur td{background:var(--boss-wash,#fbf6ec)}
+  table.ta tr.cur td.ar::after{content:' · í ár';font-weight:400;font-size:10px;color:var(--boss-muted,#9a9185)}
+  table.ta .flag{display:inline-block;font-size:9.5px;color:#9a6400;font-weight:700;margin-left:4px}
+  .fy-ta .ta-foot{font-size:11px;color:var(--boss-muted,#8a7f70);line-height:1.55;margin-top:8px}
+</style>
 </head>
 <body>
+<script>/* Brunahólf V3: sama þemaval og hubbinn (sjá css/theme.css) */try{if(localStorage.getItem('bh_skin_v1')==='brunaholf'){document.body.setAttribute('data-skin','brunaholf');document.body.setAttribute('data-v3','sida');}}catch(_){}</script>
 <!-- Boss-þema (2026-09-03) — fyrirmynd: docs/design-boss/pages/fjarmala-yfirlit-boss.html -->
 <div class="fy">
   <div class="fy-head">
@@ -31,6 +52,7 @@
     <div class="fy-actions">
       <a class="boss-btn ivory" href="/#krofuyfirlit" target="_top" title="Opna Kröfu yfirlit">📋 Kröfu yfirlit</a>
       <a class="boss-btn obsidian" href="/#gerdreikninga" target="_top" title="Opna Gerð Reikninga">🧾 Gerð Reikninga</a>
+      <a class="boss-btn obsidian" href="/rekstur#tekjulidir" target="_top" title="Úr hverju tekjur Slökkvitækis eru gerðar">📊 Tekjuliðir</a>
     </div>
   </div>
   <div class="syncbar">
@@ -40,6 +62,7 @@
     <span data-sync-workflow="payday" data-sync-label="Payday"></span>
   </div>
   <div id="app"><div class="loading"><span class="boss-medallion ghost">🔥</span><span>Sæki tölur…</span></div></div>
+  <div id="tekjur-ar-wrap" class="fy-ta"></div>
 </div>
 
 <script>
@@ -107,17 +130,57 @@
     var t = opt.t || _gen;
     return '<div class="sh"><span class="boss-plate">'+n+'</span><h2>'+title+'</h2><span class="st">'+kr(total)+'</span><span class="hair"></span>'+stampHtml(t, opt.label, opt.stale || 15, true)+'</div>';
   }
-  var LINK_SLOKK = '<a class="worklink" href="https://slokkvitaeki.netlify.app/reikningar-bid.html" target="_blank" rel="noopener" onclick="event.stopPropagation()">✏️ Vinna kröfur →</a>';
+  var LINK_SLOKK = '<a class="worklink" href="https://slokkvitaeki.netlify.app/#krofu-yfirlit" target="_blank" rel="noopener" onclick="event.stopPropagation()">✏️ Vinna kröfur →</a>';
   var LINK_BRU = '<a class="worklink" href="https://brunaholf.netlify.app/#gerdreikninga" target="_blank" rel="noopener" onclick="event.stopPropagation()">✏️ Vinna drög →</a>';
   var LINK_TIMI = '<a class="worklink" href="https://brunaholf.netlify.app/#gerdreikninga" target="_blank" rel="noopener" onclick="event.stopPropagation()">✏️ Laga tíma →</a>';
   var LINK_VERKST = '<a class="worklink" href="https://slokkvitaeki.netlify.app/#thjonustu-verkstaedi" target="_blank" rel="noopener" onclick="event.stopPropagation()">🔧 Opna Þjónustuverkstæði →</a>';
   var LINK_VERKROD = '<a class="worklink" href="https://slokkvitaeki.netlify.app/#verkstaedi" target="_blank" rel="noopener" onclick="event.stopPropagation()">🔧 Opna Verkröðina →</a>';
   var LINK_AFGR = '<a class="worklink" href="https://slokkvitaeki.netlify.app/#afgreidsla" target="_blank" rel="noopener" onclick="event.stopPropagation()">🛎️ Opna Afgreiðsluna →</a>';
 
+  // 20.12.2026 (Agnar: „samantekt efst fyrir bæði félögin og heildartöluna … ættu að matcha við yfirlitið á þjónustuborðinu“):
+  // „Á leiðinni inn“ — sömu tölur og á Þjónustuborðinu, reiknaðar í fjarmal-yfirlit.js (d.leidinni). Þetta er ekki plata sem endurtekur
+  // spjöldin (14.12: „bara tvítalning“): hún sýnir skiptinguna á félögin og heildina, sem spjöldin sýna ekki. SL = ógreitt + ósent;
+  // BH = ógreitt + ósent + Áunnið í mánuðinum (CG-03 af Kröfu yfirliti, EKKI spjöldin „Unnir tímar“ og „Unnið á Landspítala“ hér neðar); ósótt tæki eru hvorugu félaginu
+  // lögð á Þjónustuborðinu og standa því í sér línu. Allt m. vsk, í heilum krónum svo línur og dálkar leggist saman upp á krónu.
+  function mM(n){ return (n/1e6).toFixed(2).replace('.',',')+' m'; }
+  function dm(t){ var d=new Date(t); return d.getDate()+'.'+(d.getMonth()+1); }
+  function leidinniHtml(L){
+    if(!L || !L.sl || !L.bh || !L.osott) return '';
+    // Brást lestur sem talan byggir á (mælt 20.12.2026: undir álagi sýndi heildin 63,9 m) er hún ÓMÆLD með ástæðu — aldrei röng tala sem lítur út eins og rétt.
+    if(L.villur && L.villur.length) return '<section class="fyl fyl-bilun" aria-labelledby="fyl-h"><div class="fyl-haus"><span class="fyl-t" id="fyl-h">Á leiðinni inn</span><span class="fyl-v fyl-om">ómælt</span>'+
+      '<span class="fyl-s">⚠ Lestur brást núna ('+esc(L.villur.join(', '))+') — talan væri röng. Ýttu á ↻ uppfæra.</span></div></section>';
+    var sl=L.sl, bh=L.bh, os=L.osott, vant = bh.aunnid==null;
+    var munur = +L.munur_bord_kr > 0 ? +L.munur_bord_kr : 0;
+    var nil = '<td class="fyl-nil" aria-label="ekkert">–</td>';
+    var t = bh.aunnid_updated_at ? Date.parse(bh.aunnid_updated_at) : null;
+    var aunnid = vant
+      ? '<td class="fyl-om" title="'+(bh.aunnid_fyrri_manudur?'Áunnið á Kröfu yfirliti er frá fyrri mánuði og þau drög eru nú í Ósent.':'Kröfu yfirlit hefur ekki skráð „Áunnið í mánuðinum“ (CG-03).')+' Opnaðu Kröfu yfirlit til að reikna það.">ómælt</td>'
+      : '<td'+(bh.aunnid_gamalt?' class="fyl-gamalt"':'')+' title="'+esc('Áunnið í mánuðinum á Kröfu yfirliti (CG-03), skráð '+dm(t)+' kl. '+hhmm(t)+(bh.aunnid_gamalt?' — meira en sólarhrings gömul, opnaðu Kröfu yfirlit til að uppfæra hana':''))+'">'+num(bh.aunnid)+(bh.aunnid_gamalt?'<small>'+dm(t)+'</small>':'')+'</td>';
+    var osentBh = bh.osent_heimild==='kroufu-yfirlit-cg02' ? num(bh.osent)
+      : '<span title="Vinna án draga vantar — Kröfu yfirlit hefur ekki skráð töluna, svo þetta eru aðeins drög liðinna mánaða">'+num(bh.osent)+' ⚠</span>';
+    var ogrAlls = sl.ogreitt + bh.ogreitt, osentAlls = sl.osent + bh.osent;
+    var heild = '<span class="fyl-v" title="'+esc(num(L.alls)+' kr m. vsk'+(L.ofullkomid?' — án Áunnið (vantar)':''))+'">'+mM(L.alls)+'</span>';
+    return '<section class="fyl" aria-labelledby="fyl-h">' +
+      '<div class="fyl-haus"><span class="fyl-t" id="fyl-h">Á leiðinni inn</span>'+heild+
+        '<span class="fyl-s">'+(L.ofullkomid ? (bh.aunnid_fyrri_manudur ? '⚠ án Áunnið: nýr mánuður er byrjaður, opnaðu Kröfu yfirlit til að reikna það' : '⚠ án Áunnið: opnaðu Kröfu yfirlit til að reikna það')
+        : (L.cg04 && Math.abs(L.cg04.munur) > 1) ? '⚠ Brunahólf víkur '+mM(Math.abs(L.cg04.munur))+' frá Kröfu yfirliti (CG-04) — ýttu á ↻ uppfæra, annars gæti þetta ekki verið sama tala og á Þjónustuborðinu'
+        : munur ? 'm. vsk · Þjónustuborðið sýnir '+mM(L.alls-munur)+': vinna án draga ('+mM(munur)+') er í Ósent hér en ekki þar'
+        : 'm. vsk · sama tala og „Á leiðinni inn“ á Þjónustuborðinu')+'</span></div>' +
+      '<div class="fyl-tw"><table class="fyl-tbl"><thead><tr><th scope="col"><span class="fyl-sr">Félag</span></th><th scope="col" title="Sent og óborgað">Ógreitt</th><th scope="col" title="Ekki enn sent">Ósent</th><th scope="col" title="Áunnið í mánuðinum hjá Brunahólfi (Kröfu yfirlit)">Áunnið</th><th scope="col">Samtals</th></tr></thead><tbody>' +
+        '<tr><th scope="row">Slökkvitæki</th>'+
+          '<td title="'+esc(sl.ogreitt_n+' kröfur ógreiddar')+'">'+num(sl.ogreitt)+'</td><td title="'+esc(sl.osent_n+' kröfur ósendar'+(sl.osent_bid_n ? ' · á bið '+sl.osent_bid_n+' ('+num(sl.osent_bid)+' kr), ekki með' : ''))+'">'+num(sl.osent)+'</td>'+nil+'<td class="fyl-sum">'+num(sl.samtals)+'</td></tr>' +
+        '<tr><th scope="row">Brunahólf</th>'+
+          '<td title="'+esc(bh.ogreitt_n+' kröfur ógreiddar')+'">'+num(bh.ogreitt)+'</td><td>'+osentBh+'</td>'+aunnid+'<td class="fyl-sum">'+num(bh.samtals)+(vant?' ⚠':'')+'</td></tr>' +
+        '<tr class="fyl-os"><th scope="row">Ósótt tæki</th><td colspan="3" class="fyl-skyr">'+esc(os.n+' verk tilbúin í Afgreiðslu · ekki lögð á félag')+'</td><td class="fyl-sum">'+num(os.kr)+'</td></tr>' +
+      '</tbody><tfoot><tr><th scope="row">Samtals</th><td>'+num(ogrAlls)+'</td><td>'+num(osentAlls)+'</td>'+(vant?'<td class="fyl-om">ómælt</td>':'<td>'+num(bh.aunnid)+'</td>')+'<td class="fyl-sum">'+num(L.alls)+(L.ofullkomid?' ⚠':'')+'</td></tr></tfoot></table></div>' +
+      '<div class="fyl-n">Áunnið er „Áunnið í mánuðinum“ á Kröfu yfirliti'+(t?' (skráð '+dm(t)+' kl. '+hhmm(t)+')':'')+'. Spjöldin „Unnir tímar“ og „Unnið á Landspítala“ hér fyrir neðan eru önnur mæling og leggjast ekki við. Ósótt tæki eru ekki lögð á félag á Þjónustuborðinu.</div>' +
+    '</section>';
+  }
+
   function render(d, nlsh, nlshAt){
     _cid = 0; _sec = 0;
     _gen = Date.parse(d.generated_at) || Date.now();
-    // Áunnið NLSH (Landsspítalinn) úr Ajour-samningi (/api/nlsh-dashboard byMonth).
+    // „Unnið á Landspítala“ úr Ajour-samningi (/api/nlsh-dashboard byMonth).
     // AÐEINS þessi mánuður fer í pípuna — eldri NLSH-mánuðir eru þegar rukkaðir í
     // Payday (invoices) svo þeir mega ekki tvítaljast.
     var nlshBy = (nlsh && nlsh.byMonth) || [];
@@ -125,39 +188,22 @@
     var nlshMonthKr = nlshCur ? (+nlshCur.revenue_m_vsk||0) : 0;
     var nlshCumKr = nlshBy.length ? (+nlshBy[nlshBy.length-1].cum_revenue_m_vsk||0) : 0;
     var nlshList = nlshBy.slice().reverse().map(function(m){ return { label: mlabel(m.month), sub: (m.holes||0)+' göt', kr: +m.revenue_m_vsk||0 }; });
-    var grandDisp = (+d.grand_total||0) + nlshMonthKr;
+    // 15.12.2026 (Agnar: „þetta á allt að vera samræmt og rétt“): „Ósendar kröfur“ Brunahólfs er SAMA tala og „Ósent“ á Kröfu yfirliti (CG-02):
+    // drög liðinna mánaða + unnin vinna án draga. Drög líðandi mánaðar telur Kröfu yfirlit í „Áunnið í mán.“, ekki hér.
+    var ky = d.bru_osent_ky || { kr:(+d.bru_osendar.kr||0), n:(+d.bru_osendar.n||0), list:d.bru_osendar.list||[], heimild:'varaleid' };
+    var bruHeildKr = (+d.bru_payday_ogreitt.kr||0) + (+ky.kr||0);
     var A=d.slokk, warnHtml = (d.warnings&&d.warnings.length)? '<div class="warn">⚠ '+d.warnings.map(function(w){return w.replace(/</g,'&lt;');}).join('<br>')+'</div>' : '';
     var mon3 = MON3[(+String(d.month||'').split('-')[1])-1] || '';
     var meta = document.getElementById('fy-meta');
     if(meta) meta.textContent = 'Uppfært '+new Date(d.generated_at).toLocaleString('is-IS')+' · taxti '+kr(d.taxti_mvsk)+'/klst m/vsk (9.951 × 1,24) · rukkanlegir Tímavera-verkstaðir án Slökkvitæki-innri / NLSH';
 
-    // Pípu-dálkarnir á dökku slab-inu: það sem myndar heildar-pípuna.
-    var fmtKlst = function(n){ return (Math.round((+n||0)*100)/100).toLocaleString('is-IS',{minimumFractionDigits:0,maximumFractionDigits:2}); };
-    var pipe = [
-      ['Slökkvitæki', A.heildar.kr, ''],
-      ['Brunahólf Payday', d.bru_payday_ogreitt.kr, ''],
-      // nettó: tímar sem eru þegar í drögum/kröfum mánaðarins teljast ekki aftur (18.09.2026)
-      ['Tímavera · '+mon3, (d.timavera_manudur.netto_kr!=null ? d.timavera_manudur.netto_kr : d.timavera_manudur.kr), 'gold',
-        // 16.10.2026 (Agnar: „tímaveru stundir virðast ekki vera koma inn á fjármálayfirlit"): 0 þýðir að tímarnir eru þegar í drögum
-        // (Ósent) og eru ekki taldir aftur — segjum það í stað þess að láta töluna líta út eins og tóm gögn.
-        (d.timavera_manudur.klst>0 ? (d.timavera_manudur.i_drogum_klst>0 ? (fmtKlst(d.timavera_manudur.klst)+' klst · '+(d.timavera_manudur.i_drogum_klst>=d.timavera_manudur.klst-0.005 ? 'allt' : fmtKlst(d.timavera_manudur.i_drogum_klst))+' í drögum') : fmtKlst(d.timavera_manudur.klst)+' klst') : 'engar færslur'),
-        'Tímar úr Tímaveru í '+mon3+': '+d.timavera_manudur.klst+' klst ('+kr(d.timavera_manudur.kr)+'). Þegar komnir í drög/kröfur: '+(d.timavera_manudur.i_drogum_klst||0)+' klst ('+kr(d.timavera_manudur.i_drogum_kr||0)+') — teljast í Ósent, ekki tvisvar. Talan hér er það sem er EKKI enn komið í drög.'],
-      (nlshBy.length ? ['NLSH · '+mon3, nlshMonthKr, 'gold'] : null),
-      ['Ósent', d.bru_osendar.kr, '']
-    ].filter(Boolean).map(function(p){ return '<div'+(p[4]?' title="'+esc(p[4])+'"':'')+'><div class="pl">'+esc(p[0])+'</div><div class="pv '+p[2]+'">'+num(p[1])+'</div>'+(p[3]?'<div class="ps">'+esc(p[3])+'</div>':'')+'</div>'; }).join('');
-
     document.getElementById('app').innerHTML =
       warnHtml +
-      '<div class="boss-slab grand"><span class="coin"></span>' +
-        '<div><div class="lbl"><span class="boss-plate dark">00</span><span class="t">Heildar-pípa · allt óinnheimt / óuppgert</span></div>' +
-        '<div class="val">'+num(grandDisp)+'<span class="kr">kr</span></div></div>' +
-        '<div class="pipe">'+pipe+'</div>' +
-      '</div>' +
-
+      leidinniHtml(d.leidinni) +
       '<section>'+sh('🧯 Slökkvitæki — kröfur', A.heildar.kr) +
         '<div class="grid">' +
           card('card--amber', 'Ógreiddar í Payday', A.ogreitt_payday.kr, A.ogreitt_payday.n+' kröfur', A.ogreitt_payday.list) +
-          card('card--blue', 'Ósendar kröfur', A.osendar.kr, A.osendar.n+' kröfur', A.osendar.list, LINK_SLOKK) +
+          card('card--blue', 'Ósendar kröfur', A.osendar.kr, A.osendar.n+' kröfur'+(A.osendar_bid && A.osendar_bid.n ? ' · á bið '+A.osendar_bid.n+' ('+num(A.osendar_bid.kr)+' kr), ekki með' : ''), A.osendar.list, LINK_SLOKK) +
           card('card--sub full', 'Heildarkröfur (millisamtala)', A.heildar.kr, A.heildar.n+' sölur', A.heildar.list) +
           // Vinnan sem er ekki orðin að kröfum enn (ósk Agnars 8.8.) — til sýnis,
           // EKKI inni í heildar-pípunni (skarast við ósendar/Payday þegar rukkað er):
@@ -175,41 +221,99 @@
             : '') +
         '</div></section>' +
 
-      '<section>'+sh('🏦 Brunahólf — raun-ógreitt í Payday', d.bru_payday_ogreitt.kr) +
-        '<div class="grid">' + card('card--green full', 'Útistandandi kröfur (óborgaðar)', d.bru_payday_ogreitt.kr, d.bru_payday_ogreitt.n+' kröfur', d.bru_payday_ogreitt.list) + '</div></section>' +
-
-      '<section>'+sh('🕒 Áunnið Tímavera — '+mlabel(d.month), d.timavera_manudur.kr) +
-        '<div class="grid">' + card('card--hero full', 'Þessi mánuður (klst × dagvinnutaxti m/vsk)', d.timavera_manudur.kr, d.timavera_manudur.klst+' klst · taxti '+kr(d.taxti_mvsk)+'/klst' + (d.timavera_manudur.i_drogum_klst>0 ? ' · þar af '+d.timavera_manudur.i_drogum_klst+' klst ('+kr(d.timavera_manudur.i_drogum_kr)+') þegar í drögum/kröfum — ekki tvítalið í heildar-pípu' : ''), d.timavera_manudur.list, LINK_TIMI) + '</div></section>' +
-
-      (nlshBy.length ?
-       '<section>'+sh('🏥 Áunnið NLSH (Landsspítalinn)', nlshMonthKr, {t: nlshAt || _gen, label: 'sótt'}) +
-        '<div class="grid">' + card('card--hero full', 'Þessi mánuður (Ajour · samningstaxti m/vsk)', nlshMonthKr, 'uppsafnað í ár '+kr(nlshCumKr)+' · smelltu fyrir mánuði', nlshList) + '</div></section>'
-       : '') +
-
-      '<section>'+sh('🟡 Ósent', d.bru_osendar.kr) +
+      // 13.12.2026 (Agnar: „láta Brunahólf líta eins út og Slökkvitæki kassarnir, jafnstórir, og sýna sama“): einn kafli, sömu flísar.
+      // Heildarkröfur = ógreitt + ósent, sama regla og hjá Slökkvitæki; áunnið er ekki lagt við.
+      '<section>'+sh('🏢 Brunahólf — kröfur', bruHeildKr) +
         '<div class="grid">' +
-          card('card--amber full', 'Ósent — lesið beint af Kröfu yfirliti (CG-02)'+(d.bru_osendar.heimild==='krofu-yfirlit-bru'?'':' ⚠ varaleið'), d.bru_osendar.kr, d.bru_osendar.n+' drög · bíður sendingar', d.bru_osendar.list, LINK_BRU) +
-        '</div>' +
-      '</section>' +
+          card('card--amber', 'Ógreiddar í Payday', d.bru_payday_ogreitt.kr, d.bru_payday_ogreitt.n+' kröfur', d.bru_payday_ogreitt.list) +
+          card('card--blue', 'Ósendar kröfur'+(ky.heimild==='kroufu-yfirlit-cg02'?'':' ⚠ vinna án draga vantar'), ky.kr,
+            ky.n+' drög'+(ky.vinna_an_draga_kr>0?' + vinna án draga':'')+' · liðnir mánuðir · bíður sendingar', ky.list, LINK_BRU +
+            (ky.aunnid_drog_kr>0 ? '<div class="cstamp"><span class="cs-n">Drög líðandi mánaðar ('+kr(ky.aunnid_drog_kr)+', '+ky.aunnid_drog_n+' drög) eru í Áunnið, ekki hér — eins og á Kröfu yfirliti</span></div>' : '') +
+            (ky.updated_at ? '<div class="cstamp">'+stampHtml(Date.parse(ky.updated_at),'úr Kröfu yfirliti (CG-02)',360,false)+'</div>' : '')) +
+          card('card--sub', 'Heildarkröfur (millisamtala)', bruHeildKr, ((+d.bru_payday_ogreitt.n||0)+(+ky.n||0))+' kröfur og drög', (d.bru_payday_ogreitt.list||[]).concat(ky.list||[])) +
+          card('card--hero', 'Unnir tímar (Tímavera) — '+mlabel(d.month), d.timavera_manudur.kr,
+            String(d.timavera_manudur.klst).replace('.',',')+' klst · taxti '+kr(d.taxti_mvsk)+'/klst' + (d.timavera_manudur.i_drogum_klst>0 ? ' · þar af '+String(d.timavera_manudur.i_drogum_klst).replace('.',',')+' klst ('+kr(d.timavera_manudur.i_drogum_kr)+') þegar í drögum' : ''), d.timavera_manudur.list, LINK_TIMI) +
+          (nlshBy.length ? card('card--hero', 'Unnið á Landspítala', nlshMonthKr, 'þessi mánuður · uppsafnað í ár '+kr(nlshCumKr), nlshList) : '') +
+        '</div></section>' +
+      // 14.12.2026 (Agnar: „taka út alveg efsta boxið, bara tvítalning … færa síðan textagreininguna niður fyrir neðan kassana“):
+      // „Staðan núna“-platan endurtók tölurnar á spjöldunum og er farin; „Hvernig gengur reksturinn?“ stendur nú undir köflunum.
+      '<div id="fy-rekstur" class="fy-rk" aria-live="polite"><span class="fy-rk-d">Sæki reksturinn …</span></div>' +
       '<div class="note">Uppfært '+new Date(d.generated_at).toLocaleString('is-IS')+'. Taxti '+kr(d.taxti_mvsk)+'/klst m/vsk (9.951 × 1,24). Rukkanlegir Tímavera-verkstaðir (án Slökkvitæki-innri / NLSH).</div>';
   }
 
+  // Svar án talna (24.12.2026: bregðist kjarnalestur sendir fallið villu í stað rangrar tölu): ástæðan og takki til að reyna aftur.
+  function villaHtml(t){ return '<div class="warn">'+esc(t)+' <button type="button" onclick="load()" style="min-height:44px;padding:0 16px;margin-left:8px;font:inherit;font-weight:700;cursor:pointer">Reyna aftur</button></div>'; }
   function load(silent){
     if(silent === true){ document.querySelectorAll('.sh-r').forEach(function(b){ b.classList.add('snuning'); }); }
     else document.getElementById('app').innerHTML = '<div class="loading"><span class="boss-medallion ghost">🔥</span><span>Sæki tölur…</span></div>';
     Promise.all([
-      fetch(API).then(function(r){ return r.json(); }),
+      fetch(API).then(function(r){ return r.json().catch(function(){ return { error:'Þjónninn svaraði ekki (villa '+r.status+').' }; }); }),
       fetch('/api/nlsh-dashboard').then(function(r){ return r.json(); }).catch(function(){ return null; })
     ]).then(function(res){
       var d=res[0], nlsh=res[1];
-      if(d.error){ document.getElementById('app').innerHTML='<div class="warn">Villa: '+d.error+'</div>'; return; }
+      if(d.error){ document.getElementById('app').innerHTML=villaHtml(d.error); return; }
       render(d, nlsh, Date.now());
+      fyReksturHlada();
     }).catch(function(e){
-      document.querySelectorAll('.sh-r').forEach(function(b){ b.classList.remove('snuning'); }); document.getElementById('app').innerHTML='<div class="warn">Netvilla: '+e.message+'</div>'; });
+      document.querySelectorAll('.sh-r').forEach(function(b){ b.classList.remove('snuning'); }); document.getElementById('app').innerHTML=villaHtml('Netvilla: '+e.message); });
   }
-  document.getElementById('refresh').onclick=function(e){ e.preventDefault(); load(true); };
+  // ---- Hvernig gengur reksturinn? (úr /api/rekstur-yfirlit = gegnumstreymi á slokkvitaeki; reglurnar búa þar) ----
+  // Ómælt með ástæðu ef eitthvað bregst — aldrei 0. Hvort félag sér, aldrei lögð saman. Allt úr svarinu fer gegnum esc().
+  function mkrF(n){ if(n==null||!isFinite(n)) return 'ómælt'; var a=Math.abs(n); return (n<0?'−':'')+(a>=1e6?(a/1e6).toFixed(2).replace('.',',')+' m':num(a)+' kr'); }
+  function fyReksturFelag(nafn, b){
+    if(!b || b.omaelt || !b.setning) return '<div class="fy-rk-f"><b>'+esc(nafn)+'</b> <span class="fy-rk-d">ómælt — '+esc((b&&b.omaelt)||'gögn vantar')+'</span></div>';
+    var s=b.setning, o=b.ogreitt||{}, i=b.innheimta||{};
+    var ogr = o.omaelt ? 'ógreitt ómælt' : ('ógreitt '+mkrF(o.kr_an_vsk!=null?o.kr_an_vsk:o.kr_m_vsk)+(o.kr_an_vsk!=null?' án VSK':' m. VSK')+', gjaldfallið '+mkrF(o.gjaldfallid_kr!=null?o.gjaldfallid_kr:o.gjaldfallid_kr_m_vsk));
+    var inn = i.omaelt ? 'innheimta ómæld' : ('innheimtuhlutfall '+(i.hlutfall!=null?String(i.hlutfall).replace('.',',')+' %':'ómælt')+' · greiðsluhraði '+(i.hradi_midgildi!=null?String(i.hradi_midgildi).replace('.',',')+' d':'ómælt'));
+    return '<div class="fy-rk-f"><b>'+esc(nafn)+'</b> '+esc(s.setning)+(s.aaetlun?' <span class="fy-rk-a">'+esc(s.aaetlun.texti)+'</span>':'')+
+      '<div class="fy-rk-d">'+esc(ogr)+' · '+esc(inn)+'</div></div>';
+  }
+  function fyReksturHlada(){
+    var el=document.getElementById('fy-rekstur'); if(!el) return;
+    fetch('/api/rekstur-yfirlit',{credentials:'same-origin',cache:'no-store',headers:{accept:'application/json'}})
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if(!r.ok) throw new Error((j&&(j.villa||j.error))||('villa '+r.status)); return j; }); })
+      .then(function(j){
+        if(!j||!j.slokkvitaeki||!j.brunaholf) throw new Error('óvænt snið');
+        var e2=document.getElementById('fy-rekstur'); if(!e2) return;
+        e2.innerHTML='<div class="fy-rk-h">Hvernig gengur reksturinn? <span class="fy-rk-d">unnið í mánuðinum, án VSK · félögin aldrei lögð saman</span></div>'+
+          fyReksturFelag('Slökkvitæki', j.slokkvitaeki)+fyReksturFelag('Brunahólf', j.brunaholf)+
+          '<div class="fy-rk-d"><a href="https://slokkvitaeki.netlify.app/#tekjur" target="_top">Tekjur í beinni →</a> · <a href="/rekstur#tekjulidir" target="_top">Tekjuliðir Slökkvitækis →</a> · <a href="/rekstur#tekjulidir-bh" target="_top">Tekjuliðir Brunahólfs →</a></div>';
+      })
+      .catch(function(e){ var e2=document.getElementById('fy-rekstur'); if(e2) e2.innerHTML='<div class="fy-rk-h">Hvernig gengur reksturinn?</div><div class="fy-rk-f"><span class="fy-rk-d">Ómælt — '+esc((e&&e.message)||e)+'</span></div>'; });
+  }
+  // ---- Tekjur eftir ári (söguleg reikninguð tekjusamantekt, bæði félög) úr /api/tekjur-ar ----
+  function taMkr(n){ if(n==null||!isFinite(n)) return '—'; var a=Math.abs(n); var s=(a>=1e6?(a/1e6).toFixed(1).replace('.',','):(Math.round(a/1e3))+' þ'); return (n<0?'−':'')+s+(a>=1e6?' m':''); }
+  function taCell(o, aaetlad){
+    if(!o || !o.n) return '<td title="engin gögn þetta ár">—<span class="mv">engin gögn</span></td>';
+    var stopul = o.ofullkomid ? '<span class="flag" title="stopul Payday-saga fyrir 2024">stopul</span>' : '';
+    var aflag = aaetlad ? '<span class="flag" title="án VSK áætlað ÷1,24 (Stólpi geymir enga nettótölu)">≈</span>' : '';
+    return '<td title="'+num(o.m_vsk)+' kr m.vsk · '+num(o.an_vsk)+' kr án vsk">'+taMkr(o.m_vsk)+stopul+'<span class="mv">'+taMkr(o.an_vsk)+' án vsk'+aflag+'</span></td>';
+  }
+  function tekjurArHlada(){
+    var wrap=document.getElementById('tekjur-ar-wrap'); if(!wrap) return;
+    wrap.innerHTML='<div class="ta-head"><h2>📅 Tekjur eftir ári</h2><span class="ta-sub">sæki…</span></div>';
+    fetch('/api/tekjur-ar',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+      if(!d||d.error){ wrap.innerHTML='<div class="warn">Tekjur eftir ári: '+esc((d&&d.error)||'villa')+'</div>'; return; }
+      var ys=(d.years||[]).filter(function(y){ return y.ar>=2022; });
+      var body=ys.map(function(y){
+        var cur = y.ar===d.current_year ? ' class="cur"' : '';
+        return '<tr'+cur+'><td class="ar">'+y.ar+'</td>'+
+          taCell(y.bru,false)+taCell(y.slokk, y.slokk.an_vsk_aaetlad)+
+          '<td class="tot" title="'+num(y.samtals.m_vsk)+' kr m.vsk · '+num(y.samtals.an_vsk)+' kr án vsk">'+taMkr(y.samtals.m_vsk)+'<span class="mv">'+taMkr(y.samtals.an_vsk)+' án vsk</span></td></tr>';
+      }).join('');
+      wrap.innerHTML =
+        '<div class="ta-head"><h2>📅 Tekjur eftir ári</h2><span class="ta-sub">reikningað (m. VSK) · Brunahólf + Slökkvitæki · '+stampTxt(Date.parse(d.generated_at)||Date.now(),'sótt')+'</span></div>'+
+        '<div class="ta-wrap"><table class="ta"><thead><tr><th class="ar">Ár</th><th>Brunahólf</th><th>Slökkvitæki</th><th>Samtals</th></tr></thead><tbody>'+body+'</tbody></table></div>'+
+        '<div class="ta-foot">Reikningaðar fjárhæðir (útgefnir reikningar/sölur), ekki ársreikningur. <b>Með VSK</b> er aðaltalan, <b>án vsk</b> fyrir neðan. '+
+        'Brunahólf = Payday (raun-nettó). Slökkvitæki = Stólpi, eldra kerfið (<b>≈</b> án-vsk áætlað ÷1,24), og frá '+esc(d.switch_date)+' sala í appinu: lokaðar sölur með kreditnótur dregnar frá, sama regla og Rekstrarskýrslan. '+
+        d.current_year+' er líðandi ár, til dagsins í dag. <b>stopul</b> = Payday-saga Brunahólfs nær illa fyrir 2024. Fyrir 2026 voru félögin aðskilin.'+
+        (d.warnings&&d.warnings.length?'<br>⚠ '+d.warnings.map(function(w){return esc(w);}).join('<br>'):'')+'</div>';
+    }).catch(function(e){ wrap.innerHTML='<div class="warn">Tekjur eftir ári — netvilla: '+esc(e.message)+'</div>'; });
+  }
+  document.getElementById('refresh').onclick=function(e){ e.preventDefault(); load(true); tekjurArHlada(); };
   load();
+  tekjurArHlada();
 </script>
-<script src="/js/hub-sync-buttons.js?v=20260919a" defer></script>
+<script src="/js/hub-sync-buttons.js?v=20261228a" defer></script>
 </body>
 </html>

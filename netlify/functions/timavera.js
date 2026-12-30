@@ -6,6 +6,11 @@
 //   year=2026   (default: current year)
 //   weeks=12    (default: 12 weeks in the weekly trend)
 //   topProjects=8  (default: 8 projects in stacked monthly chart)
+//   flokkar=timavinna,fastur  (13.12.2026: aðeins þessir flokkar úr js/tima-flokkar.js; tómt = allir)
+//   starfsmadur=<nafn>        (13.12.2026: aðeins þessi starfsmaður; tómt = allir)
+// Svarið ber líka starfsmenn_allir og flokkar_klst (reiknað ÓSÍAÐ) svo síuröndin geti sýnt valkosti og fjölda.
+
+const TF = require('../../js/tima-flokkar.js');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -19,26 +24,42 @@ exports.handler = async (event) => {
   const year = parseInt(p.year || String(new Date().getFullYear()), 10);
   const weeksWindow = clamp(parseInt(p.weeks || '12', 10), 4, 26);
   const topN = clamp(parseInt(p.topProjects || '8', 10), 3, 20);
+  const flokkar = String(p.flokkar || '').split(',').map((x) => x.trim()).filter((x) => TF.ROD.includes(x));
+  const starfsmadur = String(p.starfsmadur || '').trim();
 
   try {
-    const rows = await fetchAll(year);
-    const meta = await fetchMeta();
-    const report = build(rows, year, weeksWindow, topN, meta);
+    const [rows, meta, kort] = await Promise.all([fetchAll(year), fetchMeta(), fetchKort()]);
+    const allar = siaRadir(rows, { known: kort.known, aliasMap: kort.aliasMap });
+    const sidad = siaRadir(allar, { flokkar, starfsmadur });
+    // ÁRAMÓT (30.12.2026): séu vikur ársins færri en glugginn er vikugrafið (og „síðasti skráði dagur") fyllt með vikum fyrir áramót.
+    // Ársölur, mánuðir og starfsmenn telja áfram aðeins árið.
+    const adur = new Set(rows.map((r) => isoWeekKey(new Date(r.date + 'T00:00:00Z')))).size <= weeksWindow
+      ? siaRadir(siaRadir(await fetchBil(dagsMinus(year + '-01-01', weeksWindow * 7), dagsMinus(year + '-01-01', 1)), { known: kort.known, aliasMap: kort.aliasMap }), { flokkar, starfsmadur })
+      : [];
+    const report = build(sidad, year, weeksWindow, topN, meta, adur);
+    const fk = {}; for (const k of TF.ROD) fk[k] = 0;
+    for (const r of allar) fk[r.flokkur] += Number(r.hours) || 0;
+    for (const k of TF.ROD) fk[k] = round1(fk[k]);
+    report.flokkar_klst = fk;
+    report.starfsmenn_allir = [...new Set(allar.map((r) => r.employee).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'is'));
+    report.sia = { flokkar, starfsmadur };
     return json(200, report);
   } catch (err) {
     return json(500, { error: err.message || String(err) });
   }
 };
 
-async function fetchAll(year) {
+const fetchAll = (year) => fetchBil(`${year}-01-01`, `${year}-12-31`);
+function dagsMinus(dags, n) { const d = new Date(dags + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); }
+async function fetchBil(fra, til) {
   const out = [];
   const pageSize = 1000;
   let from = 0;
   while (true) {
     const url = `${SUPABASE_URL}/rest/v1/timavera_entries` +
       `?select=date,hours,employee,project` +
-      `&date=gte.${year}-01-01&date=lte.${year}-12-31` +
-      `&order=date.asc`;
+      `&date=gte.${fra}&date=lte.${til}` +
+      `&order=date.asc,id.asc`;
     const r = await fetch(url, {
       headers: {
         'apikey': SUPABASE_KEY,
@@ -70,10 +91,44 @@ async function fetchMeta() {
   } catch { return null; }
 }
 
-function build(rows, year, weeksWindow, topN, meta) {
+// Verðskrá + kort + alias (sama smíð og timaveraMaster í verkkaupar.js). Bregðist kall → tómt; aldrei 500 út af þessu.
+async function fetchKort() {
+  const les = async (q) => {
+    try {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/${q}`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Range': '0-9999', 'Range-Unit': 'items' } });
+      return r.ok ? await r.json() : [];
+    } catch { return []; }
+  };
+  const [aliases, pg, map] = await Promise.all([
+    les('project_aliases?select=canonical_name,alias'), les('pricing_guide?select=worksite_name'), les('customer_worksite_map?select=worksite_name'),
+  ]);
+  const aliasMap = {}; for (const a of aliases) if (a && a.alias) aliasMap[a.alias] = a.canonical_name;
+  const canon = (n) => { const t = String(n || '').trim(); return t ? (aliasMap[t] || t) : null; };
+  const known = new Set([...pg.map((x) => canon(x.worksite_name)), ...map.map((x) => canon(x.worksite_name))].filter(Boolean));
+  return { aliasMap, known };
+}
+
+// Hreint (prófað í test/timavera-sia.test.js): setur flokkur á hverja röð (ef vantar) og síar eftir flokkum/starfsmanni.
+function siaRadir(rows, opts) {
+  const o = opts || {};
+  const fl = (o.flokkar || []).filter((x) => TF.ROD.includes(x));
+  const emp = String(o.starfsmadur || '').trim();
+  const out = [];
+  for (const r of rows || []) {
+    const f = r.flokkur || TF.flokka(r.project, { known: o.known, aliasMap: o.aliasMap });
+    if (fl.length && !fl.includes(f)) continue;
+    if (emp && r.employee !== emp) continue;
+    out.push(r.flokkur ? r : Object.assign({}, r, { flokkur: f }));
+  }
+  return out;
+}
+
+// adur: raðir frá því fyrir áramót — fara aðeins í vikugrafið, og í „síðasta skráða dag" meðan árið á enga færslu.
+function build(rows, year, weeksWindow, topN, meta, adur = []) {
   // Latest date in the data — what we treat as "today"
   let latestDate = null;
   for (const r of rows) if (!latestDate || r.date > latestDate) latestDate = r.date;
+  if (!latestDate) for (const r of adur) if (!latestDate || r.date > latestDate) latestDate = r.date;
   const today = latestDate;
 
   // Aggregates
@@ -114,6 +169,19 @@ function build(rows, year, weeksWindow, topN, meta) {
     }
   }
 
+  const adurKlst = new Map();
+  for (const r of adur) {
+    const h = Number(r.hours) || 0, wKey = isoWeekKey(new Date(r.date + 'T00:00:00Z'));
+    adurKlst.set(r.project, (adurKlst.get(r.project) || 0) + h);
+    weeksSet.add(wKey);
+    if (!byProjectWeek.has(r.project)) byProjectWeek.set(r.project, {});
+    byProjectWeek.get(r.project)[wKey] = (byProjectWeek.get(r.project)[wKey] || 0) + h;
+    if (r.date === today) {
+      todayStaff.set(r.employee, (todayStaff.get(r.employee) || 0) + h);
+      todayProject.set(r.project, (todayProject.get(r.project) || 0) + h);
+    }
+  }
+
   // Ordered axes
   const months = [...monthsSet].sort();
   const weeksAll = [...weeksSet].sort();
@@ -124,7 +192,7 @@ function build(rows, year, weeksWindow, topN, meta) {
     .map(([project, hours]) => ({
       project,
       hours: round1(hours),
-      share: round1((hours / total) * 100),
+      share: total > 0 ? round1((hours / total) * 100) : 0,
     }))
     .sort((a, b) => b.hours - a.hours);
 
@@ -152,18 +220,20 @@ function build(rows, year, weeksWindow, topN, meta) {
     }),
   };
 
-  // Weekly series for top projects
+  // Weekly series for top projects (rétt eftir áramót eiga fá verk tíma á árinu: stærstu verkin fyrir áramót fylla upp í topN)
+  const vikuVerk = topProjectNames.concat([...adurKlst.entries()].sort((a, b) => b[1] - a[1]).map(([p]) => p)
+    .filter((p) => !topProjectNames.includes(p))).slice(0, topN);
   const weekly = {
     weeks,
     weekLabels: weeks.map(weekLabel),
-    series: topProjectNames.map(project => ({
+    series: vikuVerk.map(project => ({
       project,
       data: weeks.map(w => round1(byProjectWeek.get(project)?.[w] || 0)),
     })),
     other: weeks.map(w => {
       let sum = 0;
       for (const [proj, wp] of byProjectWeek.entries()) {
-        if (!topProjectNames.includes(proj)) sum += wp[w] || 0;
+        if (!vikuVerk.includes(proj)) sum += wp[w] || 0;
       }
       return round1(sum);
     }),
@@ -248,3 +318,8 @@ function json(statusCode, payload) {
   return resp(statusCode, JSON.stringify(payload), { 'content-type': 'application/json', ...cors() });
 }
 function resp(statusCode, body, headers) { return { statusCode, headers, body }; }
+
+exports._siaRadir = siaRadir;
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'timavera' }); }

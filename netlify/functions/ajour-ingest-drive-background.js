@@ -30,6 +30,17 @@ const BATCH = 500;
 const DATE_COLS = ['ExecutionDateFrom', 'RegistrationCreatedDate', 'CheckListItemCheckedDate'];
 // sjálfgefið ef dálkur sker ekki úr (allir dagar ≤ 12): það sem sést hefur í öllum skrám hingað til
 const DAY_FIRST_SJALFGEFID = { ExecutionDateFrom: true, RegistrationCreatedDate: true, CheckListItemCheckedDate: false };
+// Reitur í ajour_registrations → dálkur í útflutningnum. Í Ajour velur notandinn dálkana sem fara út, svo dálkur getur vantað.
+// Vanti hann er reiturinn EKKI sendur: upsert með merge-duplicates skrifar þá ekki NULL yfir gildið sem er í töflunni.
+// Tilefni 26.11.2026: „AjourRegistrationData (31).csv" bar ekki ExecutionDateFrom, og innlesturinn skrifaði NULL yfir
+// execution_date í 27.321 röð. Heklureitur (gata-uppgjor, _rekstur) telur eftir þeim dálki og sýndi 0 göt í öllum mánuðum.
+// Endurheimt með afriti í ajour_registrations_afrit_exec_20261126 (ExecutionDateFrom = stofndagur, mælt 772/772).
+const REITIR_UR_DALKUM = {
+  registration_type: 'RegistrationType', registration_status: 'RegistrationStatus', category_group: 'CategoryGroup',
+  category: 'Category', category1: 'Category1', checklist_item: 'CheckListItem', checked_date: 'CheckListItemCheckedDate',
+  checked_by_user: 'CheckListItemCheckedByUser', execution_date: 'ExecutionDateFrom', receiver_company: 'ReceiverCompany',
+  longitude: 'Longitude', latitude: 'Latitude', registration_created_date: 'RegistrationCreatedDate',
+};
 
 exports.handler = async (event) => {
   const p = event.queryStringParameters || {};
@@ -84,20 +95,20 @@ exports.handler = async (event) => {
     status.stage = 'innlestur';
     await writeStatus(status);
     header = null; idx = {};
-    let batch = [];
-
-    const flush = async () => {
-      if (!batch.length) return;
-      const seen = new Map();
-      for (const r of batch) {
-        const k = `${r.serial_number}|${r.project_name}|${r.execution_date}`;
-        if (!seen.has(k)) seen.set(k, r);
+    // Ein röð per skráningu (raðnúmer + verkefni) yfir ALLA skrána — CSV-ið ber eina línu per gátlistalið.
+    // Fyrsta línan (EI60) ræður, eins og áður. Til 16.11.2026 var þetta gert per 500 lína lotu, svo skráning á
+    // lotumörkum fékk gildi síðari línu (oftast óhakaðs liðar) og hakdagurinn flökti milli sókna.
+    // Undantekning: sé fyrsti liður óhakaður OG framkvæmdardag vanti er hakið tekið af fyrsta HAKAÐA lið — annars ber
+    // skráningin enga dagsetningu og lendir í engum uppgjörsmánuði. Þrengt viljandi: almenn regla „fyrsti hakaði liður"
+    // færði 170 kláraðar NLSH-skráningar milli mánaða í þurrkeyrslu (22 úr frosnum október). Spegill luna-bridge/ajour-ingest.py.
+    const regs = new Map();
+    const sameina = (row) => {
+      const k = `${row.serial_number}|${row.project_name}`;
+      const x = regs.get(k);
+      if (!x) regs.set(k, row);
+      else if (x.checked_date == null && x.execution_date == null && row.checked_date) {
+        x.checklist_item = row.checklist_item; x.checked_date = row.checked_date; x.checked_by_user = row.checked_by_user;
       }
-      const rows = [...seen.values()];
-      await upsert(rows);
-      status.upserted += rows.length;
-      batch = [];
-      await writeStatus(status);
     };
 
     await lesaLinur(fileId, token, async (line) => {
@@ -121,7 +132,7 @@ exports.handler = async (event) => {
       const execution_date = parseDate(get('ExecutionDateFrom'), dayFirst.ExecutionDateFrom);
       if (since && (!execution_date || execution_date < since)) return;
       status.parsed++;
-      batch.push({
+      sameina({
         serial_number: get('SerialNumber').trim() || null,
         registration_type: get('RegistrationType').trim() || null,
         registration_status: get('RegistrationStatus').trim() || null,
@@ -140,9 +151,20 @@ exports.handler = async (event) => {
         drawing_name: getAlias(DRAWING_ALIASES).trim() || null,
         subject: getAlias(SUBJECT_ALIASES).trim() || null,
       });
-      if (batch.length >= BATCH) await flush();
     });
-    await flush();
+    const allar = [...regs.values()];
+    // Dálkar sem útflutningurinn ber ekki: reiturinn fer ekki með, svo gildið í töflunni stendur (sjá REITIR_UR_DALKUM).
+    const sleppa = Object.keys(REITIR_UR_DALKUM).filter((reitur) => idx[REITIR_UR_DALKUM[reitur]] == null);
+    if (!status.drawing_header) sleppa.push('drawing_name');
+    if (!status.subject_header) sleppa.push('subject');
+    status.vantar_dalka = sleppa;
+    if (sleppa.length) for (const r of allar) for (const k of sleppa) delete r[k];
+    for (let i = 0; i < allar.length; i += BATCH) {
+      const rows = allar.slice(i, i + BATCH);
+      await upsert(rows);
+      status.upserted += rows.length;
+      await writeStatus(status);
+    }
 
     status.state = 'done';
     status.finished_at = new Date().toISOString();
@@ -251,8 +273,10 @@ function detectHeader(idx, aliases) {
   return Object.keys(idx).find((k) => idx[k] === i) || null;
 }
 
+// Lykill = (raðnúmer, verkefni). Var með execution_date til 16.11.2026: tómur framkvæmdardagur (NULL)
+// gaf þá nýja röð við hverja keyrslu (655 aukaraðir á NLSH). Sjá sql/2026-11-16_ajour_registrations_einkvaemt_radnumer.sql.
 async function upsert(rows) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/ajour_registrations?on_conflict=serial_number,project_name,execution_date`, {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/ajour_registrations?on_conflict=serial_number,project_name`, {
     method: 'POST',
     headers: {
       'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`,
@@ -275,3 +299,6 @@ async function writeStatus(status) {
     });
   } catch { /* best-effort */ }
 }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'ajour-ingest-drive-background' }); }

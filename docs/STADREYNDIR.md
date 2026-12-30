@@ -353,7 +353,13 @@ sem tengist tölvupósti beint. Stefnan (byggt stig af stigi):
   Applications → Personal access tokens). Opið verk þar til gert.
 - Leyndarmál eiga heima í Netlify env vars — ALDREI í CLAUDE.md/repo.
 - 19 töflur með RLS af (anon-lykill les/skrifar) — þekkt, bíður sér verkefnis með
-  stefnum per töflu.
+  stefnum per töflu. **ÚRELT — sjá `.claude/agents/oryggi.md` (258 töflur án RLS, mælt 07.11.2026).**
+- **`P.requireStaff` er óvirkt í loftinu** (HUB_STAFF_PASSWORD ekki sett → hleypir öllu í gegn). Ný föll verja sig með hub_user-staðfestingunni
+  (`notandi(event)`) og falla lokað; dæmi: `odin.js`, `postmoppur.js`, `verkkaupar.js` (samningsviðræður og meginmál pósta, 16.11.2026).
+  Listinn og prófíllinn í `/api/verkkaupar` (kt, taxtar, kröfur) eru ENN opin — ákvörðun Agnars.
+- **Prófílgögn greiðenda (16.11.2026):** reikningsnetfang kemur úr `payday_vidskiptavinir.netfang` (Payday sendir á það); taxti úr síðasta SENDA
+  reikningi (aldrei giskað); tafla `vk_samningar` + `vk_punktar` = verk í samningsviðræðum og punktar (RLS á, engar reglur, aðeins `verkkaupar.js`).
+  Vantar enn: taxti Salblikk og STV, netfang Eimskip.
 
 ---
 
@@ -1065,11 +1071,12 @@ felldar saman — sbr. árekstrarviðvörunina sem eitt þeirra bar. Hvert atri�
 ## 14. Umhverfi, verkfæri og aðflutt efni
 
 - **⚠️ `codecs.decode(s,'unicode_escape')` BROTNAR á build-dist bundle.** esbuild
-  skrifar broddstafi sem `\uXXXX`, en heildar-afkóðun deyr á
-  `UnicodeDecodeError: truncated \uXXXX escape` því bundleinn inniheldur líka bakstrik
-  sem eru ekki escape-sekvensar. **Notaðu escape-fyrir-escape:**
-  `re.sub(r'\\u([0-9a-fA-F]{4})', lambda m: chr(int(m.group(1),16)), s)`.
+  skrifar broddstafi sem `\xHH` (æ = `\xE6`, ð = `\xF0`), og `\uXXXX` aðeins fyrir
+  tákn ofan U+00FF. **Afkóðaðu escape-fyrir-escape, bæði sniðin:**
+  `re.sub(r'\\x([0-9a-fA-F]{2})|\\u([0-9a-fA-F]{4})', lambda m: chr(int(m.group(1) or m.group(2),16)), s)`.
   ASCII-tókenar (`br-skyrslustod`, `Playfair`, `grid-template-columns`) greppast beint.
+  *Sönnun:* lifandi búntin mæld 30.12.2026 — `\x` er í miklum meirihluta. (Leiðrétt
+  30.12.2026: hér stóð að broddstafir væru skrifaðir sem `\uXXXX`.)
 
 - **ECH/Chromium-gildran á AÐEINS við um útleið gegnum proxy.** `tools/bh-browser.cjs`
   þarf fyrir vefsíður á internetinu, en **`file://` og `http://localhost` virka með

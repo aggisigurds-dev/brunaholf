@@ -277,7 +277,7 @@ function computeOpportunities(productGroups, serviceGroups, ours, alarmServices)
           kind: 'risk',
           title: `${sg.kind_label} ${o.product_type || ''} ${o.size_label}: ${pct}% dýrari en ${matching.vendor}`,
           detail: `Okkar: ${formatKr(o.price)} · ${matching.vendor}: ${formatKr(matching.price)}.`,
-          action: 'Endurskoða þjónustuverð eða útskýra þjónustubreyttingar í tilboðum.',
+          action: 'Endurskoða þjónustuverð eða útskýra þjónustubreytingar í tilboðum.',
         });
       }
     }
@@ -376,3 +376,6 @@ function json(statusCode, payload) {
   return resp(statusCode, JSON.stringify(payload), { 'content-type': 'application/json', ...cors() });
 }
 function resp(statusCode, body, headers) { return { statusCode, headers, body }; }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'competitors' }); }

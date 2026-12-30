@@ -61,7 +61,7 @@ exports.handler = async (event) => {
         if (!id) return json(400, { error: 'id vantar' });
         const path = 'myndir/' + id + '/' + Date.now() + '.' + ext;
         const s = await fetch(SUPABASE_URL + '/storage/v1/object/upload/sign/' + BUCKET + '/' + path, {
-          method: 'POST', headers: sbH({ 'content-type': 'application/json' }),
+          method: 'POST', headers: sbH({ 'content-type': 'application/json' }), body: '{}',
         });
         const sj = await s.json().catch(() => ({}));
         const signedURL = sj.signedURL || sj.url;
@@ -84,3 +84,6 @@ exports.handler = async (event) => {
     return json(500, { error: String(e.message || e) });
   }
 };
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'kostnadur' }); }

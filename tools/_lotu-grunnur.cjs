@@ -107,6 +107,10 @@ function finnaKt(texti, thekktar) {
   return [...ut];
 }
 
+/* Skeyti sem vélin sendir lotunni (skil undiragents, tímasett verk, önnur lota), ekki Agnar. Bæði hookarnir og afritið
+ * geyma þau sem „user“, svo án þessa taldist hver kennitala í skýrslu undiragents nefnd af Agnari. */
+const erVelskeyti = t => /^\s*(?:<(?:task-notification|scheduled-task|ci-monitor-event)\b|\[SYSTEM NOTIFICATION|Another Claude session sent)/.test(String(t || ''));
+
 /* fetch með tímamörkum sem kastar aldrei — skilar { ok, status, json|text } eða { ok:false, villa } */
 async function saekja(slod, opt = {}, ms = 3000) {
   try {
@@ -124,4 +128,4 @@ function ljuka(texti, kodi = 0) {
 }
 
 module.exports = { BH, ROT, REPO, HEIMA, REPO_NOFN, repoNafn, keys, lesaStdin, verkefniHefur,
-  KT_RE, ktSnid, ktLogadili, ktGild, finnaKt, saekja, ljuka };
+  KT_RE, ktSnid, ktLogadili, ktGild, finnaKt, erVelskeyti, saekja, ljuka };

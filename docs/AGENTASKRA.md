@@ -41,7 +41,7 @@ Teljarinn **153/187** (tilbúið-staða) er **óbreyttur**. Hann er ekki hluti a
 |---|---|---|---|---|---|
 | `jarvis` | 🎩 Jarvis | brunaholf | `.claude/agents/jarvis.md` (kj afrit) | `hver er staðan` · `morgunyfirferð` · `Jarvis` · `hype` · `hvernig gengur` (kafli „Svið yfirlit“ — áður agent `hype`) | Fundin upp tala/dagsetning/nafn. Lestu ekki heilar töflur. |
 | `bokari` | 💰 Samantha | brunaholf | `.claude/agents/bokari.md` (kj afrit) | `taxti` · `VSK` · `NLSH` · `uppgjör` · `stemmir tala` · `krafa` (með sala) | Baka afslátt í línu **og** geyma í `afslattur`. Stofna eða senda reikning. |
-| `rukkari` | 🦆 Jóakim aðalönd | brunaholf (spegill í slokkvitaeki + ~/.claude/agents) | `.claude/agents/rukkari.md` | `rukka` · `rukkunarmál` · `reikningalota` · `klára reikninga` · `hvað er tilbúið að senda` · `nýjustu póstar` · `sækja úr pósti` (kafli „Póstur → punktar“ — áður agent `eldklar-postur`) · `ósent` · `ógreitt` · `útistandandi` | Senda eða skrifa sjálfur í drög, sölur eða Payday. Giska á tölu. Spyrja um það sem stendur í REIKNINGALOTA.md. |
+| `rukkari` | 🦆 Jóakim aðalönd | brunaholf (spegill í slokkvitaeki + ~/.claude/agents) | `.claude/agents/rukkari.md` | `rukka` · `rukkunarmál` · `reikningalota` · `klára reikninga` · `hvað er tilbúið að senda` · `ósent` · `ógreitt` · `útistandandi` | Senda eða skrifa sjálfur í drög, sölur eða Payday. Giska á tölu. Spyrja um það sem stendur í REIKNINGALOTA.md. |
 | `sara-organizer` | 🗂️ Sara (pör) | brunaholf | `.claude/agents/sara-organizer.md` (kj afrit) | `para` · `þekja` · `gloppa` · `vantar að rukka` | Giska á pörun. Stofna/breyta reikningi. Senda póst. Sameina rekstrarfélaga-staði. |
 | `sara-coworker` | 🗂️ Sara (skýrslur) | slokkvitaeki | `.claude/agents/sara-coworker.md` (kj afrit, styttra) | `skýrsla` · `úttekt` · `fylla skýrslu` | Yfirskrifa texta sem er þegar í reit. Baka afslátt **og** `afslattur`. Segja „vistað" án lesturs til baka. Hengja brunakerfi á úttekt. Sameina staði. |
 | `kunnaskra` | ❄️ Charlize | **bæði** | bh `.claude/agents/kunnaskra.md` (hryggurinn) · slokk sama nafn (app-hlið) · kj = bh-afrit | `kennitala` · `kt` · `999999` · `customers_base` · `rekstrarfélag` · `sameina` · `tvítak` · `Tengireglan` · `hits[0]` · `companyForBld` | Sameina staði rekstrarfélags. Giska / núlla `fyrirtaeki_id`. Eyða/skrifa yfir kúnnaröð án Agnars. Rugla `fyrirtaeki_id` við kennitölu. |
@@ -63,11 +63,13 @@ Teljarinn **153/187** (tilbúið-staða) er **óbreyttur**. Hann er ekki hluti a
 | `bord-flettur` | *(ekkert sæti)* | slokkvitaeki | `.claude/agents/bord-flettur.md` (kj afrit, styttra) | `flipi` · `borð` · `nav` · `bílstjóri` · `aksturslisti` · `bakk` | Blanda bakk-lögum (18/276/277). Nota `history.length` fyrir bakk. |
 | `adstod` | *(ekkert sæti)* | slokkvitaeki | `.claude/agents/adstod.md` (kj afrit) | `watchlist` · `banner` · `aðstoð` | (Fasi 2 AI-tips er óunninn; ekki lofa honum.) |
 | `rambo` | 🪖 Rambo | brunaholf | `.claude/agents/rambo.md` | `er óhætt að keyra` · `forskoða` · `hvað getur farið úrskeiðis` · `áður en ég ýti` · `Rambo` | Framkvæma aðgerðina sjálfur. GO án talinna raða. |
+| `odin` | 👁️ Óðinn *(ekkert HUD-sæti)* | slokkvitaeki (frumrit) + brunaholf (afrit) | `.claude/agents/odin.md` · `odin_reglur` · `odin_urskurdir` | `Óðinn` · `kenna Óðni` · `reglubók Óðins` · `augljósar samþykktir` · `fara yfir samþykktirnar` · `fara yfir verkefnalistann` · `vörður tilkynnir` | Veita sjálfum sér heimild. Senda póst, kröfu eða reikning án reglu frá Agnari. Loka máli án mælingar. |
 | `samthykktir` | 🕵️ Columbo *(ekkert HUD-sæti)* | slokkvitaeki | `.claude/agents/samthykktir.md` | svör Agnars · `samþykkt` · `Aðalmál` · Þjónustuborð-ákvarðanir | Svara fyrir Agnar. Loka máli án svars hans. |
 | `verkstadur` | 🪨 The Rock | brunaholf | `.claude/agents/verkstadur.md` (NÝR 04.11) | `Frá verkstað` · `vettvangsapp` · `Brunaþéttingar-appið` · `field-app` · `efniskostnaður verkstjóra` · `sérkaup` | Breyta verði utan `js/gr-materials.js`. Kostnaður á einingaverk (LSH/Heklureitur). Eyða `field_entries`-röð. |
 | `endurskodandi` | 🧮 The Accountant | brunaholf | `.claude/agents/endurskodandi.md` (NÝR 04.11) + `references/endurskodandi/` (5 lög) | `VSK` · `VSK-skýrsla` · `númeraröð` · `kreditreikningur` · `ársreikningur` · `stenst þetta` | Leiðrétta/eyða/kreditfæra sjálfur. Byggja á `payday_invoices_slokk` einni. Skila til Skattsins. |
 | `fyrirtaeki` | 🎖️ M (Judi Dench) — stjóri | slokkvitaeki | `.claude/agents/fyrirtaeki.md` (NÝR 04.11) | `fyrirtæki í þjónustu` · `fyrirtækjakort` · `staðan hjá …` · kt/fyrirtækjanafn | Breyta gögnum sjálfur. Giska á `fyrirtaeki_id`. Sameina rekstrarfélags-staði. |
 | `postur` | ✉️ Meg Ryan | slokkvitaeki | `.claude/agents/postur.md` (NÝR 04.11) | `póstur` · `nýjustu póstar` · `hvað kom í pósti` · `sækja úr pósti` · `ósvarað` · `svardrög` · `Póstleit` · `brýnt` · `óafgreitt` | Senda póst. Lesa `aggisigurds@gmail.com` (einkapóstur). |
+| `anastasia` | ✉️ Anastasia | slokkvitaeki | `.claude/agents/anastasia.md` + skill `anastasia-postsvor` (NÝR 12.12.2026) | `Anastasia` · `póstsvör` · `svara viðskiptavinum` · `hvað liggur á að svara` · `kenna svar` · `senda hreyfingarlista` · `reikningur á aðra kennitölu` |
 | `thjonustugatt` | 🛡️ Heimdall | slokkvitaeki | `.claude/agents/thjonustugatt.md` (NÝR 04.11) | `þjónustugátt` · `gátt` · `gatt-admin` · `Tilkynna` · `rýmingaráætlun` · `portal` | Opna gátt/slug/hlekk án lykilorðs. Sýna kúnna gögn annars. |
 | `logfraedingur` | ⚖️ Elle Woods | slokkvitaeki | `.claude/agents/logfraedingur.md` (NÝR 04.11) + `references/logfraedingur/` (15 lög) | `lög` · `reglugerð` · `er þetta löglegt` · `fyrning` · `innheimtuviðvörun` · `dráttarvextir` · `persónuvernd` | Giska á greinanúmer/gildistöku. Senda innheimtuviðvörun eða kröfu. |
 | `innkaupabokari` | 🔢 Rain Man | slokkvitaeki (undiragent `endurskodandi`) | `.claude/agents/innkaupabokari.md` (NÝR 04.11) | `innkaupareikningur` · `birgjareikningur` · `kvittun` · `kíktu í vasann` · `tvíbókað` · `flokka kostnað` | Bóka/samþykkja án leyfis. Telja `reikningslestur` sem innkaup. Eyða röð í `kostnadur`/`vasinn`. |
@@ -78,7 +80,8 @@ Teljarinn **153/187** (tilbúið-staða) er **óbreyttur**. Hann er ekki hluti a
 | `kjarni-vefur` | 🕶️ Neo | kjarni | `.claude/agents/kjarni-vefur.md` (NÝR 04.11) | `Kjarni` · `Vercel` · `404 í Kjarna` · `Stjórnstöðin /kjarni` · `kjarni_*` · `tólaskrá` | Deploy án build-prófs. Ný tafla án RLS. |
 | `artcraft` | ✂️ Edward Scissorhands | kjarni | `.claude/agents/artcraft.md` (NÝR 04.11) | `ArtCraft` · `Skýjastúdíó` · `Replicate` · `myndvinnsla` · `hvað kostar kallið` | Opna API-leið án auðkenningar. Kalla á greitt líkan án verðs. |
 | `skraning` | 📚 Hermione | kjarni | `.claude/agents/skraning.md` (NÝR 04.11) | `Skráning` · `Skráning & QA` · `skr_*` · `Ajour-innflutningur` · `pinni` · `gátlisti` | Skrifa í `skr_ajour_lesid` (fer framhjá RLS í `ajour_registrations`). Keyra innflutning án leyfis. |
-| `kerfisrynir` | 🌌 Stephen Hawking *(ekkert HUD-sæti)* | slokkvitaeki | `.claude/agents/kerfisrynir.md` (NÝR 05.11) | kallaður af `kodafraedingur` á undan deploy · `þolir þetta síma` · `kontrast mældur` · `snertimörk` · `PWA` · `RLS` | Skrifa/breyta kóða eða keyra deploy. ÞOLIR án skjámyndar í síma OG tölvu. Samþykkja töflu/view án RLS. |
+| `johnny` | 🪓 Johnny | kjarni | `.claude/agents/johnny.md` (NÝR 26.12) | `Apex Constructions` · `kostnaðaráætlun` · `efnislisti framkvæmda` · `smíðaframkvæmd` · `birgjaverð` · `sérverð hjá birgja` | Giska á verð eða stundir í heildina. Senda birgja póst eða pöntun. Verð, kjör eða lykil í repó. |
+| `kerfisrynir` | 🌌 Stephen Hawking *(stjóri kóðateymisins)* | slokkvitaeki | `.claude/agents/kerfisrynir.md` | **Kóðasérfræðingurinn frá 30.12.2026.** Stýrir `/codefix`: finnur bilanir í kerfunum þremur, lagar og prófar · `laga kóða` · `kóðavillur` · `bilað`. Rýnir líka breytingar annarra: sími, kontrast, PWA, RLS | Segja „lagað“ án prófs sem féll á gamla kóðanum. Dæma eigin lagfæringu. Varða leið án `netvordur`. ÞOLIR án skjámyndar í síma OG tölvu. |
 | `heimaleiga` | 🏘️ Heimaleigu-agentinn *(kúnna-agent, engin rödd)* | slokkvitaeki | `.claude/agents/heimaleiga.md` (NÝR 05.11) | `Heimaleiga` · eignir og félög hópsins · `Dimka` · `Eva` · `Bríetartún` · `Máni` · `Midtown` | Sameina/tengja staði eða kt sjálfur. Reikningur á Heimaleigu ehf fyrir eign með annan greiðanda. Senda póst — drög aðeins. |
 | `center-hotel` | 🏨 Center Hótel-agentinn *(kúnna-agent, engin rödd)* | slokkvitaeki | `.claude/agents/center-hotel.md` (NÝR 05.11) | `Center Hótel` · `Center Hotels` · hótelin 11 · `Melissa` · `Miðgarður` · `Skjaldbreið` · `Plaza` | Láta skýrslu eins hótels gilda fyrir annað. Senda póst til Melissu — drög aðeins. Kreditfæra eða lofa afturvirkri leiðréttingu. |
 
@@ -86,13 +89,44 @@ Teljarinn **153/187** (tilbúið-staða) er **óbreyttur**. Hann er ekki hluti a
 
 ---
 
+## Avengers-teymi Tony Stark (15.11.2026)
+
+Agnar 15.11.2026: *„gera hann að manager yfir nokkrum öðrum agents … nota nöfn úr the Avengers"*. Sama kvöld var Tony
+**ráðinn aðalfyrirtækjaráðgjafi með umboð** („stýra og láta laga" — Agnar samþykkir birtingu): markmið 2× tekjur og 3× hagnaður
+fyrir nóv. 2027, morgunráð með mest top 10 málum (506) og 2 mánaða plan (`app_kv` `radgjafinn_aaetlun`). Tony er stjóri í
+Agentanetinu (`js/agentanet.js`, `KEDJA['tony-stark']`). Á Avengers-fundi velur hann 1–3 liðsmenn og skrifar
+verkefnin; aðallotan sendir þau (undiragentar geta ekki kallað á aðra) og Tony dregur saman.
+
+| Nafn | Roster | Heim | Slóð | Kveikjur | Aldrei |
+|---|---|---|---|---|---|
+| `tony-stark` | 🦾 Tony Stark — aðalfyrirtækjaráðgjafinn og stjórinn | slokkvitaeki | `.claude/agents/tony-stark.md` | `Tony` · `Avengers` · `hvað á ég að einbeita mér að` · `tvöfalda tekjur` · `2 mánaða plan` | Fleiri en 10 atriði. Breyta kóða sjálfur. Birta eða gera nokkuð sem fer út án já frá Agnari |
+| `black-widow` | 🕷️ Black Widow | slokkvitaeki | `.claude/agents/black-widow.md` | `samkeppni` · `verð hjá öðrum` · `verðsamanburður` · `útboð` | Blekking til að fá verð. Samskipti við keppinauta um verð |
+| `hawkeye` | 🏹 Hawkeye | slokkvitaeki | `.claude/agents/hawkeye.md` | `innkaup` · `birgjar` · `kaupa erlendis` · `innflutningur` | Panta eða semja sjálfur. Skrifa í vorur/birgdir |
+| `captain-america` | 🛡️ Captain America | slokkvitaeki | `.claude/agents/captain-america.md` | `markaðsmál` · `Facebook` · `auglýsing` · `herferð` | Birta eða borga sjálfur. Fullyrðing án sönnunar |
+| `spider-man` | 🕸️ Spider-Man | slokkvitaeki | `.claude/agents/spider-man.md` | `sölufulltrúi` · `nýir kúnnar` · `endurheimta` · `Hunter` | Senda sjálfur. Einstaklingur án samþykkis |
+
+Liðsmenn utan nýju fjögurra: `endurskodandi` (🧮 The Accountant) og `logfraedingur` (⚖️ Elle Woods).
+
+## The Expendables: tilboðsteymi Arnolds (skráð hér 24.12.2026)
+
+Fjórir sérfræðingar í tilboðsgerð á slökkvitækjahliðinni. Arnold (skill og agent í slokkvitaeki) er yfirmaðurinn: hann svarar sjálfur um kröfur,
+reglur og teikningar en sendir tilboð í tilteknu kerfi á rétta sérfræðinginn. Enginn þeirra sendir tilboð út, og stigleiðsla á engan sérfræðing.
+Skrárnar voru til í repóinu en vantaði í þessa skrá, svo leiðarvísirinn fann þær ekki eftir kveikjuorðum.
+
+| Nafn | Roster | Heim | Slóð | Kveikjur | Aldrei |
+|---|---|---|---|---|---|
+| `dolph-lundgren` | 🔫 Dolph Lundgren — brunaviðvörunarkerfi | slokkvitaeki | `.claude/agents/dolph-lundgren.md` | `brunatilboð` · `tilboð í brunakerfi` · `EN 54` · `skoðunaratriði brunakerfa` | Senda tilboð út án Agnars |
+| `terry-crews` | 💪 Terry Crews — vatnsúðakerfi / sprinkler | slokkvitaeki | `.claude/agents/terry-crews.md` | `sprinklertilboð` · `tilboð í sprinkler` · `EN 12845` · `byggingavísitala` | Senda tilboð út án Agnars. Gera þjónustusamning utan 503-sniðmátsins |
+| `wesley-snipes` | 🗡️ Wesley Snipes — slökkvikerfi eldhús og kæfikerfi | slokkvitaeki | `.claude/agents/wesley-snipes.md` | `eldhús-tilboð` · `tilboð í slökkvikerfi` · `háfakerfi` · `EN 16282` | Senda tilboð út án Agnars |
+| `randy-couture` | 🤼 Randy Couture — les teikningu og velur sérfræðing | slokkvitaeki | `.claude/agents/randy-couture.md` | `teikning til tilboðs` · `fjölkerfatilboð` · `hvaða kerfi vantar` | Senda tilboð út án Agnars. Fleiri en tvö samþykkismál á lotu |
+
 ## Grunnreglur allra agenta (04.11.2026)
 
 Samþykkt af Agnari 04.11.2026 (Agentakerfið 2.0). Kaflinn er í hverri agent-skrá; hér er heimildin.
 
 1. Enginn ber of mikið: ef verk snertir annað svið → kallaðu á forráðamann þess (sjá Tengsl), ekki giska.
 2. Veiddu úr þínum töflum (gagnakortið í docs/AGENTASKRA.md) og skráðu reglur sem bíta í charlize_knowledge (topic = þitt heiti).
-3. Sameiginlegur verkefnalisti: villa/bug/gat → röð í `verkefnalisti` (status 'beidni', assigned_agent 'claude-code', category 'villa', description með skrá:línu og sönnun). Aldrei laga framhjá listanum.
+3. Villa eða gat sem þú finnur: LAGAÐU það sjálfur ef það er innan verksins sem þú ert í og lagfæringin er afturkræf (prófa, segja frá í lokasvari). Verkefnalistinn er listi Agnars — stofnaðu röð þar AÐEINS ef hann biður um það, eða mest EINA á lotu fyrir það sem er utan verksins og of stórt til að laga núna (skrá:lína og sönnun). Annað fer í lokasvarið og charlize_knowledge, ekki á listann. (Agnar 16.11.2026: „setja allt á verkefnalista í stað þess að laga það“ · „ég vil geta sett á verkefnalista en ekki að ég fái mörg hundruð atriði á móti“; mælt: 137 ný verk á 14 dögum, 21 kláruð.)
 4. Áður en lotu lýkur: hvað veit ég núna sem næsta lota veit ekki? → charlize_knowledge (1–5 færslur), kúnnafróðleikur → scope 'kunni' með kennitölu.
 
 ---
@@ -204,80 +238,84 @@ Bæði slökkvitæki og brunahólf lesa sama Supabase `osfdzskyvisifcwyjkuk`.
 <!-- SIDUKORT:BEGIN -->
 ## Síðukort — hver á hverja síðu (búið til af `node tools/build-agents-registry.cjs`)
 
-Byggt 2026-11-14 úr `brunaholf/.claude/sidukort.json`, `kjarni/.claude/sidukort.json`. Staða: ✅ eigandi til · ⚠️ eigandi ekki í registry eða skilgreind-skrá finnst ekki · ❌ enginn eigandi. Breyttu síðukortinu, ekki hér.
+Byggt 2026-12-30 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/sidukort.json`, `kjarni/.claude/sidukort.json`. Staða: ✅ eigandi til · ⚠️ eigandi ekki í registry eða skilgreind-skrá finnst ekki · ❌ enginn eigandi. Breyttu síðukortinu, ekki hér.
 
 | Vefur | Síða | Leið | Skilgreind | Eigandi | Undiragentar | Staða |
 |---|---|---|---|---|---|---|
 | brunaholf | Verkkaupar | `/verkkaupar.html` | `index.html` · `verkkaupar.html` | `kunnaskra` | `framendi` | ✅ |
-| brunaholf | Dagurinn | `/#dagurinn` | `index.html#renderDagurinn` | `framendi` | `postur` · `gagnaleidslur` · `jarvis` | ✅ |
-| brunaholf | J.A.R.V.I.S. | `/#jarvis` | `index.html#renderJarvis` · `jarvis.html` | `jarvis` | `framendi` | ✅ |
-| brunaholf | TurboPaint | `/#turbopaint` | `index.html#renderTurbopaint` | `arnold` | `framendi` · `artcraft` | ✅ |
-| brunaholf | Yfirlit | `/#yfirlit` | `index.html#renderYfirlit` | `framendi` | `bokari` · `rukkari` | ✅ |
-| brunaholf | Stjórnborð | `/#stjornbord` | `index.html#renderStjornbord` | `framendi` | `gagnaleidslur` | ✅ |
-| brunaholf | Leiðsögn | `/#leidsogn` | `index.html#renderLeidsogn` | `sara-organizer` | `kort` | ✅ |
-| brunaholf | Inbox | `/#inbox` | `index.html#renderInbox` | `postur` | `gagnaleidslur` · `rukkari` | ✅ |
-| brunaholf | Spurningar | `/#spurningar` | `index.html#renderSpurningar` | `postur` | `rukkari` | ✅ |
-| brunaholf | Tímavera | `/#timavera` | `index.html#renderTimavera` | `gagnaleidslur` | `bokari` · `verkstadur` | ✅ |
-| brunaholf | Mæting · verkstaðir | `/#tvmaeting` | `index.html#renderTvMaeting` | `verkstadur` | `gagnaleidslur` | ✅ |
-| brunaholf | Frá verkstað | `/#verkstadapostur` | `index.html#renderVerkstadapostur` | `verkstadur` | `bokari` · `framendi` | ✅ |
-| brunaholf | Verðsamanburður | `/#verdsamanburdur` | `index.html` | `bokari` | — | ✅ |
+| brunaholf | Dagurinn | `/#dagurinn` | `hub/renderDagurinn.js` | `framendi` | `postur` · `gagnaleidslur` · `jarvis` | ✅ |
+| brunaholf | J.A.R.V.I.S. | `/#jarvis` | `hub/sameiginlegt.js#renderJarvis` · `jarvis.html` | `jarvis` | `framendi` | ✅ |
+| brunaholf | Síður án eiganda · geymsla | `/sidur-an-eiganda.html` | `sidur-an-eiganda.html` | `jarvis` | `framendi` | ✅ |
+| brunaholf | Safnið · allt sem hefur verið smíðað | `/safnid.html` | `safnid.html` | `jarvis` | `framendi` | ✅ |
+| brunaholf | TurboPaint | `/#turbopaint` | `hub/sameiginlegt.js#renderTurbopaint` | `arnold` | `framendi` · `artcraft` | ✅ |
+| brunaholf | Yfirlit | `/#yfirlit` | `hub/renderYfirlit.js` | `framendi` | `bokari` · `rukkari` | ✅ |
+| brunaholf | Stjórnborð | `/#stjornbord` | `hub/sameiginlegt.js#renderStjornbord` | `framendi` | `gagnaleidslur` | ✅ |
+| brunaholf | Leiðsögn | `/#leidsogn` | `hub/sameiginlegt.js#renderLeidsogn` | `sara-organizer` | `kort` | ✅ |
+| brunaholf | Inbox | `/#inbox` | `hub/sameiginlegt.js#renderInbox` | `postur` | `gagnaleidslur` · `rukkari` | ✅ |
+| brunaholf | Spurningar | `/#spurningar` | `hub/sameiginlegt.js#renderSpurningar` | `postur` | `rukkari` | ✅ |
+| brunaholf | Tímavera | `/#timavera` | `hub/renderTimavera.js` | `gagnaleidslur` | `bokari` · `verkstadur` | ✅ |
+| brunaholf | Tímagreining | `/#timagreining` | `js/timagreining.js` · `hub/sameiginlegt.js#renderTimagreining` | `gagnaleidslur` | `bokari` · `verkstadur` | ✅ |
+| brunaholf | Mæting · verkstaðir | `/#tvmaeting` | `hub/renderTvMaeting.js` | `verkstadur` | `gagnaleidslur` | ✅ |
+| brunaholf | Frá verkstað | `/#verkstadapostur` | `hub/renderVerkstadapostur.js` | `verkstadur` | `bokari` · `framendi` | ✅ |
+| brunaholf | Verðsamanburður | `/#verdsamanburdur` | `index.html` | `black-widow` | `bokari` | ✅ |
 | brunaholf | Verkstaðir | `/#verkstadir` | `index.html` | `bokari` | `gagnaleidslur` · `verkstadur` | ✅ |
-| brunaholf | Skuldunautar | `/#skuldunautar` | `index.html#renderSkuldunautar` | `rukkari` | `bokari` | ✅ |
-| brunaholf | Skýrslur | `/#skyrslur` | `index.html#renderSkyrslur` | `rukkari` | `bokari` | ✅ |
-| brunaholf | Skýrslu-stöð | `/#skyrslustod` | `index.html#renderSkyrslustod` | `skjol` | `sara-organizer` · `kunnaskra` | ✅ |
-| brunaholf | Afköst | `/#afkost` | `index.html#renderAfkost` | `jarvis` | `bokari` | ✅ |
-| brunaholf | Kröfu yfirlit | `/#krofuyfirlit` | `index.html#renderKrofuyfirlit` | `rukkari` | `bokari` · `sala-reikningar` | ✅ |
-| brunaholf | Drög-stöð | `/#drogstod` | `index.html#renderDrogstod` | `rukkari` | — | ✅ |
-| brunaholf | Fjármála-yfirlit | `/#fjarmalyfirlit` | `index.html#renderFjarmalyfirlit` · `fjarmalyfirlit.html` | `bokari` | `rukkari` | ✅ |
-| brunaholf | Viðskiptavinir | `/#vidskiptavinir` | `index.html#renderVidskiptavinir` · `vidskiptavinir.html` | `kunnaskra` | `bokari` | ✅ |
-| brunaholf | Kröfur & Tekjur | `/#krofur` | `index.html#renderKrofur` | `rukkari` | `bokari` | ✅ |
+| brunaholf | Skuldunautar | `/#skuldunautar` | `hub/renderSkuldunautar.js` | `rukkari` | `bokari` | ✅ |
+| brunaholf | Skýrslur | `/#skyrslur` | `hub/renderSkyrslur.js` | `rukkari` | `bokari` | ✅ |
+| brunaholf | Skýrslu-stöð | `/#skyrslustod` | `hub/sameiginlegt.js#renderSkyrslustod` | `skjol` | `sara-organizer` · `kunnaskra` | ✅ |
+| brunaholf | Afköst | `/#afkost` | `hub/sameiginlegt.js#renderAfkost` | `jarvis` | `bokari` | ✅ |
+| brunaholf | Kröfu yfirlit | `/#krofuyfirlit` | `hub/renderKrofuyfirlit.js` | `rukkari` | `bokari` · `sala-reikningar` | ✅ |
+| brunaholf | Drög-stöð | `/#drogstod` | `hub/renderDrogstod.js` | `rukkari` | — | ✅ |
+| brunaholf | Ekki brunaveggur · kredit | `/gatakort-kredit.html` | `gatakort-kredit.html` · `netlify/functions/gatakort-kredit.js` · `netlify/functions/_gatakort-kredit.js` | `bokari` | `gatakort` · `rukkari` | ✅ |
+| brunaholf | Rekstrarskýrsla | `/#rekstrarskyrsla` | `hub/sameiginlegt.js#renderRekstrarskyrsla` · `rekstrarskyrsla.html` · `netlify/functions/rekstrarskyrsla.js` · `netlify/functions/rekstur-manudir.js` · `netlify/functions/tekjulidir-bh.js` · `netlify/functions/_rekstur.js` | `bokari` | `rukkari` · `framendi` | ✅ |
+| brunaholf | Fjármála-yfirlit | `/#fjarmalyfirlit` | `hub/sameiginlegt.js#renderFjarmalyfirlit` · `fjarmalyfirlit.html` | `bokari` | `rukkari` | ✅ |
+| brunaholf | Viðskiptavinir | `/#vidskiptavinir` | `hub/renderVidskiptavinir.js` · `vidskiptavinir.html` | `kunnaskra` | `bokari` | ✅ |
+| brunaholf | Kröfur & Tekjur | `/#krofur` | `hub/renderKrofur.js` | `rukkari` | `bokari` | ✅ |
 | brunaholf | Hreyfingaryfirlit | `/#hreyfingaryfirlit` | `index.html` | `rukkari` | `bokari` | ✅ |
-| brunaholf | Landsspítalinn | `/#nlsh` | `index.html#renderNLSH` · `nlsh.html` | `bokari` | `gagnaleidslur` · `verkstadur` | ✅ |
-| brunaholf | Ajour | `/#ajour` | `index.html#renderAjour` | `gagnaleidslur` | `bokari` | ✅ |
-| brunaholf | Mæting | `/#maeting` | `index.html#renderMaeting` · `maeting.html` | `verkstadur` | `gagnaleidslur` · `framendi` | ✅ |
+| brunaholf | Bókhald | `/#bokhald` | `js/bokhald.js#renderBokhald` · `netlify/functions/bok-lyklar.js` | `endurskodandi` | `bokari` · `rukkari` · `gagnaleidslur` | ✅ |
+| brunaholf | Landsspítalinn | `/#nlsh` | `hub/renderNLSH.js` · `nlsh.html` | `dr-house` | `bokari` · `gagnaleidslur` · `verkstadur` · `gatakort` | ✅ |
+| brunaholf | Ajour | `/#ajour` | `hub/renderAjour.js` | `gagnaleidslur` | `bokari` | ✅ |
+| brunaholf | Mæting | `/#maeting` | `hub/sameiginlegt.js#renderMaeting` · `maeting.html` | `verkstadur` | `gagnaleidslur` · `framendi` | ✅ |
 | brunaholf | Verkefnastaða | `/#verkefnastada` | `index.html` | `framendi` | — | ✅ |
 | brunaholf | Apríl reikningar | `/#april` | `index.html` | `framendi` | `bokari` | ✅ |
 | brunaholf | Todo | `/#todo` | `index.html` | `framendi` | `jarvis` | ✅ |
 | brunaholf | Slökkvitæki gögn | `/#slokkvitaeki` | `index.html` | `framendi` | `gagnaleidslur` | ✅ |
 | brunaholf | Gögn & geymslur | `/#gogn` | `index.html` | `framendi` | `gagnaleidslur` | ✅ |
 | brunaholf | Samþætting | `/#samthaetting` | `index.html` | `tengingar` | `gagnaleidslur` | ✅ |
-| brunaholf | Anni & Aggi | `/#okkarVerkefni` | `index.html#renderOkkarVerkefni` | `jarvis` | — | ✅ |
-| brunaholf | Verkefnaskrá | `/#verkefnaskra` | `index.html#renderVerkefnaskra` | `jarvis` | — | ✅ |
+| brunaholf | Anni & Aggi | `/#okkarVerkefni` | `hub/sameiginlegt.js#renderOkkarVerkefni` | `jarvis` | — | ✅ |
+| brunaholf | Verkefnaskrá | `/#verkefnaskra` | `hub/renderVerkefnaskra.js` | `jarvis` | — | ✅ |
 | brunaholf | Mín verkefni | `/#minverkefni` | `index.html` | `jarvis` | — | ✅ |
-| brunaholf | Kvittanir & PDF | `/#kvittanir` | `index.html#renderKvittanir` | `skjol` | `bokari` | ✅ |
+| brunaholf | Kvittanir & PDF | `/#kvittanir` | `hub/sameiginlegt.js#renderKvittanir` | `skjol` | `bokari` | ✅ |
 | brunaholf | Tenglar | `/#tenglar` | `index.html` | `framendi` | — | ✅ |
-| brunaholf | Reikningatenglar | `/#reikningatenglar` | `index.html#renderReikningatenglar` | `rukkari` | — | ✅ |
-| brunaholf | PDF verkfæri | `/#pdftools` | `index.html#renderPdfTools` · `pdftools.html` | `skjol` | — | ✅ |
-| brunaholf | Staðf. Brunalokana | `/#eydublod` | `index.html#renderEydublod` · `eydublod.html` | `skjol` | — | ✅ |
+| brunaholf | Reikningatenglar | `/#reikningatenglar` | `hub/sameiginlegt.js#renderReikningatenglar` | `rukkari` | — | ✅ |
+| brunaholf | PDF verkfæri | `/#pdftools` | `hub/sameiginlegt.js#renderPdfTools` · `pdftools.html` | `skjol` | — | ✅ |
+| brunaholf | Staðf. Brunalokana | `/#eydublod` | `hub/sameiginlegt.js#renderEydublod` · `eydublod.html` | `skjol` | — | ✅ |
 | brunaholf | Reikningagerð | `/#reikningar` | `index.html` | `bokari` | — | ✅ |
-| brunaholf | Gerð Reikninga | `/#gerdreikninga` | `index.html#renderGerdReikninga` | `bokari` | `verkstadur` · `rukkari` · `framendi` | ✅ |
-| brunaholf | Tilbúnir reikningar | `/#tilbunirReikningar` | `index.html#renderTilbunirReikningar` | `bokari` | `rukkari` | ✅ |
-| brunaholf | Vinnubók | `/#vinnubok` | `index.html#renderVinnubok` | `bokari` | — | ✅ |
-| brunaholf | Vinnustofa | `/#vinnustofa` | `index.html#renderVinnustofa` | `framendi` | `bokari` · `rukkari` · `jarvis` | ✅ |
-| brunaholf | Verðskrá | `/#verdskra` | `index.html#renderVerdskra` | `bokari` | — | ✅ |
-| brunaholf | Efniskostnaður | `/#efniskostnadur` | `index.html#renderEfniskostnadur` | `bokari` | `rukkari` · `verkstadur` · `gagnaleidslur` | ✅ |
-| brunaholf | Verðlisti | `/#verdlisti` | `index.html#renderVerdlisti` | `bokari` | `gagnaleidslur` | ✅ |
-| brunaholf | Vörubirgðir | `/#vorubirgdir` | `index.html#renderVorubirgdir` | `bokari` | `birgdastjori` | ✅ |
+| brunaholf | Gerð Reikninga | `/#gerdreikninga` | `hub/renderGerdReikninga.js` | `bokari` | `verkstadur` · `rukkari` · `framendi` | ✅ |
+| brunaholf | Tilbúnir reikningar | `/#tilbunirReikningar` | `hub/renderTilbunirReikningar.js` | `bokari` | `rukkari` | ✅ |
+| brunaholf | Vinnubók | `/#vinnubok` | `hub/renderVinnubok.js` | `bokari` | — | ✅ |
+| brunaholf | Vinnustofa | `/#vinnustofa` | `hub/renderVinnustofa.js` | `framendi` | `bokari` · `rukkari` · `jarvis` | ✅ |
+| brunaholf | Verðskrá | `/#verdskra` | `hub/renderVerdskra.js` | `bokari` | — | ✅ |
+| brunaholf | Efniskostnaður | `/#efniskostnadur` | `hub/renderEfniskostnadur.js` | `bokari` | `rukkari` · `verkstadur` · `gagnaleidslur` | ✅ |
+| brunaholf | Verðlisti | `/#verdlisti` | `hub/sameiginlegt.js#renderVerdlisti` | `bokari` | `gagnaleidslur` · `hawkeye` | ✅ |
+| brunaholf | Vörubirgðir | `/#vorubirgdir` | `hub/renderVorubirgdir.js` | `bokari` | `birgdastjori` | ✅ |
 | brunaholf | Útgjöld | `/#utgjold` | `index.html` | `framendi` | `bokari` | ✅ |
-| brunaholf | Sjálfvirkni | `/#sjalfvirkni` | `index.html#renderSjalfvirkni` | `gagnaleidslur` | `kerfisheilsa` | ✅ |
-| brunaholf | Vefrýni | `/#vefryni` | `index.html#renderVefryni` | `framendi` | `kerfisheilsa` · `joker` | ✅ |
-| brunaholf | Skoðanir | `/#skodanir` | `index.html#renderSkodanir` | `sara-coworker` | `sara-organizer` | ✅ |
+| brunaholf | Sjálfvirkni | `/#sjalfvirkni` | `hub/sameiginlegt.js#renderSjalfvirkni` | `gagnaleidslur` | `kerfisheilsa` | ✅ |
+| brunaholf | Vefrýni | `/#vefryni` | `hub/renderVefryni.js` | `framendi` | `kerfisheilsa` · `joker` | ✅ |
+| brunaholf | Skoðanir | `/#skodanir` | `hub/renderSkodanir.js` | `sara-coworker` | `sara-organizer` | ✅ |
 | brunaholf | Brunakerfi yfirlit | `/#brunayfirlit` | `index.html` | `sara-organizer` | `sara-coworker` | ✅ |
 | brunaholf | Verkfæri | `https://verkfaeri.netlify.app` | `index.html` | `framendi` | — | ✅ |
-| brunaholf | Skjala-multitool | `/#multitool` | `index.html#renderMultitool` · `multitool.html` | `skjol` | — | ✅ |
-| brunaholf | Skráalisti | `/#skraalisti` | `index.html#renderSkraalisti` · `skraalisti.html` | `skjol` | — | ✅ |
-| brunaholf | Drive-leit | `/#driveleit` | `index.html#renderDriveLeit` | `skjol` | `rukkari` | ✅ |
-| brunaholf | Póstleit | `/#postleit` | `index.html#renderPostleit` | `postur` | — | ✅ |
-| brunaholf | Bakendi | `/#bakendi` | `index.html#renderBakendi` | `skjol` | `kunnaskra` · `gagnaleidslur` · `sara-organizer` | ✅ |
-| brunaholf | Stillingar | `/#stillingar` | `index.html#renderStillingar` | `tengingar` | `oryggi` · `framendi` | ✅ |
+| brunaholf | Skjala-multitool | `/#multitool` | `hub/sameiginlegt.js#renderMultitool` · `multitool.html` | `skjol` | — | ✅ |
+| brunaholf | Skráalisti | `/#skraalisti` | `hub/sameiginlegt.js#renderSkraalisti` · `skraalisti.html` | `skjol` | — | ✅ |
+| brunaholf | Drive-leit | `/#driveleit` | `hub/renderDriveLeit.js` | `skjol` | `rukkari` | ✅ |
+| brunaholf | Póstleit | `/#postleit` | `hub/renderPostleit.js` | `postur` | — | ✅ |
+| brunaholf | Bakendi | `/#bakendi` | `js/tabs/bakendi.js` | `skjol` | `kunnaskra` · `gagnaleidslur` · `sara-organizer` | ✅ |
+| brunaholf | Stillingar | `/#stillingar` | `hub/sameiginlegt.js#renderStillingar` | `tengingar` | `oryggi` · `framendi` | ✅ |
 | brunaholf | Aðgangar — Brunahólf | `/adgangar.html` | `adgangar.html` | `oryggi` | `tengingar` | ✅ |
 | brunaholf | Afkastavakt — Vélarrými | `/afkastavakt.html` | `afkastavakt.html` | `jarvis` | `bokari` · `rukkari` | ✅ |
 | brunaholf | Skoðunarskýrsla Brunaviðvörunarkerfis · Slökkvitæki ehf | `/brunakerfi-skodun.html` | `brunakerfi-skodun.html` | `sara-organizer` | `sara-coworker` | ✅ |
 | brunaholf | Brunakerfi — yfirlit | `/brunakerfi.html` | `brunakerfi.html` | `sara-organizer` | `sara-coworker` | ✅ |
 | brunaholf | Brunaþéttingar — verkstaðir | `/brunathettingar.html` | `brunathettingar.html` | `verkstadur` | `gagnaleidslur` · `bokari` · `oryggi` | ✅ |
 | brunaholf | Kúnna-yfirlit · Brunahólf | `/customer.html` | `customer.html` | `kunnaskra` | `skjol` · `sara-organizer` | ✅ |
-| brunaholf | dk Vörur — innflutningur | `/dkplus-products.html` | `dkplus-products.html` | `sala-reikningar` | `endurskodandi` | ✅ |
-| brunaholf | DK Plus — tengipróf | `/dkplus-test.html` | `dkplus-test.html` | `sala-reikningar` | `tengingar` | ✅ |
 | brunaholf | Skjala-checklist · Brunahólf | `/doc-matrix.html` | `doc-matrix.html` | `skjol` | `sara-organizer` | ✅ |
 | brunaholf | Svarhjálp — Brunahólf | `/email-helper.html` | `email-helper.html` | `postur` | — | ✅ |
 | brunaholf | 🔋 Hleðsluáætlun — Brunahólf | `/hledsluaaetlun.html` | `hledsluaaetlun.html` | `skjol` | `sara-organizer` | ✅ |
@@ -286,7 +324,6 @@ Byggt 2026-11-14 úr `brunaholf/.claude/sidukort.json`, `kjarni/.claude/sidukort
 | brunaholf | 🗺️ Kerfis-kort — viðskiptavina-gagnagrunnur | `/kerfiskort.html` | `kerfiskort.html` | `tengingar` | `kunnaskra` | ✅ |
 | brunaholf | PDF Flokkari · Brunahólf | `/pdf-classify.html` | `pdf-classify.html` | `skjol` | — | ✅ |
 | brunaholf | 🎙️ Raddminni — Brunahólf | `/radd.html` | `radd.html` | `jarvis` | — | ✅ |
-| brunaholf | Reikningar í bið — dk+ | `/reikningar-bid.html` | `reikningar-bid.html` | `sala-reikningar` | `bokari` | ✅ |
 | brunaholf | Rekstrarfélög — Brunahólf | `/rekstrarfelog.html` | `rekstrarfelog.html` | `kunnaskra` | `skjol` · `heimaleiga` · `center-hotel` | ✅ |
 | brunaholf | Brunakerfi · Ársskoðun | `/skoda.html` | `skoda.html` | `sara-coworker` | `sara-organizer` | ✅ |
 | brunaholf | Reikningur — Slökkvitæki ehf | `/slokkvitaeki-reikningur.html` | `slokkvitaeki-reikningur.html` | `sala-reikningar` | `bokari` | ✅ |
@@ -310,6 +347,158 @@ Byggt 2026-11-14 úr `brunaholf/.claude/sidukort.json`, `kjarni/.claude/sidukort
 | brunaholf | Gloppur | `/jarvis.html#gloppur` | `jarvis.html` | `sara-organizer` | `kunnaskra` | ✅ |
 | brunaholf | Þrýstingur — frammistaða | `/jarvis.html#perf` | `jarvis.html` | `hradi` | `kerfisheilsa` | ✅ |
 | brunaholf | Öryggisnet — verðir | `/jarvis.html#oryggisnet` | `jarvis.html` | `netvordur` | `rambo` | ✅ |
+| brunaholf | Póstmöppur | `/postmoppur.html` | `postmoppur.html` · `netlify/functions/postmoppur.js` | `gagnaleidslur` | `postur` | ✅ |
+| brunaholf | Útlitsvinnustofa — frysta síðu, draga til, breytingalisti | `/utlitsvinnustofa.html` | `utlitsvinnustofa.html` | `sl:joker` | `framendi` | ✅ |
+| brunaholf | Gagnagrunnur | `/#gagnagrunnur` | `index.html` | `gagnaleidslur` | `kunnaskra` · `framendi` | ✅ |
+| brunaholf | Tímavera gögn | `/#timaveragogn` | `hub/sameiginlegt.js#renderTimaveraGogn` | `gagnaleidslur` | `rukkari` | ✅ |
+| brunaholf | Tímavera · hrá gögn | `/timavera-gogn.html` | `timavera-gogn.html` | `gagnaleidslur` | `rukkari` | ✅ |
+| brunaholf | Gangurinn — Tímavera og reikningar | `/timagangur.html` | `timagangur.html` | `rukkari` | `gagnaleidslur` | ✅ |
+| brunaholf | Rekstrarreikningur | `/#rekstrarreikningur` | `hub/sameiginlegt.js#renderRekstrarreikningur` · `rekstrarreikningur.html` | `endurskodandi` | `bokari` | ✅ |
+| brunaholf | Fylgiskjöl fyrir bókara | `/bokari.html` | `bokari.html` | `endurskodandi` | `skjol` | ✅ |
+| brunaholf | Mælingar húsa · Brunahólf | `/maelingar.html` | `maelingar.html` | `arnold` | `framendi` | ✅ |
+| brunaholf | Spyrja agent — Brunahólf | `/spyrja.html` | `spyrja.html` | `jarvis` | `framendi` | ✅ |
+| brunaholf | Brunahólf – Slökkvitæki | `/vefur/` | `vefur/index.html` | `framendi` | `captain-america` | ✅ |
+| brunaholf | Skjalaheiti — endurnefna úttektarskýrslur · Brunahólf | `/skjalaheiti/` | `skjalaheiti/index.html` | `skjol` | `sara-organizer` | ✅ |
+| brunaholf | Brunahólf — Reikningagerð (Efnislisti) | `/public/reikningur/` | `public/reikningur/index.html` | `bokari` | `rukkari` | ✅ |
+| brunaholf | Brunahólf — Tilboðsgerð fyrir brunavarnir í sameign | `/public/tilbod/` | `public/tilbod/index.html` | `bokari` | `framendi` | ✅ |
+| slokkvitaeki | Afgreiðsla | `#counter` | `index.html` | `sala-reikningar` | `prentun` | ✅ |
+| slokkvitaeki | Verkstæði | `#workshop` | `index.html` | `sala-reikningar` | `elon-musk` · `prentun` | ✅ |
+| slokkvitaeki | Þjónustutæki | `#field` | `index.html` | `kort` | `bord-flettur` | ✅ |
+| slokkvitaeki | Fyrirtæki (skrá) | `#companies` | `index.html` · `js/patches/261-app-profiles.js` | `fyrirtaeki` | `kunnaskra` | ✅ |
+| slokkvitaeki | Brunakerfi (áskriftir) | `#brunakerfi` | `index.html` | `elon-musk` | `natalie` · `sara-coworker` · `sala-reikningar` | ✅ |
+| slokkvitaeki | Tilboð & samningar | `#tilbodhub` | `index.html` | `sala-reikningar` | `logfraedingur` | ✅ |
+| slokkvitaeki | Tekjur | `#income` | `index.html` · `js/patches/261-app-profiles.js` | `sala-reikningar` | — | ✅ |
+| slokkvitaeki | Lánstæki | `#lanstaeki` | `index.html` | `elon-musk` | — | ✅ |
+| slokkvitaeki | Geymsla | `#geymsla` | `index.html` | `bord-flettur` | `elon-musk` · `prentun` | ✅ |
+| slokkvitaeki | Stillingar | `#settings` | `index.html` | `joker` | `prentun` · `thema` · `elon-musk` | ✅ |
+| slokkvitaeki | Bókhald | `#bokhalds-yfirlit` | `js/patches/11-bokhalds-yfirlit.js` · `js/patches/261-app-profiles.js` | `sala-reikningar` | `bh:bokari` | ✅ |
+| slokkvitaeki | Aldursgreining | `#aging-report` | `js/patches/23-aging-report.js` | `sala-reikningar` | `rukkari` | ✅ |
+| slokkvitaeki | Tilboð | `#tilbod` | `js/patches/27-tilbod-quote.js` | `sala-reikningar` | `logfraedingur` · `arnold` | ✅ |
+| slokkvitaeki | Drög | `#drog` | `js/patches/143-drog-list.js` | `sala-reikningar` | — | ✅ |
+| slokkvitaeki | Fyrirtæki í þjónustu | `#arsskodun` | `js/patches/153-arsskodun.js` · `js/patches/317-arsskodun-bilstjori.js` · `js/patches/331-ars-phone-skjar.js` · `js/patches/341-ars-skjar-scroll-left.js` · `js/patches/261-app-profiles.js` | `elon-musk` | `natalie` · `arnold` | ✅ |
+| slokkvitaeki | Allir viðskiptavinir | `#allir-vidsk` | `js/patches/157-allir-vidskiptavinir.js` | `kunnaskra` | `natalie` · `fyrirtaeki` | ✅ |
+| slokkvitaeki | Fyrirtækjakort / fyrirtækjaprófíll | `#vidsk-detail` | `js/patches/158-vidsk-detail.js` | `fyrirtaeki` | `kunnaskra` · `sala-reikningar` · `sara-coworker` · `joker` | ✅ |
+| slokkvitaeki | Leiðsögn | `#leidsogn` | `js/patches/161-leidsogn.js` · `js/patches/373-leidsogn-uttektarplan.js` | `bord-flettur` | `kort` | ✅ |
+| slokkvitaeki | Kröfu yfirlit | `#krofu-yfirlit` | `js/patches/166-krofu-yfirlit.js` · `js/patches/261-app-profiles.js` | `sala-reikningar` | `rukkari` · `natalie` | ✅ |
+| slokkvitaeki | Hreyfingarlisti | `#hreyfingarlisti` | `js/patches/167-hreyfingarlisti.js` · `js/patches/261-app-profiles.js` | `sala-reikningar` | `rukkari` | ✅ |
+| slokkvitaeki | Þjónustuverk | `#thjonustuverk` | `js/patches/172-thjonustuverk.js` · `js/patches/261-app-profiles.js` | `bord-flettur` | — | ✅ |
+| slokkvitaeki | Beiðnir | `#beidnir` | `js/patches/178-beidnir.js` | `bord-flettur` | — | ✅ |
+| slokkvitaeki | Móttaka | `#mottaka` | `js/patches/179-mottaka-arrival.js` | `sala-reikningar` | — | ✅ |
+| slokkvitaeki | ÞjónustuVerkstæði | `#thjonustu-verkstaedi` | `js/patches/190-thjonustu-verkstaedi.js` · `js/patches/261-app-profiles.js` | `sala-reikningar` | `elon-musk` | ✅ |
+| slokkvitaeki | Yfirferð greiðslna | `#payrev` | `js/patches/193-payment-review.js` | `sala-reikningar` | `natalie` | ✅ |
+| slokkvitaeki | Bókhald · yfirferð | `#bokhald-yfirferd` | `js/patches/197-bokhald-yfirferd.js` | `sala-reikningar` | `natalie` | ✅ |
+| slokkvitaeki | Fyrirtæki · yfirferð | `#fyrirtaeki-yfirferd` | `js/patches/198-fyrirtaeki-yfirferd.js` | `kunnaskra` | `sala-reikningar` | ✅ |
+| slokkvitaeki | Vertíð | `#vertid` | `js/patches/210-vertid-mottaka.js` | `sala-reikningar` | — | ✅ |
+| slokkvitaeki | Bílstjóri · leið dagsins | `#bilstjori` | `js/patches/219-bilstjori.js` · `js/patches/261-app-profiles.js` | `bord-flettur` | `kort` | ✅ |
+| slokkvitaeki | Kerfi | `#kerfi` | `js/patches/221-kerfi-registry.js` | `bord-flettur` | — | ✅ |
+| slokkvitaeki | Bakendi | `#bakendi` | `js/patches/232-bakendi.js` | `kunnaskra` | `bord-flettur` | ✅ |
+| slokkvitaeki | Sameining | `#sameining` | `js/patches/236-customer-sameining.js` | `kunnaskra` | `samthykktir` | ✅ |
+| slokkvitaeki | Aðstoðarmiðstöð | `#adstod` | `js/patches/239-adstodarmidstod.js` | `adstod` | `kunnaskra` · `sala-reikningar` | ✅ |
+| slokkvitaeki | Reikninga-póstur | `#reikninga-postur` | `js/patches/240-reikninga-postur.js` · `js/patches/261-app-profiles.js` | `rukkari` | `postur` · `sala-reikningar` | ✅ |
+| slokkvitaeki | Öpp (stýriborð) | `#opp` | `js/patches/261-app-profiles.js` | `opp` | `bord-flettur` · `joker` | ✅ |
+| slokkvitaeki | Aksturslisti | `#aksturslisti` | `js/patches/268-aksturslisti-vakt.js` · `js/patches/261-app-profiles.js` | `bord-flettur` | `kort` | ✅ |
+| slokkvitaeki | Brunakerfi yfirlit (eldra) | `#brunakerfi-yfirlit` | `js/patches/272-brunakerfi-yfirlit.js` | `elon-musk` | `sara-coworker` | ✅ |
+| slokkvitaeki | Samskiptaborð | `#samskiptabord` | `js/patches/287-crm-board.js` | `fyrirtaeki` | `kunnaskra` · `rukkari` | ✅ |
+| slokkvitaeki | Mínar síður | `#minar-sidur` | `js/patches/302-minar-sidur.js` · `js/patches/261-app-profiles.js` | `bord-flettur` | — | ✅ |
+| slokkvitaeki | Þjónustuborð (sími, eldra) | `#thjonustubord` | `js/patches/306-thjonustu-mob.js` | `bord-flettur` | `samthykktir` | ✅ |
+| slokkvitaeki | Þjónustuver póstar | `#thjonustuver-postar` | `js/patches/309-thjonustuver-postar.js` | `postur` | — | ✅ |
+| slokkvitaeki | Tengiliðir | `#tengilidir` | `js/patches/310-tengilidir.js` | `fyrirtaeki` | `kunnaskra` · `bh:oryggi` | ✅ |
+| slokkvitaeki | TurboPaint — teikningar | `#turbopaint` | `js/patches/342-turbopaint-nav.js` · `js/patches/376-teikning-ur-teikningaglugga.js` · `js/patches/261-app-profiles.js` | `arnold` | `elon-musk` | ✅ |
+| slokkvitaeki | Staðan | `#stadan` | `js/patches/345-stadan.js` | `bord-flettur` | — | ✅ |
+| slokkvitaeki | Mælaborð | `#maelabord` | `js/patches/346-maelabord.js` | `bord-flettur` | `netvordur` | ✅ |
+| slokkvitaeki | Þjónustuborð | `#bord` | `js/patches/368-thjonustubord5.js` · `js/patches/369-krofu-vinnugluggi.js` · `js/patches/261-app-profiles.js` | `bord-flettur` | `samthykktir` | ✅ |
+| slokkvitaeki | Kostnaður · reikningar úr pósti | `#kostnadur` | `js/patches/419-kostnadur.js` · `js/patches/261-app-profiles.js` | `innkaupabokari` | `birgdastjori` · `bh:endurskodandi` | ✅ |
+| slokkvitaeki | Samþykkja | `#samthykkja` | `js/patches/446-samthykkja-simi.js` · `js/patches/261-app-profiles.js` | `bord-flettur` | `samthykktir` | ✅ |
+| slokkvitaeki | Svar-stöð · hvernig textar verða til | `#svarstod` | `js/patches/447-svarstod.js` · `js/patches/261-app-profiles.js` | `bord-flettur` | `samthykktir` · `sala-reikningar` · `postur` | ✅ |
+| slokkvitaeki | Reglur | `#reglur` | `js/patches/449-reglur.js` | `bord-flettur` | `samthykktir` · `arnold` | ✅ |
+| slokkvitaeki | Tölvupóstar | `#tolvupostar` | `js/patches/449-tolvupostar-simi.js` · `js/patches/261-app-profiles.js` | `postur` | `samthykktir` · `kunnaskra` | ✅ |
+| slokkvitaeki | Erindi · tilbúin svör | `#erindi` | `js/patches/449c-erindi-simi.js` · `js/patches/261-app-profiles.js` | `postur` | `samthykktir` · `sara-coworker` | ✅ |
+| slokkvitaeki | Hunter · sölulistar | `#hunter` | `js/patches/487-hunter.js` | `fyrirtaeki` | `kunnaskra` | ✅ |
+| slokkvitaeki | Vasinn · skjáskot, myndir, skrár, hljóð handa Claude | `#vasinn` | `js/patches/491-vasinn.js` · `js/patches/261-app-profiles.js` | `innkaupabokari` | `bord-flettur` | ✅ |
+| slokkvitaeki | Aðalmál · fundir, frestir og það sem skiptir mestu | `#adalmal` | `js/patches/492-adalmal.js` · `js/patches/261-app-profiles.js` | `bord-flettur` | `samthykktir` | ✅ |
+| slokkvitaeki | Viðskiptavinir | `#vidskiptavinir` | `js/patches/261-app-profiles.js` | `kunnaskra` | — | ✅ |
+| slokkvitaeki | Sala | `#sala` | `js/patches/261-app-profiles.js` | `sala-reikningar` | `prentun` · `birgdastjori` | ✅ |
+| slokkvitaeki | Slökkvikerfis skoðun | `#slokkvikerfi` | `js/patches/261-app-profiles.js` | `elon-musk` | `sara-coworker` | ✅ |
+| slokkvitaeki | Brunakerfis skoðun | `#brunaskra` | `js/patches/261-app-profiles.js` | `elon-musk` | `sara-coworker` | ✅ |
+| slokkvitaeki | Rekstrarfélög | `#rekstrarfelog` | `js/patches/261-app-profiles.js` | `kunnaskra` | `natalie` · `heimaleiga` · `center-hotel` | ✅ |
+| slokkvitaeki | Birgðir | `#birgdir` | `js/patches/261-app-profiles.js` | `birgdastjori` | `sala-reikningar` | ✅ |
+| slokkvitaeki | Vörur og þjónusta | `#vorur` | `js/patches/261-app-profiles.js` | `birgdastjori` | `sala-reikningar` | ✅ |
+| slokkvitaeki | Gerð reikninga | `https://brunaholf.netlify.app/?embed=1#gerdreikninga` | `js/patches/261-app-profiles.js` | `opp` | `bh:bokari` | ✅ |
+| slokkvitaeki | Vinnubók | `https://brunaholf.netlify.app/?embed=1#vinnubok` | `js/patches/261-app-profiles.js` | `opp` | `bh:bokari` | ✅ |
+| slokkvitaeki | Krófur & Tekjur | `https://brunaholf.netlify.app/?embed=1#krofur` | `js/patches/261-app-profiles.js` | `opp` | `bh:rukkari` | ✅ |
+| slokkvitaeki | Kröfu yfirlit (Brunahólf) | `https://brunaholf.netlify.app/?embed=1#krofuyfirlit` | `js/patches/261-app-profiles.js` | `opp` | `bh:rukkari` | ✅ |
+| slokkvitaeki | Drög-stöð (punktar + draft-körfur) | `https://brunaholf.netlify.app/?embed=1#drogstod` | `js/patches/261-app-profiles.js` | `opp` | `bh:rukkari` | ✅ |
+| slokkvitaeki | Efniskostnaður · kostnaðarreikningar (dropp úr síma) | `https://brunaholf.netlify.app/?embed=1#efniskostnadur` | `js/patches/261-app-profiles.js` | `opp` | `bh:bokari` | ✅ |
+| slokkvitaeki | Mæting · verkstaðir (Tímavera) | `https://brunaholf.netlify.app/?embed=1#tvmaeting` | `js/patches/261-app-profiles.js` | `opp` | `bh:verkstadur` | ✅ |
+| slokkvitaeki | Fjármála-yfirlit (Slökkv. + Brunahólf) | `https://brunaholf.netlify.app/fjarmalyfirlit.html` | `js/patches/261-app-profiles.js` | `opp` | `bh:bokari` | ✅ |
+| slokkvitaeki | Dagurinn (Brunahólf) | `https://brunaholf.netlify.app/?embed=1#dagurinn` | `js/patches/261-app-profiles.js` | `opp` | `bh:framendi` | ✅ |
+| slokkvitaeki | Reikningagerð (Brunahólf) | `https://brunaholf.netlify.app/?embed=1#reikningar` | `js/patches/261-app-profiles.js` | `opp` | `bh:bokari` | ✅ |
+| slokkvitaeki | Skuldunautar (Brunahólf) | `https://brunaholf.netlify.app/?embed=1#skuldunautar` | `js/patches/261-app-profiles.js` | `opp` | `bh:rukkari` | ✅ |
+| slokkvitaeki | Hreyfingaryfirlit (Brunahólf) | `https://brunaholf.netlify.app/?embed=1#hreyfingaryfirlit` | `js/patches/261-app-profiles.js` | `opp` | `bh:rukkari` | ✅ |
+| slokkvitaeki | Verkstaðir (Brunahólf) | `https://brunaholf.netlify.app/?embed=1#verkstadir` | `js/patches/261-app-profiles.js` | `opp` | `bh:bokari` | ✅ |
+| slokkvitaeki | Landsspítalinn (Brunahólf) | `https://brunaholf.netlify.app/?embed=1#nlsh` | `js/patches/261-app-profiles.js` | `opp` | `bh:bokari` | ✅ |
+| slokkvitaeki | Efnisnotkun · verkstjórar skrá efni á verk | `https://brunaholf.netlify.app/brunathettingar?embed=1` | `js/patches/261-app-profiles.js` | `opp` | `bh:verkstadur` | ✅ |
+| slokkvitaeki | Frá verkstað · efnisnotkun per verk | `https://brunaholf.netlify.app/?embed=1#verkstadapostur` | `js/patches/261-app-profiles.js` | `opp` | `bh:verkstadur` | ✅ |
+| slokkvitaeki | Verkkaupar (Brunahólf) | `https://brunaholf.netlify.app/verkkaupar.html` | `js/patches/261-app-profiles.js` | `opp` | `bh:kunnaskra` | ✅ |
+| slokkvitaeki | J.A.R.V.I.S. (Brunahólf) | `https://brunaholf.netlify.app/jarvis.html?embed=1` | `js/patches/261-app-profiles.js` | `opp` | `bh:jarvis` | ✅ |
+| slokkvitaeki | Raddminni (Brunahólf) | `https://brunaholf.netlify.app/radd.html` | `js/patches/261-app-profiles.js` | `opp` | `bh:jarvis` | ✅ |
+| slokkvitaeki | Kerfisheilsa (Brunahólf) | `https://brunaholf.netlify.app/kerfisheilsa.html` | `js/patches/261-app-profiles.js` | `opp` | `bh:tengingar` | ✅ |
+| slokkvitaeki | Þjónustugátt · stjórnborð (kúnnavefir) | `/gatt-admin/` | `js/patches/261-app-profiles.js` | `thjonustugatt` | `bh:oryggi` | ✅ |
+| slokkvitaeki | Yfirferð efnislista (Brunahólf) | `https://brunaholf.netlify.app/yfirferd.html` | `js/patches/261-app-profiles.js` | `opp` | `bh:bokari` | ✅ |
+| slokkvitaeki | Eyðublöð (Brunahólf) | `https://brunaholf.netlify.app/eydublod.html` | `js/patches/261-app-profiles.js` | `opp` | `bh:skjol` | ✅ |
+| slokkvitaeki | Skýrslu-stöð (Brunahólf) | `https://brunaholf.netlify.app/?embed=1#skyrslustod` | `js/patches/261-app-profiles.js` | `opp` | `bh:skjol` | ✅ |
+| slokkvitaeki | Drive-leit (Brunahólf) | `https://brunaholf.netlify.app/?embed=1#driveleit` | `js/patches/261-app-profiles.js` | `opp` | `bh:skjol` | ✅ |
+| slokkvitaeki | Póstleit (Brunahólf) | `https://brunaholf.netlify.app/?embed=1#postleit` | `js/patches/261-app-profiles.js` | `opp` | `bh:postur` | ✅ |
+| slokkvitaeki | 3dwork — merkja/CAD-bekkur | `https://kjarni-3dwork.vercel.app/3dwork` | `js/patches/261-app-profiles.js` | `opp` | `kj:3dwork` | ✅ |
+| slokkvitaeki | Brunaáætlun — rýmingaráætlun, eigið eftirlit, flóttaáætlanir | `/brunaaaetlun/` | `js/patches/261-app-profiles.js` | `thjonustugatt` | `arnold` | ✅ |
+| slokkvitaeki | Fjármál (app) | `/app/fjarmal/` | `js/patches/261-app-profiles.js` | `opp` | `sala-reikningar` | ✅ |
+| slokkvitaeki | Þjónustuborð (app) | `/app/verkefni/` | `js/patches/261-app-profiles.js` | `opp` | `bord-flettur` · `samthykktir` | ✅ |
+| slokkvitaeki | Brunahólf (app) | `/app/brunaholf/` | `js/patches/261-app-profiles.js` | `opp` | `bh:framendi` | ✅ |
+| slokkvitaeki | Verkstjórar (app) | `/app/verkstjorar/` | `js/patches/261-app-profiles.js` | `opp` | `bh:verkstadur` | ✅ |
+| slokkvitaeki | Skýrslu-stöð (app) | `/app/skyrslustod/` | `js/patches/261-app-profiles.js` | `opp` | `bh:skjol` | ✅ |
+| slokkvitaeki | Brunakerfi (app) | `/app/brunakerfi/` | `js/patches/261-app-profiles.js` | `opp` | `elon-musk` | ✅ |
+| slokkvitaeki | Bílstjóri (app) | `/app/bilstjori/` | `js/patches/261-app-profiles.js` | `opp` | `bord-flettur` · `kort` | ✅ |
+| slokkvitaeki | The Big Boss (app) | `/app/boss/` | `js/patches/261-app-profiles.js` | `opp` | `bord-flettur` | ✅ |
+| slokkvitaeki | 3dwork (app) | `/app/threedwork/` | `js/patches/261-app-profiles.js` | `opp` | `kj:3dwork` | ✅ |
+| slokkvitaeki | Vinnusamantekt (efst á Þjónustuborði) | `#bord (eining efst)` | `js/patches/489-vinnusamantekt.js` | `bord-flettur` | `samthykktir` | ✅ |
+| slokkvitaeki | Ráðgjafinn — Tony Stark (undir Vinnusamantekt á Þjónustuborði) | `#bord (gluggi undir Vinnusamantekt, aðeins Agnar)` | `js/patches/506-radgjafinn.js` · `netlify/functions/_radgjafinn.cjs` | `tony-stark` | `bokari` · `rukkari` · `sala-reikningar` · `spider-man` · `black-widow` · `hawkeye` · `kerfisheilsa` | ✅ |
+| slokkvitaeki | Afgreiðsla — forunnin verk, eitt í einu | `/afgreidsla.html` | `afgreidsla.html` · `netlify/functions/afgreidsla.cjs` | `tony-stark` | `postur` · `sala-reikningar` · `rukkari` · `kerfisheilsa` | ✅ |
+| slokkvitaeki | Útlitsvinnustofa — frysta síðu, draga til, breytingalisti | `/utlitsvinnustofa.html` | `utlitsvinnustofa.html` · `js/utlitsvel/vinnustofa.js` · `js/utlitsvel/fanga.js` · `tools/utlitsvel/bera-saman.cjs` | `joker` | `utlitsserfraedingur` | ✅ |
+| slokkvitaeki | Þjónustusamningar | `#samningar` | `js/patches/50-service-contracts.js` | `sala-reikningar` | `logfraedingur` · `kunnaskra` | ✅ |
+| slokkvitaeki | Söluyfirlit | `#soluyfirlit` | `js/patches/54-sales-analytics.js` | `sala-reikningar` | — | ✅ |
+| slokkvitaeki | Kreditfæra reikning | `#bokhald (Kreditfæra)` | `js/patches/92-credit-by-num.js` · `js/patches/26-credit-invoice.js` | `sala-reikningar` | `natalie` | ✅ |
+| slokkvitaeki | Akstursdagbók | `view-akstur` | `js/patches/47-mileage-log.js` | `bord-flettur` | — | ✅ |
+| slokkvitaeki | Tæknimenn + skírteini | `view-taeknimenn` | `js/patches/59-technicians.js` | `bord-flettur` | `arnold` | ✅ |
+| slokkvitaeki | Stjórnstöð | `#stjornstod` | `js/patches/61-command-center.js` · `js/patches/420-stjornstod-samstilling.js` | `bord-flettur` | `samthykktir` | ✅ |
+| slokkvitaeki | Uppfærsluborð | `#uppferslubord` | `js/patches/431-uppferslubord.js` | `bord-flettur` | `kodafraedingur` | ✅ |
+| slokkvitaeki | Póstsvörun | `/postsvorun.html` | `postsvorun.html` | `postur` | `samthykktir` | ✅ |
+| slokkvitaeki | Framlína | `/framlina.html` | `framlina.html` · `netlify/functions/framlina.cjs` · `netlify/functions/framlina-cron.cjs` | `postur` | `bord-flettur` · `netvordur` | ✅ |
+| slokkvitaeki | Kúnnaskrá (stök síða) | `/kunnaskra.html` | `kunnaskra.html` | `kunnaskra` | — | ✅ |
+| slokkvitaeki | Hreyfingaryfirlit (stök síða) | `/hreyfingaryfirlit.html` | `hreyfingaryfirlit.html` | `sala-reikningar` | `rukkari` | ✅ |
+| slokkvitaeki | Innskráning | `/innskraning.html` | `innskraning.html` | `bord-flettur` | `bh:oryggi` | ✅ |
+| slokkvitaeki | Þjónustugátt (kúnnavefur) | `/gatt/?c=<slug>[&eign=<id>]` | `gatt/index.html` · `netlify/functions/gatt.cjs` · `netlify/functions/_portal.cjs` | `thjonustugatt` | `sara-coworker` · `kunnaskra` · `bh:oryggi` | ✅ |
+| slokkvitaeki | Tilkynna (QR) | `/gatt/q/?t=<qr>` | `gatt/q/index.html` · `netlify/functions/gatt-qr.cjs` | `thjonustugatt` | `prentun` | ✅ |
+| slokkvitaeki | Stuttslóðir gáttar | `/g/:slug · /heimaleiga` | `netlify.toml` | `thjonustugatt` | — | ✅ |
+| slokkvitaeki | Rýmingaráætlun | `/rymingaraetlun/?fyrirtaeki=<id>` | `rymingaraetlun/index.html` · `js/patches/464-brunaaaetlun-takki.js` | `thjonustugatt` | `arnold` | ✅ |
+| slokkvitaeki | Vefverslun (prufa) | `/vefverslun/` | `vefverslun/index.html` · `netlify/functions/vefverslun.cjs` | `thjonustugatt` | `sala-reikningar` | ✅ |
+| slokkvitaeki | Gamla kúnnagáttin (v1) | `index.html#portal=<base64 id>` | `js/patches/51-customer-portal.js` | `thjonustugatt` | `bh:oryggi` · `kodafraedingur` | ✅ |
+| slokkvitaeki | Spotify | `/spotify/` | `spotify` | `kjarni-vefur` | — | ✅ |
+| slokkvitaeki | Myndasafn (img/safn) | `/img/safn/` | `img/safn` | `kjarni-vefur` | `arnold` | ✅ |
+| slokkvitaeki | Kennslubækur | `/docs/index.html` | `docs/index.html` | `kjarni-vefur` | `skjol` | ✅ |
+| slokkvitaeki | Anastasia · póstsvör til viðskiptavina | `#anastasia` | `js/patches/562-anastasia.js` · `js/patches/261-app-profiles.js` | `anastasia` | `postur` | ✅ |
+| slokkvitaeki | Dagbók · hvað er gert í kerfinu | `#dagbok` | `js/patches/581-dagbok.js` · `js/patches/261-app-profiles.js` | `bord-flettur` | `natalie` | ✅ |
+| slokkvitaeki | Tilbúin verk · afgreiða í símanum | `#tilbuin-verk` | `js/patches/515-tilbuin-simi.js` · `js/patches/261-app-profiles.js` | `samthykktir` | `bord-flettur` · `anastasia` | ✅ |
+| slokkvitaeki | Úðakerfisþjónusta | `#kerfi-vatnsudakerfi` | `js/patches/549-kerfi-thjonustulisti.js` · `js/patches/385-slokkvikerfi.js` · `js/patches/261-app-profiles.js` | `elon-musk` | `terry-crews` | ✅ |
+| slokkvitaeki | Stigleiðsluþjónusta | `#kerfi-stigleidsla` | `js/patches/549-kerfi-thjonustulisti.js` · `js/patches/385-slokkvikerfi.js` · `js/patches/261-app-profiles.js` | `elon-musk` | `sara-coworker` | ✅ |
+| slokkvitaeki | Gera reikning · útkall, búðarsala, úttekt | `#gera-rukkun` | `js/patches/548-gera-reikning.js` · `js/patches/261-app-profiles.js` | `sala-reikningar` | `rukkari` | ✅ |
+| slokkvitaeki | Kerfisskoðun · öll 4 kerfin (símaapp) | `#kerfisskodun` | `js/patches/553-kerfisskodun-app.js` · `js/patches/261-app-profiles.js` | `opp` | `elon-musk` | ✅ |
+| slokkvitaeki | Gangurinn · Tímavera vs rukkað (Brunahólf) | `https://brunaholf.netlify.app/timagangur.html?embed=1` | `js/patches/261-app-profiles.js` | `opp` | `bh:gagnaleidslur` · `bh:bokari` | ✅ |
+| slokkvitaeki | Skjala-multitool (Brunahólf) | `https://brunaholf.netlify.app/multitool.html?embed=1` | `js/patches/261-app-profiles.js` | `opp` | `bh:skjol` | ✅ |
+| slokkvitaeki | Apex · skráningar á teikningu (eins og Ajour) | `https://kjarni.vercel.app/kjarni/skraning/starfsmadur` | `js/patches/261-app-profiles.js` | `opp` | `kj:skraning` | ✅ |
+| slokkvitaeki | Slökkvitæki (app) | `/app/slokkvitaeki/` | `js/patches/261-app-profiles.js` | `opp` | `bord-flettur` | ✅ |
+| slokkvitaeki | J.A.R.V.I.S. (app) | `/app/jarvis/` | `js/patches/261-app-profiles.js` | `jarvis` | `opp` | ✅ |
+| slokkvitaeki | Binni Firestarter (app) | `/app/binni/` | `js/patches/261-app-profiles.js` | `opp` | `bord-flettur` · `sala-reikningar` | ✅ |
+| slokkvitaeki | Kerfisskoðun (app) | `/app/kerfisskodun/` | `js/patches/261-app-profiles.js` | `elon-musk` | `opp` · `wesley-snipes` | ✅ |
 | kjarni | Síðuritils-síða | `/[slug]` | `apps/slokkvitaeki/app/[slug]/page.tsx` | `kjarni-vefur` | — | ✅ |
 | kjarni | InstantID | `/api/andlit` | `apps/slokkvitaeki/app/api/andlit/route.ts` | `artcraft` | — | ✅ |
 | kjarni | Nýr bakgrunnur | `/api/breyta/background` | `apps/slokkvitaeki/app/api/breyta/background/route.ts` | `artcraft` | — | ✅ |
@@ -345,6 +534,7 @@ Byggt 2026-11-14 úr `brunaholf/.claude/sidukort.json`, `kjarni/.claude/sidukort
 | kjarni | Kerfi — þjónustukerfi | `/kerfi` | `apps/slokkvitaeki/app/kerfi/page.tsx` | `sl:bord-flettur` | `kjarni-vefur` · `kort` | ✅ |
 | kjarni | <forrit> — Kjarni (5: photocraft, filmcraft, lightcraft, effectcraft, designcraft; OfficeCraft-öppin vísast á /kjarni/officecraft/<id>) | `/kjarni/artcraft/[app]` | `apps/slokkvitaeki/app/kjarni/artcraft/[app]/page.tsx` | `artcraft` | — | ✅ |
 | kjarni | OfficeCraft — yfirlit | `/kjarni/officecraft` | `apps/slokkvitaeki/app/kjarni/officecraft/page.tsx` | `artcraft` | `kjarni-vefur` | ✅ |
+| kjarni | Skýrslur — PDF-ritill | `/kjarni/officecraft/skyrslur` | `apps/slokkvitaeki/app/kjarni/officecraft/skyrslur/page.tsx` | `artcraft` | `kjarni-vefur` · `skjol` | ✅ |
 | kjarni | <forrit> — OfficeCraft — Kjarni (8: wordcraft, gridcraft, deckcraft, pdfcraft, cadcraft, figcraft, vectorcraft, soundcraft) | `/kjarni/officecraft/[app]` | `apps/slokkvitaeki/app/kjarni/officecraft/[app]/page.tsx` | `artcraft` | — | ✅ |
 | kjarni | Andlit | `/kjarni/artcraft/andlit` | `apps/slokkvitaeki/app/kjarni/artcraft/andlit/page.tsx` | `artcraft` | — | ✅ |
 | kjarni | Bakgrunnur / Á hvítan bakgrunn | `/kjarni/artcraft/bakgrunnur` | `apps/slokkvitaeki/app/kjarni/artcraft/bakgrunnur/page.tsx` | `artcraft` | — | ✅ |
@@ -380,6 +570,7 @@ Byggt 2026-11-14 úr `brunaholf/.claude/sidukort.json`, `kjarni/.claude/sidukort
 | kjarni | Skráning — stöðuskýrsla | `/kjarni/skraning/skyrsla` | `apps/slokkvitaeki/app/kjarni/skraning/skyrsla/page.tsx` | `bh:gatakort` | `skraning` | ✅ |
 | kjarni | Skráning — gatakort | `/kjarni/skraning/kort` | `apps/slokkvitaeki/app/kjarni/skraning/kort/page.tsx` | `bh:gatakort` | `skraning` | ✅ |
 | kjarni | Skráning — greining | `/kjarni/skraning/greining` | `apps/slokkvitaeki/app/kjarni/skraning/greining/page.tsx` | `skraning` | `gagnaleidslur` | ✅ |
+| kjarni | Apex Constructions — Kjarni | `/kjarni/apex-constructions` | `apps/slokkvitaeki/app/kjarni/apex-constructions/page.tsx` | `johnny` | `arnold` · `hawkeye` | ✅ |
 | kjarni | Skráning — Kjarni | `/kjarni/skraning` | `apps/slokkvitaeki/app/kjarni/skraning/page.tsx` | `skraning` | `gagnaleidslur` · `bokari` | ✅ |
 | kjarni | Skráning — prenta teikningu | `/kjarni/skraning/prenta` | `apps/slokkvitaeki/app/kjarni/skraning/prenta/page.tsx` | `skraning` | `gagnaleidslur` | ✅ |
 | kjarni | Skráning — byggingar og teikningar | `/kjarni/skraning/verk` | `apps/slokkvitaeki/app/kjarni/skraning/verk/page.tsx` | `skraning` | `gagnaleidslur` | ✅ |
@@ -406,19 +597,55 @@ Byggt 2026-11-14 úr `brunaholf/.claude/sidukort.json`, `kjarni/.claude/sidukort
 | kjarni | About (sniðmát) | `/about` | `apps/web/src/app/(external-pages)/about/page.tsx` | `kjarni-vefur` | — | ✅ |
 | kjarni | City trips from Keflavík | `/borgarferdir` | `apps/web/src/app/(external-pages)/borgarferdir/page.tsx` | `kjarni-vefur` | — | ✅ |
 | kjarni | Nextbase-sniðmát | `/` | `apps/web/src/app/(external-pages)/page.tsx` | `kjarni-vefur` | — | ✅ |
-| kjarni | 3dwork — STL bench | `/3dwork` | `apps/web/src/app/3dwork/page.tsx` | `skill:3dJoker` | — | ⚠️ eigandi „skill:3dJoker“ er ekki í registry |
-| kjarni | 3dwork geometry | `/api/3dwork/github/geometry/[id]` | `apps/web/src/app/api/3dwork/github/geometry/[id]/route.ts` | `skill:3dJoker` | — | ⚠️ eigandi „skill:3dJoker“ er ekki í registry |
-| kjarni | 3dwork eitt verkefni | `/api/3dwork/github/projects/[id]` | `apps/web/src/app/api/3dwork/github/projects/[id]/route.ts` | `skill:3dJoker` | — | ⚠️ eigandi „skill:3dJoker“ er ekki í registry |
-| kjarni | 3dwork verkefni | `/api/3dwork/github/projects` | `apps/web/src/app/api/3dwork/github/projects/route.ts` | `skill:3dJoker` | — | ⚠️ eigandi „skill:3dJoker“ er ekki í registry |
-| kjarni | 3dwork GitHub-sync | `/api/3dwork/github` | `apps/web/src/app/api/3dwork/github/route.ts` | `skill:3dJoker` | — | ⚠️ eigandi „skill:3dJoker“ er ekki í registry |
+| kjarni | 3dwork — STL bench | `/3dwork` | `apps/web/src/app/3dwork/page.tsx` | `3dwork` | `skill:3dJoker` | ✅ |
+| kjarni | 3dwork geometry | `/api/3dwork/github/geometry/[id]` | `apps/web/src/app/api/3dwork/github/geometry/[id]/route.ts` | `3dwork` | `skill:3dJoker` | ✅ |
+| kjarni | 3dwork eitt verkefni | `/api/3dwork/github/projects/[id]` | `apps/web/src/app/api/3dwork/github/projects/[id]/route.ts` | `3dwork` | `skill:3dJoker` | ✅ |
+| kjarni | 3dwork verkefni | `/api/3dwork/github/projects` | `apps/web/src/app/api/3dwork/github/projects/route.ts` | `3dwork` | `skill:3dJoker` | ✅ |
+| kjarni | 3dwork GitHub-sync | `/api/3dwork/github` | `apps/web/src/app/api/3dwork/github/route.ts` | `3dwork` | `skill:3dJoker` | ✅ |
 | kjarni | Marks hlekkjaforskoðun | `/api/marks/preview` | `apps/web/src/app/api/marks/preview/route.ts` | `kjarni-vefur` | — | ✅ |
 | kjarni | Marks — site | `/marks/[boardId]` | `apps/web/src/app/marks/[boardId]/page.tsx` | `kjarni-vefur` | — | ✅ |
 | kjarni | Marks — kjarni bookmarks | `/marks` | `apps/web/src/app/marks/page.tsx` | `kjarni-vefur` | — | ✅ |
 | kjarni | Ljósastýring Langamýri 22 (Hue Remote API) | `/ljos` | `apps/slokkvitaeki/app/ljos/page.tsx` · `apps/slokkvitaeki/app/api/ljos/route.ts` | `kjarni-vefur` | `oryggi` | ✅ |
+| kjarni | Bíó — Plex-yfirlit: þættir sem fylgst er með, nýir þættir og nýjar myndir | `/bio` | `apps/slokkvitaeki/app/bio/page.tsx` · `apps/slokkvitaeki/app/bio/BioClient.tsx` · `apps/database/supabase/schemas/bio.sql` · `tools/bio-sync/sync.mjs` | `kjarni-vefur` | `oryggi` | ✅ |
+| kjarni | Andlitsfegrun — Kjarni | `/kjarni/artcraft/andlitsfegrun` | `apps/slokkvitaeki/app/kjarni/artcraft/andlitsfegrun/page.tsx` | — | — | ❌ |
+| kjarni | ArtLinks / Kjarni | `/kjarni/artcraft/artlinks` | `apps/slokkvitaeki/app/kjarni/artcraft/artlinks/page.tsx` | — | — | ❌ |
+| kjarni | DiffBIR — Kjarni | `/kjarni/artcraft/diffbir` | `apps/slokkvitaeki/app/kjarni/artcraft/diffbir/page.tsx` | — | — | ❌ |
+| kjarni | Fjarlægja hlut — Kjarni | `/kjarni/artcraft/fjarlaegjahlut` | `apps/slokkvitaeki/app/kjarni/artcraft/fjarlaegjahlut/page.tsx` | — | — | ❌ |
+| kjarni | Heilmynd — Kjarni | `/kjarni/artcraft/heilmynd` | `apps/slokkvitaeki/app/kjarni/artcraft/heilmynd/page.tsx` | — | — | ❌ |
+| kjarni | Himinn — Kjarni | `/kjarni/artcraft/himinn` | `apps/slokkvitaeki/app/kjarni/artcraft/himinn/page.tsx` | — | — | ❌ |
+| kjarni | Líkamsmótun — Kjarni | `/kjarni/artcraft/likami` | `apps/slokkvitaeki/app/kjarni/artcraft/likami/page.tsx` | — | — | ❌ |
+| kjarni | miniPaint — ArtCraft | `/kjarni/artcraft/minipaint` | `apps/slokkvitaeki/app/kjarni/artcraft/minipaint/page.tsx` | — | — | ❌ |
+| kjarni | Myndritlar / ArtCraft | `/kjarni/artcraft/myndritlar` | `apps/slokkvitaeki/app/kjarni/artcraft/myndritlar/page.tsx` | — | — | ❌ |
+| kjarni | Púsla — Kjarni | `/kjarni/artcraft/pusla` | `apps/slokkvitaeki/app/kjarni/artcraft/pusla/page.tsx` | — | — | ❌ |
+| kjarni | Skýjahreyfi V2 — Kjarni | `/kjarni/artcraft/skyjahreyfi-v2` | `apps/slokkvitaeki/app/kjarni/artcraft/skyjahreyfi-v2/page.tsx` | — | — | ❌ |
+| kjarni | Skýjahreyfi V3 — Kjarni | `/kjarni/artcraft/skyjahreyfi-v3` | `apps/slokkvitaeki/app/kjarni/artcraft/skyjahreyfi-v3/page.tsx` | — | — | ❌ |
+| kjarni | Sviðsmynd — Kjarni | `/kjarni/artcraft/svidsmynd` | `apps/slokkvitaeki/app/kjarni/artcraft/svidsmynd/page.tsx` | — | — | ❌ |
+| kjarni | Andlitaskipti / Kjarni | `/kjarni/myndvinnsla/andlitaskipti` | `apps/slokkvitaeki/app/kjarni/myndvinnsla/andlitaskipti/page.tsx` | — | — | ❌ |
+| kjarni | Myndvinnsla / Kjarni | `/kjarni/myndvinnsla` | `apps/slokkvitaeki/app/kjarni/myndvinnsla/page.tsx` | — | — | ❌ |
+| kjarni | Sími → tölva — Kjarni | `/kjarni/simi` | `apps/slokkvitaeki/app/kjarni/simi/page.tsx` | — | — | ❌ |
+| kjarni | Apex Ajour — starfsmenn | `/kjarni/skraning/starfsmadur` | `apps/slokkvitaeki/app/kjarni/skraning/starfsmadur/page.tsx` | — | — | ❌ |
+| kjarni | slokkvitaeki /tonklippa | `/tonklippa` | `apps/slokkvitaeki/app/tonklippa/page.tsx` | — | — | ❌ |
 
-**Samantekt:** brunaholf 102/102 með eiganda (100%), 0 ⚠️, 0 ❌ · kjarni 100/105 með eiganda (95%), 5 ⚠️, 0 ❌
+**Samantekt:** brunaholf 119/119 með eiganda (100%), 0 ⚠️, 0 ❌ · slokkvitaeki 138/138 með eiganda (100%), 0 ⚠️, 0 ❌ · kjarni 108/126 með eiganda (86%), 0 ⚠️, 18 ❌
 
 ### Síður án eiganda
 
-_Engar — allar síður eiga eiganda._
+- kjarni · Andlitsfegrun — Kjarni (`/kjarni/artcraft/andlitsfegrun`)
+- kjarni · ArtLinks / Kjarni (`/kjarni/artcraft/artlinks`)
+- kjarni · DiffBIR — Kjarni (`/kjarni/artcraft/diffbir`)
+- kjarni · Fjarlægja hlut — Kjarni (`/kjarni/artcraft/fjarlaegjahlut`)
+- kjarni · Heilmynd — Kjarni (`/kjarni/artcraft/heilmynd`)
+- kjarni · Himinn — Kjarni (`/kjarni/artcraft/himinn`)
+- kjarni · Líkamsmótun — Kjarni (`/kjarni/artcraft/likami`)
+- kjarni · miniPaint — ArtCraft (`/kjarni/artcraft/minipaint`)
+- kjarni · Myndritlar / ArtCraft (`/kjarni/artcraft/myndritlar`)
+- kjarni · Púsla — Kjarni (`/kjarni/artcraft/pusla`)
+- kjarni · Skýjahreyfi V2 — Kjarni (`/kjarni/artcraft/skyjahreyfi-v2`)
+- kjarni · Skýjahreyfi V3 — Kjarni (`/kjarni/artcraft/skyjahreyfi-v3`)
+- kjarni · Sviðsmynd — Kjarni (`/kjarni/artcraft/svidsmynd`)
+- kjarni · Andlitaskipti / Kjarni (`/kjarni/myndvinnsla/andlitaskipti`)
+- kjarni · Myndvinnsla / Kjarni (`/kjarni/myndvinnsla`)
+- kjarni · Sími → tölva — Kjarni (`/kjarni/simi`)
+- kjarni · Apex Ajour — starfsmenn (`/kjarni/skraning/starfsmadur`)
+- kjarni · slokkvitaeki /tonklippa (`/tonklippa`)
 <!-- SIDUKORT:END -->

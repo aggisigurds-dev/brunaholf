@@ -751,3 +751,847 @@ Færðir punktar · Tillögur · Símaviðmót · Stöðuskýrsla.
 - **Leit að klösum eins og við hurðina:** `maela_klasa2.cjs`: merki með 3+ stök verk á nema þar sem Ajour-staðir dreifast > 0,6 m: 10 á 6H, 3 á 5H. Þrír með mestu færslu skoðaðir
   með Ajour-staði sýnda (`stadir.png`): C (5H #5212/#6777/#3120 við (1873, 2671)) og B (6H #873/#536/#421 við (1874, 617)) líta rétt út, stokkurinn fer gegnum vegginn þar;
   A (6H #7783/#7639/#7638 við (4023, 334), allar færðar ~0,9 m til hægri) er óljóst. ENGU breytt; spurt Agnar um A.
+
+## 15.11.2026 — Hurðalína sem Agnar dregur sjálfur (kjarni main 8ac749e)
+Agnar: „möguleikann að draga bláa línu yfir sum dyragötin svo sé þægilegra að para saman“. Sjálfvirku hurðalínurnar (veggir/*.json „hurdir“, ~340 per hæð) ná ekki öllum dyraopum.
+- Hnappur **Lína** (neðri stika í síma) / **Hurðalína** (tölva), aðeins á 5H/6H (þar sem veggjagögn eru). Dregið með einum fingri; endar smella að rauðum vegg innan 16 skjápx; pikk á línu → staðfesting → eytt.
+- Vistað í `skr_verk.stillingar.hurdalinur["<teikning_id>"]` = flatt [x1,y1,x2,y2,…] í px blaðsins. Eins á öllum tækjum.
+- Línurnar bætast við veggjanetið (`veggir.v`): skerVegg/fjarVegg/veggurLarettur → punktar sitt hvorum megin verða „hinum“ og renna í eitt merki. Nemar EKKI endurreiknaðir (python-tól); línan hefur því ekki áhrif á skráningar sem þegar eru á nema.
+- Engin skráning, færsla eða pörun áætlaðra gata breytist. Prófað í símahermi á dev og lifandi vef, skrif gripin.
+
+## 15.11.2026 — Staður A færður aftur á Ajour-staðinn (Agnar: „Já færa þá")
+- 6H (teikning 4): sjálfvirku færslurnar 492 (#7638), 493 (#7639) og 502 (#7783) settar `eytt=true`. Þær höfðu fært punktana ~0,9 m til hægri, frá x≈3993 að x≈4023.
+  Punktarnir standa nú á Ajour-staðnum (fra_x/fra_y). Engin röð í skr_aaetlud.parad vísar í þessar skráningar, svo pörun var ekki keyrð aftur.
+- Mynd af lifandi korti eftir breytinguna: `stadurA-eftir.png` (scratchpad), engar villur á síðu.
+
+## 15.11.2026 — Lagnir 5H sýndar yfir milliloftsþéttingum 4H
+Agnar: „better to use 5th floor drawing on 4th floor milliloftaþettingar. Then the dots should fit better to the pipes from wc, zinks, showers".
+- 4H (teikning 6) notaði þegar grunnmynd 5H, en lögin voru aðeins LÁNUÐ (falin þar til hakað, og aðeins á þeim skjá). 4H er 367 göt, öll „Gólf Ø 160-200" (194 af teikningu 10, 173 af 17).
+- Nýtt eigið lag á 4H: skr_log id 13 = afrit af lagi 9 (5H M115 Vatnslagnir í lit: frárennsli grænt, kalt/heitt vatn), synilegt=true. Eins á öllum tækjum.
+  Þar sem 4H á nú eigið lag hætta lánuðu lögin (M395, M195) að birtast þar. M195 (þrif/hiti/kæling, þykkar dökkar línur) skyggði á.
+  Til baka: `update skr_log set eytt=true where id=13`.
+- Engar skráningar færðar. Sjónmat á einu svæði (vinstri álma, um (500, 450)): sum göt sitja á frárennsli WC eða vasks, önnur eru 0,5 m eða meira frá lögn eða á gangi. Ekki mælt kerfisbundið.
+- **Mæling (scratchpad `maela_4h_lagnir.py` → `maela_4h.json`, mynd `h4-verst.png`):** fjarlægð hvers 4H-gats (varpað með vorpun teikninga 10/17) að M115-pixlum.
+  Að hvaða litaðri lögn sem er: miðgildi 0,23 m; ≤0,3 m 215/367, ≤0,5 m 270, ≤1 m 335, >2 m 4. Að grænu frárennsli: miðgildi 0,74 m; ≤0,3 m 112, ≤1 m 213, >2 m 100.
+  Engin kerfisbundin skekkja: meðalvigur að næsta frárennsli er ~3 px (0,1 m) á báðum teikningum, svo vörpunin er rétt og hliðrun alls lagsins bætir ekkert.
+  Fjærst: #5549 (4,4 m, utan húss neðst á blaðinu), #5558 og #9633 á brunavegg, #12053 á vegg við lyftu, #6304 í ræstiklefa, #5318 á miðju sjúkrastofugólfi. ENGU breytt.
+  Fyrirvari: „lituð lögn" telur allt litað í M115 (líka litaða texta), svo sú tala gæti verið aðeins of hagstæð.
+
+## 15.11.2026 — Eigið spjald fyrir viðbótarverk 4. hæðar í stöðuskýrslu (kjarni main 2a1356d)
+Agnar: „bætt við 4. hæðar aukaverkefnin sem voru að byrja, sem þú púslaðir saman myndunum“ = stútarnir 35 (kaflinn VIÐBÓTARVERK Á 4. HÆÐ, 12.11).
+- Nýtt spjald `stutaspjald` (SkyrslaClient, klasi `.sk-vidbot`, strikaður appelsínugulur rammi) á eftir hæðaspjöldunum. Klárað lesið LIFANDI úr skr eftir
+  `parad.ids` (ekki `parad.skr.stada`, sem fraus við pörun 12.11). Lifandi 15.11: 11 af 35 þéttir (31 %), 8 skráðir ekki kláraðir, 16 án skráningar (7 stútar ekki komnir).
+- Spjaldið er HLUTI af „Gólf 5. hæðar“ (357/505) og er ekki lagt við heildartöluna; textinn segir „Innifalið í gólfi 5. hæðar“.
+- Sannreynt á lifandi skýrslu í símabreidd 412 px, engar villur á síðu.
+
+## 15.11.2026 — Stútarnir í Apex eins og í skýrslunni (kjarni main c1c084e)
+Agnar: „þessir guide points og aðrir gulir ókláraðir punktar, hvernig koma þeir fram í Apex“.
+- Áður: óskráður stútur var venjulegur rauður eftir-punktur (úttektin sást aðeins í athugasemd), og síminn opnaðist í Loftræstisýn þar sem EKKERT sést á 4H.
+- Nú: liturinn er Í punktinum (`STUT_LIT`, sami og `STUT` í Haedir.tsx): rauður = eftir að þétta, gulur = þétt í úttekt en skráningu vantar,
+  hvítur með rauðum hring = stútur ekki kominn / ómetið. Skýringar í neðri stiku telja gulu og hvítu.
+- Sími á 4H skiptir sjálfur í Gólf-sýn (og aftur í Loftræstingu af 4H). Gólfsýnin sýnir líka vatnslög blaðsins sem eru stillt sýnileg (4H: M115).
+- Pöruðu stútarnir (19) sjást sem skráningar sínar (✓ / opið merki), ekki sem stútur. Sannreynt í símahermi á lifandi vef við S1-S (#6–#10).
+
+### 15.11.2026 — Stútalitir skilgreindir betur (kjarni c969830)
+Agnar: „mætti skilgreina betur, t.d. appelsínugulur eða fleiri litum“. Gult var tvírætt (Hálfnað-merki Ajour vs þéttur stútur án skráningar).
+- Sama í Apex (`STUT_LIT`, skýringar `st-g`/`st-h`/`st-o`) og skýrslu (`STUT`, `HkStutar.ometid`, skýring `eo`):
+  rauður = eftir að þétta (3), **appelsínugulur #f97316** = þétt en skráningu vantar (3), hvítur m. rauðum ramma = stútur ekki kominn (7),
+  **grár #94a3b8** = ómetið í úttekt (3; var áður sami litur og „ekki kominn").
+- Talning 15.11 (verk 4): áætlun 1.098 göt (6H 744, 5H 319, 4H 35), 951 paruð, 147 án skráningar (134 rauðir + 13 stútar).
+  Opnar Ajour-skráningar 236 (6H 16, 5H 206, 4H 10, Viðbótarverkefni-blað 4). Gul merki á korti = „Hálfnað“ (gegnumtak: eitthvað opið
+  en eitthvað klárað, eða hinn endann vantar); merki þar sem ekkert er klárað eru „Opið“ (rautt). Fjöldi gulra merkja er ÓMÆLDUR (reiknast í biðlara).
+- **LEIÐRÉTTING:** af 147 án skráningar eru 71 TILLÖGUR á 5H (`uppruni` 'tillaga:', appelsínugulur hringur með „?“, óstaðfestar), ekki rauðir punktar.
+  Rauðir í raun: 6H 50 + 5H 10 + 4H 3 = 63. Ógert ≈ 236 opnar + 63 rauðir + 13 óskráðir stútar ≈ 312, auk 71 tillögu sem á eftir að meta.
+
+### 15.11.2026 — Stöðusían „Ógert“ (kjarni 0419103)
+Agnar: „get ég séð view með því sem er eftir“. Ný sía fremst á eftir „Allt“: opnar skráningar + áætluð göt án skráningar + áætluð göt sem vantar
+hluta; kláraðar faldar. Talan á hnappnum = opnar + rauðir (án tillagna). Slóðin `/kjarni/skraning/kort?stada=ogert` opnar beint í síunni.
+Sannreynt í símahermi á lifandi vef: 5H, Sýn: allt → „Ógert 216“ (206 opnar + 10 rauðir), Tilbúin 4.525, Í vinnslu 206, Eftir 10.
+Síminn opnast í Loftræstisýn; til að sjá ALLT ógert þarf að velja „Sýn: allt“.
+
+
+## 15.11.2026 — Ekki byrjað: rafmagn í 6 af 8 deildum og 5H S5 (teikningar + Ajour, ekkert skrifað)
+
+Agnar: „held að mun meira sé eftir og ekki byrjað á jafnvel“. Procore skoðað aftur (Verkteikningar 5. og 6. hæð, 1.342 blöð): engin ný raf-blöð síðan 11.11; ný eru M215-08 rev F (10.11), M216-17 rev B, M115-02/-06 (27.10). Þakblöð (M117/M217/M317/M717, R1170, R6170) óskoðuð — útboðið er 5.–6. hæð.
+
+Krossar raflagnaleiðar (lag R1150/R1160) við rauðan brunavegg, aðferð tillogur.py (`scratchpad/raf/rafkross.py`): 5H 353 (S1 83, S2 86, S4 93, S5 91), 6H 338 (S1 82, S2 80, S4 85, S5 91). Raf-skráningar í Ajour: 6H S1 133, S2 351, **S4 0, S5 0**; 5H S1 7, S2 66, **S4 0, S5 1**. → Rafmagn óbyrjað í hægra húsi beggja hæða og nær óbyrjað á 5H.
+Loftræsikrossar: 5H S5 100 / 6H S5 87, en loftskráningar 5H S5 70 / 6H S5 263; stál 5H S5 318 / 6H S5 747; plast 145 / 262. → 5H S5 langt á eftir í öllum lögnum. Áætlun 5H nær aðeins yfir loftræstingu S1/S2 (Miro 5H1S/5H2S), svo rauðir punktar sjást ekki í S4/S5.
+Gróft mat (hlutfall 6H, ekki mæling): raf ~1.500 skráningar eftir, 5H S5 ~740, 5H S4 loft ~60, raufar 5H ~90 → ~2.400 skráningar (~1.200 lokanir), ekki 312. Krossatalningin telur líka eitthvað á útvegg (rauð lína), svo hún er nálgun; samanburður hæða notar sömu aðferð.
+
+
+## 15.11.2026 — 617 óbyrjuð áætluð göt sett inn (uppruni `teikning:<blað>-kross`)
+
+Agnar: „Já, settu þá inn“. `scratchpad/raf/kross.py` (krossar lags við rauðan vegg) + `planta.cjs` (þurrkeyrt fyrst). Staður fær áætlað gat aðeins ef ENGIN skráning í sama flokkahópi er innan 60 px (1,8 m, skr_haedarhnit) og ekkert áætlað gat/tillaga sama hóps innan 30 px. fjoldi 2.
+- rafmagn 5H 311 (S1 77, S2 51, S4 92, S5 91) · rafmagn 6H 174 (S4 85, S5 89; S1/S2 sleppt, búið)
+- fravatn (græn lögn M115/M116 = frárennsli, flokkur Plast Ø35-50) 5H 23 · 6H 14
+- loftræsting 5H S4/S5 29 · vatn 5H S5 26 · sprinkler 5H S5 40
+Pörun (para.cjs) EKKI keyrð með --write: nýju punktarnir eru óparaðir = rauðir; þurrkeyrsla sýndi enga skráningu til að para við. Apex „Ógert“ (Sýn: allt): 5H Eftir 10 → 439, 6H 50 → 238.
+LEIÐRÉTTING á mati fyrr í dag (~2.400 skráningar): krossar án skráningar eru 617 → ~1.234 stök verk ≈ 617 lokanir + eldri 63 rauðir + 236 opnar. 5H S5 hefur færri skráningar en 6H S5 en flestir krossar þar eiga skráningu innan 1,8 m.
+Kragarör: frárennsliskrossar 5H 259 / 6H 277 (alls 536 ≈ útboð 600), en 236/259 og 263/277 eiga plast-skráningu nærri (oftast Plast Ø20-34). Agnar: forveggur (lagnaveggur) við klósettkassa í smíðum — grunar brunaheldan. Veggjayfirlit A400-20 rev D: IV-2.24 „flísar-lagnaveggur“ er skráður án EI-kröfu; IV-2.3 og IV-2.7 („veggur fyrir stærri stamma“) EI60. A400-21 „Veggjayfirlit – lagnir í vegg“ sýnir engar EI-kröfur. Hvaða veggtegund er við klósettin á grunnmynd (A255/A256): ÓMÆLT.
+Procore-lög ekki á korti: R3150/R3160 Lágspenna, Smáspenna, R6150/R6160 Brunaviðvörun, R7150/R7160 Aðgangs-/öryggiskerfi, M715/M716 lyfjaloft hlutablöð, M515/M516 gólfhiti, U-Upphengjur, þakblöð.
+
+
+## 15.11.2026 — Lágspenna, Smáspenna, Brunaviðvörun sem lög (skr_log, fag rafmagn, falin sjálfgefið)
+
+Agnar samþykkti niðurhal: 107 blöð, 47,5 MB (R3150 20, R3160 16, R5150 18, R5160 17, R6150 19, R6160 17) úr Procore, sótt sem einn pakki
+(`Downloads\nlsh-raf-log-15nov.dat`) og skipt í `Documents\NLSH\procore-hlutablod\NLSH-<blað>.pdf` (allir %PDF). Afstilling: `-fylgni.py` við
+R1150/R1160 sama hlutanúmers (`scratchpad/as_R3150.json` …), styrkur 1,0–1,7; x-hliðrun ≈ 0, y 0 eða −20…−50 pt eftir blaði. Fjögur frávik
+> 12 pt frá miðgildi systurblaða leiðrétt (R3150-18, R5160-02, R5160-14, R3160-19). Blöð án viðmiðs sleppt: R3150-09/-10, R6150-09, R6160-12, R5160-25.
+Skeytt með `-skeyta-lit.py dokkt` (Lágspenna b45309, Smáspenna 7c3aed, Brunaviðvörun 0d9488), skráð með `-log.cjs --write` (rod 41–43).
+Sjónskoðun: tákn lenda rétt í herbergjum. Blöðin sýna aðallega TÆKI (tengla, ljós, nema), fáar lagnaleiðir → engin sjálfvirk áætluð göt.
+
+
+## 15.11.2026 — Úðakerfi og lyfjaloft hlutablöð + gataplön burðarvirkis (M814/M815/M816)
+
+Agnar samþykkti niðurhal: 120 blöð, 30,4 MB (M315 18, M316 16, M715 16, M716 16, M814 20, M815 18, M816 16), `Downloads\nlsh-udi-gas-gat-15nov.dat`
+→ `Documents\NLSH\procore-hlutablod\NLSH-<blað>.pdf` (allir %PDF). „Við lærum í leiðinni“ → tafla „Hvaða skjöl nýtast“ í SKILL.md skref 1.
+- Afstilling: ÁSAMERKI blaðs → M115-NN/M116-NN (q 1,000, frávik ≤ 0,1 pt) → grunnur (as_M115/as_M116). `scratchpad/raf/stilla_asar.py`,
+  `gatavarpa_lib.py`. M315-06/16/18 án ása → `-fylgni.py` við M115 (styrkur 1,67–1,75). Stillingar: `scratchpad/as_M315.json` o.fl.
+- **Gataplön** (rev 0, 06.01.2025): götin lesin úr texta (`raf/gataplan.py`, „ø160“, „150 x 300“), tvítekin á blaðamörkum tekin út:
+  M814 (plata yfir 4H) 582 göt: Ø160 520, Ø220–250 46, kantað 10, annað 6 · M815 (yfir 5H) 535: Ø160 513, Ø220–250 20, annað 2 ·
+  M816 (yfir 6H/þak) 190: Ø160 90, Ø220–300 78, <100 12, >300 10.
+  Samanburður við gólfskráningar 4H+5H (haedarhnit, 45 px): M814 466 með / 116 án (45 af 46 Ø220–250 án), M815 470 / 65 (19 af 20 án).
+  Götin liggja hvert yfir öðru milli platna, svo staður einn segir EKKI hvorri plötu skráning tilheyrir. M816: 6H á aðeins 3–4 gólfskráningar →
+  þakplata óbyrjuð ef hún er í verkinu (ÓMÆLT hvort). Miðbygging/garður í M814 alveg óskráð (gæti verið utan verks).
+  Hringurinn er settur á stærðarTEXTANN, sem stendur 0,3–0,6 m frá gatatákninu.
+- Lög (`-log.cjs`, falin): úði hlutablöð M315/M316 (dokkt 0369a1), lyfjaloft M715/M716 (litur), gataplan M814→4H, M815→5H, M816→6H (fag golf).
+
+
+## 15.11.2026 — Yfirferð aftur með nýju lögunum (Agnar: „fara í gegnum allt aftur og sjá hvort þetta breytist eða matchast betur“)
+
+`scratchpad/raf/yfirferd.cjs`: krossar per lag × hæð → skráning sama hóps innan 60 px / áætlað gat innan 30 px / EKKERT.
+- Úði hlutablöð M315 (5H): 399 krossar, 351 skráðir, 12 áætlað, 36 ekkert (S2 22). M316 (6H): 439 / 397 / 11 / 31. → 5H S5 er EKKI á eftir í úða.
+- Lyfjaloft hlutablöð M715 (5H): 114 / 102 / 7 / 5. M716 (6H): 168 / 150 / 5 / 13. → nær allt skráð.
+- Úði yfirlit M395 studdi aðeins 4 af 40 áður settum úðapunktum á 5H S5 → 36 sett eytt=true (`udi_leidretta.cjs`, ástæða í athugasemd).
+  Apex 5H „Eftir“ 439 → 403.
+- Rafmagn, loft, vatn og frárennsli óbreytt (punktarnir komu þegar af hlutablöðum). Leifar í búnum svæðum (6H: loft 25, vatn 12, úði 31,
+  lyfjaloft 13; 5H: loft 21, vatn 20, úði 36) EKKI settar inn — 5–8 % af krossum, líklega skráning > 1,8 m frá eða í öðrum flokki.
+- Lærdómur í SKILL.md: aldrei áætluð göt úr yfirlitsmynd fags þegar hlutablöð eru til.
+
+
+## 15.11.2026 — Gólfgöt liður 1.3: 9 Ø220-göt við lagnastokka sett inn (fag golf, uppruni `teikning:M81x-gataplan`)
+
+Agnar: „prófaðu það ef þú finnur góða vísbendingu“. `raf/gat13.py`: Ø210–300 af M814/M815, stærðartexti festur á næsta hringtákn (45 af 66),
+vísbendingar A engin gólfskráning 1,35 m · B engin skráning í neinum flokki 0,75 m · C utan miðbyggingar · D lögn á lagi 20 px.
+M814: 46 → A+B+C 19; M815: 20 → 6. Sjónskoðun (`raf/gat13-flisar.png`): Ø250 í ljósgörðum, garði og við gler tengibyggingar = líklega
+niðurföll út, ekki hæðaskil → SLEPPT (16). Ø220 öll við horn lagnastokka með lögn → 9 sett inn (`gat13_setja.cjs`, fjoldi 1, flokkur null):
+4H (M814) 5, 5H (M815) 4. Apex Eftir: 4H 16 → 21, 5H 403 → 407.
+ÓMÆLT: hvort lagnastokkarnir séu sjálfstæð brunahólf (þá væri þéttingin í stokkveggnum, ekki plötunni) — spyrja Agnar ef hann efast.
+
+
+## 16.11.2026 — Rannsókn á Ø220-götunum (Agnar: „ég er bara ekki viss, mátt rannsaka betur“)
+
+- Brunayfirlit A285-31: hvert Ø220-gat er í litlu SKOTI við horn lagnastokks, UTAN stokksins; stokkarnir eru „Lagnastokkur – opið niður“
+  með EI60-CS hurð (sjálfstæð brunahólf opin niður). Nærmyndir M115/M315/M715: gatið er undir hreinlætistæki (skolvaskur/salerni) í skotinu.
+- Ø220-götin eru nákvæmlega 24 (M814 12, M815 12) ≈ útboðsliður 1.3 Ø210-300: 25 stk → þetta ERU 1.3-götin. Ø250 í ljósgörðum/garði/við gler
+  eru utan þeirrar tölu (líklega niðurföll út) — sleppt áfram.
+- Aðeins 2 gólfskráningar við þau (#6465 við M814-15/M815-15, #12143 við M814-19/M815-19, ≤ 0,7 m). Skráningar 0,1–0,9 m frá hinum eru
+  VEGGJAGEGNUMTÖK í stokkveggnum (Stál/Loft), ekki gatið → vísbending B („engin skráning í neinum flokki 0,75 m“) var of ströng.
+- `raf/gat13_vidbot.cjs`: 11 Ø220 bætt við (M814-01/04/08/13/16, M815-01/04/07/08/13/16). Alls 20 Ø220 sem áætluð göt (fag golf, fjoldi 1).
+  Apex Eftir: 4H 21 → 26, 5H 407 → 413.
+- Opið: hvort pípulagningamenn þétti þessi göt sjálfir (stundum fylgir eldvarnarkragi niðurfallinu) — ÓMÆLT; Agnar veit það.
+
+
+## 16.11.2026 — Kragarör (útboðsliður 2.2): 242 frárennsliskrossar án kraga settir inn
+
+Agnar: „er útboðið ekki að sýna fleiri plast kragagöt á baðherbergjunum“ + mynd af útboðsblaði: **2.2 Ø35-50 plaströr m. eldv. kraga: 600 göt =
+1.200 lokanir** (2 lokanir per gat; sama regla á öllum lið 2).
+- Fyrri samanburður (15.11) taldi frárennsliskross „skráðan“ ef HVAÐA plastskráning sem er var nærri → Ø20-34 (vatnslögnin við hliðina) faldi vöntun.
+- `raf/kragi.cjs`/`kragi2.cjs`: 6H S4/S5 — 53/57 krossa hafa BÆÐI Ø35-50 og Ø20-34; 6H S1/S2 — 61/50 aðeins Ø20-34, 1/0 með Ø35-50 (sama spegluð
+  hönnun). Mynd `raf/kragi-samanburdur.png`: kragi við vask sjúkrastofu í S4, enginn á sama stað í S1.
+- Frárennsliskrossar 536 (5H 259, 6H 277) ≈ útboð 600 göt. Án Ø35-50 innan 60 px: 293 (5H 136, 6H 157); 51 áttu þegar fravatn-gat →
+  **242 ný** (`kragi_setja.cjs`, fag fravatn, flokkur Plast Ø35-50, fjoldi 2, uppruni `teikning:M11x-kragi`): 5H S1 29, S2 49, S4 22, S5 9 ·
+  6H S1 61, S2 40, S4 14, S5 18. Apex Eftir: 5H 413 → 522, 6H 238 → 371.
+- OPIÐ: í S4/S5 er ≈ 1 Ø35-50 skráning per kross (6H S4 64 skr / 72 krossar) en útboð telur 2 lokanir per gat → hinn endinn gæti vantað
+  á „búnu“ kragagötunum líka. Spyrja Agnar hvort kragi telst ein lokun eða tvær í raun.
+
+
+## 16.11.2026 — Kragi = ein heil lokun; vaskar eða klósett?
+
+- Agnar: „2 stakar … 1 heil fyrir einn kraga“ → ein kragaskráning klárar gatið. 279 fravatn-punktar (uppruni `teikning:M11%`) fjoldi 2 → 1.
+  (Stöðuskýrslan deilir lið 2.2 enn með 2 stök per ein.; það má stilla í „Stök per ein.“ ef Agnar vill — ÓBREYTT.)
+- Úrtak 16 kragapunkta (`raf/kragi-taeki.png`, græn lögn ofan á brunayfirliti): 8 við VASKA (handlaugar í baðherbergjum/snyrtingum, vaskur í
+  sjúkrastofu/lyfjaherbergi), 3 við klósettgrind á vegg, 5 greinalagnir milli baðherbergja/frá stamma.
+- TILGÁTA (ómæld): klósettin eru Ø90–110 → útboðsliður 2.3 „Ø75-100 plaströr“ 100 göt, aðeins 20 stök skráð (10 lokanir). Gæti verið forveggurinn
+  við klósettkassana sem Agnar nefndi 15.11 — óbyrjað. Ekki sett inn.
+
+
+## 16.11.2026 — Tæki lesin af teikningum (tækjanúmer) → vaskar vs klósett
+
+Agnar: „ættir þá að geta spottað vaskana út frá OCR/myndgreiningu“. Betra: VEKTOR-texti. Skýring á M109-01 „Skýringar við þrifatæki“ (skoðað í
+vafra, ekki sótt): -NX00_T vatnssalerni · -NY10_T handlaug · -NY20_T ræstivaskur · -NY30_T skolvaskur · -NY40_T vaskeiningar · -UB10_T sturta ·
+-UV10_T vatnskranar · -KN10_T niðurföll · -MR10_T skiljubox. `raf/taeki.py` les þau af M115/M116 og varpar á yfirlit:
+5H 509 tæki (handlaug 247, salerni 109, sturta 99, niðurfall 30, skolvaskur 16, ræsti 4) · 6H 501 (handlaug 250, salerni 112, sturta 98, niðurfall 21, skol 16, ræsti 4).
+Frárennsliskross → næsta tæki ≤ 75 px (`taeki_kross.py`): kragi SKRÁÐUR 243 = handlaug 164, sturta 49, salerni 11; kragi VANTAR 293 = handlaug 124,
+salerni 90, sturta 61, niðurfall 9. → Ø35-50 kragi er við HANDLAUGAR og STURTUR; við salerni nánast aldrei.
+Salernakrossar alls 101 ≈ útboðsliður 2.3 Ø75-100 plaströr 100 göt (21 skráð, engin með hæðarhnit). → 82 fravatn-punktar við salerni fá flokk
+Plast Ø75-100 (`salerni_flokkur.cjs`). Eftir standa ~197 kragapunktar (Ø35-50) við handlaugar/sturtur.
+Lærdómur: tækjanúmer + skýringablað fagsins (M109) er besta leiðin til að vita HVAÐA tæki lögn þjónar.
+
+
+## 16.11.2026 — Herbergjatalning (Agnar: „alltaf handlaug í hverju herbergi utan baðherbergis … finna fjölda herbergja og baðherbergja“)
+
+`raf/herbergi.py`: herbergjanúmer XXX.YY.ZZZ + heiti af M715/M716 (lyfjaloftsblöðin bera öll herbergjaheiti), varpað á yfirlit.
+| | 5H | 6H |
+|---|---|---|
+| Sjúkrastofur (+einangrunarstofur) | 96 (24 per deild) | 97 |
+| Baðherbergi | 100 | 99 |
+| Snyrtingar | 12 | 13 |
+| Skol/ræsting | 12 | 12 |
+| Lyf | 24 | 24 |
+Tæki (tækjanúmer M115/M116): handlaugar 247/250, sturtur 99/98, salerni 109/112.
+Útboðsrök: handlaug í hverri sjúkrastofu (≈ 193) + handlaug í hverju baðherbergi (≈ 199) + sturta (≈ 197) ≈ 590 tæki með Ø40-50 frárennsli
+≈ útboðsliður 2.2 kragi 600 göt. Salerni ≈ 221, en aðeins 101 frárennsli gegnum brunavegg ≈ liður 2.3 (100).
+Frárennsliskross × tæki × herbergi (skráð / vantar): handlaug í sjúkrastofu 5H 52/6, 6H 41/29 · sturta í baðh. 5H 15/31, 6H 13/14 ·
+handlaug í baðh. 5H 17/12, 6H 19/18 · salerni í baðh. 5H 4/37, 6H 3/43 (→ 2.3).
+Skráð Ø35-50: 313 stök (5H 178, 6H 135). Ef hvert tæki = eitt kragagat eru ~290 eftir skv. útboði; á kortinu eru ~197 kragapunktar →
+allt að ~90 kragagöt sem krossagreiningin sér ekki (lögn gegnum vegg sem ekki er rauður á A285/A286, eða niður í plötu). ÓMÆLT hver.
+
+
+## 16.11.2026 — PDF: brunalokanir, staðsetning og gerð
+
+`Documents\NLSH\NLSH-brunalokanir-stadsetning-og-gerd.pdf` (10 síður, A4): almennar kröfur (M109-01, R1080-01), HVAR (A285/A286 rauðir veggir og hurðamerki, veggtegundir A400-20, gataplön M814–M816, EI120 lóðrétt raf, tækjanúmer og herbergi), HVERNIG (deili M109-02, M329-01, M209-01 með myndum), efni lagna → útboðsliðir, opin atriði. Smíðað úr `scratchpad/pdf/brunalokanir.html` með Playwright (`prenta.cjs`); myndir eru sneiðar skoðaðar í vafra. Textinn sjálfur: `NLSH-BRUNATHETTINGAR.md`.
+
+
+## 16.11.2026 — FYRIRMYNDARAÐFERÐ: búni húshlutinn varpaður á hina (Agnar: „mátt halda áfram“)
+
+- Húsin tvö eru AFRIT (ekki spegluð): dökk súlubelti yfirlits 46→3685, 593→4235, 1321→4962, 1605→5246 ⇒ **dx = 3.640 px, dy = 0**; 5H og 6H sami
+  rammi (fylgni 6H→5H = 0,0). Prófað: Ø35-50 klasar 6H S4/S5 → 5H S4/S5: 80/103 með kragaskráningu á sama stað (78 %).
+- `raf/spegill.cjs` + `spegill_setja.cjs`: kragar — 74 ný (6H S1 9, S2 21; 5H S1 9, S2 23, S4 5, S5 7), uppruni `spegill:6H-S4S5`.
+- `raf/spegill_allt.cjs` + `spegill_setja_allt.cjs`: fyrirmynd 6H vinstra hús fyrir rafmagn (227 gatastaðir), 6H hægra hús fyrir loft (215), stál (338),
+  Plast Ø20-34 (179), raufar (6). **726 ný** (raf 422, loft 98, stál 137, plast 64, raufar 5; fjoldi = skráningar í fyrirmyndarklasa 1–4,
+  flokkur = algengasti flokkur klasans, uppruni `spegill:6H-vinstra|haegra`). **126 raf-krossapunktar (teikning:R11x0-kross) eytt=true**: engin
+  fyrirmyndarskráning innan 60 px á samsvarandi stað í fullskráða húsinu.
+- Apex Eftir: 5H 522 → 566 → **964**, 6H 371 → 401 → **603**. Alls óskráð áætluð göt 1.593 (2.872 stök): raf 790, loft 164, vatn/stál/plast 233,
+  frárennsli (kragar + Ø75-100) 357, gólf 36, úði 9, annað 4.
+- Fyrirvari: 5H er ekki 100 % eins og 6H (kragapróf 78 %) → 5H-punktar merktir „Óbyrjað?“. Raf: fyrirmynd gefur ~908 göt alls á 4 húshluta
+  á móti útboði 3.1 = 768.
+- LÆRDÓMUR (SKILL): þegar hús/hæðir eru eins er fullskráður hluti BESTA fyrirmyndin — betri en krossar á teikningu (raf-krossar náðu ~40 %).
+
+
+## 16.11.2026 — Stöðuskýrslan uppfærð (kjarni 6d38537)
+
+Agnar: „Já uppfæra”. SkyrslaClient: markmið hóps á deild/hluta = max(fyrri regla, klárað + opið + Σ fjoldi óskráðra áætlaðra gata gatakortsins á deild) — `eftirHop` (hópur af flokki gatsins, annars fagi: rafmagn→Rafmagn, loftraesting→Loft, golf→Gólf, fravatn→Plast, vatn/hiti/sprinkler/gas/annad→Stál). Áður var 6H-markmið = klárað, svo óbyrjaðir hlutar (raf 6H S4/S5, kragar 6H S1/S2) töldust búnir. Útboðsliður 2.2 „stök per ein.” 2 → 1 (kragi = heil lokun). Forsendutexti uppfærður. Lifandi (sannreynt): **6H 83 %** (5.394 af 6.471 stökum), **5H 66 %** (4.509 af 6.849), gólf 5. hæðar 69 % (357 af 515); 2.2 kragi 304 af 600 = 51 % (var 25 %).
+
+
+## 16.11.2026 — Pörun endurkeyrð (eftir fyrirmyndaraðferð og nýja lög)
+
+Agnar: „halda áfram að matcha og yfirfara.” Keyrt `skraning-gatakort-para.cjs --haed 6H --write` og `--haed 5H --write` (radíus 60 px).
+
+**6H** (1.297 áætluð göt, 5.510 skráningar á vörpuðum blöðum):
+- 1. umferð (sami flokkur): 1.567 pöruð · 2. umferð (sami hópur): 438 → **2.005 af 3.012 stökum (67 %)**
+- Fullt 778, hluti 73, vantar 446. Stærsta vandamálið: S4/S5 rafmagn (314 göt, 625 stök) — engar raf-skráningar á hægra húsinu.
+  Hiti/sprinkler nær fullpöruð (99 %/94 %), loft 85 %, fravatn/vatn ~81 %.
+
+**5H** (1.202 áætluð göt, 4.238 skráningar):
+- 1. umferð: 379 · 2. umferð: 397 → **776 af 2.240 stökum (35 %)**
+- Fullt 475, hluti 50, vantar 712, óparuð 81 (71 tillögur + 10 gataplan/golf).
+  Rafmagn 5H aðeins 2 % pöruð (14 af 913 stökum) — fáar skráningar á raf-blöðum 5H.
+
+**81 óparuð á 5H:** 71 eru `tillaga:kross-5h` (loftr., sleppt úr pörun) og 10 `teikning:M814-gataplan` (golf, enginn hópur).
+
+**Stöðuskýrsla eftir pörun (sannreynt):** 6H **86 %** (5.394 af 6.302), 5H **68 %** (4.509 af 6.588), Gólf 69 %, 2.2 kragi 51 %.
+Markmið lækkaði (6.471→6.302 á 6H, 6.849→6.588 á 5H) vegna þess að pöruð „fullt” göt hækka ekki markmið lengur — aðeins vantar-göt telja.
+
+**Lykilniðurstaða:** raf í hægra húsi beggja hæða er aðalið sem eftir er (≈950 stök). Pípulagnir hægra húss nær fullpöruð.
+
+
+## 16.11.2026 — AJOUR-VEFUR: rafmagnsskráningar úr „Raufar. (Metrer) LV“ í „Raflagnaþéttingar, göt og raufar“ (Agnar bað um)
+
+- Gert í Ajour-vefnum sjálfum (brunaholf.ajoursystem.net, NLSH 5-6. hæð), ekki í okkar grunni. Teikning: `6H 2S-1S Rafmagnsþéttingar.jpg`,
+  flokkur eftir flutning: „Raflagnaþéttingar, göt og raufar“ / Starfsmaður 1.
+- **Flutt: 11 skráningar** — 12104 (stök, fyrst) og 10 ókláraðar með Change group → „All“ (Ajour flytur þá aðeins þær sem eru breytanlegar; PUT 200).
+- **Eftir: 39 kláraðar (Done)** á sömu teikningu sitja enn í „Raufar. (Metrer) LV“ (mælt 16.11: flokkurinn 116 alls, 114 Done; markflokkur 311).
+  Ajour læsir flokki á kláruðum skráningum: hægrismellur gefur aðeins „Show registration log“, og bein sending á 12102 skilaði 200 en breytti engu.
+- Leyfileg leið sem viðmótið býður: taka Done af (staða afturkölluð), Change group, setja Done aftur. Stöðustimpillinn (nú 02-11-2026 08:27,
+  brunaholf@brunaholf.is) verður þá dagurinn sem það er gert. BÍÐUR ákvörðunar Agnars. Ekki fara fram hjá læsingunni með beinum köllum.
+- Gildra: teljarinn á flokkaflipanum er fyrir allar teikningar (116); 39 er talan á `6H 2S-1S Rafmagnsþéttingar.jpg` í teikningalistanum hægra megin.
+- **PRÓF Á EINNI (12102), 16.11 kl. 16:43–16:46, Agnar: „Prófa eina fyrst“:** Done tekið af → Change group (Selected 1; Raflagnaþéttingar, göt og raufar /
+  Starfsmaður 1 / Brunaþéttingar / Fireproofing) → Done sett aftur. Flutningurinn tókst (PUT 200; Raufar LV 116→115, markflokkur 311→312).
+  Sagan fékk 4 línur (15 cancelled, 16 category group, 17 category, 18 completed); stöðustimpill 02-11-2026 08:27 → **16-11-2026 16:46**;
+  `created` 22-10-2026 og `executionFrom/To` 22-10-2026 óbreytt.
+- **GILDRA — Change group ÞURRKAR GÁTLISTAHÖKIN.** 12102 hafði hök í EI60 og „Kítti háþensla / Graphite Sealant“ (sögulínur 7–8, 02-11);
+  eftir flutning er `registrationCategoryChecks` = []. Óhreyfðar skráningar í Raufar LV bera hök (96 af fyrstu 100). Hökin tilheyra gátlista
+  gamla flokksins og fylgja ekki með. 38 kláraðar eru því ÓFLUTTAR þar til ákveðið er hvort hökin eru sett aftur á hverja (lesin úr sögu hennar).
+- Þær 11 sem fóru fyrr um daginn misstu ekkert sem mælt var: 12104 og 8026 höfðu aldrei hök né Done (sagan sýnir það). Þær fengu flokkinn
+  „Starfsmaður 1“ án gátlistans „Brunaþéttingar / Fireproofing“. 8026 var sett Í Raufar LV 20-10-2026 10:41 (sagan), ekki skráð þar upphaflega.
+- Mæling á hökum án þess að opna hverja skráningu: `…viewModel.controller.constructionHelper.registrations[i].registrationCategoryChecks` á listasíðunni.
+- **12102 LÖGUÐ 16.11 kl. 17:16–17:18 (Agnar: „Já, laga 12102“):** Done af → hægrismella → Edit registration → hakað í gátlistanum → Save → Done á.
+  Sannreynt í gögnum listans: flokkur „Raflagnaþéttingar, göt og raufar“ / Starfsmaður 1 / Brunaþéttingar / Fireproofing, 14 gátlistaliðir,
+  hakað í nr. 0 (EI60), 4 (Kítti háþensla) og 7 (Borðar / PWP Wraps), senderStatus 1, stimpill 16-11-2026 17:18.
+- **REGLA AGNARS 16.11: á öllum rafmagnsgötum eru hökin ÞRJÚ — EI60, háþenslukítti og háþensluborði.** (12102 bar upphaflega aðeins tvö, án borða.)
+- UPPSKRIFT fyrir kláraða skráningu sem þarf í annan flokk: (1) Done af, (2) Change group með flokki + Starfsmanni + gátlista, (3) Edit registration
+  og haka í liðina, (4) Done á. Hökin verður að setja EFTIR flutning, Change group þurrkar þau. Hakreitirnir í Edit-glugganum eru í sömu röð og
+  gátlistinn (0 EI60 … 4 Kítti háþensla … 7 Borðar). 38 kláraðar á `6H 2S-1S Rafmagnsþéttingar.jpg` bíða enn í Raufar LV.
+- **38 ÓFLUTTAR ENN (16.11 kl. 17:30): hökin eru EKKI eins á þeim** — 0-32 göt bera EI60+kítti (eða akríl), raufar 400–630 mm bera EI60+þéttull+akríl+borða (saga 11948 staðfestir), 2 eru á Starfsmanni 40 með 4 liða gátlista. Engin ber EI60+kítti+borða. Bíður svars Agnars: sömu hök og áður, eða þrjú á allar. Afrit hér fyrir neðan — nota það til að setja hökin aftur eftir flutning.
+
+### Afrit: hök á 38 kláruðum skráningum ÁÐUR en flutt (lesið úr Ajour 16.11.2026 ~17:25)
+
+Flokkur þá: Raufar. (Metrer) LV · teikning `6H 2S-1S Rafmagnsþéttingar.jpg` · allar Done (senderStatus 1).
+Dálkar: raðnr | starfsmaður | subject | fjöldi gátlistaliða | HAKAÐIR liðir (sæti í gátlista, talið frá 0) | stöðustimpill fyrir
+Sæti í 14 liða gátlistanum: 0 EI60 · 1 EI 90 · 2 50 mm Þéttull · 3 Akríl · 4 Kítti háþensla · 5 Silicon · 6 Kragi · 7 Borðar · 8 Annað 1 · 9 Annað 2 · 10 EI 120 · 11 EI 180 · 12 EI 360 · 13 EI 240
+(0 og 4 staðfest af sögu 12102; 2, 3, 7 eftir röð gátlistans.) Engar athugasemdir (note) voru á neinum lið.
+
+12100 | S1 | 0-32 | 14 | 0,4 | 2026-11-02T08:26
+12099 | S1 | 0-32 | 14 | 0,4 | 2026-11-02T08:26
+12098 | S1 | 0-32 | 14 | 0,4 | 2026-11-02T08:26
+12097 | S1 | 0-32 | 14 | 0,4 | 2026-11-02T08:26
+12096 | S1 | (tómt) | 14 | 0,3,4 | 2026-11-02T08:26
+12095 | S1 | 0-32 | 14 | 0,4 | 2026-11-02T08:26
+12094 | S1 | 0-32 | 14 | 0,4 | 2026-11-02T08:25
+11961 | S1 | (tómt) | 14 | 0,4 | 2026-10-21T15:46
+11960 | S1 | 0-32 | 14 | 0,4 | 2026-10-21T15:46
+11959 | S1 | 0-32 | 14 | 0,4 | 2026-10-21T15:45
+11958 | S1 | 0-32 | 14 | 0 | 2026-10-21T15:45
+11957 | S1 | 0-32 | 14 | 0,4 | 2026-10-21T15:45
+11956 | S1 | (tómt) | 14 | (ekkert) | 2026-10-21T15:45
+11955 | S1 | 0-32 | 14 | 0,3 | 2026-10-21T15:45
+11954 | S1 | 0-32 | 14 | 0,3,4 | 2026-10-21T15:45
+11953 | S1 | 0-32 | 14 | 0,3,4 | 2026-10-21T15:44
+11952 | S1 | 0-32mm | 14 | 0,3 | 2026-10-21T15:44
+11951 | S1 | 0-32mm | 14 | 0,3 | 2026-10-21T15:44
+11948 | S1 | 420mm | 14 | 0,2,3,7 | 2026-10-20T15:57
+11947 | S1 | 420mm | 14 | 0,2,3,7 | 2026-10-21T15:44
+11946 | S1 | 420 | 14 | 0,2,3,7 | 2026-10-20T15:57
+11945 | S1 | 420mm | 14 | 0,2,3,7 | 2026-10-20T15:57
+11827 | S1 | 620mm / ???? | 14 | 0,2,3,7 | 2026-10-20T15:56
+11826 | S1 | 620mm | 14 | 0,2,3,7 | 2026-10-19T15:57
+11824 | S40 | 420x70-420mm | 4 | 0,1,2,3 (öll fjögur) | 2026-10-16T16:36
+11823 | S1 | 620mm | 14 | 0,2,3,7 | 2026-10-16T16:04
+11822 | S40 | 400x70-420mm | 4 | 0,1,2,3 (öll fjögur) | 2026-10-16T16:35
+11821 | S1 | 620mm | 14 | 0,2,3,7 | 2026-10-16T16:04
+11820 | S1 | 570mm | 14 | 0,2,3,7 | 2026-10-16T08:31
+11819 | S1 | 550mm | 14 | 0,2,3,7 | 2026-10-16T08:30
+11818 | S1 | 570mm | 14 | 0,2,3,7 | 2026-10-16T08:30
+11817 | S1 | 550mm | 14 | 0,2,3,7 | 2026-10-16T08:30
+11802 | S1 | 630mm / go over it / not good job | 14 | 0,2,3,4 | 2026-11-05T08:53
+11801 | S1 | 530mm | 14 | 0,2,3,4 | 2026-11-05T08:53
+11800 | S1 | 530mm | 14 | 0,2,3,4 | 2026-11-05T08:53
+11799 | S1 | 630 mm / go over agin | 14 | 0,2,3,4 | 2026-11-05T08:53
+11764 | S1 | 500mm | 14 | 0,2,3,7 | 2026-11-05T08:53
+11763 | S1 | 400mm / fix | 14 | 0,2,3,7 | 2026-11-05T08:53
+
+
+- **LOKIÐ 16.11.2026 kl. 17:34–18:15 — 38 kláraðar fluttar, hök endurheimt (Agnar: „Já, flytja 38“, svo „Sömu hök og áður“).**
+  Raufar. (Metrer) LV 116 → **77**, Raflagnaþéttingar, göt og raufar 311 → **350** (12102 + 38). Gamli flokkurinn á enga skráningu eftir á
+  `6H 2S-1S Rafmagnsþéttingar.jpg`; þær 77 sem eftir eru í honum eru á öðrum teikningum og voru ekki hluti af verkinu.
+- Röðin: (1) Done af 38 með listann síaðan á Done (`regStatus=SenderApproved`): efsta röð hverfur við hvern smell; (2) 11824 og 11822 fluttar
+  stakar á **Starfsmann 40**, hinar 36 í einu með Change group → All (36) á Starfsmann 1; (3) á hverri: Edit registration, upprunalegu hökin
+  eftir afritinu hér að ofan, Save, Done.
+- **Sannreynt eftir endurhleðslu: 39 af 39 réttar** (hök, Done, starfsmaður, flokkur, teikning; engin athugasemd á gátlistalið). 12102 fékk borðann
+  tekinn af aftur og ber nú 0,4 eins og upphaflega. Framkvæmdardagar óbreyttir (12.–22.10.2026).
+- **Starfsmaður 40:** í gamla flokknum var gátlistinn skráður sem 4 liðir, allir hakaðir. Sagan á 11824 og 11822 sýnir hverjir: EI60, 50 mm Þéttull,
+  Akríl, Kítti háþensla → sæti 0,2,3,4 í 14 liða listanum. (Sama morgun 16.10 höfðu þær Kítti + Borða; flokki var breytt kl. 16:35 og þessir fjórir valdir.)
+- **Það sem BREYTTIST umfram flokkinn:** stöðustimpill allra 39 er nú 16.11.2026 (var 16.10–05.11), og hver saga fékk línur um afturköllun,
+  flokk, gátlista og Done. Hvort mánaðaruppgjörið les stöðustimpilinn er ÓMÆLT.
+- **Okkar grunnur er ósnertur:** `ajour_registrations` / skr_* bera enn gamla flokkinn þar til næsti Ajour-innlestur keyrir (ekki keyrður hér).
+- LÆRDÓMUR (SKILL): (a) lesa og vista hök HVERRAR skráningar áður en flokki er breytt, þau eru ekki eins þótt Agnar lýsi þeim almennt;
+  (b) vafragluggi falinn (Agnar í síma) → Ajour-gluggar frjósa í hreyfingu og koma upp í bjöguðu útliti (`modal-selector-overflow`), þá Cancel og opna aftur;
+  (c) bilslá hakar ekki og bil lendir í athugasemdareit; (d) sannreyna hvern smell með `elementFromPoint` áður en smellt er, og lesa
+  `registrationCategoryChecks` úr listagögnunum eftir vistun.
+
+
+## 16.11.2026 (kvöld) — Áhrif flokkaflutningsins á uppgjör hubsins + tvítekning í Ajour-innlestri (aðeins mælt, ekkert skrifað)
+
+Agnar: „mátt halda áfram að betrumbæta“. Mælt í grunni (lesaðgangur), engu breytt.
+
+**A. Hvað flutningurinn gerir við NLSH-uppgjörið (`nlsh-uppgjor.js`, les `skr_hub_skraningar` = `ajour_registrations`):**
+- Uppgjörið raðar á mánuð eftir `checked_date` (dagsetning GÁTLISTAHAKS; framkvæmdardagur aðeins ef hak vantar), telur einstök raðnúmer
+  með stöðu Done per flokk. Change group þurrkar hökin → endurhakað 16.11 → `checked_date` = 16.11.2026 → skráningin færist í NÓVEMBER.
+  (12102 sýnir það þegar: Raflagnaþéttingar, checked 2026-11-16. Hinar 38 uppfærast við næsta innlestur, kl. 06:45.)
+- Í október (FROSINN 10.11, R-388) voru þær „Raufar. (Metrer) LV“ = liður 2.11 (metrar úr subject, `raufMetrar`). Aðeins tvær gáfu metra:
+  **11822 (0,94 m) og 11824 (0,98 m)**; ásamt 11679 (1,80 m, önnur teikning) eru það nákvæmlega 3,72 m sem október 2.11 ber. Hinar 37 gáfu
+  0 m („620mm“, „0-32“ lesast ekki sem ummál) og voru því ALDREI rukkaðar.
+- Í nóvember koma allar 39 inn á lið 3.1 (9.766 kr/heild, 2 stök = 1 heild): 39 stök = 19,5 heildir = **190.437 kr m/vsk**. Þar af eru
+  37 nýrukkun (180.671 kr) og **2 tvírukkun** (11822, 11824: 1,92 m voru þegar í október-2.11 = 0,96 heild × 11.532 = 11.071 kr; í 3.1 = 9.766 kr).
+  BÍÐUR Agnars: draga þær tvær frá í nóvember-lokatölu 3.1 eða leiðrétta október.
+- Aukaverkun: `checked_by_user` þessara 39 er nú brunaholf@brunaholf.is 16.11 í stað starfsmanns í október (starfsmannatölur hubsins).
+
+**B. GALLI: daglegi Ajour-innlesturinn tvítekur skráningar án framkvæmdardags (eigandi: gagnaleidslur).**
+- `ajour-ingest-drive-background.js` (og `luna-bridge/ajour-ingest.py`) upserta á `(serial_number, project_name, execution_date)`. Þegar
+  `execution_date` er NULL eru NULL-gildi ólík í einkvæmum vísi → ný röð við HVERJA keyrslu. Skráningar frá 09.11 (#12271–12332, 12368–12397)
+  hafa engan framkvæmdardag.
+- Mælt 16.11: 11.881 raðir, 11.226 einstök númer, **83 númer tvítekin (2–13 eintök), 655 aukaraðir**; öll 83 með tóman framkvæmdardag, ekkert
+  tvítekið með dagsetningu. Aðeins NLSH. 9 ný númer (12389–12397) tvítakast á morgun.
+- Uppgjörið telur einstök númer per flokk, svo hrein tvítök blása það ekki út. EN gömul eintök lifa: **12 skráningar sem voru Done 10.11 06:45
+  og hafa verið Published síðan (10.11 21:54 →) teljast enn í nóvember**: Plast Ø35-50 12285–12288 (4), Loft Ø200-315 12289, 12290, 12304 (3),
+  Plast Ø20-34 12280, 12281 (2), Stál Ø15-35 12291, 12292 (2), Loft Ø125-160 12298 (1) = **93.758 kr m/vsk oftalið** eins og staðan er.
+- Á móti: **3 gólfgöt eru Done en hafa hvorki hak- né framkvæmdardag og lenda í engum mánuði**: #12272, 12396, 12397 (Gólf Ø160-200, liður 1.2,
+  56.224 kr hvert = 168.672 kr m/vsk); auk #12329 (Annað). Lagast ef hakað er í gátlistann í Ajour.
+- Lagfæring krefst (1) að aukaröðunum 655 sé eytt úr `ajour_registrations` (nýjasta eintak haldið) og (2) vísi breytt í NULLS NOT DISTINCT eða
+  lykli í (serial_number, project_name). Hvorugt gert: skrif í `ajour_registrations` eru bönnuð án orðs Agnars.
+
+**C. Gatakortið er 5 daga gamalt:** `skr_skraningar` (verk 4) síðast stofnað 10.11, uppfært 14.11; hæsta númer 12384 á móti 12397 í Ajour;
+  37 Ajour-skráningar vantar og flokkur 45 fluttu skráninganna er enn „Raufar. (Metrer) LV“ (telst Loft í skýrslunni). Uppfærist ekki sjálft:
+  þarf `luna-bridge/ajour-export-allt.js` → `skraning-gatakort-innflutningur.cjs` (þurrkeyrsla, svo --write) → `para.cjs`. Ógert.
+
+LÆRDÓMUR (SKILL): áður en flokki er breytt á KLÁRAÐRI skráningu í Ajour: (1) afrita hök, (2) reikna hvaða uppgjörsmánuði og lið hún
+færist á (checked_date ræður), (3) athuga hvort hún var þegar rukkuð í frosnum mánuði.
+
+
+## 16.11.2026 (kvöld, síðar) — Tvítekningin í Ajour-innlestrinum LÖGUÐ (Agnar: „Já")
+
+- **Gert:** (1) afrit `ajour_registrations_afrit_tvitok_20261116` (655 raðir, 83 númer, allt NLSH án framkvæmdardags, RLS á);
+  (2) eldri eintökum eytt, hæsta id per raðnúmer stendur (sannreynt fyrst að hæsta id = nýjasta `imported_at` hjá öllum 83);
+  (3) nýr lykill `ajour_registrations_radnumer_verkefni_key` á `(serial_number, project_name)`; gamli þriggja dálka lykillinn
+  endurgerður sem `NULLS NOT DISTINCT` svo óuppfærður kóði tvítekur ekki heldur; (4) `luna-bridge/ajour-ingest.py` og
+  `netlify/functions/ajour-ingest-drive-background.js` upserta nú á `(serial_number, project_name)`.
+  Skráð í `brunaholf/sql/2026-11-16_ajour_registrations_einkvaemt_radnumer.sql` og hjá `gagnaleidslur`.
+- **Mælt fyrir/eftir:** 26.808 → 26.153 raðir; NLSH 11.881 → 11.226 = einstök númer; 0 tvítekin í öllum verkefnum.
+  Nóvember (Done, einstök númer per flokk): Loft Ø125-160 11→10, Loft Ø200-315 6→3, Plast Ø20-34 27→25, Plast Ø35-50 28→24,
+  Stál Ø15-35 24→22; aðrir flokkar óbreyttir. Það eru nákvæmlega skráningarnar 12 (93.758 kr m/vsk) sem voru oftaldar.
+- **Prófað:** (a) í færslu sem var afturkölluð: upsert á nýja lykilinn, á gamla lykilinn með tóman dag, og þegar skráning fær dag
+  síðar: 11.226 raðir í öllum þremur; (b) raunsókn: `ajour-ingest.py` keyrt á `AjourRegistrationData nlsh 2026-11-16.csv`
+  (154.154 línur / 11.504 upsert, engin villa), 26.153 raðir fyrir og eftir.
+- **Aukafundur:** virki innlesarinn er `luna-bridge/ajour-ingest.py` á skrifstofuvélinni (06:45 + „Sækja núna"); Netlify-fallið
+  keyrði síðast 05.10.2026. CSV-ið frá 17:23 í dag er eldra en flutningurinn (17:34–18:15), svo hinar 38 koma inn 17.11 kl. 06:45.
+- **ÓBREYTT og bíður Agnars:** 11822/11824 tvírukkun (október 2.11 → nóvember 3.1); gólfgötin 12272, 12396, 12397 og 12329 (Annað)
+  eru Done án haks og framkvæmdardags og lenda í engum mánuði; gatakortið (`skr_skraningar`) óuppfært.
+- Afritstöflunni má eyða þegar nóvember-uppgjör NLSH er frosið.
+
+
+## 16.11.2026 (kvöld, enn síðar) — „Óhökuðu" gólfgötin VORU hökuð; innlesturinn missti hakið (Agnar: „Ýta. Og haka í gátlista…")
+
+- **LEIÐRÉTTING á fyrri fullyrðingu minni:** 12272, 12396, 12397 (Gólf Ø 160-200) og 12329 (Annað) eru hakaðar í Ajour
+  (EI 90, 50 mm Þéttull, Akríl; 12329 líka Kítti háþensla), lesið úr listagögnum Ajour. Aðeins EI60 (fyrsti liður) er óhakaður.
+  Ég hakaði því EKKERT í Ajour. Rótin var okkar megin: CSV-ið ber eina línu per gátlistalið og innlesturinn geymdi fyrstu línuna
+  (EI60, án dagsetningar); án framkvæmdardags bar skráningin þá enga dagsetningu og lenti í engum mánuði.
+- **Annar galli fundinn í leiðinni:** samþjöppunin var gerð per 500 lína lotu. Skráning á lotumörkum (~286 í sókn) fékk gildi
+  síðari línu, og þar sem mörkin færast þegar skráin stækkar flökti `checked_date` þeirra milli sókna.
+- **Lagað (`luna-bridge/ajour-ingest.py` + `netlify/functions/ajour-ingest-drive-background.js`):** ein röð per skráningu yfir alla
+  skrána; fyrsta línan ræður eins og áður; sé hún óhökuð OG framkvæmdardag vanti er tekið fyrsta hakaða lið.
+- **Þurrkeyrslur á undan (ekkert skrifað):** (a) almenn regla „fyrsti hakaði liður": 1.166 hakdagar breytast, 170 kláraðar skipta um
+  mánuð, þar af 22 úr frosnum október í nóvember → HAFNAÐ (tvírukkun). (b) þrönga reglan: 254 hakdagar breytast (lotumarka-flöktið),
+  12 kláraðar skipta um mánuð innan eldri mánaða (2025-09 … 2026-10), engin inn í eða út úr nóvember nema þessar fjórar.
+- **Raunsókn keyrð:** 154.154 línur / 11.218 skráningar, engin villa. Eftir: 26.153 raðir, 0 tvítekin, 0 kláraðar án dagsetningar.
+  Nóvember: Gólf Ø 160-200 33→36, Annað 1→2, aðrir flokkar óbreyttir. (3 × 56.224 = 168.672 kr m/vsk bætast við á lið 1.2.)
+- **Próf hub-fallsins án skrifa:** fallið keyrt í node með gervi-fetch (Drive = skrá dagsins, öll skrif gripin): 23 upsert-köll á
+  `on_conflict=serial_number,project_name`, 11.218 raðir, enginn mismunur við `ajour-ingest.lesa()` í 12 dálkum.
+- **luna-bridge ýtt:** vélin var 14 (svo 15) commitum á eftir origin; togað með rebase, einn árekstur í `bridge.js` (SENT_CANDIDATES,
+  báðar hliðar haldnar), `npm install` (@anthropic-ai/sdk), 11/11 próf í `test/moppur.test.js`, ýtt.
+- LÆRDÓMUR (SKILL): `checked_date IS NULL` í `ajour_registrations` þýðir EKKI „óhakað í Ajour"; það þýðir aðeins að EI60 sé óhakað.
+  Lesa hökin úr Ajour (listagögn) eða CSV-inu áður en fullyrt er að hak vanti.
+
+
+## 16.11.2026 (kvöld) — Gatakort uppfært úr Ajour + pörun endurkeyrð (Agnar: „Geturðu matchað eitthvað meira")
+
+- **Útflutningur** (`ajour-export-allt.js --project NLSH --no-photos --no-pdf`, aðeins lestur): 11.219 skráningar, 13 teikningar.
+- **Innflutningur** (`skraning-gatakort-innflutningur.cjs`, þurrkeyrsla svo `--write`): `skr_skraningar` verk 4 11.206 → **11.219**, eytt óbreytt 497
+  (466 án teikningar + 31 OFAN_FRÁ, sannreynt fyrir keyrslu að annað væri ekki falið), hæsta nr. 12397. Á `6H 2S-1S Rafmagnsþéttingar.jpg` er engin
+  skráning eftir í „Raufar. (Metrer) LV“ (Raflagnaþéttingar 54, Raf raufar 183). Nýjar frá 10.11: 13 (nr. 12385–12397).
+- **Afrit** af `skr_aaetlud.parad` fyrir pörun: taflan `skr_aaetlud_afrit_parad_20261116` (RLS á; stofnuð með execute_sql, ekki migration).
+- **Pörun** (`skraning-gatakort-para.cjs --haed 6H|5H`, þurrkeyrsla svo `--write`, radíus 60 px):
+  6H 2.005 → **2.009** af 3.012 stökum (fullt 778 → 780, hluti 73 → 72, vantar 446 → 445; 6 göt skiptu um stöðu);
+  5H 776 → **780** af 2.392 (fullt 456 → 458, vantar 696 → 694; 4 göt skiptu um stöðu). 6H S2 rafmagn 95 af 110.
+- **Víðari radíus PRÓFAÐUR OG HAFNAÐ** (`scratchpad/raf/para-greining.cjs`, les aðeins): af götum sem vantar í eiga 22–64 % ónotaða skráningu
+  sama hóps í 60–90 px. LYFLEYSA (sömu göt hliðruð um 200 px í 8 áttir) gefur sama eða hærra hlutfall innan 90 px (6H S2 rör: raun 31 %,
+  hliðrað 46 %; 5H S2 raf: raun 24 %, hliðrað 29 %). „Rétt utan radíuss" er því tilviljun í þéttum svæðum, ekki merki. Þriðja umferð með
+  90–120 px hefði parað ~160–270 göt án heimildar. EKKI gert.
+  Fyrirvari sem sama próf sýnir: í þéttustu svæðunum (6H S1/S2 rör) finnur hliðrað gat ónotaða skráningu innan 60 px í 29–47 % tilvika,
+  svo 2. umferð (sami hópur) er veik heimild þar; 1. umferð (sami flokkur) er sterkari.
+- **Annar hópur innan 60 px er ekki pörun:** 270 af 314 óbyrjuðum raf-götum 6H S4/S5 eiga rör- eða loftskráningu innan 1,8 m
+  (Stál Ø40-50 87, Plast Ø20-34 62 …): lagnir og strengir fara gegnum sömu veggi. Ekki parað milli hópa.
+- **4H stútar** (`skraning-gatakort-vidbot-stutar.cjs`, þurrkeyrsla): óbreytt 19 af 35 pöruð. Nýju gólfskráningarnar sex á `4H. S1-S2.jpg`
+  (12392–12395 opnar, 12396–12397 kláraðar, stofnaðar 16.11 kl. 13:54–13:58) liggja í beinni röð við x ≈ 1.890 á yfirlitinu, y 1.102–1.877,
+  11–21 m frá næsta stút og 3,5–18 m frá næsta Ø220-gati gataplans. Þær eiga ekkert áætlað gat á kortinu. Hvað þær eru: ÓMÆLT, spyrja Agnar.
+- LÆRDÓMUR (SKILL): áður en radíus er víkkaður: lyfleysupróf (hliðra götunum og telja sömu hittni). Sé hittnin sú sama er ekkert merki.
+
+- **16.11.2026 (kvöld) — Agnar: „Já nýja verkið":** gólfskráningarnar 12392–12397 á `4H. S1-S2.jpg` eru NÝTT viðbótarverk á 4. hæð, ekki meðal stútanna 35.
+  Settar á kortið sem sex áætluð gólfgöt (`skr_aaetlud` id 2778–2783, fag golf, flokkur Gólf Ø 160-200, yfirlitsblað 4H, uppruni
+  `vidbot:4h-nytt-20261116:<raðnr>`), hvert parað 1:1 við sína skráningu (`parad.stada = fullt`, `flokkun` klarad × 2 / opid × 4,
+  `parad.vidbot = nytt-20261116`, ENGINN `stutur`-lykill). Hnit = `skr_haedarhnit` skráningarinnar. Skráningum ekki breytt.
+  Áhrif á tölur (mælt í grunni): stútaspjaldið óbreytt (35 raðir með `stutur`), „eftir" á gólfi 4H óbreytt (26 = 16 stútar + 10 gataplan);
+  skráningarnar sjálfar teljast í gólfi 5. hæðar (S2: 104 kláraðar, 11 opnar). Kort og skýrsla EKKI skoðuð í vafra eftir innsetningu.
+  Til baka: `update skr_aaetlud set eytt = true where uppruni like 'vidbot:4h-nytt-20261116:%'`.
+  Hvers konar verk þetta er (stofn, stærð, hvort fleiri göt eru væntanleg): ÓMÆLT.
+
+- **17.11.2026 — Agnar: „Já, bæta við":** nýja viðbótarverkið á 4. hæð telst nú með í spjaldinu „Viðbótarverk 4. hæðar" í stöðuskýrslunni
+  (kjarni 327f51f, `stutaspjald` í `SkyrslaClient.tsx`). Spjaldið telur stúta (`parad.stutur`) OG áætluð göt á 4H með `parad.vidbot` án
+  `stutur`-lykils; prósentan er af heildinni og textinn sundurliðar hvort um sig. Mælt í grunni og lesið af síðunni á staðbundnum þjóni
+  (Playwright, 1400 px): **13 af 41 = 32 %** (stútar 11 af 35 þéttir, 8 skráðir ekki kláraðir, 16 án skráningar, þar af 7 ekki komnir;
+  nýtt verk 2 af 6 þétt, 4 skráð ekki kláruð). Áður 11 af 35 = 31 %. Hin spjöldin óbreytt (6H 86 %, 5H 68 %, gólf 5H 352 af 515).
+  `hkStutar` og stútamerkin á kortinu (Haedir.tsx) eru ÓBREYTT: þau telja áfram aðeins stútana.
+  Næsta viðbótarverk á 4H: setja `parad.vidbot = '<lykill>'` á áætlaða gatið og það kemur sjálft í spjaldið.
+  Týpuprófun: 38 villur, allar gamla ImageZoom-hástafavillan á Windows (TS1192/TS1149), engin í skraning/.
+  Birt og lesið af lifandi síðu (kjarni.vercel.app/kjarni/skraning/skyrsla, Vercel dpl_2erUwZU3… READY): sömu tölur, 13 af 41 = 32 %.
+
+## 18.11.2026 — Rafmagnsáætlun yfirfarin: svört rör eru EKKI fyrirmynd, krossar samræmdir milli húsa
+
+Agnar: „við gerðum mistök á 6. hæð S1 og S2 og gerðum um 300 svört rafmagnsrör, 20 mm sirka, sem þeir létu okkur síðan hætta að gera, en fáum samt
+greitt fyrir þau, en settum þau með í rafmagnsgöt og raufar … þau ættu ekki að endurspegla restina af deildunum“ · „mátt taka þær burtu úr áætlun
+fyrir allar hinar deildarnar, þær eru bara í S1 og S2 6H“ · „mátt alveg endilega fara yfir þessar áætlanir hjá þér“.
+
+- **Svörtu rörin í gögnunum:** flokkur 34 „Raflagnaþéttingar, göt og raufar“ á 6H, lýsing tóm, framkvæmt fyrir 01.12.2025: **284 skráningar**
+  (S1 36, S2 248). Greint af fjölda, tíma og flokki; EKKI sannreynt af myndum. Raunveruleg rafmagnsvinna á 6H án þeirra: **S1 115, S2 132** skráningar
+  (flokkar 34, 44, 45), nálægt RAF_MARK 104.
+- **Þrjár villur í áætluninni frá 15.–16.11 (uppruni `spegill:6H-vinstra` og `teikning:R11x0-kross`):**
+  1. Spegluð merki með eingöngu svört rör að fyrirmynd (innan 40 px, óparuð): **228 falin** (5H S1 8, S2 70, S4 7, S5 68; 6H S4 7, S5 68).
+  2. Krossar í hægra húsi voru aldrei síaðir á móti fyrirmynd eins og vinstra húsið 16.11: **185 faldir** þar sem engin raunveruleg
+     rafmagnsskráning er innan 60 px á samsvarandi stað á 6H S1/S2 (5H S2 2, S4 50, S5 48; 6H S4 42, S5 43).
+  3. 16.11 voru ALLIR krossar í vinstra húsi 5H faldir, líka þeir sem áttu fyrirmynd: **46 settir aftur inn** (S1 39, S2 7) þar sem raunveruleg
+     skráning er innan 60 px á 6H og hvorki áætlað gat (45 px) né 5H-skráning (60 px) kom í staðinn.
+  Auk þess **30 blönduð spegluð merki**: fjoldi lækkaður í fjölda raunverulegra fyrirmyndarskráninga.
+- **Útkoma (stök verk áætluð, rafmagn):** 5H 913 → **470** (S1 53 → 113, S2 217 → 79, S4 233 → 117, S5 410 → 161); 6H S4 218 → 118, S5 407 → 165.
+  Að viðbættum skráningum sem þegar eru til: 5H S1 ~125 og S2 ~129 á móti 115 og 132 á 6H. S4 stemmir (117/118 á móti 115).
+  **S5 er enn ~25 % yfir fyrirmynd** (161/165 á móti 132): kross og speglað merki 45–60 px hvort frá öðru telja líklega sömu skráningu. Ólagað.
+- **Afrit:** `backup_20261118_skr_aaetlud_raf` (962 raðir, RLS á). Allt gert með `eytt` og `fjoldi`; engu eytt. Hver röð ber „Yfirferð 18.11.2026“ í athugasemd.
+- **REGLA:** fyrirmyndaraðferðin má aðeins nota skráningar sem eiga við hinar deildirnar. Áður en húshluti er notaður sem fyrirmynd: spyrja Agnar hvort
+  eitthvað hafi verið gert þar sem ekki verður endurtekið. Og sama sía verður að ganga yfir ÖLL hús, ekki bara það sem unnið er í þá stundina.
+- Pörun (para.cjs) ekki endurkeyrð; stöðuskýrslan og kortið lesa `eytt = false` beint, svo tölurnar þar breyttust strax.
+
+## 18.11.2026 — Milliloft fært á HRINGTÁKN frárennslis (M115) · 12 lög falin
+
+Agnar: „Vatnslagnirnar fyrir milliloftaþéttingarnar eru algjörlega spot on, þessar grænu línur, passa akkúrat við fjöldann á milliloftaþéttingunum …
+er bara búinn að rétt færa til á 5H 1S“ · „Já, færa rest“. Hann handfærði 86 af 119 milliloftspunktum á 5H S1 (og 4 á S2) kl. 17:00–17:12.
+
+- **Skotmarkið er hringtáknið, ekki lagnaendinn.** Lokaðir hringir á grænu (og dökkgrænu) frárennslislögnunum = þar sem lögnin fer í gegnum gólfið.
+  Handfærslurnar enda að miðgildi 1,6 px frá næsta hring; 83 af 90 innan 10 px. Hann setur líka punkta á hringi á miðri lögn og í hornum, svo
+  armafjöldi hrings (endi / gatnamót) er EKKI nothæf sía. Beinagrind og endar á 5790 px myndinni dugðu ekki; það þarf 4x flísarnar.
+- **Tól:** kjarni `apps/slokkvitaeki/tools/skraning-gatakort-milliloft/` (gogn.py → hringir4.py → para.py → faera.py, LESTU.md). 601 hringur fannst
+  (S1 162, S2 201, S4 121, S5 115).
+- **Prófun á handfærslunum:** blind pörun (einn punktur á hring, næsti hringur) velur sama hring og Agnar í aðeins 65–70 af 79. Með öryggisreglu
+  (hringurinn er næsti hringur, færsla 1–30 px, næsti hringur sem er ekki tvíburi ≥ 15 px fjær): **45 af 46**. Aðeins sú regla var skrifuð.
+- **Skrifað:** 158 færslur í `skr_faerslur`, uppruni `sjalfvirkt` (5H S1 11, S2 61, S4 22, S5 28; 4H S4 21, S5 15), miðgildi 0,24 m, mest 0,84 m.
+  Handfærðir punktar ósnertir. Ófært eftir: 5H S1 22, S2 85, S4 84, S5 71; 4H S1 85, S2 115, S4 76, S5 61 — tvírætt val eða enginn hringur.
+  Afturkalla: `update skr_faerslur set eytt = true where uppruni = 'sjalfvirkt' and created_at::date = '2026-11-18' and skraning_id in (select id from
+  skr_skraningar where flokkur_id in (select id from skr_flokkar where heiti ilike 'Gólf%'))`.
+- **GAT Í LAGINU:** grænar frárennslislagnir vantar í M115-lagið á stórum svæðum í hægra húsi (aðeins rautt/blátt vatn teiknað). 47 punktar í 5H S4 og
+  34 í S5 eiga engan hring innan 60 px af þeim sökum. Ólagað. Húsin eru afrit (dx 3.640), svo spegla mætti hringina úr vinstra húsi, en það er óprófað.
+- **4H S1/S2 sleppt:** skannaða blaðið (teikning 10) varpast of ónákvæmt (miðgildi 1,15 m í hreinlætistæki).
+- **Fyrirvari:** milliloft á 5H er gólf 6. hæðar, svo rétta lagið væri strangt til tekið M116. Agnar bar saman við M115 á 5H-blaðinu og hæðirnar eru eins.
+- **skr-festa lagað (kjarni 6eac95a):** `--afturkalla` og úrelding við endurkeyrslu ná nú aðeins til sjálfvirkra færslna í hópum tólsins (loft, rör, rafmagn).
+  Áður hefði endurkeyrsla á 5H afturkallað milliloftsfærslurnar.
+- **Lög falin (Agnar: „næstum óþarfi sem layers“, „óþarfi í bili“):** `skr_log.eytt = true` á 12 lögum: Lágspenna 14/15, Smáspenna 16/17,
+  Brunaviðvörun 18/19, Lyfjaloft 3/6, Lyfjaloft hlutablöð 26/27, Þrifa-, hita- og kælikerfi 2/5. Eftir standa Vatnslagnir í lit (Agnar: „passa vel“),
+  Raflagnaleiðir, Loftræsikerfi, Vatnsúðakerfi (bæði), Gataplan. Til baka: `update skr_log set eytt = false where id in (2,3,5,6,14,15,16,17,18,19,26,27)`.
+  Síðar sama dag (Agnar: „mátt því taka út layer af sprinkler, vatnsúðakerfið, aukamyndina“): yfirlitsmyndin Vatnsúðakerfi M395/M396 (id 1 og 4) líka falin;
+  hlutablöðin M315/M316 standa. Úðapunktar voru síðast færðir sjálfvirkt 12.11 (5H 537 af 937, 6H 335 af 550), ÁÐUR en hlutablöðin komu inn 15.11,
+  þ.e. eftir yfirlitsmyndinni sem passar verr. Endurfærsla eftir hlutablöðum ógerð.
+- **Orð Agnars um rafmagn:** „Raflagnaleiðir passa líka langbest fyrir rafmagnsraufarnar, en hin svörtu plaströrin þarf í raun ekkert að staðsetja nákvæmlega,
+  en kannski rugla svolítið talninguna á hinum vírabúntunum.“ Svörtu rörin (284, sjá færsluna á undan) eru í sama hópi og raufarnar á kortinu. Óaðskilið enn.
+
+## 18.11.2026 — Sjálfvirk færsla endurkeyrð: hver flokkur fylgir SÍNU lagi (kjarni 68e5247)
+
+Agnar, með kortið opið og eitt lag í einu: „Raflagnaleiðir passa líka langbest fyrir rafmagnsraufarnar“ · „Sprinkler vatnsúðakerfi hlutablöð passa mun
+betur“ · „vatnslagnirnar passa vel hér“ · „loftræstiteikningin passar vel fyrir loftið“ · „ef þú notar bara þessi 5 layers, þá ættirðu að geta fengið
+mun betri niðurstöður“.
+
+- **Lagaskipan skr-festa (LAGSKRAR):** loft → Loftræsikerfi · plast og stál (vatn) → Vatnslagnir í lit · úði → Vatnsúðakerfi HLUTABLÖÐ (M315/M316) ·
+  rafmagn → Raflagnaleiðir. Áður: rör = vatn-litur + M195 + M395 + M795 saman; úði = yfirlitsmyndin M395/M396. Plast er nú eigin hópur.
+  Lagamyndir sóttar úr geymslu eftir `skr_log.mynd_path` í `scratchpad/festa/log-nytt`.
+- **Prófað á handfærslum Agnars (6H) áður en skrifað var** (fjarlægð frá þeim stað sem tólið velur að þeim stað sem hann valdi):
+  plast miðgildi 10,5 → 5,9 px (innan 8 px: 5 → 10 af 14) · stál 8,8 → 7,4 px (9 → 11 af 19) · loft og rafmagn óbreytt (sömu lög).
+  **Úði er ÓSANNAÐUR:** 11,4 → 20,0 px á aðeins 10 handfærslum (5H: 2). Hann finnur þó mun oftar skurðpunkt (6H 354 → 415, 5H 582 → 755).
+  Úðinn var færður að orði Agnars um hlutablöðin, ekki af því að mælingin sýndi bata.
+- **Skrifað (--write, báðar hæðir):** 6H 589 nýjar, 3.415 uppfærðar, 388 afturkallaðar → 4.004 sjálfvirkar (voru 3.803); 1.268 færðust meira en 3 px.
+  5H 644 nýjar, 2.632 uppfærðar, 314 afturkallaðar → 3.276 (+ 122 milliloft); 1.073 færðust meira en 3 px. Handfærðir punktar: 0 snertir (mælt).
+  Ófærðir eftir: 6H loft 135, plast 36, úði 125, stál 258, rafmagn 224 · 5H loft 91, plast 27, úði 180, stál 133, rafmagn 22.
+- **Afrit:** `backup_20261118_skr_faerslur` (7.753 raðir, RLS á) geymir stöðuna fyrir endurkeyrslu.
+- **Pörun endurkeyrð** (para.cjs --write): 6H 2.004 af 2.670 stökum (fullt 774, hluti 76, vantar 287) · 5H 785 af 1.807 (fullt 458, hluti 51, vantar 486).
+  Nánast óbreytt frá 16.11 (2.005 og 776); áætluðu stöku verkunum fækkaði vegna rafmagnsyfirferðarinnar fyrr í dag.
+- **Hafnað:** Stál 110-160 (regnvatnsniðurföll af þaki) á móti gataplani ø250. Agnar: „ekki nægilega marktæk … sleppa þeirri tengingu“.
+- Ekki skoðað í vafra; tölur lesnar úr grunni.
+
+## 18.11.2026 — Skráningarvillur starfsfólks mældar (lesaðeins, engu breytt)
+
+Agnar: „Hef reyndar séð helling af villum í skráningu hjá starfsfólkinu. Sá í 110-160 stál fullt af 110-160 loftstokkum t.d., ennþá rafmagn í metrum
+loftferköntuðum stokkum. Loftstokkar með sitt hvorar stærðir sitt hvorum megin við vegginn. Sem er að hindra match pair.“
+
+- **Loft, ólík stærð hvorum megin:** loftskráning sem á engan nágranna í SAMA stærðarflokki innan 20 px (0,6 m) en á nágranna í ÖÐRUM loftflokki:
+  6H 148 (Ø125-160: 50, Ø200-315: 70, Ø400-630: 28) · 5H 100 (33, 47, 20). Alls 248 skráningar, um 124 pör. Efri mörk: tveir ólíkir stokkar hlið við hlið teljast með.
+- **Stál Ø110-160 (300: 6H 177, 5H 123) á móti lögum** (`scratchpad/villur/stal110.py`, skurðpunktar skr-festa): aðeins við loftstokk eða loftstokkur nær:
+  6H 45, 5H 26 = 71 · við lögn: 99 · óljóst (bæði jafn nálægt eða hvorugt): 130.
+- **Ljósmyndir af 32 þeirra skoðaðar:** 1 augljós spíralstokkur (#6523), um 10 álvafin rör eða stokkar sem ekki verða greind af mynd, hin eru lagnir.
+  Álvafið rör með BRÚNUM örvamiða er regnvatn/frárennsli (#9340 ber miðann „REGNVATN“; líka #190, #509, #351, #8886).
+- **KERFISVILLA HJÁ MÉR, ekki starfsfólki:** rauðbrún rör með stálklemmum (#5692, #3981, #6025, #5299, #11277 …) eru múffulaus steypujárnsrör (frárennsli/regnvatn),
+  ekki úði. `skr_kerfi` merkir þau `udi` af rauða litnum: 108 af 123 Stál Ø110-160 á 5H. Þau fylgja því nú úðablöðunum í sjálfvirku færslunni, sem er rangt.
+  Líklega á Stál Ø110-160 aldrei að vera `udi`. Ólagað.
+- **Rafmagn í „Raufar. (Metrer) LV“:** 76 skráningar eftir í flokknum (6H 64, 5H 9, viðbót 3), engin lengur á rafmagnsblöðunum. Þær 18 sem greindar voru af
+  mynd (`RAUFAR_RAFMAGN`) eru enn í loftflokknum í Ajour og í metraskrá 2.11.
+
+## 18.11.2026 — Stærðir loftstokka lesnar úr textalagi M215/M216 (lesaðeins)
+
+Agnar: „Síðan á loftstokkateikningunni standa allar stærðirnar en í mjög litlum stöfum.“ Þær eru í TEXTALAGI PDF-blaðanna, svo ekki þarf að rýna í letrið:
+`scratchpad/villur/staerdir.py` (pymupdf `get_text('words')`, varpað með `flisar_stilling.json`: base_pt = q·blað_pt + (dx,dy); yfirlit_px = (base_pt − (230,265))·3).
+
+- **Merkingar:** 5H (M215) 1.493: 874 sívalar (ø100 29, ø125 23, ø160 168, ø200 185, ø250 232, ø315 116, ø400 91, ø500 18, ø630 11), 517 greinar („250/ø160“),
+  102 kantaðir („400x100“). 6H (M216) 1.724: 1.042 sívalar, 530 greinar, 152 kantaðir. Vistað í `villur/merkingar.json`.
+- **Fyrsta pörun (næsta ø-merking við skráningu) dugar EKKI:** á samstæðum pörum (sami flokkur báðum megin) er næsta merking sammála flokknum í
+  75–79 % tilvika á 6H og 63–73 % á 5H. Merkingin á oft við næsta stokk við hliðina. Engu breytt og engin leiðrétting lögð til út frá þessu.
+- **Næsta skref (ógert):** mæla BREIDD stokksins í laginu þar sem hann fer gegnum vegginn (ø160 ≈ 22 px í 4x flísum, ø250 ≈ 34, ø315 ≈ 43) og tengja
+  merkingu við stokkinn sem hún liggur á, ekki þann næsta í loftlínu.
+
+## 18.11.2026 — Aðferð Agnars: stokkalagið SKER veggina, skurðurinn er mældur (lesaðeins)
+
+Agnar: „Gætirðu kannski bara gert bláa línu hjá öllum hurðaopum, síðan erum við með rauðu veggina … lagt layer af rörunum yfir. Þannig séð subtract
+layer, leiðslurnar sem cutta götin í rauðu og bláu veggina. Og mæla götin … eða rauði veggurinn nemi mælinguna sem er næst honum í beinni línu.“
+
+- **Tól:** `scratchpad/gat/maela.py <6H|5H>` (afrit í `_vinnuskjol/nlsh-loftstaerdir-20261118`). 4x flísar grunnmyndar og Loftræsikerfis.
+  Veggur = rautt (≥ 9 px þykkt, svo hurðarbogar detta út) + bláar hurðalínur (aðeins beinar láréttar/lóðréttar ≥ 41 px). Stokkagríma lokuð 7×7 (miðlínur og
+  textagöt klufu skurðinn annars í tvennt). Skurður = samhangandi hluti stokks ∩ veggjar; breidd mæld EFTIR vegglínunni; 7,25 mm á px.
+- **Skurðir:** 6H 563 (92 í hurðaopi), 5H 531 (86). Mæld breidd er kerfisbundið 0,91 × merkt stærð (kvarðað með miðgildinu).
+- **Merking „í beinni línu“** (`prof.py`): ø-merking innan hliðrunar ±(breidd/2 + 4 px) og ≤ 150 px eftir stokknum. 6H 414 skurðir með merkingu, 5H 382.
+  Mæling og merking gefa NÁKVÆMLEGA sömu staðalstærð í 61 % (6H) og 63 % (5H); sama flokk í 69 % og 71 %. Hvor aðferð ein sér er því ekki nóg,
+  en þar sem þær eru sammála (6H 252, 5H 241 skurður) er stærðin traust.
+- **Skráningar við trausta skurði** (`villur.py`, innan 14 px): 6H 462, þar af 106 í ÖÐRUM stærðarflokki en teikningin (23 %); 5H 338, þar af 94 (28 %).
+  Aðeins stakir skurðir (enginn annar innan 1,45 m, svo færsla á rangan stokk er útilokuð): 6H 54 af 230 (23 %), 5H 62 af 200 (31 %).
+  Langalgengast: skráð Ø125-160 þar sem teikningin segir ø200 eða ø250 (79 af 116). Listar: `rangar-loft.json` (200), `rangar-loft-stakir.json` (116).
+- **Óstaðfest:** engin ljósmynd skoðuð til að sannreyna stærð. Engum flokki breytt. Stærðarflokkur ræður útboðslið, svo leiðrétting snertir reikninga: Agnar ákveður.
+
+## 18.11.2026 — Skurðamæling 2: holufylling, op án blárrar línu, lágmarksskurður (lesaðeins)
+
+Agnar: „Það voru einhverjar hurðar og glerveggir sem þarf að setja bláa línu yfir“ · „rörateikningarnar eru að birta göt í sér. Þyrfti kannski að
+holufylla loftstokkayfirlitið fyrst“ · „taka annað loftlayer sem ekki er búið að skerpa svona mikið … láta það fylla upp í götin. Setja síðan minimum cut
+til að losna við þunnu hurðaskurðina“.
+
+- **Tól:** `scratchpad/gat/maela2.py <6H|5H>` + `prof.py <hæð> skurdir2` (afrit í `_vinnuskjol/nlsh-loftstaerdir-20261118`).
+- **Holufylling:** lokuð göt ≤ 4.000 px inni í stokkum fyllt (+3,0 % á 6H, +2,8 % á 5H). Óskerpta heildarmyndin (5790 px) bætti ENGU við (0 og 1.260 px):
+  hún ber sömu göt. Hugmyndin var prófuð og reyndist óþörf.
+- **Bláar línur:** aðeins þykkar (≥ 7 px) teljast lína yfir op. Þunnar bláar línur eru hurðarblöð og bogar; þær gáfu áður 117 falska „hurðaskurði“ á 6H.
+- **Op í rauðum veggjum án blárrar línu:** bil 0,5–5,1 m milli veggbúta í SÖMU línu. 6H 290 op, 29 með bláa línu, **261 án**; 5H 292, 31, **261**.
+  Lengd án línu á 6H: ≤ 1,2 m 48 · 1,2–2,5 m 140 · > 2,5 m 73. ÓSANNREYNT hvort hvert op er hurð/glerveggur í brunaskilum; sum við útvegg eru falsk.
+- **Lágmarksskurður:** breidd ≥ 11 px (≈ ø90) og þykkt þvert á vegg ≥ 7 px.
+- **Skurðir nú:** 6H 533 (veggur 394, blá lína 31, op án línu 108) · 5H 546 (407, 28, 111).
+- **Mæling á móti merkingu í beinni línu:** nákvæmlega sama staðalstærð 6H 72 % (var 61 %), 5H 69 % (var 63 %); sami flokkur 81 % og 76 %.
+  Í hreinum skurðum gegnum rauðan vegg: 81 % / 87 % á 6H og 78 % / 82 % á 5H.
+- Engu breytt í skráningum, lögum eða áætlun.
+
+## 18.11.2026 — Hurðaop dregin úr BLÁU hurðartáknunum (lesaðeins)
+
+Agnar: „Only blue filter, þá ættirðu að sjá bara hurðaopin með boganum og tengir á milli með blárri línu fjær boganum út í enda“ · „Já halda áfram“.
+
+- **Tól:** `scratchpad/gat/maela3.py <6H|5H>` (afrit í `_vinnuskjol/nlsh-loftstaerdir-20261118`). Blátt síað úr 4x grunnflísum; þykkt blátt (≥ 7 px) er lína
+  sem þegar liggur yfir opi eða ÞYKKT hurðarblað; þunnt blátt er boginn (og stundum blaðið).
+- **Táknið:** blað frá lömum H út í odd T, fjórðungsbogi frá T að lokaðri stöðu C á vegglínunni. Fyrsta útgáfa (tómt horn + blað eftir hlið) fann aðeins 55
+  á 6H því blaðið er oft þykkt og datt út. Rétta leiðin: **H er það horn umgjarðarinnar sem allir bogapunktar eru jafnlangt frá** (≥ 42 % punkta innan
+  ±14 % af L). Opið H–C er sú hlið frá H sem ber EKKERT blátt og á rautt við endana. Tvöföld hurð (hlutfall ~2:1) er klofin í tvennt.
+- **Fundið:** 6H 143 hurðartákn (124 við rauðan brunavegg), 5H 139 (110). Hafnað: 6H 329, 5H 351 blá form (bogar sem texti skyggir á, rennihurðir sem eru
+  langir mjóir kassar, lyftur „Lyfta 1a“). Þekjan er því ÓMÆLD: ekki er vitað hve margar hurðir vantar. Dæmi um ranga línu sést í nærmynd (tvöföld skápahurð).
+- **Skurðir með hurðaopum úr táknum:** 6H 481 (rauður veggur 396, hurðaop 50, blá lína sem var fyrir 35) · 5H 469 (408, 30, 31).
+  Mæling = merking: 70 % (6H) og 68 % (5H), sami flokkur 79 % og 75 %.
+- **Borið við bilaaðferðina** (bil milli rauðra veggbúta í sömu línu, 261 op án blárrar línu á hvorri hæð): aðeins 52 (6H) og 45 (5H) þeirra eiga
+  hurðartákn sem fannst; og 72 / 65 hurðaop úr táknum fann bilaaðferðin ekki. Hvorug aðferðin er tæmandi. Glerveggir eru ógreindir.
+- Engu breytt í grunni.
+
+## 18.11.2026 — Brunahurðir staðfestar með E-merkingum, hurðalína lengd í 2 × blaðbreidd (lesaðeins)
+
+Agnar: „E30 segja líka til um bláu hurðirnar“ · „2x falda breiddina á hurðinni. Þá kemstu kannski yfir í hinn endann“.
+
+- **Tól:** `scratchpad/gat/maela4.py <6H|5H>` (afrit í `_vinnuskjol/nlsh-loftstaerdir-20261118`). Les `hurdir-*.json` (maela3) og `op-*.json` (maela2).
+- **E-merkingar eru í textalagi brunayfirlitsins** (A286-31 / A285-31, `flisar_stilling.json` → grunnur-6h/5h; yfirlit_px = (pt − (230,265))·3):
+  6H 228 (E30-S 100, E30-CS 45, EI30-S 37, EI30-C 28, EI60-CS 16, EI30-CS 2) · 5H 235 (99, 50, 37, 30, 16, 3). Þetta er talan sem þekjan mælist við.
+- **Hurðalína lengd:** frá lömum í stefnu opsins, allt að 2,1 × blaðbreidd, stöðvuð við fyrsta rauða vegg handan 0,6 × blaðbreiddar. Náði í vegg hinum megin
+  í 20 tilvikum á 6H og 17 á 5H (tvöfaldar hurðir og hurð með hliðarstykki).
+- **Regla:** op telst brunahurð aðeins ef E-merking er innan 260 px (1,9 m) frá línunni. Merking án hurðartákns fær op úr bilaaðferðinni ef það er nærri.
+- **Þekja:** 6H 228 merkingar: 138 með hurðartákn, 64 aðeins með bil, **26 án ops**. 5H 235: 138, 71, **26**. Þ.e. 89 % merkinga eiga op á báðum hæðum.
+  Staðfest op: 6H 183 (123 úr tákni, 60 úr bili), 5H 187 (123, 64). Hurðartákn án merkingar (ekki brunahurð): 20 og 16.
+- **Skurðir:** 6H 509 (rauður veggur 393, brunahurðaop 81, blá lína sem var fyrir 35) · 5H 512 (405, 77, 30). Mæling = merking 70 % og 68 %.
+- **Ógert:** 26 merkingar á hvorri hæð án ops; glerveggir án hurðartákns; stefna línu röng í stöku tvöfaldri skápahurð. Engu breytt í grunni.
+
+## 18.11.2026 — Loft og rafmagn fært með BRUNAHURÐAOPUM sem vegg (skrifað)
+
+Agnar: „Já prófaðu“ (spurt hvort nota ætti hurðaopin í sjálfvirku færslunni). Síðar: „Ég get teiknað síðustu línurnar ef þér vantar“.
+
+- **Veggjamynd með hurðaopum:** staðfest brunahurðaop (`gat/grimur4-<hæð>.npz`, E-merkt, 6H 183 og 5H 187) máluð rauð á yfirlitsmyndina:
+  `_vinnuskjol/nlsh-loftstaerdir-20261118/yf-hurdir/yfirlit-6h.jpg` og `-5h.jpg`. Gefin skr-festa sem `--yfirlit`.
+- **Þurrkeyrsla á móti handfærslum Agnars (6H), án → með hurðaopum** (`festa/prof_hurdir.py`):
+  rafmagn: á brunavegg 253 → 304, ófærðir 237 → 204, tól→Agnar miðgildi 10,7 → 7,4 px, innan 8 px 10 → 20 af 37. **Skýr bati.**
+  loft: á brunavegg 905 → 955, á innvegglínu 81 → 48, innan 15 px 110 → 114 af 164. Lítill bati.
+  plast, stál, úði: innan skekkjumarka (stál 12 → 11 af 22 innan 8 px). Þeir hópar voru því EKKI færðir.
+- **Skrifað með `--hopar loft,rafmagn`** (nýr rofi, kjarni main): 6H 71 nýjar, 980 uppfærðar, 31 afturkölluð; 5H 32, 620, 24.
+  Mælt á móti afriti `backup_20261118b_skr_faerslur`: 6H loft 107 og rafmagn 94 færðust meira en 3 px; 5H loft 74, rafmagn 49.
+  Plast/stál/úði 0 hreyfðir, milliloft 0, handfærðir 0 snertir.
+- **Pörun endurkeyrð:** 6H 2.005 pöruð, 5H 785 (óbreytt).
+- **Hurðalínur Agnars:** kortið á þegar tólið „Lína“ (`linuHamur`), vistar í `skr_verk.stillingar.hurdalinur[teikning_id]` sem flatt [x1,y1,x2,y2,…] í
+  yfirlitspixlum. Tómt 18.11. Þegar Agnar teiknar þær 26 brunahurðir á hæð sem vantar og glerveggina: lesa þaðan, mála í veggjamyndina og endurkeyra.
+
+### 18.11.2026 (kvöld): línutól á kortinu, þrír litir og strokleður
+Agnar: „Kannski bara að ég geti gert rauðar línur brunaveggi, bláar línur hurðaop og glerveggir, grænar línur sem punktar geta fest við ef þeir eru en
+teljast ekki sem nauðsynlegir til að klára, og strokleður sem eyðir línu með því að koma við hana.“ Og: „að ég geti notað hægri músartakkann til að hreyfa
+mig gegnum mappið.“ Áður hafði hann sagt að nokkrar sjálfvirkar bláar línur væru á röngum stað og að hann gæti ekki eytt þeim.
+- **Geymsla** (`skr_verk.stillingar`, allt flatt [x1,y1,x2,y2,…] í yfirlitspixlum per `teikning_id`):
+  `vegglinur` = rauðar (brunaveggur), `hurdalinur` = bláar (hurðaop, glerveggur), `graenlinur` = grænar (valfrjáls festilína),
+  `hurdalinurFaldar` = sjálfvirkar bláar línur úr `veggir/yfirlit-*.json` sem Agnar fjarlægði (skráin sjálf er óbreytt).
+- **Merking:** rauðar og bláar fara í veggjanetið (`veggjaNet`): punktar sitt hvorum megin eru hinn endinn hvor annars. Grænar fara EKKI í netið:
+  þær kalla ekki á hinn endann og bæta engu við það sem þarf að klára; þær eru aðeins staður sem punktur má sitja á.
+- **Strokleður:** strýkur yfir línu og hún hverfur (eigin línur í öllum litum; sjálfvirk blá lína er falin). Ein vistun þegar sleppt er, engin staðfesting;
+  „Til baka“ afturkallar (aðeins í sömu lotu), „Sýna aftur N faldar“ tæmir földunarlistann.
+- **Hægri músartakki** færir blaðið í hvaða ham sem er; samhengisvalmyndin er lokuð á striganum.
+- **Vistun stillinga löguð:** `setjaStill` skrifaði heilan staðbundinn hlut, svo tæki með eldri stöðu gat yfirskrifað línur af öðru tæki. Nú er nýjasta
+  staðan sótt fyrir hverja vistun og aðeins breytingin lögð ofan á.
+- **GILDRA:** leiðbeiningartextinn `.gk-faera` er með `pointer-events: none`; hnappur inni í honum virkar ekki (þannig var „Sýna aftur“ í 4f1a3c7).
+  Línutólið er nú eigin stika, `.gk-linutol`.
+- **Sjálfvirka færslan les þetta EKKI enn.** `skr-festa.py` notar veggjamynd (rauðir veggir + E-merkt brunahurðaop). Næst: lesa `vegglinur` og
+  `hurdalinur` af verkinu og mála í veggjamyndina, sleppa `hurdalinurFaldar`, og leyfa punkti að festast á `graenlinur` án þess að það teljist brunaskil.
+  Staða þegar þetta var skrifað: 6H 38 bláar línur Agnars og 47 sjálfvirkar faldar; engin rauð eða græn enn.
+- Kóði: kjarni main 0cdd6c4 (tólið) og c3c2ad0 (vistun). Prófað á lifandi korti með öllum skrifum stöðvuðum (Playwright-route).
+
+### 18.11.2026 (kvöld): 6. hæð endurkeyrð með línum Agnars („try sixth floor now“)
+- **Staðan á kortinu þegar keyrt var:** 40 bláar línur Agnars á 6H, engin rauð eða græn, 67 af 340 sjálfvirkum hurðalínum faldar (273 standa eftir).
+  Af 40 línum hans voru 34 þar sem hvorki var E-merkt op né sjálfvirk lína fyrir. 15 E-merkt op lágu á línum sem hann fjarlægði.
+- **Fjórar veggjamyndir bornar við handfærslur hans** (`scratchpad/festa/agnar_linur.py`, afrit í `_vinnuskjol/nlsh-loftstaerdir-20261118/yf-agnar-6h-20261118`):
+  A = í gildi (rauðir veggir + E-merkt op) · B = A − op á földum línum + línur Agnars · C = það sem hann sér á kortinu (rauðir veggir + sjálfvirkar
+  línur sem standa eftir + línur hans) · D = B + C.
+  loft (164 handfærðir): innan 8 px A 70 → C 80, innan 15 px 114 → 119, á brunavegg 955 → 1.001, ófærðir 152 → 121. **Bati.**
+  úði (10 handfærðir): miðgildi 17,3 → 6,5 px, innan 8 px 3 → 6, ófærðir 127 → 91. **Bati, en úrtakið er 10.**
+  rafmagn (37): innan 8 px 20 → 20, innan 15 px 32 → 31, á brunavegg 304 → 296. Enginn bati; 35 misstu stað, 24 fundu. EKKI fært.
+  stál (23): 11 → 11 innan 8 px; plast (14): 10 → 10. Enginn mældur bati. EKKI fært.
+- **Valið: C** (ein heimild: það sem Agnar sér og lagar á kortinu). Skrifað með `--hopar loft,udi`: 94 nýjar færslur, 1.088 uppfærðar, 42 afturkallaðar.
+  Mælt á móti afriti `backup_20261118c_skr_faerslur` (9.090 raðir, RLS á): loft 43 nýjar, 17 horfnar, 118 færðust > 3 px; úði 51, 25, 65.
+  Handfærðir 0 snertir (248), rafmagn/plast/stál 0 hreyfðir.
+- **Pörun 6H endurkeyrð:** 2.006 pöruð (var 2.005), parad skrifað á 1.137 áætluð göt.
+- **Óútskýrt:** rafmagn missir stað þegar sjálfvirku hurðalínurnar bætast í veggjamyndina (B 316 á brunavegg, D 296). Tilgáta, ÓMÆLD: lagnaleiðir
+  liggja eftir göngum samsíða hurðalínum gangveggjanna og skörunin verður þá löng en ekki skurður.
+- **Næst:** tólið ætti að lesa línurnar af verkinu sjálft (nú er veggjamyndin gerð með einnota skriftu); 5H þegar Agnar hefur farið yfir hana.
+- **Sjálfvirku bláu línurnar voru of þunnar** (Agnar: „en þínar réttu bláu línur hurfu held ég líka“, „voru þínar kannski of þunnar“). Þær hurfu ekki:
+  273 af 340 standa á 6H og voru notaðar í keyrslunni, en á kortinu voru þær 1,6 px og sáust varla við hliðina á línum hans og rauðu veggjunum.
+  Nú 5 px á teikningunni í línuham (4 px annars), ljósari blár (#3b82f6) og án endapunkta; línur Agnars 6 px með endapunktum. Kjarni d827884 + 2a4122b,
+  skoðað á lifandi korti. LÆRDÓMUR: mynd sem sýnir aðeins hluta línanna (mín fyrri mynd teiknaði bara hans 40) lítur út eins og hinar séu horfnar.
+- **Línur jafnþykkar rauðu veggjunum** (Agnar: „þurfa örugglega að vera jafnþykkar rauðu línunum svo hægt sé að blokka á bláu þunnu hurðalínurnar“).
+  Rauðu veggirnir mældir á yfirlitinu: miðgildi 6 px, 75 % 8 px, 90 % 10 px (6H og 5H eins). Bláar og rauðar línur á kortinu eru nú 8 px (`LINU_THYKKT`),
+  grænar 6 px. Kjarni 9b7a524 + 6e469d8. GILDRA: `VEGG_THYKKT = 5.6` var þegar til í skránni; fyrri commit lýsti því aftur og braut tegundaprófun
+  (lagað í næsta commit). Ýta aðeins þegar villutalan er 0, ekki bara prenta hana.
+
+### 18.11.2026 (seint): 6. hæð endurkeyrð aftur eftir breytingar Agnars á línunum
+- **Línur þá:** 63 bláar (23 nýjar), 82 sjálfvirkar faldar (15 nýjar), engin rauð eða græn. 258 sjálfvirkar standa.
+- **Línuþykkt í veggjamyndinni skiptir máli fyrir rafmagn:** 5 px → 308 á brunavegg, 7 px → 282 (loft og úði eins í báðum). Notað 5 px.
+  Ekki mála línur þykkari en 5 px í veggjamynd fyrir skr-festa, þótt þær séu 8 px á kortinu.
+- **Handfærslusamræmi, útgáfa C (5 px):** loft innan 8 px 77 af 164 (var 80 með fyrri línum, 70 án lína hans), á brunavegg 1.016 (var 1.001).
+  Munurinn 80 → 77 er 9 punktar á einu svæði (x 1660–1850, y 2310–2630): 5 betri, 4 verri; flestir > 100 px frá breyttri línu.
+  úði 6 af 10 (óbreytt), ófærðir 91 → 82. rafmagn 21 af 37 og 308 á brunavegg (A: 20 og 304): hlutlaust, EKKI fært. Stál og plast ekki færð (Agnar: nei).
+- **Skrifað `--hopar loft,udi`:** 17 nýjar, 1.172 uppfærðar, 3 afturkallaðar. Á móti afriti `backup_20261118d_skr_faerslur` (9.193 raðir, RLS á):
+  loft 8 nýjar, 1 horfin, 18 færðust > 3 px; úði 9, 2, 6. Handfærðir 264 ósnertir (Agnar hafði fært 16 í viðbót), aðrir hópar 0.
+- **Pörun 6H:** 2.005 pöruð, parad á 1.133 áætluð göt.
+- Veggjamyndin sem notuð var: `_vinnuskjol/nlsh-loftstaerdir-20261118/yf-agnar-6h-20261118/yfirlit-6h.jpg` (+ `agnar_linur.py`, `thykkt.py`, `munur.py`).
+
+### 19.11.2026: talning loftstokka af teikningu á 6H (Agnar: „en nærðu að lesa réttan fjölda af t.d. loftstokkum“)
+- **Aðferð** (`scratchpad/gat/telja.py`, afrit í `_vinnuskjol/nlsh-loftstaerdir-20261118/talning-6h-20261119`, LESAÐEINS): holufyllt stokkagríma (4×) skorin við
+  rauða veggi + bláar línur eins og kortið sýnir þær (66 línur Agnars, 258 sjálfvirkar sem standa); lágmarksskurður 11 × 7 px. Skráðir staðir = loftskráningar
+  (Loft… og Raufar…) klasaðar innan 14 px eftir færslu.
+- **Heildin stemmir, staðirnir síður:** 548 skurðir á teikningu (383 í rauðum vegg, 165 í blárri línu) á móti 549 skráðum stöðum (1.155 skráningar).
+  Á sama stað (≤ 35 px ≈ 1 m): 411. Innan 1–3 m: 30 í viðbót. Skurðir án skráningar: 107. Skráðir staðir án skurðar: 108 (75 stakar skráningar, 33 með 2+).
+- **Per deild (skurðir / skráðir staðir):** S1 123 / 135 · S2 167 / 160 · S4 123 / 128 · S5 135 / 126. Innan ±10 %.
+- **Þriðja talan, Miro-áætlun Agnars (skr_aaetlud, loft, aðeins S1+S2):** 315 göt (134 + 181) á móti 290 skurðum og 295 skráðum stöðum.
+- **Ómælt:** hvers vegna 107 og 108 standa út af. Fjólubláu krossarnir (skráð, enginn skurður) hópast í röð við Móttöku/Vinnurými hjá lyftunum í báðum húsum:
+  tilgáta, ÓSTAÐFEST, að þar vanti vegg eða bláa línu á kortið. Talningin er því ekki sannreynd sem „rétt“, aðeins að hún stemmi við skráninguna í heild.
+- **LEIÐRÉTTING á talningunni (Agnar sama dag: „helling af fjólubláu krossunum eru ekki á brunaveggjum“).** Rétt hjá honum, mælt með `gat/fjarri.py`:
+  80 loftskráningar á 6H (7 %) á 58 stöðum eru lengra en 1 m frá næsta rauða vegg eða blárri línu. Allar kláraðar. 15 þeirra færði Agnar sjálfur þangað
+  (#573–582, 709, 1592, 3729, 4742, 4858, 7563, 11492), svo staðurinn er réttur og veggurinn er ekki brunaveggur á brunayfirlitinu.
+  Flokkur skekktur: Loft Ø200-315 er 50 af 80 (annars um 35 %). Dreifing: S1 19, S2 15, S4 12, S5 12 staðir.
+  Af 108 „skráð en enginn skurður“ eru 53 slíkir; hinir 55 eru við brunaskil en enginn stokkur á teikningunni þar.
+- **Rétt samanburðartala er því 548 skurðir á móti 491 skráðum stað Á brunaskilum** (S1 123/116, S2 167/145, S4 123/116, S5 135/114), ekki 548/549.
+  Að heildin „stemmdi“ var að hluta tilviljun. LÆRDÓMUR: bera saman eftir stað áður en heildartölu er trúað.
+- Þessir veggir eru nákvæmlega það sem græna línan er fyrir (má festast, ekki nauðsynlegt að klára). Engin græn lína til enn.
+
+### 19.11.2026: hve margar skráningar eru í röngum flokki (Agnar: „nota það sem við höfum“, skýrslu skilað 20.11)
+Tól `scratchpad/villur/samantekt.py`, afrit og listi í `_vinnuskjol/nlsh-rangur-flokkur-20261119/` (`rangur-flokkur-20261119.csv`, 380 raðir). LESAÐEINS, engum flokki breytt.
+- **Grunnur:** 10.260 skráningar á 6H (5.530) og 5H (4.730): stál 5.665, loft 1.870, plast 1.533, rafmagn 610, gólf 478, raufar 73.
+- **A, ljósmynd dæmd (visbendingar.json, 189):** 0 stangast lengur á við flokk. Þær 47 raufar sem myndir sýndu kapla eru nú í rafmagnsflokki (leiðrétt í Ajour).
+  Raufar eftir: 73, þar af 20 dæmdar ferkantaður stokkur, 52 óskoðaðar.
+- **B, loft í ólíkum stærðarflokki á sama stað** (nákvæmlega tvær skráningar innan 14 px): 79 staðir (6H 51, 5H 28) af 465, 158 skráningar. Að minnsta kosti önnur röng → ≥ 79.
+- **C, loft á móti teikningu við trausta skurði** (mæld breidd = merking): 6H 103 af 450 (23 %), 5H 93 af 326 (29 %). Yfirfært: um 250 + 222 = 470 af 1.870.
+  Stefna: skráð Ø125-160 þar sem teikning segir Ø200-315: 117 · öfugt 49 · Ø400-630 → Ø200-315: 20.
+  KVÖRÐUN á pörum við traustan skurð (235): báðar eins og teikning 146 · ólíkar og teikningin sammála annarri 48 · ólíkar og hvorug 1 ·
+  báðar EINS en ekki eins og teikning 40. Teikningin sker því úr í ólíkum pörum (48 af 49), en 40 pör eru samhljóða sín á milli og ósammála teikningu:
+  þar er óvíst hvort skráningin eða teikningin/mælingin er röng. Óstaðfest af ljósmynd.
+- **D, Stál Ø110-160 við loftstokk:** 71 af 300 (mæling 18.11); af 32 skoðuðum myndum 1 augljós stokkur.
+- **Tvær óháðar vísbendingar (B og C):** 45 skráningar. Ein: B 113, C 151, D 71.
+- **ÓMÆLT:** Stál á móti Plast, stærðarflokkar röra og rafmagns (7.808 skráningar, 76 %). Engin aðferð til.
+
+### 19.11.2026 (nótt): stöðuskýrslan sett saman fyrir skil til verkeftirlits 20.11
+Agnar: „Geymum þetta bara í bili. Geturðu reynt að koma skýrslunni saman.“ Skýrslan er `/kjarni/skraning/skyrsla` (Apex Ajour), ekki sérskjal.
+- **Það sem vantaði miðað við beiðni verkeftirlits (5 liðir):** inngangur og lokaorð voru tóm, enginn kafli um starfsmenn og þjálfun (liður 4) né gæðagögn (liður 5).
+- **Bætt við (kjarni 1b5e2d6, d92f860, a3b024f):** sjálfgefinn inngangur og lokaorð úr tölum skýrslunnar (þar til skrifað er yfir); kaflinn
+  „Starfsmenn og þjálfun“ (tafla úr skráningunum: kláruð stök verk, fyrsta og síðasta skráning; texti um námskeið) og „Gæði og eftirlit“ (texti + fjöldi
+  skráninga og ljósmynda). Textarnir þrír (Verkferli, þjálfun, gæði) eru merktir **Drög** þar til hakað er við Yfirfarið. Titill skarst af í prentun: lagað.
+- **Gögn uppfærð úr Ajour** (Agnar 18.11: „máttu sækja gögn og uppfæra miðað við stöðuna í dag“): `luna-bridge/ajour-export-allt.js --project NLSH --no-photos --no-pdf`
+  (aðeins lestur í Ajour) → `tools/skraning-gatakort-innflutningur.cjs --write`. 10.722 → 10.760 virkar skráningar, 10.471 → 10.500 kláraðar, nýjast 18.11.
+  Sannreynt eftir: línur Agnars (66 bláar, 82 faldar), 497 faldar skráningar, 12 varpanir og 7.908 færslur óbreyttar. Eldri útflutningur geymdur í scratchpad.
+  ÓGERT: ljósmyndir nýju 38 skráninganna eru ekki sóttar í okkar geymslu og þær eru ófærðar á kortinu.
+- **Staða skýrslu:** 82 % (10.327 af 12.619); 6H 91 %, 5H 74 %, gólf 5. hæðar 70 %. 23 starfsmenn. 27.148 ljósmyndir við 10.672 af 10.760 skráningum (99,1 %).
+- **Enginn vistaður skr_skyrslur-röð til fyrir verk 4:** allt er á sjálfgefnum gildum þar til Agnar ýtir á Vista. PDF-drög (18 síður) í
+  `_vinnuskjol/nlsh-skyrsla-20261119/`.
+- **Eftir hjá Agnari:** yfirfara textana þrjá og haka við (annars prentast „Drög“); vottorð (liður 2): skýrslan hefur aðeins tækniblöð Redder og eitt DoP
+  (FR Pipe Wrap), ETA/DoP hinna efnanna eru ekki í kerfinu; setningin um merkimiða á hverri þéttingu er dregin af ljósmyndum og þarf staðfestingu hans.
+- **Geymt (ekki í skýrslu):** leit að vanflokkuðum Ø400-630 stokkum (161 kandídat, myndadómar í `scratchpad/villur/domar-stor.csv` þegar þeir klárast) og
+  Stál Ø110-160 (71 skoðuð af mynd: 0 spíralstokkar, 43 rör, 27 álvafin þar af 9 með brúnum regnvatnsmiða, 1 óljós; `domar-stal.csv`).
+- **Tónn og prósenta (Agnar sömu nótt):** „Og ekkert minnast á neitt í skýrsluhlutanum að við vitum ekki nóg, erum að giska eða neitt neikvætt. Lítið af
+  útskýringum. Lækka áætluðu prósentuna, erum með of hátt.“ Gert (kjarni 15e2256, 3e5bfc4):
+  - **Stutt skýrsla er sjálfgefin** (`.sk-stutt`): „Um tölurnar“ með tveimur liðum (Gögnin, Einingar) í stað Forsendna og fyrirvara; allt smáa letrið
+    (`.sk-smatt` nema `.sk-halda`), sundurliðun stúta og „án dagsetningar“ falið. Rofinn „Ítarlegar skýringar og forsendur“ (`gogn.itarlegt`) sýnir allt.
+  - **Álag á áætlun** (`gogn.alag`, sjálfgefið `SJ_ALAG = 10` %, stillanlegt 0–50 í stillingum): margfaldar reiknaða áætlun deildar og hluta.
+    82 % → 74 % (10.327 af 13.881); 6H 91 → 82 %, 5H 74 → 68 %, gólf 5. hæðar 70 → 63 %. Viðmiðið fyrir 10 % er loftstokkatalningin (548 skurðir á móti
+    491 skráðum stað á brunaskilum). Innslegin áætlun (gogn.stada) fær EKKI álag.
+  - „Eftir (áætlað)“ = áætlað − klárað − opið (áður: talin áætluð göt), svo línurnar stemmi. Skýring korta: „eftir (áætlað)“.
+  - Drög-merkin eru aðeins á skjá ritstjórans (`sk-skjar`), aldrei í prentun eða kynningarham. Inngangur og lokaorð án fyrirvara.
+  - PDF með Playwright: A4 liggjandi, scale 0,95 (22 síður). Í standandi A4 skerast breiðustu töflurnar (útboð 1.061 px) af hjá `page.pdf`.
+- **Myndadómar um loftstærð (geymt, `domar-stor.csv` í `_vinnuskjol/nlsh-rangur-flokkur-20261119`):** af 161 kandídat: STÓR 19 (aðeins 2 með háa vissu:
+  #7009, #5261; 4 miðlungs: #7745, #531, #2253, #9193), MIÐLUNGS 107, ÓVÍST 16, LÍTILL 13, KANTAÐUR 6. 118 af 161 með lága vissu: myndir greina
+  ekki Ø315 frá Ø400. Bláu endalokin bera upphleypt þvermál (#4800 les Ø315). Skráð Ø125-160 en sýnist 250–315: #3554, #10125, #10749, #7083, #5805.
+
+### 19.11.2026 (nótt, síðar): rauðir punktar faldir, milliloft 100 á deild, efnis-PDF, sýnin „Upprunalegt“
+- **Rauð áætluð göt** (Agnar: „taka út slatta af rauðu punktunum … þeir sem eru ekki að passa akkúrat við punktana sjálfa“): falin (`eytt=true`) öll áætluð
+  göt úr uppruna `spegill` og `teikning` sem engin skráning parast við (`parad.n = 0`): 723 göt, 1.380 stök verk. Afrit `backup_20261119_skr_aaetlud`
+  (2.783 raðir, RLS á). Eftir standa rauð: 6H 124 göt, 5H 57, 4H 16 (Miro-göt Agnars, hlutapöruð og viðbótarverk). Endurheimt:
+  `update skr_aaetlud a set eytt=false from backup_20261119_skr_aaetlud b where a.id=b.id and not b.eytt and a.eytt;`
+- **Milliloft** (Agnar: „um 100 per deild, um 800 samtals“): `GOLF_MARK` 110 → 100, fast á deild; ekkert álag, engar viðbætur (kjarni d3e9e0e).
+  Áætlun deildar fer þó aldrei undir skráð (klárað + opið). Skráð milliloft eru þegar 888, svo áætlunin varð 916 (91 %), ekki 800.
+- **Skýrslan eftir þetta:** 79 % (10.327 af 13.119); 6H 86 %, 5H 72 %, gólf 5. hæðar 82 %. Prósentan HÆKKAÐI frá 74 % því falin göt lækka áætlunina;
+  álagið (10 %) er óbreytt. PDF ekki endurgert (Playwright hékk 30 mín og Agnar stöðvaði það): prenta af síðunni, A4 liggjandi.
+- **Efnis-PDF** (Agnar: „sér pdf skjal fyrir efnin“, „sýndu myndirnar líka af vörunum“): `_vinnuskjol/nlsh-skyrsla-20261119/NLSH-brunathettiefni-20261119.pdf`,
+  2 síður, gert með pymupdf Story (`scratchpad/efni_pdf.py`), sami texti og „Efni og kerfi“ (Efni.tsx), 19 tenglar, vörumyndir af redder.is
+  (`scratchpad/redder-myndir`) settar inn með `insert_image` við fyrirsögn hverrar vöru. Notkunartaflan eftir tegund gegnumtaks er MÍN samantekt úr
+  „Ætlað fyrir“-línum og verkferlinu; Agnar á eftir að staðfesta hana.
+- **Sýnin „Upprunalegt“** á kortinu (Agnar: „sýn sem er bara orginal staðsetningarnar á punktunum, stökum punktum“; teiknaði rauðan kassa vinstra megin
+  við +): hnappur í `.gk-stjorn`, ríki `upprunaleg`. Hver sýnd skráning = einn lítill punktur á (x0, y0) úr Ajour; klárað í lit flokksins, opið hvítt
+  með rauðri útlínu. Áætluð göt og hurðalínur teiknast ekki (nema í línuham). Pikk velur punktinn sem sést. Kjarni 6c550d8 + 5abe59e, skoðað á lifandi korti.
+  GILDRA við prófun: orðið „Upprunalegt“ var þegar í búntinu (hnappur í spjaldi handbreytinga) og gaf falskt „komið“; leita að einkvæmum texta.
+- **Vottorðapakki COWI** (Agnar: „sótt tæknihandbókina og ETA-skjölin, já mátt sækja og útbúa“): `_vinnuskjol/nlsh-skyrsla-20261119/vottord/` —
+  DoP fyrir 5 Protecta-vörur (PS-14010/14016/14013/14011/14015), ETA 22/0749 og 22/0752, 5 uppsetningarleiðbeiningar, tæknihandbók 2024.
+  Tvö zip (13,7 + 20,6 MB) svo hvort sé undir 30 MB í síma. Efni.tsx sýnir línu „Vottun“ (DoP nr/dags, ETA, vottorð) og tengla per vöru.
+  Póstur COWI (Arnar Ingi, 10.11) fannst í Thunderbird **Store**-prófílnum á skrifstofuvél (`…\Packages\MozillaThunderbird…\Profiles\xwr12njd.default-release\ImapMail\outlook.office365-1.com\INBOX`), ekki í myndum.
+- **Rofi „Framvinda eftir mánuðum“** í Köflum (Kjarni aa8219b): `synaFramvindu` á Haedir.
+- **Prentuð skýrsla Agnars yfirfarin 19.11** (8 síður, A4 langsnið): tölur á forsíðu stönguðust á — reitur Klárað 10.419 (hrátt) á móti 10.327
+  í hausnum (talið upp að áætlun hvers hluta). Lagað í 3106203: reiturinn notar `kl` og Eftir reiknast af því, Opið bætt í heildarlínu flokka.
+  Kaflarnir Efni, Verkferli, Starfsmenn, Gæði, Útboð og Framvinda voru ekki í PDF-inu (slökkt á rofum). Stillingar vistast aðeins við „Vista“
+  (engin skr_skyrslur-röð fyrir verk 4 þá), svo rofarnir núllstillast við endurhleðslu.
+- **Verkferli með tilvísunum 19.11** (kjarni a83db6e + 3e99292, Efni.tsx SKREF + TILVISANIR): 9 skref. Vinnulagið eftir orðum Agnars:
+  „skrá punkt inn í Ajour, mæla gatið, setja inn rétta stærð, taka mynd, blása úr, gera þéttinguna, setja miða með nafn fyrirtækis,
+  hvaða efni var notað, dagsetningu og upphafsstafi starfsmanns, og sömu upplýsingar inn í kerfið og taka mynd í lokin, og stundum í
+  miðju verkinu ef það var í fleiri skrefum“. Miðinn staðfestir fullyrðinguna í Gæði og eftirlit. Vísað í DoP/ETA/leiðbeiningar í heild,
+  ekki greinar (ETA ekki lesin í smáatriðum; engar tölur um dýpt/bil/stærðarmörk). Kaflaval vistað í skr_skyrslur id 1 (texti, forsendur,
+  framvinda, aukaverk, utbod af). PDF prentað með `scratchpad/prenta_skyrslu.cjs <ut> 0.65 1400` (Playwright úr luna-bridge; kvarði
+  0,65 svo kort og deildartafla rúmist á einni síðu, stærðarrofi af, myndir eager).
+
+## 19.–20.11.2026 — skil til eftirlits, samvinna við stjórnanda, uppfærsla úr Ajour, raufar í metrum
+- **Skýrsluútgáfur v2–v4** (athugasemdir Anna í Þjónustuborðsmáli #1686, „já, allar sex"): Jón G. Jónsson falinn í starfsmannatöflu
+  (`gogn.starfsmenn_fela`; skráningin í Ajour óbreytt), nöfn eins og á skírteinum (`gogn.starfsmenn_nofn`, 7 nöfn), starfsmannatafla og
+  Gæði sýna Alls = innan áætlunar (`kl`) + utan, FSi (Pyrocoustic Sealant, PipeBloc EL) bætt við Efni og verkferli (Efni.tsx), ETA allra
+  vara í efnis-PDF, þjálfunartexti „19 þeirra" (þeir í töflunni sem eru á skírteinalista Anna). Kjarni 3106203, a83db6e, 3e99292, b439e88,
+  3557c91, 539d21a, 8ea9c13. PDF í `_vinnuskjol/nlsh-skyrsla-20261119/` og hengd við #1686 (-v2, -v3, -v4). Sending til ÞG/COWI er Agnars/Anna.
+- **Uppfært úr Ajour 20.11 (Agnar: „ef þú uppfærir Ajour hvað eru margar skráningar"):** 11.257 skráningar, engin ný síðan 18.11 13:45.
+  18 voru kláraðar í Ajour síðan síðast (17 Gólf Ø160-200 á 4H S1/S2, 1 á 5H S5 sem fékk líka nýjan flokk). Afrit
+  `backup_20261119e_skr_skraningar`; samanburður: 18 stöðubreytingar, 1 flokkabreyting, `eytt` og hnit óbreytt. Pörun ekki endurkeyrð (engin hnit).
+  Skýrslan: Klárað 10.327 → **10.345**, Opið 252 → 234, Eftir 2.540, Áætlað 13.119, 79 %; gólf 5. hæðar 82 → 86 %.
+- **Keðjan Ajour → skýrsla (mælt 20.11):** Done 10.571 − 22 faldar án teikningar − 31 milliloft ofan frá = 10.518 sýnileg − 173 utan
+  áætlunar (73 raufar, „Annað", umfram áætlun hluta, Jón 1) = 10.345 (`kl`). Faldar án teikningar: 470 (22 done), allar 22 í frosnum,
+  rukkuðum mánuðum (okt. 18, apr/jún/júl/sep 1 hver): eyðing í Ajour myndi aðeins skapa misræmi við reikninga. Gólf Ø160-200 í gólfi 6. hæðar:
+  476 skráðar, 469 kláraðar (5H-loftteikning S1 119, S2 148, S4 106, S5 99 + 4 á 6H-blöðum); 31 ofan frá faldar.
+- **Raufar í metrum (Agnar: „fínt að laga samt", kjarni f781d5e):** raufar við kantaða stokka hafa enga áætlun í stökum (`AN_MARKMIDS`).
+  Flokkataflan sýnir þær nú í metrum úr `gogn.utbod["2.11"].lokid` = **107,31 m** (214,62 m (1×) í NLSH-uppgjöri til loka október ÷ 2)
+  á móti 102 m útboðs = 100 %. Heildin í stökum óbreytt. Lesið af lifandi síðu: „Raufar við kantaða stokka 73 · 107,3 m · 102 m · 100 %".
+- **Blað Agnars „Copy of loftstokkar" (Google Sheets, verknúmeraröð):** 69 verknúmer = raufaskráningar í Ajour, allar done. 39 línur án
+  verknúmers (76,1 m á 6H2S: Center 13, Norður 6, Suður 20) eiga ENGA skráningu í Ajour, mælt yfir allan tímann í öllum flokkum á 6H.pdf
+  (leit að stærðum og „metrar" í lýsingu). 7 raufaskráningar í Ajour eru ekki á blaðinu (3788, 6580, 9966, 9967, 11086, 11679, 11765).
+  LÆRDÓMUR: ég ályktaði fyrst að línurnar lægju á tímabili (blaðið „í dagsetningaröð"); Agnar leiðrétti: verknúmeraröð. Ekki draga tíma af röð.
+- **Breyta í Ajour:** innskráning brúarinnar (`luna-bridge/ajour-state.json`) svarar 200 á `GetAllProjects` (50 verkefni) 20.11; vafri lotunnar
+  er útskráður úr Ajour-vefnum. Engu breytt í Ajour þessa daga.
+- **Dr. House stofnaður 20.11** (`brunaholf/.claude/agents/dr-house.md`): á Landspítalaverkið í heild, uppgjör (A) á móti skýrslu (B).
+- **Staðfestingarkort 4H Done (08.12.2026, fersk Ajour-lesa):** Agnar bað um skjal sem sýnir BARA frágengnu (Done) götin á 4H
+  (gólf 5. hæðar) fyrir gólfið sem steypist ofan á. Mælt úr `skr_skraningar` (verk 4, `eytt=false`, `stada=done`) per teikningu:
+  teikning 10 (4H S1-S2) = **248** (S1 113, S2 135; 1 created ekki sýnt), teikning 17 (4H S4-S5) = **223** (S4 113, S5 110;
+  3 created ekki sýnt). **Summa 471** — stemmir við ferska tölu gagnaleidslur og deildaskiptinguna nákvæmlega. Allir Done-punktar
+  hafa hnit. Rendrað með PIL beint á deiliteikningarnar (grænir hringir + raðnúmer, eins og prenta-síðan), stöðugt skjal í
+  `_vinnuskjol/nlsh-4h-stadfesting-20261208/` (PNG per teikning + sameinuð PDF). Ekkert `--write`, engri skráningu breytt.
+  Prenta-síðan (`/kjarni/skraning/prenta?verk=4&teikning=10&stada=done`, og `teikning=17`) er vafra-prent valkostur; hún les
+  deiliteikninguna sjálfa (ekki yfirlit 6), sömu hnit.

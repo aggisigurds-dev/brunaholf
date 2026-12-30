@@ -62,8 +62,8 @@ exports.handler = async (event) => {
   let ajour, timar;
   try {
     ajour = await fetchAll('ajour_registrations',
-      `select=serial_number,category,execution_date,checked_date,registration_status&project_name=eq.${encodeURIComponent(NLSH_AJOUR)}`);
-    let tq = `select=date,hours,employee,project,time_in,time_out&date=gte.${fraS}&date=lte.${tilS}`;
+      `select=serial_number,category,execution_date,checked_date,registration_status&project_name=eq.${encodeURIComponent(NLSH_AJOUR)}&order=id.asc`);
+    let tq = `select=date,hours,employee,project,time_in,time_out&date=gte.${fraS}&date=lte.${tilS}&order=id.asc`;
     if (!alltVerk) tq += `&project=in.(${NLSH_TIMAVERA.map(n => `"${n}"`).join(',')})`;
     timar = await fetchAll('timavera_entries', tq);
   } catch (e) { return json(502, { error: e.message }); }
@@ -205,3 +205,6 @@ async function fetchAll(table, qs) {
 function cors() { return { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, OPTIONS', 'access-control-allow-headers': 'content-type' }; }
 function json(s, p) { return resp(s, JSON.stringify(p), { 'content-type': 'application/json', ...cors() }); }
 function resp(statusCode, body, headers) { return { statusCode, headers, body }; }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'starfsmenn-dagar' }); }

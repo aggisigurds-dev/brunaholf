@@ -12,6 +12,7 @@
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const G = require('./_gata-magn');
 
 // Which Ajour project_name strings map to which worksite.
 // Dalvegur 30 in our reporting = several Ajour projects (the building is split in Ajour).
@@ -51,7 +52,10 @@ exports.handler = async (event) => {
   const rateScope = WORKSITE_RATE_SCOPE[canonKey] || null;
   // ?klarad=1 → aðeins kláraðar brunalokanir (registration_status Done). Heklureits-Efnislistinn
   // rukkar „fjölda kláraðra gata per mánuð"; eldri kallarar (Dalvegur) telja áfram allt.
-  const klarad = qs.klarad === '1' || qs.klarad === 'true';
+  // ?aunnid=1 → áunnið-hamur (25.11.2026): núverandi HEILD kláraðra gata (allir mánuðir) mínus rukkuð heild
+  // per stærð × verð. Reiknar „eins og í efnislistanum" svo endurstærð göt skekki ekki (sjá neðar). Þvingar klarad.
+  const aunnid = qs.aunnid === '1' || qs.aunnid === 'true';
+  const klarad = aunnid || qs.klarad === '1' || qs.klarad === 'true';
 
   const monthStart = `${month}-01`;
   const [year, mm] = month.split('-').map(Number);
@@ -78,9 +82,13 @@ exports.handler = async (event) => {
 
   const ajourFilter = `project_name=in.(${ajourNames.map(n => `"${n}"`).join(',')})`;
   const scopes = rateScope ? `scope=in.(generic,${rateScope})` : 'scope=eq.generic';
-  const [ajour, rates, bandRates, nyjast, seinast, syncKv] = await Promise.all([
+  // aunnid: engin mánaðarsía → `groupCounts`/`holes` verða NÚVERANDI HEILD. Annars venjuleg mánaðar-talning.
+  const execBounds = aunnid ? '' : `&execution_date=gte.${monthStart}&execution_date=lt.${monthEnd}`;
+  // Rukkuð drög verkstaðarins (aðeins aunnid): „Heklu" nær bæði „Heklureitur" og „Heklu reitur".
+  const draftTok = String(canonKey || worksite).slice(0, 5);
+  const [ajour, rates, bandRates, nyjast, seinast, syncKv, billedDrafts] = await Promise.all([
     fetchAll('skr_hub_skraningar',
-      `select=category_group,execution_date,registration_status&${ajourFilter}&execution_date=gte.${monthStart}&execution_date=lt.${monthEnd}&category_group=ilike.Gat*`),
+      `select=category_group,execution_date,registration_status&${ajourFilter}${execBounds}&category_group=ilike.Gat*&order=serial_number.asc,project_name.asc,checklist_item.asc`),
     fetchAll('hole_size_rates', `select=scope,size_min_mm,size_max_mm,size_label,rate_an_vsk,notes&${scopes}&category=eq.hole&order=size_min_mm.asc`),
     fetchAll('hole_size_rates', `select=category,size_min_mm,size_label,rate_an_vsk&scope=eq.generic&category=in.(kragi,bordi)&order=category.asc,size_min_mm.asc`),
     // Ferskleiki gagnanna: síðasti innlestur + nýjasta skráning verkefnisins (óháð mánuði)
@@ -88,6 +96,7 @@ exports.handler = async (event) => {
     fetchAll('skr_hub_skraningar', `select=execution_date&${ajourFilter}&order=execution_date.desc.nullslast&limit=1`).catch(() => []),
     // luna-bridge ajour-yfirlit.js skráir hvenær verkefnaraðir voru síðast samstilltar (líka þegar ekkert nýtt kom)
     fetchAll('app_kv', 'select=value&key=eq.ajour_radir_sync').catch(() => []),
+    aunnid ? fetchAll('invoice_drafts', `select=work_month,status,total_m_vsk&worksite_name=ilike.*${draftTok}*`).catch(() => []) : Promise.resolve([]),
   ]);
   const syncInfo = ((syncKv[0] || {}).value || {})[canonKey] || null;
 
@@ -173,6 +182,32 @@ exports.handler = async (event) => {
   const bands_m_vsk = bandsOverride != null ? bandsOverride : 0;
   const total_m_vsk = holes_m_vsk + bands_m_vsk;
 
+  // ── Áunnið (25.11.2026, Agnar: „notumst bara við verkin sem eru skráð per mánuð fyrir Heklureit").
+  //    Áunnið sem á eftir að senda = OPIN drög (status 'draft') — Efnislistar mánaðarins sem eru ekki komnir í reikning.
+  //    Allt sem er 'invoiced' er sent (og í reynd greitt). Eldri aðferðin (núv. gata-verðmæti − rukkað) var RÖNG og er
+  //    fallin: reikningarnir bera líka bönd/kraga/metra/akstur, svo gata-verðmæti má ekki draga frá reikningsupphæð.
+  //    Holes-verðmæti er hér AÐEINS til upplýsingar. `holes` er núverandi heild því aunnid-hamur sleppti mánaðarsíunni. ──
+  let aunnidOut = null;
+  if (aunnid) {
+    const allDrafts = (billedDrafts || []).filter((d) => d && d.status !== 'skipped');
+    const openDrafts = allDrafts.filter((d) => d.status === 'draft');
+    const invoicedDrafts = allDrafts.filter((d) => d.status === 'invoiced');
+    const sum = (arr) => arr.reduce((a, d) => a + (Number(d.total_m_vsk) || 0), 0);
+    const invoicedMonths = invoicedDrafts.map((d) => d.work_month).filter(Boolean).sort();
+    const current_got = holes.reduce((a, h) => a + (Number(h.stakar) || 0), 0);
+    aunnidOut = {
+      unsent_m_vsk: sum(openDrafts),                 // AÐAL: áunnið sem á eftir að senda = opin drög
+      open_drafts: openDrafts
+        .map((d) => ({ work_month: d.work_month, total_m_vsk: Number(d.total_m_vsk) || 0 }))
+        .sort((a, b) => String(a.work_month).localeCompare(String(b.work_month))),
+      invoiced_m_vsk: sum(invoicedDrafts),           // heild Efnislista sem komnir eru í reikning (gegnum Drög-stöð)
+      invoiced_months: invoicedMonths,
+      last_invoiced_month: invoicedMonths[invoicedMonths.length - 1] || null,
+      current_value_m_vsk: holes_m_vsk,              // AÐEINS til upplýsingar: núverandi verðmæti allra kláraðra gata
+      current_got,
+    };
+  }
+
   // Bönd/Kragar rate tables (kragi = Eldvarnarkragi, bordi = Eldvarnar borði/band).
   // Quantities are entered manually in the form (not in Ajour); these are the
   // unit prices the form multiplies against the entered magn.
@@ -181,16 +216,48 @@ exports.handler = async (event) => {
   const bordar = bandRates.filter(r => r.category === 'bordi')
     .map(r => ({ size_label: r.size_label, size_mm: r.size_min_mm, rate_an_vsk: Number(r.rate_an_vsk) }));
 
+  // Ókláruð göt per verðskrárbil — vistast með drögunum svo handvirk viðbót tvítelst ekki þegar þau klárast (_gata-magn.js).
+  const opnar_staerdir = {};
+  for (const [group, n] of Object.entries(opnar)) {
+    const m = group.match(/(\d{3,4})-(\d{3,4})/);
+    if (!m) continue;
+    const lo = parseInt(m[1], 10), hi = parseInt(m[2], 10);
+    const r = rateBySize.get(`${lo}-${hi}`) || bilFyrirMidju(lo, hi);
+    if (r) { const k = `${Number(r.size_min_mm)}-${Number(r.size_max_mm)}`; opnar_staerdir[k] = (opnar_staerdir[k] || 0) + n; }
+  }
+
+  // ?drog=1 (04.12.2026) → hvernig vistuð drög mánaðarins teljast upp úr Ajour NÚNA, sama regla og sjálfvirka starfið
+  // (_gata-magn.js). `frosid` = ástæðan þegar þau eru ekki talin upp (send, reikningsfærð …). Les aðeins.
+  let drag = null;
+  if (klarad && qs.drog === '1') {
+    const nofn = encodeURIComponent(`(${[...new Set([worksite, ...ajourNames])].map(n => `"${n}"`).join(',')})`);
+    const rod = (await fetchAll('invoice_drafts', `select=*&worksite_name=in.${nofn}&work_month=eq.${encodeURIComponent(month)}&order=updated_at.desc.nullslast`).catch(() => []))[0];
+    if (rod) {
+      const metaLykill = encodeURIComponent(`draftinv|${rod.worksite_name}|${rod.work_month}`);
+      const meta = await fetchAll('krofur_yfirlit_meta', `select=sent,done,hidden,confirmed,wf_state&inv_key=eq.${metaLykill}`).catch(() => null);
+      const uppgjor = { holes, all_rates: allRates, opnar_staerdir };
+      const frosid = meta === null ? 'staða sendingar náðist ekki' : (G.frosid(rod, meta[0]) || (G.tomtSvar(rod, uppgjor) ? 'Ajour skilaði engum götum' : null));
+      drag = { id: rod.id, updated_at: rod.updated_at, frosid };
+      if (!frosid) {
+        const s = G.sameina(rod, uppgjor);
+        Object.assign(drag, { linur: s.linur, got: s.got, total: s.total, breytt: G.breytt(rod, s), got_adur: G.gatLinur(rod).reduce((a, m) => a + (Number(m.qty) || 0), 0) });
+      }
+    }
+  }
+
   return json(200, {
     worksite,
     month,
+    drag,
     ajour_projects: ajourNames,
     rate_scope: rateScope || 'generic',
     klarad,
     holes,
+    aunnid: aunnidOut,
     all_rates: allRates,
     by_day: byDay,
     opnar: Object.entries(opnar).map(([group, stakar]) => ({ group, stakar })),
+    opnar_staerdir,
     ferskleiki: { last_import: (nyjast[0] || {}).imported_at || null, last_registration: (seinast[0] || {}).execution_date || null, last_sync: (syncInfo && syncInfo.synced_at) || null },
     unmapped,
     samraemt,
@@ -217,3 +284,6 @@ function json(statusCode, payload) {
   return resp(statusCode, JSON.stringify(payload), { 'content-type': 'application/json', ...cors() });
 }
 function resp(statusCode, body, headers) { return { statusCode, headers, body }; }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'gata-uppgjor' }); }

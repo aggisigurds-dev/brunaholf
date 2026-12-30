@@ -338,10 +338,6 @@ const SKRA = [
   { id: 'l:payday', heiti: 'Payday client secret', hvar: 'Netlify env — PAYDAY_CLIENT_ID/SECRET',
     opnar: 'Reikninga og kröfur beggja félaga', endurnyja: 'Payday → stillingar → API-aðgangur.',
     slod: 'https://app.payday.is', env: 'PAYDAY_CLIENT_SECRET', bil_dagar: 365 },
-  { id: 'l:dkplus', heiti: 'dkPlus (bókhald/reikningar)', hvar: 'Netlify env — DKPLUS_API_KEY + DKPLUS_COMPANY',
-    opnar: 'Reikningagerð Slökkvitækja í dkPlus — token-skipti (POST /api/v1/Token) og sölureikningar/kröfur gegnum /api/dkplus*.',
-    endurnyja: 'dkPlus → API-aðgangur → nýr auðkennislykill; uppfæra DKPLUS_API_KEY í Netlify env og keyra deploy.',
-    slod: 'https://api.dkplus.is/swagger', env: 'DKPLUS_API_KEY', bil_dagar: 365 },
   { id: 'l:timavera', heiti: 'Tímavera API-lykill', hvar: 'Gagnagrunnur (app_kv) — límdur inn í Bakendi',
     opnar: 'Vinnufærslur', endurnyja: 'Tímavera sendir nýjan lykil í tölvupósti (1Password-hlekkur). Líma inn í Bakendi-kortið „🕒 Tímavera API".',
     slod: '/#bakendi', bil_dagar: 365 },
@@ -466,3 +462,6 @@ function resp(code, body, headers) { return { statusCode: code, headers: headers
 function json(code, obj) {
   return resp(code, JSON.stringify(obj), Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, cors()));
 }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'kerfisheilsa' }); }
