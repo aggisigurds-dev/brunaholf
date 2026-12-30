@@ -157,7 +157,7 @@ exports.handler = async (event) => {
       const radir = new Map();
       for (const raw of med) {
         const r = mapInvoice(raw);
-        if (r && r.tilvisun && Array.isArray(raw.lines)) radir.set(r.tilvisun, { tilvisun: r.tilvisun, payday_uuid: r.payday_uuid, linur: mapLinur(raw.lines), updated_at: now });
+        if (r && r.tilvisun && Array.isArray(raw.lines)) radir.set(r.tilvisun, { tilvisun: r.tilvisun, payday_uuid: r.payday_uuid, linur: mapLinur(raw.lines), verk: mapVerk(raw), updated_at: now });
       }
       if (med.length && !radir.size) throw new Error('engar línur í svari Payday');
       if (radir.size) {
@@ -302,6 +302,12 @@ function mapLinur(lines) {
     .filter((l) => l.lysing || l.ath);
 }
 
+// Verkið sem reikningurinn er fyrir: „Vegna …“ í lýsingu Payday, annars tilvísunin. Aðeins texti til birtingar, aldrei auðkenni.
+function mapVerk(raw) {
+  const m = String(raw.description || '').match(/^[ \t]*Vegna[ \t]+(.+)$/im);
+  return (m ? m[1] : String(raw.reference || '')).trim().slice(0, 200) || null;
+}
+
 function mapInvoice(raw) {
   if (!raw || typeof raw !== 'object') return null;
   // Try a wide range of field names — Payday's exact shape varies and we want
@@ -436,6 +442,8 @@ function isoDate(v) {
 
 // 16.10.2026: payday-invoice-pdf.js endurnýtir tókann (sama app_kv-skyndiminni) og slóðirnar.
 exports.getAccessToken = getAccessToken;
+exports.mapVerk = mapVerk;
+exports.mapLinur = mapLinur;
 exports.API_BASE = API_BASE;
 exports.API_VERSION = API_VERSION;
 

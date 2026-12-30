@@ -5,6 +5,7 @@ create table if not exists public.payday_linur (
   linur jsonb not null default '[]'::jsonb,
   updated_at timestamptz not null default now()
 );
+alter table public.payday_linur add column if not exists verk text;
 alter table public.payday_linur enable row level security;
 revoke all on public.payday_linur from anon, authenticated;
 grant select, insert, update on public.payday_linur to service_role;

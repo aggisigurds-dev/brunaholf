@@ -151,7 +151,12 @@ exports.handler = async (event) => {
       const r = await allt('invoices', 'select=id,tilvisun,customer_name,kt_greidanda,utgafudagur,gjalddagi,hofudstoll,upphaed_total,status,greidsla_date,source,worksite_match&or=(utgafudagur.gte.' + fra + ',and(utgafudagur.is.null,gjalddagi.gte.' + fra + '))&or=(utgafudagur.lte.' + til + ',and(utgafudagur.is.null,gjalddagi.lte.' + (ar + 1) + '-01-31))&order=id.asc');
       const ut = H.reikningarAr(ar, r);
       H.festaBhSkjol(ut.radir, await bhSkjol(ut.radir.map((x) => x.id)));
-      await festaVorur(ut, async () => (await allt('payday_linur', 'select=tilvisun,linur&order=tilvisun.asc')).map((l) => [String(l.tilvisun), l.linur || []]), (x) => String(x.tilvisun));
+      await festaVorur(ut, async () => {
+        const linur = await allt('payday_linur', 'select=tilvisun,linur,verk&order=tilvisun.asc');
+        const verk = new Map(linur.map((l) => [String(l.tilvisun), l.verk]));
+        for (const x of ut.radir) x.verkstadur = verk.get(String(x.tilvisun)) || x.verkstadur;
+        return linur.map((l) => [String(l.tilvisun), l.linur || []]);
+      }, (x) => String(x.tilvisun));
       return B.json(200, Object.assign({ tafla: 'reikningar', ar, felag: 'brunaholf' }, ut));
     }
     return B.json(400, { error: 'Óþekkt tafla' });

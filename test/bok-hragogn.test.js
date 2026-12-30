@@ -151,3 +151,11 @@ test('vorutexti: sama vara lögð saman, afsláttartexti af, magn 1 sleppt, alla
   assert.strictEqual(vorutexti([{ desc: 'Skil', qty: -3 }]), '−3 × Skil');
   assert.strictEqual(vorutexti(null), '');
 });
+
+test('payday-pull: verk úr „Vegna …“ í lýsingu, annars tilvísun; línur í réttri röð', () => {
+  const { mapVerk, mapLinur } = require('../netlify/functions/payday-pull');
+  assert.strictEqual(mapVerk({ reference: '123', description: 'Sjá fylgiskjöl\n\nVegna 123, Prófgata 1 \n' }), '123, Prófgata 1');
+  assert.strictEqual(mapVerk({ reference: 'Prófgata 2', description: 'Sjá fylgiskjöl' }), 'Prófgata 2');
+  assert.strictEqual(mapVerk({}), null);
+  assert.deepStrictEqual(mapLinur([{ position: 2, description: 'B', quantity: 1 }, { position: 1, description: 'A', quantity: 2 }, { position: 3 }]).map((l) => l.lysing), ['A', 'B']);
+});

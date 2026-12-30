@@ -42,7 +42,7 @@ global.fetch = async (url) => {
   sott.push(u);
   let body = [];
   if (u.includes('/payday_linur?') && linuVilla) return { ok: false, status: 500, headers: { get: () => null }, text: async () => 'bilað', json: async () => ({}) };
-  if (u.includes('/payday_linur?')) body = [{ tilvisun: '901', linur: [{ lysing: 'Kragi 55mm', magn: 6 }] }];
+  if (u.includes('/payday_linur?')) body = [{ tilvisun: '901', linur: [{ lysing: 'Kragi 55mm', magn: 6 }], verk: 'Prófgata 1' }];
   if (u.includes('/payday_invoices_slokk?')) body = SVAR_SLOKK;
   else if (u.includes('/invoices?')) body = SVAR_BH;
   else if (u.includes('/payday_skjol?')) body = SVAR_SKJOL;
@@ -112,6 +112,7 @@ test('Hrágagna-viðmótið sýnir Payday-töflu Slökkvitækja og sendir felag'
 test('vörulínur Brunahólfs fylgja reikningnum; náist þær ekki standa upphæðirnar og svarið segir frá', async () => {
   let j = JSON.parse((await kalla({ tafla: 'reikningar', ar: '2026', felag: 'brunaholf' })).body);
   assert.strictEqual(j.radir[0].vorur, '6 × Kragi 55mm');
+  assert.strictEqual(j.radir[0].verkstadur, 'Prófgata 1');
   linuVilla = true;
   const svar = await kalla({ tafla: 'reikningar', ar: '2026', felag: 'brunaholf' });
   linuVilla = false;
