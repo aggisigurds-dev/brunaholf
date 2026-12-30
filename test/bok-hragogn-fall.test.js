@@ -35,14 +35,14 @@ const SVAR_DOCS = [
 const SVAR_PAIRS = [{ solur_id: 1670, report_doc_id: 14290, invoice_doc_id: 14291, service_type: 'brunakerfi' }];
 
 const sott = [];
-let linuVilla = false;
+let linuVilla = false, efni = null;
 const fyrri = global.fetch;
 global.fetch = async (url) => {
   const u = decodeURIComponent(String(url));
   sott.push(u);
   let body = [];
   if (u.includes('/payday_linur?') && linuVilla) return { ok: false, status: 500, headers: { get: () => null }, text: async () => 'bilað', json: async () => ({}) };
-  if (u.includes('/payday_linur?')) body = [{ tilvisun: '901', linur: [{ lysing: 'Kragi 55mm', magn: 6 }], verk: 'Prófgata 1' }];
+  if (u.includes('/payday_linur?')) body = [{ tilvisun: '901', linur: [{ lysing: 'Kragi 55mm', magn: 6 }], verk: 'Prófgata 1', efnislisti: efni }];
   if (u.includes('/payday_invoices_slokk?')) body = SVAR_SLOKK;
   else if (u.includes('/invoices?')) body = SVAR_BH;
   else if (u.includes('/payday_skjol?')) body = SVAR_SKJOL;
@@ -113,6 +113,10 @@ test('vörulínur Brunahólfs fylgja reikningnum; náist þær ekki standa upph�
   let j = JSON.parse((await kalla({ tafla: 'reikningar', ar: '2026', felag: 'brunaholf' })).body);
   assert.strictEqual(j.radir[0].vorur, '6 × Kragi 55mm');
   assert.strictEqual(j.radir[0].verkstadur, 'Prófgata 1');
+  efni = [{ lysing: 'Dagvinna', magn: 8.5, eining: 'klst' }, { lysing: 'Kítti', magn: 3 }];
+  j = JSON.parse((await kalla({ tafla: 'reikningar', ar: '2026', felag: 'brunaholf' })).body);
+  assert.strictEqual(j.radir[0].vorur, 'Dagvinna 8,5 klst · 3 × Kítti');
+  efni = null;
   linuVilla = true;
   const svar = await kalla({ tafla: 'reikningar', ar: '2026', felag: 'brunaholf' });
   linuVilla = false;

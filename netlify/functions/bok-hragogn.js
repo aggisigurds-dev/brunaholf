@@ -152,10 +152,10 @@ exports.handler = async (event) => {
       const ut = H.reikningarAr(ar, r);
       H.festaBhSkjol(ut.radir, await bhSkjol(ut.radir.map((x) => x.id)));
       await festaVorur(ut, async () => {
-        const linur = await allt('payday_linur', 'select=tilvisun,linur,verk&order=tilvisun.asc');
+        const linur = await allt('payday_linur', 'select=tilvisun,linur,verk,efnislisti&order=tilvisun.asc');
         const verk = new Map(linur.map((l) => [String(l.tilvisun), l.verk]));
         for (const x of ut.radir) x.verkstadur = verk.get(String(x.tilvisun)) || x.verkstadur;
-        return linur.map((l) => [String(l.tilvisun), l.linur || []]);
+        return linur.map((l) => [String(l.tilvisun), (l.efnislisti && l.efnislisti.length ? l.efnislisti : l.linur) || []]);
       }, (x) => String(x.tilvisun));
       return B.json(200, Object.assign({ tafla: 'reikningar', ar, felag: 'brunaholf' }, ut));
     }

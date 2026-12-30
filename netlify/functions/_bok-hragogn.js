@@ -213,13 +213,14 @@ function festaSlokkSkjol(radir, gogn, supabaseUrl, lykill) {
 // Hvað var selt, í einum streng: „2 × Duft 2 kg · Veggfesting“. Sama vara á fleiri línum er lögð saman; afsláttartexti línunnar er tekinn af.
 // Tekur línur úr solur (desc/qty), reikningslinur (lysing/magn) og payday_linur (lysing/ath/magn). Aðeins til birtingar.
 function vorutexti(linur) {
-  const m = new Map();
+  const m = new Map(), klst = new Set();
   for (const l of Array.isArray(linur) ? linur : []) {
     if (!l) continue;
     const heiti = String(l.desc || l.lysing || l.ath || '').replace(/\s*·\s*[−-]\s*\d+(?:[.,]\d+)?\s*%\s*afsl\.?/gi, '').replace(/\s+/g, ' ').trim();
+    if (heiti && l.eining === 'klst') klst.add(heiti);
     if (heiti) m.set(heiti, (m.get(heiti) || 0) + tala(l.qty != null ? l.qty : l.magn));
   }
-  return [...m].map(([h, n]) => { const x = Math.round(n * 100) / 100; return (x && x !== 1 ? String(x).replace('.', ',').replace('-', '−') + ' × ' : '') + h; }).join(' · ').slice(0, 1500);
+  return [...m].map(([h, n]) => { const x = Math.round(n * 100) / 100; if (klst.has(h)) return h + ' ' + String(x).replace('.', ',') + ' klst'; return (x && x !== 1 ? String(x).replace('.', ',').replace('-', '−') + ' × ' : '') + h; }).join(' · ').slice(0, 1500);
 }
 
 module.exports = { vorutexti, flokkaSolu, solurAr, stolpiAr, teyaAr, bankiAr, reikningarAr, paydaySlokkAr, festaBhSkjol, festaSlokkSkjol, skjalNafn, opinberSlod, APP_FRA, VSK };
