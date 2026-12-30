@@ -1162,10 +1162,12 @@ felldar saman — sbr. árekstrarviðvörunina sem eitt þeirra bar. Hvert atri�
   ALIAS-töflu beinisins né í `index.html`. **Endurheimt sem BÍÐUR eftir að elementið
   birtist er eilíf bið; smiðurinn (`switchView`, eða nav-hnappurinn) verður að vera
   kallaður.**
-- **Deep-linkar milli appa: merge-röð skiptir máli.** Öpp-flís sem opnar
+- **Deep-linkar milli appa: birtingarröð skiptir máli.** Öpp-flís sem opnar
   `https://brunaholf.netlify.app/?embed=1#<flipi>` bendir á PRODUCTION. Sé flipinn
-  ómergaður fellur `applyDeepLinkTab()` ÞÖGULT á sjálfgefna flipann — engin villa,
-  bara röng síða. **Mergaðu ALLTAF mark-flipann á undan flísinni sem tengir í hann.**
+  ekki kominn í loftið situr `applyDeepLinkTab()` ÞÖGULT á sjálfgefna flipanum — engin villa,
+  bara röng síða. **Sameinaðu OG birtu mark-flipann á undan flísinni sem tengir í hann:**
+  frá 07.09.2026 birtir merge eitt og sér ekkert (birtingarreglan í CLAUDE.md), svo sameinaður
+  flipi getur enn vantað í loftinu.
 - **jarvis.html: ÞRJÁR skrár sem stemma EKKI sjálfkrafa saman** — raddirnar
   (`js/jarvis-voice.js` AGENTS), sviðin (`netlify/functions/svid-status.js` SVID) og
   roster-HTML-ið. Nýtt svið = **6 snertifletir** (AGENTS-rödd · SVID-færsla · safnari ·
