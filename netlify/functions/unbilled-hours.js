@@ -126,7 +126,7 @@ async function aggregateInCode(){
 
   // Add total Tímavera hours per worksite (for the equation top of Vinnustofa)
   const [te, aliases] = await Promise.all([
-    fetchAll('timavera_entries', 'select=project,hours,date&date=gte.2025-09-01'),
+    fetchAll('timavera_entries', 'select=project,hours,date&date=gte.2025-09-01&order=id.asc'),
     fetchAll('project_aliases', 'select=alias,canonical_name'),
   ]);
   const aliasMap = new Map(aliases.map(a => [a.alias, a.canonical_name]));
@@ -214,3 +214,6 @@ function json(statusCode, payload) {
   return resp(statusCode, JSON.stringify(payload), { 'content-type': 'application/json', ...cors() });
 }
 function resp(statusCode, body, headers) { return { statusCode, headers, body }; }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'unbilled-hours' }); }

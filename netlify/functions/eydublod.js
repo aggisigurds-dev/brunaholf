@@ -27,6 +27,7 @@ const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const BUCKET = 'eydublod';
 const TABLE = 'eydublod_skjol';
+const encPath = (p) => p.split('/').map(encodeURIComponent).join('/');
 
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return resp(204, '', cors());
@@ -41,6 +42,9 @@ exports.handler = async (event) => {
 
       if (body.action === 'delete') return await del(body);
       if (body.action === 'confirm') return await confirm_(body);
+      if (body.action === 'attach_url') return await attachUrl(body);
+      if (body.action === 'attach_done') return await attachDone(body);
+      if (body.action === 'detach') return await detach(body);
       return await save(body);                       // sjálfgefið: vista
     }
     return json(405, { error: 'GET eða POST' });
@@ -86,11 +90,13 @@ async function save(body) {
   // Ný útgáfa á sama skjali ef skjal_id fylgir, annars nýtt skjal.
   let skjal_id = String(body.skjal_id || '').trim();
   let utgafa = 1;
+  let vidhengiSannleikur = null;     // viðhengi nýjustu útgáfu á þjóninum ráða (ritill með gamla stöðu má ekki týna eða endurvekja viðhengi)
   if (skjal_id) {
     const prev = await sbAll(
-      `${SUPABASE_URL}/rest/v1/${TABLE}?select=utgafa&skjal_id=eq.${encodeURIComponent(skjal_id)}` +
+      `${SUPABASE_URL}/rest/v1/${TABLE}?select=utgafa,gogn&skjal_id=eq.${encodeURIComponent(skjal_id)}` +
       `&order=utgafa.desc&limit=1`);
     utgafa = (prev[0] && prev[0].utgafa ? prev[0].utgafa : 0) + 1;
+    if (prev[0] && prev[0].gogn) vidhengiSannleikur = Array.isArray(prev[0].gogn._vidhengi) ? prev[0].gogn._vidhengi : [];
   } else {
     skjal_id = randomUuid();
   }
@@ -103,7 +109,7 @@ async function save(body) {
   // Hver útgáfa fær sinn eigin hlut — ekkert skrifast yfir.
   const storage_path = `${form_id}/${slug}-${skjal_id.slice(0, 8)}-v${utgafa}.pdf`;
 
-  const up = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${encodeURI(storage_path)}`, {
+  const up = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${encPath(storage_path)}`, {
     method: 'POST',
     headers: {
       apikey: SUPABASE_KEY,
@@ -117,14 +123,14 @@ async function save(body) {
   if (!up.ok) return json(up.status, { error: `Storage upload ${up.status}: ${(await up.text()).slice(0, 300)}` });
 
   const public_url =
-    `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${encodeURI(storage_path)}?v=${Date.now()}`;
+    `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${encPath(storage_path)}?v=${Date.now()}`;
 
   const row = {
     skjal_id, utgafa, form_id,
     titill: str(body.titill),
     stadur: str(body.stadur),
     dagsetning: body.dagsetning || null,
-    gogn: body.gogn && typeof body.gogn === 'object' ? body.gogn : {},
+    gogn: Object.assign({}, body.gogn && typeof body.gogn === 'object' ? body.gogn : {}, vidhengiSannleikur ? { _vidhengi: vidhengiSannleikur } : {}),
     skra_nafn: str(body.fileName),
     storage_path, public_url,
     created_by: str(body.created_by),
@@ -173,19 +179,114 @@ async function confirm_(body) {
   return json(200, { ok: true, id, stadfest_at: at });
 }
 
+/* ── Viðhengi (t.d. Ajour-skýrsla) ───────────────────────────────────────
+   Skráin fer BEINT í Supabase Storage um undirritaða slóð (Netlify-föll taka í mesta lagi ~6 MB og
+   Ajour-skýrslur eru ~9 MB). Skráin sjálf er svo skráð í gogn._vidhengi á þeirri útgáfu sem hún er fest við.
+     attach_url  {id, fileName}            → { upload_url, path, public_url }
+     attach_done {id, path, name, size}    → bætir við gogn._vidhengi
+     detach      {id, path}                → fjarlægir af lista og eyðir skránni                       */
+async function rowById(id) {
+  const rows = await sbAll(
+    `${SUPABASE_URL}/rest/v1/${TABLE}?select=id,skjal_id,utgafa,form_id,gogn&id=eq.${encodeURIComponent(id)}`);
+  return rows[0] || null;
+}
+async function patchGogn(id, gogn) {
+  return fetch(`${SUPABASE_URL}/rest/v1/${TABLE}?id=eq.${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify({ gogn }),
+  });
+}
+const publicUrlOf = (p) => `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${encPath(p)}`;
+
+async function attachUrl(body) {
+  const row = await rowById(String(body.id || '').trim());
+  if (!row) return json(404, { error: 'Skjal fannst ekki' });
+  const safeName = String(body.fileName || 'vidhengi')
+    .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9._-]+/g, '_').slice(-80) || 'vidhengi';
+  const path = `${row.form_id}/vidhengi/${String(row.skjal_id).slice(0, 8)}-v${row.utgafa}-${Date.now()}-${safeName}`;
+  const r = await fetch(`${SUPABASE_URL}/storage/v1/object/upload/sign/${BUCKET}/${encPath(path)}`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
+    body: '{}',
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.url) return json(r.status || 502, { error: `Undirrituð slóð brást: ${JSON.stringify(j).slice(0, 200)}` });
+  const upload_url = /^https?:/.test(j.url) ? j.url : `${SUPABASE_URL}/storage/v1${j.url}`;
+  return json(200, { ok: true, upload_url, path, public_url: publicUrlOf(path) });
+}
+
+async function attachDone(body) {
+  const row = await rowById(String(body.id || '').trim());
+  if (!row) return json(404, { error: 'Skjal fannst ekki' });
+  const path = String(body.path || '');
+  if (!path.startsWith(`${row.form_id}/vidhengi/`)) return json(400, { error: 'Röng slóð' });
+  // Viðhengi tilheyra SKJALINU, ekki einni útgáfu: bætt við allar útgáfur (annars hvarf viðhengi sem fest var við gamla útgáfu af listanum).
+  const entry = { nafn: str(body.name) || path.split('/').pop(), path, url: publicUrlOf(path), staerd: Number(body.size) || null, at: new Date().toISOString() };
+  const syst = await sbAll(`${SUPABASE_URL}/rest/v1/${TABLE}?select=id,gogn&skjal_id=eq.${encodeURIComponent(row.skjal_id)}`);
+  let list = [];
+  for (const sr of syst) {
+    const g = Object.assign({}, sr.gogn || {});
+    const had = Array.isArray(g._vidhengi) ? g._vidhengi.slice() : [];
+    if (!had.some((v) => v.path === path)) {
+      had.push(entry); g._vidhengi = had;
+      const pr = await patchGogn(sr.id, g);
+      if (!pr.ok) return json(pr.status, { error: (await pr.text()).slice(0, 300) });
+    }
+    if (sr.id === row.id) list = had;
+  }
+  return json(200, { ok: true, id: row.id, vidhengi: list });
+}
+
+async function detach(body) {
+  const row = await rowById(String(body.id || '').trim());
+  if (!row) return json(404, { error: 'Skjal fannst ekki' });
+  const path = String(body.path || '');
+  // Ný útgáfa afritar viðhengjalistann, svo skráin er fjarlægð af ÖLLUM útgáfum skjalsins (annars vísaði sú nýja í eydda skrá).
+  const syst = await sbAll(`${SUPABASE_URL}/rest/v1/${TABLE}?select=id,gogn&skjal_id=eq.${encodeURIComponent(row.skjal_id)}`);
+  let list = [];
+  for (const sr of syst) {
+    const g = Object.assign({}, sr.gogn || {});
+    const had = Array.isArray(g._vidhengi) ? g._vidhengi : [];
+    const nu = had.filter((v) => v.path !== path);
+    if (nu.length === had.length) continue;
+    g._vidhengi = nu;
+    const pr = await patchGogn(sr.id, g);
+    if (!pr.ok) return json(pr.status, { error: (await pr.text()).slice(0, 300) });
+    if (sr.id === row.id) list = nu;
+  }
+  if (path.startsWith(`${row.form_id}/vidhengi/`)) {
+    await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${encPath(path)}`, {
+      method: 'DELETE', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+    }).catch(() => {});
+  }
+  return json(200, { ok: true, id: row.id, vidhengi: list });
+}
+
 /* ── Eyðing (ein útgáfa) ──────────────────────────────────────────────── */
 async function del(body) {
   const id = String(body.id || '').trim();
   if (!id) return json(400, { error: 'id vantar' });
 
   const rows = await sbAll(
-    `${SUPABASE_URL}/rest/v1/${TABLE}?select=id,storage_path&id=eq.${encodeURIComponent(id)}`);
+    `${SUPABASE_URL}/rest/v1/${TABLE}?select=id,skjal_id,storage_path,gogn&id=eq.${encodeURIComponent(id)}`);
   const row = rows[0];
   if (!row) return json(404, { error: 'Skjal fannst ekki' });
 
+  // Viðhengi fylgja útgáfunni, en ný útgáfa afritar listann og deilir skránum. Eyðum aðeins skrám sem engin önnur
+  // útgáfa sama skjals vísar í, svo eyðing eldri útgáfu taki aldrei viðhengi frá þeirri nýrri.
+  const adrar = await sbAll(`${SUPABASE_URL}/rest/v1/${TABLE}?select=id,gogn&skjal_id=eq.${encodeURIComponent(row.skjal_id)}`);
+  const notad = new Set();
+  adrar.filter((r) => r.id !== row.id).forEach((r) => ((r.gogn && r.gogn._vidhengi) || []).forEach((v) => { if (v && v.path) notad.add(v.path); }));
+  for (const v of ((row.gogn && row.gogn._vidhengi) || [])) {
+    if (v && v.path && !notad.has(v.path)) await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${encPath(v.path)}`, {
+      method: 'DELETE', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+    }).catch(() => {});
+  }
+
   if (row.storage_path) {
     // Skráin má vera farin nú þegar — það á ekki að stoppa eyðingu raðarinnar.
-    await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${encodeURI(row.storage_path)}`, {
+    await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${encPath(row.storage_path)}`, {
       method: 'DELETE',
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
     }).catch(() => {});
@@ -238,3 +339,6 @@ function json(statusCode, payload) {
   return resp(statusCode, JSON.stringify(payload), { 'content-type': 'application/json', ...cors() });
 }
 function resp(statusCode, body, headers) { return { statusCode, headers, body }; }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'eydublod' }); }

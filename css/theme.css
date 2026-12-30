@@ -1,229 +1,1384 @@
 /* ============================================================
-   BRUNAHÓLF — ÞEMAKERFI (hreint upphaf, 2026-08-11)
-   Kemur í stað theme-modern / theme-brunastal / themeToggle.
+   BRUNAHÓLF — ÞEMAKERFI „BOSS" (2026-09-03)
+   Svart stál · rjómapappír · gullmálmur. Mælt úr Claude Design
+   verkefninu „Slokkvitaeki mobile app design" → Kröfu yfirlit boss,
+   Fjármála-yfirlit boss, Vinnubók boss, Þjónustuborð boss v4.
+   Hönnunarkerfið (tokens, uppskriftir, síðu-fyrirmyndir) er vistað í
+   docs/design-boss/ — þetta skjal er útfærslan sem síðurnar hlaða.
 
    Uppbygging:
-     :root                → Gull (ljóst) = sjálfgefið, eina "alvöru" þemað
-     [data-theme="dark"]  → eitt dökkt þema, AÐEINS breytu-yfirskriftir
-   Engar per-þema component-reglur. Ef eitthvað lítur rangt út í dökku
-   er lausnin að laga component-inn til að nota breytu — ekki að bæta
-   við .theme-x reglu. Það var nákvæmlega meshið sem við erum að fjarlægja.
+     1. :root — gömlu breytunöfnin (--bg, --card, --ink, --gold …) eru
+        ÁFRAM til, endurstillt á boss-gildin, svo allir flipar sem nota
+        var(--…) skipta um lit sjálfkrafa.
+     2. Gull-uppskriftirnar fjórar (--gold-line / --gold-face /
+        --gold-side / --gold-coin) + band + text. ALDREI semja nýjan
+        gull-gradient — nota eina af þessum.
+     3. Dýptarhlutir (panel · strip · ivory key · obsidian key · gold key ·
+        well · slab · dark well). Einn skuggi per hlut.
+     4. .boss-* klasar — sameiginlegir hlutir (header, hliðarstika, panel,
+        plate, takkar, reitir, chip, LED, pin).
+     5. Hub-grunnstíll — .topbar/.sidebar/.tab-v/.card/töflur/takkar/chip/
+        form endurskinnað á boss.
+     6. Kröfu yfirlit (.kyf- og .ky- klasar) sérstíll.
 
-   Fontar (bæta í Google Fonts <link>):
-     family=Playfair+Display:wght@600;700
-     family=IBM+Plex+Sans:wght@400;500;600
+   Fontar (Google Fonts <link>):
+     family=Playfair+Display:wght@700;800
+     family=IBM+Plex+Mono:wght@500;600
+   Meginmál er kerfisletur (system-ui) — samkvæmt hönnuninni.
    ============================================================ */
 
 :root{
-  /* --- grunnflötur --- */
-  --bg:#f6f4f0;
-  --bg-2:#efece5;
+  /* --- grunnflötur (pappír) --- */
+  --bg:#f4f1ea;
+  --bg-2:#ece7dc;
   --card:#ffffff;
   --card-bg:#ffffff;
-  --input-bg:#faf9f5;
-  --tbl-header:#faf9f5;
-  --header-bg:#faf9f5;
+  --input-bg:#f6f3ec;
+  --tbl-header:#faf8f4;
+  --header-bg:#faf8f4;
 
   /* --- línur --- */
-  --line:#e5e0d6;
-  --line-2:#d9d4c9;
-  --border:#e5e0d6;
+  --line:#e6e1d6;          /* raðaskil */
+  --line-2:#d9d3c6;        /* panel-skil */
+  --border:#cfc8b9;        /* panel-rammi */
+  --edge:#c9c2b3;          /* takka/reita-rammi */
+  --edge-deep:#a89f8c;     /* neðri kantur takka */
 
   /* --- texti --- */
-  --ink:#16222f;
-  --ink-2:#2c3a49;
-  --text:#16222f;
-  --muted:#5f6b78;
-  --muted-2:#8b95a1;
-  --text-dim:#8b95a1;
+  --ink:#161513;
+  --ink-2:#4a463f;
+  --text:#161513;
+  --muted:#5f594e;         /* ≥ 5.4:1 á rjóma/gráum flötum — gólf fyrir gagnatexta */
+  --muted-2:#656056;       /* placeholders og dauf texti; ≥ 4.9:1 á ljósum flötum */
+  --text-dim:#5f594e;      /* sama gólf og --muted */
+  --on-dark:#f4f1ea;
+  --on-dark-soft:#c8c1b1;
+  --on-dark-mute:#b0a898;  /* ≥ 6.2:1 á svörtu stáli, líka á #2a2823 */
 
-  /* --- navy (topbar, sidebar, primary takkar) --- */
-  --navy:#2a2723;
-  --navy-2:#38332c;
-  --navy-dark:#1a1714;
+  /* --- svart stál (umgjörð: topbar, hliðarstika, dökk spjöld) --- */
+  --black-950:#050505; --black-900:#0a0a09; --black-800:#0f0f0e;
+  --black-700:#161513; --black-600:#1c1b18; --black-500:#23211e;
+  --black-400:#2a2823; --black-300:#3a3732; --black-200:#4a463f;
+  --navy:#161513;
+  --navy-2:#2a2823;
+  --navy-dark:#0a0a09;
 
-  /* --- accentar --- */
-  --gold:#c9a45c;          /* virkur flipi, labels, áherslur */
-  --gold-deep:#b48d4c;     /* hover + gulur texti á ljósu */
-  --accent:#b48d4c;
+  /* --- gull (heilir litir — aðeins í uppskriftum eða sem texti) --- */
+  --gold-100:#fff3b0; --gold-200:#f5d76e; --gold-300:#e8cb7a; --gold-400:#d9b25a;
+  --gold-500:#c9a54a; --gold-600:#b8892e; --gold-700:#a87b1f; --gold-800:#8f6a1c;
+  --gold-900:#5a4410; --gold-950:#3e2c06;
+  --gold:#c9a54a;          /* gull sem litur (LED, kicker á dökku) */
+  --gold-deep:#7a5a12;     /* gull sem TEXTI á rjóma (≥ 5.6:1) */
+  --gold-ink:#7a5a12;
+  --accent:#b8892e;
   --ember:#ff4a17;         /* lógó-logi. AÐEINS lógó. */
 
-  /* --- merkingarlitir --- */
-  --red:#a8442c;           /* ógreitt / villa */
-  --red-2:#c25a3e;
-  --red-dark:#7c2f1d;
-  --green:#2e7d43;         /* greitt / staðfest */
-  --blue:#b48d4c;
-  --warn:#8a6a1f;          /* ósent / bíður */
-  --warn-bg:#f6efdd;
-  --red-bg:#f7ece8;
-  --green-bg:#e9f4ec;
-  --info-bg:rgba(180,141,76,.08);
+  /* --- merkingarlitir: málning á efnið, aldrei efni --- */
+  --red:#b5522a;           /* terra: ógreitt / gjaldfallið */
+  --red-2:#c9673f;
+  --red-dark:#8a3d1e;
+  --green:#2f7a4a;
+  --green-lit:#4fc47a;     /* LED á dökku */
+  --blue:#5980a6;          /* stálblár: vistað / í vinnslu — FLÖTUR og rammi, ekki texti á ljósu (3,8:1) */
+  --blue-text:#3d6488;     /* stálblár sem TEXTI á ljósu: ≥ 5:1 á rjóma og --blue-bg */
+  --blue-deep:#2a4763;
+  --warn:#7a5a12;          /* ósent / bíður (gull-blek) */
+  --warn-bg:#fdf6e8;
+  --warn-line:#e2c887;
+  --red-bg:#fdeceb;
+  --red-line:#f4c9c4;
+  --green-bg:#e7f7ee;
+  --green-line:#bfe8d1;
+  --info-bg:#fbf4e3;       /* valin röð / gull-blær */
+  --blue-bg:#eef4fb;
 
   /* --- ástand --- */
-  --row-hover:#faf9f6;
-  --hover:#f1efe9;
+  --row-hover:#faf8f4;
+  --hover:#f1ede4;
+  --selected:#fbf4e3;
 
-  /* --- form --- */
-  --radius:6px;
-  --radius-sm:4px;
-  --shadow-sm:0 1px 2px rgba(22,34,47,.04);
-  --shadow:0 1px 3px rgba(22,34,47,.05);
-  --shadow-lg:0 4px 18px rgba(22,34,47,.08);
-  --shadow-red:0 2px 10px rgba(168,68,44,.18);
+  /* --- form / rúmfræði --- */
+  --radius-xs:2px;         /* plötur, chips */
+  --radius-sm:4px;         /* takkar, reitir, KPI */
+  --radius:5px;            /* panel, dökk spjöld */
+  --radius-pill:14px;
+  --header-h:78px;
+  --sidebar-w:196px;
+  --btn-h:36px; --btn-h-sm:30px; --btn-h-lg:42px; --field-h:36px;
+
+  /* --- skuggar (gömlu nöfnin → boss-hlutir) --- */
+  --shadow-sm:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.6),inset 0 -1px 0 rgba(22,21,19,.06),0 1px 2px rgba(22,21,19,.1),0 6px 10px -6px rgba(22,21,19,.18),0 18px 36px -18px rgba(22,21,19,.4);
+  --shadow:var(--shadow-sm);
+  --shadow-lg:0 2px 0 #000,0 20px 40px -14px rgba(0,0,0,.85);
+  --shadow-red:0 2px 10px rgba(181,82,42,.22);
 
   /* --- týpógrafía --- */
-  --font-ui:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --font-ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --font-display:'Playfair Display',Georgia,serif;
-  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+  --font-mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --text-h1:44px; --text-kpi:30px; --text-panel:20px; --text-card:19px;
+  --text-body:13px; --text-data:12.5px; --text-meta:11.5px; --text-mono:11px; --text-label:10px;
+  --tracking-label:.14em; --tracking-wide:.2em; --tracking-tight:-.02em;
+
+  /* ── 2. GULL-UPPSKRIFTIRNAR ─────────────────────────────────── */
+  /* Þunnar línur: header-hárlína, topplínur, kicker, hliðarstiku-fótur */
+  --gold-line:linear-gradient(90deg,#7a5a12 0%,#c9a54a 18%,#f5d76e 38%,#fff3b0 47%,#f5d76e 56%,#c9a54a 78%,#7a5a12 100%);
+  /* Takka-/plötu-/chip-flötur: spegilsveipur + burstaður kornaskuggi + bronsbúkur */
+  --gold-face:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.55) 45%,rgba(255,255,255,0) 52%),repeating-linear-gradient(180deg,rgba(255,255,255,.08) 0 1px,rgba(0,0,0,0) 1px 3px),linear-gradient(180deg,#f3dc95 0%,#d9b25a 14%,#b8892e 46%,#8f6a1c 52%,#a87b1f 74%,#cfa54a 92%,#e8cb7a 100%);
+  /* Virk nav-lína / sýnarofi: sama smíð, hljóðlátari sveipur */
+  --gold-side:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.4) 46%,rgba(255,255,255,0) 54%),repeating-linear-gradient(180deg,rgba(255,255,255,.07) 0 1px,rgba(0,0,0,0) 1px 3px),linear-gradient(180deg,#e8cb7a 0%,#c9a54a 45%,#9c7422 55%,#b8892e 100%);
+  /* Medalían: rennibekkjar-korn yfir lýstri kúlu */
+  --gold-coin:repeating-conic-gradient(from 0deg,rgba(255,255,255,.09) 0 1.5deg,rgba(0,0,0,0) 1.5deg 4deg),radial-gradient(circle at 32% 28%,#fff3d0 0%,#e8cb7a 16%,#b8892e 46%,#7a5a12 76%,#3e2c06 100%);
+  /* Header-bandið (4px): burstað korn yfir mettuðum 24k búk */
+  --gold-band:repeating-linear-gradient(90deg,rgba(255,255,255,.12) 0 1px,rgba(0,0,0,0) 1px 4px),linear-gradient(90deg,#5a4410 0%,#c9a54a 12%,#f5d76e 24%,#fff3b0 30%,#d4a92a 44%,#f5d76e 60%,#fff3b0 68%,#c9a54a 84%,#5a4410 100%);
+  /* Gull-texti (wordmark, hetjutala) — background-clip:text */
+  --gold-text:linear-gradient(180deg,#f7e6b8 0%,#e8cb7a 28%,#b8892e 52%,#8f6a1c 66%,#d9b25a 100%);
+  /* Plata (01 · CG-01): hljóðlátari flötur en takki */
+  --gold-plate:linear-gradient(115deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.6) 48%,rgba(255,255,255,0) 56%),linear-gradient(180deg,#f0d78a,#c9a54a 60%,#a87b1f);
+  --gold-bevel-border:1px solid #5a4410;
+  --gold-bevel-top:#f7e6b8;
+  --gold-bevel-bottom:#2e2004;
+  --gold-bevel-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 3px rgba(60,40,0,.45),0 3px 6px rgba(22,21,19,.45),0 0 12px rgba(184,137,46,.35);
+  --gold-bevel-shadow-lg:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -3px 4px rgba(60,40,0,.5),0 4px 10px rgba(0,0,0,.65),0 0 18px rgba(184,137,46,.4);
+  --gold-glow:0 0 6px rgba(240,215,138,.9),0 0 18px rgba(240,215,138,.45),0 0 32px rgba(226,196,111,.25);
+
+  /* ── 3. DÝPTARHLUTIR — ein uppskrift á hlut ─────────────────── */
+  --page-bg:radial-gradient(ellipse at 50% 0%,#faf8f3 0%,#f4f1ea 55%,#ece7dc 100%);
+  --panel-bg:linear-gradient(180deg,#ffffff 0%,#fbf9f5 100%);
+  --panel-shadow:var(--shadow-sm);
+  --strip-bg:linear-gradient(180deg,#faf8f4,#f1ede4);
+  --strip-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.7);
+  --key-bg:linear-gradient(180deg,#ffffff,#f1ede4);
+  --key-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(22,21,19,.18),0 2px 0 rgba(22,21,19,.06);
+  --well-bg:linear-gradient(180deg,#f1ede4,#ffffff 55%);
+  --well-shadow:inset 0 2px 4px rgba(22,21,19,.12),inset 0 0 0 1px rgba(255,255,255,.8),0 1px 0 #fff;
+  --obsidian-bg:linear-gradient(180deg,#3a3732 0%,#23211e 50%,#161513 51%,#1d1b18 100%);
+  --obsidian-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(0,0,0,.6),0 3px 6px rgba(22,21,19,.45),0 1px 0 rgba(255,255,255,.5);
+  --obsidian-soft-bg:linear-gradient(180deg,#33302b,#1c1b18 50%,#141312 51%,#1a1917);
+  --slab-bg:linear-gradient(160deg,#26241f 0%,#151412 40%,#0c0c0b 100%);
+  --slab-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(226,196,111,.12),inset 0 -1px 0 rgba(0,0,0,.9),0 2px 0 #000,0 20px 40px -14px rgba(0,0,0,.85),0 0 24px -6px rgba(226,196,111,.2);
+  --kpi-bg:linear-gradient(180deg,#ffffff 0%,#fbf9f5 70%,#f1ede4 100%);
+  --kpi-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.6),inset 0 -1px 0 rgba(22,21,19,.08),0 1px 2px rgba(22,21,19,.12),0 6px 10px -6px rgba(22,21,19,.2),0 18px 36px -18px rgba(22,21,19,.45);
+  --kpi-dark-bg:linear-gradient(160deg,#2a2823 0%,#161513 45%,#0c0c0b 100%);
+  --kpi-dark-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(226,196,111,.14),0 2px 0 #000,0 16px 32px -12px rgba(0,0,0,.85),0 0 20px -6px rgba(226,196,111,.25);
+  --dark-well-bg:linear-gradient(180deg,#050505,#121110 60%,#0a0a09);
+  --dark-well-shadow:inset 0 3px 8px rgba(0,0,0,.95),inset 0 -1px 0 rgba(255,255,255,.05),0 1px 0 rgba(255,255,255,.08),0 0 0 1px #2a2823;
+  --header-bg-boss:linear-gradient(180deg,#242320 0%,#141312 48%,#0a0a09 52%,#111110 100%);
+  --header-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.9),0 10px 28px -10px rgba(0,0,0,.85);
+  --header-grain:repeating-linear-gradient(90deg,transparent 0 1px,rgba(255,255,255,.018) 1px 2px),repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.12) 3px 4px);
+  --sidebar-bg:linear-gradient(90deg,#0d0d0c 0%,#161513 60%,#111110 100%);
+  --sidebar-shadow:inset -1px 0 0 rgba(255,255,255,.06),inset 1px 0 0 rgba(0,0,0,.8),8px 0 24px -10px rgba(0,0,0,.8);
+  /* Lyklar í merkingarlit (vinnuflæðis-takkar): blár = vistað, grænn = staðfest/sent */
+  --key-blue-bg:linear-gradient(180deg,#7ea3c7 0%,#5980a6 50%,#4a6f93 51%,#5980a6 100%);
+  --key-blue-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.35),0 2px 4px rgba(0,0,0,.35);
+  --key-green-bg:linear-gradient(180deg,#2a7a45 0%,#174a2a 50%,#0f3a1f 51%,#144424 100%);
+  --key-green-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.5);
+  --pill-sync-bg:linear-gradient(180deg,#2a7a45 0%,#174a2a 50%,#0f3a1f 51%,#144424 100%);
+  --pill-sync-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.5),0 2px 5px rgba(0,0,0,.7),0 0 12px rgba(79,196,122,.2);
+  --led-on:radial-gradient(circle at 35% 30%,#d8ffe4,#4fc47a 45%,#1e7a3f);
+  --led-on-shadow:0 0 4px #4fc47a,0 0 12px #4fc47a,inset 0 0 0 1px rgba(0,0,0,.35);
 }
 
 /* ------------------------------------------------------------
-   DÖKKT ÞEMA — aðeins breytur. Engar component-reglur hér.
-   Kveikt með <html data-theme="dark"> (sjá theme.js).
+   DÖKKT ÞEMA — aðeins breytur (theme.js kveikir <html data-theme="dark">).
+   Boss er í eðli sínu ljóst pappírs-þema; dökka útgáfan speglar það á
+   stál-stigann svo rofinn virki áfram.
    ------------------------------------------------------------ */
 [data-theme="dark"]{
-  --bg:#12100e;
-  --bg-2:#1b1815;
-  --card:#1c1815;
-  --card-bg:#1c1815;
-  --input-bg:#16130f;
-  --tbl-header:#221e18;
-  --header-bg:#221e18;
-
-  --line:#2f2a22;
-  --line-2:#3a3328;
-  --border:#2f2a22;
-
-  --ink:#e8edf4;
-  --ink-2:#c3cddb;
-  --text:#e8edf4;
-  --muted:#8e9bad;
-  --muted-2:#6f7d90;
-  --text-dim:#8e9bad;
-
-  --navy:#14110d;
-  --navy-2:#221e18;
-  --navy-dark:#0e0b08;
-
-  --gold:#d4b16a;
-  --gold-deep:#e0c185;
-  --accent:#d4b16a;
-
-  --red:#d4674a;
-  --red-2:#e07f63;
-  --red-dark:#a8442c;
-  --green:#4caf6d;
-  --blue:#d4b16a;
-  --warn:#d9b45f;
-  --warn-bg:rgba(217,180,95,.12);
-  --red-bg:rgba(212,103,74,.12);
-  --green-bg:rgba(76,175,109,.12);
-  --info-bg:rgba(212,177,106,.10);
-
-  --row-hover:rgba(255,255,255,.035);
-  --hover:rgba(255,255,255,.05);
-
-  --shadow-sm:0 1px 2px rgba(0,0,0,.4);
-  --shadow:0 1px 3px rgba(0,0,0,.45);
-  --shadow-lg:0 6px 24px rgba(0,0,0,.55);
-  --shadow-red:0 2px 10px rgba(212,103,74,.25);
+  --bg:#0f0f0e; --bg-2:#161513; --card:#1c1b18; --card-bg:#1c1b18;
+  --input-bg:#141312; --tbl-header:#23211e; --header-bg:#23211e;
+  --line:#2a2823; --line-2:#3a3732; --border:#3a3732; --edge:#3a3732; --edge-deep:#050505;
+  --ink:#f4f1ea; --ink-2:#c8c1b1; --text:#f4f1ea; --muted:#a39b8a; --muted-2:#8f8776; --text-dim:#8f8776;
+  --gold-deep:#e2c46f; --warn:#e2c46f; --red:#e07a5a; --green:#4fc47a; --blue:#7ea3c7;
+  --warn-bg:rgba(226,196,111,.12); --red-bg:rgba(224,122,90,.12); --green-bg:rgba(79,196,122,.12); --info-bg:rgba(226,196,111,.1); --blue-bg:rgba(126,163,199,.12);
+  --row-hover:rgba(255,255,255,.035); --hover:rgba(255,255,255,.05); --selected:rgba(226,196,111,.12);
+  --page-bg:radial-gradient(ellipse at 50% 0%,#1c1b18 0%,#0f0f0e 55%,#0a0a09 100%);
+  --panel-bg:linear-gradient(180deg,#23211e 0%,#1c1b18 100%);
+  --strip-bg:linear-gradient(180deg,#2a2823,#1c1b18);
+  --strip-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  --key-bg:linear-gradient(180deg,#3a3732,#23211e);
+  --key-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 1px 2px rgba(0,0,0,.6);
+  --well-bg:linear-gradient(180deg,#0a0a09,#141312);
+  --well-shadow:inset 0 2px 5px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.06);
+  --kpi-bg:linear-gradient(180deg,#23211e 0%,#1c1b18 100%);
+  --shadow-sm:inset 0 1px 0 rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.5),0 6px 10px -6px rgba(0,0,0,.6);
+  --shadow:var(--shadow-sm);
+  --panel-shadow:var(--shadow-sm);
+  --kpi-shadow:var(--shadow-sm);
 }
 
 /* ------------------------------------------------------------
-   GRUNNSTÍLL — það sem áður var dreift um þrjú þemu
+   BRUNAHÓLF-ÞEMA — boss↔brunahólf rofi (Agnar 09.12.2026).
+   Kveikt með body[data-skin="brunaholf"]; boss er sjálfgefið (ekkert
+   data-skin). AÐEINS endurlitun gegnum breytur/uppskriftir — ekkert nýtt
+   þemaskjal (Brunastál frosið). Svart-gull króm (haus + hliðarstika + takkar)
+   → dökkblár Rekstrarskýrslunnar (sjá að neðan), og gull-áherslur → brunahólf
+   appelsínu #f15a24 (sama paletta og vörumerkið/lógóið). Fylltar merkjaflísar (númer, virkur flipi, teljarar) eru
+   þó BLÁR MÁLMUR síðan 13.12.2026, sjá „BLÁI MÁLMURINN" neðar; appelsínu er viðbótin. Innihaldið
+   (pappírs-grunnur + dökkur texti) helst óbreytt svo kontrast skerðist ekki.
+   ------------------------------------------------------------ */
+body[data-skin="brunaholf"]{
+  /* króm-fletir → BLÁI LITUR REKSTRARSKÝRSLUNNAR (Agnar 13.12.2026: „bláu litirnir alveg heiftarlega ljótir …
+     notast við sömu liti og eru í rekstrarskýrslunni"). Gildin eru mæld með getComputedStyle á lifandi /rekstur:
+       höfuðslá (.sla)   #0a2142 → #050f22 + blár ljómi rgba(20,110,190,.35) efst í miðju   → hausinn hér
+       kort              #123a6e → #0a2752 → #071c3e, endar í síðugrunninum #051430          → dökkir takkar hér
+       hliðarstikan      #0a2752 → #0a2142 → #071c3e → #050f22 (Agnar 13.12.2026 síðar sama dag: „mátt dekkja bannerinn
+                         aðeins, gera stafina hvíta"). Byrjar þar sem kortið var í miðju og endar í lit haussins.
+       (síðugrunnurinn einn, #071c3c → #030b1c, var prófaður á stikuna 13.12 og las sem svartur við hlið ljósa efnisins)
+     Áður: grár slate-navy brunahólf.is (#2a3f63 #1b2a4d #0d1526 #16213d #1f3052) — ekki endurvekja hann.
+     Sömu gildi eru í hönnunarkerfinu Brunahólf V3 (navy-800, navy-850, navy-900, navy-950). */
+  --header-bg-boss:linear-gradient(180deg,rgba(255,255,255,.07) 0,rgba(255,255,255,0) 15%),radial-gradient(40% 220% at 50% 0%,rgba(20,110,190,.35),rgba(0,0,0,0) 70%),linear-gradient(180deg,#0a2142 0%,#050f22 100%);
+  --header-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 0 -1px 0 rgba(0,0,0,.6),0 10px 28px -10px rgba(0,0,0,.72);
+  --sidebar-bg:linear-gradient(180deg,rgba(255,255,255,.04) 0,rgba(0,0,0,0) 20%),linear-gradient(180deg,#0a2752 0%,#0a2142 34%,#071c3e 68%,#050f22 100%);
+  --sidebar-shadow:inset -1px 0 0 rgba(255,255,255,.07),inset 1px 0 0 rgba(0,0,0,.6),8px 0 24px -10px rgba(0,0,0,.72);
+  --obsidian-bg:linear-gradient(180deg,#123a6e 0%,#0a2752 50%,#071c3e 51%,#0a2142 100%);
+  --obsidian-soft-bg:linear-gradient(180deg,#0a2752,#071c3e);
+  /* gull → brunahólf appelsína #f15a24 (áherslulitur) */
+  --gold:#f15a24; --gold-deep:#c2410c; --gold-ink:#c2410c; --accent:#f15a24;
+  --gold-100:#ffe1d3; --gold-200:#ffc2a3; --gold-300:#ff9f6f; --gold-400:#ff7a45;
+  --gold-500:#f85e2a; --gold-600:#d9480f; --gold-700:#b8400f; --gold-800:#93340c;
+  --gold-900:#6e2706; --gold-950:#4a1a04;
+  /* gull-uppskriftir → appelsínu (orðmerki, virkt atriði, haus-rönd, málmtakkar) */
+  --gold-line:linear-gradient(90deg,#b8400f 0%,#f85e2a 18%,#ff9f6f 38%,#ffd4bd 47%,#ff9f6f 56%,#f85e2a 78%,#b8400f 100%);
+  --gold-face:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.55) 45%,rgba(255,255,255,0) 52%),repeating-linear-gradient(180deg,rgba(255,255,255,.07) 0 1px,rgba(0,0,0,0) 1px 3px),linear-gradient(180deg,#ffb790 0%,#ff7a45 18%,#d9480f 52%,#b8400f 60%,#f85e2a 82%,#ffba95 100%);
+  --gold-side:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.42) 46%,rgba(255,255,255,0) 54%),repeating-linear-gradient(180deg,rgba(255,255,255,.06) 0 1px,rgba(0,0,0,0) 1px 3px),linear-gradient(180deg,#ffab78 0%,#f85e2a 45%,#c2410c 55%,#f15a24 100%);
+  --gold-coin:radial-gradient(circle at 32% 28%,#ffe1d3 0%,#ff9f6f 16%,#f15a24 46%,#b8400f 76%,#4a1a04 100%);
+  --gold-band:linear-gradient(90deg,#6e2706 0%,#f85e2a 14%,#ff9f6f 26%,#ffd4bd 32%,#f85e2a 46%,#ff9f6f 62%,#ffd4bd 70%,#f85e2a 86%,#6e2706 100%);
+  --gold-text:linear-gradient(180deg,#ffe1d3 0%,#ff9f6f 28%,#f85e2a 54%,#d9480f 68%,#ff7a45 100%);
+  --gold-plate:linear-gradient(115deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.55) 48%,rgba(255,255,255,0) 56%),linear-gradient(180deg,#ffb790,#f85e2a 60%,#b8400f);
+  --gold-bevel-border:1px solid #6e2706;
+  --gold-bevel-top:#ffd4bd;
+  --gold-bevel-bottom:#4a1a04;
+  --gold-bevel-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 3px rgba(74,26,4,.45),0 3px 6px rgba(13,21,38,.45),0 0 12px rgba(241,90,36,.35);
+  --gold-bevel-shadow-lg:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 4px rgba(74,26,4,.5),0 4px 10px rgba(0,0,0,.6),0 0 18px rgba(241,90,36,.4);
+  --gold-glow:0 0 6px rgba(255,122,69,.9),0 0 18px rgba(241,90,36,.45),0 0 32px rgba(241,90,36,.25);
+  /* mjúkur stakur áherslu-ljómi (push-button / virkt atriði) + stök-litur fyrir drop-shadow */
+  --glow-soft:0 0 8px rgba(255,122,69,.5);
+  --glow-color:#ff7a45;
+}
+/* appelsínu-rönd efst á hausnum (brief: appelsínulína að ofan) + ríkari appelsínu-ljómi undir gullbandinu */
+body[data-skin="brunaholf"] header.topbar{border-top:2px solid #f15a24}
+/* Dökkt þema + brunahólf: áherslu-TEXTI á dökkum grunni má vera bjartur aftur
+   (í ljósa boss/brunahólf er --gold-deep dökk-appelsína sem texti á rjóma). */
+[data-theme="dark"] body[data-skin="brunaholf"]{--gold-deep:#ff7a45;--gold-ink:#ff7a45}
+body[data-skin="brunaholf"] header.topbar::after{box-shadow:0 -1px 0 rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.12),0 2px 10px rgba(241,90,36,.5)}
+
+/* ------------------------------------------------------------
+   GRUNNSTÍLL
    ------------------------------------------------------------ */
 html,body{
   margin:0;padding:0;background:var(--bg);color:var(--ink);
   font-family:var(--font-ui);
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
 }
+body{background:var(--page-bg);background-attachment:fixed}
 h1,h2,h3,.rg-h1,.tv-h1,.sp-h1,.cmp-h1,.wc-title,.rg-forecast-title{
-  font-family:var(--font-display);font-weight:600;letter-spacing:.2px;color:var(--ink);
+  font-family:var(--font-display);font-weight:700;letter-spacing:-.01em;color:var(--ink);
+  text-shadow:0 1px 0 #fff;
 }
+[data-theme="dark"] h1,[data-theme="dark"] h2,[data-theme="dark"] h3{text-shadow:none}
 .section h2{
-  font-family:var(--font-ui);font-size:11px;font-weight:600;
-  letter-spacing:2px;text-transform:uppercase;color:var(--gold-deep);
+  font-family:var(--font-ui);font-size:11px;font-weight:700;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--gold-deep);text-shadow:none;
 }
 .tv-kpi-v,.rg-kpi-v,.rg-fc-v,.tile .num{
-  font-family:var(--font-display);font-weight:600;letter-spacing:0;color:var(--ink);
+  font-family:var(--font-display);font-weight:800;letter-spacing:-.02em;color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+button{transition:filter 120ms}
+button:hover{filter:brightness(1.04)}
+button:active{filter:brightness(.96)}
+button:focus-visible{outline:2px solid var(--gold-500);outline-offset:2px}
+@keyframes bossGlow{0%,100%{text-shadow:var(--gold-glow)}50%{text-shadow:0 0 8px rgba(240,215,138,1),0 0 26px rgba(240,215,138,.7),0 0 44px rgba(226,196,111,.4)}}
+
+/* ── Týpu-klasar ── */
+.boss-h1{font-family:var(--font-display);font-size:var(--text-h1);font-weight:800;letter-spacing:var(--tracking-tight);line-height:1;color:var(--ink);text-shadow:0 1px 0 #fff,0 2px 2px rgba(22,21,19,.18);margin:0}
+.boss-panel-title{font-family:var(--font-display);font-size:var(--text-panel);font-weight:700;letter-spacing:-.01em;text-shadow:0 1px 0 #fff;color:var(--ink)}
+.boss-kpi-num{font-family:var(--font-display);font-size:var(--text-kpi);font-weight:800;letter-spacing:var(--tracking-tight);line-height:1;text-shadow:0 1px 0 rgba(255,255,255,.6),0 2px 3px rgba(22,21,19,.15);font-variant-numeric:tabular-nums}
+.boss-label{font-size:var(--text-label);font-weight:700;letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--muted)}
+.boss-mono,.ky-num{font-family:var(--font-mono);font-weight:500;font-variant-numeric:tabular-nums}
+.boss-kicker{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:700;letter-spacing:var(--tracking-wide);color:var(--gold-800);text-transform:uppercase}
+.boss-kicker::before{content:"";width:28px;height:2px;background:var(--gold-line);box-shadow:0 1px 0 #fff;flex:none}
+.boss-sub{font-size:13px;color:var(--ink-2);margin-top:8px}
+.boss-meta{font-size:11.5px;color:var(--muted);margin-top:3px}
+.boss-kr{font-size:.5em;font-weight:700;margin-left:5px;opacity:.7}
+
+/* ── 4. .boss-* HLUTIR ── */
+/* Header */
+.boss-wordmark{font-family:var(--font-display);font-size:27px;font-weight:800;letter-spacing:-.01em;background:var(--gold-text);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.9)) drop-shadow(0 0 10px rgba(226,196,111,.25));line-height:1}
+.boss-wordmark-sub{display:block;font-size:9.5px;font-weight:700;letter-spacing:.24em;color:var(--gold-500);margin-top:4px;line-height:1;text-transform:uppercase;white-space:nowrap}
+.boss-medallion{width:46px;height:46px;border-radius:50%;background:var(--gold-coin);display:inline-flex;align-items:center;justify-content:center;font-size:20px;flex:none;box-shadow:0 0 0 2px #0a0a09,0 0 0 3px rgba(184,137,46,.7),0 4px 10px rgba(0,0,0,.75),inset 0 2px 1px rgba(255,255,255,.7),inset 0 -3px 5px rgba(0,0,0,.45);filter:drop-shadow(0 0 6px rgba(240,215,138,.35))}
+.boss-medallion.ghost{width:40px;height:40px;opacity:.22;box-shadow:inset 0 2px 1px rgba(255,255,255,.7),inset 0 -3px 5px rgba(0,0,0,.45);filter:grayscale(.2);font-size:17px}
+.boss-lcd{text-align:right;line-height:1;padding:8px 14px;border:1px solid #000;border-radius:var(--radius);background:var(--dark-well-bg);box-shadow:var(--dark-well-shadow)}
+.boss-lcd-time{font-family:var(--font-mono);font-size:21px;font-weight:600;color:#fbf1d2;animation:bossGlow 4s ease-in-out infinite}
+.boss-lcd-sub{font-family:var(--font-mono);font-size:9px;letter-spacing:.14em;color:var(--gold-500);margin-top:3px;text-transform:uppercase;white-space:nowrap}
+.boss-view-switch{display:flex;border:1px solid #000;border-radius:var(--radius);overflow:hidden;background:linear-gradient(180deg,#0e0e0d,#1a1917);box-shadow:inset 0 2px 5px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.06),0 1px 0 rgba(255,255,255,.08)}
+.boss-view-switch > *{height:32px;padding:0 14px;display:inline-flex;align-items:center;border:0;border-left:1px solid #3a372f;background:transparent;color:#a39b8a;font-size:12px;font-weight:700;cursor:pointer}
+.boss-view-switch > *:first-child{border-left:0}
+.boss-view-switch > .active{background:var(--gold-side);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.25)}
+
+/* Panel + strip-haus + plata */
+.boss-panel{background:var(--panel-bg);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--panel-shadow)}
+.boss-panel-head{display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--strip-bg);box-shadow:var(--strip-shadow);border-bottom:1px solid transparent;border-image:var(--gold-line) 1;border-image-width:0 0 1px 0;border-radius:var(--radius) var(--radius) 0 0}
+.boss-plate{display:inline-flex;align-items:center;font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:.14em;padding:2px 7px;border:1px solid #7a5a12;border-radius:var(--radius-xs);color:#3e2c06;text-shadow:0 1px 0 rgba(255,255,255,.45);background:var(--gold-plate);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 0 rgba(60,40,0,.4),0 1px 2px rgba(60,40,0,.3);line-height:1.4}
+.boss-plate.dark{color:#e2c46f;background:linear-gradient(180deg,#2a2823,#161513);border-color:rgba(201,165,74,.5);text-shadow:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.boss-tag{display:inline-flex;align-items:center;font-family:var(--font-mono);font-size:9.5px;font-weight:600;padding:2px 6px;border:1px solid var(--line-2);border-radius:var(--radius-xs);color:var(--muted);line-height:1.4;background:transparent}
+.boss-tag.dark{border-color:#3a372f;color:var(--on-dark-mute)}
+.boss-slab{background:var(--slab-bg);border:1px solid #000;border-top:3px solid transparent;border-image:var(--gold-line) 1;border-image-width:3px 0 0 0;border-radius:var(--radius);color:var(--on-dark);box-shadow:var(--slab-shadow)}
+.boss-kpi{position:relative;padding:16px 18px 15px;background:var(--kpi-bg);border:1px solid var(--line-2);border-top:3px solid transparent;border-image:var(--gold-line) 1;border-image-width:3px 0 0 0;border-radius:var(--radius-sm);box-shadow:var(--kpi-shadow)}
+.boss-kpi .k-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.boss-kpi .k-label{font-size:10.5px;font-weight:700;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+.boss-kpi .k-num{font-family:var(--font-display);font-size:var(--text-kpi);font-weight:800;letter-spacing:-.02em;line-height:1;margin-top:14px;color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.6),0 2px 3px rgba(22,21,19,.15);white-space:nowrap;font-variant-numeric:tabular-nums}
+.boss-kpi .k-num .boss-kr{font-size:15px}
+.boss-kpi .k-meta{font-size:11.5px;color:var(--muted);margin-top:8px}
+.boss-kpi.dark{background:var(--kpi-dark-bg);border-color:#000;color:var(--on-dark);box-shadow:var(--kpi-dark-shadow)}
+.boss-kpi.dark .k-label{color:var(--gold-500)}
+.boss-kpi.dark .k-num{color:var(--gold-300);text-shadow:0 1px 0 rgba(0,0,0,.9)}
+.boss-kpi.dark .k-meta{color:var(--on-dark-soft)}
+.boss-kpi.dark .boss-tag{border-color:#3a372f;color:var(--on-dark-mute)}
+
+/* Takkar — ivory / obsidian / gold (+ sm / lg) */
+.boss-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:var(--btn-h);padding:0 14px;border-radius:var(--radius-sm);font-family:var(--font-ui);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;line-height:1;text-decoration:none;box-sizing:border-box}
+.boss-btn.sm{height:var(--btn-h-sm);padding:0 11px;font-size:12px}
+.boss-btn.lg{height:var(--btn-h-lg);font-size:13.5px}
+.boss-btn.ivory,.boss-ivory{border:1px solid var(--edge);border-bottom-color:var(--edge-deep);background:var(--key-bg);color:var(--ink);box-shadow:var(--key-shadow)}
+.boss-btn.obsidian,.boss-obsidian{border:1px solid #000;border-radius:var(--radius);background:var(--obsidian-bg);color:var(--on-dark);font-weight:700;text-shadow:0 -1px 0 rgba(0,0,0,.9);box-shadow:var(--obsidian-shadow)}
+.boss-btn.gold,.boss-gold{border:var(--gold-bevel-border);border-top-color:var(--gold-bevel-top);border-bottom-color:var(--gold-bevel-bottom);border-radius:var(--radius);background:var(--gold-face);color:var(--ink);font-weight:800;text-shadow:0 1px 0 rgba(255,255,255,.35);box-shadow:var(--gold-bevel-shadow)}
+.boss-btn.gold.lg{box-shadow:var(--gold-bevel-shadow-lg)}
+.boss-btn.header{border:1px solid #000;border-radius:var(--radius);background:var(--obsidian-bg);color:var(--on-dark);font-weight:700;text-shadow:0 -1px 0 rgba(0,0,0,.9);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(0,0,0,.6),0 3px 6px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.06)}
+.boss-btn.outline-gold{border:1px solid var(--gold-500);background:#fbf4e3;border-radius:3px;color:#7a5a12}
+.boss-btn.blue{border:1px solid #3c5f80;border-bottom-color:#25405a;background:var(--key-blue-bg);color:#f2f5f8;text-shadow:0 -1px 0 rgba(0,0,0,.4);box-shadow:var(--key-blue-shadow);font-weight:700}
+.boss-btn.green{border:1px solid #0a2a15;background:var(--key-green-bg);color:#c6f5d3;text-shadow:0 -1px 0 rgba(0,0,0,.8);box-shadow:var(--key-green-shadow);font-weight:700}
+.boss-btn:disabled{opacity:.55;cursor:default;filter:none}
+
+/* Reitir, brunnar, bakkar */
+.boss-field,.boss-well{display:flex;align-items:center;gap:8px;height:var(--field-h);padding:0 11px;border:1px solid var(--edge);border-radius:var(--radius-sm);font-size:13px;color:var(--ink);background:var(--well-bg);box-shadow:var(--well-shadow);box-sizing:border-box}
+.boss-field::placeholder{color:var(--muted-2)}
+.boss-field.dark{border-color:#000;background:linear-gradient(180deg,#0a0a09,#141312);color:var(--on-dark-mute);box-shadow:inset 0 2px 5px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.06)}
+.boss-tray{border:1px dashed #bfb7a6;border-radius:var(--radius-sm);background:var(--well-bg);box-shadow:var(--well-shadow);color:var(--muted-2)}
+/* Merktur veljari: „SÝN | 👤 Ég ▾" */
+.boss-labeled{display:inline-flex;align-items:stretch;border:1px solid var(--line-2);border-radius:3px;overflow:hidden;background:var(--card);height:var(--field-h)}
+.boss-labeled .lbl{display:flex;align-items:center;padding:0 10px;background:#ebe6db;font-size:9.5px;font-weight:700;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.boss-labeled .val{display:flex;align-items:center;gap:8px;padding:0 12px;border:0;border-left:1px solid var(--line-2);font-size:13px;font-weight:600;background:transparent;color:var(--ink);font-family:inherit;cursor:pointer}
+.boss-labeled select.val{appearance:auto;padding-right:8px}
+/* Skiptirofi (segment): INK-fylltur virkur reitur */
+.boss-seg{display:inline-flex;border:1px solid var(--line-2);border-radius:3px;overflow:hidden;background:var(--card)}
+.boss-seg > *{height:32px;padding:0 13px;border:0;border-left:1px solid var(--line-2);background:var(--card);color:var(--ink-2);font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.boss-seg > *:first-child{border-left:0}
+.boss-seg > .active{background:var(--ink);color:var(--on-dark)}
+
+/* Chips, merki, LED, pinni */
+.boss-chip{display:inline-flex;align-items:center;min-width:20px;height:20px;padding:0 6px;justify-content:center;background:var(--gold-face);color:#2e2004;font-family:var(--font-mono);font-size:11px;font-weight:600;border:1px solid #5a4410;border-radius:var(--radius-xs);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.boss-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border:1px solid var(--line-2);border-radius:var(--radius-xs);background:#e8e4dc;font-size:11px;font-weight:600;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.boss-badge.osent,.badge-unsent{background:var(--warn-bg);border:1px solid var(--warn-line);color:#7a5a12}
+.boss-badge.ogreitt,.badge-unpaid{background:var(--red-bg);border:1px solid var(--red-line);color:var(--red)}
+.boss-badge.greitt,.badge-ok{background:var(--green-bg);border:1px solid var(--green-line);color:var(--green)}
+.badge-unpaid,.badge-unsent,.badge-ok{border-radius:var(--radius-xs);padding:3px 9px;font-size:11px;font-weight:600;display:inline-flex}
+/* 17.09.2026: verkstaðurinn (nafnið úr Tímaveru) aftan við R-númerið á kröfulínu.
+   Áður sýndi línan annaðhvort R-númer eða verkstað, svo Payday-kröfur földu hann alltaf. */
+.ky-wsname{font-family:var(--font-body);font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.boss-monotag{font-family:var(--font-mono);font-size:10px;padding:1px 7px;border-radius:var(--radius-xs);background:#ebe6db;color:var(--muted);white-space:nowrap}
+/* 16.10.2026: vinnutímabil úr tímaskýrslu við hlið reikningsmánaðar (Kröfu yfirlit); .misr = annar mánuður en reikningurinn */
+.boss-perotag{font-family:var(--font-mono);font-size:10px;padding:1px 7px;border-radius:var(--radius-xs);background:#ebe6db;color:var(--muted);white-space:nowrap;margin-left:4px}
+.boss-perotag.misr{background:var(--gold-face,linear-gradient(180deg,#f5d76e,#c9a54a 55%,#8f6a1c));color:#1e1502;border:1px solid #8f6a1c;font-weight:600}
+.boss-led{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.85),var(--led,#8f8776) 45%,rgba(0,0,0,.25));box-shadow:0 0 6px var(--led,#8f8776),inset 0 0 0 1px rgba(0,0,0,.25)}
+.boss-led.on{--led:#4fc47a}
+.boss-led.warn{--led:#c9a54a}
+.boss-led.err{--led:#e07a5a}
+.boss-led.off{--led:#8f8776;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.boss-pill-sync{height:28px;padding:0 12px;display:inline-flex;align-items:center;gap:7px;background:var(--pill-sync-bg);border:1px solid #0a2a15;border-radius:var(--radius-pill);color:#c6f5d3;font-size:11.5px;font-weight:700;text-shadow:0 -1px 0 rgba(0,0,0,.8);box-shadow:var(--pill-sync-shadow);white-space:nowrap}
+.boss-pill-sync.warn{background:linear-gradient(180deg,#8a6a1c 0%,#5a4410 50%,#3e2c06 51%,#5a4410 100%);border-color:#2e2004;color:#fbf1d2;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.5),0 2px 5px rgba(0,0,0,.7),0 0 12px rgba(201,165,74,.25)}
+.boss-pill-sync.off{background:var(--obsidian-soft-bg);border-color:#000;color:#c8c1b1;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 2px 3px rgba(0,0,0,.7)}
+.boss-pin{font-size:9px;color:var(--gold-600)}
+.boss-hairline{height:1px;background:var(--gold-line);opacity:.55}
+
+/* ------------------------------------------------------------
+   5. HUB-GRUNNSTÍLL — .topbar / .sidebar / .tab-v / spjöld / töflur /
+      takkar / chips / form (endurskinnað; sömu klasanöfn og áður)
+   ------------------------------------------------------------ */
+/* Topbar: svart stál með 4px gullbandi, korn-yfirlag og hárlínu efst */
+header.topbar{
+  position:sticky;top:0;z-index:30;height:var(--header-h);
+  background:var(--header-bg-boss);color:var(--on-dark);
+  display:flex;align-items:center;gap:12px;padding:0 26px;
+  border-bottom:1px solid #000;box-shadow:var(--header-shadow);overflow:visible;
+}
+header.topbar::before{content:"";position:absolute;inset:0;background:var(--header-grain);mix-blend-mode:overlay;pointer-events:none}
+header.topbar::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;background:var(--gold-band);box-shadow:0 -1px 0 rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.12),0 2px 8px rgba(184,137,46,.45);z-index:1}
+header.topbar > *{position:relative;z-index:2}
+header.topbar .bh-brand{display:flex;align-items:center;gap:12px;margin-right:auto;text-decoration:none;order:-1}
+header.topbar .bh-logo{display:none}
+header.topbar .bh-brand .bh-logo{display:block;font-family:var(--font-display);font-size:27px;font-weight:800;letter-spacing:-.01em;background:var(--gold-text);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.9)) drop-shadow(0 0 10px rgba(226,196,111,.25));line-height:1;white-space:nowrap;margin:0}
+header.topbar .bh-brand .bh-logo .bh-flame{color:inherit}
+/* Gull-merkið (Agnar 11.09.2026): upprunalega Brunahólf-merkið (logi í „ó") í gulli — img/brunaholf-logo-gull.png,
+   búið til úr public/reikningur/brunaholf-logo.png — í stað 🔥-medalíu og Playfair-leturmerkis. */
+header.topbar .bh-brand .bh-merki-gull{display:flex;flex-direction:column;justify-content:center;line-height:1;flex:none}
+header.topbar .bh-brand .bh-merki-gull img{display:block;height:30px;width:auto;max-width:none;align-self:flex-start;object-fit:contain;filter:drop-shadow(0 1px 0 rgba(0,0,0,.9)) drop-shadow(0 0 12px rgba(201,165,74,.22))}
+/* Upprunalega brunahólf-lógóið (hvítt orðmerki + appelsínu-logi) á brunahólf-þemanu;
+   boss heldur gull-lógóinu. */
+header.topbar .bh-brand .bh-merki-gull .bh-logo-bru{display:none}
+body[data-skin="brunaholf"] header.topbar .bh-brand .bh-merki-gull .bh-logo-boss{display:none}
+body[data-skin="brunaholf"] header.topbar .bh-brand .bh-merki-gull .bh-logo-bru{display:block;height:46px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.6)) drop-shadow(0 0 12px rgba(241,90,36,.32))}
+header.topbar .menu-btn{position:static;order:-2;width:38px;height:38px;border-radius:var(--radius);border:1px solid #000;background:var(--obsidian-bg);color:var(--on-dark);box-shadow:var(--obsidian-shadow);font-size:18px}
+header.topbar .editToggle, header.topbar .themeToggle{position:static;order:1;height:36px;padding:0 15px;border:1px solid #000;border-radius:var(--radius);background:var(--obsidian-bg);color:var(--on-dark);font-size:12.5px;font-weight:700;text-shadow:0 -1px 0 rgba(0,0,0,.9);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(0,0,0,.6),0 3px 6px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.06);backdrop-filter:none;cursor:pointer;white-space:nowrap}
+header.topbar .editToggle.on{background:var(--gold-face);color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.35);border:var(--gold-bevel-border);border-top-color:var(--gold-bevel-top);border-bottom-color:var(--gold-bevel-bottom);box-shadow:var(--gold-bevel-shadow)}
+header.topbar .sync-badge{position:static;order:1;height:28px;padding:0 12px;display:inline-flex;align-items:center;gap:7px;border-radius:var(--radius-pill);font-size:11.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap;background:var(--obsidian-soft-bg);border:1px solid #000;color:#c8c1b1;text-shadow:0 -1px 0 rgba(0,0,0,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 2px 3px rgba(0,0,0,.7)}
+header.topbar .sync-badge::before{content:"";width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#8f8776 45%,#3a3732);flex:none}
+header.topbar .sync-badge.sync-ok{background:var(--pill-sync-bg);border-color:#0a2a15;color:#c6f5d3;box-shadow:var(--pill-sync-shadow)}
+header.topbar .sync-badge.sync-ok::before{background:var(--led-on);box-shadow:var(--led-on-shadow)}
+header.topbar .sync-badge.sync-warn{background:linear-gradient(180deg,#8a6a1c 0%,#5a4410 50%,#3e2c06 51%,#5a4410 100%);border-color:#2e2004;color:#fbf1d2}
+header.topbar .sync-badge.sync-warn::before{background:radial-gradient(circle at 35% 30%,#fff3b0,#c9a54a 45%,#8f6a1c);box-shadow:0 0 6px #c9a54a}
+header.topbar .bh-lcd{order:0;margin-left:auto;margin-right:0}
+header.topbar .brand, header.topbar .brand-divider, header.topbar .brand-slk, #brandTitle, header.topbar .spacer, .banner-img{display:none}
+@media(max-width:780px){
+  /* Húsreglan: ekkert lárétt skrun á líkamanum. Hausinn þjappast — merkið styttist,
+     samstillingar-pillan verður ljós-punktur — svo hann rúmist á 375px. */
+  header.topbar{padding:0 10px;gap:6px;flex-wrap:nowrap}
+  header.topbar .bh-lcd,header.topbar .themeToggle{display:none}
+  header.topbar .bh-brand{gap:8px;min-width:0;flex:0 1 auto;overflow:hidden}
+  header.topbar .bh-brand .bh-logo{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header.topbar .bh-brand .boss-wordmark-sub{display:none}
+  header.topbar .bh-brand .boss-medallion{width:34px;height:34px;font-size:15px;flex:none}
+  header.topbar .bh-brand .bh-merki-gull img{height:22px}
+  header.topbar .editToggle{padding:0 10px;font-size:12px;flex:none}
+  header.topbar .sync-badge{padding:0 8px;font-size:0;gap:0;flex:none}
+  header.topbar .menu-btn{width:34px;height:34px;flex:none}
 }
 
-/* Topbar / sidebar */
-.topbar{background:var(--navy-dark);box-shadow:0 1px 0 rgba(201,164,92,.25);border-bottom:none}
-.sidebar{
-  background:var(--navy);background-image:none;
-  border-right:1px solid var(--navy-2);box-shadow:none;padding:18px 12px;
+/* Hliðarstika: stál-stigull, VALMYND-haus, gull-síða á virkri línu, fótur með plötu */
+.layout{min-height:calc(100vh - var(--header-h))}
+aside.sidebar{
+  position:sticky;top:var(--header-h);align-self:flex-start;height:calc(100vh - var(--header-h));
+  width:var(--sidebar-w);flex:0 0 var(--sidebar-w);
+  background:var(--sidebar-bg);background-image:var(--sidebar-bg);
+  border-right:1px solid #000;box-shadow:var(--sidebar-shadow);
+  padding:0 0 0;overflow-y:auto;z-index:15;display:flex;flex-direction:column;
+  scrollbar-width:thin;scrollbar-color:#2a2823 transparent;
 }
+aside.sidebar::-webkit-scrollbar{width:6px}
+aside.sidebar::-webkit-scrollbar-thumb{background:#2a2823;border-radius:3px}
+.sb-brand{display:flex;align-items:center;gap:10px;padding:14px 18px;margin:0 0 6px;border-bottom:1px solid #000;box-shadow:0 1px 0 rgba(255,255,255,.05);flex:none}
+.sb-brand .logo{display:none}
+.sb-brand .txt strong{display:none}
+.sb-brand .txt small{display:block;font-size:9.5px;font-weight:700;letter-spacing:.2em;color:var(--gold-500);text-transform:uppercase;text-shadow:0 0 8px rgba(201,165,74,.35);margin:0}
 .tab-v{
-  color:#b9c2cd;font-family:var(--font-ui);font-size:13.5px;font-weight:500;
-  padding:9px 12px;border-radius:var(--radius-sm);margin-bottom:2px;border:1px solid transparent;
+  display:flex;align-items:center;gap:8px;padding:9px 18px;margin:0 8px 1px;border-radius:3px;
+  color:var(--on-dark-soft);background:transparent;border:1px solid transparent;
+  font-family:var(--font-ui);font-weight:400;font-size:13px;letter-spacing:0;
+  width:calc(100% - 16px);text-align:left;cursor:pointer;
+  transition:background .14s ease,color .14s ease;
 }
-.tab-v:hover{background:var(--navy-2);color:#fff;padding-left:12px}
-.tab-v.active{background:var(--gold);color:var(--navy-dark);font-weight:600;box-shadow:none}
-.tab-v.active:hover{background:var(--gold);padding-left:12px}
-.nav-section-label{color:var(--gold);font-size:10px;font-weight:600;letter-spacing:.18em;padding:16px 12px 6px}
-.nav-sep{height:1px;background:var(--navy-2);margin:8px 4px}
+.tab-v:hover{background:rgba(255,255,255,.06);color:#fff;padding-left:18px}
+.tab-v.active{font-weight:700;color:var(--ink);background:var(--gold-side);border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.3),0 2px 6px rgba(0,0,0,.5);text-shadow:0 1px 0 rgba(255,255,255,.3)}
+.tab-v.active:hover{padding-left:18px;color:var(--ink)}
+.tab-v .ti{display:none}
+.tab-v .tn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab-v .tc{margin-left:auto;font-family:var(--font-mono);font-size:10.5px;color:var(--on-dark-mute)}
+.tab-v.active .tc{color:var(--ink)}
+.nav-section-label{font-family:var(--font-ui);font-weight:700;font-size:9.5px;color:var(--gold-500);letter-spacing:.2em;text-transform:uppercase;padding:14px 18px 6px;margin:0}
+.nav-sep{height:1px;background:rgba(255,255,255,.06);margin:8px 12px;box-shadow:0 1px 0 rgba(0,0,0,.8)}
+.tab-sep{color:var(--on-dark-mute);padding:9px 18px 5px}
+.tab-sep .sep-line{opacity:.12}
+/* Flokka-yfirlína (07.10.2026, ósk Agnars: „svona flokka yfirlínur eins og á Slökkvitæki")
+   — gull ◆ + hástafir með .2em bili, sama snið og .nav-section-label (SALA · VIÐSKIPTAVINIR).
+   Lína með heiti fær meira loft að ofan svo hún lesist sem kaflaskil; línan sjálf dofnar. */
+.tab-sep:has(.sep-label){padding:16px 18px 6px}
+.tab-sep .sep-label{color:var(--gold-500);letter-spacing:.2em;font-size:9.5px;font-weight:700;text-transform:uppercase;opacity:1;text-shadow:0 0 8px rgba(201,165,74,.25);display:inline-flex;align-items:center;gap:6px}
+.tab-sep .sep-label::before{content:"◆";font-size:7px;color:var(--gold-500);opacity:.9;line-height:1}
+.tab-sep:has(.sep-label) .sep-line{opacity:.08}
+/* Síðurnar smá inndregnar undir ◆-flokkalínunni (Agnar 07.10.2026) — ekki í compact */
+.layout:not(.compact) .tab-v,.layout:not(.compact) .tab-v:hover,.layout:not(.compact) .tab-v.active:hover{padding-left:30px}
+.layout.compact .tab-sep .sep-label{display:none}
+.layout.compact .tab-sep:has(.sep-label){padding:9px 10px 5px}
+/* Breyta-hamur: ✎ (endurnefna) og ✕ (fjarlægja) á flokkalínu */
+.tab-sep .sep-tool{margin-left:auto;cursor:pointer;font-size:11px;padding:0 4px;opacity:.6;flex:0 0 auto;color:var(--on-dark-soft)}
+.tab-sep .sep-tool + .sep-tool{margin-left:0}
+.tab-sep .sep-tool:hover{opacity:1;color:var(--gold-500)}
+/* ---- Hliðarstika v3: serif-orðmerki + þema-rofi + samanbrjótanlegir flokkar ---- */
+.sb-brand{justify-content:space-between;align-items:center}
+.sb-brand .sb-word{font-family:var(--font-display);font-weight:800;font-size:21px;letter-spacing:-.01em;line-height:1;background:var(--gold-text);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.6)) drop-shadow(0 0 10px rgba(201,165,74,.28))}
+.sb-brand .sb-skin{flex:none;width:32px;height:27px;border-radius:7px;border:1px solid #000;background:var(--obsidian-bg);color:var(--on-dark);font-size:14px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(0,0,0,.6),0 2px 5px rgba(0,0,0,.6);transition:filter .15s ease,transform .1s ease}
+.sb-brand .sb-skin:hover{filter:brightness(1.14)}
+.sb-brand .sb-skin:active{transform:translateY(1px)}
+.sb-grp.sb-grp-daily{border-bottom:1px solid rgba(255,255,255,.09);box-shadow:0 1px 0 rgba(0,0,0,.55);margin-bottom:5px;padding-bottom:5px}
+.sb-grp .tab-sep.sep-coll{cursor:pointer;user-select:none;align-items:center}
+.sb-grp .tab-sep.sep-coll:hover .sep-label{color:var(--gold-300)}
+.sep-caret{flex:none;font-size:9px;line-height:1;color:var(--gold-500);transition:transform .2s ease;margin-right:3px;opacity:.9}
+.sb-grp:not(.collapsed) .sep-caret{transform:rotate(90deg)}
+.sep-count{flex:none;margin-left:7px;min-width:18px;height:16px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--ink);background:var(--gold-side);border-radius:9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.5);text-shadow:0 1px 0 rgba(255,255,255,.3)}
+.sb-grp-items{overflow:hidden;max-height:1600px;opacity:1;transition:max-height .24s ease,opacity .18s ease}
+.sb-grp.collapsed .sb-grp-items{max-height:0;opacity:0}
 
-/* Fletir */
-.card,.kbtn,.rg-grid,.wc-card,.rg-kpi,.rg-forecast,.efni-card,.tv-card,.tv-kpi,.tile{
-  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);
+/* ---- Brunahólf-skinn: hágæða fínpússun á hliðarstiku (navy/appelsína) ----
+   ALLT bundið við body[data-skin="brunaholf"] svo boss haldist óbreytt.
+   Ljómi = var(--glow-soft)/var(--glow-color) (appelsína); hreyfing aðeins hér. */
+/* leysa út harðkóðaðan gull-tón sem sat eftir á navy */
+body[data-skin="brunaholf"] aside.sidebar{scrollbar-color:rgba(150,185,235,.34) transparent}
+body[data-skin="brunaholf"] aside.sidebar::-webkit-scrollbar-thumb{background:rgba(150,185,235,.34)}
+body[data-skin="brunaholf"] .sb-brand .txt small{text-shadow:0 0 8px rgba(255,122,69,.35)}
+/* flokkaheiti: ljós stálblár texti; tígullinn og örin halda appelsínu (#ff8a2a, ≥ 4,9:1 á bláu stikunni) sem
+   viðbótarlit (Agnar 13.12.2026: „appelsínuguli ætti frekar bara að vera viðbót við bláa"). */
+body[data-skin="brunaholf"] .tab-sep .sep-label{color:#a9c4ea;text-shadow:none}
+body[data-skin="brunaholf"] .tab-sep .sep-label::before,body[data-skin="brunaholf"] .sep-caret{color:#ff8a2a}
+/* fjöldatala á óvirkum flipa: --on-dark-mute (#8f8776) mældist 3,68:1 á efsta hluta bláu stikunnar 13.12.2026.
+   Ljós blágrár gefur ≥ 5,8:1 alla leið niður. :not(.active) svo virki flipinn (dökkt letur á appelsínugulu) haldist. */
+body[data-skin="brunaholf"] .tab-v:not(.active) .tc{color:#a9b8d0}
+/* flipaheiti hvít á bláu (Agnar 13.12.2026: „gera stafina hvíta"). Virki flipinn heldur sínu letri á appelsínugulu.
+   Flokkaheitin (DAGLEGT, VINNA …) eru áfram appelsínugul, eins og yfirskriftir Rekstrarskýrslunnar. */
+body[data-skin="brunaholf"] .tab-v:not(.active){color:#fff}
+body[data-skin="brunaholf"] .sb-foot{background:linear-gradient(180deg,#0a2142,#050f22)}
+body[data-skin="brunaholf"] .sb-foot .ini{background:radial-gradient(circle at 35% 30%,#123a6e,#071c3e 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 1px #b8400f,0 2px 4px rgba(0,0,0,.7);color:#ff9f6f}
+/* serif-orðmerki: HVÍTT (Agnar 13.12.2026). Áður appelsínugulur halli með ljóssveip; sveipurinn sést ekki á hvítu
+   og er því tekinn af hér (keyframes bhWordSheen standa ónotuð). Daufur halli niður gefur stöfunum dýpt. */
+body[data-skin="brunaholf"] .sb-brand .sb-word{
+  background:linear-gradient(180deg,#ffffff 0%,#f3f6fb 55%,#d3dcec 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 0 rgba(0,0,0,.65)) drop-shadow(0 0 9px rgba(120,170,235,.25));
+  animation:none;
 }
-.tile::before{background:var(--gold);opacity:1;height:3px}
-.card:hover,.kbtn:hover,.tile:hover{transform:none;border-color:var(--gold-deep);box-shadow:var(--shadow)}
+/* þema-rofar: push-button appelsínu-ljómi (drop-shadow stækkar á box-shadow án þess að skipta honum út) */
+body[data-skin="brunaholf"] #bhSkinToggle,
+body[data-skin="brunaholf"] .sb-brand .sb-skin{filter:drop-shadow(0 0 3px rgba(255,122,69,.45))}
+body[data-skin="brunaholf"] #bhSkinToggle:hover,
+body[data-skin="brunaholf"] .sb-brand .sb-skin:hover{filter:brightness(1.12) drop-shadow(0 0 5px var(--glow-color)) drop-shadow(0 0 11px var(--glow-color))}
+/* virkt atriði: 3D dýpt + mjúkur ljómi (box-shadow kyrr) + hægur ljóssveipur (::after, transform) */
+body[data-skin="brunaholf"] .tab-v.active{position:relative;isolation:isolate;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.3),0 2px 6px rgba(0,0,0,.5),var(--glow-soft)}
+body[data-skin="brunaholf"] .tab-v.active::after{content:"";position:absolute;top:0;bottom:0;left:0;width:60%;background:linear-gradient(105deg,rgba(255,255,255,0),rgba(255,255,255,.4),rgba(255,255,255,0));transform:translateX(-180%);animation:bhTabSweep 6.5s ease-in-out infinite;pointer-events:none;mix-blend-mode:screen}
+/* samanbrjótanlegir flokkar: hover-affordance, caret-ljómi, fjölda-merki með halo */
+body[data-skin="brunaholf"] .sb-grp .tab-sep.sep-coll:hover{background:rgba(255,255,255,.04);border-radius:4px}
+body[data-skin="brunaholf"] .sep-caret{text-shadow:0 0 6px rgba(255,122,69,.5)}
+body[data-skin="brunaholf"] .sep-count{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.5),0 0 7px rgba(255,122,69,.55)}
+/* láta ytri ljóma fyrsta/síðasta atriðis í flokki ekki klippast (Chromium) */
+body[data-skin="brunaholf"] .sb-grp:not(.collapsed) .sb-grp-items{overflow:clip;overflow-clip-margin:8px}
+@keyframes bhWordSheen{0%,8%{background-position:-150% 0,0 0}28%,100%{background-position:250% 0,0 0}}
+@keyframes bhTabSweep{0%,6%{transform:translateX(-180%)}26%,100%{transform:translateX(320%)}}
+@media (prefers-reduced-motion:reduce){
+  body[data-skin="brunaholf"] .sb-brand .sb-word{animation:none;background-position:0 0,0 0}
+  body[data-skin="brunaholf"] .tab-v.active::after{display:none}
+}
+
+/* BLÁI MÁLMURINN ER AÐALLITUR MERKJA, APPELSÍNUGULT ER VIÐBÓT (Agnar 13.12.2026: „mátt alveg skipta út einhverjum
+   af appelsínugulu merkjum, hafa frekar dark metal blue … appelsínuguli ætti frekar bara að vera viðbót við bláa").
+   Fylltu appelsínugulu flísarnar verða blár málmur með mjórri appelsínugulri brún. Appelsínugult stendur áfram á
+   línum, merkinu, aðalaðgerð síðunnar (.boss-btn.gold, plús-takkinn) og stöðulitum.
+   Valið PER VALA — ekki --gold-* breytunum breytt: þær fæða líka texta, línur og takka. */
+body[data-skin="brunaholf"]{
+  /* sami halli og „Gerð Reikninga" (--obsidian-bg) með daufum gljáa og burstarákum */
+  --bh-malm:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.16) 46%,rgba(255,255,255,0) 54%),repeating-linear-gradient(180deg,rgba(255,255,255,.045) 0 1px,rgba(0,0,0,0) 1px 3px),linear-gradient(180deg,#1d4b86 0%,#123a6e 48%,#0a2752 52%,#0c2a58 100%);
+  /* ljósari útgáfa fyrir merki sem standa á dökku hliðarstikunni */
+  --bh-malm-ljos:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.2) 46%,rgba(255,255,255,0) 54%),repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 1px,rgba(0,0,0,0) 1px 3px),linear-gradient(180deg,#3a6cab 0%,#2a5893 48%,#1f4a82 52%,#234f89 100%);
+}
+/* númeraflísar á spjöldum (00, SV, 01 …) */
+body[data-skin="brunaholf"] .boss-plate:not(.dark){color:#fff;background:var(--bh-malm);border-color:#071c3e;text-shadow:0 -1px 0 rgba(0,0,0,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 0 #f15a24,0 1px 2px rgba(7,28,62,.45)}
+body[data-skin="brunaholf"] .boss-chip{color:#fff;background:var(--bh-malm);border-color:#071c3e;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+/* virkur flipi: ljósari blár málmur, ljós brún svo hann skeri sig úr stikunni, appelsínugulur kantur vinstra megin */
+body[data-skin="brunaholf"] .tab-v.active,body[data-skin="brunaholf"] .tab-v.active:hover,body[data-skin="brunaholf"] aside.sidebar.layout-h .tab.active{color:#fff;background:var(--bh-malm-ljos);border-color:#5b8fd6;text-shadow:0 -1px 0 rgba(0,0,0,.45)}
+body[data-skin="brunaholf"] .tab-v.active{box-shadow:inset 3px 0 0 #ff7a45,inset 0 1px 0 rgba(255,255,255,.22),0 2px 6px rgba(0,0,0,.5)}
+body[data-skin="brunaholf"] .tab-v.active .tc{color:#fff}
+body[data-skin="brunaholf"] .boss-view-switch > .active{color:#fff;background:var(--bh-malm-ljos);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 0 #ff7a45}
+/* fjöldamerki flokks */
+body[data-skin="brunaholf"] .sep-count{color:#fff;background:var(--bh-malm-ljos);border:1px solid #ff8a2a;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 2px rgba(0,0,0,.5)}
+
+.sb-foot{position:sticky;bottom:0;margin-top:auto;padding:14px 18px;border-top:1px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.07);background:linear-gradient(180deg,#1a1917,#0d0d0c);display:flex;align-items:center;gap:9px;color:var(--on-dark-soft);font-size:12.5px;flex:none;cursor:pointer}
+.sb-foot::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--gold-line)}
+.sb-foot .ini{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a3732,#1a1917 70%);border:1px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1px #8a6a1c,0 2px 4px rgba(0,0,0,.7);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#e2c46f;flex:none;font-family:var(--font-mono)}
+.sb-foot .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.layout.compact aside.sidebar{width:64px;flex:0 0 64px}
+.layout.compact .tab-v{justify-content:center;padding:11px 6px;margin:0 6px 1px;width:calc(100% - 12px)}
+.layout.compact .tab-v .ti{display:block;font-size:19px}
+.layout.compact .sb-brand,.layout.compact .sb-foot .nm{display:none}
+aside.sidebar.layout-h{top:var(--header-h);height:auto;width:100%;flex:none;flex-direction:row;padding:10px 12px;border-right:0;border-bottom:1px solid #000;background:var(--sidebar-bg)}
+aside.sidebar.layout-h .tab{background:transparent;color:var(--on-dark-soft);border:1px solid transparent;border-radius:3px}
+aside.sidebar.layout-h .tab.active{background:var(--gold-side);color:var(--ink);border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.3),0 2px 6px rgba(0,0,0,.5)}
+@media(max-width:780px){
+  .layout aside.sidebar{padding-top:calc(var(--header-h) + 4px)}
+}
+
+/* Efnissvæði */
+main{padding:26px 30px 28px}
+@media(max-width:780px){ main{padding:14px 12px 24px} }
+
+/* Fletir (spjöld) → panel */
+.card,.kbtn,.rg-grid,.wc-card,.rg-kpi,.rg-forecast,.efni-card,.tv-card,.tv-kpi,.tile{
+  background:var(--panel-bg);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--panel-shadow);
+}
+.tile::before{background:var(--gold-line);opacity:1;height:3px}
+.card:hover,.kbtn:hover,.tile:hover{transform:none;border-color:var(--gold-600);box-shadow:var(--panel-shadow)}
+.rg-kpi,.tv-kpi{border-top:3px solid transparent;border-image:var(--gold-line) 1;border-image-width:3px 0 0 0;border-radius:var(--radius-sm);background:var(--kpi-bg);box-shadow:var(--kpi-shadow)}
 
 /* Töflur */
 .rg-grid thead th,table thead th,.tbl th,.tv-table thead th{
-  background:var(--tbl-header);color:var(--muted);font-weight:600;
-  font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--line);
+  background:var(--tbl-header);color:var(--muted);font-weight:700;
+  font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid var(--line);
 }
 .rg-grid tbody tr:hover,table tbody tr:hover,.tv-table tbody tr:hover{background:var(--row-hover)}
 .rg-grid td,.rg-grid th,table td,table th,.tbl td,.tbl th{border-color:var(--line)}
 
-/* Takkar — þrjú stig, ekkert annað */
-.btn,.rg-tool,.ky-abtn,.sp-act-btn{
-  background:var(--card);color:var(--ink);border:1px solid var(--line-2);
-  border-radius:var(--radius-sm);box-shadow:none;font-weight:500;
+/* Takkar — fílabein (hljóðlátur), obsidian (aðal), gull (EIN aðgerð á panel) */
+.btn,.rg-tool,.sp-act-btn,.tab-addsep,.vb-pad-btn{
+  border:1px solid var(--edge);border-bottom-color:var(--edge-deep);background:var(--key-bg);color:var(--ink);
+  border-radius:var(--radius-sm);box-shadow:var(--key-shadow);font-weight:600;
 }
-.btn:hover,.rg-tool:hover,.ky-abtn:hover,.sp-act-btn:hover{
-  border-color:var(--gold-deep);color:var(--gold-deep);background:var(--card);transform:none;box-shadow:none;
-}
+.btn:hover,.rg-tool:hover,.sp-act-btn:hover{border-color:var(--edge);border-bottom-color:var(--edge-deep);color:var(--ink);background:var(--key-bg);transform:none;box-shadow:var(--key-shadow);filter:brightness(1.04)}
 .btn.primary,.tv-btn,.rt-add,.rg-link-pill{
-  background:var(--navy-dark);color:#fff;border:1px solid var(--navy-dark);
-  border-radius:var(--radius-sm);box-shadow:none;font-weight:600;
+  border:1px solid #000;border-radius:var(--radius);background:var(--obsidian-bg);color:var(--on-dark);
+  font-weight:700;text-shadow:0 -1px 0 rgba(0,0,0,.9);box-shadow:var(--obsidian-shadow);
 }
-.btn.primary:hover,.tv-btn:hover,.rt-add:hover,.rg-link-pill:hover{background:var(--navy-2);color:#fff;filter:none}
-.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink-2)}
-.btn.ok{border-color:var(--green);color:var(--green);background:var(--card)}
+.btn.primary:hover,.tv-btn:hover,.rt-add:hover,.rg-link-pill:hover{background:var(--obsidian-bg);color:var(--on-dark);filter:brightness(1.08)}
+.btn.ghost{background:transparent;border:1px solid var(--line-2);color:var(--ink-2);box-shadow:none}
+.btn.ok{border-color:var(--green-line);color:var(--green);background:var(--green-bg);box-shadow:none}
 
 /* Chips */
 .chip,.inbox-controls .chip{
-  background:var(--card);border:1px solid var(--line-2);color:var(--ink-2);border-radius:var(--radius-sm);
+  background:var(--card);border:1px solid var(--line-2);color:var(--ink-2);border-radius:var(--radius-xs);
 }
-.chip:hover,.inbox-controls .chip:hover{border-color:var(--gold-deep)}
-.chip.active,.inbox-controls .chip.active{background:var(--navy-dark);border-color:var(--navy-dark);color:#fff}
+.chip:hover,.inbox-controls .chip:hover{border-color:var(--gold-600)}
+.chip.active,.inbox-controls .chip.active{background:var(--ink);border-color:var(--ink);color:var(--on-dark)}
 
-/* Form */
+/* Form → brunnar (inset well) */
 input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),
 select,textarea{
-  background:var(--input-bg);border:1px solid var(--line-2);color:var(--ink);
-  border-radius:var(--radius-sm);box-shadow:none;
+  background:var(--well-bg);border:1px solid var(--edge);color:var(--ink);
+  border-radius:var(--radius-sm);box-shadow:var(--well-shadow);
 }
+input::placeholder,textarea::placeholder{color:var(--muted-2)}
 input:focus,select:focus,textarea:focus{
-  outline:none;border-color:var(--gold-deep);box-shadow:0 0 0 3px rgba(180,141,76,.15);
+  outline:none;border-color:var(--gold-500);box-shadow:var(--well-shadow),0 0 0 3px rgba(201,165,74,.22);
 }
-input[type=checkbox],input[type=radio]{accent-color:var(--gold-deep)}
+input[type=checkbox],input[type=radio]{accent-color:var(--gold-600)}
 
-/* Hero-hausar (Tímavera / Spurningar / Verðsamanburður) — flatir, engir gradientar */
+/* Hero-hausar (Tímavera / Spurningar / Verðsamanburður) → dökk slab */
 .tv-header,.sp-header,.cmp-header{
-  background:var(--navy-dark);color:#fff;border-radius:var(--radius);box-shadow:var(--shadow-sm);
+  background:var(--slab-bg);color:var(--on-dark);border:1px solid #000;border-top:3px solid transparent;
+  border-image:var(--gold-line) 1;border-image-width:3px 0 0 0;border-radius:var(--radius);box-shadow:var(--slab-shadow);
 }
-.tv-h1,.sp-h1,.cmp-h1{color:#fff}
-.tv-sub,.sp-sub,.cmp-sub{color:#93a1b5}
-.tv-h1-year{color:var(--gold)}
+.tv-h1,.sp-h1,.cmp-h1{color:var(--on-dark);text-shadow:none}
+.tv-sub,.sp-sub,.cmp-sub{color:var(--on-dark-soft)}
+.tv-h1-year{color:var(--gold-300)}
 
-/* Merkimiðar (ógreitt / ósent / greitt) */
-.badge-unpaid{background:var(--red-bg);color:var(--red);border-radius:3px;padding:3px 9px;font-size:11.5px;font-weight:600}
-.badge-unsent{background:var(--warn-bg);color:var(--warn);border-radius:3px;padding:3px 9px;font-size:11.5px;font-weight:600}
-.badge-ok{background:var(--green-bg);color:var(--green);border-radius:3px;padding:3px 9px;font-size:11.5px;font-weight:600}
-.notice{background:var(--warn-bg);border:1px solid var(--line-2);color:var(--warn);border-radius:var(--radius-sm)}
+/* Merkimiðar + tilkynningar */
+.notice{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn);border-radius:var(--radius-sm)}
+/* CG-merki (reikni-auðkenni) → mono-plata í horni KPI-spjalds */
+body .cg-badge{position:absolute;top:13px;right:14px;z-index:4;font:600 9.5px/1.4 var(--font-mono);letter-spacing:.02em;color:var(--muted);background:transparent;border:1px solid var(--line-2);border-radius:var(--radius-xs);padding:2px 6px;cursor:pointer;opacity:1;transition:color .12s,border-color .12s}
+body .cg-badge:hover{color:var(--gold-deep);border-color:var(--gold-500)}
+body .cg-hero .cg-badge,body .boss-kpi.dark .cg-badge{color:var(--on-dark-mute);background:transparent;border-color:#3a372f}
+body .cg-hero .cg-badge:hover,body .boss-kpi.dark .cg-badge:hover{color:var(--gold-300);border-color:var(--gold-500)}
+body .cg-row-focus{outline:2px solid var(--gold-500);outline-offset:-2px}
+
+/* Samstillingar-takkar (js/hub-sync-buttons.js) → fílabeins-lyklar með LED */
+body .hub-sync{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 4px;background:var(--key-bg);border:1px solid var(--edge);border-bottom-color:var(--edge-deep);border-radius:var(--radius-sm);box-shadow:var(--key-shadow);font-size:12px}
+body .hub-sync button{background:transparent;color:var(--ink);border:0;padding:4px 7px;font-weight:700;font-size:12px;font-family:inherit;cursor:pointer;white-space:nowrap}
+body .hub-sync button:hover{color:var(--gold-deep);filter:none}
+body .hub-sync .d{color:var(--muted);font-weight:500;font-size:11.5px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+body .hub-sync .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:0;vertical-align:middle;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.85),#8f8776 45%,rgba(0,0,0,.25));box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+body .hub-sync .dot.done,body .hub-sync.fresh .dot,body .hub-sync.ok .dot{background:var(--led-on);box-shadow:var(--led-on-shadow)}
+body .hub-sync .dot.running{background:radial-gradient(circle at 35% 30%,#fff,#7ea3c7 45%,#2a4763);box-shadow:0 0 6px #5980a6}
+body .hub-sync .dot.pending{background:radial-gradient(circle at 35% 30%,#fff3b0,#c9a54a 45%,#8f6a1c);box-shadow:0 0 6px #c9a54a,inset 0 0 0 1px rgba(0,0,0,.25)}
+body .hub-sync .dot.error{background:radial-gradient(circle at 35% 30%,#fff,#e07a5a 45%,#8a3d1e);box-shadow:0 0 6px #e07a5a}
+body .hub-sync.fresh .d,body .hub-sync.ok .d{color:var(--muted)}
+body .hub-sync.err .d{color:var(--red)}
+body .hub-sync select{background:transparent;border:0;box-shadow:none;padding:2px}
+
+/* ------------------------------------------------------------
+   6. KRÖFU YFIRLIT (.kyf-* / .ky-*) — Kröfu yfirlit boss.dc.html
+   ------------------------------------------------------------ */
+.kyf-wrap{display:flex;flex-direction:column;gap:14px}
+.kyf-wrap > :empty{display:none}
+.kyf-hidden-toggle.on{background:var(--ink);color:var(--on-dark);border-color:#000}
+.kyf-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.kyf-head .kyf-actions{margin-left:auto;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.kyf-syncs{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.kyf-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:1100px){.kyf-cards{grid-template-columns:repeat(2,1fr)}}
+/* 24.12.2026 — lykiltölur alltaf í 2 dálkum í síma (voru ein í röð og ýttu fyrstu línu listans niður á annan skjá). */
+@media(max-width:560px){
+  .kyf-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kyf-cards .boss-kpi{padding:11px 11px 10px}
+  .kyf-cards .boss-kpi .k-head{padding-right:52px;min-height:30px}
+  .kyf-cards .boss-kpi .k-num{font-size:20px;margin-top:8px;white-space:nowrap}
+  .kyf-cards .boss-kpi .k-num .boss-kr{font-size:12px}
+  .kyf-cards .boss-kpi .k-meta{margin-top:5px}
+  .kyf-help:not([open]) summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+.kyf-toolbar{padding:12px 18px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.kyf-toolbar .kyf-search{flex:none;width:250px;height:34px;padding:0 11px;font-size:13px}
+.kyf-toolbar .kyf-right{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.kyf-toolbar .kyf-sort{height:32px;padding:0 9px;font-size:12px;font-weight:600;color:var(--ink-2)}
+.kyf-help summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink-2);padding:11px 15px;list-style:none;user-select:none}
+.kyf-help summary::-webkit-details-marker{display:none}
+.kyf-help .kyf-help-body{font-size:12.5px;color:var(--ink-2);padding:14px 18px;line-height:1.7;border-top:1px solid var(--line)}
+.kyf-help .kyf-help-body b{color:var(--ink)}
+.ky-sec{display:flex;align-items:baseline;gap:12px;padding:6px 4px 0;flex-wrap:wrap}
+.ky-sec h2{margin:0;font-family:var(--font-display);font-size:24px;font-weight:700;letter-spacing:-.01em;text-shadow:0 1px 0 #fff;color:var(--ink)}
+.ky-sec .ky-sec-n{font-size:12.5px;color:var(--muted)}
+.ky-sec .ky-sec-total{margin-left:auto;font-family:var(--font-display);font-size:20px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+.ky-sec .ky-sec-total .boss-kr{font-size:13px}
+.ky-sec-sub{font-size:12px;color:var(--muted);margin:-8px 4px 0}
+/* Fyrirtækja-spjald */
+.ky-card{background:var(--panel-bg);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--panel-shadow);overflow:hidden}
+.ky-card-head{display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--strip-bg);box-shadow:var(--strip-shadow);border-bottom:1px solid transparent;border-image:var(--gold-line) 1;border-image-width:0 0 1px 0;border-radius:var(--radius) var(--radius) 0 0;cursor:pointer;flex-wrap:wrap}
+.ky-card-head .ky-caret{font-size:10px;color:var(--muted-2);user-select:none;line-height:1}
+.ky-card-head .ky-name{font-family:var(--font-display);font-size:19px;font-weight:700;letter-spacing:-.01em;text-shadow:0 1px 0 #fff;color:var(--ink)}
+.ky-card-head .ky-kt{font-family:var(--font-mono);font-size:10.5px;color:var(--muted)}
+.ky-card-head .ky-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.ky-card-head .ky-total{margin-left:auto;text-align:right;line-height:1}
+.ky-card-head .ky-total .l{font-size:9.5px;font-weight:700;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+.ky-card-head .ky-total .v{font-family:var(--font-display);font-size:24px;font-weight:800;letter-spacing:-.02em;margin-top:6px;text-shadow:0 1px 0 #fff,0 2px 3px rgba(22,21,19,.12);color:var(--ink);white-space:nowrap}
+.ky-card-head .ky-total .v .boss-kr{font-size:13px}
+.ky-card-head .ky-total .v.blue{color:var(--blue-deep)}
+.ky-agebar{height:6px;border-radius:99px;overflow:hidden;display:flex;background:var(--bg-2);width:180px;max-width:44vw;margin-top:6px;box-shadow:inset 0 1px 2px rgba(22,21,19,.15)}
+/* Þrepa-band innan spjalds */
+.ky-tier{display:flex;align-items:center;gap:9px;padding:8px 18px 8px 34px;background:#faf8f4;border-bottom:1px solid var(--line);border-top:1px solid var(--line);position:relative}
+.ky-tier::before{content:"";position:absolute;left:18px;top:0;bottom:0;width:2px;background:var(--gold-line);opacity:.5}
+.ky-tier .t{font-size:12px;font-weight:700;color:var(--ink-2)}
+/* ⧉ Sameina beint í Ósendar-línunni (ósk Agnars 03.09.2026) */
+.ky-tags .kyf-sameina-all{height:22px;padding:0 9px;font-size:11px;line-height:1;margin-left:2px}
+.ky-tier .kyf-sameina-all{margin-left:8px;height:24px;padding:0 9px;font-size:11px;line-height:1}
+@media(max-width:640px){.ky-tier .kyf-sameina-all{margin-left:6px;padding:0 7px}}
+.ky-tier .s{margin-left:auto;font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap}
+.ky-tier .s .boss-kr{font-size:10px;color:var(--muted);opacity:1;margin-left:3px}
+/* Kröfu-röð */
+.ky-card-rows{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.ky-card-rows > div{min-width:0}
+.ky-invrow{min-width:0}
+.ky-row{display:flex;align-items:center;gap:10px;padding:10px 18px 10px 52px;border-bottom:1px solid var(--line);font-size:12.5px;cursor:pointer;background:transparent;transition:background .12s;position:relative}
+.ky-row::before{content:"";position:absolute;left:34px;top:0;bottom:0;width:1px;background:var(--line-2)}
+/* 18.09.2026 (Agnar): i fyrirtaekjaspjoldunum runnu threpahausar (Ogreitt / Osendar / Timi eftir) og radir
+   saman vid nafn fyrirtaekisins. Threpin og radirnar fara inn um ~50-60px svo nafnid standi eitt vinstra megin.
+   Adeins bordtolva - simareglurnar nedar (max-width) halda sinu. */
+@media(min-width:901px){
+  .ky-card-rows .ky-tier{padding-left:84px}
+  .ky-card-rows .ky-tier::before{left:68px}
+  .ky-card-rows .ky-row{padding-left:112px}
+  .ky-card-rows .ky-row::before{left:94px}
+}
+/* 19.10.2026 — Stöðulanan (Agnar: „more visual status indicator", „in kind of a straight line
+   downward the whole page"). Eitt .ky-st merki á hverja röð (absolute, fastur x) og hvern haus
+   (flex-barn beint á eftir örinni) svo merkin standa í einum dálki niður alla síðuna. Raðirnar
+   fara 60px lengra inn svo lanan sé laus. Litir: rautt = eina merkið sem kallar á viðbrögð. */
+.ky-st{display:inline-flex;align-items:center;gap:5px;height:19px;padding:0 8px 0 7px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--ink-2);font-size:10px;font-weight:600;letter-spacing:.01em;white-space:nowrap;line-height:1;flex:0 0 auto;max-width:112px;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;cursor:default}
+.ky-st b{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+.ky-st-ogreitt{border-color:var(--red-line);background:var(--red-bg);color:var(--red-dark)}
+.ky-st-liklega{border-color:var(--green-line);border-style:dashed;color:var(--green)}
+.ky-st-payday{border-color:var(--warn-line);background:var(--warn-bg);color:var(--gold-800)}
+.ky-st-osent{border-color:var(--line-2);background:var(--blue-bg);color:var(--blue-deep)}
+.ky-st-bokun{border-color:var(--blue);background:var(--blue-bg);color:var(--blue-deep)}
+.ky-st-send{border-color:var(--green-line);background:var(--green-bg);color:var(--green)}
+.ky-st-timi{border-color:var(--line-2);color:var(--muted)}
+.ky-row > .ky-st{position:absolute;left:38px;top:50%;transform:translateY(-50%)}
+@media(min-width:901px){
+  .ky-card-rows .ky-row{padding-left:160px}
+  .ky-card-rows .ky-row::before{left:144px}
+}
+@media(max-width:900px){
+  .ky-row > .ky-st{position:static;transform:none}
+}
+.ky-row:hover{background:var(--row-hover)}
+/* 02.11.2026 — Mynd verkstaðar í röðinni + glugginn (Agnar: „vanti mynd þarna af heimilisfanginu … og teikningar af
+   verkstaðnum eins og á slökkvitæki company profiles"). Föst stærð með eða án myndar — myndin kemur í sama reit, ekkert hopp. */
+.ky-wsm{flex:0 0 auto;width:84px;height:54px;box-sizing:border-box;padding:0;border:1px dashed var(--line-2);border-radius:6px;overflow:hidden;background:var(--card-2,#f4f1ea);color:var(--muted-2);font:inherit;font-size:10px;letter-spacing:.02em;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.ky-wsm.med{border-style:solid;background:#1b1a17}
+.ky-wsm img{width:100%;height:100%;object-fit:cover;display:block}
+.ky-wsm:hover{border-color:var(--gold-600,#a8801f)}
+.ky-wsm-tomt{border-color:transparent;background:transparent;cursor:default}
+@media(max-width:900px){.ky-wsm{width:56px;height:38px;font-size:9px}}
+.kyvs{background:var(--card,#fff);border:1px solid var(--line-2);border-radius:14px;max-width:760px;width:100%;max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.4);overflow:hidden}
+.kyvs-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 18px 10px;border-bottom:1px solid var(--line)}
+.kyvs-t{font-family:var(--font-display,inherit);font-size:21px;font-weight:700;color:var(--ink);line-height:1.15}
+.kyvs-s{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.kyvs-x{border:0;background:transparent;font-size:24px;line-height:1;color:var(--muted);cursor:pointer;padding:0 4px}
+.kyvs-b{padding:14px 18px 16px;overflow:auto}
+.kyvs-mynd{position:relative;border-radius:10px;overflow:hidden;background:#1b1a17;aspect-ratio:16/9;max-height:360px;display:flex;align-items:center;justify-content:center}
+.kyvs-mynd img{width:100%;height:100%;object-fit:contain;display:block}
+.kyvs-engin{color:#cfc8b8;font-size:13px;padding:20px;text-align:center}
+.kyvs-mynd.tom{aspect-ratio:auto;height:88px}
+.kyvs-attr{position:absolute;right:8px;bottom:6px;font-size:10px;color:#fff;background:rgba(0,0,0,.45);padding:1px 6px;border-radius:4px}
+.kyvs-l{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:8px}
+.kyvs-adr,.kyvs-th{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:12px;font-size:13.5px;color:var(--ink)}
+.kyvs-lk{font-size:12.5px;color:var(--gold-800,#7a5c12);text-decoration:none;border-bottom:1px dotted currentColor}
+.kyvs-btn{padding:5px 11px;border:1px solid var(--line-2);border-radius:7px;background:transparent;font:inherit;font-size:12.5px;color:var(--ink);cursor:pointer}
+.kyvs-btn:disabled{opacity:.5;cursor:default}
+.kyvs-adr .kyvs-btn{margin-left:auto}
+.kyvs-leit{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.kyvs-leit[hidden]{display:none}
+.kyvs-in{flex:1 1 220px;min-width:0;padding:7px 10px;border:1px solid var(--line-2);border-radius:7px;font:inherit;font-size:13.5px;background:var(--card,#fff);color:var(--ink)}
+.kyvs-cand{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px}
+.kyvs-flis{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.kyvs-f{font-size:11.5px;padding:2px 9px;border:1px solid var(--line-2);border-radius:999px;color:var(--ink-2)}
+.kyvs-tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.kyvs-tk{display:flex;flex-direction:column;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;text-decoration:none;color:var(--ink);background:var(--card,#fff)}
+.kyvs-tk:hover{border-color:var(--gold-600,#a8801f)}
+.kyvs-tk img{width:100%;height:96px;object-fit:contain;background:#fff;border-bottom:1px solid var(--line)}
+.kyvs-tk.urelt{opacity:.55}
+.kyvs-pdf{height:96px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--muted);background:var(--card-2,#f4f1ea);border-bottom:1px solid var(--line)}
+.kyvs-tl{font-size:11.5px;line-height:1.3;padding:5px 7px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kyvs-td{font-size:10.5px;color:var(--muted);padding:2px 7px 6px}
+.kyvs-st{font-size:12.5px;color:var(--muted);margin-top:10px;min-height:16px}
+.kyvs-fot{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+/* Ajour-vinnuteikningar (luna-bridge/ajour-teikningar.js) — stærri reitir, myndin sjálf er teikningin */
+.kyvs-ajsel{margin-left:auto;max-width:320px;padding:4px 8px;border:1px solid var(--line-2);border-radius:7px;font:inherit;font-size:12px;background:var(--card,#fff);color:var(--ink)}
+.kyvs-ajgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px}
+.kyvs-aj{display:flex;flex-direction:column;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;text-decoration:none;color:var(--ink);background:var(--card,#fff)}
+.kyvs-aj:hover{border-color:var(--gold-600,#a8801f)}
+.kyvs-aj img{width:100%;height:170px;object-fit:contain;background:#fff;border-bottom:1px solid var(--line)}
+.kyvs-aj .kyvs-pdf{height:170px}
+/* Brunahólfun (03.11.2026): hæðaspjöld teikningaborðs Slökkvitækis, skorin að húsinu með sama skurði og Teikningin */
+.kyvs-bhgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px}
+.kyvs-bh{display:flex;flex-direction:column;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;text-decoration:none;color:var(--ink);background:var(--card,#fff)}
+.kyvs-bh:hover{border-color:var(--gold-600,#a8801f)}
+.kyvs-bhm{position:relative;width:100%;overflow:hidden;background:#fff;border-bottom:1px solid var(--line)}
+.kyvs-bhm img{position:absolute;display:block;max-width:none}
+.kyvs-bh .kyvs-tl{padding:6px 8px 0;font-weight:700}
+.kyvs-bh .kyvs-td{padding:0 8px 8px;font-size:12px;color:var(--muted)}
+.kyvs-bhei{color:#b3261e;font-weight:700}
+/* Innfellt í Viðskiptavinir · Greining: mynd til vinstri, upplýsingar til hægri á breiðum skjá */
+@media(min-width:900px){
+  .kyvs-efst.innf{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+  .kyvs-efst.innf .kyvs-adr:first-child{margin-top:0}
+}
+/* Borði fyrirtækis: myndin í hausnum (ekki í röðunum), nafnið er tengill á Viðskiptavini */
+.ky-wsm.ky-wsb{width:118px;height:76px;border-radius:8px;flex:0 0 auto;align-self:center}
+@media(max-width:900px){.ky-wsm.ky-wsb{width:72px;height:48px}}
+a.ky-name-lk{color:inherit;text-decoration:none;cursor:pointer}
+a.ky-name-lk:hover{text-decoration:underline;text-decoration-color:var(--gold-600,#a8801f);text-underline-offset:3px}
+.kyvs-vinstri{min-width:0}
+.kyvs-myndtak{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px}
+.kyvs-myndtak label.kyvs-btn{display:inline-flex;align-items:center;gap:4px}
+.kyvs-hint{font-size:11.5px;color:var(--muted)}
+.kyvs-mynd.dragar{outline:3px dashed var(--gold-600,#a8801f);outline-offset:-6px}
+.kyvs-wsl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.kyvs-btn.on{background:#1a1813;color:#f4f1ea;border-color:#1a1813}
+.vk-gr-ws{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 0 12px}
+.vk-gr-panel{padding:4px 2px 8px}
+.ky-row.ky-likely{background:linear-gradient(90deg,rgba(47,122,74,.09),rgba(47,122,74,.03))}
+.ky-row.ky-likely:hover{background:linear-gradient(90deg,rgba(47,122,74,.15),rgba(47,122,74,.06))}
+.ky-row .ky-caret2{width:8px;flex-shrink:0;color:var(--muted-2);font-size:9px;user-select:none;transition:transform .12s ease;display:inline-block}
+.ky-invrow.open .ky-caret2{transform:rotate(90deg)}
+.ky-row .ky-main{flex:0 1 190px;width:190px;min-width:150px;line-height:1.3}
+.ky-row.ky-t2 .ky-main,.ky-t2 .ky-main{flex:1 1 340px;width:auto;min-width:190px}
+.ky-row .ky-main .ky-ws{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ky-row .ky-main .ky-ws .n{font-size:13px;font-weight:700;color:var(--ink)}
+.ky-row .ky-main .ky-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.ky-row .ky-main .ky-sub .ky-num{color:var(--muted)}
+.ky-row .ky-amt{flex:0 0 134px;width:134px;padding-right:8px;font-family:var(--font-mono);font-size:13.5px;font-weight:600;text-align:right;color:var(--ink);white-space:nowrap;flex-shrink:0}
+.ky-row .ky-amt .boss-kr{font-size:10px;color:var(--muted);opacity:1;margin-left:3px}
+.ky-row .ky-notewrap{flex:1 1 150px;min-width:0;display:flex;align-items:center;gap:8px;font-size:12px;color:#a39b8a}
+.ky-row .ky-notewrap .ky-note-ic{font-size:13px;flex-shrink:0}
+.ky-note{flex:1;min-width:0;background:transparent;border:0 !important;border-bottom:1px dashed var(--border) !important;color:var(--ink-2);font:inherit;font-size:12px;padding:2px 3px 3px;outline:none;box-shadow:none !important;border-radius:0 !important}
+.ky-note:focus{border-bottom-color:var(--gold-500) !important;color:var(--ink);box-shadow:none !important}
+.ky-note::placeholder{color:#a39b8a}
+textarea.ky-note{display:block;resize:none;overflow-x:hidden;overflow-y:auto;max-height:44px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;min-height:0;box-sizing:border-box}
+.ky-row .ky-acts{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+/* Takkasúlan hægra megin (ósk Agnars 2026-09-03): allir takkar í beinni röð
+   niður. Aðgerðareiturinn er FASTUR dálkur lengst til hægri og vinnuflæðis-
+   takkarnir sitja í föstum dálki við hliðina — raðir með færri takka skilja
+   eftir autt pláss vinstra megin í stað þess að hliðrast til.
+   ATH: engin margin-left:auto/justify-content INNI í wfStrip-markup-inu (sjá
+   GILDRA-athugasemdina þar) — þetta er allt gert utan frá með klasa. */
+.ky-row > .ky-wf-boxes{margin-left:auto}
+.ky-row > .ky-wf-boxes > span:first-child{justify-content:flex-end}
+.ky-row > .ky-actrow{margin-left:auto;flex:0 0 98px;width:98px;justify-content:flex-end}
+/* Radir med vinnuflaedis-rod (threp 2/3): jafnt 9 px bil ALLS STADAR - milli takka, ad
+   upphaedinni og ad Fela (Agnar 05.09.2026). Fela-kassinn var fastur 98 px med hnappinn
+   haegra megin -> 69 px autt bil. Nu jafnbreidur innihaldinu; Fela helst a somu x-hnit
+   thvi hann er haegri brun radarinnar i ollum rodum. */
+.ky-row:has(.ky-wf-boxes){gap:9px}
+.ky-row > .ky-wf-boxes ~ .ky-actrow{margin-left:0;flex:0 0 auto;width:auto}
+
+.ky-row .ky-acts .ky-actrow{display:flex;gap:6px;align-items:center}
+.ky-row .ky-acts .ky-actrow .ky-gap{width:6px}
+.ky-bank{color:var(--green);font-size:10.5px;font-weight:600;margin-top:2px;line-height:1.35}
+/* Pörun við Payday og greiddar kröfur (16.12.2026) */
+.ky-till{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px;font-size:12px;line-height:1.35;color:var(--ink);overflow-wrap:anywhere}
+.ky-till-drog{color:var(--muted)}
+.ky-para,.ky-aftengja{flex:0 0 auto;min-height:32px;padding:3px 10px;border:1px solid var(--gold-600,#b8892e);border-radius:6px;background:transparent;font:inherit;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer}
+.ky-para:disabled,.ky-aftengja:disabled{opacity:.55;cursor:default}
+.ky-fold{cursor:pointer;min-height:36px}
+.ky-linur{padding:4px 14px;overflow:hidden}
+.ky-man{display:flex;justify-content:space-between;gap:10px;padding:8px 0 4px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.ky-lina{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--edge);font-size:13px;color:var(--ink)}
+.ky-lina > .t{min-width:0;overflow-wrap:anywhere}
+.ky-lina small{color:var(--muted);font-size:11.5px}
+.ky-lina > .k{flex:0 0 auto;white-space:nowrap;font-weight:700}
+@media (max-width:700px){ .ky-para,.ky-aftengja,.ky-fold{min-height:44px} }
+/* Aðgerðatakkar (ky-abtn): 46×42 fílabeins-lykill → blár (vistað) → grænn (staðfest/sent) */
+.ky-abtn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:53px;height:47px;padding:0 7px;border-radius:var(--radius-sm);border:1px solid var(--edge);border-bottom-color:var(--edge-deep);background:var(--key-bg);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(22,21,19,.18);cursor:default;font:inherit;font-size:8.5px;font-weight:700;letter-spacing:.02em;color:var(--ink-2);white-space:nowrap;box-sizing:border-box}
+.ky-abtn > span:first-child{font-size:15.5px;line-height:1}
+.ky-abtn > span:last-child{font-size:9.2px;font-weight:700;letter-spacing:.02em}
+.ky-abtn.on{border-color:#0a2a15;border-bottom-color:#0a2a15;background:var(--key-green-bg);color:#c6f5d3;text-shadow:0 -1px 0 rgba(0,0,0,.8);box-shadow:var(--key-green-shadow)}
+.ky-abtn.saved{border-color:#3c5f80;border-bottom-color:#25405a;background:var(--key-blue-bg);color:#f2f5f8;text-shadow:0 -1px 0 rgba(0,0,0,.4);box-shadow:var(--key-blue-shadow)}
+.ky-abtn.on > span,.ky-abtn.saved > span{color:inherit !important}
+.ky-act,.ky-bx{cursor:pointer}
+.ky-act:hover,.ky-bx:hover{filter:brightness(1.04)}
+.ky-act:disabled{opacity:.55;cursor:default}
+.ky-act.ky-nudge{border-color:var(--green);box-shadow:inset 0 1px 0 #fff,0 0 0 3px rgba(47,122,74,.28),0 1px 2px rgba(22,21,19,.18);animation:kyPulse 1.8s ease-in-out infinite}
+@keyframes kyPulse{0%,100%{box-shadow:inset 0 1px 0 #fff,0 0 0 3px rgba(47,122,74,.28),0 1px 2px rgba(22,21,19,.18)}50%{box-shadow:inset 0 1px 0 #fff,0 0 0 5px rgba(47,122,74,.14),0 1px 2px rgba(22,21,19,.18)}}
+.ky-pct{color:var(--gold-deep);font-weight:700;font-size:10px}
+/* Vinnuflaedis-rodin: allir takkar jafnbreidir svo sulurnar standi i somu linu
+   milli rada. Long merking (Senda i bokun) brotnar i tvaer linur i stad thess
+   ad breikka takkann - 84 px takkar letu rodina flaeda ut a 1280 px skjam. */
+.ky-wf-boxes .ky-abtn{min-width:53px;width:53px;height:auto;min-height:47px;padding:4px 3px}
+.ky-wf-boxes .ky-abtn > span:last-child{white-space:normal;text-align:center;line-height:1.12}
+.ky-wf-cap{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;font-family:var(--font-mono);font-size:10px;letter-spacing:-.01em;line-height:1.25;color:var(--muted);font-weight:500;white-space:nowrap;text-align:center;pointer-events:none}
+.ky-wf-cap .ky-eining{font-size:9px;opacity:.7}
+.ky-wf-nums{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);white-space:nowrap}
+.ky-rv{font-size:9.5px;font-weight:700;white-space:nowrap}
+.ky-rv.ok{color:var(--green)}.ky-rv.wait{color:#7a5a12}
+/* Sundurliðun undir röð */
+.ky-detail{display:none;padding:11px 18px 14px 78px;background:#faf8f4;border-bottom:1px solid var(--line);min-width:100%}
+.ky-detail .kd-l{font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:700}
+.ky-detail .kd-v{font-size:12px;font-weight:600;color:var(--ink);margin-top:2px;font-family:var(--font-mono)}
+/* Sameina-borði (sticky) → dökk slab */
+.kyf-t2-bar{display:none;position:sticky;bottom:12px;z-index:200;align-items:center;gap:12px;padding:10px 16px;margin-bottom:8px;border-radius:var(--radius);background:var(--slab-bg);border:1px solid #000;border-top:3px solid transparent;border-image:var(--gold-line) 1;border-image-width:3px 0 0 0;color:var(--on-dark);box-shadow:var(--slab-shadow)}
+.kyf-t2-bar .kyf-t2-bar-lbl{flex:1;font-size:13.5px;font-weight:700}
+/* 📑 PDF-pakki til yfirferðar (19.12.2026, Agnar: haka við kröfur → Efnislisti + Tímaskýrsla hverrar í eitt PDF). Stikan er systkini sameina-stikunnar. */
+.kyf-pk-bar{display:none;position:sticky;bottom:12px;z-index:200;align-items:center;flex-wrap:wrap;gap:10px 12px;padding:10px 16px;margin-bottom:8px;border-radius:var(--radius);background:var(--slab-bg);border:1px solid #000;border-top:3px solid transparent;border-image:var(--gold-line) 1;border-image-width:3px 0 0 0;color:var(--on-dark);box-shadow:var(--slab-shadow)}
+.kyf-pk-bar .kyf-pk-lbl{flex:1 1 180px;font-size:13.5px;font-weight:700}
+.kyf-pk-bar .kyf-pk-msg{flex:1 0 100%;font-size:12.5px;line-height:1.5}
+.kyf-pk-bar .kyf-pk-msg:empty{display:none}
+.kyf-pk-bar .kyf-pk-msg a{color:#e7c566;font-weight:700}
+.kyf-pk-bar .kyf-pk-vantar-h{margin-top:4px;opacity:.85}
+.kyf-pk-bar .kyf-pk-vantar{color:#ffd9a8}
+.kyf-pk-bar .kyf-pk-villa{color:#ffb4a8;font-weight:700}
+.kyf-pk-bar button:disabled{opacity:.55;cursor:default}
+.kyf-pk-hak{display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:34px;flex-shrink:0;cursor:pointer;margin-right:2px;align-self:center}
+.kyf-pk-hak .kyf-pk-chk,.kyf-pk-hak .kyf-pk-co{width:18px;height:18px;margin:0;cursor:pointer;accent-color:var(--gold-600,#a8801f)}
+.kyf-pk-hak-co{margin-right:4px}
+@media(max-width:700px){.kyf-pk-hak{min-width:40px;min-height:40px}.kyf-pk-bar{padding-right:76px}}   /* 76px: fljótandi takkarnir (myndavél, +) liggja yfir hægri brúninni á símum */
+/* Viðvaranir / borðar */
+.kyf-warnbox{display:flex;flex-direction:column;gap:6px;padding:11px 15px;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:var(--radius-sm);color:#7a5a12;font-size:12.5px;line-height:1.5}
+.kyf-lpbox{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--green);padding:11px 15px;background:var(--green-bg);border:1px solid var(--green-line);border-radius:var(--radius-sm);line-height:1.5}
+.kyf-empty{padding:26px;text-align:center;color:var(--muted);font-style:italic;display:flex;flex-direction:column;align-items:center;gap:10px}
+.kyf-foot{padding:6px 4px;font-size:12px;color:var(--muted);display:flex;gap:14px}
+/* 20.10.2026 — „Síðustu greiðslur · Payday": lítill dálkur til hægri við skýringarlínuna á Kröfu yfirliti (Agnar: „dagsetningu og upphæð í
+   frekar litlum dálk til hægri"). Fimm fastar raðir frá fyrsta ramma, svo hæðin hoppar ekki þegar gögnin koma. */
+.kyf-subrow{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.kyf-subrow > .kyf-help{flex:1 1 380px;min-width:0}
+.kyf-greidslur{flex:0 0 372px;max-width:100%;box-sizing:border-box;overflow:hidden;padding-bottom:4px}
+.kyf-greidslur .kg-h{padding:8px 12px 5px;font:700 9.5px/1 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.kyf-greidslur .kg-r{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:2px 12px;min-height:19px;box-sizing:border-box;border-top:1px solid var(--line);font-size:11.5px;line-height:15px}
+.kyf-greidslur .kg-d{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);white-space:nowrap}
+.kyf-greidslur .kg-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}
+.kyf-greidslur .kg-a{font-family:var(--font-mono);font-weight:600;color:var(--green);text-align:right;white-space:nowrap}
+.kyf-greidslur .kg-a .kg-up{font-size:8px;margin-right:3px;opacity:.75;vertical-align:1px}
+.kyf-greidslur .kg-r:hover{background:var(--green-bg)}
+@media(max-width:900px){.kyf-greidslur{flex:1 1 100%}}
+
+/* ------------------------------------------------------------
+   03.12.2026 — Agnar: „krofuyfirlit er half leiðinlegt ennþá" (síminn).
+   ÚTLIT AÐEINS, engin virkni breytt: samantektarspjöldin fá lit-punkt +
+   örlitla lyftu í snertingu, fyrirtækja-/greiðanda-spjöldin fá mjóa lit-
+   rönd vinstra megin sem endurómar forgangslitinn (rautt=ógreitt fyrst),
+   og stöðumerkið „Ógreitt í Payday" fær hægan æðaslátt svo mest áríðandi
+   staðan dragi augað að sér án þess að æpa.
+   ------------------------------------------------------------ */
+.kyf-cards .boss-kpi{transition:transform .15s ease,box-shadow .15s ease;overflow:hidden}
+.kyf-cards .boss-kpi:hover{transform:translateY(-2px);box-shadow:var(--kpi-shadow),0 10px 22px -10px rgba(22,21,19,.3)}
+.kyf-cards .boss-kpi.dark:hover{box-shadow:var(--kpi-dark-shadow),0 10px 26px -10px rgba(0,0,0,.6)}
+.kyf-cards .boss-kpi .k-head{gap:7px;justify-content:flex-start}
+.kyf-cards .boss-kpi .k-dot{width:8px;height:8px;border-radius:50%;flex:none;background:currentColor;box-shadow:0 0 0 3px currentColor;opacity:.18}
+.kyf-cards .boss-kpi.k-acc-red .k-dot{color:var(--red)}
+.kyf-cards .boss-kpi.k-acc-gold .k-dot{color:var(--gold-600)}
+.kyf-cards .boss-kpi.k-acc-blue .k-dot{color:var(--blue)}
+.kyf-cards .boss-kpi::before{content:"";position:absolute;top:-36px;right:-36px;width:92px;height:92px;border-radius:50%;opacity:.5;pointer-events:none;background:radial-gradient(circle,var(--k-tint,transparent) 0%,transparent 72%)}
+.kyf-cards .boss-kpi.k-acc-red{--k-tint:rgba(181,82,42,.16)}
+.kyf-cards .boss-kpi.k-acc-gold{--k-tint:rgba(201,165,74,.22)}
+.kyf-cards .boss-kpi.k-acc-blue{--k-tint:rgba(89,128,166,.18)}
+.kyf-cards .boss-kpi.dark{--k-tint:rgba(226,196,111,.14)}
+/* Kröfu yfirlit — hágæða fínpússun KPI-reita í Brunahólf (CSS, ENGIN rök-breyting;
+   boss er óbreytt). Lifandi LED-punktur, appelsínu-topprönd með ljóma og hover-glow. */
+body[data-skin="brunaholf"] .kyf-cards .boss-kpi .k-dot{opacity:1;box-shadow:0 0 6px currentColor,0 0 0 3px rgba(255,255,255,.05)}
+body[data-skin="brunaholf"] .kyf-cards .boss-kpi{box-shadow:var(--kpi-shadow),inset 0 2px 0 -1px rgba(255,122,69,.22)}
+body[data-skin="brunaholf"] .kyf-cards .boss-kpi:hover{box-shadow:var(--kpi-shadow),inset 0 2px 0 -1px rgba(255,122,69,.32),0 12px 26px -10px rgba(0,0,0,.5),var(--glow-soft,0 0 14px rgba(255,122,69,.3))}
+/* Lit-rönd á fyrirtækja-/greiðanda-spjöldum (companies-sýn og per-greiðanda-sýn) */
+.ky-card{border-left:3px solid transparent;transition:box-shadow .15s ease,transform .15s ease}
+.ky-card-head:hover{background:var(--row-hover)}
+.ky-card.ky-acc-red{border-left-color:var(--red)}
+.ky-card.ky-acc-gold{border-left-color:var(--gold-600)}
+.ky-card.ky-acc-blue{border-left-color:var(--blue)}
+.ky-card:has(.ky-card-head:hover){box-shadow:var(--panel-shadow),0 8px 18px -10px rgba(22,21,19,.25)}
+/* Hægur æðasláttur á „Ógreitt í Payday" dílnum — eina stöðumerkið sem kallar á viðbrögð */
+@keyframes kySt0greittPulse{0%,100%{box-shadow:0 0 0 0 rgba(181,82,42,.45)}50%{box-shadow:0 0 0 4px rgba(181,82,42,0)}}
+.ky-st-ogreitt b{border-radius:50%;animation:kySt0greittPulse 2.4s ease-in-out infinite}
+/* Prentun: stílhreint yfirlit (aðeins meðan body.kyf-printing er sett) */
+@media print{
+  body.kyf-printing .topbar,body.kyf-printing .sidebar,body.kyf-printing #tabs{display:none !important}
+  body.kyf-printing .layout{display:block !important}
+  body.kyf-printing #view{margin:0 !important;padding:0 !important}
+  body.kyf-printing .kyf-print-hide,body.kyf-printing #kyf-fresh,body.kyf-printing .kyf-wrap .hub-sync,
+  body.kyf-printing .kyf-wrap .kyf-help,body.kyf-printing .kyf-wrap .kyf-greidslur,body.kyf-printing .kyf-wrap .ky-abtn,
+  body.kyf-printing .fab,body.kyf-printing .fab-screenshot,body.kyf-printing #_bh-viewmode,body.kyf-printing #luna-fab{display:none !important}
+  body.kyf-printing .kyf-wrap{max-width:none !important}
+  body.kyf-printing,body.kyf-printing *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+  body.kyf-printing .kyf-cards > *{break-inside:avoid}
+  @page{margin:14mm}
+}
+@media(max-width:780px){
+  .kyf-toolbar{overflow-x:auto;flex-wrap:nowrap}
+  .kyf-toolbar > *{flex:0 0 auto}
+  .kyf-toolbar .kyf-right{margin-left:0}
+  .kyf-syncs .hub-sync{height:auto;min-height:34px;flex-wrap:wrap;padding:4px 10px 4px 4px}
+  .kyf-head{align-items:flex-start}
+  .kyf-head .kyf-actions{margin-left:0}
+  .boss-h1{font-size:32px}
+  .kyf-toolbar .kyf-search{width:100%}
+  .ky-row{padding-left:34px}
+  .ky-row::before{left:22px}
+  .ky-tier{padding-left:24px}
+  .ky-tier::before{left:12px}
+  .ky-row .ky-notewrap{width:200px}
+}
+
+/* === SÍMASKOÐUN 19.09.2026 — þrír skjáir flæddu út fyrir 375 px gluggann (mælt) =================
+   Gerð reikninga: table.grp-tbl 796 px án skrunramma (+433 px) · Kröfur & Tekjur: .kf-act út fyrir
+   grid-röðina (+158 px) · Landsspítalinn: .nl-grid dálkur 402 px í 351 px ramma (+39 px).
+   Nú skrunar hvert svæði INNAN síns ramma; síðan sjálf hliðrast ekki. */
+@media (max-width:760px){
+  .gr-wrap table.grp-tbl{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  .kf-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .nl-grid{grid-template-columns:minmax(0,1fr)}
+  .nl-grid > .nl-col{min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
+
+/* ============================================================================
+   Sameina manudi i einn reikning — glugginn (openMergeMonthsModal)
+   Fluttar hingad 15.10.2026 ur <style> sem bjo inni i JS-strengnum fyrir
+   Gerd reikninga. Glugginn er opnadur af Krofu yfirliti, svo stillinn verdur
+   ad vera i blodinu sem er alltaf hladid. Sja athugasemd a sama stad i
+   index.html.
+   ============================================================================ */
+.mm-bg{position:fixed;inset:0;z-index:100000;background:rgba(10,10,9,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.mm{width:min(520px,96vw);max-height:90vh;overflow:auto;background:var(--bg,#f4f1ea);border:1px solid #000;border-radius:6px;box-shadow:0 30px 80px rgba(0,0,0,.55);border-top:3px solid transparent;border-image:var(--gold-line,linear-gradient(90deg,#7a5a12,#f5d76e,#7a5a12)) 1;border-image-width:3px 0 0 0}
+.mm-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:12px 15px;background:linear-gradient(180deg,#1c1b18,#0a0a09);color:#e8e2d3}
+.mm-h b{font-family:var(--font-display,Georgia,serif);font-size:17px;color:#f5d76e;font-weight:700}
+.mm-h span{font-size:12.5px;color:#b8b1a1}
+.mm-b{padding:14px 15px;background:var(--card,#fff)}
+.mm-list{border:1px solid var(--line-2,#d9d3c6);border-radius:5px;overflow:hidden;margin-bottom:14px}
+.mm-r{display:grid;grid-template-columns:1fr auto auto;gap:12px;padding:8px 11px;border-top:1px solid var(--line,#e6e1d6);font-size:13.5px;align-items:baseline}
+.mm-r:first-child{border-top:0}
+.mm-f label{display:block;font-family:var(--font-mono,ui-monospace,monospace);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted,#6f685c);margin-bottom:5px}
+.mm-well{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:7px 10px;border:1px solid var(--edge,#c9c2b3);border-radius:4px;background:var(--input-bg,#f6f3ec);box-shadow:var(--well-shadow,inset 0 2px 3px rgba(22,21,19,.12))}
+.mm-well input{border:0;background:transparent;font:inherit;font-family:var(--font-mono,ui-monospace,monospace);font-size:13.5px;color:var(--ink,#161513);padding:2px 0}
+.mm-hint{margin-left:auto;font-size:11.5px;color:var(--muted,#6f685c)}
+.mm-opt{display:flex;align-items:flex-start;gap:10px;margin-top:12px;padding:10px 12px;border:1px solid var(--line-2,#d9d3c6);border-radius:5px;background:#fff;cursor:pointer;font-size:13.5px}
+.mm-opt.on{border-color:#d9b25a;background:var(--warn-bg,#fbf3d9)}
+.mm-opt input{width:18px;height:18px;accent-color:#8f6a1c;margin:1px 0 0;flex:none}
+.mm-opt small{display:block;color:var(--muted,#6f685c);font-size:11.5px;margin-top:2px;line-height:1.45}
+.mm-opt>b:last-child{margin-left:auto;white-space:nowrap;padding-left:8px}
+.mm-tot{display:flex;align-items:baseline;gap:10px;margin-top:14px;padding:9px 12px;border:1px solid var(--line-2,#d9d3c6);border-radius:5px;background:var(--bg-2,#ece7dc);font-weight:600}
+.mm-tot b{margin-left:auto;font-size:19px}
+.mm-note{margin-top:12px;font-size:12.5px;line-height:1.5;color:var(--ink-2,#4a463f)}
+.mm-a{display:flex;gap:9px;justify-content:flex-end;padding:12px 15px;background:var(--bg,#f4f1ea);border-top:1px solid var(--line-2,#d9d3c6)}
+
+/* ------------------------------------------------------------
+   BRUNAHÓLF V3 Á EFNINU (Agnar 13.12.2026: „geturðu gert þessar síður í rauða kassanum
+   í brunaholf v3 þemainu" — Daglegt og Vinna í hliðarstikunni).
+   body[data-v3] er sett í render() (index.html) og í fjarmalyfirlit/eydublod; aðrar síður
+   halda gamla útlitinu. Litir úr tokens.json / bundle.css í hönnunarkerfinu Brunahólf V3.
+   Allt bundið við data-skin="brunaholf": Boss breytist ekki. Ljóst undir öllum gögnum.
+   ------------------------------------------------------------ */
+body[data-skin="brunaholf"][data-v3]{background:#e9f0fa}
+body[data-skin="brunaholf"][data-v3] #view, body[data-skin="brunaholf"][data-v3] > div:not(#layout), body[data-skin="brunaholf"][data-v3="sida"]{--bg:#e9f0fa;--bg-2:#eef3fb;--card:#fff;--card-bg:#fff;--input-bg:#fff;--tbl-header:#eef3fb;--header-bg:#eef3fb;--line:#e3ebf6;--line-2:#dce5f2;--border:#cdd9ea;--edge:#dce5f2;--edge-deep:#cdd9ea;--ink:#0b1c3d;--ink-2:#334a70;--text:#0b1c3d;--muted:#51607d;--muted-2:#51607d;--text-dim:#51607d;--navy:#123a6e;--navy-2:#0a2142;--navy-dark:#123a6e;--gold-deep:#b34105;--gold-ink:#b34105;--red:#b42318;--red-dark:#b42318;--green:#0b7a3b;--blue:#1d4ed8;--blue-text:#1d4ed8;--blue-deep:#123a6e;--warn:#8f5500;--warn-bg:#fdf4df;--warn-line:#f0d08f;--red-bg:#fdecea;--red-line:#f3c3bd;--green-bg:#eaf7ee;--green-line:#bfe6c8;--info-bg:#eef3fb;--blue-bg:#eaf0fe;--row-hover:#f6faff;--hover:#eef3fb;--selected:#eef3fb;--radius-xs:4px;--radius-sm:7px;--radius:7px;--shadow-sm:0 1px 2px rgba(2,25,60,.08);--shadow:0 1px 2px rgba(2,25,60,.08);--panel-shadow:0 1px 2px rgba(2,25,60,.08);--kpi-shadow:0 1px 2px rgba(2,25,60,.08);--key-shadow:0 1px 2px rgba(2,25,60,.08);--well-shadow:none;--strip-shadow:none;--page-bg:#e9f0fa;--panel-bg:#fff;--strip-bg:#fff;--key-bg:#fff;--well-bg:#fff;--kpi-bg:#fff;--font-ui:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;--font-display:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;--font-mono:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;--boss-ink:#0b1c3d;--boss-muted:#51607d;--boss-line:#e3ebf6;--boss-panel:#fff;--boss-wash:#f6faff;--boss-gold-deep:#0b1c3d;--bk-bh:#071c3e;--bk-bh-t:#fff;--bk-lina:#cdd9ea;--bk-texti:#0b1c3d;color:var(--ink);font-family:var(--font-ui)}
+body[data-skin="brunaholf"][data-v3="sida"]{background:#e9f0fa}
+body[data-skin="brunaholf"][data-v3] h1, body[data-skin="brunaholf"][data-v3] h2, body[data-skin="brunaholf"][data-v3] h3, body[data-skin="brunaholf"][data-v3] .boss-h1, body[data-skin="brunaholf"][data-v3] .boss-panel-title{text-shadow:none}
+body[data-skin="brunaholf"][data-v3] .boss-kicker{color:#b34105}
+body[data-skin="brunaholf"][data-v3] .boss-kpi, body[data-skin="brunaholf"][data-v3] .rg-kpi, body[data-skin="brunaholf"][data-v3] .tv-kpi{background:#fff;border:1px solid #cdd9ea;border-top:3px solid #ff6702;border-image:none;border-radius:7px;box-shadow:0 1px 2px rgba(2,25,60,.08);color:var(--ink)}
+body[data-skin="brunaholf"][data-v3] .boss-kpi .k-label, body[data-skin="brunaholf"][data-v3] .rg-kpi-l{font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:#334a70}
+body[data-skin="brunaholf"][data-v3] .boss-kpi .k-num, body[data-skin="brunaholf"][data-v3] .rg-kpi-v{text-shadow:none;font-weight:700}
+body[data-skin="brunaholf"][data-v3] .boss-kpi.dark .k-label, body[data-skin="brunaholf"][data-v3] .rg-kpi-hero .rg-kpi-l{color:#b34105}
+body[data-skin="brunaholf"][data-v3] .boss-kpi.dark .k-num, body[data-skin="brunaholf"][data-v3] .rg-kpi-hero .rg-kpi-v{color:var(--ink);text-shadow:none}
+body[data-skin="brunaholf"][data-v3] .boss-kpi.dark .k-meta, body[data-skin="brunaholf"][data-v3] .rg-kpi-hero .rg-kpi-x{color:var(--muted)}
+body[data-skin="brunaholf"][data-v3] .cg-badge, body[data-skin="brunaholf"][data-v3] .boss-kpi.dark .cg-badge, body[data-skin="brunaholf"][data-v3] .cg-hero .cg-badge, body[data-skin="brunaholf"][data-v3] .boss-kpi.dark .boss-tag{color:#51607d;background:transparent;border-color:#dce5f2}
+body[data-skin="brunaholf"][data-v3] .rg-grid thead th, body[data-skin="brunaholf"][data-v3] table thead th, body[data-skin="brunaholf"][data-v3] .tbl th, body[data-skin="brunaholf"][data-v3] .tv-table thead th{background:#eef3fb;color:#334a70;font-size:11px;font-weight:600;letter-spacing:0;text-transform:none;border-bottom:1px solid #e3ebf6}
+body[data-skin="brunaholf"][data-v3] .boss-panel-head, body[data-skin="brunaholf"][data-v3] .ky-card-head{background:#fff;box-shadow:none;border-image:none;border-bottom:1px solid #e3ebf6}
+body[data-skin="brunaholf"][data-v3] .ky-card-head .ky-name{text-shadow:none}
+body[data-skin="brunaholf"][data-v3] .boss-btn.gold, body[data-skin="brunaholf"][data-v3] .boss-gold{background:linear-gradient(180deg,#c8500a,#b34105);color:#fff;border:1px solid #b34105;text-shadow:none;box-shadow:0 1px 2px rgba(255,103,2,.35)}
+body[data-skin="brunaholf"][data-v3] .tvm-chip.on{background:#071c3e;border-color:#071c3e;color:#fff}
+body[data-skin="brunaholf"][data-v3] .nl-fl-wrap{--nl-ink:#0b1c3d;--nl-line:#e3ebf6;--nl-paper:#f6faff;--nl-gold:#ff6702;--nl-mute:#51607d}
+body[data-skin="brunaholf"][data-v3] .nl-hero{background:#fff;color:var(--ink);border:1px solid #cdd9ea;border-top:3px solid #ff6702;border-radius:7px;box-shadow:0 1px 2px rgba(2,25,60,.08)}
+body[data-skin="brunaholf"][data-v3] .nl-hero::before{display:none}
+body[data-skin="brunaholf"][data-v3] .nl-hero h2, body[data-skin="brunaholf"][data-v3] .nl-hero-pct b, body[data-skin="brunaholf"][data-v3] .nl-hero-k dd{color:var(--ink);font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif}
+body[data-skin="brunaholf"][data-v3] .nl-hero-sub, body[data-skin="brunaholf"][data-v3] .nl-hero-pct span, body[data-skin="brunaholf"][data-v3] .nl-hero-k dt{color:var(--muted);font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif}
+body[data-skin="brunaholf"][data-v3] .nl-kick{color:#b34105;font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif}
+body[data-skin="brunaholf"][data-v3] .nl-hero-k>div{border-left-color:#e3ebf6}
+body[data-skin="brunaholf"][data-v3] .nl-bar{background:#eef3fb}
+body[data-skin="brunaholf"][data-v3] .nl-bar i{background:#ff6702}
+body[data-skin="brunaholf"][data-v3] .nl-dg-h b, body[data-skin="brunaholf"][data-v3] .nl-dk-h b, body[data-skin="brunaholf"][data-v3] .nl-dk-p, body[data-skin="brunaholf"][data-v3] .nl-fl-h b, body[data-skin="brunaholf"][data-v3] .nl-fl-det>summary, body[data-skin="brunaholf"][data-v3] .nl-fl-h .nl-fl-cnt, body[data-skin="brunaholf"][data-v3] .nl-kort-c small, body[data-skin="brunaholf"][data-v3] .nl-kort-n, body[data-skin="brunaholf"][data-v3] .nl-kort-notch b{font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif}
+body[data-skin="brunaholf"][data-v3] .nl-fl-pill{background:#eef3fb;color:#0b1c3d;font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif}
+body[data-skin="brunaholf"][data-v3] .nl-fl-det>summary::before{color:#fff;background:linear-gradient(180deg,#123a6e,#071c3e);box-shadow:inset 0 -2px 0 #ff6702;font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif}
+body[data-skin="brunaholf"][data-v3] .nl-fl-t thead th{font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11px;letter-spacing:0;text-transform:none;color:#334a70}
+body[data-skin="brunaholf"][data-v3] .nl-sec-st{text-transform:none;letter-spacing:0;font-size:11px}
+body[data-skin="brunaholf"][data-v3] .nl-kort-b.on{background:#071c3e!important;color:#fff!important;border-color:#071c3e!important}
+body[data-skin="brunaholf"][data-v3] .tv-btn, body[data-skin="brunaholf"][data-v3] .btn.primary, body[data-skin="brunaholf"][data-v3] #bk-ih button.ih-a, body[data-skin="brunaholf"][data-v3] #bk-dl button.dl-a, body[data-skin="brunaholf"][data-v3] .bk-ih-takki, body[data-skin="brunaholf"][data-v3] .bk-ih-takki:hover{background:linear-gradient(180deg,#123a6e,#071c3e);color:#fff;border-color:#071c3e}
+body[data-skin="brunaholf"][data-v3] .bk-ih-tala{background:#fff;color:#071c3e}
+body[data-skin="brunaholf"][data-v3] .bk-dl-takki{border:1px solid #dce5f2;color:#0b1c3d;border-radius:7px}
+body[data-skin="brunaholf"][data-v3] .fy-rk{background:#fff;border:1px solid #cdd9ea;border-radius:7px;color:#0b1c3d;box-shadow:0 1px 2px rgba(2,25,60,.08)}
+body[data-skin="brunaholf"][data-v3] .fy-rk-a{color:#8f5500}
+body[data-skin="brunaholf"][data-v3] .fy-rk a{color:#1d4ed8}
+body[data-skin="brunaholf"][data-v3] .fy-rk-d{color:#51607d}
+body[data-skin="brunaholf"][data-v3] .fy-ta .ta-head h2{font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif}
+body[data-skin="brunaholf"][data-v3] .sh .sh-t.gamalt, body[data-skin="brunaholf"][data-v3] .cstamp .sh-t.gamalt{color:#8f5500}
+body[data-skin="brunaholf"][data-v3] .rg-fc-math{background:#f6faff}
+body[data-skin="brunaholf"][data-v3] .ky-note-ic{color:#51607d;opacity:1}
+body[data-skin="brunaholf"][data-v3] .nl-card-l{font-size:12px;letter-spacing:0;text-transform:none;color:#334a70}
+body[data-skin="brunaholf"][data-v3] .nl-dk-b{background:#eef3fb}
+body[data-skin="brunaholf"][data-v3] .nl-dk-r.na span, body[data-skin="brunaholf"][data-v3] .nl-dk-r.na em, body[data-skin="brunaholf"][data-v3] .nl-um td.nl-um-na{color:#51607d}
+body[data-skin="brunaholf"][data-v3] .nl-range-btn.active{background:#071c3e;border-color:#071c3e;color:#fff}
+body[data-skin="brunaholf"][data-v3] .nl-sec-st[style*="#94a3b8"],body[data-skin="brunaholf"][data-v3] .nl-sec-st[style*="#4b5568"]{color:#51607d!important}
+body[data-skin="brunaholf"][data-v3] .nl-sec-st[style*="#16a34a"]{color:#0b7a3b!important}
+body[data-skin="brunaholf"][data-v3] .boss-monotag, body[data-skin="brunaholf"][data-v3] .boss-perotag, body[data-skin="brunaholf"][data-v3] .boss-badge.ky-num:not(.ogreitt):not(.osent):not(.greitt), body[data-skin="brunaholf"][data-v3] .lbl{background:#eef3fb;color:#334a70;border-color:#dce5f2}
+body[data-skin="brunaholf"][data-v3] .ky-wsm.ky-wsb, body[data-skin="brunaholf"][data-v3] .kyf-hidden-toggle{background:#fff;border-color:#dce5f2;color:#334a70}
+body[data-skin="brunaholf"][data-v3] .boss-badge.osent{color:#8f5500}
+body[data-skin="brunaholf"][data-v3] .boss-perotag.misr{background:#fdf4df;border-color:#f0d08f;color:#8f5500}
+body[data-skin="brunaholf"][data-v3] .boss-btn.obsidian{color:#fff}
+body[data-skin="brunaholf"][data-v3] .card.card--hero, body[data-skin="brunaholf"][data-v3] .card.card--sub{background:#fff}
+body[data-skin="brunaholf"][data-v3] .sh-r{font-family:inherit}
+body[data-skin="brunaholf"][data-v3] .genlysing{background:#f6faff}
+body[data-skin="brunaholf"][data-v3] :is([style^="color:#7a5a12"],[style*=";color:#7a5a12"],[style^="color:#8f6a1c"],[style*=";color:#8f6a1c"]){color:#8f5500!important}
+body[data-skin="brunaholf"][data-v3] td[style*="JetBrains"]{font-family:inherit!important}
+body[data-skin="brunaholf"][data-v3] .nl-kort-t, body[data-skin="brunaholf"][data-v3] .nl-kort-b, body[data-skin="brunaholf"][data-v3] .nl-kort-notch, body[data-skin="brunaholf"][data-v3] .nl-kort-map{border-color:#dce5f2}
+body[data-skin="brunaholf"][data-v3] .nl-kort-t, body[data-skin="brunaholf"][data-v3] .nl-kort-t small, body[data-skin="brunaholf"][data-v3] .nl-kort-b{font-family:Poppins,system-ui,sans-serif}
+body[data-skin="brunaholf"][data-v3] .nl-kort-b.on{border-color:#071c3e}
+body[data-skin="brunaholf"][data-v3] .nl-kort-notch b{color:#8f5500}
+body[data-skin="brunaholf"][data-v3] #bk-ih .ih-g, body[data-skin="brunaholf"][data-v3] #bk-dl .dl-g{background:#fff}
+body[data-skin="brunaholf"][data-v3] #bk-ih .ih-r, body[data-skin="brunaholf"][data-v3] #bk-ih textarea, body[data-skin="brunaholf"][data-v3] #bk-ih select, body[data-skin="brunaholf"][data-v3] #bk-ih button:not(.ih-a), body[data-skin="brunaholf"][data-v3] #bk-dl input, body[data-skin="brunaholf"][data-v3] #bk-dl select, body[data-skin="brunaholf"][data-v3] #bk-dl button:not(.dl-a){border-color:#cdd9ea}
+body[data-skin="brunaholf"][data-v3] #bk-ih .ih-svid{border-color:#123a6e}
+body[data-skin="brunaholf"][data-v3] .nl-kort-b, body[data-skin="brunaholf"][data-v3] .nl-kort-notch, body[data-skin="brunaholf"][data-v3] .nl-kort-map{border-color:#dce5f2!important}
+body[data-skin="brunaholf"][data-v3] .nl-kort-b{font-family:Poppins,system-ui,sans-serif!important}
+body[data-skin="brunaholf"][data-v3] .nl-kort-b.on{border-color:#071c3e!important}
+
+/* 13.12.2026 — á símaskjá fer samstillingin í tvo dálka. Ljósin og takkarnir halda sér; tímatextinn sést
+   aðeins þegar verið er að samstilla, það tókst eða eitthvað bilaði. */
+@media (max-width:900px){
+  body[data-skin="brunaholf"][data-v3] .kyf-syncs, body[data-skin="brunaholf"][data-v3] .syncbar{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+  body[data-skin="brunaholf"][data-v3] .hub-sync{width:100%;box-sizing:border-box;height:auto;min-height:44px;margin:0;padding:2px 10px 2px 2px;justify-content:space-between;flex-wrap:nowrap}
+  body[data-skin="brunaholf"][data-v3] .hub-sync button{min-height:40px;text-align:left;font-size:11.5px;padding:4px 6px}
+  body[data-skin="brunaholf"][data-v3] .hub-sync:not(.err):not(.ok):has(button:enabled) .txt{display:none}
+  body[data-skin="brunaholf"][data-v3] .hub-sync.err, body[data-skin="brunaholf"][data-v3] .hub-sync.ok, body[data-skin="brunaholf"][data-v3] .hub-sync:has(button:disabled), body[data-skin="brunaholf"][data-v3] .hub-sync.kyf-deep{grid-column:1/-1;flex-wrap:wrap}
+  body[data-skin="brunaholf"][data-v3] .hub-sync .d{white-space:normal}
+}
+
+/* 13.12.2026 — merkið klipptist („Brunahól") á síma: 46px hæðin vann símaregluna hér ofar. */
+@media (max-width:780px){
+  body[data-skin="brunaholf"] header.topbar .bh-brand .bh-merki-gull .bh-logo-bru{height:32px}
+}
+@media (max-width:420px){
+  body[data-skin="brunaholf"] header.topbar #bhSkinToggle{font-size:0;padding:0 9px}
+  body[data-skin="brunaholf"] header.topbar #bhSkinToggle::before{content:"\1F537";font-size:13px}
+}
+
+/* 14.12.2026 — Tímagreining í V3 (Agnar: „í sömu brunaholf v3 útlitinu og þu gerdir vid hinar"). Litir og letur koma úr
+   breytunum hér ofar; hér er aðeins það sem sat eftir í gamla útlitinu (hástafir, gyllt valin röð, hausrönd, snertifletir). */
+body[data-skin="brunaholf"][data-v3] .tg-top h1{font-size:28px;font-weight:600}
+body[data-skin="brunaholf"][data-v3] .tg-dash-tag, body[data-skin="brunaholf"][data-v3] .tg-dash-l, body[data-skin="brunaholf"][data-v3] .tg-kpi-group-l, body[data-skin="brunaholf"][data-v3] .tg-filters b{text-transform:none;letter-spacing:0;color:#334a70}
+body[data-skin="brunaholf"][data-v3] .tg-dash-l, body[data-skin="brunaholf"][data-v3] .tg-kpi-group-l, body[data-skin="brunaholf"][data-v3] .tg-filters b{font-size:12px;font-weight:600}
+body[data-skin="brunaholf"][data-v3] .tg-dash-tag{font-size:11px}
+body[data-skin="brunaholf"][data-v3] .tg-panel.tg-dash, body[data-skin="brunaholf"][data-v3] .tg-panel.tg-panel-primary{border-top:3px solid #ff6702}
+body[data-skin="brunaholf"][data-v3] .tg-dash-bar{background:#eef3fb}
+body[data-skin="brunaholf"][data-v3] .tg-yf-row:hover{background:#f6faff}
+body[data-skin="brunaholf"][data-v3] .tg-yf-row.on{background:#eef3fb;box-shadow:inset 3px 0 0 #ff6702}
+body[data-skin="brunaholf"][data-v3] .tg-btn:not(.ok):hover{border-color:#123a6e}
+@media (max-width:900px){
+  body[data-skin="brunaholf"][data-v3] .tg-btn, body[data-skin="brunaholf"][data-v3] .tg-yf-chip, body[data-skin="brunaholf"][data-v3] .tg-yf-nav, body[data-skin="brunaholf"][data-v3] .tg-top select, body[data-skin="brunaholf"][data-v3] .tg-filters select{min-height:44px}
+}
+
+/* 14.12.2026 — Tímavera í V3: dökki hausinn með hvítum reitum varð ólæsilegur þegar V3-litirnir komu á; ljós haus eins og á hinum síðunum. */
+body[data-skin="brunaholf"][data-v3] .tv-header{background:none;box-shadow:none;border:0;border-image:none;color:var(--ink);padding:2px 0 0;border-radius:0}
+body[data-skin="brunaholf"][data-v3] .tv-h1{color:var(--ink);font-size:28px}
+body[data-skin="brunaholf"][data-v3] .tv-h1-year{color:#b34105;font-size:22px}
+body[data-skin="brunaholf"][data-v3] .tv-sub{color:var(--muted)}
+body[data-skin="brunaholf"][data-v3] .tv-select{background:#fff;color:#0b1c3d;border:1px solid #cdd9ea;border-radius:7px}
+body[data-skin="brunaholf"][data-v3] .tv-select option{background:#fff;color:#0b1c3d}
+body[data-skin="brunaholf"][data-v3] .tv-wrap .tvm-row.on{background:#eef3fb;box-shadow:inset 3px 0 0 #ff6702}
+body[data-skin="brunaholf"][data-v3] .tv-wrap .tv-kpi-l, body[data-skin="brunaholf"][data-v3] .tv-wrap div.l, body[data-skin="brunaholf"][data-v3] .tv-wrap .tvm-h4, body[data-skin="brunaholf"][data-v3] .tv-wrap .tvm-t th{text-transform:none;letter-spacing:0;color:#334a70}
+body[data-skin="brunaholf"][data-v3] .tv-wrap .tv-kpi-l, body[data-skin="brunaholf"][data-v3] .tv-wrap div.l, body[data-skin="brunaholf"][data-v3] .tv-wrap .tvm-h4{font-size:12px;font-weight:600}
+body[data-skin="brunaholf"][data-v3] .tv-wrap .tvm-t th{font-size:11px}
+body[data-skin="brunaholf"][data-v3] .tv-wrap .tv-num, body[data-skin="brunaholf"][data-v3] .tv-wrap .tv-rank, body[data-skin="brunaholf"][data-v3] .tv-wrap .tv-staff-val, body[data-skin="brunaholf"][data-v3] .tv-wrap .tv-pct{font-family:inherit;font-variant-numeric:tabular-nums}
+@media (max-width:900px){
+  body[data-skin="brunaholf"][data-v3] .tv-wrap, body[data-skin="brunaholf"][data-v3] .tv-wrap .tvm-grid{grid-template-columns:minmax(0,1fr)}
+  body[data-skin="brunaholf"][data-v3] .tv-wrap .tvm-grid>*{min-width:0;overflow-x:auto}
+  body[data-skin="brunaholf"][data-v3] .tv-wrap .tvm-t th, body[data-skin="brunaholf"][data-v3] .tv-wrap .tvm-t td{padding:5px 4px;font-size:12px;letter-spacing:0;text-transform:none}
+  body[data-skin="brunaholf"][data-v3] .tv-wrap .tvm-row{grid-template-columns:minmax(0,1fr) auto}
+  body[data-skin="brunaholf"][data-v3] .tv-wrap .tvm-row>*{min-width:0;overflow-wrap:anywhere}
+  body[data-skin="brunaholf"][data-v3] .tv-wrap .tvm-b{white-space:normal;text-align:right}
+  body[data-skin="brunaholf"][data-v3] .tv-wrap .tv-grid-2{grid-template-columns:minmax(0,1fr)}
+  body[data-skin="brunaholf"][data-v3] .tv-wrap .tv-card{min-width:0;max-width:100%;box-sizing:border-box;overflow-x:auto}
+}
+@media (max-width:900px){
+  body[data-skin="brunaholf"][data-v3] .tv-select, body[data-skin="brunaholf"][data-v3] .tv-header .tv-btn{min-height:44px}
+}
+
+/* 13.12.2026 — aðeins nýjasti dagurinn (Mæting) og nýjasti mánuðurinn (Efniskostnaður) opinn. */
+details.tvm-dagur>summary,details.ef-man>summary{cursor:pointer;list-style:none;min-height:44px}
+details.tvm-dagur>summary::-webkit-details-marker,details.ef-man>summary::-webkit-details-marker{display:none}
+details.tvm-dagur>summary>div:first-child::before,details.ef-man .ef-man-t::before{content:"\25B8";display:inline-block;width:18px}
+details.tvm-dagur[open]>summary>div:first-child::before,details.ef-man[open] .ef-man-t::before{content:"\25BE"}
+details.ef-man:not([open]){padding-bottom:0;margin-bottom:8px}
+details.ef-man:not([open])>summary{margin-bottom:0;border-bottom:0}
+
+/* 13.12.2026 — á símaskjá koma upphæðirnar á Kröfu yfirliti beint undir hausinn, samstillingin þar fyrir neðan. */
+@media (max-width:900px){
+  body[data-skin="brunaholf"][data-v3] .kyf-wrap{display:flex;flex-direction:column}
+  body[data-skin="brunaholf"][data-v3] .kyf-wrap>*{order:3;min-width:0}
+  body[data-skin="brunaholf"][data-v3] .kyf-wrap>.kyf-head, body[data-skin="brunaholf"][data-v3] .kyf-wrap>#kyf-villa{order:0}
+  body[data-skin="brunaholf"][data-v3] .kyf-wrap>.kyf-cards{order:1}
+  body[data-skin="brunaholf"][data-v3] .kyf-wrap>.kyf-syncs{order:2;margin-bottom:12px}
+}
+@media (max-width:380px){
+  body[data-skin="brunaholf"][data-v3] .hub-sync{padding:2px 7px 2px 1px}
+  body[data-skin="brunaholf"][data-v3] .hub-sync button{font-size:11px;padding:4px 3px}
+}
+
+/* 13.12.2026 — Fjármála-yfirlitið hefur enga aðra dagsetningarlínu: textinn fer undir takkann í stað þess að hverfa. */
+@media (max-width:900px){
+  body[data-skin="brunaholf"][data-v3] .syncbar .hub-sync{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:2px 8px 6px 2px}
+  body[data-skin="brunaholf"][data-v3] .syncbar .hub-sync .d{max-width:100%;min-width:0;overflow:hidden;padding-left:6px;font-size:10.5px}
+  body[data-skin="brunaholf"][data-v3] .syncbar .hub-sync .txt{display:inline!important;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  body[data-skin="brunaholf"][data-v3] .syncbar .hub-sync.err .d, body[data-skin="brunaholf"][data-v3] .syncbar .hub-sync.ok .d{white-space:normal}
+  body[data-skin="brunaholf"][data-v3] .syncbar .hub-sync:not(.err):not(.ok):has(button:enabled) .d{white-space:nowrap}
+}
+
+/* 13.12.2026 — Kröfu yfirlit á mjóu spjaldi (sími, app, spjaldtölva): raðirnar brotna niður í stað þess að skríða til hliðar.
+   Miðað við breidd SPJALDSINS, ekki gluggans: appið sýnir síðuna um 820 px breiða í 50 % zoomi. */
+@media screen{
+.ky-card{container:kykort / inline-size}
+@container kykort (max-width:900px){
+  .ky-card .ky-card-rows{overflow-x:visible}
+  .ky-card .ky-card-rows .ky-tier{padding-left:12px}
+  .ky-card .ky-card-rows .ky-tier::before{display:none}
+  .ky-card .ky-card-rows .ky-row{flex-wrap:wrap;align-items:center;gap:6px 6px;padding:10px 10px}
+  .ky-card .ky-card-rows .ky-row::before{display:none}
+  .ky-card .ky-card-rows .ky-row > .ky-st{order:1;position:static;transform:none}
+  .ky-card .ky-card-rows .ky-row > .ky-amt{order:2;margin-left:auto;flex:0 0 auto;width:auto;padding-right:0;font-size:16px}
+  .ky-card .ky-card-rows .ky-row > .ky-main{order:3;flex:1 1 100%;width:auto;min-width:0}
+  .ky-card .ky-card-rows .ky-row .ky-main .n{overflow-wrap:anywhere}
+  .ky-card .ky-card-rows .ky-row > span:not([class]){display:none}
+  .ky-card .ky-card-rows .ky-row > .ky-notewrap{order:7;flex:1 1 150px;width:auto;min-width:0}
+  .ky-card .ky-card-rows .ky-row > .ky-wf-boxes{order:5;flex:0 1 auto!important;width:auto!important;min-width:0;max-width:100%;margin-left:0;align-items:flex-start!important}
+  .ky-card .ky-card-rows .ky-row > .ky-wf-boxes > span:first-child{flex-wrap:wrap!important;justify-content:flex-start;align-items:flex-start!important;gap:6px 5px!important;margin-bottom:0!important}
+  .ky-card .ky-card-rows .ky-row > .ky-wf-boxes > span:first-child > span{flex-direction:column;align-items:center}
+  .ky-card .ky-card-rows .ky-row .ky-wf-boxes .ky-abtn, .ky-card .ky-card-rows .ky-row > .ky-actrow .ky-abtn{width:50px;min-width:50px;padding-left:2px;padding-right:2px}
+  .ky-card .ky-card-rows .ky-row .ky-wf-cap{position:static;transform:none;margin-top:3px}
+  .ky-card .ky-card-rows .ky-row > .ky-actrow{order:6;flex:0 0 auto!important;width:auto!important;margin-left:0;justify-content:flex-start;flex-wrap:wrap;align-self:flex-start}
+}
+@container kykort (max-width:560px){
+  .ky-card .ky-card-head{display:grid;grid-template-columns:auto auto minmax(0,1fr);column-gap:8px;row-gap:6px;padding:10px 12px;align-items:center}
+  .ky-card .ky-card-head > .ky-caret{grid-column:1;grid-row:1;align-self:start;margin-top:13px}
+  .ky-card .ky-card-head > .ky-wsm.ky-wsb{grid-column:2;grid-row:1;width:52px;height:36px;align-self:start;font-size:8px}
+  .ky-card .ky-card-head > div:not(.ky-total){grid-column:3;grid-row:1}
+  .ky-card .ky-card-head > .ky-total{grid-column:2 / -1;grid-row:2;margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:10px;text-align:left}
+  .ky-card .ky-card-head > .ky-total .v{margin-top:0;font-size:21px}
+  .ky-card .ky-card-head > div[style*="margin-left:auto"]{grid-column:2 / -1;grid-row:2;margin:0!important;justify-content:space-between}
+  .ky-card .ky-card-head > div[style*="margin-left:auto"] > .ky-total{flex:1;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .ky-card .ky-card-head > div[style*="margin-left:auto"] > .ky-total .v{margin-top:0;font-size:21px}
+}
+}
+
+/* ------------------------------------------------------------
+   BRUNAHÓLF V3 — GERÐ REIKNINGA & EFNISLISTI (.gb2)
+   15.12.2026: Tekur Gerð Reikninga og Efnislista-ritilinn (.gb2) inn í
+   Brunahólf V3 hönnunarkerfið þegar data-skin="brunaholf" og data-v3 eru virk.
+   Boss-þemað helst 100% óbreytt.
+   ------------------------------------------------------------ */
+body[data-skin="brunaholf"][data-v3] .gr-summary{background:linear-gradient(180deg,#123a6e,#071c3e);border:1px solid #071c3e;border-top:3px solid #ff6702;border-radius:7px;box-shadow:0 2px 8px rgba(2,25,60,.18)}
+body[data-skin="brunaholf"][data-v3] .gr-card{background:#fff;border-color:#cdd9ea;border-radius:7px;box-shadow:0 1px 2px rgba(2,25,60,.08)}
+body[data-skin="brunaholf"][data-v3] .gr-card.gr-todo{border-left:4px solid #ff6702}
+body[data-skin="brunaholf"][data-v3] .gr-btn-primary,
+body[data-skin="brunaholf"][data-v3] .gr-viewtog .gr-vt.on{background:linear-gradient(180deg,#123a6e,#071c3e);border-color:#071c3e;color:#fff}
+body[data-skin="brunaholf"][data-v3] .gr-viewtog{border-color:#cdd9ea;border-radius:7px}
+body[data-skin="brunaholf"][data-v3] .gr-logo-btn{border-color:#cdd9ea;border-radius:7px;color:#0b1c3d}
+
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2{background:rgba(7,28,62,.54);backdrop-filter:blur(3px)}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-modal{background:#e9f0fa;border:1px solid #cdd9ea;border-radius:10px;box-shadow:0 24px 64px rgba(2,25,60,.36);font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;color:#0b1c3d}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-head{background:linear-gradient(180deg,#123a6e,#071c3e);border-bottom:1px solid #071c3e;color:#eef3fb}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-head::after{height:2px;background:#ff6702}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-title{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;filter:none;font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700;letter-spacing:-.01em}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-sep{background:rgba(255,255,255,.18)}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-crumb{color:#a9c4ea}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-crumb i{color:#6f8db8}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-crumb b{color:#fff}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-plate{background:rgba(255,255,255,.1);border:1px solid rgba(255,103,2,.65);color:#ffd4b8;box-shadow:none;font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:10.5px;letter-spacing:.06em}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-status{box-shadow:0 1px 2px rgba(0,0,0,.25)}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-status.unsaved{background:linear-gradient(180deg,#c8500a,#9a3404);border-color:#7c2a03;color:#fff}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-status.unsaved .boss-led{background:#ffd29d;box-shadow:0 0 6px #ff914d}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-head .gr-x{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;box-shadow:none;border-radius:7px}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-head .gr-x:hover{background:rgba(255,255,255,.16)}
+
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tt{background:#fff;border-bottom:1px solid #dce5f2}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-h1{font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;color:#0b1c3d;font-weight:700}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tt .gb-meta{color:#51607d}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tt .gb-meta b,
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tt .gb-meta .gb-custlink{color:#0b1c3d;border-bottom-color:#94a3b8}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tt .gb-meta .gb-custlink:hover{color:#123a6e;border-bottom-color:#ff6702}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-key{background:#fff;border:1px solid #cdd9ea;border-radius:7px;box-shadow:0 1px 2px rgba(2,25,60,.08);color:#0b1c3d}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-key:hover,
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-key[aria-pressed="true"]{background:#eef3fb;border-color:#123a6e}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 #gr-save{background:linear-gradient(180deg,#c8500a,#b34105);border:1px solid #b34105;color:#fff;text-shadow:none;box-shadow:0 1px 2px rgba(255,103,2,.35);border-radius:7px;font-weight:700}
+
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-sec,
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tabbox,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-kpi{background:#fff;border:1px solid #cdd9ea;border-radius:7px;box-shadow:0 1px 2px rgba(2,25,60,.08)}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-sec::before,
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tabbox::before,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-kpi::before{left:0;right:0;height:3px;border-radius:7px 7px 0 0;background:#ff6702}
+
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-sec-h,
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tabbar,
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-kh{background:#f6faff;border-bottom:1px solid #e3ebf6;border-radius:7px 7px 0 0}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-sec-t,
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-kh{font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;color:#0b1c3d}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-sec .boss-plate{background:linear-gradient(180deg,#123a6e,#071c3e);border-color:#071c3e;color:#fff;text-shadow:none;box-shadow:inset 0 -2px 0 #ff6702;border-radius:4px;font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-mbtn{color:#334a70}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-mbtn:hover,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-mbtn.gr-btn-primary{background:#eef3fb;border-color:#cdd9ea;color:#0b1c3d}
+
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tab{color:#51607d}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tab i{color:#b34105;font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tab:hover,
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tab.on{color:#0b1c3d}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tab.on::after{background:#ff6702;height:3px}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tc{background:#eef3fb;color:#334a70;border:1px solid #dce5f2}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tdot{background:#ff6702;box-shadow:0 0 0 3px rgba(255,103,2,.18)}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tsum{color:#0b1c3d}
+
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-kpi .k{border-right:0;box-shadow:none;border-bottom:1px solid #eef3fb}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-kpi .kl{color:#51607d;font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:11px;font-weight:600;letter-spacing:0;text-transform:none}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-kpi .kv{color:#0b1c3d}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-kpi .k.total{background:linear-gradient(180deg,#123a6e,#071c3e);border-bottom:0;padding:12px 16px;margin-top:4px;border-top:2px solid #ff6702}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-kpi .k.total .kl{color:#a9c4ea;text-transform:uppercase;letter-spacing:.08em;font-size:10px}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-kpi .k.total .kv{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;-webkit-text-fill-color:#fff;filter:none;text-shadow:none;font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:24px;font-weight:700}
+
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-f input,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-f textarea,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-mat-line input,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-mat-add select,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-dates2,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-unit,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-tbk-r input{background:#fff;border-color:#cdd9ea;box-shadow:none;color:#0b1c3d;border-radius:6px}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-manual,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-hstrip,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-tbk,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-tbk-r.head,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-tbk-foot,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-yf{background:#f6faff;border-color:#dce5f2;color:#334a70;box-shadow:none}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-hstrip.warn{background:#fdf4df;border-color:#f0d08f;color:#0b1c3d}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-hstrip #gr-fill-hours,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-btn,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 #gr-mat-custom,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-notes-btn,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-notes-grow,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-tbk-ic,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-saga-btn,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-redder-open{background:#fff;border:1px solid #cdd9ea;border-radius:7px;box-shadow:0 1px 2px rgba(2,25,60,.06);color:#0b1c3d}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-hstrip #gr-fill-hours:hover,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-btn:hover,
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gb-saga-btn:hover{background:#eef3fb;border-color:#123a6e}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-actions{background:#fff;border-top:1px solid #cdd9ea;margin:0;padding:10px 18px}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-actions .gb-obs{background:linear-gradient(180deg,#123a6e,#071c3e);border-color:#071c3e;color:#fff;text-shadow:none}
+body[data-skin="brunaholf"][data-v3] .gr-modal-bg.boss.gb2 .gr-actions .gb-obs:hover{filter:brightness(1.08)}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-prev-h{color:#0b1c3d;font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-saga-r:hover{background:#f6faff}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-saga-f{border-top-color:#cdd9ea;color:#0b1c3d}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tabs{background:#eef3fb;border-top-color:#cdd9ea}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tabs button{color:#51607d}
+body[data-skin="brunaholf"][data-v3] .gb2 .gb-tabs button.active{color:#0b1c3d;border-image:none;border-bottom:3px solid #ff6702}

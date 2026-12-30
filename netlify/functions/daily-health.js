@@ -16,23 +16,28 @@
 // Heimildir:
 //   • /api/data-sources-status  — ferskleiki per gagnaból (last_import/newest_real/
 //     age_days/status). Reiknað server-hlið; sótt hér yfir HTTP.
-//   • automation_runs / automation_jobs — nýjasta keyrsla per starf: villa eða
-//     ekkert í >24 klst = flöggun.
+//   • automation_runs / automation_jobs — nýjasta keyrsla per starf: villa, viðvörun
+//     („warn") eða engin keyrsla innan marka starfsins (_starfaaetlun.js) = flöggun.
 //   • /api/gmail-send  — sendir gegnum tengt Gmail-pósthólf (POST account/to/
 //     subject/html) fyrir ?send=1. (Var /api/email-send/Resend — 403 á
 //     eldklar.is-léninu sem er óstaðfest hjá Resend, sjá gmail-send.js.)
+
+// gmail-send krefst innskráningar eða tíma-tóka frá 15.11.2026 — þjónn án köku sendir tókann (hub-adgangar.js).
+const { POSTUR_HAUS, posturToki } = require('./hub-adgangar');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 // Móttakandi + sendandi eru env-stýrðir; sjálfgildi eru ekki leyndarmál.
-const ALERT_TO = process.env.HEALTH_ALERT_TO || 'brunaholf@brunaholf.is';
+// 18.10.2026 (Agnar: „sendu frekar á aggisigurds@gmail.com“): viðvaranirnar fóru á brunaholf@brunaholf.is sem hann skoðar ekki, svo
+// útrunnin Ajour-innskráning og 125 daga gömul bankabók sátu óséð. Gmail-pósthólfið er það sem hann les í símanum.
+const ALERT_TO = process.env.HEALTH_ALERT_TO || 'aggisigurds@gmail.com';
 // account = tengda Gmail-pósthólfið sem SENDIR (verður að hafa gmail.send heimild).
 const ALERT_ACCOUNT = process.env.HEALTH_ALERT_ACCOUNT || 'eldklar@eldklar.is';
 const ALERT_FROM = process.env.HEALTH_ALERT_FROM || 'Brunahólf <eldklar@eldklar.is>';
 
-// Starf telst „gamalt" ef nýjasta keyrsla er eldri en þetta (klst).
-const STALE_JOB_HOURS = 24;
+// Hve gömul nýjasta keyrslan má vera fer eftir áætlun hvers starfs.
+const { hamark, aldreiKeyrtErEdlilegt } = require('./_starfaaetlun');
 
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return resp(204, '', cors());
@@ -55,7 +60,9 @@ exports.handler = async (event) => {
     const data = await r.json();
     sources = Array.isArray(data.sources) ? data.sources : [];
     for (const s of sources) {
-      const label = s.label || s.key || 'gagnaból';
+      // Banki: aldurinn er þess virka reiknings sem er lengst á eftir, svo hann er nefndur.
+      const elstur = (s.reikningar || []).find((r) => r.virkur);
+      const label = (s.label || s.key || 'gagnaból') + (elstur ? ` (${elstur.reikningur})` : '');
       const age = s.age_days;
       if (s.status === 'stale') {
         alerts.push(`🔴 ${label} ${ageTxt(age)} — uppfæra${hint(s)}`);
@@ -77,18 +84,31 @@ exports.handler = async (event) => {
     for (const j of jobs) {
       const label = j.label || j.name;
       const run = j.last_run;
+      if (j.olesid) { alerts.push(`🟠 ${label} — náði ekki að lesa keyrslurnar`); continue; }
       if (!run) {
-        alerts.push(`🟠 ${label} — aldrei keyrt`);
+        if (!aldreiKeyrtErEdlilegt(j, nowMs)) alerts.push(`🟠 ${label} — aldrei keyrt`);
         continue;
       }
       if (String(run.status).toLowerCase() === 'error') {
         alerts.push(`🔴 ${label} villa${run.detail ? ': ' + trim(run.detail, 120) : ''}`);
         continue;
       }
+      // Starfið er í lagi af því einhver vél skilaði árangri — en vél sem er föst
+      // fær sína eigin gulu ábendingu. Annars þegir hún endalaust.
+      for (const f of run.fastar || []) {
+        const aldur = f.klstSidanILagi == null ? 'engin árangursrík keyrsla fannst'
+          : f.klstSidanILagi >= 48 ? `föst í ${Math.floor(f.klstSidanILagi / 24)} daga`
+          : `föst í ${f.klstSidanILagi} klst`;
+        alerts.push(`🟠 ${label} — vélin „${f.source}" ${aldur}${f.detail ? ': ' + trim(f.detail, 110) : ''}`);
+      }
       const fin = run.finished_at ? Date.parse(run.finished_at) : NaN;
-      const ageH = isNaN(fin) ? null : Math.floor((nowMs - fin) / 3600000);
-      if (ageH != null && ageH > STALE_JOB_HOURS) {
-        alerts.push(`🟠 ${label} — engin keyrsla í ${Math.floor(ageH / 24) >= 1 ? Math.floor(ageH / 24) + ' daga' : ageH + ' klst'}`);
+      const ageH = isNaN(fin) ? null : (nowMs - fin) / 3600000;
+      const max = hamark(j);
+      if (ageH != null && max != null && ageH > max) {
+        const d = Math.floor(ageH / 24);
+        alerts.push(`🟠 ${label} — engin keyrsla í ${d >= 2 ? d + ' daga' : Math.floor(ageH) + ' klst'}`);
+      } else if (/^warn/i.test(String(run.status))) {
+        alerts.push(`🟠 ${label}${run.detail ? ': ' + trim(run.detail, 160) : ' — viðvörun'}`);
       }
     }
   } catch (e) {
@@ -124,9 +144,10 @@ exports.handler = async (event) => {
   const html = buildHtml({ ok, alerts, sources, checked_at });
 
   try {
-    const r = await fetch(`${origin}/api/gmail-send`, {
+    // Fastur uppruni: tókinn má aldrei fara á hýsil sem kemur úr beiðninni (Host-haus) — netvörður 15.11.2026.
+    const r = await fetch('https://brunaholf.netlify.app/api/gmail-send', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', [POSTUR_HAUS]: await posturToki() },
       body: JSON.stringify({ account: ALERT_ACCOUNT, from: ALERT_FROM, to: ALERT_TO, subject, html }),
     });
     const data = await r.json().catch(() => ({}));
@@ -142,21 +163,76 @@ exports.handler = async (event) => {
 // ---- sjálfvirkni-lestur (speglar automations.js) ----------------------------
 async function enabledJobsWithLatestRun() {
   const jobs = await fetchAll('automation_jobs',
-    'select=name,label,schedule,enabled&enabled=eq.true&order=label.asc.nullslast,name.asc');
-  for (const j of jobs) {
-    try { j.last_run = await latestRun(j.name); }
-    catch (_) { j.last_run = null; }
+    'select=name,label,schedule,enabled,created_at&enabled=eq.true&order=label.asc.nullslast,name.asc');
+  // Fjögur í einu. Bregðist lesturinn er það sagt, ekki „aldrei keyrt".
+  for (let i = 0; i < jobs.length; i += 4) {
+    await Promise.all(jobs.slice(i, i + 4).map(async (j) => {
+      try { j.last_run = await latestRun(j.name); }
+      catch (_) { j.last_run = null; j.olesid = true; }
+    }));
   }
   return jobs;
 }
 
 async function latestRun(jobName) {
   const q = `automation_runs?job_name=eq.${encodeURIComponent(jobName)}`
-    + '&select=status,detail,finished_at&order=finished_at.desc.nullslast&limit=1';
-  const r = await sbFetch(q, { headers: { Range: '0-0', 'Range-Unit': 'items' } });
+    + '&select=status,detail,finished_at,source&order=finished_at.desc.nullslast&limit=10';
+  const r = await sbFetch(q, { headers: { Range: '0-9', 'Range-Unit': 'items' } });
   if (!r.ok) throw new Error(`automation_runs: ${r.status}`);
   const page = await r.json();
-  return page.length ? page[0] : null;
+  if (!page.length) return null;
+  // 19.09.2026 — TVÆR VÉLAR, EITT STARF. luna-bridge keyrir nú bæði á skrifstofuvél og heimavél; þær skrá til
+  // skiptis og nýjasta röðin ein sagði „villa" þótt hin vélin hefði skilað árangri 4 mín áður (heimavélin les
+  // Thunderbird sem enginn hefur opnað í viku). Starfið er í lagi ef EINHVER vél (source) skilaði árangri á
+  // síðustu klukkustund; vélin sem mistókst er nefnd í detail en kveikir ekki rautt.
+  const newest = page[0];
+  const bad = (s) => /err|fail|villa/i.test(String(s || ''));
+
+  // 19.09.2026 — VÉL SEM ER FÖST MÁ EKKI HVERFA Á BAK VIÐ FRÍSKAN TVÍBURA.
+  // Reglan hér að neðan (önnur vél bjargar starfinu) gerði stöðuna græna og þá
+  // barst ENGIN ábending — biluðu vélarinnar var aðeins getið inni í `detail`,
+  // sem er ekki birt nema fyrir rauðar raðir. Mælt sama dag: `desktop` hafði
+  // verið föst í 200 klst og sást hvergi af því `luna-bridge:skrifstofa` var
+  // frísk. Hver vél fær því sinn eigin dóm, og hann fylgir starfinu út.
+  const velar = new Map();
+  for (const x of page) {
+    const s = x.source || '?';
+    if (!velar.has(s)) velar.set(s, { source: s, nyjast: x, sidastILagi: null });
+    const v = velar.get(s);
+    if (!v.sidastILagi && !bad(x.status)) v.sidastILagi = x;
+  }
+  const fastar = [];
+  for (const v of velar.values()) {
+    if (!bad(v.nyjast.status)) continue;
+    // SPYRJA BEINT UM SÍÐASTA ÁRANGUR. Fyrsta útgáfa leitaði aðeins í sömu tíu
+    // röðunum og að ofan og sagði því „hefur aldrei skilað árangri" um vél sem
+    // hafði skilað árangri 27 sinnum sama sólarhring — villurnar hennar fylltu
+    // einfaldlega úrtakið. Fjarvera í of litlu úrtaki er ekki staðreynd.
+    let sidast = v.sidastILagi;
+    if (!sidast) {
+      try {
+        const r = await sbFetch(`automation_runs?job_name=eq.${encodeURIComponent(jobName)}`
+          + `&source=eq.${encodeURIComponent(v.source)}`
+          + '&status=in.(ok,success,done)&select=finished_at&order=finished_at.desc.nullslast&limit=1',
+          { headers: { Range: '0-0', 'Range-Unit': 'items' } });
+        if (r.ok) sidast = (await r.json())[0] || null;
+      } catch (_) { /* ómælt er betra en rangt */ }
+    }
+    fastar.push({
+      source: v.source,
+      detail: String(v.nyjast.detail || '').slice(0, 140),
+      klstSidanILagi: sidast && sidast.finished_at
+        ? Math.floor((Date.now() - (Date.parse(sidast.finished_at) || Date.now())) / 3600000)
+        : null,
+    });
+  }
+
+  if (bad(newest.status)) {
+    const t0 = Date.parse(newest.finished_at) || Date.now();
+    const okRun = page.find((x) => !bad(x.status) && x.source !== newest.source && (t0 - (Date.parse(x.finished_at) || 0)) < 3600000);
+    if (okRun) return { ...okRun, fastar };
+  }
+  return { ...newest, fastar };
 }
 
 // ---- HTML-póstur ------------------------------------------------------------
@@ -231,3 +307,26 @@ function cors() {
 }
 function json(s, p) { return resp(s, JSON.stringify(p), { 'content-type': 'application/json', ...cors() }); }
 function resp(statusCode, body, headers) { return { statusCode, headers, body }; }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{
+  const _V = require('./_vord');
+  exports._innra = exports.handler;
+  // 18.11.2026: ?send=1 sendir póst á eigandann. Skráningarstig varðarins (01.12.2026) hleypir óinnskráðum
+  // lestri í gegn — hver sem er gæti annars látið kerfið senda sér heilsupóst (repóið er opinbert).
+  // SENDING krefst því ALLTAF staðfestrar innskráningar eða tóka, óháð stiginu. Áætlaða vaktin (daily-health-background) kallar á
+  // _innra og er ósnert; lestur án send er óbreyttur.
+  // Athugunin situr UTAN við vafninginn: vafinn() fjarlægir ?_hubtoki= áður en fallið keyrir, svo inni í honum sæist gildur
+  // tóki í slóð ekki. Forspurn (OPTIONS) er látin fara beint í vörðinn, sem svarar henni eins og áður.
+  const vafid = _V.vafinn(exports._innra, { fall: 'daily-health' });
+  const ytri = async (event, context) => {
+    const qs = (event && event.queryStringParameters) || {};
+    if (event && event.httpMethod !== 'OPTIONS' && (qs.send === '1' || qs.send === 'true')) {
+      const h = await _V.hver(event);
+      if (h.villa) return _V.hafnad(h.villa, event);
+    }
+    return vafid(event, context);
+  };
+  ytri._vord = vafid._vord;   // merkið sem segir að fallið sé vafið (test/vord.test.js les það)
+  exports.handler = ytri;
+}

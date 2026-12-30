@@ -231,11 +231,11 @@ exports.handler = async (event) => {
     });
 
     // Skjöl + kt (úr customers_base) + heimilisfang staðar (úr fyrirtaeki)
-    const docs = await sbGet('customer_documents?drive_file_id=not.is.null&select=id,doc_type,drive_file_id,invoice_number,year,customer_base_id,fyrirtaeki_id,reviewed');
-    const bases = await sbGet('customers_base?select=id,kennitala,nafn');
+    const docs = await sbGet('customer_documents?drive_file_id=not.is.null&select=id,doc_type,drive_file_id,invoice_number,year,customer_base_id,fyrirtaeki_id,reviewed&order=id.asc');
+    const bases = await sbGet('customers_base?select=id,kennitala,nafn&order=id.asc');
     const ktByBase = new Map(bases.map(b => [b.id, digits(b.kennitala)]));
     const nameByBase = new Map(bases.map(b => [b.id, b.nafn || ('kt ' + (b.kennitala || '?'))]));
-    const sites = await sbGet('fyrirtaeki?select=id,nafn,heimilisfang,customer_base_id,deleted_at');
+    const sites = await sbGet('fyrirtaeki?select=id,nafn,heimilisfang,customer_base_id,deleted_at&order=id.asc');
     const addrBySite = new Map(sites.map(s => [s.id, addrKey(s.heimilisfang)]));
     const siteById = new Map(sites.map(s => [s.id, s]));
     // Fjöldi LIFANDI staða per base → rekstrarfélög (Pizzan 11, Colas 3) fá
@@ -499,3 +499,6 @@ exports.handler = async (event) => {
     return json(500, { error: String(e.message || e) });
   }
 };
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'relink-docs' }); }

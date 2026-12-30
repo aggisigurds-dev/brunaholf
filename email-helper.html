@@ -2,6 +2,16 @@
 <html lang="is">
 <head>
 <meta charset="utf-8">
+<script src="/js/islenskt-snid.js?v=20261224s"></script>
+<script src="/js/hub-bru.js"></script><!-- lota 13: innfelld síða fær tóka frá appinu (_vord.js) -->
+<script src="/js/sb-starfstok.js"></script><!-- innfelld síða: starfsmannatákn notandans (drög) -->
+<script src="/js/drog.js?v=20261216inn"></script><!-- óvistuð drög fylgja manni milli tækja -->
+<meta name="color-scheme" content="light"/>
+<!-- Chrome Android Force Dark endurlitar síður sjálfkrafa og gerði sumar
+     hub-síður ólæsilegar í síma Agnars. `only light` er opt-out Blink.
+     ATH: body er EKKI málað hvítt — hannaðir dökkir fletir haldast.
+     Sama lagfæring og reyndist í slokkvitaeki (verk 58ddf148). -->
+<style>html{color-scheme:light}html,body{color-scheme:only light}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
 <title>Svarhjálp — Brunahólf</title>
@@ -24,7 +34,7 @@
   .stitle small{display:block;font-size:12.5px;font-weight:400;color:var(--muted);margin-top:1px;}
 
   textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-family:inherit;font-size:14px;background:#fff;color:var(--text);resize:vertical;}
-  textarea::placeholder{color:#9aa7b6;}
+  textarea::placeholder{color:#5f6b7a;}
 
   .bigbtn{background:var(--accent);color:#fff;border:none;border-radius:11px;padding:13px 22px;font-size:16px;font-weight:700;cursor:pointer;width:100%;}
   .bigbtn:hover{background:var(--accent2);}
@@ -62,7 +72,7 @@
   .tag{display:inline-block;background:#eef1f5;border-radius:5px;padding:1px 7px;font-size:11.5px;color:var(--muted);margin-left:6px;}
 
   .out{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:11px;padding:14px;min-height:150px;font-size:14px;line-height:1.6;}
-  .out.empty{color:#9aa7b6;}
+  .out.empty{color:#5f6b7a;}
   .status{font-size:13px;color:var(--accent);min-height:18px;margin-top:8px;}
 
   details{margin-top:12px;}
@@ -73,6 +83,7 @@
   .opts label{font-size:12.5px;color:var(--muted);}
   select{border:1px solid var(--line);border-radius:9px;padding:8px;font-size:13px;background:#fff;color:var(--text);}
 </style>
+  <script src="/js/dags-snid.js?v=20260918b"></script>
 </head>
 <body>
 <div class="wrap">
@@ -124,6 +135,8 @@
       <div class="stitle">Fáðu svarið<small>Smelltu á hnappinn. Svarið birtist — afritaðu það í póstinn þinn.</small></div>
     </div>
     <button id="go" class="bigbtn">✦ Semja svar</button>
+    <button id="drog" class="bigbtn" title="Drög með öllu sem kerfið veit: greining póstsins, kúnnaminni, þráðurinn og fyrri svör okkar — vistast sem drög, þú sendir sjálfur">✦ Drög með samhengi</button>
+    <div id="drog-samhengi" class="meta" style="margin-top:6px"></div>
     <div id="status" class="status"></div>
     <div id="output" class="out empty" style="margin-top:10px">Svarið birtist hér…</div>
     <div class="opts" style="margin-top:10px">
@@ -152,18 +165,37 @@ function esc(s){ return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>
 function fmtWhen(s){ try{ const d=new Date(s); return d.toLocaleDateString('is-IS',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('is-IS',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
 
 // restore the note (not the picked email)
-try { const s=JSON.parse(localStorage.getItem('brunaholf_svarhjalp')||'{}'); if(s.rough)$('rough').value=s.rough; }catch(e){}
-$('rough').addEventListener('input',()=>{ try{ localStorage.setItem('brunaholf_svarhjalp', JSON.stringify({rough:$('rough').value})); }catch(e){} renderDoc(); });
+// 17.12.2026 (verk 840ed3ce): athugasemdin („uppkastið") sem notandi skrifar fylgir honum milli tækja — sama drög-leið og eyðublöð (js/drog.js):
+// localStorage er áfram skyndiminnið, þjónninn geymir eina röð per innskráðan notanda og ekkert hverfur þegjandi (annað innihald → „geymt drag").
+const DRAG='svarhjalp', LS_SH='brunaholf_svarhjalp';
+let rotTikkad=false;   // notandinn hefur skrifað í reitinn á ÞESSARI síðu — þá er honum ekkert skipt út
+const lesaRough=()=>{ try { const s=JSON.parse(localStorage.getItem(LS_SH)||'{}'); return (s&&s.rough)||''; }catch(e){ return ''; } };
+{ const r=lesaRough(); if(r)$('rough').value=r; }
+$('rough').addEventListener('input',()=>{
+  rotTikkad=true;
+  if(window.BhDrog) BhDrog.snert(LS_SH);
+  try{ localStorage.setItem(LS_SH, JSON.stringify({rough:$('rough').value})); if(window.BhDrog) BhDrog.breytt(DRAG, LS_SH); }catch(e){}
+  renderDoc();
+});
+if(window.BhDrog){
+  // Nýrra drag af öðru tæki: reiturinn fylltur úr því ef notandinn hefur ekki þegar byrjað að skrifa hér; geymd drög í stikunni.
+  BhDrog.samstilla(DRAG, LS_SH).then(s=>{
+    if(s.breytt && !rotTikkad){ const r=lesaRough(); $('rough').value=r; renderDoc(); }
+    BhDrog.syna(DRAG, LS_SH, { lysa: g=>g&&g.rough, opnad: ()=>{ $('rough').value=lesaRough(); renderDoc(); } });
+  });
+}
 
 // ---- Innhólf (inbox) ----
-const INBOX = (location.hostname.endsWith('brunaholf.netlify.app'))
+const INBOX = (location.hostname.endsWith('brunaholf.netlify.app')||/^(localhost|127.0.0.1)$/.test(location.hostname))   // 04.11.2026: staðbundinn prófunarþjónn (tools/local-proxy-serve.cjs) áframsendir /api/
   ? '/api/inbox' : 'https://brunaholf.netlify.app/api/inbox';
 async function loadInbox(){
   const acct=$('account').value, filt=$('filter').value, box=$('inbox');
   box.innerHTML='<div class="meta" style="padding:12px">⏳ Sæki…</div>';
   try{
     const r=await fetch(INBOX+'?account='+encodeURIComponent(acct)+'&filter='+encodeURIComponent(filt)+'&limit=25');
-    const j=await r.json();
+    // 21.09.2026 (úttekt): villusvar (500/502) birtist áður sem „Engar beiðnir fundust" — nú sem raunveruleg villa.
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.error) throw new Error(j.error||('HTTP '+r.status));
     const rows=(j.rows||[]).filter(m=>!/no-reply@accounts\.google|account-security-noreply/i.test(m.sender_email||''));
     if(!rows.length){ box.innerHTML='<div class="meta" style="padding:12px">Engar beiðnir fundust.</div>'; return; }
     window.__mails={};
@@ -187,6 +219,7 @@ async function loadInbox(){
 }
 function pickMail(id){
   const m=window.__mails&&window.__mails[id]; if(!m) return;
+  window.__selId = id;   // 04.11.2026: svardrog þarf email_digest.id
   const from = m.sender_name? (m.sender_name+' <'+m.sender_email+'>') : m.sender_email;
   $('incoming').value = 'Frá: '+from+'\n'+(m.subject?('Efni: '+m.subject+'\n\n'):'')+(m.snippet||'');
   // highlight selected
@@ -254,6 +287,25 @@ Skrifaðu fágað, tilbúið svar sem má senda. ${langInstruction} Tónn: ${ton
   }catch(e){ $('status').textContent='Villa: '+(e&&e.message||e); }
   finally{ $('go').disabled=false; }
 }
+// 04.11.2026 (Agentakerfið 2.0, fasi 6 B): drög með samhengi — /api/svardrog les greiningu, kúnnaminni, þráð og fyrri svör,
+// semur með Opus og VISTAR í cowork_postsvor (status drog). Þú sendir sjálfur. Eldri „Semja svar“ (Luna, án samhengis) stendur.
+const SVARDROG = (location.hostname.endsWith('brunaholf.netlify.app')||/^(localhost|127.0.0.1)$/.test(location.hostname)) ? '/api/svardrog' : 'https://brunaholf.netlify.app/api/svardrog';
+async function composeDrog(lang){
+  const id=window.__selId; if(!id){ $('status').textContent='⚠ Veldu póst úr innhólfinu fyrst (Drög með samhengi þurfa valinn póst).'; return; }
+  const rough=$('rough').value.trim(), tone=$('tone').value;
+  $('status').textContent='⏳ Sæki samhengi og sem drög…'; $('drog').disabled=true; $('output').classList.remove('empty'); $('drog-samhengi').textContent='';
+  try{
+    const r=await fetch(SVARDROG,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email_id:Number(id),rough,lang,tone})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.error) throw new Error(j.error||('HTTP '+r.status));
+    $('output').textContent=(j.drog||'').trim();
+    const s=j.samhengi||{};
+    $('drog-samhengi').textContent='Samhengi: '+(s.fyrirtaeki||'—')+(s.kt?' ('+s.kt+')':'')+' · kúnnaminni '+(s.kunni||0)+' færslur · þráður '+(s.thradur||0)+' póstar · stíldæmi '+(s.stilldaemi||0)+' · '+(s.agent||'')+(j.postsvor_id?' · vistað sem drög #'+j.postsvor_id:'')+(j.usage?' · '+j.usage.usd+' USD':'');
+    $('status').textContent='✓ Drög tilbúin — lestu yfir, lagaðu og afritaðu í póstinn þinn.';
+  }catch(e){ $('status').textContent='Villa: '+(e&&e.message||e); }
+  finally{ $('drog').disabled=false; }
+}
+$('drog').addEventListener('click',()=>composeDrog('is'));
 $('go').addEventListener('click',()=>compose('is'));
 $('en').addEventListener('click',()=>compose('en'));
 $('copy').addEventListener('click',()=>{

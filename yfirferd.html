@@ -2,6 +2,16 @@
 <html lang="is">
 <head>
 <meta charset="utf-8">
+<script src="/js/islenskt-snid.js?v=20261224s"></script>
+<script src="/js/hub-bru.js"></script><!-- lota 13: innfelld síða fær tóka frá appinu (_vord.js) -->
+<meta name="color-scheme" content="dark"/>
+<!-- Chrome Android Force Dark endurlitar síður sjálfkrafa og gerði sumar
+     hub-síður ólæsilegar í síma Agnars. `only dark` er opt-out Blink.
+     ATH: ÞESSI síða er dökk að hönnun — dark, ekki light (mælt: bakgrunnur
+     undir 15% birtu, texti yfir 80%). „light“ hér gaf ljós UA-viðmót
+     (skrunstikur, reiti, sjálfvirka útfyllingu) ofan á næstum svartan flöt.
+     Sama lagfæring og reyndist í slokkvitaeki (verk 58ddf148). -->
+<style>html{color-scheme:dark}html,body{color-scheme:only dark}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Yfirferð efnislista</title>
 <style>
@@ -41,6 +51,7 @@
   .loading,.empty{ text-align:center; color:var(--ink3); padding:60px 12px; font-size:14px; line-height:1.6; }
   a.refresh{ color:var(--ink2); font-size:12px; text-decoration:none; }
 </style>
+  <script src="/js/dags-snid.js?v=20260918b"></script>
 </head>
 <body>
   <div class="titlebar">

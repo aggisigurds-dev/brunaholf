@@ -2,15 +2,23 @@
 <html lang="is">
 <head>
 <meta charset="utf-8">
+<script src="/js/islenskt-snid.js?v=20261224s"></script>
+<script src="/js/hub-bru.js"></script><!-- lota 13: innfelld síða fær tóka frá appinu (_vord.js) -->
+<meta name="color-scheme" content="light"/>
+<!-- Chrome Android Force Dark endurlitar síður sjálfkrafa og gerði sumar
+     hub-síður ólæsilegar í síma Agnars. `only light` er opt-out Blink.
+     ATH: body er EKKI málað hvítt — hannaðir dökkir fletir haldast.
+     Sama lagfæring og reyndist í slokkvitaeki (verk 58ddf148). -->
+<style>html{color-scheme:light}html,body{color-scheme:only light}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#1c1b18">
 <title>Eyðublöð · Brunahólf</title>
 <link rel="icon" href="/img/brunaholf-favicon-32.png">
 <style>
   :root{
-    --bg:#f1f5f9; --panel:#fff; --line:#e2e8f0; --line2:#eef2f7;
-    --text:#0f172a; --muted:#64748b; --accent:#0f172a; --good:#15803d;
-    --bad:#b91c1c; --soft:#f8fafc; --shadow:0 1px 2px rgba(15,23,42,.05);
+    --bg:var(--blue-bg); --panel:#fff; --line:var(--blue-bg); --line2:var(--blue-bg);
+    --text:var(--blue-deep); --muted:var(--blue-text); --accent:var(--blue-deep); --good:var(--green);
+    --bad:var(--red); --soft:var(--blue-bg); --shadow:0 1px 2px rgba(15,23,42,.05);
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
@@ -30,10 +38,10 @@
   .topbar .home:hover{color:var(--text)}
   .topbar h1{font-size:17px; margin:0; font-weight:750; flex:1}
   .topbar h1 .sub{font-weight:500; color:var(--muted); font-size:13px; margin-left:8px}
-  .topbar .utg{font-size:11px; color:#94a3b8; font-weight:700; white-space:nowrap; cursor:help}
+  .topbar .utg{font-size:11px; color:var(--blue-text); font-weight:700; white-space:nowrap; cursor:help}
 
   /* ── Forsíða ─────────────────────────────────────────────────────── */
-  .wrap{max-width:1000px; margin:0 auto; padding:22px 16px 60px}
+  .wrap{max-width:min(1560px, 96vw); margin:0 auto; padding:22px 16px 60px}
   .cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px}
   .card{
     background:var(--panel); border:1px solid var(--line); border-radius:14px;
@@ -41,14 +49,31 @@
     font-family:inherit; font-size:inherit; color:inherit; display:block; width:100%;
     transition:border-color .12s, transform .12s, box-shadow .12s;
   }
-  .card:hover{border-color:#cbd5e1; transform:translateY(-1px); box-shadow:0 4px 14px rgba(15,23,42,.08)}
+  .card:hover{border-color:var(--blue-bg); transform:translateY(-1px); box-shadow:0 4px 14px rgba(15,23,42,.08)}
   .card .ico{font-size:26px; line-height:1; margin-bottom:10px}
   .card h3{margin:0 0 5px; font-size:15px; font-weight:750}
   .card p{margin:0; font-size:13px; color:var(--muted); line-height:1.45}
   .card .tag{
     display:inline-block; margin-top:11px; font-size:11px; font-weight:700;
-    background:#fff7ed; color:#c2410c; border:1px solid #fed7aa; padding:2px 8px; border-radius:999px;
+    background:var(--red-bg); color:var(--red); border:1px solid var(--red-line); padding:2px 8px; border-radius:999px;
   }
+  .toprad{display:grid; grid-template-columns:minmax(260px,340px) minmax(0,1fr); gap:14px; align-items:start}
+  @media (max-width:820px){ .toprad{grid-template-columns:1fr} }
+  .gen{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px 18px; box-shadow:var(--shadow)}
+  .gen h3{margin:0 0 3px; font-size:15px; font-weight:750}
+  .gen .sub{margin:0 0 12px; font-size:12.5px; color:var(--muted)}
+  .gen .gengrid{display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,2.2fr) minmax(0,1.3fr); gap:10px 12px}
+  @media (max-width:1100px){ .gen .gengrid{grid-template-columns:1fr 1fr} }
+  @media (max-width:560px){ .gen .gengrid{grid-template-columns:1fr} }
+  .gen select{width:100%; border:1px solid var(--line); border-radius:8px; padding:9px 10px; font-size:14px; font-family:inherit; background:#fff; color:var(--text)}
+  .gen .genlysing{margin:10px 0 0; padding:9px 11px; border-left:3px solid #c9a24a; background:#faf6ee; border-radius:0 8px 8px 0; font-size:12.5px; line-height:1.5; color:var(--text); white-space:pre-line}
+  .gen .genrad{display:flex; align-items:center; gap:12px; margin-top:12px; flex-wrap:wrap}
+  .gen .genrad small{color:var(--muted); font-size:11.5px}
+  .gen .genfylgi{margin-top:12px; padding-top:10px; border-top:1px solid var(--line2); font-size:12px; color:var(--muted); line-height:1.5}
+  .gen .genfylgi b{color:var(--text)}
+  .introrad{display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap}
+  .ajourlink{display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border:1px solid var(--line2); border-radius:8px; background:#fff; color:inherit; text-decoration:none; font-weight:700; font-size:13px; white-space:nowrap; box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .ajourlink:hover{background:#faf6ee; border-color:#c9a24a}
   .intro{color:var(--muted); font-size:13.5px; margin:0 0 18px; max-width:640px}
   .sect-h{font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.06em;
     color:var(--muted); margin:30px 0 10px}
@@ -60,6 +85,18 @@
   .docrow .t{flex:1; min-width:0}
   .docrow .t b{display:block; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .docrow .t span{color:var(--muted); font-size:11.5px}
+  .docrow .t b.nafn{cursor:pointer}
+  .docrow .vidhengi{display:inline-flex; align-items:center; gap:4px; white-space:nowrap; margin:3px 12px 0 0}
+  .docrow .vidhengi a{max-width:420px; overflow:hidden; text-overflow:ellipsis}
+  .endurgerd-badge{font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:#fff3d6; color:#8a5a00; border:1px solid #f0d08a; white-space:nowrap}
+  .docrow .vidhengi button{font:inherit; font-size:11px; padding:1px 6px; margin-left:4px; border:1px solid var(--line2); border-radius:5px; background:#fff; cursor:pointer}
+  .docrow .t b.nafn:hover{text-decoration:underline}
+  .forsk{position:fixed; inset:0; z-index:9999; background:rgba(15,15,15,.62); display:flex; align-items:center; justify-content:center; padding:2vh 2vw}
+  .forsk-box{background:#fff; width:min(960px,96vw); height:94vh; border-radius:10px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 18px 60px rgba(0,0,0,.45)}
+  .forsk-top{display:flex; align-items:center; gap:10px; padding:10px 14px; border-bottom:1px solid var(--line2); font-size:13px; flex-wrap:wrap}
+  .forsk-top b{flex:1; min-width:140px}
+  .forsk-top a,.forsk-top button{font:inherit; padding:5px 10px; border:1px solid var(--line2); border-radius:6px; background:#fff; color:inherit; text-decoration:none; cursor:pointer}
+  .forsk-box iframe{flex:1; border:0; width:100%; background:#eee}
   .docrow a, .docrow button{
     border:1px solid var(--line); background:#fff; border-radius:7px; padding:5px 9px;
     font-size:12px; font-weight:700; cursor:pointer; font-family:inherit; color:var(--text);
@@ -67,12 +104,27 @@
   }
   .docrow a:hover, .docrow button:hover{background:var(--soft)}
   .docrow .del{color:var(--bad); border-color:transparent}
-  .vbadge{background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; border-radius:999px;
+  .vbadge{background:var(--blue-bg); color:var(--blue-text); border:1px solid var(--blue-bg); border-radius:999px;
     padding:1px 7px; font-size:11px; font-weight:800; white-space:nowrap}
   .empty{padding:16px 12px; color:var(--muted); font-size:13px}
+  /* sími: skjalaraðir pakkast svo allir takkar sjáist og nást (≥32 px) */
+  @media screen and (max-width:640px){
+    .docrow{flex-wrap:wrap; gap:8px}
+    .docrow .t{flex:1 1 100%}
+    .docrow .vidhengi{white-space:normal; flex-wrap:wrap; margin:3px 8px 0 0}
+    .docrow .vidhengi a{max-width:100%}
+    .docrow a, .docrow button{min-height:32px; padding:6px 10px; display:inline-flex; align-items:center}
+    .docrow .vidhengi button{min-height:32px; padding:4px 10px; font-size:12px}
+  }
 
   /* ── Ritill + skjal ──────────────────────────────────────────────── */
-  .layout{display:grid; grid-template-columns:330px 1fr; align-items:start}
+  .layout{display:grid; grid-template-columns:var(--ew,330px) 9px 1fr; align-items:start}
+  .splitter{cursor:col-resize; align-self:stretch; position:sticky; top:53px; height:calc(100vh - 53px); touch-action:none; user-select:none;
+    background:linear-gradient(to right, transparent 3px, var(--line) 3px, var(--line) 4px, transparent 4px)}
+  .splitter::after{content:'⋮'; position:absolute; top:50%; left:0; right:0; text-align:center; color:var(--muted); font-size:16px; transform:translateY(-50%)}
+  .splitter:hover, .splitter.dragging{background:rgba(160,120,40,.18)}
+  body.dragging-split{cursor:col-resize; user-select:none}
+  body.dragging-split iframe{pointer-events:none}
   .editor{
     background:var(--panel); border-right:1px solid var(--line);
     padding:16px 14px 80px; height:calc(100vh - 53px); overflow-y:auto;
@@ -81,6 +133,7 @@
   .preview{padding:22px; overflow-x:auto; background:var(--bg)}
   @media (max-width:900px){
     .layout{grid-template-columns:1fr}
+    .splitter{display:none}
     .editor{height:auto; position:static; border-right:none; border-bottom:1px solid var(--line); padding-bottom:20px}
     .preview{padding:10px}
   }
@@ -93,12 +146,12 @@
   }
   .fld{margin-bottom:11px}
   .fld label{display:block; font-size:12px; color:var(--muted); margin-bottom:4px; font-weight:650}
-  .fld .hint{font-size:11px; color:#94a3b8; font-weight:500; margin-top:3px; display:block}
+  .fld .hint{font-size:11px; color:var(--blue-text); font-weight:500; margin-top:3px; display:block}
   input[type=text], input[type=date]{
     width:100%; border:1px solid var(--line); border-radius:8px; padding:9px 10px;
     font-size:14px; font-family:inherit; background:#fff; color:var(--text);
   }
-  input:focus{outline:none; border-color:#94a3b8; box-shadow:0 0 0 3px rgba(15,23,42,.07)}
+  input:focus{outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(15,23,42,.07)}
 
   .sig-wrap{border:1px solid var(--line); border-radius:10px; background:#fff; overflow:hidden}
   .sig-wrap canvas{display:block; width:100%; height:110px; touch-action:none; cursor:crosshair; background:#fff}
@@ -115,17 +168,17 @@
   .btn:hover{background:var(--soft)}
   .btn:disabled{opacity:.55; cursor:progress}
   .btn-primary{background:var(--accent); color:#fff; border-color:var(--accent)}
-  .btn-primary:hover{background:#1e293b}
+  .btn-primary:hover{background:#2a2823}
   .btn-ghost{border-color:transparent; color:var(--muted)}
   .btn-ghost:hover{color:var(--text); background:var(--soft)}
   .switch{display:flex; align-items:center; gap:7px; font-size:12.5px; color:var(--muted);
     font-weight:650; cursor:pointer; user-select:none; margin-left:auto}
-  .switch input{width:15px; height:15px; accent-color:#eab308; cursor:pointer}
+  .switch input{width:15px; height:15px; accent-color:var(--warn); cursor:pointer}
   .saved{font-size:11.5px; color:var(--good); font-weight:700}
   .status{font-size:12px; font-weight:700; padding:6px 0}
   .status.err{color:var(--bad)}
   .status.ok{color:var(--good)}
-  .editing{background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; border-radius:9px;
+  .editing{background:var(--blue-bg); border:1px solid var(--blue-bg); color:var(--blue-deep); border-radius:9px;
     padding:8px 10px; font-size:12px; font-weight:650; margin-bottom:12px}
 
   /* ═══════════════════════════════════════════════════════════════════
@@ -151,6 +204,7 @@
     --lh:1.5;                 /* línubil meginmáls (frumritið var 1,15) */
   }
   .doc p{margin:0}
+  .doc p.hv{margin-bottom:.08in}
   .doc .p12{font-family:Calibri,Carlito,"Segoe UI",Candara,Arial,sans-serif; font-size:12pt; line-height:var(--lh)}
   .doc .b{font-weight:bold}
   .doc .bi{font-weight:bold; font-style:italic}
@@ -169,14 +223,18 @@
   .doc li{font-family:Calibri,Carlito,"Segoe UI",Candara,Arial,sans-serif; font-size:12pt;
     line-height:var(--lh); padding-left:.5in; text-indent:-.25in}
   .doc li::before{content:"\25CF"; display:inline-block; width:.25in; text-indent:0; font-size:10pt}
-  .doc .sigimg{display:block; width:4.39in; height:1.06in; margin-top:.18in}
+  .doc .sigimg{display:block; width:3.75in; height:.905in; margin-top:.18in}
+  .doc .teikning-sida{break-before:page; page-break-before:always; margin-top:.3in}
+  .doc .teikning{display:block; width:100%; margin-top:.15in; border:1px solid #bbb}
+  .img-wrap input[type=file]{width:100%; font-size:12px}
+  .img-wrap #teiknPrev img{width:100%; margin-top:6px; border:1px solid var(--line2)}
 
   /* ── Bein ritun ofan í skjalið ───────────────────────────────────── */
   .ed{outline:none}
-  .ed:focus{background:#e0f2fe; box-shadow:0 0 0 2px #7dd3fc; border-radius:2px}
-  body.show-vars .vf{background:#fef08a; box-shadow:0 0 0 1px #fde047; border-radius:2px}
-  body.show-vars .vf:focus{background:#e0f2fe; box-shadow:0 0 0 2px #7dd3fc}
-  .doc [contenteditable]:empty::before{content:attr(data-ph); color:#9ca3af}
+  .ed:focus{background:var(--blue-bg); box-shadow:0 0 0 2px var(--blue-bg); border-radius:2px}
+  body.show-vars .vf{background:var(--warn-line); box-shadow:0 0 0 1px var(--gold-500); border-radius:2px}
+  body.show-vars .vf:focus{background:var(--blue-bg); box-shadow:0 0 0 2px var(--blue-bg)}
+  .doc [contenteditable]:empty::before{content:attr(data-ph); color:var(--muted-2)}
 
   @media (max-width:900px){
     .preview .doc{transform:scale(var(--zoom,.46)); transform-origin:top left; margin:0}
@@ -196,14 +254,14 @@
   }
   #appBar .ab{flex:1;font-size:14px;padding:11px 6px;text-align:center;border-radius:9px}
   @media (max-width:900px){#appBar{display:flex}}
-  .stadfest-badge{background:#dcfce7;color:#15803d;border:1px solid #86efac;
+  .stadfest-badge{background:var(--green-bg);color:var(--green);border:1px solid var(--green-line);
     border-radius:999px;padding:1px 7px;font-size:11px;font-weight:800;white-space:nowrap}
 
   /* ── Prentun / Vista sem PDF ─────────────────────────────────────── */
   @page{size:A4; margin:1in}
   @media print{
     html,body{background:#fff !important}
-    .topbar, .editor, .no-print{display:none !important}
+    .topbar, .editor, .splitter, .no-print{display:none !important}
     .layout{display:block !important}
     .preview{padding:0 !important; overflow:visible !important; background:#fff !important}
     .preview .zoomwrap{height:auto !important; overflow:visible !important}
@@ -213,8 +271,19 @@
     .doc-head, .sign{break-inside:avoid; page-break-inside:avoid}
   }
 </style>
+<script src="/js/theme.js"></script>
+<script src="/js/vidmot.js?v=1"></script>
+<script src="/js/sb-starfstok.js"></script><!-- innfelld síða: starfsmannatákn notandans (drög) -->
+<script src="/js/drog.js?v=20261216inn"></script><!-- óvistuð drög fylgja manni milli tækja -->
+<script src="/js/vistun-taekja.js?v=20261217b"></script><!-- sjálfgefin undirskrift fylgir notandanum milli tækja -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/theme.css?v=20261225c">
+  <script src="/js/dags-snid.js?v=20260918b"></script>
 </head>
 <body>
+<script>/* Brunahólf V3: sama þemaval og hubbinn (sjá css/theme.css) */try{if(localStorage.getItem('bh_skin_v1')==='brunaholf'){document.body.setAttribute('data-skin','brunaholf');document.body.setAttribute('data-v3','sida');}}catch(_){}</script>
 
 <div class="topbar">
   <a class="home" href="/" id="homeLink">← Hubbið</a>
@@ -234,7 +303,7 @@
    geymir aðeins það sem er ekki í skjalinu — dagsetningarval, sjálfvirkni-
    reitir, undirskrift og skjalasafnið.
 
-   Fyrsta eyðublaðið, „Yfirlýsing vegna brunalokana", er stafrétt eftirmynd
+   Fyrsta eyðublaðið, „Staðfesting brunalokana", er stafrétt eftirmynd
    af Word-frumritinu (Staðfesting_Keldur31072026.docx): letur, leturstærðir,
    línubil, spássíur, haus, punktar og myndir lesin beint úr docx-inu.
 
@@ -272,7 +341,7 @@
 /* Útgáfa síðunnar. BUMPAÐU þessu við hverja breytingu — merkið í hausnum er
    eina leiðin fyrir Agnar til að sjá strax hvort vafrinn situr á gamalli
    vistaðri útgáfu (það gerðist 2026-08-07 og kostaði drjúgan tíma). */
-const UTGAFA = '2026-08-08.1';
+const UTGAFA = '2026-11-04.1';
 
 let currentRowId = null;   // id á þeirri DB-röð sem er opin (til staðfestingar)
 let lastPublicUrl = null;  // public_url nýjasta vistunarins — til sendingar
@@ -284,7 +353,7 @@ const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean
 
 function fmtDate(iso){
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
-  return m ? `${m[3]}.${m[2]}.${m[1]}` : (iso || '');
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : (iso || '');
 }
 function parseDate(txt){
   const m = /^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})$/.exec(String(txt || '').trim());
@@ -328,19 +397,119 @@ function efni(v){
 }
 
 /* ═════════════════ EYÐUBLAÐA-SKRÁIN ═════════════════ */
+/* ── Sjálfvirk smíði: flokkar og svæði (úr 58 skjölum í safninu, 03.11.2026) ───────────────
+   Flokkurinn ræður „Hvað var gert", „Um ræðir" og niðurstöðunni; svæðið er það eina sem breytist. */
+const GEN_SVAEDI = [
+  { t:'Allt húsnæðið', all:true },
+  { t:'Kjallari K0 og K-1',        i:'í kjallara K0 og K-1',          a:'kjallara K0 og K-1' },
+  { t:'Kjallari',                  i:'í kjallara',                    a:'kjallara' },
+  { t:'Kjallari og jarðhæð',       i:'í kjallara og á jarðhæð',       a:'kjallara og jarðhæð' },
+  { t:'Jarðhæð',                   i:'á jarðhæð',                     a:'jarðhæð' },
+  { t:'1. hæð',                    i:'á 1. hæð',                      a:'1. hæð' },
+  { t:'2. og 3. hæð',              i:'á 2. og 3. hæð',                a:'2. og 3. hæð' },
+  { t:'Verslunarrými á 1. hæð',    i:'í verslunarrými á 1. hæð',      a:'verslunarrými á 1. hæð' },
+  { t:'Stigahús A og B',           i:'í stigahúsi A og B',            a:'stigahús A og B' },
+  { t:'Stigahús C og D',           i:'í stigahúsi C og D',            a:'stigahús C og D' },
+  { t:'Sameign',                   i:'í sameign',                     a:'sameign' },
+  { t:'Sameign og bílakjallari',   i:'í sameign og bílakjallara',     a:'sameign og bílakjallara' },
+  { t:'Afmarkað svæði (límmiðar)', i:'á afmörkuðu svæði hússins',     a:'afmarkað svæði hússins, límmiðar eru til staðfestingar á því svæði sem unnið var' }
+];
+/* Svæði → { all } eða { i:'í kjallara …' (þágufall m. forsetningu), a:'kjallara …' (þolfall) }.
+   Frjáls texti: skrifaður eins og hann á að standa á eftir „í" (eða með eigin forsetningu, t.d. „á 4. hæð"). */
+function genSvaedi(txt){
+  const t = String(txt || '').trim();
+  if(!t || /^(allt|öll|allur)\b/i.test(t) && /(hús|bygg)/i.test(t)) return { all:true };
+  const p = GEN_SVAEDI.find(x => x.t.toLowerCase() === t.toLowerCase());
+  if(p) return p.all ? { all:true } : p;
+  const m = t.match(/^(í|á|við|milli|meðfram|undir|yfir|frá|utan|innan)\s+(.*)$/i);
+  if(m) return { i:t, a:m[2] };
+  // Lítil þágufallsleiðrétting á algengustu orðunum; annað er skrifað eins og það á að standa.
+  const thagu = t.replace(/^stigahús\b/i, 'stigahúsi').replace(/^bílakjallari\b/i, 'bílakjallara').replace(/^kjallari\b/i, 'kjallara')
+    .replace(/^álma\b/i, 'álmu').replace(/^bygging\b/i, 'byggingu').replace(/^byggingu\b/i, 'byggingu');
+  return { i:(/hæð/i.test(t) ? 'á ' : 'í ') + thagu, a:t };
+}
+const GEN_INNGANGUR = 'Brunahólf ehf. lýsir yfir að öll vinna og efni standist kröfur og reglugerðir samkvæmt leiðbeiningum Húsnæðis- og mannvirkjastofnunar (HMS) og öðrum viðeigandi reglugerðum.';
+const GEN_ENDIR = ' er það mat Brunahólfs ehf. að ';
+const GEN_AD_MARKI = ' í samræmi við gildandi kröfur og reglugerðir, að því marki sem yfirferð og framkvæmdir Brunahólfs ehf. náðu til.';
+const genUm = s => s.all ? 'Um ræðir allt húsið.' : 'Um ræðir ' + s.a + '.';
+const GEN_BRUNALOKUR = {
+  flokkar:[
+    { id:'almenn', nafn:'Almenn brunaþétting — stysta gerðin',
+      lysing:'Hvenær: Brunahólf þéttir og verkkaupi vill einfalda staðfestingu.\nMunur: aðeins þrjár línur, ekkert „Um ræðir“ og engin niðurstaða. Svæðið er feitletrað í síðustu línu.\nDæmi: Heklureitur (Laugavegur 168/170), Stálhella 20, Árböðin.',
+      eftirf:true,
+      hv:s => [ 'Farið var yfir brunahólfun og lagt mat á verkefnið.', 'Brunaþéttingar voru gerðar þar sem þörf var á, byggt á sjónrænu mati.',
+        s.all ? 'Öll brunahólf voru brunaþétt.' : 'Öll brunahólf voru brunaþétt ' + s.i.replace(/^(\S+)\s+(.*)$/, '$1 **$2.**') ] },
+    { id:'yfirferd', nafn:'Lagfæringar — yfirferð með niðurstöðu',
+      lysing:'Hvenær: þegar annað hefur verið unnið og Brunahólf yfirfór og lagfærði það sem þurfti.\nMunur: orðalagið „lagfæringar voru gerðar“ + „Um ræðir …“ + niðurstaða með fyrirvara um það sem Brunahólf náði til.\nDæmi: Orkureitur, Stangarhylur 3/3a, Egilsgata 14.',
+      eftirf:true,
+      hv:() => [ 'Farið var yfir brunahólfun og lagt mat á endurbætur.', 'Lagfæringar voru gerðar þar sem þörf var á, byggt á sjónrænu mati.' ],
+      um:genUm,
+      nid:() => 'Að loknum framangreindum lagfæringum' + GEN_ENDIR + 'brunahólfun sé' + GEN_AD_MARKI },
+    { id:'thettingar', nafn:'Brunaþéttingar framkvæmdar — afmarkað svæði',
+      lysing:'Hvenær: Brunahólf þéttir sjálft ákveðið rými eða svæði (ekki bara lagfæringar).\nMunur: „lagt mat á umrætt svæði“ og „brunaþéttingar voru framkvæmdar“ + „Um ræðir …“ + niðurstaða með „brunaþéttingum“.\nDæmi: Hnjúkamói 9, Dalvegur 30A verslun, Nesvellir/Hrafnista.',
+      eftirf:true,
+      hv:() => [ 'Farið var yfir brunahólfun og lagt mat á umrætt svæði.', 'Brunaþéttingar voru framkvæmdar þar sem þörf var á, byggt á sjónrænu mati.' ],
+      um:genUm,
+      nid:() => 'Að loknum framangreindum brunaþéttingum' + GEN_ENDIR + 'brunahólfun sé' + GEN_AD_MARKI },
+    { id:'heild', nafn:'Heildaryfirferð — frágangur yfirfarinn',
+      lysing:'Hvenær: þegar fleiri unnu þéttingarnar (t.d. verktakinn sjálfur) og Brunahólf yfirfór og lokaði því sem vantaði.\nMunur: „lagt mat á framkvæmd og frágang brunaþéttinga“ + „Um er að ræða brunaþéttingar í …“ (engin „Um ræðir“-lína) + niðurstaða.\nDæmi: Stálhella 22/18, Skerpluholt 7, Lyngbarð 2, Vesturgata 22.',
+      eftirf:false,
+      hv:s => [ s.all ? 'Farið var yfir brunahólfun í öllu húsnæðinu og lagt mat á framkvæmd og frágang brunaþéttinga.'
+                      : 'Farið var yfir brunahólfun ' + s.i + ' og lagt mat á framkvæmd og frágang brunaþéttinga.',
+        'Frágangur var yfirfarinn og lokað þar sem við átti, byggt á sjónrænu mati.',
+        'Um er að ræða brunaþéttingar ' + (s.all ? 'í öllu húsnæðinu' : s.i) + '.' ],
+      nid:() => 'Að loknum framangreindum brunaþéttingum' + GEN_ENDIR + 'brunahólfun sé' + GEN_AD_MARKI },
+    { id:'hurdir', nafn:'Lagfæringar og eldvarnarhurðir',
+      lysing:'Hvenær: eins og „Lagfæringar“, en Brunahólf yfirfór líka eldvarnarhurðir (lokunarbúnaður settur á).\nMunur: aukalína um hurðirnar og niðurstaðan nefnir „brunahólfun og eldvarnarhurðir“.\nDæmi: Keldur (byggingar 3-5-7).',
+      eftirf:true,
+      hv:() => [ 'Farið var yfir brunahólfun og lagt mat á endurbætur.', 'Lagfæringar voru gerðar þar sem þörf var á, byggt á sjónrænu mati.',
+        'Farið var yfir allar eldvarnarhurðir. Lokunarbúnaður var settur á þær hurðir sem skorti slíkan búnað og aðrar hurðir yfirfarnar og lagfærðar eftir því sem þörf var á.' ],
+      um:genUm,
+      nid:s => 'Að loknum framangreindum lagfæringum' + GEN_ENDIR + 'brunahólfun og eldvarnarhurðir' + (s.all ? '' : ' ' + s.i) + ' séu' + GEN_AD_MARKI },
+    { id:'lagnir', nafn:'Lagfæringar og þéttingar meðfram lögnum',
+      lysing:'Hvenær: verkið var einkum þéttingar þar sem leiðslur og lagnir fara í gegnum brunahólfandi veggi og loft.\nMunur: aukalína „brunaþéttingar meðfram leiðslum og lögnum“ og niðurstaðan nefnir þær. Oft með teikningu af svæðinu.\nDæmi: Sunnukriki 3 (Mosfellsbær).',
+      eftirf:true,
+      hv:() => [ 'Farið var yfir brunahólfun og lagt mat á endurbætur.', 'Brunaþéttingar voru gerðar meðfram leiðslum og lögnum þar sem þær fara í gegnum brunahólfandi byggingarhluta.', 'Lagfæringar voru gerðar þar sem þörf var á, byggt á sjónrænu mati.' ],
+      um:genUm,
+      nid:s => 'Að loknum framangreindum lagfæringum' + GEN_ENDIR + 'brunahólfun og brunaþéttingar meðfram leiðslum og lögnum' + (s.all ? '' : ' ' + s.i) + ' séu' + GEN_AD_MARKI },
+    { id:'fyrirvari', nafn:'Með fyrirvara — hluti unninn áður',
+      lysing:'Hvenær: hluti lokana var gerður áður en Brunahólf kom að verkinu.\nMunur: staðfestingin tekur aðeins til þess sem er skráð í gæðakerfi Brunahólfs og merkt með staðfestingu félagsins. Engin „Um ræðir“-lína og engin niðurstaða.\nDæmi: Hvaleyrarbraut 39, Gullslétta 18, Brúarvogur 1-3, Bugðufljót 9.',
+      eftirf:true,
+      hv:s => [ 'Brunahólfun ' + (s.all ? '' : s.i + ' ') + 'var yfirfarin og lagfærð þar sem þörf var á, byggt á sjónrænu mati.',
+        'Staðfesting þessi tekur eingöngu til þeirra brunaþéttinga sem eru skráðar í gæðakerfi Brunahólfs og merktar með staðfestingu félagsins, þar sem hluti lokana hafði verið framkvæmdur áður en Brunahólf kom að verkinu.' ] }
+  ],
+  /* Gildi sem skrifast í skjalið: { stadur, dagsetning, flokkur, svaedi } → reitir eyðublaðsins. */
+  smida:(inn) => {
+    const fl = GEN_BRUNALOKUR.flokkar.find(x => x.id === inn.flokkur) || GEN_BRUNALOKUR.flokkar[0];
+    const sv = genSvaedi(inn.svaedi);
+    return {
+      stadur:inn.stadur, dagsetning:inn.dagsetning,
+      inngangur:GEN_INNGANGUR + (fl.eftirf ? '\nEftirfarandi var unnið:' : ''),
+      hvadVarGert:fl.hv(sv).join('\n'),
+      umraedir:fl.um ? fl.um(sv) : '',
+      nidurstada:fl.nid ? fl.nid(sv) : '',
+      byggingar:'', teikning:''
+    };
+  }
+};
+
 const FORMS = [
 {
   id:'yfirlysing-brunalokana',
-  titill:'Yfirlýsing vegna brunalokana',
+  titill:'Staðfesting brunalokana',
   lysing:'Staðfesting til verkkaupa um að brunahólfun og eldvarnarhurðir standist kröfur HMS og gildandi reglugerðir.',
   icon:'🔥',
   merki:'Skjal til verkkaupa',
   skra: v => 'Stadfesting_' + ((v.stadur || 'Brunalokanir').split(',')[0]) + '_' + fmtDate(v.dagsetning),
+  gen: GEN_BRUNALOKUR,
 
   /* Hliðarstikan — aðeins það sem er EKKI ritað beint í skjalið. */
   sections:[
     { titill:'Verkið',
       fields:[
+        { key:'stadur', type:'text', label:'Staður, heimilisfang, byggingar',
+          hint:'Fyrirsögn skjalsins. Má líka skrifa beint í gula reitinn í skjalinu — þetta tvennt fylgist að.',
+          def:'', placeholder:'T.d. Sunnukriki 3, Mosfellsbær' },
         { key:'dagsetning', type:'date', label:'Dagsetning', def:todayIso() },
         { key:'byggingar', type:'text', label:'Byggingar',
           hint:'T.d. „3-5-7". Skrifar sjálfkrafa setningarnar tvær í skjalinu. Tómt ef verkið er ekki númeraðar byggingar.',
@@ -348,11 +517,26 @@ const FORMS = [
         { key:'sveitarfelag', type:'text', list:SVEITARFELOG, label:'Teikningar af vef (eignarfall)',
           def:'Reykjavíkurborgar', placeholder:'Reykjavíkurborgar' }
       ] },
+    { titill:'Texti',
+      fields:[
+        { key:'hvadVarGert', type:'area', rows:5, label:'Hvað var gert',
+          hint:'Ein málsgrein í hverri línu. Fylgist að við textann í skjalinu.' },
+        { key:'umraedir', type:'area', rows:3, auto:true, label:'Um ræðir',
+          hint:'Skrifast sjálfkrafa út frá byggingunum þar til þú skrifar hér eða í skjalið. „↻ Sjálfvirkt" tekur það upp aftur.' },
+        { key:'nidurstada', type:'area', rows:5, auto:true, label:'Niðurstaða',
+          hint:'Sama regla og „Um ræðir".' }
+      ] },
     { titill:'Útlit',
       fields:[
         { key:'linubil', type:'number', label:'Línubil', def:1.5, min:1, max:2, step:0.05,
           hint:'1,5 er rúmt; frumritið var 1,15. „Passa á eina síðu" finnur stærsta bilið sem kemst fyrir.' },
         { key:'einsidu', type:'fitbtn', label:'' }
+      ] },
+    { titill:'Teikning',
+      fields:[
+        { key:'teikning', type:'img', label:'Skjáskot af teikningu',
+          hint:'Veldu mynd eða límdu inn með Ctrl+V (t.d. „Sýna hnit" úr Ajour). Birtist sem síða 2 í skjalinu og PDF.' },
+        { key:'teikningTexti', type:'text', label:'Texti yfir teikningu', def:'Staðfesting nær yfir hvíta svæðið á teikningunni', placeholder:'Staðsetning brunaþéttinga á teikningu' }
       ] },
     { titill:'Undirritun',
       fields:[
@@ -386,7 +570,7 @@ const FORMS = [
   /* Sjálfgefinn texti skjalsins. */
   defaults:{
     stadur:'',
-    hausTitill:'Yfirlýsing vegna Brunalokana',
+    hausTitill:'Staðfesting brunalokana',
     hausAbyrgd:'Ábyrgðarmaður: ',
     abyrgdarmadur:'Annþór Kristján Karlsson',
     leyfisnumer:'202209-0174',
@@ -443,7 +627,7 @@ const FORMS = [
     ${E.para('inngangur', v.inngangur, 'p12')}
 
     <p class="p12 b">${E.line('h1', v.h1)}</p>
-    ${E.para('hvadVarGert', v.hvadVarGert, '')}
+    ${E.para('hvadVarGert', v.hvadVarGert, 'hv')}
     <p class="p12">${E.line('umraedir', v.umraedir, {gult:true})}</p>
     <p class="p12 bi">${E.line('nidurstada', v.nidurstada, {gult:true})}</p>
 
@@ -463,7 +647,8 @@ const FORMS = [
       <p class="p12 b">${E.line('fyrirhond', v.fyrirhond)}</p>
       <p class="p12">${esc(v.abyrgdarmadur)}</p>
       ${v.sig ? `<img class="sigimg" src="${esc(v.sig)}" alt="Undirskrift">` : ''}
-    </div>`,
+    </div>
+    ${v.teikning ? `<div class="teikning-sida"><p class="doc-title">${esc(v.stadur)}</p><p class="p12 doc-center">${esc(v.teikningTexti || 'Staðsetning brunaþéttinga á teikningu')}</p><img class="teikning" src="${esc(v.teikning)}" alt="Teikning"></div>` : ''}`,
 
   /* ── Sama skjal teiknað í PDF (vektor). P = hjálpartólin neðar. ── */
   pdf: async (v, P) => {
@@ -489,7 +674,7 @@ const FORMS = [
 
     P.paras(v.inngangur, {size:12});
     P.para(v.h1, {size:12, style:'bold'});
-    P.paras(v.hvadVarGert, {size:11});         // frumritið notar grunnletrið hér
+    P.paras(v.hvadVarGert, {size:11, gap:5});  // frumritið notar grunnletrið hér, með bili milli málsgreina
     P.para(v.umraedir, {size:12});
     P.para(v.nidurstada, {size:12, style:'bolditalic'});
 
@@ -505,22 +690,48 @@ const FORMS = [
     // Kveðjan, fyrirtækjanafnið, nafn ábyrgðarmanns og undirskriftin mynda EINA
     // heild — undirskrift má aldrei slitna frá nafninu yfir á næstu síðu.
     const sig = v.sig ? await P.image(v.sig) : null;
-    P.need(3 * 12 * P.LH + (sig ? 13 + 76.3 : 0));
+    P.need(3 * 12 * P.LH + (sig ? 13 + 65.2 : 0));
 
     P.para(v.kvedja2, {size:12});
     P.para(v.fyrirhond, {size:12, style:'bold'});
     P.para(v.abyrgdarmadur, {size:12});
     if(sig){
       P.gap(13);                                // 0,18in undir nafninu
-      P.drawImage(sig, 'PNG', P.M, P.getY(), 316, 76.3);
-      P.gap(76.3);
+      P.drawImage(sig, 'PNG', P.M, P.getY(), 270, 65.2);
+      P.gap(65.2);
+    }
+
+    // Viðauki: skjáskot af teikningu (t.d. „Sýna hnit" úr Ajour) á síðu 2, með sama haus.
+    if(v.teikning){
+      const dims = await imgDims(v.teikning);
+      P.doc.addPage();
+      const top = 36;
+      if(logo) P.drawImage(logo, 'JPEG', P.M + (P.CW - 146.9)/2, top, 146.9, 35.3);
+      P.textAt('BRUNAHÓLF EHF.', P.M, top + 35.3, {size:11, style:'bold'});
+      P.textAt(v.hausTitill, P.M + P.CW, top + 35.3, {size:11, align:'right'});
+      const r2b = top + 35.3 + 12.65;
+      P.textAt('Leyfisnúmer ' + v.leyfisnumer, P.M, r2b, {size:11});
+      P.textAt((v.hausAbyrgd || '') + v.abyrgdarmadur, P.M + P.CW, r2b, {size:11, align:'right'});
+      P.rule(r2b + 3);
+      P.setY(r2b + 30);
+      P.para(v.stadur, {size:14, style:'bold', align:'center'});
+      P.para(v.teikningTexti || 'Staðsetning brunaþéttinga á teikningu', {size:12, align:'center'});
+      P.gap(8);
+      if(dims){
+        const maxW = P.CW, maxH = P.PH - 72 - P.getY();
+        const k = Math.min(maxW / dims[0], maxH / dims[1]);
+        const w = dims[0] * k, h = dims[1] * k;
+        P.drawImage(v.teikning, 'JPEG', P.M + (maxW - w)/2, P.getY(), w, h);
+        P.gap(h);
+      }
     }
   }
 }
 ];
 
 /* Sjálfgefin undirskrift: Annþór, úr frumritinu (word/media/image1.png). */
-const SIG_SJALFGEFIN = '/img/undirskrift-annthor.png';
+const SIG_SJALFGEFIN = '/img/undirskrift-annthor-hrein.png';   // gegnsær bakgrunnur (20.10.2026) — frumritið er undirskrift-annthor.png
+const SIG_GAMLA = '/img/undirskrift-annthor.png';              // eldri skjöl vísa í hana: skipt út við opnun
 
 /* ═════════════════ ÁSTAND ═════════════════ */
 let form = null, values = {}, autoOn = {}, sigPad = null, saveTimer = null;
@@ -529,6 +740,26 @@ let safn = [];                          // skjalasafnið (nýjasta útgáfa per 
 
 const $root = document.getElementById('root');
 const lsKey = id => 'bh_eydublad_' + id;
+const dragNafn = id => 'eydublad:' + id;                     // nafn dragsins á þjóni (js/drog.js)
+// „Hreinsa": drögin fjarlægð hér OG á þjóni, svo þau lifni ekki við á öðru tæki.
+const hreinsaDrog = id => { if(window.BhDrog) BhDrog.hreinsa(dragNafn(id), lsKey(id)); else try{ localStorage.removeItem(lsKey(id)); }catch(e){} };
+// Vistað skjal opnað: ókláraða dragið víkur en eyðist ALDREI — það er áfram á þjóninum og opnast úr stikunni.
+const vikjaDrog = id => {
+  if(!window.BhDrog){ try{ localStorage.removeItem(lsKey(id)); }catch(e){} return; }
+  let vistad = false;                                    // óbreytt frá vistun í skjalasafn → ekkert að geyma
+  try{ vistad = !!JSON.parse(localStorage.getItem(lsKey(id)) || '{}').vistad; }catch(e){}
+  BhDrog.vikja(dragNafn(id), lsKey(id), { geyma: !vistad });
+};
+// Geymd drög þessa eyðublaðs (úr öðru tæki, eða það sem vék fyrir vistuðu skjali).
+function synaDrog(){
+  if(!window.BhDrog || !form) return;
+  const fid = form.id;
+  BhDrog.syna(dragNafn(fid), lsKey(fid), {
+    lysa: g => g && g.values && g.values.stadur,
+    opnad: () => { if(!form || form.id !== fid) return; skjalId = ''; utgafa = 0; currentRowId = null; lastPublicUrl = null; loadValues(); paintForm(); renderSafn('safnList', false); }
+  });
+}
+if(window.BhDrog) BhDrog.stada = (nafn, ok) => { if(!ok) flash('savedFlag', '⚠ Aðeins vistað í þessu tæki'); };
 
 if(window.self !== window.top){
   const h = document.getElementById('homeLink');
@@ -549,17 +780,22 @@ function go(id){
 
 /* ── Forsíða ───────────────────────────────────────────────────────── */
 async function listForms(){
+  if(window.BhDrog) BhDrog.loka();                       // stikan tilheyrir opnu eyðublaði
   currentRowId = null; lastPublicUrl = null;
   updateAppBar(false);
   document.getElementById('pageTitle').innerHTML = 'Eyðublöð<span class="sub">Brunahólf ehf.</span>';
   document.body.classList.remove('show-vars');
   $root.innerHTML = `
     <div class="wrap">
-      <p class="intro">
-        Veldu eyðublað, skrifaðu beint ofan í skjalið og vistaðu það sem PDF í skjalasafnið.
-        Vistuð skjöl má sækja, opna aftur og gefa út í nýrri útgáfu.
-      </p>
-      <div class="cards">
+      <div class="introrad">
+        <p class="intro">
+          Veldu eyðublað, skrifaðu beint ofan í skjalið og vistaðu það sem PDF í skjalasafnið.
+          Vistuð skjöl má sækja, opna aftur og gefa út í nýrri útgáfu.
+        </p>
+        <a class="ajourlink" href="https://brunaholf.ajoursystem.net/construction" target="_blank" rel="noopener"
+           title="Opna Ajour (AjourInspect &amp; QA) í nýjum flipa">🔗 Opna Ajour</a>
+      </div>
+      <div class="toprad"><div class="cards">
         ${FORMS.map(f => `
           <button class="card" onclick="go('${f.id}')">
             <div class="ico">${f.icon}</div>
@@ -568,11 +804,73 @@ async function listForms(){
             ${f.merki ? `<span class="tag">${esc(f.merki)}</span>` : ''}
           </button>`).join('')}
       </div>
+      ${FORMS.filter(f => f.gen).map(genPanel).join('')}</div>
       <div class="sect-h">Skjalasafn</div>
       <div class="docs" id="safnBox"><div class="empty">Sæki…</div></div>
     </div>`;
+  genLysing();
+  const gs = document.getElementById('gen_svaedi'); if(gs) gs.addEventListener('input', genLysing);
   await loadSafn();
   renderSafn('safnBox', true);
+}
+
+function genPanel(f){
+  const g = f.gen;
+  return `<div class="gen" id="genBox">
+    <h3>⚡ Sjálfvirk smíði</h3>
+    <p class="sub">Skrifaðu nafn og svæði, veldu flokk — drögin smíðast sjálf og opnast í eyðublaðinu. Ekkert vistast fyrr en þú ýtir á „Vista“.</p>
+    <div class="gengrid">
+      <div class="fld"><label for="gen_stadur">Nafn / heimilisfang</label>
+        <input type="text" id="gen_stadur" placeholder="T.d. Stálhella 18 mhl. 03" autocomplete="off"></div>
+      <div class="fld"><label for="gen_dags">Dagsetning</label>
+        <input type="date" id="gen_dags" value="${todayIso()}"></div>
+      <div class="fld"><label for="gen_flokkur">Flokkur</label>
+        <select id="gen_flokkur" onchange="genLysing()">${g.flokkar.map(x => `<option value="${x.id}">${esc(x.nafn)}</option>`).join('')}</select></div>
+      <div class="fld"><label for="gen_svaedi">Hluti hússins</label>
+        <input type="text" id="gen_svaedi" list="gen_svaedilisti" placeholder="Allt húsnæðið" autocomplete="off" onkeydown="if(event.key==='Enter')genStart()">
+        <datalist id="gen_svaedilisti">${GEN_SVAEDI.map(x => `<option value="${esc(x.t)}">`).join('')}</datalist></div>
+    </div>
+    <div class="genlysing" id="gen_lysing"></div>
+    <div class="genrad">
+      <button class="btn btn-primary" onclick="genStart()">⚡ Smíða drög</button>
+      <small id="gen_skilabod">Svæði: veldu af listanum eða skrifaðu sjálfur (t.d. „4. hæð“ eða „stigahúsi E“). Tómt = allt húsnæðið.</small>
+    </div>
+    <div class="genfylgi">📎 <b>Fylgir staðfestingunni í pósti:</b> Ajour-skýrsla ef verkið er skráð í Ajour (ekki Heklureitur) og afrit af starfsleyfi þjónustuaðila. Hengdu skýrsluna við skjalið í safninu með „Hengja við“ eftir vistun.</div>
+  </div>`;
+}
+function genLysing(){
+  const f = FORMS.find(x => x.gen); if(!f) return;
+  const fl = f.gen.flokkar.find(x => x.id === document.getElementById('gen_flokkur').value);
+  const el = document.getElementById('gen_lysing');
+  if(!fl || !el) return;
+  const sv = genSvaedi(document.getElementById('gen_svaedi').value);
+  el.textContent = fl.lysing + '\nSkjalið hefur: „Um ræðir“ ' + (fl.um ? 'já' : 'nei') + ' · niðurstöðu ' + (fl.nid ? 'já' : 'nei')
+    + '\n\nSvona hljómar „Hvað var gert“:\n' + fl.hv(sv).join('\n').replace(/\*\*/g, '');
+}
+async function genStart(){
+  const f = FORMS.find(x => x.gen); if(!f) return;
+  const val = id => (document.getElementById(id) || {}).value || '';
+  const msg = document.getElementById('gen_skilabod');
+  const stadur = val('gen_stadur').trim();
+  if(!stadur){ if(msg){ msg.textContent = '✗ Skrifaðu nafn eða heimilisfang.'; msg.style.color = '#b91c1c'; } document.getElementById('gen_stadur').focus(); return; }
+  const dags = val('gen_dags') || todayIso();
+  const o = f.gen.smida({ stadur, dagsetning:dags, flokkur:val('gen_flokkur'), svaedi:val('gen_svaedi') });
+  // Eldri óvistuð drög mega ekki hverfa þegjandi — geymd undir _fyrra (eitt öryggisafrit).
+  try{
+    const raw = localStorage.getItem(lsKey(f.id));
+    const gamalt = raw && JSON.parse(raw).values;
+    if(gamalt && gamalt.stadur && gamalt.stadur !== stadur) localStorage.setItem(lsKey(f.id) + '_fyrra', raw);
+  }catch(e){}
+  const keep = form; form = f;
+  let v; try{ v = formDefaults(); }finally{ form = keep; }
+  Object.assign(v, o);
+  let eigin = ''; try{ eigin = localStorage.getItem('bh_undirskrift_sjalfgefin') || ''; }catch(e){}
+  v.sig = eigin || SIG_SJALFGEFIN;
+  const ao = {}; Object.keys(f.autos || {}).forEach(k => { ao[k] = false; });   // smíðin skrifar textann; ritanlegur í skjalinu
+  vikjaDrog(f.id);                                       // ókláraða dragið geymist, skjalasmíðin eyðir því ekki
+  try{ localStorage.setItem(lsKey(f.id), JSON.stringify({ values:v, autoOn:ao, skjalId:'', utgafa:0 })); sessionStorage.setItem('bh_passa', '1'); if(window.BhDrog) BhDrog.breytt(dragNafn(f.id), lsKey(f.id)); }
+  catch(e){ if(msg){ msg.textContent = '✗ Tókst ekki að geyma drögin í vafranum.'; msg.style.color = '#b91c1c'; } return; }
+  go(f.id);
 }
 
 async function loadSafn(formId){
@@ -588,17 +886,24 @@ function renderSafn(boxId, medNafni){
   const box = document.getElementById(boxId);
   if(!box) return;
   if(!safn.length){ box.innerHTML = '<div class="empty">Ekkert vistað enn.</div>'; return; }
-  box.innerHTML = safn.map(d => {
+  const rod = safn.slice().sort((a, b) => String(b.dagsetning || '').localeCompare(String(a.dagsetning || '')) || String(b.created_at).localeCompare(String(a.created_at)));   // nýjasta skjalið efst
+  box.innerHTML = rod.map(d => {
     const stadfest = d.gogn && d.gogn._stadfest;
     const stadfestBy = stadfest ? (d.gogn._stadfest_by || '') : '';
     const stadfestDate = stadfest ? (d.gogn._stadfest_at || '').slice(0,10) : '';
+    const vid = (d.gogn && Array.isArray(d.gogn._vidhengi)) ? d.gogn._vidhengi : [];
     return `<div class="docrow">
       <div class="t">
-        <b>${esc(d.stadur || d.titill || d.skra_nafn || 'Skjal')}</b>
+        <b class="nafn" onclick="forskoda('${d.id}')" title="Opna forskoðun">${esc(d.stadur || d.titill || d.skra_nafn || 'Skjal')}</b>
         <span>${d.dagsetning ? fmtDate(d.dagsetning) : ''}${medNafni && d.titill ? ' · ' + esc(d.titill) : ''}
           · ${new Date(d.created_at).toLocaleDateString('is-IS')}</span>
+        ${vid.map(v => `<span class="vidhengi"><a href="${esc(v.url)}" target="_blank" rel="noopener">📎 ${esc(v.nafn)}</a>
+          <button data-url="${esc(v.url)}" data-nafn="${esc(v.nafn)}" onclick="saekjaVidhengi(this)" title="Sækja á þessa tölvu">⬇︎</button>
+          <button class="del" onclick="taka_af('${d.id}','${esc(v.path)}')" title="Fjarlægja þetta viðhengi">✕ Fjarlægja</button></span>`).join('')}
       </div>
+      <button onclick="hengjaVid('${d.id}')" title="Festa skrá (t.d. Ajour-skýrslu) við þetta skjal">📎 Hengja við</button>
       <span class="vbadge">v${d.utgafa}</span>
+      ${d.gogn && d.gogn._endurgert ? `<span class="endurgerd-badge" title="${esc(d.gogn._endurgert.athugasemd || 'Endurgert skjal')}">↻ Endurgerð</span>` : ''}
       ${stadfest ? `<span class="stadfest-badge" title="Staðfest ${stadfestBy ? 'af ' + stadfestBy + ' ' : ''}${stadfestDate}">✓ Staðfest</span>` : ''}
       ${d.public_url ? `<a href="${esc(d.public_url)}" target="_blank" rel="noopener">⬇︎ PDF</a>` : ''}
       ${d.public_url ? `<button onclick="sendaById('${d.id}')">📤 Senda</button>` : ''}
@@ -606,6 +911,117 @@ function renderSafn(boxId, medNafni){
       <button class="del" onclick="eydaSkjali('${d.id}')" title="Eyða þessari útgáfu">✕</button>
     </div>`;
   }).join('');
+}
+
+/* ── Teikning (skjáskot) ─ minnkuð í ≤1600 px JPEG svo skjalið haldist létt ── */
+function lesaMynd(file){
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => { const im = new Image(); im.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(im.width, im.height));
+      const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      res(c.toDataURL('image/jpeg', 0.82)); }; im.onerror = rej; im.src = fr.result; };
+    fr.onerror = rej; fr.readAsDataURL(file);
+  });
+}
+function imgDims(src){ return new Promise(r => { const i = new Image(); i.onload = () => r([i.width, i.height]); i.onerror = () => r(null); i.src = src; }); }
+function settTeikningu(url){
+  values.teikning = url || '';
+  saveDraft(); renderDoc();
+  const p = document.getElementById('teiknPrev'); if(p) p.innerHTML = url ? `<img src="${url}" alt="">` : '';
+}
+async function veljaTeikningu(inp){ const f = inp.files && inp.files[0]; if(f){ try{ settTeikningu(await lesaMynd(f)); }catch(e){ alert('Tókst ekki að lesa myndina'); } } }
+function takaTeikningu(){ settTeikningu(''); }
+document.addEventListener('paste', async ev => {
+  if(!form || !(form.sections || []).some(s => s.fields.some(f => f.type === 'img'))) return;
+  const it = [...((ev.clipboardData && ev.clipboardData.items) || [])].find(i => i.type.startsWith('image/'));
+  if(!it) return;
+  ev.preventDefault();
+  try{ settTeikningu(await lesaMynd(it.getAsFile())); }catch(e){}
+});
+
+/* ── Sækja viðhengi á þessa tölvu: skráin liggur á þjóninum, svo hún er aðgengileg af hvaða tölvu sem er ── */
+async function saekjaVidhengi(btn){
+  const url = btn.dataset.url, nafn = btn.dataset.nafn || 'vidhengi';
+  const old = btn.textContent; btn.disabled = true; btn.textContent = '⏳';
+  try{
+    const r = await fetch(url);
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const blob = await r.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = nafn;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }catch(e){ window.open(url, '_blank'); }
+  finally{ btn.disabled = false; btn.textContent = old; }
+}
+
+/* ── Forskoðun: nafn skjals í safninu opnar PDF-inn í glugga ── */
+function forskoda(id){
+  const d = safn.find(x => x.id === id);
+  if(!d || !d.public_url){ return; }
+  const vid = (d.gogn && Array.isArray(d.gogn._vidhengi)) ? d.gogn._vidhengi : [];
+  const el = document.createElement('div');
+  el.className = 'forsk';
+  el.innerHTML = `<div class="forsk-box">
+    <div class="forsk-top"><b>${esc(d.stadur || d.titill || 'Skjal')} · v${d.utgafa}</b>
+      ${vid.map(v => `<a href="${esc(v.url)}" target="_blank" rel="noopener">📎 ${esc(v.nafn)}</a><button type="button" data-url="${esc(v.url)}" data-nafn="${esc(v.nafn)}" onclick="saekjaVidhengi(this)" title="Sækja á þessa tölvu">⬇︎</button><button type="button" onclick="fjarlaegjaUrForsk('${d.id}','${esc(v.path)}')" title="Fjarlægja þetta viðhengi">✕ Fjarlægja</button>`).join('')}
+      <a href="${esc(d.public_url)}" target="_blank" rel="noopener">⬇︎ Opna / sækja</a>
+      <button type="button" id="forskLoka">✕ Loka</button></div>
+    <iframe src="${esc(d.public_url)}#view=FitH" title="Forskoðun"></iframe></div>`;
+  const loka = () => { el.remove(); document.removeEventListener('keydown', esc_); };
+  const esc_ = ev => { if(ev.key === 'Escape') loka(); };
+  el.addEventListener('click', ev => { if(ev.target === el) loka(); });
+  document.addEventListener('keydown', esc_);
+  document.body.appendChild(el);
+  el.querySelector('#forskLoka').onclick = loka;
+}
+
+/* ── Viðhengi: festa skrá (t.d. Ajour-skýrslu) við skjal ──────────────────
+   Skráin fer beint í Supabase Storage um undirritaða slóð (Ajour-skýrslur eru ~9 MB, of stórar fyrir
+   Netlify-fall), svo er hún skráð á útgáfuna. Fylgir útgáfunni; eyðist með henni.                    */
+function hengjaVid(id){
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.pdf,.jpg,.jpeg,.png,.docx,.xlsx,.csv';
+  inp.onchange = async () => {
+    const f = inp.files && inp.files[0];
+    if(!f) return;
+    const tell = txt => { const el = document.getElementById('saveStatus'); if(el){ el.className = 'status'; el.textContent = txt; } else console.log(txt); };
+    try{
+      tell('⏳ Hleð upp ' + f.name + '…');
+      const r1 = await fetch('/api/eydublod', { method:'POST', headers:{'content-type':'application/json'},
+        body: JSON.stringify({ action:'attach_url', id, fileName: f.name }) });
+      const j1 = await r1.json();
+      if(!r1.ok || !j1.ok) throw new Error(j1.error || ('HTTP ' + r1.status));
+      const fd = new FormData();
+      fd.append('cacheControl', '31536000');
+      fd.append('', f);
+      const up = await fetch(j1.upload_url, { method:'PUT', body: fd });
+      if(!up.ok) throw new Error('Upphleðsla brást (' + up.status + ')');
+      const r2 = await fetch('/api/eydublod', { method:'POST', headers:{'content-type':'application/json'},
+        body: JSON.stringify({ action:'attach_done', id, path: j1.path, name: f.name, size: f.size }) });
+      const j2 = await r2.json();
+      if(!r2.ok || !j2.ok) throw new Error(j2.error || ('HTTP ' + r2.status));
+      await loadSafn(form ? form.id : undefined);
+      renderSafn(form ? 'safnList' : 'safnBox', !form);
+      tell('✓ Fest við skjalið: ' + f.name);
+    }catch(e){ tell('✗ ' + e.message); alert('Tókst ekki að hengja við: ' + e.message); }
+  };
+  inp.click();
+}
+async function fjarlaegjaUrForsk(id, path){
+  await taka_af(id, path);
+  const ov = document.querySelector('.forsk'); if(ov) ov.remove();
+}
+async function taka_af(id, path){
+  if(!confirm('Fjarlægja þetta viðhengi?')) return;
+  try{
+    await fetch('/api/eydublod', { method:'POST', headers:{'content-type':'application/json'},
+      body: JSON.stringify({ action:'detach', id, path }) });
+  }catch(e){}
+  await loadSafn(form ? form.id : undefined);
+  renderSafn(form ? 'safnList' : 'safnBox', !form);
 }
 
 async function opnaSkjal(id){
@@ -621,13 +1037,16 @@ async function opnaSkjal(id){
 }
 
 function applySaved(d){
+  vistaBidStrax();                   // það sem var verið að skrifa fer í dragið áður en skjalið tekur við
   values = Object.assign({}, formDefaults(), d.gogn || {});
+  if(values.sig === SIG_GAMLA) values.sig = SIG_SJALFGEFIN;
   autoOn = {};                       // vistað skjal er fast — engin sjálfvirk yfirskrift
   skjalId = d.skjal_id; utgafa = d.utgafa;
   currentRowId = d.id || null;
   lastPublicUrl = d.public_url || null;
-  try{ localStorage.removeItem(lsKey(form.id)); }catch(e){}
+  vikjaDrog(form.id);
   paintForm();
+  synaDrog();
 }
 
 async function eydaSkjali(id){
@@ -658,7 +1077,7 @@ function updateAppBar(show) {
   bar.innerHTML =
     '<button class="btn btn-primary ab" onclick="vista()">💾 Vista</button>' +
     (currentRowId
-      ? '<button class="btn ab" onclick="stadfesta()" style="' + (isStadfest ? 'background:#dcfce7;color:#15803d;border-color:#86efac' : '') + '">' +
+      ? '<button class="btn ab" onclick="stadfesta()" style="' + (isStadfest ? 'background:var(--green-bg);color:var(--green);border-color:var(--green-line)' : '') + '">' +
           (isStadfest ? '✓ Staðfest' : '✅ Staðfesta') + '</button>'
       : '') +
     (url ? '<button class="btn ab" onclick="sendaLast()">📤 Senda</button>' : '');
@@ -701,7 +1120,7 @@ function sendaById(id) {
 async function sendaSkjal(url, titill) {
   if (!url) return;
   if (navigator.share) {
-    try { await navigator.share({ title: titill || 'Yfirlýsing vegna brunalokana', url: url }); } catch(_) {}
+    try { await navigator.share({ title: titill || 'Staðfesting brunalokana', url: url }); } catch(_) {}
   } else {
     try {
       await navigator.clipboard.writeText(url);
@@ -748,15 +1167,23 @@ function recalcAuto(){
   Object.entries(form.autos || {}).forEach(([k, fn]) => { if(autoOn[k]) values[k] = fn(values); });
 }
 
-function saveDraft(){
+let saveBid = null;   // vistun sem bíður 400 ms; keyrð strax ef annað er að taka við reitnum
+function saveDraft(vistad){
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
+  if(window.BhDrog) BhDrog.snert(lsKey(form.id));      // drag af öðru tæki má ekki leggjast yfir það sem er verið að skrifa
+  // Eyðublaðið og gildin eins og þau eru NÚNA — seinkuð vistun má aldrei lenda á öðru eyðublaði eða skjali.
+  const fid = form.id, v = values, a = autoOn, sk = skjalId, ut = utgafa, vi = vistad === true;
+  saveBid = () => {
+    saveBid = null;
     try{
-      localStorage.setItem(lsKey(form.id), JSON.stringify({ values, autoOn, skjalId, utgafa }));
+      localStorage.setItem(lsKey(fid), JSON.stringify(Object.assign({ values:v, autoOn:a, skjalId:sk, utgafa:ut }, vi ? { vistad:true } : {})));
+      if(window.BhDrog) BhDrog.breytt(dragNafn(fid), lsKey(fid));
       flash('savedFlag', '✓ Vistað');
     }catch(e){}
-  }, 400);
+  };
+  saveTimer = setTimeout(() => { if(saveBid) saveBid(); }, 400);
 }
+function vistaBidStrax(){ if(saveBid){ clearTimeout(saveTimer); saveBid(); } }
 
 function flash(id, txt){
   const el = document.getElementById(id);
@@ -768,6 +1195,9 @@ function flash(id, txt){
 
 /* ── Ritill ────────────────────────────────────────────────────────── */
 async function openForm(){
+  // 17.12.2026 (verk 840ed3ce): sjálfgefna undirskriftin fylgir notandanum — sótt af þjóninum (hám. 1,5 s) ÁÐUR en eyðublaðið fær hana,
+  // svo fyrsta eyðublað á nýju tæki beri hans undirskrift en ekki fyrirtækisins. Næst ekki í þjóninn stendur staðbundna gildið.
+  if(window.BhVistun) await BhVistun.notandi.hladaTilLs('undirskrift_sjalfgefin', 'bh_undirskrift_sjalfgefin', 1500);
   loadValues();
 
   // Skjal sem var opnað af forsíðunni (annað eyðublað) — sækjum það inn.
@@ -778,13 +1208,25 @@ async function openForm(){
     try{ const d = JSON.parse(raw); if(d && d.form_id === form.id){ applySaved(d); return; } }catch(e){}
   }
   paintForm();
+  if(sessionStorage.getItem('bh_passa')){ sessionStorage.removeItem('bh_passa'); passaEinaSidu(); }   // drög úr sjálfvirkri smíði
+  // Nýrra drag af öðru tæki (sími ↔ tölva): teiknað aftur, ef notandinn er enn á sama eyðublaði.
+  const fid = form.id;
+  if(window.BhDrog){
+    const s = await BhDrog.samstilla(dragNafn(fid), lsKey(fid));
+    if(form && form.id === fid){
+      if(s.breytt){ skjalId = ''; utgafa = 0; currentRowId = null; lastPublicUrl = null; loadValues(); paintForm(); }
+      synaDrog();
+    }
+  }
+  if(!form || form.id !== fid) return;
   await loadSafn(form.id);
   renderSafn('safnList', false);
 }
 
 function paintForm(){
   document.getElementById('pageTitle').innerHTML = `${esc(form.titill)}<span class="sub">Brunahólf ehf.</span>`;
-  const showVars = localStorage.getItem('bh_eydublad_gult') !== '0';
+  // 15.10.2026: gula merkingin er vidmot-val (eins á öllum vélum); gamli localStorage-lykillinn aðeins einskiptis upphafsgildi.
+  const showVars = (window.Vidmot && typeof Vidmot.lesa('bh_eydublad_gult', null) === 'boolean') ? Vidmot.lesa('bh_eydublad_gult', true) : (localStorage.getItem('bh_eydublad_gult') !== '0');
   document.body.classList.toggle('show-vars', showVars);
 
   $root.innerHTML = `
@@ -804,12 +1246,13 @@ function paintForm(){
             ${skjalId ? '<button class="btn btn-ghost" onclick="nyttSkjal()">Nýtt skjal</button>' : ''}
           </div>
           <div id="saveStatus" class="status"></div>
-          <div class="docs" id="safnList"><div class="empty">Sæki…</div></div>
         </fieldset>
         <div class="toolbar" style="border-bottom:none;padding-top:6px;margin-bottom:0">
           <button class="btn btn-ghost" onclick="resetForm()">Hreinsa allt</button>
         </div>
       </div>
+
+      <div class="splitter no-print" id="splitter" title="Dragðu til að breyta breidd stikunnar (tvísmelltu til að núllstilla)"></div>
 
       <div class="preview">
         <div class="toolbar no-print">
@@ -827,9 +1270,15 @@ function paintForm(){
   document.getElementById('fields').addEventListener('input', onFieldInput);
   document.getElementById('varsToggle').addEventListener('change', e => {
     document.body.classList.toggle('show-vars', e.target.checked);
-    localStorage.setItem('bh_eydublad_gult', e.target.checked ? '1' : '0');
+    try{ if(window.Vidmot) Vidmot.setja('bh_eydublad_gult', !!e.target.checked); }catch(_){}
+  });
+  // Þjónsgildið (annarrar vélar) tekur við þegar vidmot hefur hlaðist.
+  if(window.Vidmot) Vidmot.hlada().then(() => {
+    const v = Vidmot.lesa('bh_eydublad_gult', null); const t = document.getElementById('varsToggle');
+    if(typeof v === 'boolean' && t && t.checked !== v){ t.checked = v; document.body.classList.toggle('show-vars', v); }
   });
 
+  initSplitter();
   fitPreview();
   initSig();
   renderDoc();
@@ -857,6 +1306,13 @@ function fieldHtml(f){
           </span>
         </div>
       </div>`;
+  } else if(f.type === 'area'){
+    input = `<textarea id="${id}" name="${f.key}" rows="${f.rows || 3}" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line2);border-radius:6px;resize:vertical">${esc(val)}</textarea>`
+      + (f.auto ? `<div style="margin-top:4px"><button type="button" class="btn btn-ghost" style="padding:3px 10px;font-size:12px" onclick="aftur('${f.key}')">↻ Sjálfvirkt</button></div>` : '');
+  } else if(f.type === 'img'){
+    input = `<div class="img-wrap"><input type="file" accept="image/*" onchange="veljaTeikningu(this)">
+      <div id="teiknPrev">${val ? `<img src="${esc(val)}" alt="">` : ''}</div>
+      <div class="sig-actions"><span>eða límdu inn (Ctrl+V)</span><span><button type="button" onclick="takaTeikningu()">Fjarlægja</button></span></div></div>`;
   } else if(f.type === 'fitbtn'){
     input = `<button type="button" class="btn" id="btnFit" onclick="passaEinaSidu()"
         style="width:100%">📄 Passa á eina síðu</button>
@@ -882,10 +1338,21 @@ function onFieldInput(e){
   if(!key) return;
   values[key] = e.target.value;
   if(key === 'dagsetning') values.dagsetningRaw = '';
+  if(form.autos && form.autos[key]) autoOn[key] = false;   // notandinn tók setninguna yfir
   recalcAuto();
   renderDoc();
+  syncSidebar();
   saveDraft();
 }
+
+/* Sjálfvirku setningarnar (og aðrir reitir) í hliðarstikunni fylgja gildinu í skjalinu — nema þeir sem verið er að skrifa í. */
+function syncSidebar(){
+  Object.keys(form.autos || {}).concat(['hvadVarGert', 'stadur']).forEach(k => {
+    const si = document.getElementById('f_' + k);
+    if(si && si !== document.activeElement && si.value !== (values[k] || '')) si.value = values[k] || '';
+  });
+}
+function aftur(key){ autoOn[key] = true; recalcAuto(); renderDoc(); syncSidebar(); saveDraft(); }
 
 /* ── Ritanleg svæði BEINT í skjalinu ───────────────────────────────── */
 const E = {
@@ -896,7 +1363,7 @@ const E = {
   },
   para: (key, txt, cls) =>
     `<div class="ed" data-f="${key}" data-kind="multi" contenteditable="true">${
-      lines(txt).map(x => `<p class="${cls}">${esc(x)}</p>`).join('') || `<p class="${cls}"><br></p>`}</div>`,
+      lines(txt).map(x => `<p class="${cls}">${esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p>`).join('') || `<p class="${cls}"><br></p>`}</div>`,
   list: (key, txt) =>
     `<ul class="ed" data-f="${key}" data-kind="multi" contenteditable="true">${
       lines(txt).map(x => `<li>${esc(x)}</li>`).join('') || '<li><br></li>'}</ul>`
@@ -921,7 +1388,10 @@ function onDocInput(ev){
   const el = ev.target.closest('[data-f]');
   if(!el) return;
   const key = el.dataset.f;
-  const txt = el.innerText.replace(/\u00a0/g, ' ');   // contenteditable skilar hörðum bilum
+  let txt = el.innerText.replace(/\u00a0/g, ' ');   // contenteditable skilar hörðum bilum
+  if (el.dataset.kind === 'multi' && el.querySelector('b, strong')) {   // feitletrun → **texti**
+    txt = [...el.children].map(p => [...p.childNodes].map(nd => nd.nodeType === 3 ? nd.textContent : (/^(B|STRONG)$/.test(nd.nodeName) ? '**' + nd.textContent + '**' : nd.textContent)).join('')).join('\n').replace(/\u00a0/g, ' ');
+  }
 
   if(key === 'dagsetningTexti'){
     const iso = parseDate(txt);
@@ -930,6 +1400,9 @@ function onDocInput(ev){
   } else {
     values[key] = el.dataset.kind === 'line' ? txt.trim() : txt;
   }
+  // Hliðarstikureitur með sama lykli (t.d. „Staður") fylgir því sem er skrifað í skjalið.
+  const si = document.getElementById('f_' + key);
+  if(si && si !== document.activeElement && si.value !== values[key]) si.value = values[key] || '';
 
   // Notandinn tók sjálfvirkan texta yfir → hættum að skrifa hann.
   if(autoOn[key]) autoOn[key] = false;
@@ -946,6 +1419,33 @@ function refreshAutoRegions(){
     const el = document.querySelector(`#doc [data-f="${k}"]`);
     if(el && el !== document.activeElement) el.textContent = values[k];
   });
+  syncSidebar();
+}
+
+/* Dragbær skiptilína milli hliðarstiku og skjals. Breiddin vistast sem sameiginlegt val (Vidmot → þjónn), eins á öllum vélum. */
+function initSplitter(){
+  const lay = document.querySelector('.layout'), sp = document.getElementById('splitter');
+  if(!lay || !sp) return;
+  const MIN = 260, setW = w => lay.style.setProperty('--ew', Math.round(w) + 'px');
+  const maxW = () => Math.max(MIN + 40, Math.min(760, window.innerWidth - 360));
+  const lesa = () => { try{ return window.Vidmot ? Vidmot.lesa('bh_eydublad_ew', null) : null; }catch(_){ return null; } };
+  const beita = v => { if(typeof v === 'number' && v >= MIN && v <= 900) setW(Math.min(v, maxW())); };
+  beita(lesa());
+  try{ if(window.Vidmot) Vidmot.hlada().then(() => beita(lesa())); }catch(_){}
+  sp.addEventListener('pointerdown', ev => {
+    ev.preventDefault(); sp.setPointerCapture(ev.pointerId);
+    sp.classList.add('dragging'); document.body.classList.add('dragging-split');
+    const left = lay.getBoundingClientRect().left;
+    const move = e => setW(Math.max(MIN, Math.min(maxW(), e.clientX - left)));
+    const up = e => {
+      sp.removeEventListener('pointermove', move); sp.removeEventListener('pointerup', up); sp.removeEventListener('pointercancel', up);
+      sp.classList.remove('dragging'); document.body.classList.remove('dragging-split');
+      const w = parseFloat(getComputedStyle(lay).getPropertyValue('--ew')) || null;
+      try{ if(window.Vidmot && w) Vidmot.setja('bh_eydublad_ew', Math.round(w)); }catch(_){}
+    };
+    sp.addEventListener('pointermove', move); sp.addEventListener('pointerup', up); sp.addEventListener('pointercancel', up);
+  });
+  sp.addEventListener('dblclick', () => { lay.style.removeProperty('--ew'); try{ if(window.Vidmot) Vidmot.setja('bh_eydublad_ew', null); }catch(_){} });
 }
 
 function fitPreview(){
@@ -961,7 +1461,8 @@ function fitPreview(){
 
 function resetForm(){
   if(!confirm('Hreinsa allt og byrja upp á nýtt?')) return;
-  try{ localStorage.removeItem(lsKey(form.id)); }catch(e){}
+  clearTimeout(saveTimer); saveBid = null;
+  hreinsaDrog(form.id);
   skjalId = ''; utgafa = 0;
   loadValues();
   paintForm();
@@ -1036,12 +1537,15 @@ function useDefaultSig(){
   values.sig = eigin || SIG_SJALFGEFIN;
   showSigOnPad(values.sig); renderDoc(); saveDraft();
 }
-function saveSigDefault(){
+async function saveSigDefault(){
   if(!values.sig){ alert('Teiknaðu undirskrift fyrst.'); return; }
-  try{
-    localStorage.setItem('bh_undirskrift_sjalfgefin', values.sig);
-    alert('Undirskriftin er vistuð og birtist sjálfkrafa á næsta eyðublaði.');
-  }catch(e){ alert('Tókst ekki að vista undirskriftina í þessum vafra.'); }
+  let stadbundid = false;
+  try{ localStorage.setItem('bh_undirskrift_sjalfgefin', values.sig); stadbundid = true; }catch(e){}
+  // 17.12.2026 (verk 840ed3ce): líka á þjóninn (aðeins fyrir innskráðan notanda) — fylgir honum í önnur tæki.
+  const komst = window.BhVistun ? await BhVistun.notandi.setja('undirskrift_sjalfgefin', values.sig, !stadbundid) : false;
+  if(komst) alert('Undirskriftin er vistuð og birtist sjálfkrafa á næsta eyðublaði — líka í öðrum tækjum þegar þú ert innskráð(ur).');
+  else if(stadbundid) alert('Undirskriftin er vistuð í þessu tæki en komst ekki á þjóninn (ertu innskráð(ur)?) — hún fylgir þér því ekki í önnur tæki enn.');
+  else alert('Tókst ekki að vista undirskriftina.');
 }
 
 /* ═════════════════ PDF (vektor, jsPDF + Carlito) ═════════════════ */
@@ -1114,9 +1618,34 @@ function pdfTools(doc, LH){
     set(o.size || 12, o.style);
     doc.text(String(txt == null ? '' : txt), x, baseline, o.align ? { align:o.align } : undefined);
   }
+  // Málsgrein með **feitletruðum** hluta: orð fyrir orð, brotið á breidd (jsPDF blandar ekki letri í einni línu).
+  function richPara(txt, o){
+    const size = o.size || 12, w = o.w || CW;
+    const parts = String(txt).split(/(\*\*[^*]+\*\*)/).filter(Boolean).map(sg => sg.startsWith('**') ? { t:sg.slice(2, -2), b:true } : { t:sg, b:false });
+    const words = [];
+    parts.forEach(pt => pt.t.split(/(\s+)/).filter(x => x !== '').forEach(x => words.push({ t:x, b:pt.b })));
+    let line = [], lw = 0;
+    const blank = t => /^\s+$/.test(t);
+    const flush = () => {
+      while(line.length && blank(line[line.length - 1].t)) line.pop();
+      if(!line.length) return;
+      need(lh(size)); let x = M;
+      line.forEach(sg => { set(size, sg.b ? 'bold' : 'normal'); doc.text(sg.t, x, y + size*0.86); x += doc.getTextWidth(sg.t); });
+      y += lh(size); line = []; lw = 0;
+    };
+    words.forEach(wd => {
+      set(size, wd.b ? 'bold' : 'normal');
+      const ww = doc.getTextWidth(wd.t);
+      if(lw + ww > w && line.length && !blank(wd.t)) flush();
+      if(!line.length && blank(wd.t)) return;
+      line.push(wd); lw += ww;
+    });
+    flush();
+  }
   function para(txt, o){
     o = o || {};
     if(txt == null || txt === '') return;
+    if(/\*\*[^*]+\*\*/.test(String(txt))){ richPara(txt, o); if(o.gap) y += o.gap; return; }
     const size = o.size || 12, style = o.style, w = o.w || CW;
     set(size, style);
     for(const l of doc.splitTextToSize(String(txt), w)){
@@ -1125,6 +1654,7 @@ function pdfTools(doc, LH){
       else doc.text(l, M, y + size*0.86);
       y += lh(size);
     }
+    if(o.gap) y += o.gap;
   }
   const paras = (txt, o) => lines(txt).forEach(l => para(l, o));
   function bullets(txt, o){
@@ -1248,7 +1778,7 @@ async function vista(){
     skjalId = j.skjal_id; utgafa = j.utgafa;
     currentRowId = j.id || null;
     lastPublicUrl = j.public_url || null;
-    saveDraft();
+    saveDraft(true);
     await loadSafn(form.id);
     paintForm();
     const st2 = document.getElementById('saveStatus');

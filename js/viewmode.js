@@ -9,6 +9,8 @@
  * skjal með ?bhframe=1 og römmum sig þá EKKI aftur (bara venjulegt app).
  */
 (function () {
+  // Innfellt i annad app (?embed=1, t.d. Big Boss / Fjarmal): enginn rofi - foreldrid raedur staerdinni.
+  if (/[?&]embed=1(&|$)/.test(location.search)) return;
   var KEY = 'bh_viewmode';
   var WIDTHS = { mobile: 390, tablet: 834 };
   var LABELS = [['mobile', '📱', 'Sími'], ['tablet', '📲', 'Spjaldtölva'], ['desktop', '🖥', 'Tölva']];
@@ -68,18 +70,42 @@
     // Ramma AÐEINS á tölvu-skjá (mús + nóg breidd). Snertiskjár → fullur skjár.
     if ((m === 'mobile' || m === 'tablet') && !isRealTouchDevice() && window.innerWidth >= target + 80) {
       buildFrame(m);
-    } else {
+    } else if (!(isRealTouchDevice() && window.innerWidth < 780)) {
+      // 13.12.2026: á síma rammar rofinn aldrei neitt (sjá ofar) en flaut yfir tölunum — ekki teiknaður þar.
       buildFloatingToggle(m);
     }
   });
 
-  // Fljótandi rofi neðst til vinstri (fullur-skjár ham; sýnir valið tæki sem virkt).
+  // Rofi í topbar á tölvu svo hann hylji ekki hliðarstikuna (J.A.R.V.I.S./TurboPaint/nafn);
+  // neðst í miðju á síma (z-index:12 < skúffan z-index:15) og færist sjálfkrafa við breiddarbreytingu.
   function buildFloatingToggle(active) {
+    if (!document.getElementById('_bh-vm-css')) {
+      var st = document.createElement('style'); st.id = '_bh-vm-css';
+      st.textContent = '.layout.open ~ #_bh-viewmode{display:none!important}';
+      document.head.appendChild(st);
+    }
     var host = document.createElement('div');
     host.id = '_bh-viewmode';
-    host.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:2147483000';
-    host.appendChild(seg(active || 'desktop', pick));
-    document.body.appendChild(host);
+    var bar = seg(active || 'desktop', pick);
+    host.appendChild(bar);
+    function place() {
+      var topbar = window.innerWidth >= 780 && document.querySelector('header.topbar');
+      if (topbar) {
+        host.style.cssText = 'display:inline-flex;align-items:center;order:0;margin-left:8px;margin-right:0;flex:none';
+        bar.style.padding = '2px';
+        bar.querySelectorAll('button').forEach(function (b) { b.style.minWidth = '36px'; b.style.padding = '3px 6px'; });
+        var sync = document.getElementById('editToggle') || document.getElementById('sync-badge');
+        if (sync && sync.parentNode === topbar) topbar.insertBefore(host, sync);
+        else if (host.parentNode !== topbar) topbar.appendChild(host);
+        return;
+      }
+      host.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:8px;z-index:12';
+      bar.style.padding = '3px';
+      bar.querySelectorAll('button').forEach(function (b) { b.style.minWidth = '46px'; b.style.padding = '5px 8px'; });
+      if (host.parentNode !== document.body) document.body.appendChild(host);
+    }
+    place();
+    window.addEventListener('resize', place);
   }
 
   // Device-rammi: fela venjulega appið, sýna miðjaðan iframe í tæki-breidd.

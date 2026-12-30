@@ -2,6 +2,12 @@
 <html lang="is">
 <head>
 <meta charset="UTF-8" />
+<meta name="color-scheme" content="light"/>
+<!-- Chrome Android Force Dark endurlitar síður sjálfkrafa og gerði sumar
+     síður ólæsilegar í síma Agnars. `only light` er opt-out Blink.
+     Þessi síða er ljós að hönnun — dökkir fletir hér eru stök spjöld.
+     Verk 58ddf148. -->
+<style>html{color-scheme:light}html,body{color-scheme:only light}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Brunahólf — Reikningagerð (Efnislisti)</title>
 <style>
@@ -89,19 +95,16 @@
     font-family: "Times New Roman", Times, serif;
     color: #000; font-size: 13px;
   }
-  .doc-top {
-    display: grid; grid-template-columns: 200px 1fr;
-    gap: 24px; align-items: center; margin-bottom: 28px;
-  }
+  .doc-top { margin-bottom: 28px; }
   .doc-logo { width: 180px; height: auto; display: block; }
   .doc-title-block { text-align: left; }
   .doc-title-block h1 {
     font-size: 26px; margin: 0; font-weight: 700;
     font-family: "Times New Roman", Times, serif; letter-spacing: 0.5px;
   }
-  .doc-title-block .doc-subtitle {
+  .doc-subtitle {
     font-size: 13px; font-style: italic; color: #555;
-    margin: 4px 0 0; font-weight: 400;
+    margin: 6px 0 0; font-weight: 400;
   }
   .doc-meta { margin-bottom: 16px; font-size: 13px; }
   .doc-meta .period { color: #000; }
@@ -159,6 +162,7 @@
 
   /* Print + saved version */
   @media print {
+    @page { size: A4 portrait; margin: 14mm; }
     body { background: #fff; }
     header, .form-panel { display: none !important; }
     .layout { grid-template-columns: 1fr !important; }
@@ -172,7 +176,21 @@
 
   .small-link { font-size: 11px; color: var(--blue); cursor: pointer; }
   .small-link:hover { text-decoration: underline; }
+
+  /* Sími og mjór gluggi (25.12.2026): formið ofar, skjalið neðar. `screen` svo útprentun og PDF haldist óbreytt. */
+  @media screen and (max-width: 900px) {
+    header { flex-wrap: wrap; padding: 12px 14px; }
+    header .toolbar { flex-wrap: wrap; width: 100%; }
+    header .toolbar button { flex: 1 1 auto; min-height: 44px; }
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .form-panel { position: static; max-height: none; overflow: visible; border-right: 0; border-bottom: 1px solid var(--line); padding: 14px; }
+    .field input, .field select { min-height: 44px; }
+    .preview-panel { max-height: none; padding: 14px 10px; }
+    .preview-doc { padding: 22px 16px; overflow-x: auto; }
+  }
 </style>
+  <script src="/js/islenskt-snid.js?v=20261224s"></script>
+<script src="/js/dags-snid.js?v=20260918b"></script>
 </head>
 <body>
 
@@ -381,7 +399,7 @@ function fmtPeriod(from, til){
   if(!from || !til) return '';
   const fmtDate = s => {
     const [y,m,d] = s.split('-');
-    return `${d}.${m}.${y}`;
+    return `${d}/${m}/${y}`;
   };
   return `${fmtDate(from)} til ${fmtDate(til)}`;
 }
@@ -507,11 +525,8 @@ function render(){
   const $preview = document.getElementById('preview');
   $preview.innerHTML = `
     <div class="doc-top">
-      <img src="logo.png" class="doc-logo" alt="" onerror="this.style.display='none'" />
-      <div class="doc-title-block">
-        <h1>Brunahólf ehf.</h1>
-        <p class="doc-subtitle">Verðskrá / tilboð</p>
-      </div>
+      <img src="brunaholf-logo.png" class="doc-logo" alt="" onerror="this.style.display='none'" />
+      <p class="doc-subtitle">Verðskrá / tilboð</p>
     </div>
 
     <div class="doc-meta">

@@ -16,6 +16,7 @@
 // skjals. Engin PDF-þáttun, ekkert fært, ekkert endurnefnt í Drive.
 
 const { json, cors, freshAccessToken } = require('./_google');
+const KV = require('./_ktvorn');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -131,7 +132,7 @@ async function companyDetail(baseId) {
   baseId = parseInt(baseId, 10);
   const base = (await sbGet(`customers_base?id=eq.${baseId}&select=id,nafn,kennitala`))[0] || { id: baseId, nafn: '#' + baseId, kennitala: '' };
   const locations = await sbGet(`fyrirtaeki?customer_base_id=eq.${baseId}&select=id,nafn,heimilisfang,er_i_thjonustu&deleted_at=is.null&order=heimilisfang`);
-  const raw = await sbGet(`customer_documents?customer_base_id=eq.${baseId}&select=id,drive_file_id,storage_path,doc_type,year,fyrirtaeki_id,is_duplicate,reviewed,notes,doc_date,amount,invoice_number,needs_site`);
+  const raw = await sbGet(`customer_documents?customer_base_id=eq.${baseId}&select=id,drive_file_id,storage_path,doc_type,year,fyrirtaeki_id,is_duplicate,reviewed,notes,doc_date,amount,invoice_number,needs_site,vidskiptategund`);
   const names_fixed = await enrichNames(raw, 60);
 
   const docs = raw.map(d => {
@@ -155,6 +156,7 @@ async function companyDetail(baseId) {
       filename,
       suggest_loc_id: sug ? sug.id : null,
       suggest_conf: sug ? sug.conf : null,
+      vidskiptategund: d.vidskiptategund || null,
       mangled: /uttekt-master|MATCH\s*\d/i.test(filename),
     };
   }).sort((a, b) =>
@@ -185,7 +187,7 @@ async function globalList(scope) {
   const filt = scope === 'dups' ? 'is_duplicate=eq.true' : 'fyrirtaeki_id=is.null&is_duplicate=eq.false';
   const raw = [];
   for (let i = 0; i < baseIds.length; i += 200) {
-    raw.push(...await sbGet(`customer_documents?customer_base_id=in.${inList(baseIds.slice(i, i + 200))}&${filt}&select=id,customer_base_id,drive_file_id,storage_path,doc_type,year,fyrirtaeki_id,is_duplicate,reviewed,notes,doc_date,amount,invoice_number,needs_site`));
+    raw.push(...await sbGet(`customer_documents?customer_base_id=in.${inList(baseIds.slice(i, i + 200))}&${filt}&select=id,customer_base_id,drive_file_id,storage_path,doc_type,year,fyrirtaeki_id,is_duplicate,reviewed,notes,doc_date,amount,invoice_number,needs_site,vidskiptategund`));
   }
   await enrichNames(raw, 60);
 
@@ -208,6 +210,7 @@ async function globalList(scope) {
       needs_site: d.needs_site === true,
       invoice_number: d.invoice_number || null, amount: d.amount || null,
       filename,
+      vidskiptategund: d.vidskiptategund || null,
       suggest_loc_id: sug ? sug.id : null, suggest_conf: sug ? sug.conf : null,
     };
   }).sort((a, b) =>
@@ -285,6 +288,14 @@ async function saveDoc(body) {
   // brunakerfi á skýrslu-röð. Hvítlisti því doc_type ber CHECK-reglu í grunni.
   if ('doc_type' in body && ['uttektarskyrsla', 'brunakerfi', 'reikningur', 'samningur'].includes(body.doc_type)) patch.doc_type = body.doc_type;
   if ('reviewed' in body)     { patch.reviewed = !!body.reviewed; patch.reviewed_at = body.reviewed ? new Date().toISOString() : null; }
+  // Reikninga-tegund (2026-08-22, Agnar): þrír hakreitir á reikningaröð víxla
+  // vidskiptategund milli slökkvitæki (uttekt) · brunakerfi · almennt/búð (bud).
+  // Tómt val ⇒ 'ovisst'. Aðeins þessi gildi leyfð.
+  // 28.11.2026: + 'vatnsudakerfi' (Úðaslökkvikerfis reikningur, Skjölun) og 'slokkvikerfi' — áður féll valið þegjandi í null.
+  if ('vidskiptategund' in body) {
+    patch.vidskiptategund = ['uttekt', 'brunakerfi', 'vatnsudakerfi', 'slokkvikerfi', 'bud', 'ovisst'].includes(body.vidskiptategund)
+      ? body.vidskiptategund : null;
+  }
   const r = await fetch(`${SUPABASE_URL}/rest/v1/customer_documents?id=eq.${id}`, {
     method: 'PATCH', headers: sbHeaders({ 'Content-Type': 'application/json', Prefer: 'return=representation' }), body: JSON.stringify(patch),
   });
@@ -382,11 +393,18 @@ async function addSite(body) {
   if (!baseId) throw new Error('vantar base_id');
   const nafn = (body.nafn || '').trim(); if (!nafn) throw new Error('vantar nafn');
   const base = (await sbGet(`customers_base?id=eq.${baseId}&select=kennitala`))[0] || {};
-  const row = { nafn, heimilisfang: (body.heimilisfang || '').trim() || null, customer_base_id: baseId, kennitala: base.kennitala || null, er_i_thjonustu: true };
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/fyrirtaeki`, {
-    method: 'POST', headers: sbHeaders({ 'Content-Type': 'application/json', Prefer: 'return=representation' }), body: JSON.stringify([row]),
+  // 29.10.2026 (Krókur 77): staður sem er þegar til á kennitölunni er NOTAÐUR í stað nýrrar raðar. Áður var hér settur inn
+  // er_i_thjonustu=true röð án nokkurrar athugunar — tvö „bæta við stað" á sama stað gáfu tvær raðir. Reglan (sjá _ktvorn.js):
+  // sama nafn eða sama heimilisfang (gata+númer) á kt → röðin sem er til (sett í þjónustu); annars nýr staður með næsta
+  // staðarnúmeri. Leitarvilla stofnar EKKERT (villan fer til viðmótsins) — ekki giskað.
+  const sb = KV.makeSb((...a) => fetch(...a), SUPABASE_URL, SUPABASE_KEY);
+  const res = await KV.faTilStad({
+    sb, kt: base.kennitala, baseId, thjonusta: true,
+    row: { nafn, heimilisfang: (body.heimilisfang || '').trim() || null, customer_base_id: baseId, kennitala: base.kennitala || null },
   });
-  const rows = await r.json().catch(() => []);
-  if (!r.ok) throw new Error('add-site ' + r.status + ' ' + JSON.stringify(rows).slice(0, 160));
-  return { ok: true, site: Array.isArray(rows) ? rows[0] : null };
+  if (!res.ok) throw new Error('add-site: ' + res.error);
+  return { ok: true, site: res.row, existed: res.hvernig === 'reuse', astaeda: res.astaeda || null };
 }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'match-station' }); }

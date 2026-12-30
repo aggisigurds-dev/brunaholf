@@ -10,6 +10,16 @@
 //     no dry → upsert new/changed invoices into redder_invoices
 //
 // Batched by `offset` (each call ≤ ~10s); the UI pages through via `nextOffset`.
+//
+//   GET /api/redder-read?nyir=1[&dry=1][&limit=12]
+//     AÐEINS reikningar sem vantar línurnar (05.10.2026, Agnar: „the reader from redder seems to be
+//     down.. very few is readed"). Póstlesarinn (luna-bridge/redder.js) skráir aðeins HAUSINN
+//     (source 'redder_mail': engar línur, enginn verkstaður) og þessi lesari var bara keyrður með
+//     takka — enginn ýtti eftir 11.09, svo september sat línulaus á „(ótengt)". nyir les skrá aðeins
+//     ef reikningurinn er EKKI til eða er póst-haus án lína; eldri reikningar (handvirkar tengingar,
+//     útilokaðar línur) eru ósnertir og handvirk verkstaðatenging á haus er aldrei yfirskrifuð.
+//     Unnar skrár detta úr menginu, svo kallarinn kallar aftur með offset 0 þar til nextOffset er null.
+//     redder-read-background.js keyrir þetta á áætlun.
 // Per PDF it extracts: Reikningur nr. · Dagsetning · Eindagi · Sölumaður ·
 // "Vegna <verkstaður> umb <tengiliður>" · Upphæð án vsk / Vsk / Samtals m. vsk —
 // and since 2026-07-09 also the EFNIS-VÖRULÍNUR (vörunr/heiti/magn/ein.verð/
@@ -34,6 +44,7 @@ exports.handler = async (event) => {
   const dry = p.dry === '1' || p.dry === 'true';
   const limit = Math.min(parseInt(p.limit || '6', 10) || 6, 12);
   const offset = Math.max(parseInt(p.offset || '0', 10) || 0, 0);
+  const nyir = p.nyir === '1' || p.nyir === 'true';
 
   let token;
   try { token = await freshAccessToken(); }
@@ -43,8 +54,27 @@ exports.handler = async (event) => {
   const stats = { folder, dry, scanned: 0, indexed: 0, dupSkip: 0, notInvoice: 0, errors: 0, rows: [] };
 
   try {
-    const files = await listPdfs(folder, token);
+    let files = await listPdfs(folder, token);
+    let thekkt = null;                                   // nyir: invoice_nr → { source, worksite_match, lines }
+    if (nyir) {
+      thekkt = await thekktirReikningar();
+      const nyjar = [];
+      let oskyrd = 0;
+      for (const f of files) {
+        const m = String(f.name || '').match(/Reikningur[-_ ]?0*(\d{4,7})/i);
+        if (!m) { oskyrd++; continue; }                  // tilboð o.þ.h. — heitið segir ekki hvaða reikningur
+        const t = thekkt.get(m[1].padStart(7, '0'));
+        if (!t || (t.lines === 0 && t.source === 'redder_mail')) nyjar.push(f);
+      }
+      files = nyjar;
+      stats.nyir = true; stats.oskyrd_heiti = oskyrd;
+    }
+    // ?only=<reikningsnr eða hluti úr skráarnafni> — endurlesa EINN reikning eftir
+    // lagfæringu á lesaranum án þess að skrifa yfir alla möppuna (03.09.2026).
+    const only = (p.only || '').trim();
+    if (only) files = files.filter((f) => String(f.name || '').toLowerCase().includes(only.toLowerCase()));
     stats.total = files.length;
+    if (only) stats.only = only;
     stats.offset = offset;
     const slice = files.slice(offset, offset + limit);
     for (const f of slice) {
@@ -93,14 +123,18 @@ exports.handler = async (event) => {
 
         if (!dry) {
           if (await invoiceExists(invoice_nr)) stats.dupSkip++;   // stat only — upsert still refreshes it
-          const inv = await upsertInvoice({
+          const uppf = {
             invoice_nr, dagsetning, eindagi, salesperson,
             worksite_match, worksite_raw: vegna.raw || null,
             contact_person: vegna.contact || null,
             an_vsk, vsk, m_vsk,
             drive_file_id: f.id, source: 'gdrive',
             notes: 'Lesið úr Drive (redder-read)',
-          });
+          };
+          // nyir: verkstaður sem var tengdur handvirkt á póst-hausinn ræður
+          const fyrir = thekkt && thekkt.get(invoice_nr);
+          if (fyrir && fyrir.worksite_match) delete uppf.worksite_match;
+          const inv = await upsertInvoice(uppf);
           // Replace the invoice's line items ONLY when the parse found some —
           // a parse miss must never wipe good existing lines.
           if (inv && inv.id && li.lines.length) {
@@ -113,6 +147,8 @@ exports.handler = async (event) => {
     }
     stats.processed = slice.length;
     stats.nextOffset = (offset + slice.length < files.length) ? offset + slice.length : null;
+    // nyir + skrif: unnar skrár detta úr menginu — næsta kall byrjar aftur á 0
+    if (nyir && !dry) stats.nextOffset = stats.nextOffset != null ? 0 : null;
   } catch (e) {
     return json(500, { error: e.message, stats });
   }
@@ -185,21 +221,45 @@ function extractDate(norm, labelRe) {
   const y = m[3].length === 2 ? '20' + m[3] : m[3];
   return `${y}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
 }
+const VEGNA_STOP = 'Vörunr|Vöruheiti|Sölumaður|Dagsetning|Eindagi|Gjalddagi|Reikningur|Pöntun|Tilvísun|Kt\\.|Sími|Netfang|Heimilisfang|Upphæð|Vsk|Samtals|Afgreiðsl|Móttakandi|Sótt';
+const VEGNA_CODE = '[A-ZÁÉÍÓÚÝÆÖÞÐ]{2,4}\\s?[A-Z0-9]*\\d{2,}';   // vörunúmer Redder
 function extractSalesperson(norm) {
   const m = norm.match(/Sölumaður\s*:?\s*([A-Za-zÁÉÍÓÚÝÆÖÞÐáéíóúýæöþð][A-Za-zÁÉÍÓÚÝÆÖÞÐáéíóúýæöþð .'-]{1,38})/i);
   if (!m) return null;
-  return m[1].replace(/\s+(Dagsetning|Eindagi|Kt|Vegna|Reikningur).*$/i, '').replace(/\s+/g, ' ').trim() || null;
+  // 03.09.2026: á 0142980 rann dálkahaus vörulínanna aftan í nafnið („Óli
+  // Vörunr.VöruheitiMagnEin.verðAfsl"). Sömu stopporð og í Vegna-lestrinum.
+  let s = m[1].replace(new RegExp('\\s*(?:' + VEGNA_STOP + '|Vöruheiti|Magn|Ein\\.?verð|Afsl).*$', 'i'), '');
+  s = s.replace(/\s+/g, ' ').replace(/[\s.:;,-]+$/, '').trim();
+  return s.length > 30 ? s.slice(0, 30).trim() : (s || null);
 }
 // "Vegna <verkstaður> umb <tengiliður>" — the green-box reference line.
+//
+// 03.09.2026: varaleiðin var ólæst — `norm` er hvítbils-þjappaður svo `\s{2,}`
+// small aldrei, og fyndist hvorugt stopporðið hljóp `.+?` alla leið í enda
+// skjalsins. Reikningur 0142980 (01.09.2026, 419.021 kr) fékk þannig 285 stafa
+// slitur úr vörulínunum í verkstaðarreitinn og lenti hvergi. Nú stoppar lesturinn
+// á fyrsta vörunúmeri (t.d. „FSI FS310HPE", „PIC 150/40", „POL PRO059") eða
+// hausorði, og of langt gildi er hent (verkstaðarnöfn eru stutt).
+function cleanVegna(s) {
+  let v = String(s || '').replace(/\s+/g, ' ').trim();
+  v = v.split(new RegExp('\\s+(?:' + VEGNA_STOP + ')', 'i'))[0];
+  v = v.split(new RegExp('\\s+(?=' + VEGNA_CODE + ')'))[0];
+  v = v.replace(/[\s:;,.-]+$/, '').trim();
+  if (v.length > 60) v = '';                    // lengra en verkstaðarnafn → ónothæft
+  if (/\d[.,]\d{2}\b/.test(v)) v = '';          // upphæð/magn slæddist með → ónothæft
+  return v;
+}
 function extractVegna(norm) {
   let m = norm.match(/Vegna\s+(.+?)\s+umb\.?\s+([A-Za-zÁÉÍÓÚÝÆÖÞÐáéíóúýæöþð .'-]{2,40})/i);
   if (m) {
-    const worksite = m[1].replace(/\s+/g, ' ').trim();
+    const worksite = cleanVegna(m[1]);
     const contact = m[2].replace(/\s+(Sölumaður|Dagsetning|Reikningur|Kt|Upphæð|Vsk|Samtals).*$/i, '').replace(/\s+/g, ' ').trim();
-    return { worksite, contact, raw: (worksite + (contact ? ' umb ' + contact : '')).trim() };
+    if (worksite) return { worksite, contact, raw: (worksite + (contact ? ' umb ' + contact : '')).trim() };
   }
-  m = norm.match(/Vegna\s+(.+?)(?:\s{2,}|Sölumaður|Dagsetning|Reikningur|$)/i);
-  if (m) { const worksite = m[1].replace(/\s+/g, ' ').trim(); return { worksite, contact: '', raw: worksite }; }
+  // Taka rúman bút og láta cleanVegna klippa — að krefjast stopporðs í regexinu
+  // sjálfu felldi lesturinn þegar ekkert þeirra fylgdi (0142980).
+  m = norm.match(/Vegna\s*:?\s+(.{2,200})/i);
+  if (m) { const worksite = cleanVegna(m[1]); if (worksite) return { worksite, contact: '', raw: worksite }; }
   return { worksite: '', contact: '', raw: '' };
 }
 function matchNum(norm, re) { const m = norm.match(re); return m ? m[1] : null; }
@@ -355,6 +415,10 @@ async function loadAliasesFromDb() {
 function normWorksite(name) {
   const n = String(name || '').trim();
   if (!n) return null;
+  // Öryggisventill (03.09.2026): rusl úr lesaranum má ALDREI lenda sem verkstaður —
+  // slík röð hverfur úr Efniskostnaði og efnið ratar hvergi. Betra að skila null
+  // (birtist sem „óparað" og er hægt að tengja handvirkt).
+  if (n.length > 60 || /\d[.,]\d{2}\b/.test(n)) return null;
   const key = n.toLowerCase().replace(/\s+/g, ' ').trim();
   if (ALIAS_DB[key]) return ALIAS_DB[key];
   if (ALIAS[key]) return ALIAS[key];
@@ -369,6 +433,23 @@ async function invoiceExists(invoice_nr) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/redder_invoices?invoice_nr=eq.${encodeURIComponent(invoice_nr)}&select=invoice_nr&limit=1`, { headers: sbHeaders() });
   const rows = await r.json().catch(() => []);
   return Array.isArray(rows) && rows.length > 0;
+}
+// nyir: allir þekktir reikningar með fjölda lína (blaðsíðuflett — aldrei bara fyrsta síðan)
+async function thekktirReikningar() {
+  const ut = new Map();
+  for (let fra = 0; ; fra += 1000) {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/redder_invoices?select=invoice_nr,source,worksite_match,redder_line_items(count)&order=id`, {
+      headers: sbHeaders({ Range: `${fra}-${fra + 999}`, 'Range-Unit': 'items' }),
+    });
+    if (!r.ok) throw new Error('þekktir reikningar ' + r.status + ' ' + (await r.text()).slice(0, 200));
+    const arr = await r.json();
+    for (const x of arr) {
+      const c = Array.isArray(x.redder_line_items) && x.redder_line_items[0] ? +x.redder_line_items[0].count || 0 : 0;
+      ut.set(String(x.invoice_nr), { source: x.source, worksite_match: x.worksite_match, lines: c });
+    }
+    if (arr.length < 1000) break;
+  }
+  return ut;
 }
 async function upsertInvoice(row) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/redder_invoices?on_conflict=invoice_nr`, {
@@ -399,3 +480,6 @@ async function replaceLineItems(invoice_id, lines) {
   });
   if (!r.ok) throw new Error('lines ' + r.status + ' ' + (await r.text()).slice(0, 200));
 }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'redder-read' }); }

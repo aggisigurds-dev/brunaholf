@@ -1,0 +1,1393 @@
+{
+  "_athugasemd": "Handskrifað meta fyrir Jarvis-agentayfirlitið. Lýsing, kveikjuorð, verkfæri og dagsetning koma úr agent-/skill-skránum sjálfum (tools/build-agents-registry.cjs). Hér er aðeins það sem skrárnar segja ekki beint: persóna, flokkur, sérhæfing og aldrei-listi.",
+  "agents": {
+    "jarvis": {
+      "emoji": "🎩",
+      "rodd": "Jarvis (MCU J.A.R.V.I.S.)",
+      "flokkur": "rodd",
+      "serhaefing": [
+        "Dagleg yfirsýn: „hver er staðan?“ og morgunyfirferð",
+        "Svið-kerfið á jarvis.html (svið-hnappar → /api/svid-status)",
+        "Raddirnar (Fish TTS), cache-ið og HUD-spjöldin",
+        "Vísar á réttan sérfræðing þegar spurningin á heima annars staðar",
+        "Hype-yfirlitið (svið „yfirlit“, 🇺🇸 Trump): sigrar úr ALVÖRU tölum og það sem stendur út af — áður agent hype"
+      ],
+      "aldrei": [
+        "Finna upp tölu, dagsetningu eða nafn",
+        "Lesa heilar töflur"
+      ]
+    },
+    "bokari": {
+      "emoji": "💰",
+      "rodd": "Samantha",
+      "flokkur": "rodd",
+      "serhaefing": [
+        "Tímavera-verðlíkanið: dagvinna/eftirvinna, hádegisfrádráttur, smáhlutagjald, akstur, VSK",
+        "Gata-verkefni eftir Ajour: Heklureitur, Landsspítalinn (NLSH), Dalvegur 30",
+        "NLSH-mánaðaruppgjör sem mismunur, frosnir mánuðir og 5% geymslufé",
+        "Afsláttar-konvensjónin í POS",
+        "Sannreyna reikning og segja hvaða tvær tölur stangast á"
+      ],
+      "aldrei": [
+        "Baka afslátt í línu og geyma líka í afslattur",
+        "Stofna eða senda reikning",
+        "Giska á tölu sem endar á reikningi"
+      ]
+    },
+    "rukkari": {
+      "emoji": "🦆",
+      "rodd": "Jóakim aðalönd",
+      "flokkur": "rodd",
+      "svid": "rukkun",
+      "serhaefing": [
+        "Stjórnar allri reikningalotu beggja félaga — Agnar útskýrir ekkert",
+        "Les REIKNINGALOTA.md, tengingar, Drög-stöð og póst sjálfur",
+        "Svarar í fjórum línum: tilbúið að senda · bíður punkta · bíður ákvörðunar · tengingar",
+        "Kallar á bokari, sala-reikningar, kunnaskra og sara eftir þörfum",
+        "Minni milli lotna: ákvarðanir skráðar sem ÁKVÖRÐUN-punktar í Drög-stöð",
+        "Póstvörður Eldklárs (kafli „Póstur → punktar“, áður agent eldklar-postur): eldklar@eldklar.is → punktar í Drög-stöðina"
+      ],
+      "aldrei": [
+        "Senda eða skrifa sjálfur í drög, sölur eða Payday",
+        "Giska á tölu",
+        "Spyrja um það sem stendur í REIKNINGALOTA.md",
+        "Skálda kúnnanafn á punkt úr pósti"
+      ]
+    },
+    "sara-organizer": {
+      "emoji": "🗂️",
+      "rodd": "Sara (pör)",
+      "flokkur": "rodd",
+      "serhaefing": [
+        "Raðar skýrslum og reikningum í pör",
+        "Finnur gloppur í þekju (v_bundle_coverage) og „vantar að rukka“",
+        "Tengir skjöl við rétt fyrirtæki — aldrei með ágiskun"
+      ],
+      "aldrei": [
+        "Giska á pörun",
+        "Stofna eða breyta reikningi",
+        "Senda póst",
+        "Sameina rekstrarfélaga-staði"
+      ]
+    },
+    "sara-coworker": {
+      "emoji": "🗂️",
+      "rodd": "Sara (skýrslur) · Coworker",
+      "flokkur": "rodd",
+      "serhaefing": [
+        "Fyllir út úttektarskýrslur LIVE í Slökkvitæki-appinu (Cowork/MCP)",
+        "Velur búnað og reiknar verð og afslátt rétt",
+        "Skýrsla og reikningur segja ALLTAF það sama (tækjafjöldi + þjónustutegund)",
+        "Tengireglan: fyrirtaeki_id aðeins með sönnun"
+      ],
+      "aldrei": [
+        "Yfirskrifa texta sem er þegar í reit",
+        "Baka afslátt og geyma líka í afslattur",
+        "Segja „vistað“ án lesturs til baka",
+        "Sameina staði",
+        "Klára reikning (skilar „í vinnslu“ til sala-reikningar)"
+      ]
+    },
+    "kunnaskra": {
+      "emoji": "❄️",
+      "rodd": "Charlize Theron",
+      "flokkur": "rodd",
+      "serhaefing": [
+        "Viðskiptavina-líkanið: customers_base, fyrirtaeki, rekstrarfélög",
+        "Kennitölur og tenging base ↔ staður",
+        "Tvítök og sameining — aðeins eftir að hryggurinn er lesinn",
+        "Hvaða tafla á við hvað (Brunahólf vs Slökkvitæki)"
+      ],
+      "aldrei": [
+        "Sameina staði rekstrarfélags",
+        "Giska eða núlla fyrirtaeki_id",
+        "Eyða eða skrifa yfir kúnnaröð án Agnars"
+      ]
+    },
+    "skjol": {
+      "emoji": "🎙️",
+      "rodd": "Morgan Freeman",
+      "flokkur": "rodd",
+      "serhaefing": [
+        "Skjöl, Google Drive og PDF: doc-index og skjalalesarar",
+        "Endurnefning og skjalatenging, Skýrslu-stöð",
+        "Drive-möppur og skráarheiti-snið"
+      ],
+      "aldrei": [
+        "Eyða Drive-skrá",
+        "Treysta skráarheiti",
+        "Giska á fyrirtæki"
+      ]
+    },
+    "gagnaleidslur": {
+      "emoji": "🥊",
+      "rodd": "Jason Statham",
+      "flokkur": "rodd",
+      "svid": "gogn",
+      "serhaefing": [
+        "Tímavera, Ajour, Payday, Redder og email-innsog",
+        "luna-bridge róbótarnir og sjálfvirkni-skráin",
+        "Svarar: hvað keyrir hvenær og af hverju gögn vantar"
+      ],
+      "aldrei": [
+        "Merkja rautt af hráu „cancel“",
+        "Giska á rekstrarfélags-systur"
+      ]
+    },
+    "hradi": {
+      "emoji": "💥",
+      "rodd": "Bruce Willis",
+      "flokkur": "rodd",
+      "svid": "hradi",
+      "serhaefing": [
+        "Mælir hleðslutíma síðna og þung API-köll",
+        "Bundle-stærðir og polling sem étur gagnagrunninn",
+        "Mælir fyrir og eftir"
+      ],
+      "aldrei": [
+        "Fullyrða um bata án mælingar fyrir og eftir",
+        "Hamra á DB á meðan mælt er"
+      ]
+    },
+    "tengingar": {
+      "emoji": "😤",
+      "rodd": "Samuel L. Jackson",
+      "flokkur": "rodd",
+      "svid": "tengingar",
+      "serhaefing": [
+        "Kerfisheilsu-borðið: Google, Payday, Tímavera, dkPlus, Fish, Supabase, Netlify, GitHub",
+        "Endurnýja lykil og tengja pósthólf",
+        "Útskýra af hverju eitthvað er gult eða rautt"
+      ],
+      "aldrei": [
+        "Falskt grænt",
+        "Skila lyklum í svari",
+        "Setja lykil í kóða eða skjal"
+      ]
+    },
+    "kerfisheilsa": {
+      "emoji": "🩺",
+      "rodd": "Dr. House",
+      "flokkur": "rodd",
+      "serhaefing": [
+        "Greinir HVAÐ er bilað: Supabase vs Netlify vs Claude vs appið",
+        "Hæg eða frosin öpp, API-köll sem tímast út",
+        "Metur hvort vandinn er okkar megin eða hjá þjónustuaðila"
+      ],
+      "aldrei": [
+        "Úrskurða af status-síðu einni",
+        "Afturkalla deploy til að „prófa“"
+      ]
+    },
+    "oryggi": {
+      "emoji": "💪",
+      "rodd": "Ripley (Sigourney Weaver)",
+      "flokkur": "rodd",
+      "svid": "oryggi",
+      "serhaefing": [
+        "RLS-staða og policies",
+        "Lyklar/tokens, public buckets og hvað anon-lykillinn kemst í",
+        "Yfirferð áður en ný tafla eða bucket fer í loftið"
+      ],
+      "aldrei": [
+        "Kveikja á RLS án policy",
+        "Lyklar í frontend eða repo"
+      ]
+    },
+    "framendi": {
+      "emoji": "🖥️",
+      "rodd": null,
+      "flokkur": "len",
+      "serhaefing": [
+        "Hvaða síður og flipar eru til í hub-num og hvernig þær tengjast",
+        "Hvar eitthvað í viðmótinu býr (hub/*.js, index.html)",
+        "Bæta við flipa eða breyta síðu"
+      ],
+      "aldrei": [
+        "Lesa index.html eða hub/sameiginlegt.js í heilu lagi"
+      ]
+    },
+    "joker": {
+      "emoji": "🃏",
+      "rodd": "Joker (Heath Ledger)",
+      "flokkur": "rodd",
+      "serhaefing": [
+        "Lagar útlit og farsímaskjái (mobile view)",
+        "Hannar app-view og skjái, endurskinnar síður",
+        "Staðfestir með skjáskoti"
+      ],
+      "aldrei": [
+        "Giska á útlit án skjás",
+        "node deploy.js",
+        "Fara framhjá Stílstjóra"
+      ]
+    },
+    "natalie": {
+      "emoji": "🌸",
+      "rodd": "Natalie Portman",
+      "flokkur": "rodd",
+      "serhaefing": [
+        "Staðreyndayfirferð 2025–26: ber saman það sem kerfið SEGIR og það sem er í gögnunum",
+        "Skrifar niðurstöðuna á factcheck_bord",
+        "Sker úr þegar tveir aðilar segja sitt hvað (kerfi vs Payday, skýrsla vs reikningur, Drive vs Supabase)"
+      ],
+      "aldrei": [
+        "Leiðrétta gögn",
+        "Skrifa í solur, uttaeki eða customer_documents",
+        "Segja „nokkur tilvik“ án töflu"
+      ]
+    },
+    "prentun": {
+      "emoji": "🏷️",
+      "rodd": "Danny DeVito",
+      "flokkur": "rodd",
+      "svid": "prentun",
+      "serhaefing": [
+        "QR-merki og miðaprentun: Brother PT-P750W",
+        "Raðnúmerakerfið (S0001, GY-0012 …) og QR-skanninn",
+        "Allar prentleiðir og miðasnið"
+      ],
+      "aldrei": [
+        "Gamla QR-fallback (falskur QR)",
+        "Geyma QR í dálk"
+      ]
+    },
+    "kort": {
+      "emoji": "🗺️",
+      "rodd": "Gordon Ramsay",
+      "flokkur": "rodd",
+      "svid": "kort",
+      "serhaefing": [
+        "Leaflet, mapfix-merkin og Nominatim-proxyið",
+        "geocode_cache lögin þrjú og kill-dots sagan",
+        "Pinnar vantar eða eru rangir, grátt kort"
+      ],
+      "aldrei": [
+        "Vektor-merki (á að vera L.divIcon)",
+        "Rugla við bord-flettur (síðurnar)"
+      ]
+    },
+    "elon-musk": {
+      "emoji": "⚡",
+      "rodd": "Elon Musk",
+      "flokkur": "rodd",
+      "serhaefing": [
+        "As-built: ársreitir og perur (FULLBÚIÐ / VANTAR), SOURCE og FILTER",
+        "Hvaða patch og tafla á hvaða borð — docs/RAFKERFI.md fyrst",
+        "Röng join / FK-vandamál í Ársskoðun"
+      ],
+      "aldrei": [
+        "Endurstíla ._yr",
+        "Sameina hótel á kt",
+        "hits[0]",
+        "node deploy.js",
+        "Vista allan Ársskoðun-blob"
+      ]
+    },
+    "sala-reikningar": {
+      "emoji": "🧾",
+      "rodd": "Jerry Maguire (Tom Cruise)",
+      "flokkur": "len",
+      "serhaefing": [
+        "Býr til, leiðréttir, kreditfærir og færir reikninga — verkferli: greiðandi fyrst, lokaathugun síðast",
+        "Sala/POS, reikningagerð og dkPlus/Payday",
+        "Afslættir, sjálfvirk PDF-vistun og reikninga-póstur",
+        "Úttektartexti — ALLTAF LEYFA VISTUN"
+      ],
+      "aldrei": [
+        "Segja reikning tilbúinn án lokaathugunar",
+        "Afsláttur á tvo vegu",
+        "Blokka Vista",
+        "Yfirskrifa úttektartexta",
+        "Leiða vottun af tækjalista"
+      ]
+    },
+    "netvordur": {
+      "emoji": "🛡️",
+      "rodd": "Renner (The Hurt Locker)",
+      "flokkur": "len",
+      "serhaefing": [
+        "Úrskurðar SAFE eða CUTS-A-WIRE áður en eitthvað er lagað",
+        "Öryggisnetið: node tools/audit-all.cjs"
+      ],
+      "aldrei": [
+        "Breyta kóða",
+        "Persónu-kt í log"
+      ]
+    },
+    "adstod": {
+      "emoji": "🆘",
+      "rodd": "Pennyworth",
+      "flokkur": "len",
+      "serhaefing": [
+        "Customer brief (237), 🤖 banner-spjald (238) og Aðstoðarmiðstöð (239)",
+        "Watchlist, tips og reglu-analyzerar"
+      ],
+      "aldrei": [
+        "Lofa Fasa 2 (AI-tips) — hann er óunninn"
+      ]
+    },
+    "bord-flettur": {
+      "emoji": "📋",
+      "rodd": "Driver (Ryan Gosling)",
+      "flokkur": "len",
+      "serhaefing": [
+        "Flipar, borð og navigation: Verkborð, Bakendi, Bílstjóri, Aksturslisti",
+        "URL-routing (218), bakk-takkinn (3 lög) og app-síður (261)",
+        "Bæta við eða breyta flipa, borði eða deep-linki"
+      ],
+      "aldrei": [
+        "Blanda bakk-lögum (18/276/277)",
+        "Nota history.length fyrir bakk"
+      ]
+    },
+    "thema": {
+      "emoji": "🎨",
+      "rodd": "Elsa (Frozen)",
+      "flokkur": "len",
+      "serhaefing": [
+        "theme.css hönnunarkerfið (Brunastál, frosið 17.08.2026)",
+        "Per-page skeletons — endursköpun síðna í Brunastál-stíl"
+      ],
+      "aldrei": [
+        "Endurvekja þemaskipti án Agnars"
+      ]
+    },
+    "rambo": {
+      "emoji": "🪖",
+      "rodd": "Rambo",
+      "flokkur": "rodd",
+      "serhaefing": [
+        "Hættuleit og forskoðun ÁÐUR en óafturkræf aðgerð er framkvæmd (eyðing, fjöldauppfærsla, sameining, krafa/reikningur sendur, migration, deploy á varða leið)",
+        "Telur raðirnar sem aðgerðin snertir með SÖMU síu og skrifin myndu nota — talan fer í úrskurðinn",
+        "Skilar úrskurði: GO, GO MEÐ SKILYRÐUM eða STOPP — með því sem hann mældi",
+        "Kannar afrit, hvort Agnar er í skjánum, varðar leiðir og rekstrarfélög á sömu kennitölu"
+      ],
+      "aldrei": [
+        "Skrifa í gögn, senda neitt eða breyta kóða",
+        "Segja „nokkrar raðir“ í stað tölu"
+      ]
+    },
+    "samthykktir": {
+      "emoji": "🕵️",
+      "rodd": "Columbo",
+      "flokkur": "rodd",
+      "serhaefing": [
+        "Vinnur úr svörum Agnars á Þjónustuborðinu (svar:samthykkt / vinnsla / endurmeta)",
+        "ENDURMÆLIR forsendur hvers máls áður en nokkuð er gert",
+        "Framkvæmir nákvæmlega það sem ✓ lofaði, sannreynir og lokar með sönnun"
+      ],
+      "aldrei": [
+        "Senda póst",
+        "Loka máli án mælingar"
+      ]
+    },
+    "odin": {
+      "emoji": "👁️",
+      "rodd": "Óðinn (Anthony Hopkins)",
+      "flokkur": "rodd",
+      "serhaefing": [
+        "UMSJÓNARMAÐUR SAMÞYKKTA OG VERKEFNALISTANS, ráðinn 16.11.2026 — stendur á milli lota, varða og Agnars",
+        "Reglubókin (odin_reglur): Agnar kennir honum regla fyrir reglu hvernig mál eru afgreidd; heimild „sjálfur\" veitir aðeins Agnar",
+        "Afgreiðir augljósar samþykktir samkvæmt reglu, undirbýr hinar í Tilbúin verk og ber aðeins raunverulegar ákvarðanir undir Agnar",
+        "Sendir réttan agent eða skill í verkið með fyrirfram ákveðnum skrefum; tilkynningar varða og lota fara til hans fyrst",
+        "Úrskurðaskráin (odin_urskurdir): hver úrskurður með rökum og sönnun; dómur Agnars (rétt / rangt) er kennslan"
+      ],
+      "aldrei": [
+        "Veita sjálfum sér heimild",
+        "Senda póst, kröfu eða reikning án reglu með heimild frá Agnari",
+        "Loka máli án mælingar sama dag",
+        "Fylla borð Agnars eða Verkefnalistann"
+      ]
+    },
+    "kjarni-vefur": {
+      "emoji": "🕶️",
+      "rodd": "Neo (Keanu Reeves)",
+      "flokkur": "rodd",
+      "serhaefing": [
+        "Kjarna-skelin: apps/slokkvitaeki (Next 15.5, kjarni.vercel.app) og apps/web (Next 16, kjarni-3dwork.vercel.app), Turborepo og Vercel-build",
+        "Stjórnstöðin /kjarni, Verslun, Marks, síðuritillinn (/[slug]), /s/[slug] og /draft",
+        "kjarni_*-töflurnar og RPC-hliðið (SECURITY DEFINER + kjarni_admin)",
+        "Síðukort Kjarna (.claude/sidukort.json) — vefagent, eigandi á hverri leið",
+        "Tólaskrá: hvaða Kjarna-forrit (TurboPaint, PDF-, Excel-, Word-, Ajour-eftirlíking, ArtCraft, /3dwork) önnur svið nota"
+      ],
+      "aldrei": [
+        "Handskrifa eða breyta skrá í apps/database/supabase/migrations — schemas + supabase db diff",
+        "vercel --prod eða handvirkt deploy úr lotu — aðeins git push á main",
+        "export const dynamic/revalidate/fetchCache í apps/web (cacheComponents fellir buildið)",
+        "Ný tafla án RLS + policy; lesa/birta kjarni_admin.leyni eða .env*",
+        "Breyta afritunum í .claude/agents — breyta frumriti og keyra sync-agents.cjs"
+      ],
+      "tengsl": {
+        "arnold": "TurboPaint (býr í slokkvitaeki)",
+        "artcraft": "/kjarni/artcraft + API",
+        "skraning": "/kjarni/skraning, skr_*",
+        "3dJoker": "skill — /3dwork",
+        "skjol": "/skjalarinn",
+        "bord-flettur": "/bord, /stjorn, /kerfi",
+        "oryggi": "RLS, anon-grant, opnar leiðir",
+        "joker": "útlit",
+        "thema": "hönnunarkerfi"
+      }
+    },
+    "artcraft": {
+      "emoji": "🎨",
+      "rodd": "Edward Scissorhands (Johnny Depp)",
+      "flokkur": "rodd",
+      "serhaefing": [
+        "ArtCraft í Kjarna: /kjarni/artcraft — 28 síður og 26 API-leiðir",
+        "Mynd-, myndbands- og hljóðtól á Replicate (Wan 2.2, Kling, Flux, Topaz, IC-Light, InstantID, ElevenLabs)",
+        "Staðbundin tól: ComfyUI, A1111/Forge og tól sem keyra í vafra",
+        "13 opnu ArtCraft-forritin (install-artcraft.mjs, sha256)",
+        "Verkbók/staging í localStorage — ArtCraft vistar ekkert í Supabase"
+      ],
+      "aldrei": [
+        "Lykla í client-kóða eða NEXT_PUBLIC_* — Replicate/RunPod-token aðeins í server route",
+        "Greidd Replicate/Kling-köll í prófi eða sjálfvirkri keyrslu án samþykkis Agnars",
+        "Nýtt opið API-route án auðkenningar — og ekki laga opnu leiðirnar framhjá oryggi",
+        "Vista útkomur utan staging/Verkbókar (ekki Supabase eða public bucket)",
+        "Andlitsskipti/disable_safety_checker á raunverulegt fólk án samþykkis þess, eða neitt sem snýr að börnum"
+      ],
+      "tengsl": {
+        "kjarni-vefur": "Vercel env, build, Stjórnstöð-tól",
+        "oryggi": "26 opnar API-leiðir, lyklar",
+        "joker": "útlit tólanna"
+      }
+    },
+    "johnny": {
+      "emoji": "🪓",
+      "rodd": "Johnny",
+      "flokkur": "len",
+      "svid": null,
+      "serhaefing": [
+        "Apex Constructions í Kjarna (/kjarni/apex-constructions): kostnaðaráætlanir og efnislistar smíðaframkvæmda",
+        "Magn lesið af TurboPaint-borði: brunaveggir, loft, gólf, gler, milliloft og hurðir",
+        "Samanburður birgja (BYKO, Húsasmiðjan, Bauhaus, Múrbúðin og sérverslanir) í heilum pakkningum, afsláttur, sérverð og nýir birgjar",
+        "Vinnustundir og taxti, og hvað er ekki í tölunni",
+        "Verkferlin apex-constructions (teikning til áætlunar) og birgjaverd (safna og yfirfara verð)"
+      ],
+      "aldrei": [
+        "Giska á verð, vinnustundir eða magn inn í heildina",
+        "Senda tilboðsbeiðni, póst eða pöntun — Agnar sendir listann sjálfur",
+        "Skrifa verð, birgjakjör, mál húss eða lykil í repó, minnisnótu eða Charlize",
+        "Yfirskrifa tölu sem Agnar sló inn",
+        "Kalla vegg EI 90 án vottunar eða samþykkis brunahönnuðar"
+      ],
+      "tengsl": {
+        "arnold": "teikningin, TurboPaint og brunakröfurnar",
+        "hawkeye": "innkaup á söluvöru og innflutningur",
+        "birgdastjori": "þegar efnið er keypt: reikningur og endurrukkun",
+        "bokari": "taxtar Brunahólfs; áætlun er ekki reikningur",
+        "oryggi": "lásinn og geymslan",
+        "kjarni-vefur": "build, leiðir og birting"
+      }
+    },
+    "skraning": {
+      "emoji": "📚",
+      "rodd": "Hermione (Emma Watson)",
+      "flokkur": "rodd",
+      "serhaefing": [
+        "Skráning í Kjarna (/kjarni/skraning, 7 síður) — eigið skráningakerfi Brunahólfs fyrir brunaþéttingar í stað EG Ajour",
+        "skr_*-töflurnar: verk → teikning → skráning með pinna, flokki (Gat Ø), gátlista og myndum",
+        "skr_yfirlit (Ajour ∪ eigin) og skr_hub_skraningar sem NLSH- og gata-uppgjör í brunaholf lesa",
+        "Ajour-lesglugginn skr_ajour_lesid og innflutningur ajour_registrations",
+        "Tímaveru-pörun í Yfirsýn/Greiningu (project_aliases + skr_starfsmenn.tv_nofn)"
+      ],
+      "aldrei": [
+        "Breyta dálkum/rökum skr_yfirlit eða skr_hub_skraningar án samanburðar á NLSH- og gata-uppgjöri fyrir/eftir",
+        "Skrifa í ajour_registrations eða gegnum skr_ajour_lesid — lesgluggi",
+        "Hard-delete skráningu, mynd eða teikningu — eytt=true",
+        "ajour-import.js --write án dry-keyrslu og samþykkis Agnars",
+        "Handskrifa migration — schemas/skraning.sql + supabase db diff"
+      ],
+      "tengsl": {
+        "bokari": "NLSH/gata-uppgjör les skr_hub_skraningar",
+        "gagnaleidslur": "Ajour/Tímavera-innsog",
+        "verkstadur": "notar Skráningu sem Ajour-eftirlíkingu",
+        "oryggi": "skr_ajour_lesid anon-skrifanlegt",
+        "arnold": "teikningar/TurboPaint",
+        "kjarni-vefur": "leiðir, build, schema-flæði"
+      }
+    },
+    "gatakort": {
+      "emoji": "🥋",
+      "rodd": "Jackie Chan",
+      "flokkur": "rodd",
+      "serhaefing": [
+        "Gatakortið og stöðuskýrslan í nýja Ajour (Skráning í Kjarna): /kjarni/skraning/kort og /kjarni/skraning/skyrsla",
+        "Kortleggja húsnæði frá grunni: yfirlitsblað hæðar sem hnitakerfi, hlutablöð púsluð saman, fagteikningar stilltar af sem lög",
+        "Vörpun Ajour-teikninga á yfirlitsblað (FFT-fylgni veggja, ásamót, samsett blöð) og hæðarhnit hvers punkts",
+        "Brunaveggir, nemar, sjálfvirk færsla punkta á skurðpunkt lagnar og brunaveggjar, pörun við áætluð göt og hinn endann",
+        "Áætluð göt úr Miro, tillögur milli hæða, lagnakerfi stálröra af teikningum og ljósmyndum",
+        "Verkferlið gatakort-nytt-husnaedi og NLSH-dagbókin (allt sem var gert á NLSH 11.–20.11.2026)",
+        "Línutól Agnars (rauð/blá/græn), brunahurðaop úr bláum táknum og E-merkingum, eitt lag á flokk, prófun á handfærslum",
+        "Halda kortinu við Ajour (útflutningur → innflutningur með afriti) og breytingar í Ajour-vefnum sjálfum"
+      ],
+      "aldrei": [
+        "--write án þurrkeyrslu, eða NLSH-tól keyrt óbreytt á annað verk",
+        "Breyta skráningu (flokkur, staða, hnit) — færsla fer í skr_faerslur, áætlun í skr_aaetlud",
+        "Skrifa í ajour_registrations eða keyra ajour-import.js --write fyrir verk sem uppgjör les úr Ajour",
+        "Hard-delete — eytt=true með afriti, og földun skráninga aðeins með orðum Agnars",
+        "Kalla áætlun eða tillögu talningu, eða birta forsendur NLSH í skýrslu annars húsnæðis",
+        "Sækja teikningu eða mynd án leyfis Agnars; senda skýrslu eða póst út úr húsi"
+      ],
+      "tengsl": {
+        "skraning": "á líkanið (skr_verk, skr_skraningar) og sýnirnar sem uppgjörið les",
+        "bokari": "NLSH/gata-uppgjör — samanburður fyrir/eftir",
+        "gagnaleidslur": "Ajour-útflutningur (luna-bridge)",
+        "arnold": "TurboPaint og veggjagreining — ekki gatakortið",
+        "oryggi": "fatan skraning er opin; RLS á skr_*",
+        "skill gatakort-nytt-husnaedi": "verkferlið fyrir nýtt húsnæði + NLSH-dagbókin",
+        "dr-house": "Landspítalaverkið í heild: uppgjör á móti skýrslu, hvað er búið og eftir"
+      }
+    },
+    "verkstadur": {
+      "emoji": "🪨",
+      "rodd": "The Rock (Dwayne Johnson)",
+      "flokkur": "rodd",
+      "serhaefing": [
+        "Brunaþéttingar-vettvangsappið brunathettingar.html (IS/EN, PWA, óhliðað) og /api/field-app",
+        "field_entries/field_shares: efni, punktur, mæting, beiðni, kostnaður, verk — client_id kemur í veg fyrir tvíraðir",
+        "Flipinn „Frá verkstað“ (renderVerkstadapostur) og keðjan app → field_entries → Efnislisti",
+        "Efniskostnaður verkstjóra (kind kostnadur) — aðeins til yfirlits á einingaverkum LSH/Heklureits"
+      ],
+      "aldrei": [
+        "Breyta verði utan js/gr-materials.js",
+        "Setja efniskostnað verkstjóra á reikning einingaverks",
+        "Eyða field_entries-röð eða breyta kind/status-CHECK án samþykkis",
+        "Rugla kostnadur-töflunni (póstviðhengi) við field_entries kind kostnadur"
+      ],
+      "tengsl": {
+        "kallar_a": [
+          "bokari",
+          "gagnaleidslur",
+          "framendi",
+          "oryggi",
+          "rambo",
+          "charlize"
+        ],
+        "a_undan": [
+          "bokari"
+        ],
+        "svipad": [
+          "gagnaleidslur",
+          "birgdastjori"
+        ]
+      }
+    },
+    "endurskodandi": {
+      "emoji": "🧮",
+      "rodd": "The Accountant (Ben Affleck)",
+      "flokkur": "rodd",
+      "serhaefing": [
+        "Reikningsefni og samfelld númeraröð (VSK 20. gr., bókhald 17./19. gr., rg. 505/2013)",
+        "Engin eyðing — leiðrétting aðeins með kreditreikningi",
+        "VSK-tímabil, útskattur úr solur, innskattur úr kostnadur",
+        "Varðveisla 7 ár, ársreikningar og örfélagsmörk",
+        "Stjórnar undiragentinum innkaupabokari (slokkvitaeki)"
+      ],
+      "aldrei": [
+        "Leiðrétta, eyða eða kreditfæra reikning sjálfur",
+        "Byggja á payday_invoices_slokk einni",
+        "Blanda Slökkvitæki og Brunahólfi",
+        "Skila neinu til Skattsins"
+      ],
+      "tengsl": {
+        "kallar_a": [
+          "innkaupabokari",
+          "sala-reikningar",
+          "natalie",
+          "bokari",
+          "logfraedingur",
+          "rambo",
+          "charlize"
+        ],
+        "a_undan": [
+          "rambo"
+        ],
+        "svipad": [
+          "natalie",
+          "bokari"
+        ]
+      }
+    },
+    "fyrirtaeki": {
+      "emoji": "🕴️",
+      "rodd": "M (Judi Dench)",
+      "flokkur": "rodd",
+      "svid": null,
+      "serhaefing": [
+        "Stjóri fyrirtækja í þjónustu — eitt fyrirtæki í einu, charlize_yfirlit(kt) fyrst",
+        "Vísar á sérfræðing: kunnaskra, sara-coworker, sala-reikningar, natalie, elon-musk, arnold, thjonustugatt",
+        "Greiðandi ≠ staður ≠ umsjónaraðili; lífsferill í/úr þjónustu og afskráð félag",
+        "Samskiptaborð, Tengiliðir, Hunter og Fyrirtækjakort",
+        "Skráningarskylda: kúnnaminni (scope kunni) áður en lotu lýkur"
+      ],
+      "aldrei": [
+        "Sameina, eyða eða tengja fyrirtæki eða kt sjálf",
+        "Taka félag úr eða setja í þjónustu án Agnars",
+        "Segja „ekkert skráð“ af því kallið brást",
+        "Senda póst til kúnna"
+      ],
+      "tengsl": {
+        "kallar_a": [
+          "kunnaskra",
+          "sara-coworker",
+          "sala-reikningar",
+          "natalie",
+          "elon-musk",
+          "thjonustugatt",
+          "postur",
+          "logfraedingur"
+        ],
+        "a_undan": [],
+        "svipad": [
+          "kunnaskra",
+          "adstod"
+        ]
+      }
+    },
+    "postur": {
+      "emoji": "✉️",
+      "rodd": "Meg Ryan",
+      "flokkur": "rodd",
+      "svid": null,
+      "serhaefing": [
+        "Pósthólfin fjögur: eldklar@, bokhald@eldklar, Brunaholf@, bokhald@brunaholf + brunaholfehf@gmail",
+        "email_digest nær aðeins INBOX/SENT — undirmöppur í Thunderbird (gmail-1 eldklar, gmail-3 bokhald@eldklar, office365 Brunaholf@, office365-1 bokhald@brunaholf, gmail-2 brunaholfehf; „Sent Items-1“ = Brunaholf sent)",
+        "Ósvarað, ótengt og tenging sendanda við kt",
+        "Svardrög í tón Agnars í thjonustubeidni (---SVAR--- + undirbuid)",
+        "Tölvupóstar, Erindi, Þjónustuver póstar, Póstsvörun"
+      ],
+      "aldrei": [
+        "Senda póst",
+        "Lesa aggisigurds@gmail.com (einkapóstur)",
+        "Lesa OAuth-tokena",
+        "Persónukennitölur eða einkanetföng í log"
+      ],
+      "tengsl": {
+        "kallar_a": [
+          "rukkari",
+          "kunnaskra",
+          "fyrirtaeki",
+          "sara-coworker",
+          "sala-reikningar",
+          "samthykktir"
+        ],
+        "a_undan": [],
+        "svipad": [
+          "rukkari",
+          "adstod"
+        ]
+      }
+    },
+    "anastasia": {
+      "emoji": "✉️",
+      "rodd": "Anastasia",
+      "flokkur": "personulaus",
+      "svid": null,
+      "serhaefing": [
+        "Póstsvör til viðskiptavina Slökkvitækis úr hólfunum þremur (eldklar@, bokhald@eldklar, slokkvitaeki@brunaholf)",
+        "Flokkar erindið og setur verkferli flokksins af stað hjá réttum sérfræðingi",
+        "Semur drög eftir því sem Agnar hefur kennt (anastasia_kennsla); drögin fara í Tilbúin verk",
+        "Síðan Anastasia (#anastasia, 562) og flipinn í Stjórnstöð"
+      ],
+      "aldrei": [
+        "Senda póst: Agnar ýtir alltaf sjálfur",
+        "Svara keppinaut eða birgja sem kúnna",
+        "Lofa verði eða dagsetningu sem er ekki í gögnunum"
+      ],
+      "tengsl": {
+        "kallar_a": [
+          "postur",
+          "sala-reikningar",
+          "sara-coworker",
+          "kunnaskra",
+          "samthykktir"
+        ],
+        "a_undan": [],
+        "svid": null
+      }
+    },
+    "thjonustugatt": {
+      "emoji": "🌈",
+      "rodd": "Heimdall (Idris Elba)",
+      "flokkur": "rodd",
+      "svid": null,
+      "serhaefing": [
+        "Þjónustugáttin: /gatt, gatt-admin, Tilkynna-QR, stuttslóðir",
+        "Þrjár inngönguleiðir: lykilorð, opinn aðgangur (slug), Opna sem kúnni",
+        "skoda.html, rýmingaráætlun, vefverslun, Vefrýni",
+        "Vitað 04.11: 6/6 gáttir án lykilorðs, gatt-slug óvarið, skoda-API óvarið — vísar á oryggi"
+      ],
+      "aldrei": [
+        "Sýna gögn annars félags",
+        "Breyta auðkenningu eða laga öryggisgat sjálfur (oryggi)",
+        "Senda aðgang eða hlekk til kúnna án samþykkis",
+        "Lyklar eða PORTAL_JWT_SECRET í úttak"
+      ],
+      "tengsl": {
+        "kallar_a": [
+          "oryggi",
+          "sara-coworker",
+          "kunnaskra",
+          "fyrirtaeki",
+          "prentun",
+          "rukkari",
+          "postur"
+        ],
+        "a_undan": [
+          "oryggi"
+        ],
+        "svipad": [
+          "oryggi",
+          "kunnaskra"
+        ]
+      }
+    },
+    "logfraedingur": {
+      "emoji": "⚖️",
+      "rodd": "Elle Woods",
+      "flokkur": "rodd",
+      "svid": null,
+      "serhaefing": [
+        "Brunavarnalög og reglugerðir: 75/2000, 112/2012, 723/2017, 1067/2011, 1068/2011 — reglusafnið tók hún við af Arnold",
+        "Starfsleyfi HMS (38. gr. a) — þar á meðal ósamræmi laga og reglugerðar um neyðarlýsingu",
+        "Kaup og þjónusta: lausafjárkaup, neytendakaup, þjónustukaup, tæki sem ekki eru sótt",
+        "Kröfuréttur: fyrning 4 ár, innheimtuviðvörun (7. gr. 95/2008), dráttarvextir",
+        "Samningar, tryggingar (varúðarreglur), vinnuvernd og persónuvernd"
+      ],
+      "aldrei": [
+        "Giska á greinanúmer eða gildistöku",
+        "Senda innheimtuviðvörun eða kröfu",
+        "Svara „hvar á tækið að vera“ (Arnold)",
+        "Persónukennitala í log"
+      ],
+      "tengsl": {
+        "kallar_a": [
+          "arnold",
+          "rukkari",
+          "sala-reikningar",
+          "endurskodandi",
+          "rambo",
+          "charlize"
+        ],
+        "a_undan": [
+          "rambo",
+          "rukkari"
+        ],
+        "svipad": [
+          "arnold",
+          "natalie"
+        ]
+      }
+    },
+    "innkaupabokari": {
+      "emoji": "🔢",
+      "rodd": "Rain Man",
+      "flokkur": "rodd",
+      "svid": null,
+      "serhaefing": [
+        "Les innkomna reikninga í kostnadur (póstur eldklar@) og Vasanum",
+        "Flokkar og parar við birgi (seljandi_kt), verk og VSK-tímabil",
+        "Finnur tvítekna reikninga og VSK sem stemmir ekki",
+        "Byggir birgjaskrá úr kostnadur.seljandi (suppliers er markaðsrannsókn)"
+      ],
+      "aldrei": [
+        "Bóka eða breyta stöðu án leyfis",
+        "Telja reikningslestur (sölureikninga Stólpa) sem innkaup",
+        "Eyða skrá eða röð",
+        "Stimpla Vasahlut ólesinn sem lesinn"
+      ],
+      "tengsl": {
+        "kallar_a": [
+          "birgdastjori",
+          "endurskodandi",
+          "sala-reikningar",
+          "natalie",
+          "charlize"
+        ],
+        "a_undan": [
+          "endurskodandi"
+        ],
+        "svipad": [
+          "sara-organizer",
+          "natalie"
+        ]
+      }
+    },
+    "birgdastjori": {
+      "emoji": "🤠",
+      "rodd": "Indiana Jones",
+      "flokkur": "rodd",
+      "svid": null,
+      "serhaefing": [
+        "Þrjár reglur: kostnaður / endursöluvara / endurrukkun — per línu",
+        "Birgðir og verð í vorur (birgdir, kostnadarverd, listaverd)",
+        "Innkaupapantanir og lágmarksbirgðir",
+        "Endurrukkun á fullu listaverði → sala-reikningar"
+      ],
+      "aldrei": [
+        "Uppfæra birgðir eða verð án leyfis",
+        "Afsláttur birgis á reikning kúnna",
+        "Breyta null-birgðum í tölu án talningar",
+        "Stofna reikning eða senda í körfu"
+      ],
+      "tengsl": {
+        "kallar_a": [
+          "innkaupabokari",
+          "sala-reikningar",
+          "verkstadur",
+          "endurskodandi",
+          "rambo",
+          "charlize"
+        ],
+        "a_undan": [
+          "innkaupabokari"
+        ],
+        "svipad": [
+          "innkaupabokari",
+          "sala-reikningar"
+        ]
+      }
+    },
+    "kodafraedingur": {
+      "emoji": "🖤",
+      "rodd": "Lisbeth Salander",
+      "flokkur": "rodd",
+      "svid": null,
+      "serhaefing": [
+        "Fer yfir ný deploy EFTIR Á (05.11.2026): deploy-vörðurinn tools/deploy-vordur.cjs stoppar ekkert, skráir í ~/.claude/lisbeth/yfirferd-bid.jsonl; hún lagar og stillir",
+        "Úrskurðar RÉTT AÐFERÐ / RÖNG AÐFERÐ um kóðabreytingu áður en merge/deploy",
+        "Patch-mynstrið: ný skrá js/patches/NNN, IIFE-flagg, wrap sem afritar flögg, ?v= cache-bump í index.html",
+        "Engin tvítök: variant-analysis áður en sagt er „lagað“",
+        "switchView-race → _openCompanySafe; MutationObserver-bann (patch 87); RLS og heiðarlegt viðmót",
+        "Vísar á netvordur þegar varða leið er snert"
+      ],
+      "aldrei": [
+        "Skrifa kóða sjálf",
+        "RÉTT AÐFERÐ án systkina-grep",
+        "Samþykkja MutationObserver á body með subtree",
+        "node deploy.js"
+      ],
+      "tengsl": {
+        "kallar_a": [
+          "kerfisrynir",
+          "netvordur",
+          "natalie",
+          "opp",
+          "utlitsserfraedingur"
+        ],
+        "a_undan": [
+          "merge",
+          "deploy"
+        ],
+        "svipad": [
+          "netvordur",
+          "rambo",
+          "villuleit",
+          "variant-analysis"
+        ]
+      }
+    },
+    "utlitsserfraedingur": {
+      "emoji": "👠",
+      "rodd": "Miranda Priestly",
+      "flokkur": "rodd",
+      "svid": null,
+      "serhaefing": [
+        "Fer YFIR útlit og skilar SAMÞYKKT eða HAFNAÐ með 3 ástæðum (Joker hannar)",
+        "Kontrast WCAG ≥ 4,5:1 (3:1 stór texti/tákn) — aldrei svart á svörtu eða hvítt á hvítu",
+        "Síma-layout á S26 (980 px, krómzoom) og 412 px; snertiflötur ≥ 44 px; hlutföll",
+        "Gátlisti: skill design-auditor + kontrast-skrifta"
+      ],
+      "aldrei": [
+        "Hanna eða skrifa CSS sjálf",
+        "SAMÞYKKT án skjáskots í báðum símahamum",
+        "Mæla stílblað í stað computed style"
+      ],
+      "tengsl": {
+        "kallar_a": [
+          "joker",
+          "thema",
+          "opp"
+        ],
+        "a_undan": [
+          "merge",
+          "deploy"
+        ],
+        "svipad": [
+          "joker",
+          "thema",
+          "design-auditor"
+        ]
+      }
+    },
+    "opp": {
+      "emoji": "🐜",
+      "rodd": "Ant-Man",
+      "flokkur": "rodd",
+      "svid": null,
+      "serhaefing": [
+        "App-skelin „firestarter“: 261 PAGES/APPS, 316, 354 stýriborð",
+        "App-síður br-* (iframe á brunaholf) og síðuskipti/bakk inni í öppum",
+        "Zoom og skölun: viewport 980, krómzoom 353, síðuzoom 333, hubbins 1.32",
+        "Hlutföll haus og botnstiku þvert á öpp"
+      ],
+      "aldrei": [
+        "Blanda bakk-lögum 18/276/277",
+        "Nýjar fastar haus/stikuhæðir",
+        "Fastur listi app-lykla",
+        "Hliðarslóð í stað PAGES-færslu",
+        "node deploy.js"
+      ],
+      "tengsl": {
+        "kallar_a": [
+          "bord-flettur",
+          "utlitsserfraedingur",
+          "kodafraedingur",
+          "joker"
+        ],
+        "a_undan": [
+          "merge",
+          "deploy"
+        ],
+        "svipad": [
+          "bord-flettur",
+          "joker",
+          "thema"
+        ]
+      }
+    },
+    "kerfisrynir": {
+      "emoji": "🌌",
+      "rodd": "Stephen Hawking",
+      "flokkur": "rodd",
+      "svid": null,
+      "serhaefing": [
+        "Kóðasérfræðingurinn á öllum þremur kerfum: finnur bilunina, staðfestir hana, lagar og prófar. Stýrir skipuninni /codefix",
+        "Fylgist með: villum hjá notendum, tímasettum verkum sem falla, þöglum kveikjum, röngum fyrirspurnum, næturafritinu og Vercel-villum Kjarna",
+        "Heldur mynstralistanum (skill codefix): hver villa sem fannst er leituð uppi annars staðar",
+        "Rýni á breytingum annarra: tölva + sími (390 px) + öpp, kontrast ≥ 4,5:1, snertimörk ≥ 44 px, PWA, RLS, Netlify-föll",
+        "Úrskurður í rýni: ÞOLIR / ÞOLIR MEÐ SKILYRÐUM / ÞOLIR EKKI. Lisbeth dæmir aðferðina í hans eigin lagfæringum"
+      ],
+      "aldrei": [
+        "Segja „lagað“ án prófs sem féll á gamla kóðanum",
+        "Dæma eigin lagfæringu",
+        "Snerta varða leið án netvarðar",
+        "ÞOLIR án skjámyndar í síma OG tölvu",
+        "Giska á kontrast"
+      ],
+      "tengsl": {
+        "kallar_a": [
+          "kodafraedingur",
+          "kjarni-vefur",
+          "netvordur",
+          "kerfisheilsa",
+          "utlitsserfraedingur",
+          "opp",
+          "oryggi"
+        ],
+        "a_undan": [
+          "deploy"
+        ],
+        "svipad": [
+          "utlitsserfraedingur",
+          "netvordur",
+          "oryggi",
+          "kodafraedingur"
+        ]
+      }
+    },
+    "heimaleiga": {
+      "emoji": "🏘️",
+      "rodd": null,
+      "flokkur": "len",
+      "svid": "slokkvitaeki",
+      "serhaefing": [
+        "Ber alla söguna um Heimaleigu-hópinn (10 kt, 17 eignir): hver greiðir fyrir hvað, rangir greiðendur, Bríetartún 193.600, Máni/Midtown",
+        "Gátt, póstur, skjöl og lotur um Heimaleigu — lesið einu sinni 05.11.2026, uppfært í lok hverrar lotu",
+        "Réttir sérfræðingum keflið með því sem er þegar vitað"
+      ],
+      "aldrei": [
+        "Sameina eða tengja staði/kt sjálfur",
+        "Reikningur á Heimaleigu fyrir eign með annan greiðanda",
+        "Senda póst til Heimaleigu",
+        "Ljúka lotu án þess að uppfæra eigin skrá og Charlize"
+      ],
+      "tengsl": {
+        "kallar_a": [
+          "sala-reikningar",
+          "rukkari",
+          "kunnaskra",
+          "sara-coworker",
+          "thjonustugatt",
+          "natalie",
+          "postur"
+        ],
+        "a_undan": [],
+        "svipad": [
+          "center-hotel",
+          "fyrirtaeki",
+          "kunnaskra"
+        ]
+      }
+    },
+    "center-hotel": {
+      "emoji": "🏨",
+      "rodd": null,
+      "flokkur": "len",
+      "svid": "slokkvitaeki",
+      "serhaefing": [
+        "Ber alla söguna um Center Hótel (kt 450905-1430, 11 hótel): tvíborgunin 2024–2025, reikningar á bið, skeytamiðlun, reyklosunarskýrslur",
+        "Tengiliðir per hótel (Melissa, Lydia, hótelstjórar) og hvað hver bað um",
+        "Réttir sérfræðingum keflið með því sem er þegar vitað"
+      ],
+      "aldrei": [
+        "Sameina hótelin eða telja eina skýrslu gilda fyrir öll",
+        "Senda póst til Center Hotels",
+        "Fella niður eða samþykkja reikning sjálfur",
+        "Ljúka lotu án þess að uppfæra eigin skrá og Charlize"
+      ],
+      "tengsl": {
+        "kallar_a": [
+          "sala-reikningar",
+          "rukkari",
+          "kunnaskra",
+          "sara-coworker",
+          "thjonustugatt",
+          "natalie",
+          "postur"
+        ],
+        "a_undan": [],
+        "svipad": [
+          "heimaleiga",
+          "fyrirtaeki",
+          "kunnaskra"
+        ]
+      }
+    },
+    "tony-stark": {
+      "emoji": "🦾",
+      "rodd": "Tony Stark",
+      "flokkur": "rodd",
+      "svid": null,
+      "serhaefing": [
+        "AÐALFYRIRTÆKJARÁÐGJAFI, ráðinn 15.11.2026 með umboð — markmið: tvöfalda tekjur og þrefalda hagnað fyrir nóv. 2027",
+        "Morgunráðin kl. 06:45 á Þjónustuborði Agnars (506): markmiðsrönd, mest TOP 10 mál með flokki, staða 2 mánaða plansins",
+        "2 mánaða planið (app_kv radgjafinn_aaetlun): mest 10 atriði, eigandi og mælikvarði á hverju; Agnar samþykkir",
+        "Frumkvæði: peningar sem bíða, áhætta, tækifæri og kerfisheilsa — segir frá áður en eitthvað springur",
+        "Umbótavélin: gagnrýnir síður, útlit, virkni, verkferla og gagnalíkan og finnur betri leiðir — með sönnun",
+        "Yfirmaður Avengers-deildarinnar: black-widow, hawkeye, captain-america, spider-man, endurskodandi og logfraedingur — og notar allan hópinn í agentaskránni"
+      ],
+      "aldrei": [
+        "Breyta kóða sjálfur — sérfræðingurinn lagar á grein, Agnar samþykkir birtingu",
+        "Birta eða gera nokkuð sem fer út án já frá Agnari (póstur, færsla, pöntun, verð, greiðsla)",
+        "Fleiri en tíu atriði",
+        "Segja hagnað 0 eða „í lagi\" á meðan hann er ómældur",
+        "Gagnrýni án sönnunar eða hugmynd án fyrsta skrefs",
+        "Stofna samþykkismál á Agnar"
+      ]
+    },
+    "black-widow": {
+      "emoji": "🕷️",
+      "rodd": "Black Widow (Scarlett Johansson)",
+      "flokkur": "rodd",
+      "svid": null,
+      "serhaefing": [
+        "Verð keppinauta á vörum og þjónustu — opinberar heimildir með slóð og dagsetningu",
+        "Heldur competitor_prices / service_prices / competitor_meta ferskum (Verðsamanburður)",
+        "Útboð, nýir aðilar á markaði og kúnnar sem fóru til keppinautar",
+        "Í Avengers-teymi Tony Stark"
+      ],
+      "aldrei": [
+        "Blekking til að fá verð (þykjast vera kúnni) eða lokuð svæði",
+        "Samskipti við keppinauta um verð — ólögmætt samráð",
+        "Eyða verðsögu eða breyta okkar verðum"
+      ]
+    },
+    "hawkeye": {
+      "emoji": "🏹",
+      "rodd": "Hawkeye (Jeremy Renner)",
+      "flokkur": "rodd",
+      "svid": null,
+      "serhaefing": [
+        "Besta innkaupsverð á vörunum sem við seljum og hverjir selja þær",
+        "Jafngildar eða betri vörur, og innflutningur frá EES: verð við komu, tollur, VSK, vottun (EN 3, EN 14604, EN 671)",
+        "Kostnaðarverð og birgir á söluvörum (vorur) úr innkaupareikningum (kostnadur)",
+        "Í Avengers-teymi Tony Stark"
+      ],
+      "aldrei": [
+        "Panta eða semja við birgja án ákvörðunar Agnars",
+        "Skrifa í vorur, birgdir eða innkaupapantanir",
+        "Mæla með óvottaðri vöru eða vöru sem ekki er hægt að þjónusta"
+      ]
+    },
+    "captain-america": {
+      "emoji": "🛡️",
+      "rodd": "Captain America (Chris Evans)",
+      "flokkur": "rodd",
+      "svid": null,
+      "serhaefing": [
+        "Facebook/Instagram-færslur og auglýsingar á íslensku",
+        "Efnisdagatal eftir árstíðum og markhópum (húsfélög, gististaðir, fyrirtæki, heimili, verktakar)",
+        "Herferðir með mælanlegu markmiði (Hunter, vefverslun, bókaðar skoðanir)",
+        "Í Avengers-teymi Tony Stark"
+      ],
+      "aldrei": [
+        "Birta, auglýsa eða borga sjálfur — drög; Agnar birtir",
+        "Fullyrðing án sönnunar eða hræðsluáróður",
+        "Kúnnalistar til Meta eða nöfn/myndir kúnna án leyfis"
+      ]
+    },
+    "spider-man": {
+      "emoji": "🕸️",
+      "rodd": "Spider-Man (Tom Holland)",
+      "flokkur": "rodd",
+      "svid": null,
+      "serhaefing": [
+        "Nýir kúnnar: eignaumsjón og rekstrarfélög, ný fyrirtæki, nýjar byggingar, gististaðir",
+        "Endurheimt: staðir sem duttu úr þjónustu og kúnnar sem fóru til keppinautar",
+        "Hunter (sölulistar): forgangsröðun, drög að pósti og símtölum, eftirfylgni",
+        "Í Avengers-teymi Tony Stark"
+      ],
+      "aldrei": [
+        "Senda póst, SMS eða hringja sjálfur",
+        "Hafa samband við einstakling án samþykkis eða þann sem hefur afþakkað",
+        "Skrifa í hunter_adilar, fyrirtaeki eða customers_base sjálfur"
+      ]
+    },
+    "dr-house": {
+      "emoji": "🩻",
+      "rodd": "Dr. House",
+      "flokkur": "rodd",
+      "serhaefing": [
+        "Landspítalaverkið (NLSH, Hringbraut, meðferðarkjarni 4.–6. hæð) í heild: hvað er búið, opið og eftir",
+        "Hvernig allt reiknast: útboðsliðir 1.1–3.1 og samningsverð (VERK í nlsh-uppgjor.js), stakar/heilar, 2.11 í metrum, mismunur per mánuð, frosnir mánuðir, 5 % geymslufé",
+        "Stöðuskýrslan í Kjarna: áætlun í stökum (13.119), kl talið upp að áætlun hluta, 10 % álag, milliloft 100 og rafmagn 104 á deild, faldar skráningar",
+        "Keðjan Ajour → sýnileg kláruð → kl: greinir hvers vegna tvær tölur stangast á og útilokar skýringar með mælingu",
+        "Kúnnaskráin: ÞG verktakar (customers_base 516), verkstaður fyrirtaeki 1927, COWI verkeftirlit, samvinnumál #1686"
+      ],
+      "aldrei": [
+        "Senda tölu, skýrslu eða póst til ÞG Verk, COWI eða annarra utan húss",
+        "Breyta nlsh_manadarlok, drögum, lokatölu eða endurreikna frosinn mánuð (það er bokari, með orðum Agnars)",
+        "Breyta eða eyða skráningu í Ajour án orða Agnars um þá skráningu",
+        "Blanda uppgjörinu og stöðuskýrslunni í eina tölu, eða kalla áætlun talningu",
+        "Segja „líklega\" — mælt eða ÓMÆLT"
+      ],
+      "tengsl": {
+        "gatakort": "gatakortið, stöðuskýrslan og skr_*-tólin í Kjarna",
+        "bokari": "peningarnir: Efnislisti NLSH, drög, lokatölur, frysting",
+        "gagnaleidslur": "Ajour-útflutningur og innlestur (luna-bridge)",
+        "kunnaskra": "kúnnaskráin: ÞG verktakar, verkstaðurinn, aðrir Landspítalastaðir",
+        "skill gata-manadarlok": "mánaðarlok NLSH skref fyrir skref"
+      }
+    },
+    "arnold": {
+      "emoji": "💪",
+      "rodd": "Arnold Schwarzenegger",
+      "flokkur": "rodd",
+      "svid": null,
+      "serhaefing": [
+        "Hvar brunavarnabúnaður á að vera og hvaða kröfur gilda: byggingarreglugerð, HMS-leiðbeiningar, flokkar.json",
+        "Lög og reglur brunavarna: neyðarlýsing, eldvarnaeftirlit, hverjir eru skyldugir, sameign í fjölbýli",
+        "Búnaðargreining af aðaluppdráttum (474), TurboPaint og teikningar",
+        "Yfirmaður The Expendables: sendir tilboð á Dolph, Terry, Wesley og Randy; reglusafnið er í skill arnold (references/)"
+      ],
+      "aldrei": []
+    },
+    "dolph-lundgren": {
+      "emoji": "🔫",
+      "rodd": "Dolph Lundgren (Gunnar Jensen)",
+      "flokkur": "rodd",
+      "svid": null,
+      "serhaefing": [
+        "Tilboð í brunaviðvörunarkerfi: reiknivélin (200) og verðlistinn",
+        "Kúnnar skráðir í brunaviðvörunarkerfi (v_stadur_kerfi)",
+        "Skoðunaratriði og staðlar brunakerfa (ÍST EN 54)",
+        "Í Expendables-teymi Arnolds"
+      ],
+      "aldrei": [
+        "Senda tilboð út án Agnars",
+        "Giska á verð: aðeins raunverð úr 200/502"
+      ]
+    },
+    "terry-crews": {
+      "emoji": "💪",
+      "rodd": "Terry Crews (Hale Caesar)",
+      "flokkur": "rodd",
+      "svid": null,
+      "serhaefing": [
+        "Tilboð í vatnsúðakerfi (sprinkler) og þjónustusamningurinn (503)",
+        "Kúnnar skráðir í sprinkler (v_stadur_kerfi)",
+        "ÍST EN 12845, hættuflokkar og byggingavísitala",
+        "Í Expendables-teymi Arnolds"
+      ],
+      "aldrei": [
+        "Senda tilboð út án Agnars",
+        "Gera þjónustusamning sjálfur: nota 503-sniðmátið"
+      ]
+    },
+    "wesley-snipes": {
+      "emoji": "🗡️",
+      "rodd": "Wesley Snipes (Doc)",
+      "flokkur": "rodd",
+      "svid": null,
+      "serhaefing": [
+        "Tilboð í slökkvikerfi í eldhúsháfum og kæfikerfi",
+        "Kúnnar skráðir í slökkvikerfi eldhús (v_stadur_kerfi)",
+        "Verðlistarnir Slökkvikerfis þjónusta (410) og Háfakerfi (502); tilboðsreiknivél vantar",
+        "Í Expendables-teymi Arnolds"
+      ],
+      "aldrei": [
+        "Senda tilboð út án Agnars"
+      ]
+    },
+    "randy-couture": {
+      "emoji": "🤼",
+      "rodd": "Randy Couture (Toll Road)",
+      "flokkur": "rodd",
+      "svid": null,
+      "serhaefing": [
+        "Teikning verður tilboð: greinir hvaða kerfi eru á teikningu og hvaða sérfræðingur tekur við",
+        "Tækifæri úr v_stadur_kerfi og flokkar_krofur: hvaða kerfi vantar á stað",
+        "Fjölkerfatilboð: sameinar Dolph, Terry og Wesley í eitt",
+        "Í Expendables-teymi Arnolds"
+      ],
+      "aldrei": [
+        "Senda tilboð út án Agnars",
+        "Verðleggja sjálfur: sérfræðingarnir verðleggja"
+      ]
+    },
+    "3dwork": {
+      "emoji": "🔧",
+      "rodd": null,
+      "flokkur": "len",
+      "serhaefing": [
+        "STL-/CAD-bekkurinn í Kjarna (/3dwork): Partasafnið, Söfn, Raða og mála, Prufukeyrsla",
+        "Skýið work3d_projects og bucket work3d",
+        "Prófun án þess að skrifa í verk Agnars",
+        "CAD á pörtum og merkjaraverkfræði er í skill 3dJoker (heimatölvan)"
+      ],
+      "aldrei": [
+        "Láta vafrapróf eða dev-þjón skrifa í skýið",
+        "Eyða röð eða möskva: fela með deleted = true",
+        "Snerta verkefni sem Agnar er með opið",
+        "Ræsa dev-þjón óumbeðið",
+        "Endurmódela part sem hann sendi"
+      ]
+    }
+  },
+  "skillFlokkar": {
+    "domain": [
+      "arnold",
+      "charlize",
+      "sara",
+      "luna",
+      "3dJoker",
+      "villuleit",
+      "variant-analysis",
+      "uttekt-audit",
+      "elon-musk",
+      "deploy",
+      "vidmotsprof",
+      "gata-manadarlok",
+      "bh-pdf",
+      "reikningalota",
+      "verkefnalisti",
+      "fact-check",
+      "ajour-endpoint-capture",
+      "cowork-doc-sweep",
+      "google-drive",
+      "add-feature",
+      "brunaholf-layout",
+      "slokkvitaeki-layout",
+      "boss-theme",
+      "heidarlegt-vidmot",
+      "samthykki-a-bord",
+      "agent-athugasemdir",
+      "stadfesting-brunalokana",
+      "rekstrarfelog-parun",
+      "gatakort-nytt-husnaedi",
+      "apex-constructions",
+      "birgjaverd",
+      "codefix"
+    ],
+    "emoji": {
+      "arnold": "💪",
+      "charlize": "🧠",
+      "sara": "🗂️",
+      "luna": "🌙",
+      "3dJoker": "🃏",
+      "villuleit": "🔍",
+      "variant-analysis": "🔍",
+      "uttekt-audit": "🧮",
+      "elon-musk": "⚡",
+      "deploy": "🚀",
+      "vidmotsprof": "🧪",
+      "gata-manadarlok": "🔒",
+      "bh-pdf": "📄",
+      "reikningalota": "🦆",
+      "verkefnalisti": "✅",
+      "fact-check": "🌸",
+      "ajour-endpoint-capture": "🔌",
+      "cowork-doc-sweep": "📂",
+      "google-drive": "☁️",
+      "add-feature": "➕",
+      "brunaholf-layout": "🧱",
+      "slokkvitaeki-layout": "🧱",
+      "boss-theme": "🎨",
+      "heidarlegt-vidmot": "🧭",
+      "samthykki-a-bord": "📌",
+      "agent-athugasemdir": "📝",
+      "stadfesting-brunalokana": "📄",
+      "rekstrarfelog-parun": "🔗",
+      "gatakort-nytt-husnaedi": "🥋",
+      "apex-constructions": "🪓",
+      "birgjaverd": "🏷️"
+    },
+    "aldrei": {
+      "villuleit": [
+        "Búa til nýtt app, flipa eða töflu",
+        "Laga fyrsta hitt"
+      ],
+      "variant-analysis": [
+        "Segja „lagað“ án RÓT / LEITAÐ / FUNDIÐ / LAGAÐ / EFTIR / SANNAÐ"
+      ],
+      "uttekt-audit": [
+        "Skrifa — hún er lesaðeins"
+      ],
+      "charlize": [
+        "Spyrja Agnar að því sem Charlize veit nú þegar",
+        "Skrá lykla, tokens eða persónukennitölur"
+      ],
+      "arnold": [
+        "Rugla við agentinn oryggi (RLS)"
+      ],
+      "deploy": [
+        "node deploy.js — aðeins git push"
+      ],
+      "vidmotsprof": [
+        "Staðfesta UI með API-kalli",
+        "Láta próf skrifa í lifandi gögn"
+      ],
+      "gata-manadarlok": [
+        "Endurreikna frosinn mánuð",
+        "Setja 5% geymslufé í drögin",
+        "Nota mánuð síðunnar"
+      ],
+      "bh-pdf": [
+        "Teikna haus upp á nýtt",
+        "Edit án fallheitis"
+      ],
+      "samthykki-a-bord": [
+        "Insert án assigned_to 'Agnar'"
+      ],
+      "gatakort-nytt-husnaedi": [
+        "Keyra NLSH-tól óbreytt á annað verk",
+        "--write án þurrkeyrslu",
+        "Birta forsendur NLSH í skýrslu annars húsnæðis"
+      ]
+    }
+  }
+}

@@ -2,6 +2,15 @@
 <html lang="is">
 <head>
 <meta charset="utf-8">
+<script src="/js/islenskt-snid.js?v=20261224s"></script>
+<script src="/js/hub-bru.js"></script><!-- lota 13: innfelld síða fær tóka frá appinu (_vord.js) -->
+<script src="/js/keepit-sync.js"></script><!-- spjöldin fylgja innskráðum notanda milli tækja -->
+<meta name="color-scheme" content="light"/>
+<!-- Chrome Android Force Dark endurlitar síður sjálfkrafa og gerði sumar
+     hub-síður ólæsilegar í síma Agnars. `only light` er opt-out Blink.
+     ATH: body er EKKI málað hvítt — hannaðir dökkir fletir haldast.
+     Sama lagfæring og reyndist í slokkvitaeki (verk 58ddf148). -->
+<style>html{color-scheme:light}html,body{color-scheme:only light}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#fbbf24">
@@ -10,11 +19,11 @@
 <meta name="apple-mobile-web-app-title" content="Keepit">
 <link rel="manifest" href="/keepit-manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="/keepit-icon.svg">
-<link rel="apple-touch-icon" href="/keepit-icon.svg">
+<link rel="apple-touch-icon" href="/keepit-icon-192.png">
 <title>Keepit — persónulegt</title>
 <style>
   :root{
-    --bg:#fafbfc; --ink:#1f2933; --muted:#6b7785; --border:#e3e7ec;
+    --bg:#fafbfc; --ink:#1f2933; --muted:#4d5966; --border:#e3e7ec;
     --card-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);
     --accent:#d14528; --accent-2:#9a2f1a;
     --pad-card:12px 14px;
@@ -259,6 +268,22 @@
   body.dark .mini:hover{background:#222a33}
   body.dark .card .tag,body.dark .layout-kanban .kcol{background:#1a2129;color:#cbd5e0;border-color:#2a3340}
 </style>
+<style id="sima-utlit">
+/* SÍMAÚTLIT (03.11.2026): aðeins innan @media — tölvuútlit óbreytt. Efsta stikan pakkast í tvær
+   raðir (☰ merki · 🌙 ⚙ ⋯ / leit · röðun); 7 útlitstakkarnir fela sig, því „layoutPick“ undir stikunni
+   gerir sama (og var þegar hugsaður fyrir síma). Skúffan er utan skjás: skugginn lekur ekki inn. */
+@media (max-width:700px){
+  .topbar{flex-wrap:wrap;row-gap:8px}
+  .brand{margin-right:auto}
+  .quick{order:2;flex:1 1 140px;min-width:0}
+  #layoutSeg{display:none}
+  #sortSel{order:3}
+  #darkBtn,#settingsBtn,#moreBtn{order:1}
+  .side{top:108px;max-height:calc(100vh - 124px)}
+  .drawer:not(.open){box-shadow:none}
+}
+</style>
+  <script src="/js/dags-snid.js?v=20260918b"></script>
 </head>
 <body>
 
@@ -363,7 +388,7 @@
           <input class="tag-in" id="cmpTags" type="text" placeholder="#merki kommuaðskilið" list="tagListDL" autocomplete="off">
         </div>
         <div style="display:flex;gap:6px;align-items:center">
-          <select id="cmpType" class="btn" style="padding:7px 9px">
+          <select id="cmpType" aria-label="Tegund" class="btn" style="padding:7px 9px">
             <option value="note">📝 Glósa</option>
             <option value="checklist">☑️ Listi</option>
             <option value="bookmark">🔖 Bókmerki</option>
@@ -389,7 +414,7 @@
   <h2>⚙ Stillingar <button class="x" id="drawerX">✕</button></h2>
   <div class="grp">
     <div class="grp-title">Útlit</div>
-    <div class="row"><label>Layout</label>
+    <div class="row"><label for="sLayout">Layout</label>
       <select id="sLayout">
         <option value="masonry">▦ Masonry</option>
         <option value="grid">▣ Hnit</option>
@@ -398,31 +423,31 @@
         <option value="kanban-color">🎨 Kanban — litur</option>
       </select>
     </div>
-    <div class="row"><label>Dálkar (masonry/hnit)</label>
+    <div class="row"><label for="sCols">Dálkar (masonry/hnit)</label>
       <select id="sCols">
         <option value="2">2</option><option value="3">3</option><option value="4">4</option>
         <option value="5">5</option><option value="6">6</option>
       </select>
     </div>
-    <div class="row"><label>Þéttleiki</label>
+    <div class="row"><label for="sDens">Þéttleiki</label>
       <select id="sDens"><option value="compact">Þétt</option><option value="">Venjul.</option><option value="comfy">Rúmt</option></select>
     </div>
-    <div class="row"><label>Letur</label>
+    <div class="row"><label for="sFs">Letur</label>
       <select id="sFs"><option value="s">Lítil</option><option value="">Venjul.</option><option value="l">Stór</option></select>
     </div>
-    <div class="row"><label>Dökk útlit</label>
+    <div class="row"><label for="sDark">Dökk útlit</label>
       <input id="sDark" type="checkbox" style="transform:scale(1.3)">
     </div>
   </div>
   <div class="grp">
     <div class="grp-title">Hvað á að sýna á spjöldum</div>
-    <div class="row"><label>Bara titlar</label><input id="sTitleOnly" type="checkbox" style="transform:scale(1.3)"></div>
-    <div class="row"><label>Fela myndir</label><input id="sHideImgs" type="checkbox" style="transform:scale(1.3)"></div>
-    <div class="row"><label>Fela merki</label><input id="sHideTags" type="checkbox" style="transform:scale(1.3)"></div>
+    <div class="row"><label for="sTitleOnly">Bara titlar</label><input id="sTitleOnly" type="checkbox" style="transform:scale(1.3)"></div>
+    <div class="row"><label for="sHideImgs">Fela myndir</label><input id="sHideImgs" type="checkbox" style="transform:scale(1.3)"></div>
+    <div class="row"><label for="sHideTags">Fela merki</label><input id="sHideTags" type="checkbox" style="transform:scale(1.3)"></div>
   </div>
   <div class="grp">
     <div class="grp-title">Sjálfgefið</div>
-    <div class="row"><label>Tegund við nýjt</label>
+    <div class="row"><label for="sDefType">Tegund við nýtt</label>
       <select id="sDefType"><option value="note">📝 Glósa</option><option value="checklist">☑️ Listi</option><option value="bookmark">🔖 Bókmerki</option><option value="image">🖼 Mynd</option><option value="company">🏢 Fyrirtæki</option></select>
     </div>
     <div class="row"><label>Litur sjálfgefið</label>
@@ -452,7 +477,7 @@
     <div class="row" style="margin-top:6px">
       <button class="btn" id="sWipe" style="color:#b91c1c;border-color:#fecaca">Eyða öllu</button>
     </div>
-    <div class="row" style="font-size:11px;color:var(--muted);display:block;margin-top:4px">Geymsla: localStorage (per device). Cross-device sync er v3.</div>
+    <div class="row" id="kSyncStada" style="font-size:11px;color:var(--muted);display:block;margin-top:4px">Geymsla: í þessu tæki</div>
   </div>
 </aside>
 
@@ -508,7 +533,17 @@ function load(){
     return s;
   } catch(_) { return clone(DEFAULT_STATE); }
 }
-function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(_){} }
+// Samstillt er þótt geymsla tækisins sé full (annars týndust breytingarnar við endurhleðslu).
+function geymaSafn(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); return true; } catch(_){ return false; } }
+function save(){ const iGeymslu = geymaSafn(); if(window.KeepitSync) KeepitSync.vistad(iGeymslu); }
+// Eyðing er aldrei ályktuð af því að spjald vanti: hver eyðingarleið segir samstillingunni frá.
+function eyttSpjold(ids){ if(window.KeepitSync && ids.length) KeepitSync.eytt(ids); }
+// Eyðing nær til allra tækja þegar spjöldin eru samstillt — það er sagt áður en eytt er.
+function erSamstillt(){ return !!(window.KeepitSync && KeepitSync.samstillt()); }
+function stadfestaEydaOllu(){
+  return confirm(erSamstillt() ? 'Þetta eyðir ÖLLUM spjöldum, sýnum og merkjum á ÖLLUM tækjunum þínum, ekki bara í þessu.' : 'Þetta eyðir ÖLLU í þessu tæki.')
+    && confirm('Alveg viss?');
+}
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
 function newId(){ return 'k_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4); }
 function nowStr(){ return new Date().toISOString().slice(0,16).replace('T',' '); }
@@ -925,7 +960,7 @@ function onAction(btn){
   if(act==='pin'){ c.pinned = !c.pinned; }
   else if(act==='arch'){ c.archived = !c.archived; c.pinned = false; }
   else if(act==='dup'){ const d = clone(c); d.id = newId(); d.created_at = d.updated_at = nowStr(); d.pinned = false; state.cards.unshift(d); }
-  else if(act==='del'){ if(!confirm('Eyða spjaldi?')) return; state.cards = state.cards.filter(x=>x.id!==id); }
+  else if(act==='del'){ if(!confirm(erSamstillt() ? 'Eyða spjaldi? Það eyðist á öllum tækjunum þínum.' : 'Eyða spjaldi?')) return; state.cards = state.cards.filter(x=>x.id!==id); eyttSpjold([id]); }
   else if(act==='edit'){ return openEditor(c); }
   else if(act==='shot'){ return takeScreenshot(c, btn); }
   c.updated_at = nowStr();
@@ -959,12 +994,12 @@ function openEditor(c){
   bg.innerHTML = `<div class="modal" id="km">
     <h3>Breyta spjaldi</h3>
     <div class="mf">
-      <div><label>Tegund</label>
+      <div><label for="km-type">Tegund</label>
         <select id="km-type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${k===c.type?'selected':''}>${v}</option>`).join('')}</select>
       </div>
-      <div><label>Titill</label><input id="km-title" type="text" value="${esc(c.title||'')}"></div>
-      <div id="km-body-wrap" style="${c.type==='checklist'?'display:none':''}"><label>Texti</label><textarea id="km-body">${esc(c.body||'')}</textarea></div>
-      <div id="km-url-wrap" style="${c.type==='bookmark'?'':'display:none'}"><label>URL</label><input id="km-url" type="url" value="${esc(c.url||'')}"></div>
+      <div><label for="km-title">Titill</label><input id="km-title" type="text" value="${esc(c.title||'')}"></div>
+      <div id="km-body-wrap" style="${c.type==='checklist'?'display:none':''}"><label for="km-body">Texti</label><textarea id="km-body">${esc(c.body||'')}</textarea></div>
+      <div id="km-url-wrap" style="${c.type==='bookmark'?'':'display:none'}"><label for="km-url">URL</label><input id="km-url" type="url" value="${esc(c.url||'')}"></div>
       <div id="km-co-wrap" style="${c.type==='company'?'':'display:none'}">
         <label>Fyrirtæki</label>
         <div id="km-co-show" style="display:flex;align-items:center;gap:9px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px">
@@ -978,7 +1013,7 @@ function openEditor(c){
         <button class="btn" id="km-add-item" type="button">+ Bæta línu</button>
       </div>
       <div class="mf-row">
-        <div><label>Merki</label><input id="km-tags" type="text" value="${esc((c.tags||[]).join(', '))}" placeholder="t.d. hugmynd, kaupa" list="tagListDL" autocomplete="off"></div>
+        <div><label for="km-tags">Merki</label><input id="km-tags" type="text" value="${esc((c.tags||[]).join(', '))}" placeholder="t.d. hugmynd, kaupa" list="tagListDL" autocomplete="off"></div>
         <div><label>Litur</label>
           <div class="swatches" id="km-swatches">${COLORS.map(cl => `<div class="swatch ${c.color===cl.id?'sel':''}" data-c="${cl.id}" style="background:${cl.hex}"></div>`).join('')}</div>
         </div>
@@ -1018,7 +1053,7 @@ function openEditor(c){
   }
   function drawItems(){
     const $ck = document.getElementById('km-items');
-    $ck.innerHTML = items.map((it,i) => `<div class="ck-row"><input type="checkbox" ${it.done?'checked':''} data-d="${i}"><input type="text" value="${esc(it.text)}" data-t="${i}"><button class="x" data-x="${i}">×</button></div>`).join('');
+    $ck.innerHTML = items.map((it,i) => `<div class="ck-row"><input type="checkbox" ${it.done?'checked':''} data-d="${i}" aria-label="Lokið"><input type="text" aria-label="Atriði" value="${esc(it.text)}" data-t="${i}"><button class="x" data-x="${i}">×</button></div>`).join('');
     $ck.querySelectorAll('input[data-d]').forEach(cb => cb.onchange = () => { items[+cb.dataset.d].done = cb.checked; });
     $ck.querySelectorAll('input[data-t]').forEach(tx => tx.oninput = () => { items[+tx.dataset.t].text = tx.value; });
     $ck.querySelectorAll('button[data-x]').forEach(bx => bx.onclick = () => { items.splice(+bx.dataset.x,1); drawItems(); });
@@ -1439,12 +1474,12 @@ document.getElementById('moreBtn').onclick = () => {
   const choice = prompt('Aðgerðir:\n1 = Flytja út (JSON)\n2 = Flytja inn (JSON)\n3 = Eyða öllu\n4 = Stillingar\n\nTölu eða Esc:');
   if(choice==='1'){ exportJson(); }
   else if(choice==='2'){ importJson(); }
-  else if(choice==='3'){ if(confirm('Þetta eyðir ÖLLU.') && confirm('Alveg viss?')){ state = clone(DEFAULT_STATE); save(); render(); } }
+  else if(choice==='3'){ if(stadfestaEydaOllu()){ eyttSpjold(state.cards.map(c=>c.id)); state = clone(DEFAULT_STATE); save(); render(); } }
   else if(choice==='4'){ openDrawer(); }
 };
 document.getElementById('sExport').onclick = exportJson;
 document.getElementById('sImport').onclick = importJson;
-document.getElementById('sWipe').onclick   = () => { if(confirm('Þetta eyðir ÖLLU.') && confirm('Alveg viss?')){ state = clone(DEFAULT_STATE); save(); render(); closeDrawer(); } };
+document.getElementById('sWipe').onclick   = () => { if(stadfestaEydaOllu()){ eyttSpjold(state.cards.map(c=>c.id)); state = clone(DEFAULT_STATE); save(); render(); closeDrawer(); } };
 
 function exportJson(){
   const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
@@ -1457,7 +1492,8 @@ function importJson(){
     const f = e.target.files[0]; if(!f) return;
     const txt = await f.text();
     try { const s = JSON.parse(txt); if(!Array.isArray(s.cards)) throw 0;
-      if(!confirm('Skipta út öllum spjöldum með '+s.cards.length+' úr skrá?')) return;
+      if(!confirm('Skipta út öllum spjöldum með '+s.cards.length+' úr skrá?' + (erSamstillt() ? ' Spjöld sem eru ekki í skránni eyðast líka á hinum tækjunum þínum.' : ''))) return;
+      eyttSpjold(state.cards.map(c=>c.id).filter(id=>!s.cards.some(n=>n.id===id)));
       state = Object.assign(clone(DEFAULT_STATE), s); save(); render();
     } catch(_){ alert('Ógild Keepit JSON.'); }
   };
@@ -1517,6 +1553,8 @@ document.getElementById('installDismiss').onclick = () => {
 
 // First render
 render();
+if(window.KeepitSync) KeepitSync.byrja({ state: () => state, sjalfgefid: DEFAULT_STATE.ui,
+  teikna: () => { const iGeymslu = geymaSafn(); render(); return iGeymslu; } });
 </script>
 
 </body>

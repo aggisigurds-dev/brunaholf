@@ -11,6 +11,10 @@
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+// 31.10.2026 (úttekt): persónulega pósthólfið er utan kerfisins (Agnar 11.09.2026 „já eyða öllu tengt aggisigurds@gmail.com";
+// svarstöð: „aggisigurds@gmail.com er aldrei notað"). Þetta fall svarar án innskráningar, og 23.922 gamlar raðir úr hólfinu
+// liggja enn í email_digest — þær fengust með ?account=… eða komu með þegar account var tómt. Sama regla og postleit.js.
+const PERSONULEGT = 'aggisigurds@gmail.com';
 
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return resp(204, '', cors());
@@ -19,6 +23,7 @@ exports.handler = async (event) => {
 
   const p = event.queryStringParameters || {};
   const account = (p.account || '').trim();
+  if (account.toLowerCase() === PERSONULEGT) return json(400, { error: 'Þetta pósthólf er ekki hluti af Pósthólfinu.' });
   const label = (p.label || '').trim();
   const onlyStarred = p.starred === '1' || p.starred === 'true';
   const status = (p.status || '').trim().toLowerCase();
@@ -29,6 +34,7 @@ exports.handler = async (event) => {
   const parts = [
     'select=id,account,folder,sender_name,sender_email,subject,snippet,is_question,has_attachment,attachment_names,received_at,gmail_labels,starred',
     'folder=neq.SENT',
+    `account=not.ilike.${encodeURIComponent(PERSONULEGT)}`,
     'or=(starred.eq.true,gmail_labels.neq.[])',
     `limit=${limit}`,
     'order=received_at.desc.nullslast',
@@ -42,10 +48,15 @@ exports.handler = async (event) => {
   }
 
   try {
+    // 21.09.2026 (úttekt): villusvar frá email_digest (hlutur, ekki fylki) varð að „200 + tómt pósthólf".
+    // Nú er r.ok athugað og villan merkt upstream → 502 í catch að neðan.
     const [emails, actions] = await Promise.all([
       fetch(`${SUPABASE_URL}/rest/v1/email_digest?${parts.join('&')}`, {
         headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
-      }).then(r => r.json()),
+      }).then(async r => {
+        if (!r.ok) { const e = new Error('email_digest: ' + r.status + ' ' + (await r.text()).slice(0, 200)); e.upstream = true; throw e; }
+        return r.json();
+      }),
       fetch(`${SUPABASE_URL}/rest/v1/email_actions?select=*&limit=3000`, {
         headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
       }).then(r => r.json()),
@@ -82,7 +93,7 @@ exports.handler = async (event) => {
 
     return json(200, { count: rows.length, starred_count, label_counts, rows });
   } catch (e) {
-    return json(500, { error: e.message || String(e) });
+    return json(e && e.upstream ? 502 : 500, { error: e.message || String(e) });
   }
 };
 
@@ -91,3 +102,6 @@ function cors() {
 }
 function json(statusCode, payload) { return resp(statusCode, JSON.stringify(payload), { 'content-type': 'application/json', ...cors() }); }
 function resp(statusCode, body, headers) { return { statusCode, headers, body }; }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'postholf' }); }

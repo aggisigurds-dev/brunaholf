@@ -25,23 +25,9 @@ const NLSH_AJOUR = 'NLSH 5-6. hæð';
 const NLSH_TIMAVERA = ['Landsspitalinn', 'Landsspítalinn', 'NLSH 5-6. hæð', 'NLSH 5-6 hæð'];
 
 // Contract verkliðir: rate per heild (m. vsk) + target Fjöldi (budgeted stakar).
-const VERK = [
-  { verk_nr: '2.1',  label: 'Ø20-34 plaströr',                rate: 7166,  target: 600,  test: /plast.*20-34/i },
-  { verk_nr: '2.2',  label: '(35-50) plaströr m eldv. kraga', rate: 19532, target: 600,  test: /plast.*35-50/i },
-  { verk_nr: '2.3',  label: 'Ø75-100 plaströr',               rate: 23720, target: 100,  test: /plast.*75-100/i },
-  { verk_nr: '2.4',  label: 'Ø15-35 stálrör',                 rate: 7166,  target: 800,  test: /st[áa]l.*15-35/i },
-  { verk_nr: '2.5',  label: 'Ø40-50 stálrör',                 rate: 7366,  target: 1100, test: /st[áa]l.*40-50/i },
-  { verk_nr: '2.6',  label: 'Ø75-110 stálrör',                rate: 7566,  target: 350,  test: /st[áa]l.*75-110/i },
-  { verk_nr: '2.7',  label: 'Ø110-160 stálrör',               rate: 8066,  target: 100,  test: /st[áa]l.*110-160/i },
-  { verk_nr: '2.8',  label: 'Ø125-160 loftstokkar',           rate: 11532, target: 600,  test: /loft.*125-160/i },
-  { verk_nr: '2.9',  label: 'Ø200-315 loftstokkar',           rate: 23064, target: 600,  test: /loft.*200-315/i },
-  { verk_nr: '2.10', label: 'Ø400-630 loftstokkar',           rate: 46128, target: 109,  test: /loft.*400-630/i },
-  { verk_nr: '2.11', label: 'Frágangur raufa m. stokkum (m)', rate: 11532, target: 102,  test: /^raufar/i },
-  { verk_nr: '1.1',  label: 'Ø100-150 Gólf/Hæðarskil',        rate: 38806, target: 50,   test: /g[óo]lf.*100-150/i },
-  { verk_nr: '1.2',  label: 'Ø160-200 Gólf/Hæðarskil',        rate: 56224, target: 100,  test: /g[óo]lf.*160-200/i, full: true },
-  { verk_nr: '1.3',  label: 'Ø210-300 Gólf/Hæðarskil',        rate: 65116, target: 25,   test: /g[óo]lf.*210-300/i, full: true },
-  { verk_nr: '3.1',  label: 'Rafmagnsraufar',                 rate: 9766,  target: 768,  test: /^raf/i },
-];
+// VERK (verð, target, full, kortlagning) er EIN tafla í nlsh-uppgjor.js — afritið sem
+// var hér (með full á 1.3 án rökstuðnings) er farið. Sjá sönnun reglunnar þar.
+const { VERK, studull } = require('./nlsh-uppgjor.js');
 
 // Staff number → display name. Tímavera first-name(s) → number for joining hours.
 const STAFF = {
@@ -74,6 +60,9 @@ const STAFF = {
   29: { name: 'Hamdja Kamara',              tv: ['kamara', 'hamdja'] },
   30: { name: 'Marius',                     tv: ['marius'] },
   31: { name: 'Hákon Baldvinsson',          tv: ['hákon', 'hakon'] },
+  // 36 og 40 staðfest af Agnari 27.11.2026 (pöruð við Tímaveru 26.11: 8/9 og 15/15 skráningardagar). Sama og skr_starfsmenn í Kjarna.
+  36: { name: 'Haddó',                      tv: ['haddó', 'haddo'] },
+  40: { name: 'Rui Armando',                tv: ['rui armando', 'rui'] },
 };
 function nrForEmployee(emp) {
   const e = String(emp || '').trim().toLowerCase();
@@ -113,11 +102,11 @@ exports.handler = async (event) => {
 
   let ajour, hours, overrides;
   try {
-    let q = `select=serial_number,category_group,category,checked_date,execution_date,registration_status&project_name=eq.${encodeURIComponent(NLSH_AJOUR)}`;
+    let q = `select=serial_number,category_group,category,checked_date,execution_date,registration_status&project_name=eq.${encodeURIComponent(NLSH_AJOUR)}&order=serial_number.asc,project_name.asc,checklist_item.asc`;   // sýnin á ekkert id; þessir þrír dálkar eru einkvæmir saman
     if (onlyDone) q += `&registration_status=eq.Done`;
-    ajour = await fetchAll('ajour_registrations', q);
+    ajour = await fetchAll('skr_hub_skraningar', q);
     const tvIn = NLSH_TIMAVERA.map(n => `"${n}"`).join(',');
-    hours = await fetchAll('timavera_entries', `select=date,hours,employee,project&project=in.(${tvIn})`);
+    hours = await fetchAll('timavera_entries', `select=date,hours,employee,project&project=in.(${tvIn})&order=id.asc`);
     overrides = await fetchVerkOverrides();
   } catch (e) { return json(502, { error: e.message }); }
 
@@ -140,16 +129,18 @@ exports.handler = async (event) => {
 
   // ---- byVerk (cumulative contract status) ----
   const verkAgg = new Map(); // verk_nr -> stakar
+  const verkHeil = new Map(); // verk_nr -> heilar (stuðull mánaðarins per skráningu — gildisdagar í VERK)
   let unmappedStakar = 0;
-  for (const { group } of serialInfo.values()) {
+  for (const { group, date } of serialInfo.values()) {
     const v = verkOf(group);
     if (!v) { unmappedStakar++; continue; }
     verkAgg.set(v.verk_nr, (verkAgg.get(v.verk_nr) || 0) + 1);
+    verkHeil.set(v.verk_nr, (verkHeil.get(v.verk_nr) || 0) + studull(v, monthOf(date)));
   }
   const byVerk = VERK.map(v => {
     const override = overrides[v.verk_nr] || 0;
     const stakar = (verkAgg.get(v.verk_nr) || 0) + override;
-    const heilar = v.full ? stakar : stakar / 2;
+    const heilar = (verkHeil.get(v.verk_nr) || 0) + override * studull(v, null);
     // Samningsmarkmiðið (target) er PER TÍMABIL — þegar búið fer yfir það þýðir
     // það að nýtt tímabil er hafið, ekki að markmiðið sé "yfirfyllt" að eilífu.
     // Sýna þrepað markmið (target × tier) og % miðað við ÞAÐ (ósk Agnars:
@@ -166,9 +157,9 @@ exports.handler = async (event) => {
   const totalHoles = serialInfo.size;
 
   // ---- amount for a single serial (its share of revenue) ----
-  function serialAmount(group) {
+  function serialAmount(group, ym) {
     const v = verkOf(group); if (!v) return 0;
-    return (v.full ? 1 : 0.5) * v.rate; // 1 staka = (full?1:0.5) heild × rate
+    return studull(v, ym) * v.rate; // 1 staka = (1 eða 0,5) heild × rate — gildisdagar í VERK
   }
 
   // ---- byMonth (holes + revenue + hours) ----
@@ -176,7 +167,7 @@ exports.handler = async (event) => {
   for (const { group, date } of serialInfo.values()) {
     const ym = monthOf(date); if (!ym) continue;
     (months[ym] || (months[ym] = { holes: 0, revenue: 0 }));
-    months[ym].holes++; months[ym].revenue += serialAmount(group);
+    months[ym].holes++; months[ym].revenue += serialAmount(group, ym);
   }
   const hoursByMonth = {}, hoursByWeek = {}, hoursByNr = {};
   for (const h of hours) {
@@ -199,7 +190,7 @@ exports.handler = async (event) => {
   for (const { group, date } of serialInfo.values()) {
     if (!date) continue; const wk = isoWeek(date);
     (weeks[wk] || (weeks[wk] = { holes: 0, revenue: 0 }));
-    weeks[wk].holes++; weeks[wk].revenue += serialAmount(group);
+    weeks[wk].holes++; weeks[wk].revenue += serialAmount(group, monthOf(date));
   }
   const allWeeks = [...new Set([...Object.keys(weeks), ...Object.keys(hoursByWeek)])].sort();
   let cumH = 0, cumR = 0;
@@ -221,7 +212,7 @@ exports.handler = async (event) => {
     if (!date) continue;
     const d = String(date).slice(0, 10);
     dayHoles[d] = (dayHoles[d] || 0) + 1;
-    dayRev[d] = (dayRev[d] || 0) + serialAmount(group);
+    dayRev[d] = (dayRev[d] || 0) + serialAmount(group, monthOf(d));
   }
   const [dayFrom, dayTo] = dayRangeBounds(qs.range);
   const byDay = [];
@@ -366,3 +357,15 @@ async function fetchAll(table, qs) {
 function cors() { return { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' }; }
 function json(s, p) { return resp(s, JSON.stringify(p), { 'content-type': 'application/json', ...cors() }); }
 function resp(statusCode, body, headers) { return { statusCode, headers, body }; }
+
+// 2026-09-10 (Agnar: „ad eg geti valid starfsmannanumer, td Hamza og sed hvad
+// hann er ad klara, byrja a morgum gotum per dag sidustu td 30 daga"):
+// nlsh-starfsmadur.js svarar their spurningu og THARF somu kortlagningu.
+// Hun er flutt ut hedan fremur en afritud - skrain sjalf ber vidvorun um afrit
+// af VERK sem rak i sundur (full a 1.3 an rokstudnings). Ein tafla, einn stadur.
+exports.STAFF = STAFF;
+exports.nrForEmployee = nrForEmployee;
+exports.nrFromCategory = nrFromCategory;
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'nlsh-dashboard' }); }

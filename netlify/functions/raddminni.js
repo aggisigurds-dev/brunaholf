@@ -29,6 +29,7 @@ const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const ANTHROPIC = process.env.ANTHROPIC_API_KEY;
 const BUCKET = 'raddminni';
+const encPath = (p) => p.split('/').map(encodeURIComponent).join('/');
 
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return resp(204, '', cors());
@@ -65,7 +66,7 @@ async function vista(b) {
     const d = new Date();
     audio_path = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}/` +
       `${d.toISOString().replace(/[:.]/g, '-')}.webm`;
-    const up = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${encodeURI(audio_path)}`, {
+    const up = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${encPath(audio_path)}`, {
       method: 'POST',
       headers: {
         apikey: SUPABASE_KEY, authorization: `Bearer ${SUPABASE_KEY}`,
@@ -76,22 +77,30 @@ async function vista(b) {
     if (!up.ok) { audio_path = null; }   // hljóðið tapaðist — textinn heldur samt áfram
   }
 
-  // 2) Claude les textann og segir hvað þetta er.
-  const skilningur = texti ? await skilja(texti) : {};
-
-  // 3) Skrá punktinn.
+  // 2) SKRÁ PUNKTINN FYRST (21.09.2026, úttekt): áður var hann skráður EFTIR AI-kallið. Hangi það kall lengur en
+  //    fallið lifir deyr fallið — og textinn með, þótt hljóðið sæti munaðarlaust í fötunni. Nú er textinn kominn í
+  //    töfluna (óflokkaður) áður en nokkuð annað gerist; flokkunin bætist við á eftir og má bregðast.
   const row = {
     texti: texti || null, audio_path,
     seconds: Number.isFinite(b.seconds) ? Math.round(b.seconds) : null,
-    flokkur: skilningur.flokkur || null,
-    titill: skilningur.titill || null,
-    samantekt: skilningur.samantekt || null,
-    fyrirtaeki: skilningur.fyrirtaeki || null,
     notandi: b.notandi ? String(b.notandi).slice(0, 60) : null,
   };
   const ins = await sbPost('raddminni', row);
   if (!ins.ok) return json(500, { error: 'Vistun féll: ' + (await ins.text()).slice(0, 200) });
   const [skrad] = await ins.json();
+
+  // 3) Claude les textann og segir hvað þetta er — og flokkunin er skrifuð á punktinn sem þegar er til.
+  const skilningur = texti ? await skilja(texti) : {};
+  const flokkun = {
+    flokkur: skilningur.flokkur || null,
+    titill: skilningur.titill || null,
+    samantekt: skilningur.samantekt || null,
+    fyrirtaeki: skilningur.fyrirtaeki || null,
+  };
+  if (flokkun.flokkur || flokkun.titill || flokkun.samantekt || flokkun.fyrirtaeki) {
+    try { const p = await sbPatch(`raddminni?id=eq.${skrad.id}`, flokkun); if (p && p.ok) Object.assign(skrad, flokkun); }
+    catch (_) { /* punkturinn er vistaður; óflokkaður punktur sést í yfirferð */ }
+  }
 
   // 4) VERKEFNI fara sjálfkrafa á Verkefnalistann — hitt bíður yfirferðar
   //    (það á ekki að fylla listann af hugleiðingum).
@@ -124,6 +133,10 @@ async function skilja(texti) {
         model: 'claude-opus-4-7', max_tokens: 400, system: kerfi,
         messages: [{ role: 'user', content: texti.slice(0, 4000) }],
       }),
+      // 21.09.2026 (úttekt): 20 s þak á AI-kallið. Punkturinn er vistaður EFTIR þetta kall — hangandi kall
+      // skilar nú {} (óflokkað) og punkturinn vistast samt, í stað þess að fallið deyi með óvistaðan punkt.
+      // AbortError lendir í catch hér að neðan.
+      signal: AbortSignal.timeout(20000),
     });
     const j = await r.json();
     const t = ((j.content || []).map(c => c.text || '').join('') || '').trim();
@@ -196,6 +209,8 @@ async function spyrja(b) {
         model: 'claude-opus-4-7', max_tokens: 350, system: kerfi,
         messages: [{ role: 'user', content: 'SAMHENGI:\n' + samhengi + '\n\nSPURNING:\n' + q }],
       }),
+      // 21.09.2026 (úttekt): 20 s þak — AbortError verður 502 JSON í catch hér að neðan.
+      signal: AbortSignal.timeout(20000),
     });
     const j = await r.json();
     const svar = ((j.content || []).map(c => c.text || '').join('') || '').trim();
@@ -226,8 +241,16 @@ async function finnaFelag(q) {
   // Nöfnin eru sótt í einu lagi og fold-uð hér — PostgREST getur ekki fellt
   // broddstafi sjálft. ~1.400 raðir, geymt í 5 mín milli kalla.
   if (!_felagsCache || Date.now() - _felagsTs > 300000) {
-    _felagsCache = await sbGet('fyrirtaeki?select=nafn,kennitala,heimilisfang,er_i_thjonustu,athugasemdir' +
-      '&deleted_at=is.null&limit=2000') || [];
+    // 10.11.2026: eitt kall með `limit=2000` skilaði 1000 af 1.284 (PostgREST-þak), svo félag utan þeirra fannst
+    // aldrei eftir nafni. Flett 1000 í senn með fastri röð.
+    const oll = [];
+    for (let fra = 0; fra < 20000; fra += 1000) {
+      const sida = await sbGet('fyrirtaeki?select=nafn,kennitala,heimilisfang,er_i_thjonustu,athugasemdir' +
+        '&deleted_at=is.null&order=id&limit=1000&offset=' + fra) || [];
+      oll.push(...sida);
+      if (sida.length < 1000) break;
+    }
+    _felagsCache = oll;
     _felagsTs = Date.now();
   }
   // ÍSLENSK BEYGING: þú segir „segðu mér frá Heimaleigu" en félagið heitir
@@ -279,7 +302,7 @@ async function lista(p) {
   const med = await Promise.all((rows || []).map(async r => {
     if (!r.audio_path) return r;
     try {
-      const s = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/${BUCKET}/${encodeURI(r.audio_path)}`, {
+      const s = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/${BUCKET}/${encPath(r.audio_path)}`, {
         method: 'POST',
         headers: { apikey: SUPABASE_KEY, authorization: `Bearer ${SUPABASE_KEY}`, 'content-type': 'application/json' },
         body: JSON.stringify({ expiresIn: 3600 }),
@@ -335,3 +358,6 @@ function json(code, obj) {
   return resp(code, JSON.stringify(obj), Object.assign(
     { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, cors()));
 }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'raddminni' }); }

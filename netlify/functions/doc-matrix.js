@@ -3,7 +3,7 @@
 // Returns one row per service-customer base with per-year counts +
 // drive_file_ids per doc_type so the UI can show ✓ / ⚠ N / — cells.
 //
-//   GET /api/doc-matrix[?from=2023&to=2026]
+//   GET /api/doc-matrix[?from=2023&to=<ár>]   (to: sjálfgefið árið í ár)
 //
 // Response shape:
 //   {
@@ -30,7 +30,8 @@ exports.handler = async (event) => {
 
   const p = event.queryStringParameters || {};
   const from = Math.max(2018, parseInt(p.from || '2023', 10) || 2023);
-  const to = Math.min(2030, parseInt(p.to || '2026', 10) || 2026);
+  const nuAr = new Date().getFullYear();
+  const to = Math.min(Math.max(2030, nuAr), parseInt(p.to, 10) || nuAr);
   const years = [];
   for (let y = from; y <= to; y++) years.push(y);
 
@@ -38,10 +39,16 @@ exports.handler = async (event) => {
 
   try {
     // Pull every relevant customer base (service customers + anyone with docs).
-    const bases = await fetchAll(
-      'customers_base',
-      `select=id,nafn,kennitala,er_i_thjonustu&order=er_i_thjonustu.desc.nullslast,nafn.asc`
-    );
+    // „Í þjónustu" er ekki dálkur á customers_base (03.11.2026: dálkurinn er ekki til og
+    // fyrirspurnin skilaði 500) — hún er leidd af stöðunum, eins og customer.js gerir.
+    const [baseRows, sites] = await Promise.all([
+      fetchAll('customers_base', `select=id,nafn,kennitala&order=nafn.asc,id.asc`),
+      fetchAll('fyrirtaeki', `select=customer_base_id&er_i_thjonustu=eq.true&deleted_at=is.null&customer_base_id=not.is.null`),
+    ]);
+    const iThjonustu = new Set(sites.map(s => s.customer_base_id));
+    const bases = baseRows
+      .map(b => ({ ...b, er_i_thjonustu: iThjonustu.has(b.id) }))
+      .sort((a, b) => (b.er_i_thjonustu - a.er_i_thjonustu) || String(a.nafn || '').localeCompare(String(b.nafn || ''), 'is'));
 
     // Pull all docs in window.
     const docs = await fetchAll(
@@ -115,3 +122,6 @@ function cors() {
 }
 function json(s, p) { return resp(s, JSON.stringify(p), { 'content-type': 'application/json', ...cors() }); }
 function resp(statusCode, body, headers) { return { statusCode, headers, body }; }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'doc-matrix' }); }

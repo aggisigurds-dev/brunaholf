@@ -44,9 +44,11 @@ async function handleGet() {
 
   // Attach the latest run per job (one tiny query each — the job list is small).
   for (const j of jobs) {
+    // 21.09.2026 (úttekt): last_run=null þýðir „aldrei keyrt". Ef keyrslusagan LAS EKKI er það annað mál —
+    // þá fylgir last_run_error:true svo viðmótið geti sagt „gat ekki lesið" í stað „aldrei keyrt".
     try {
       j.last_run = await latestRun(j.name);
-    } catch (_) { j.last_run = null; }
+    } catch (e) { j.last_run = null; j.last_run_error = true; j.last_run_error_detail = String(e && e.message || e).slice(0, 200); }
   }
   return json(200, { generated_at: new Date().toISOString(), jobs });
 }
@@ -161,3 +163,6 @@ async function fetchAll(table, qs) {
 function cors() { return { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' }; }
 function json(s, p) { return resp(s, JSON.stringify(p), { 'content-type': 'application/json', ...cors() }); }
 function resp(statusCode, body, headers) { return { statusCode, headers, body }; }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'automations' }); }

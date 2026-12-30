@@ -2,141 +2,151 @@
 <html lang="is">
 <head>
 <meta charset="utf-8">
+<script src="/js/islenskt-snid.js?v=20261224s"></script>
+<script src="/js/hub-bru.js"></script><!-- lota 13: innfelld síða fær tóka frá appinu (_vord.js) -->
+<meta name="color-scheme" content="light"/>
+<!-- Chrome Android Force Dark endurlitar síður sjálfkrafa og gerði sumar
+     hub-síður ólæsilegar í síma Agnars. `only light` er opt-out Blink.
+     ATH: body er EKKI málað hvítt — hannaðir dökkir fletir haldast.
+     Sama lagfæring og reyndist í slokkvitaeki (verk 58ddf148). -->
+<style>html{color-scheme:light}html,body{color-scheme:only light}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>🧰 Skjala-multitool — Brunahólf</title>
 <style>
-  :root{ --ink:#0f172a; --sub:#64748b; --line:#e2e8f0; --indigo:#4f46e5; --bg:#f1f5f9; }
+  :root{ --ink:var(--blue-deep); --sub:var(--blue); --line:var(--blue-bg); --indigo:var(--blue); --bg:var(--blue-bg); }
   *{ box-sizing:border-box; }
   html,body{ margin:0; height:100%; }
   body{ font-family:'Space Grotesk',system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:var(--ink); background:var(--bg); }
-  a{ color:#1d4ed8; }
-  .top{ background:#0b1220; color:#fff; padding:12px 18px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
-  .top h1{ font-size:17px; margin:0; font-weight:800; letter-spacing:.2px; }
-  .top .badge{ background:#e0e7ff; color:#3730a3; font-size:11px; font-weight:800; padding:3px 9px; border-radius:99px; }
+  a{ color:var(--blue); }
+  .top{ background:#161513; color:#fff; padding:12px 18px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .top h1{ font-size:17px; margin:0; font-weight:800; letter-spacing:.2px; color:var(--on-dark); text-shadow:none; }
+  .top .badge{ background:var(--blue-bg); color:var(--blue-deep); font-size:11px; font-weight:800; padding:3px 9px; border-radius:99px; }
   .top .src{ display:flex; gap:8px; align-items:center; flex:1; min-width:280px; }
   .top input.mono{ font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px; }
   input,button,select{ font-family:inherit; }
-  input{ border:1px solid #334155; background:#0f172a; color:#e5eefb; border-radius:8px; padding:8px 10px; height:38px; }
+  input{ border:1px solid #3a3732; background:#1c1b18; color:#e5eefb; border-radius:8px; padding:8px 10px; height:38px; }
   .top input{ flex:1; min-width:180px; }
-  .btn{ border:1px solid rgba(0,0,0,.15); background:#fff; color:#1e293b; padding:9px 15px; border-radius:9px; font-weight:700; cursor:pointer; font-size:13px; }
+  @media (max-width:900px){ .top .src{ flex-wrap:wrap; flex-basis:100%; min-width:0; } .top .src input{ min-width:0; flex:1 1 180px; } .top .src .btn{ white-space:nowrap; } }
+  .btn{ border:1px solid rgba(0,0,0,.15); background:#fff; color:#2a2823; padding:9px 15px; border-radius:9px; font-weight:700; cursor:pointer; font-size:13px; }
   .btn:disabled{ opacity:.5; cursor:default; }
   .btn.primary{ background:linear-gradient(180deg,#4f46e5,#4338ca); color:#fff; border-color:rgba(0,0,0,.2); }
   .btn.sm{ padding:6px 10px; font-size:12px; }
   .muted{ color:var(--sub); font-size:12.5px; }
+  #setsum{ color:var(--blue-deep); }
   /* two-pane full-height */
   .wrap{ display:grid; grid-template-columns: minmax(520px, 1.25fr) minmax(380px, 1fr); gap:0; height:calc(100vh - 58px); }
   @media(max-width:900px){ .wrap{ grid-template-columns:1fr; height:auto; } }
   .pane{ overflow:auto; padding:16px 18px; }
   .pane.left{ border-right:1px solid var(--line); background:#fff; }
-  .pane.right{ background:#0b1220; padding:0; display:flex; flex-direction:column; }
+  .pane.right{ background:#161513; padding:0; display:flex; flex-direction:column; }
   @media(max-width:900px){ .pane{ height:auto; } .pane.right{ height:70vh; } }
   /* controls */
   .controls{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
   .controls label{ font-size:12.5px; color:var(--sub); display:flex; align-items:center; gap:6px; }
-  .controls input[type=number]{ width:72px; background:#fff; color:#0f172a; border-color:#cbd5e1; height:34px; }
+  .controls input[type=number]{ width:72px; background:#fff; color:var(--blue-deep); border-color:var(--blue-bg); height:34px; }
   /* file cards — hver skrá á eigin röð, nafnið á eigin línu (læsilegt) */
-  .item{ border:1px solid #eef2f7; border-left:3px solid #e2e8f0; border-radius:10px; padding:9px 12px; margin-bottom:8px; cursor:pointer; background:#fff; }
-  .item:hover{ background:#f8fafc; }
-  .item.sel{ background:#eef2ff; border-color:#c7d2fe; border-left-color:#4f46e5; }
+  .item{ border:1px solid var(--blue-bg); border-left:3px solid var(--blue-bg); border-radius:10px; padding:9px 12px; margin-bottom:8px; cursor:pointer; background:#fff; }
+  .item:hover{ background:var(--blue-bg); }
+  .item.sel{ background:var(--blue-bg); border-color:var(--blue-bg); border-left-color:var(--blue); }
   .item .l1{ display:flex; align-items:baseline; gap:9px; }
   .item .l1 .chk{ margin:0; flex:none; align-self:center; }
   .item .dt{ font-weight:800; white-space:nowrap; font-size:12.5px; }
-  .item .fname{ flex:1; color:#0f172a; text-decoration:none; font-weight:700; font-size:14px; word-break:break-word; line-height:1.3; }
-  .item .fname:hover{ color:#1d4ed8; text-decoration:underline; }
-  .item .l2{ display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:6px; padding-left:2px; font-size:12px; color:#475569; }
-  .item .l2 .k{ color:#94a3b8; font-weight:600; margin-right:3px; }
-  .item .prop{ color:#0f172a; font-weight:600; word-break:break-word; }
-  .sub{ font-size:11px; color:#94a3b8; font-weight:400; }
+  .item .fname{ flex:1; color:var(--blue-deep); text-decoration:none; font-weight:700; font-size:14px; word-break:break-word; line-height:1.3; }
+  .item .fname:hover{ color:var(--blue); text-decoration:underline; }
+  .item .l2{ display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:6px; padding-left:2px; font-size:12px; color:var(--blue-deep); }
+  .item .l2 .k{ color:var(--blue); font-weight:600; margin-right:3px; }
+  .item .prop{ color:var(--blue-deep); font-weight:600; word-break:break-word; }
+  .sub{ font-size:11px; color:var(--blue); font-weight:400; }
   .pill{ display:inline-block; padding:1px 8px; border-radius:99px; font-size:11px; font-weight:700; }
-  .pill.amber{ background:#fef3c7; color:#92400e; }
-  .pill.grey{ color:#94a3b8; font-weight:600; font-size:11px; }
-  .pill.red{ background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; }
-  .tgt{ font-size:11px; color:#3730a3; background:#eef2ff; padding:1px 8px; border-radius:6px; white-space:nowrap; font-weight:600; }
+  .pill.amber{ background:var(--warn-bg); color:var(--red-dark); }
+  .pill.grey{ color:var(--blue); font-weight:600; font-size:11px; }
+  .pill.red{ background:var(--red-bg); color:var(--red); border:1px solid var(--red-line); }
+  .tgt{ font-size:11px; color:var(--blue-deep); background:var(--blue-bg); padding:1px 8px; border-radius:6px; white-space:nowrap; font-weight:600; }
   /* apply box */
-  .applybox{ margin-top:14px; border-top:1px dashed #c7d2fe; padding-top:14px; }
+  .applybox{ margin-top:14px; border-top:1px dashed var(--blue-bg); padding-top:14px; }
   .applybox h3{ font-size:13px; margin:0 0 8px; }
   .radios{ display:flex; gap:16px; flex-wrap:wrap; font-size:12.5px; margin-bottom:10px; }
   .radios label{ display:flex; align-items:center; gap:6px; }
   .folders{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; }
-  .folders label{ font-size:11px; color:#64748b; display:block; margin-bottom:3px; }
-  .folders input{ width:100%; background:#fff; color:#0f172a; border-color:#cbd5e1; height:36px; font-family:ui-monospace,monospace; font-size:12px; }
+  .folders label{ font-size:11px; color:var(--blue); display:block; margin-bottom:3px; }
+  .folders input{ width:100%; background:#fff; color:var(--blue-deep); border-color:var(--blue-bg); height:36px; font-family:ui-monospace,monospace; font-size:12px; }
   /* preview pane */
-  .pv-head{ display:flex; align-items:center; gap:10px; padding:10px 14px; color:#e5eefb; border-bottom:1px solid #1e293b; flex-wrap:wrap; }
-  .pv-head .nm{ flex:1; min-width:120px; font-size:12.5px; color:#cbd5e1; word-break:break-word; }
-  .pv-head .btn{ background:#1e293b; color:#e5eefb; border-color:#334155; }
-  .pv-frame{ flex:1; border:0; width:100%; background:#0b1220; }
-  .pv-empty{ flex:1; display:flex; align-items:center; justify-content:center; color:#475569; font-size:14px; text-align:center; padding:24px; }
-  .counter{ font-size:12px; color:#94a3b8; }
+  .pv-head{ display:flex; align-items:center; gap:10px; padding:10px 14px; color:var(--blue-bg); border-bottom:1px solid var(--blue-deep); flex-wrap:wrap; }
+  .pv-head .nm{ flex:1; min-width:120px; font-size:12.5px; color:var(--blue-bg); word-break:break-word; }
+  .pv-head .btn{ background:#2a2823; color:#e5eefb; border-color:#3a3732; }
+  .pv-frame{ flex:1; border:0; width:100%; background:#161513; }
+  .pv-empty{ flex:1; display:flex; align-items:center; justify-content:center; color:var(--on-dark-soft); font-size:14px; text-align:center; padding:24px; }
+  .counter{ font-size:12px; color:var(--blue); }
   /* folder shortcuts */
   .folderbar{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; padding-bottom:12px; border-bottom:1px dashed var(--line); }
-  .folderbar .fb-title{ font-size:11px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:.06em; margin-right:2px; }
-  .fchip{ display:inline-flex; align-items:center; gap:6px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:99px; padding:5px 6px 5px 11px; font-size:12.5px; }
-  .fchip .go{ color:#3730a3; font-weight:700; cursor:pointer; }
+  .folderbar .fb-title{ font-size:11px; font-weight:800; color:var(--blue); text-transform:uppercase; letter-spacing:.06em; margin-right:2px; }
+  .fchip{ display:inline-flex; align-items:center; gap:6px; background:var(--blue-bg); border:1px solid var(--blue-bg); border-radius:99px; padding:5px 6px 5px 11px; font-size:12.5px; }
+  .fchip .go{ color:var(--blue-deep); font-weight:700; cursor:pointer; }
   .fchip .go:hover{ text-decoration:underline; }
-  .fchip a.open{ color:#4f46e5; text-decoration:none; font-size:13px; }
-  .fchip .del{ color:#94a3b8; cursor:pointer; font-size:13px; border:0; background:none; padding:0 2px; }
-  .fchip .del:hover{ color:#dc2626; }
-  .fb-add{ border:1px dashed #cbd5e1; background:#fff; color:#475569; border-radius:99px; padding:5px 12px; font-size:12.5px; cursor:pointer; }
+  .fchip a.open{ color:var(--blue); text-decoration:none; font-size:13px; }
+  .fchip .del{ color:var(--blue); cursor:pointer; font-size:13px; border:0; background:none; padding:0 2px; }
+  .fchip .del:hover{ color:var(--red); }
+  .fb-add{ border:1px dashed var(--blue-bg); background:#fff; color:var(--blue-deep); border-radius:99px; padding:5px 12px; font-size:12.5px; cursor:pointer; }
   /* folder input + pick button */
   .tf-row{ display:flex; gap:6px; flex-wrap:wrap; }
   /* nafn-vísbendingin er sett inn Í .tf-row af JS — full breidd svo hún kremji ekki reitinn */
   .tf-name{ flex-basis:100%; font-size:11px; margin-top:3px; min-height:14px; word-break:break-word; line-height:1.2; }
   .tf-row input{ flex:1; }
-  .pick{ border:1px solid #cbd5e1; background:#fff; color:#334155; border-radius:8px; padding:0 10px; cursor:pointer; font-size:14px; height:36px; }
-  .pick.top{ height:38px; background:#1e293b; color:#e5eefb; border-color:#334155; }
-  .pick:hover{ background:#f1f5f9; }
-  .pick.top:hover{ background:#334155; }
+  .pick{ border:1px solid var(--blue-bg); background:#fff; color:var(--blue-deep); border-radius:8px; padding:0 10px; cursor:pointer; font-size:14px; height:36px; }
+  .pick.top{ height:38px; background:#2a2823; color:#e5eefb; border-color:#3a3732; }
+  .pick:hover{ background:var(--blue-bg); }
+  .pick.top:hover{ background:#3a3732; }
   /* drive folder-picker modal */
   .modal-bg{ position:fixed; inset:0; background:rgba(2,6,23,.55); display:none; align-items:center; justify-content:center; z-index:50; padding:16px; }
   .modal-bg.on{ display:flex; }
-  .modal{ background:#fff; color:#0f172a; border-radius:14px; width:min(640px,96vw); max-height:86vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px -20px rgba(2,6,23,.6); }
+  .modal{ background:#fff; color:var(--blue-deep); border-radius:14px; width:min(640px,96vw); max-height:86vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px -20px rgba(2,6,23,.6); }
   .modal .mh{ padding:14px 16px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; }
   .modal .mh h2{ font-size:15px; margin:0; flex:1; }
-  .modal .mh .x{ border:0; background:none; font-size:20px; cursor:pointer; color:#64748b; }
+  .modal .mh .x{ border:0; background:none; font-size:20px; cursor:pointer; color:var(--blue); }
   .modal .mtool{ padding:10px 16px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; border-bottom:1px solid var(--line); }
-  .modal .mtool input{ flex:1; min-width:160px; background:#fff; color:#0f172a; border-color:#cbd5e1; height:36px; }
-  .crumb{ font-size:12px; color:#64748b; padding:6px 16px; }
-  .crumb b{ color:#0f172a; }
+  .modal .mtool input{ flex:1; min-width:160px; background:#fff; color:var(--blue-deep); border-color:var(--blue-bg); height:36px; }
+  .crumb{ font-size:12px; color:var(--blue); padding:6px 16px; }
+  .crumb b{ color:var(--blue-deep); }
   .mlist{ overflow:auto; padding:6px 8px 12px; }
   .frow{ display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:8px; cursor:pointer; }
-  .frow:hover{ background:#f1f5f9; }
+  .frow:hover{ background:var(--blue-bg); }
   .frow .nm{ flex:1; font-size:13.5px; font-weight:600; }
-  .frow .pickone{ border:1px solid #4f46e5; color:#4f46e5; background:#eef2ff; border-radius:7px; padding:4px 10px; font-size:12px; font-weight:700; cursor:pointer; }
+  .frow .pickone{ border:1px solid var(--blue); color:var(--blue); background:var(--blue-bg); border-radius:7px; padding:4px 10px; font-size:12px; font-weight:700; cursor:pointer; }
   .mfoot{ padding:12px 16px; border-top:1px solid var(--line); display:flex; gap:10px; align-items:center; }
-  .mfoot .cur{ flex:1; font-size:12px; color:#64748b; word-break:break-all; }
+  .mfoot .cur{ flex:1; font-size:12px; color:var(--blue); word-break:break-all; }
   /* duplicate banner + badge */
   #dupbar:not(:empty){ margin:0 0 12px; }
-  .dupbar{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; background:#fff7ed; border:1px solid #fed7aa; border-radius:10px; padding:10px 14px; }
-  .dupbar .t{ flex:1; font-size:13px; color:#9a3412; font-weight:600; }
-  .dupbar .btn.warn{ background:#ea580c; color:#fff; border-color:#c2410c; }
+  .dupbar{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; background:var(--red-bg); border:1px solid var(--red-line); border-radius:10px; padding:10px 14px; }
+  .dupbar .t{ flex:1; font-size:13px; color:var(--red-dark); font-weight:600; }
+  .dupbar .btn.warn{ background:var(--red); color:#fff; border-color:var(--red); }
   /* 🆕 Fyrirtæki sem eru ekki í kerfinu (2025/2026) — blátt, aðgreint frá appelsínugulu tvítaka-bandinu */
-  .newcobar{ background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:10px 14px; margin-bottom:8px; }
-  .newcobar .t{ font-size:13px; color:#1e40af; font-weight:600; margin-bottom:8px; }
+  .newcobar{ background:var(--blue-bg); border:1px solid var(--blue-bg); border-radius:10px; padding:10px 14px; margin-bottom:8px; }
+  .newcobar .t{ font-size:13px; color:var(--blue-deep); font-weight:600; margin-bottom:8px; }
   .newco-list{ display:flex; flex-direction:column; gap:6px; }
-  .newco-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:#fff; border:1px solid #dbeafe; border-radius:8px; padding:6px 10px; }
-  .newco-nafn{ font-weight:700; font-size:13px; color:#0f172a; flex:1; min-width:140px; }
-  input.newco-input{ background:#fff; border:1px solid #93c5fd; border-radius:7px; height:30px; padding:0 8px; font-weight:600; }
-  .newco-kt{ font-family:ui-monospace,Consolas,monospace; font-size:12px; color:#475569; }
-  .newco-meta{ font-size:11.5px; color:#64748b; }
+  .newco-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:#fff; border:1px solid var(--blue-bg); border-radius:8px; padding:6px 10px; }
+  .newco-nafn{ font-weight:700; font-size:13px; color:var(--blue-deep); flex:1; min-width:140px; }
+  input.newco-input{ background:#fff; border:1px solid var(--blue-bg); border-radius:7px; height:30px; padding:0 8px; font-weight:600; }
+  .newco-kt{ font-family:ui-monospace,Consolas,monospace; font-size:12px; color:var(--blue-deep); }
+  .newco-meta{ font-size:11.5px; color:var(--blue); }
   .newco-msg{ font-size:12px; }
-  .newco-docs{ flex-basis:100%; display:flex; flex-wrap:wrap; gap:4px 10px; padding-top:5px; margin-top:4px; border-top:1px dashed #dbeafe; }
-  .newco-doc{ font-size:11.5px; color:#1d4ed8; cursor:pointer; text-decoration:none; }
+  .newco-docs{ flex-basis:100%; display:flex; flex-wrap:wrap; gap:4px 10px; padding-top:5px; margin-top:4px; border-top:1px dashed var(--blue-bg); }
+  .newco-doc{ font-size:11.5px; color:var(--blue); cursor:pointer; text-decoration:none; }
   .newco-doc:hover{ text-decoration:underline; }
-  .newco-open{ font-size:11.5px; color:#4f46e5; text-decoration:none; margin-left:-6px; }
-  .item.dupe{ border-left-color:#ea580c !important; }
-  .badge-dupe{ display:inline-block; background:#ffedd5; color:#9a3412; font-size:10.5px; font-weight:800; padding:1px 7px; border-radius:99px; }
-  .item.edited{ border-left-color:#0f7a43 !important; }
-  .badge-edit{ display:inline-block; background:#dcfce7; color:#166534; font-size:10.5px; font-weight:800; padding:1px 7px; border-radius:99px; }
+  .newco-open{ font-size:11.5px; color:var(--blue); text-decoration:none; margin-left:-6px; }
+  .item.dupe{ border-left-color:var(--red) !important; }
+  .badge-dupe{ display:inline-block; background:var(--red-bg); color:var(--red-dark); font-size:10.5px; font-weight:800; padding:1px 7px; border-radius:99px; }
+  .item.edited{ border-left-color:var(--green) !important; }
+  .badge-edit{ display:inline-block; background:var(--green-bg); color:var(--green); font-size:10.5px; font-weight:800; padding:1px 7px; border-radius:99px; }
   /* inline correction editor */
-  .edit-btn{ border:1px solid #cbd5e1; background:#fff; color:#334155; border-radius:7px; padding:2px 9px; font-size:11.5px; font-weight:700; cursor:pointer; }
-  .edit-btn:hover{ background:#eef2ff; border-color:#c7d2fe; color:#3730a3; }
-  .rm-btn{ flex:none; align-self:center; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; border-radius:8px; width:30px; height:30px; font-size:16px; font-weight:800; line-height:1; cursor:pointer; }
-  .rm-btn:hover{ background:#dc2626; border-color:#dc2626; color:#fff; }
-  .editor{ margin-top:9px; padding:11px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:9px; }
-  .editor label{ display:block; font-size:11px; font-weight:700; color:#64748b; margin:8px 0 3px; }
+  .edit-btn{ border:1px solid var(--blue-bg); background:#fff; color:var(--blue-deep); border-radius:7px; padding:2px 9px; font-size:11.5px; font-weight:700; cursor:pointer; }
+  .edit-btn:hover{ background:var(--blue-bg); border-color:var(--blue-bg); color:var(--blue-deep); }
+  .rm-btn{ flex:none; align-self:center; border:1px solid var(--red-bg); background:var(--red-bg); color:var(--red); border-radius:8px; width:30px; height:30px; font-size:16px; font-weight:800; line-height:1; cursor:pointer; }
+  .rm-btn:hover{ background:var(--red); border-color:var(--red); color:#fff; }
+  .editor{ margin-top:9px; padding:11px 12px; background:var(--blue-bg); border:1px solid var(--blue-bg); border-radius:9px; }
+  .editor label{ display:block; font-size:11px; font-weight:700; color:var(--blue); margin:8px 0 3px; }
   .editor .ed-grid{ display:flex; gap:10px; flex-wrap:wrap; }
   .editor .ed-grid > div{ flex:1; min-width:130px; }
-  .editor input, .editor select, .editor textarea{ width:100%; background:#fff; color:#0f172a; border:1px solid #cbd5e1; border-radius:7px; padding:7px 9px; font-size:13px; height:auto; }
+  .editor input, .editor select, .editor textarea{ width:100%; background:#fff; color:var(--blue-deep); border:1px solid var(--blue-bg); border-radius:7px; padding:7px 9px; font-size:13px; height:auto; }
   .editor textarea{ min-height:46px; resize:vertical; font-family:inherit; }
   .editor .ed-name{ font-weight:600; }
   .editor .ed-btns{ display:flex; gap:9px; align-items:center; margin-top:11px; flex-wrap:wrap; }
@@ -150,30 +160,84 @@
   .set-sec .hint{ font-size:11.5px; color:var(--sub); line-height:1.45; margin:0 0 10px; }
   .set-row{ display:flex; gap:14px; align-items:center; flex-wrap:wrap; font-size:12.5px; margin-bottom:8px; }
   .set-row label{ display:flex; align-items:center; gap:6px; }
-  .set-row input[type=number]{ width:76px; background:#fff; color:#0f172a; border-color:#cbd5e1; height:32px; }
-  .set-row select{ height:32px; background:#fff; color:#0f172a; border:1px solid #cbd5e1; border-radius:8px; padding:0 7px; font-size:12.5px; }
+  .set-row input[type=number]{ width:76px; background:#fff; color:var(--blue-deep); border-color:var(--blue-bg); height:32px; }
+  .set-row select{ height:32px; background:#fff; color:var(--blue-deep); border:1px solid var(--blue-bg); border-radius:8px; padding:0 7px; font-size:12.5px; }
   .set-opt{ display:grid; grid-template-columns:auto 1fr; gap:1px 9px; align-items:start;
             border:1px solid var(--line); border-radius:9px; padding:9px 11px; margin-bottom:7px; cursor:pointer; font-size:12.5px; }
-  .set-opt:hover{ background:#f8fafc; }
-  .set-opt.on{ border-color:#c7d2fe; background:#eef2ff; }
+  .set-opt:hover{ background:var(--blue-bg); }
+  .set-opt.on{ border-color:var(--blue-bg); background:var(--blue-bg); }
   .set-opt input{ grid-row:1/span 2; margin:3px 0 0; }
   .set-opt b{ grid-column:2; }
   .set-opt .d{ grid-column:2; color:var(--sub); font-size:11.5px; line-height:1.45; }
-  .set-sub{ margin:8px 0 0 22px; padding-left:11px; border-left:2px solid #e2e8f0; }
-  .set-note{ background:#fff7ed; border:1px solid #fed7aa; border-radius:8px; padding:8px 11px; font-size:11.5px; color:#9a3412; line-height:1.45; margin-top:8px; }
-  .set-ok{ background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:8px 11px; font-size:11.5px; color:#166534; line-height:1.45; margin-top:8px; }
+  .set-sub{ margin:8px 0 0 22px; padding-left:11px; border-left:2px solid var(--blue-bg); }
+  .set-note{ background:var(--red-bg); border:1px solid var(--red-line); border-radius:8px; padding:8px 11px; font-size:11.5px; color:var(--red-dark); line-height:1.45; margin-top:8px; }
+  .set-ok{ background:var(--green-bg); border:1px solid var(--green-bg); border-radius:8px; padding:8px 11px; font-size:11.5px; color:var(--green); line-height:1.45; margin-top:8px; }
   #applysum{ font-size:12px; color:var(--sub); margin-bottom:10px; line-height:1.5; }
-  #applysum b{ color:#0f172a; }
-  #applysum .q{ color:#3730a3; font-weight:700; }
+  #applysum b{ color:var(--blue-deep); }
+  #applysum .q{ color:var(--blue-deep); font-weight:700; }
   /* corrections log modal */
   .clist{ overflow:auto; padding:6px 4px 12px; }
   .crow{ border-bottom:1px solid var(--line); padding:9px 6px; font-size:12.5px; }
-  .crow .cf{ font-weight:700; color:#0f172a; word-break:break-word; }
-  .crow .cprop{ color:#b91c1c; text-decoration:line-through; word-break:break-word; }
-  .crow .ccorr{ color:#166534; font-weight:600; word-break:break-word; }
-  .crow .cmeta{ color:#94a3b8; font-size:11px; margin-top:2px; }
-  .crow .cnote{ color:#475569; font-style:italic; margin-top:2px; }
+  .crow .cf{ font-weight:700; color:var(--blue-deep); word-break:break-word; }
+  .crow .cprop{ color:var(--red); text-decoration:line-through; word-break:break-word; }
+  .crow .ccorr{ color:var(--green); font-weight:600; word-break:break-word; }
+  .crow .cmeta{ color:var(--blue); font-size:11px; margin-top:2px; }
+  .crow .cnote{ color:var(--blue-deep); font-style:italic; margin-top:2px; }
+
+  /* 24.12.2026 — SÍMI (einn dálkur, ≤900 px): síðan er app-flipi í síma. Allir takkar og hakreitur hverrar raðar ≥44×44 px og
+     texti ≥4,5:1. Tölvuútlitið er ósnert: .chk-fl er display:contents þar og litirnir eru endurstilltir á body aðeins hér.
+     theme.css hleðst Á EFTIR þessum stíl — breyta sem báðir skilgreina þarf að standa á body, ekki :root. */
+  :root{ --blue-les:color-mix(in srgb, var(--blue) 55%, var(--blue-deep)); }   /* --blue er 4,15:1 á hvítu og 3,75 á --blue-bg */
+  .chk-fl{ display:contents; }
+  @media (max-width:900px){
+    body{ --blue:var(--blue-les); --sub:var(--blue-les); }
+    .top h1{ color:var(--on-dark); text-shadow:none; }
+    .counter{ color:var(--on-dark-soft); }
+    .pill.red{ color:var(--red-dark); }
+    body input::placeholder, body textarea::placeholder{ color:var(--muted); }
+    /* dempað með litleysi í stað gegnsæis — gegnsæið felldi textann í 2,0–3,3:1 */
+    .item.dauf, #master-sec[style*="opacity"]{ opacity:1 !important; }
+    .item.dauf .dt, .item.dauf .fname, .item.dauf .l2, #master-sec[style*="opacity"]{ filter:grayscale(1); }   /* ekki 🗑: hann er virkur */
+
+    .btn, .pick, .fb-add, .edit-btn, .frow .pickone{ min-width:44px; min-height:44px; }
+    .rm-btn, .modal .mh .x, .fchip .del, .fchip a.open{ width:44px; height:44px; flex:none; }
+    .pv-head a.btn{ padding:14px 12px; }
+    #bakendi-hlekkur, .fchip .go, .fchip a.open, .newco-doc, .newco-open, .crow a, .frow .nm, #pk-crumb b{ display:inline-flex; align-items:center; min-height:44px; }
+    .crow a{ min-width:44px; }
+    .fchip a.open, .newco-open, #pk-crumb b{ justify-content:center; min-width:44px; }
+    .newco-open{ margin-left:0; }
+    .fchip{ max-width:100%; gap:8px; padding:0 0 0 14px; border-radius:22px; }
+    .frow{ padding:4px 10px; }
+    .mfoot{ flex-wrap:wrap; }
+    .mfoot .cur{ flex:1 1 180px; word-break:break-word; }   /* var kramið í einn staf á breidd við hlið takkanna (360 px) */
+    .tf-row{ gap:8px; }
+
+    input:not([type=checkbox]):not([type=radio]), .set-row select, .editor select, .editor textarea{ min-height:44px; font-size:16px; }
+    input[type=checkbox], input[type=radio]{ width:22px; height:22px; padding:0; flex:none; }
+    .set-row label, .radios label{ min-height:44px; }
+    .radios{ gap:8px 16px; }
+
+    /* hakið: allur vinstri endi raðarinnar er flöturinn — smellur rétt utan við reitinn opnaði annars forskoðunina */
+    .chk-fl{ display:flex; align-items:center; justify-content:center; align-self:stretch; flex:none; width:52px; min-height:53px; margin:-9px 0 0 -12px; padding-top:9px; cursor:pointer; }
+    .item .l1 .chk{ width:24px; height:24px; }
+    .item .l1{ align-items:center; }
+    .item .l2{ align-items:center; gap:8px 16px; }
+  }
+  /* mjór sími: skráarheitið á eigin línu — með 44 px haki og 🗑 í línunni varð það einn stafur á breidd. Bilið 12 px er
+     viljandi: með 4 px togaði snertileiðrétting Chrome smell neðst á hakinu yfir á Drive-hlekkinn (mælt með raunsmelli). */
+  @media (max-width:700px){
+    .item .l1{ flex-wrap:wrap; gap:12px 9px; }
+    .item .l1 .dt{ flex:1 1 0; min-width:90px; white-space:normal; }
+    .item .l1 .fname{ order:1; flex:1 0 100%; }
+  }
 </style>
+<script src="/js/theme.js"></script>
+<script src="/js/vidmot.js?v=1"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/theme.css?v=20261225c">
+  <script src="/js/dags-snid.js?v=20260918b"></script>
 </head>
 <body>
 <div class="top">
@@ -192,7 +256,11 @@
     <button id="dedup-btn" class="btn sm" title="Fljót tvítekninga-leit — les BARA nöfn (engin OCR), strípar (1)/(2)">🗂️ Tvítök (nöfn)</button>
     <button id="show-set" class="btn sm" title="Stillingar — lestur, flokkun, hvert skjölin fara">⚙️ Stillingar</button>
   </div>
-  <a href="/#bakendi" target="_top" class="muted" style="color:#93c5fd">← Bakendi</a>
+  <a id="bakendi-hlekkur" href="/#bakendi" target="_top" class="muted" style="color:var(--blue-bg)">← Bakendi</a>
+  <!-- 23.12.2026: Slökkvitæki-appið (261, `br-multitool`) opnar síðuna með ?embed=1. `target="_top"` henti þá öllu appinu
+       yfir á Brunahólf; í appinu er enginn „Bakendi“ að fara aftur í, svo hlekkurinn er falinn. Hubbinn sjálfur (flipinn
+       „Skjala-multitool“, rammi án ?embed=1) heldur honum eins og áður. -->
+  <script>if (/[?&]embed=1(&|$)/.test(location.search)) { var _bh = document.getElementById('bakendi-hlekkur'); if (_bh) _bh.style.display = 'none'; }</script>
 </div>
 
 <div class="wrap">
@@ -350,14 +418,14 @@
         <h3>🗄️ Meistaramöppur</h3>
         <p class="hint">Föstu áfangastaðirnir. Notaðir í „Meistaramöppur“-ham; í sóttkví er skrifað yfir þá með undirmöppunum.</p>
         <div class="folders">
-          <div><label>🧾 Reikningar (master)</label><div class="tf-row"><input id="tf-reik" value="1FHHX99LRB_9w_LqwHIY57T4l9mLMID7p"><button class="pick" data-for="tf-reik">📁</button></div></div>
-          <div><label>📄 Úttektarskýrslur</label><div class="tf-row"><input id="tf-skyr" value="1VSRRw6O8U6lU8WzZxA8CkLtrAmiU07mg"><button class="pick" data-for="tf-skyr">📁</button></div></div>
-          <div><label>📝 Samningar</label><div class="tf-row"><input id="tf-samn" value="1hu405fCw01mYtYSn4BqIPvhtPCPuzmwM"><button class="pick" data-for="tf-samn">📁</button></div></div>
-          <div><label>🔔 Brunakerfisskýrslur</label><div class="tf-row"><input id="tf-bruna" value="1OtsCTzM6FEQbaKBrQ7SqEU6xFKGBWICu"><button class="pick" data-for="tf-bruna">📁</button></div></div>
-          <div><label>🔔 Brunakerfis reikningar</label><div class="tf-row"><input id="tf-bruna-reik" value="1Qp5TogjHhszE_4hfMW5ebGKLDHk5iqEV"><button class="pick" data-for="tf-bruna-reik">📁</button></div></div>
-          <div><label>💵 Staðgreitt</label><div class="tf-row"><input id="tf-stad" value=""><button class="pick" data-for="tf-stad">📁</button></div></div>
-          <div><label>📦 Annað / óflokkað (docs · sheets · innkaup)</label><div class="tf-row"><input id="tf-annad" value="1H6izhb24L5Rp2m7XMgt1ss-MkcLltf5O"><button class="pick" data-for="tf-annad">📁</button></div></div>
-          <div><label>🗑 Tvítök / rusl</label><div class="tf-row"><input id="tf-dupes" value="1CnnNHm1xCukiTs806z9Ha1nZnSELM9k8"><button class="pick" data-for="tf-dupes">📁</button></div></div>
+          <div><label for="tf-reik">🧾 Reikningar (master)</label><div class="tf-row"><input id="tf-reik" value="1FHHX99LRB_9w_LqwHIY57T4l9mLMID7p"><button class="pick" data-for="tf-reik">📁</button></div></div>
+          <div><label for="tf-skyr">📄 Úttektarskýrslur</label><div class="tf-row"><input id="tf-skyr" value="1VSRRw6O8U6lU8WzZxA8CkLtrAmiU07mg"><button class="pick" data-for="tf-skyr">📁</button></div></div>
+          <div><label for="tf-samn">📝 Samningar</label><div class="tf-row"><input id="tf-samn" value="1hu405fCw01mYtYSn4BqIPvhtPCPuzmwM"><button class="pick" data-for="tf-samn">📁</button></div></div>
+          <div><label for="tf-bruna">🔔 Brunakerfisskýrslur</label><div class="tf-row"><input id="tf-bruna" value="1OtsCTzM6FEQbaKBrQ7SqEU6xFKGBWICu"><button class="pick" data-for="tf-bruna">📁</button></div></div>
+          <div><label for="tf-bruna-reik">🔔 Brunakerfis reikningar</label><div class="tf-row"><input id="tf-bruna-reik" value="1Qp5TogjHhszE_4hfMW5ebGKLDHk5iqEV"><button class="pick" data-for="tf-bruna-reik">📁</button></div></div>
+          <div><label for="tf-stad">💵 Staðgreitt</label><div class="tf-row"><input id="tf-stad" value=""><button class="pick" data-for="tf-stad">📁</button></div></div>
+          <div><label for="tf-annad">📦 Annað / óflokkað (docs · sheets · innkaup)</label><div class="tf-row"><input id="tf-annad" value="1H6izhb24L5Rp2m7XMgt1ss-MkcLltf5O"><button class="pick" data-for="tf-annad">📁</button></div></div>
+          <div><label for="tf-dupes">🗑 Tvítök / rusl</label><div class="tf-row"><input id="tf-dupes" value="1CnnNHm1xCukiTs806z9Ha1nZnSELM9k8"><button class="pick" data-for="tf-dupes">📁</button></div></div>
         </div>
       </div>
 
@@ -392,14 +460,14 @@
   function folderId(s){ s=String(s||'').trim(); var m=s.match(/[-\w]{25,}/); return m?m[0]:s; }
 
   var DT = {
-    uttektarskyrsla: { lbl:'📄 Úttektarskýrsla', col:'#0891b2' },
-    brunakerfi:      { lbl:'🔔 Brunakerfi',      col:'#7c3aed' },
-    reikningur:      { lbl:'🧾 Reikningur',       col:'#1d4ed8' },
-    samningur:       { lbl:'📝 Samningur',        col:'#0f7a43' },
-    stadgreitt:      { lbl:'💵 Staðgreitt',       col:'#b45309' },
-    vendor:          { lbl:'📦 Vendor',           col:'#94a3b8' },
-    other:           { lbl:'· Annað',             col:'#94a3b8' },
-    error:           { lbl:'⚠️ Villa',            col:'#dc2626' },
+    uttektarskyrsla: { lbl:'📄 Úttektarskýrsla', col:'var(--blue-deep)' },
+    brunakerfi:      { lbl:'🔔 Brunakerfi',      col:'var(--blue)' },
+    reikningur:      { lbl:'🧾 Reikningur',       col:'var(--blue)' },
+    samningur:       { lbl:'📝 Samningur',        col:'var(--green)' },
+    stadgreitt:      { lbl:'💵 Staðgreitt',       col:'var(--red)' },
+    vendor:          { lbl:'📦 Vendor',           col:'var(--blue)' },
+    other:           { lbl:'· Annað',             col:'var(--blue)' },
+    error:           { lbl:'⚠️ Villa',            col:'var(--red)' },
   };
   var OURS = { reikningur:1, uttektarskyrsla:1, brunakerfi:1, samningur:1 };
   // tegundir í valmynd leiðréttingar + samsvarandi mappa-merki (til birtingar)
@@ -535,7 +603,7 @@
     }
     if(!q){ as.innerHTML=''; return; }
     if(!quarReady()){
-      as.innerHTML='<span style="color:#b45309;font-weight:700">'+(ps?'🧾 Forflokkun':'🚧 Sóttkví')+' valin en möppurnar eru ekki til enn</span>'
+      as.innerHTML='<span style="color:var(--red);font-weight:700">'+(ps?'🧾 Forflokkun':'🚧 Sóttkví')+' valin en möppurnar eru ekki til enn</span>'
         + ' — opnaðu ⚙️ Stillingar og ýttu „📂 Búa til möppurnar í lesmöppunni“.';
       return;
     }
@@ -562,9 +630,13 @@
   }
 
   // ── remember source folder ──
+  // 15.10.2026: uppsprettumappan er vidmot-val (js/vidmot.js → hub_state, eins á öllum vélum); gamli
+  // localStorage-lykillinn er aðeins einskiptis upphafsgildi. Skrifað aðeins ef gildið breyttist.
   var MTKEY='multitool_src_v1';
-  try{ var s=localStorage.getItem(MTKEY); if(s) $('src').value=s; }catch(_){}
-  $('src').addEventListener('change', function(){ try{ localStorage.setItem(MTKEY, folderId($('src').value)); }catch(_){} });
+  function munaSrc(v){ try{ if(window.Vidmot && v && Vidmot.lesa(MTKEY,null)!==v) Vidmot.setja(MTKEY, v); }catch(_){} }
+  try{ var s=(window.Vidmot && Vidmot.lesa(MTKEY,null)) || localStorage.getItem(MTKEY); if(s) $('src').value=s; }catch(_){}
+  $('src').addEventListener('change', function(){ munaSrc(folderId($('src').value)); });
+  if(window.Vidmot) Vidmot.hlada().then(function(){ var v=Vidmot.lesa(MTKEY,null); if(v && !$('src').value) $('src').value=v; });
 
   // ── remember „Annað" target folder + re-paint svo vendor/other verði valanleg ──
   var ANNADKEY='multitool_tf_annad_v1';
@@ -580,9 +652,9 @@
   function setTfName(id,name){
     var sp=$(id+'-nm'); if(!sp) return;
     var hasVal=$(id)&&$(id).value.trim();
-    if(name){ sp.innerHTML='📁 '+esc(name); sp.style.color='#166534'; }
-    else if(hasVal){ sp.innerHTML='⚠ óþekkt mappa — smelltu 📁 til að velja'; sp.style.color='#b45309'; }
-    else { sp.innerHTML='<span style="color:#94a3b8">engin mappa valin</span>'; }
+    if(name){ sp.innerHTML='📁 '+esc(name); sp.style.color='var(--green)'; }
+    else if(hasVal){ sp.innerHTML='⚠ óþekkt mappa — smelltu 📁 til að velja'; sp.style.color='var(--red)'; }
+    else { sp.innerHTML='<span style="color:var(--blue)">engin mappa valin</span>'; }
   }
   async function resolveTfName(id){
     var v=$(id)?folderId($(id).value):''; if(!v){ setTfName(id,''); return; }
@@ -610,9 +682,31 @@
   });
 
   // ── saved Drive folder shortcuts (localStorage) — hjálpar við að skipuleggja möppur ──
-  var FKEY='multitool_folders_v1';
-  function loadFolders(){ try{ return JSON.parse(localStorage.getItem(FKEY)||'[]')||[]; }catch(_){ return []; } }
-  function saveFolders(a){ try{ localStorage.setItem(FKEY, JSON.stringify(a)); }catch(_){} }
+  // 15.10.2026: flýtimöppurnar eru vidmot-val — EINN lykill per möppu (multitool_folder.<id> = {label, ord}),
+  // eyðing = gildið null (nýrri ts vinnur), svo tvær vélar sem bæta við sitt hvorri möppunni yfirskrifa ekki
+  // hvor aðra. Gamla localStorage-fylkið (multitool_folders_v1) er aðeins einskiptis upphafsgildi.
+  var FKEY='multitool_folders_v1', FKEY_V='multitool_folder.';
+  function loadFolders(){
+    try{
+      if(window.Vidmot){
+        var m=Vidmot.mengi(FKEY_V), ids=Object.keys(m);
+        var allt=Vidmot.allt(), nokkur=Object.keys(allt).some(function(k){ return k.indexOf(FKEY_V)===0; });
+        if(ids.length || nokkur) return ids.map(function(id){ var f=m[id]||{}; return {id:id, label:f.label||id, ord:+f.ord||0}; }).sort(function(a,b){ return a.ord-b.ord; });
+      }
+      return JSON.parse(localStorage.getItem(FKEY)||'[]')||[];
+    }catch(_){ return []; }
+  }
+  function saveFolders(a){
+    // a = nýi listinn í heild; aðeins það sem breyttist skrifast (ný/breytt mappa, eða eydd → null)
+    try{
+      if(!window.Vidmot) return;
+      var adur=Vidmot.mengi(FKEY_V), nu={};
+      (a||[]).forEach(function(f,i){ if(f&&f.id) nu[f.id]={label:f.label||f.id, ord:i}; });
+      Object.keys(nu).forEach(function(id){ var g=adur[id]; if(!g || g.label!==nu[id].label || (+g.ord||0)!==nu[id].ord) Vidmot.setja(FKEY_V+id, nu[id]); });
+      Object.keys(adur).forEach(function(id){ if(!nu[id]) Vidmot.setja(FKEY_V+id, null); });
+    }catch(_){}
+  }
+  if(window.Vidmot) Vidmot.hlada().then(function(br){ if(br) renderFolders(); });
   function renderFolders(){
     var arr=loadFolders(), bar=$('folderbar');
     var html='<span class="fb-title">📁 Möppur</span>';
@@ -624,9 +718,9 @@
     });
     html+='<button class="fb-add" id="fb-add">➕ Bæta möppu</button>';
     bar.innerHTML=html;
-    Array.prototype.forEach.call(bar.querySelectorAll('[data-go]'), function(el){ el.onclick=function(){ var f=loadFolders()[+el.dataset.go]; if(f){ $('src').value=f.id; try{localStorage.setItem(MTKEY,f.id);}catch(_){} runLoop(); } }; });
+    Array.prototype.forEach.call(bar.querySelectorAll('[data-go]'), function(el){ el.onclick=function(){ var f=loadFolders()[+el.dataset.go]; if(f){ $('src').value=f.id; munaSrc(f.id); runLoop(); } }; });
     Array.prototype.forEach.call(bar.querySelectorAll('[data-del]'), function(el){ el.onclick=function(){ var a=loadFolders(); a.splice(+el.dataset.del,1); saveFolders(a); renderFolders(); }; });
-    var add=$('fb-add'); if(add) add.onclick=function(){ addFolder(); };
+    var add=$('fb-add'); if(add) add.onclick=openPickerSave;
   }
   function saveShortcut(id,label){ id=folderId(id); if(!id) return; var a=loadFolders(); a.push({label:label||id, id:id}); saveFolders(a); renderFolders(); }
   function openPickerSave(){ openDrivePicker(function(id,name){ saveShortcut(id,name); }); }
@@ -661,9 +755,9 @@
   function compareReport(file){
     var rd=new FileReader();
     rd.onload=function(){
-      var old; try{ old=JSON.parse(rd.result); }catch(_){ $('status').innerHTML='<span style="color:#dc2626">🔀 Ógild JSON-skrá.</span>'; return; }
+      var old; try{ old=JSON.parse(rd.result); }catch(_){ $('status').innerHTML='<span style="color:var(--red)">🔀 Ógild JSON-skrá.</span>'; return; }
       var oldRows=(old&&old.rows)||[];
-      if(!rows.length){ $('status').innerHTML='<span style="color:#b45309">🔀 Engin núverandi skönnun — keyrðu fyrst, berðu svo saman.</span>'; return; }
+      if(!rows.length){ $('status').innerHTML='<span style="color:var(--red)">🔀 Engin núverandi skönnun — keyrðu fyrst, berðu svo saman.</span>'; return; }
       var oldById={}; oldRows.forEach(function(r){ if(r&&r.id) oldById[r.id]=r; });
       var curById={}; rows.forEach(function(r){ if(r&&r.id) curById[r.id]=reportRow(r); });
       var added=[], changed=[], gone=[];
@@ -680,11 +774,11 @@
       Object.keys(oldById).forEach(function(id){ if(!curById[id]) gone.push(oldById[id]); });
       var when=old.generated_at?new Date(old.generated_at).toLocaleString('is-IS'):'?';
       var html='🔀 <b>Samanburður</b> við skýrslu frá '+esc(when)+' ('+oldRows.length+' raðir → '+rows.length+' nú): '
-        + '<b style="color:#0f7a43">'+added.length+' nýjar</b> · <b style="color:#b45309">'+changed.length+' breyttar</b> · <b style="color:#dc2626">'+gone.length+' horfnar</b>.';
+        + '<b style="color:var(--green)">'+added.length+' nýjar</b> · <b style="color:var(--red)">'+changed.length+' breyttar</b> · <b style="color:var(--red)">'+gone.length+' horfnar</b>.';
       var det=[];
-      added.slice(0,8).forEach(function(r){ det.push('<span style="color:#0f7a43">＋ '+esc(r.name||r.id)+'</span>'); });
-      changed.slice(0,8).forEach(function(c){ det.push('<span style="color:#b45309">≠ '+esc(c.row.name||c.row.id)+'</span> <span class="muted">('+esc(c.diffs.join(' · '))+')</span>'); });
-      gone.slice(0,8).forEach(function(r){ det.push('<span style="color:#dc2626">－ '+esc(r.name||r.id)+'</span>'); });
+      added.slice(0,8).forEach(function(r){ det.push('<span style="color:var(--green)">＋ '+esc(r.name||r.id)+'</span>'); });
+      changed.slice(0,8).forEach(function(c){ det.push('<span style="color:var(--red)">≠ '+esc(c.row.name||c.row.id)+'</span> <span class="muted">('+esc(c.diffs.join(' · '))+')</span>'); });
+      gone.slice(0,8).forEach(function(r){ det.push('<span style="color:var(--red)">－ '+esc(r.name||r.id)+'</span>'); });
       var more=(added.length>8?added.length-8:0)+(changed.length>8?changed.length-8:0)+(gone.length>8?gone.length-8:0);
       if(det.length) html+='<div style="margin-top:6px;line-height:1.7">'+det.join('<br>')+(more?('<br><span class="muted">… og '+more+' til viðbótar</span>'):'')+'</div>';
       $('status').innerHTML=html;
@@ -727,7 +821,7 @@
         row.querySelector('[data-open]').onclick=function(){ $('pk-q').value=''; pkStack.push({id:id,name:name}); pkSel={id:id,name:name}; setChoose(); pkLoad(); };
         row.querySelector('[data-take]').onclick=function(){ if(pkCb){ pkCb(id,name); } closePicker(); };
       });
-    }catch(e){ $('pk-list').innerHTML='<div class="muted" style="padding:16px;color:#dc2626">Villa: '+esc(e&&e.message||e)+'</div>'; }
+    }catch(e){ $('pk-list').innerHTML='<div class="muted" style="padding:16px;color:var(--red)">Villa: '+esc(e&&e.message||e)+'</div>'; }
   }
   $('pk-q').addEventListener('input', function(){ clearTimeout(pkTimer); pkTimer=setTimeout(pkLoad, 300); });
   $('pk-home').onclick=function(){ $('pk-q').value=''; pkStack=[{id:null,name:'Allt'}]; pkSel=null; pkLoad(); };
@@ -744,7 +838,13 @@
     if (i<0 || i>=rows.length) return;
     sel=i; var r=rows[i];
     Array.prototype.forEach.call(document.querySelectorAll('.item'), function(el){ el.classList.toggle('sel', +el.dataset.idx===i); });
-    var el=document.querySelector('.item[data-idx="'+i+'"]'); if(el && el.scrollIntoView) el.scrollIntoView({block:'nearest'});
+    // 23.12.2026: undir 900 px er síðan í einum dálki og forskoðunin lendir fyrir NEÐAN allan listann (7–11 þúsund px niðri
+    // á síma, mælt af Miröndu). Þar skrunast forskoðunarspjaldið í sjónmál í stað raðarinnar, svo ◀ ▶ og „Opna í Drive“
+    // haldast á skjánum. Á tölvu (tveir dálkar) er hegðunin óbreytt: röðin skrunast í sjónmál.
+    var einnDalkur = !!(window.matchMedia && window.matchMedia('(max-width:900px)').matches);
+    var el=document.querySelector('.item[data-idx="'+i+'"]');
+    if (einnDalkur) { var pvPane=document.querySelector('.pane.right'); if(pvPane && pvPane.scrollIntoView) pvPane.scrollIntoView({block:'start'}); }
+    else if(el && el.scrollIntoView) el.scrollIntoView({block:'nearest'});
     $('pv-empty').style.display='none';
     var fr=$('pv-frame'); fr.style.display='block';
     fr.src='https://drive.google.com/file/d/'+encodeURIComponent(r.id)+'/preview';
@@ -779,7 +879,7 @@
   // customers_base) · kennitala LAS þó úr skjalinu · ár 2025/2026.
   // Kennitalan er skilyrði — án hennar væri stofnun hrein ágiskun, og
   // /api/kt-create er einkvæmt á kennitölu (stofnar aldrei tvítak).
-  var NEW_CO_YEARS = [2025, 2026];
+  var NEW_CO_YEARS = [new Date().getFullYear() - 1, new Date().getFullYear()];
   function newCoInfo(){
     var byKt = {};
     rows.forEach(function(r, i){
@@ -787,7 +887,7 @@
       if (r.base_id) return;                                   // þekkt fyrirtæki
       var kt = String(r.kt || '').replace(/\D/g, '');
       if (kt.length !== 10) return;                            // engin kt → ekki giskað
-      if (NEW_CO_YEARS.indexOf(+r.year) === -1) return;         // aðeins 2025/2026
+      if (NEW_CO_YEARS.indexOf(+r.year) === -1) return;         // aðeins árið í ár og í fyrra
       (byKt[kt] = byKt[kt] || { kt: kt, nafn: '', idxs: [], years: {}, files: [] });
       byKt[kt].files.push({ i: i, id: r.id, name: r.name || '' });
       byKt[kt].idxs.push(i);
@@ -870,14 +970,14 @@
       var d = await r.json().catch(function(){ return {}; });
       if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
       if (msg) msg.innerHTML = d.existed
-        ? ' <b style="color:#b45309">var þegar til</b> (id ' + d.id + ')'
-        : ' <b style="color:#0f7a43">✓ stofnað</b> (id ' + d.id + ')';
+        ? ' <b style="color:var(--red)">var þegar til</b> (id ' + d.id + ')'
+        : ' <b style="color:var(--green)">✓ stofnað</b> (id ' + d.id + ')';
       b.textContent = '✓ Stofnað';
       // Keyra forskoðun aftur svo skjölin tengist nýja fyrirtækinu.
       if (msg) msg.innerHTML += ' — keyrðu forskoðun aftur til að tengja skjölin.';
     } catch (err) {
       b.disabled = false;
-      if (msg) msg.innerHTML = ' <b style="color:#b91c1c">villa: ' + esc(err.message || String(err)) + '</b>';
+      if (msg) msg.innerHTML = ' <b style="color:var(--red)">villa: ' + esc(err.message || String(err)) + '</b>';
     }
   });
   function dupInfo(){
@@ -902,11 +1002,11 @@
     var btn=$('dup-move'); if(btn) btn.disabled=true;
     var done=0, cursor=0;
     async function worker(){ while(cursor<idxs.length){ var i=idxs[cursor++]; var r=rows[i];
-      setRes(i,'<span style="color:#64748b">… færi í rusl</span>');
+      setRes(i,'<span style="color:var(--blue)">… færi í rusl</span>');
       try{ var rr=await fetch('/api/drive-multitool',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'move-dupe',id:r.id,targetFolder:rusl,base_nafn:r.base_nafn})});
         var d=await rr.json().catch(function(){return{ok:false,error:'HTTP '+rr.status};}); r.__done=true;
-        setRes(i, d.ok?('<span style="color:#0f7a43;font-weight:700">✓ '+(d.moved?'fært í rusl':'þegar í rusli')+'</span>'):('<span style="color:#dc2626;font-weight:700">✗ '+esc(d.error||'villa')+'</span>'));
-      }catch(e){ r.__done=true; setRes(i,'<span style="color:#dc2626">✗ '+esc(e&&e.message||e)+'</span>'); }
+        setRes(i, d.ok?('<span style="color:var(--green);font-weight:700">✓ '+(d.moved?'fært í rusl':'þegar í rusli')+'</span>'):('<span style="color:var(--red);font-weight:700">✗ '+esc(d.error||'villa')+'</span>'));
+      }catch(e){ r.__done=true; setRes(i,'<span style="color:var(--red)">✗ '+esc(e&&e.message||e)+'</span>'); }
       done++; if(btn) btn.textContent='Færi '+done+'/'+idxs.length+'…'; } }
     await Promise.all([worker(),worker()]);
     paint(true); updateSelCount();
@@ -927,11 +1027,11 @@
       if(_ed && _m){ _focus={ i:+_ed.getAttribute('data-ed'), cls:_m[0], ss:_ae.selectionStart, se:_ae.selectionEnd }; } }
     window.__mtFocus=_focus;
     var c = Object.keys(counts).sort().map(function(k){ return (DT[k]?DT[k].lbl:k)+' '+counts[k]; }).join(' · ');
-    $('status').innerHTML='Lesin '+rows.length+' skjöl'+(c?(' · '+c):'')+(done?' <b style="color:#0f7a43">— búið ✅</b>':(running?' …':''));
+    $('status').innerHTML='Lesin '+rows.length+' skjöl'+(c?(' · '+c):'')+(done?' <b style="color:var(--green)">— búið ✅</b>':(running?' …':''));
     var body='';
     var dup=dupInfo();
     rows.forEach(function(r,i){
-      var dt=DT[r.doc_type]||{lbl:r.doc_type,col:'#334155'};
+      var dt=DT[r.doc_type]||{lbl:r.doc_type,col:'var(--blue-deep)'};
       var ours=!!OURS[r.doc_type];
       var muted=(r.doc_type==='vendor'||r.doc_type==='other');
       var isDupe=dup.extras.has(i);
@@ -949,6 +1049,7 @@
       // Í forflokkun eru nóturnar sjálfvaldar (það er verkið); annars okkar tegundir.
       var autoCheck=(ours || (presortOn() && isStad)) && r.doc_type!=='error';
       var chk='<input type="checkbox" class="chk" data-idx="'+i+'"'+(r.__done?' disabled':(canApply?'':' disabled'))+((canApply&&autoCheck&&!r.__done)?' checked':'')+' data-nostop="1">';
+      chk='<label class="chk-fl" data-nostop="1">'+chk+'</label>';   // sími: 52×53 px snertiflötur; tölva: display:contents
       var res=r.__res||'';
       // Línu 2 bútar (birtast aðeins þegar til)
       var bits=[];
@@ -963,7 +1064,7 @@
       // úr skjalinu — sýnileg HÉR, áður en ýtt er á Keyra. Grænt = hún leysti
       // staðinn; rautt merki = fjölstaða-kúnni án staðar-sönnunar → skjalið
       // vistast samt (tengt kúnnanum einum) og fer merkt í yfirferð.
-      if(r.vegna) bits.push('<span title="Vegna-/Tilvísunar-línan úr skjalinu — grunnur staðargreiningarinnar"><span class="k">Greining:</span> „'+esc(r.vegna)+'"'+(r.site_via==='vegna'?' <span class="pill" style="background:#dcfce7;color:#166534;border-color:#bbf7d0">→ 📍 '+esc(r.site_nafn||'')+'</span>':'')+'</span>');
+      if(r.vegna) bits.push('<span title="Vegna-/Tilvísunar-línan úr skjalinu — grunnur staðargreiningarinnar"><span class="k">Greining:</span> „'+esc(r.vegna)+'"'+(r.site_via==='vegna'?' <span class="pill" style="background:var(--green-bg);color:var(--green);border-color:var(--green-bg)">→ 📍 '+esc(r.site_nafn||'')+'</span>':'')+'</span>');
       if(r.needs_site && !r.__done) bits.push('<span class="pill red" title="Rekstrarfélag með marga staði en engin staðar-sönnun (vegna-lína / heimilisfang / #stimpill). Vistast tengt kúnnanum EINUM — aldrei giskað á stað — og merkist needs_site í yfirferð.">🏷 vantar stað → yfirferð</span>');
       // Pakki 8: vidskiptategund úr forskoðuninni (sala→línur→búðarmappa→óvíst)
       // — stimplast á skjalaröðina við Keyra.
@@ -995,7 +1096,7 @@
         +   '<button class="btn sm ed-cancel" data-cancel="'+i+'" data-nostop="1">Hætta við</button>'
         +   '<span class="ed-msg" data-msg="'+i+'"></span>'
         + '</div></div>';
-      body+='<div class="item'+(i===sel?' sel':'')+(isDupe?' dupe':'')+(r.__edited?' edited':'')+'" data-idx="'+i+'" style="'+(muted?'opacity:.6;':'')+'border-left-color:'+dt.col+'">'
+      body+='<div class="item'+(i===sel?' sel':'')+(isDupe?' dupe':'')+(r.__edited?' edited':'')+(muted?' dauf':'')+'" data-idx="'+i+'" style="'+(muted?'opacity:.6;':'')+'border-left-color:'+dt.col+'">'
         + '<div class="l1">'
         +   chk
         +   '<span class="dt" style="color:'+dt.col+'">'+dt.lbl+(r.sub_hint?(' <span class="sub">· '+esc(r.sub_hint)+'</span>'):'')+'</span>'
@@ -1054,13 +1155,13 @@
   async function removeToAnnad(i){
     var r=rows[i]; if(!r) return;
     if(!confirm('Eyða skránni „'+(r.name||'')+'"?\n\nHún fer í ruslafötu Drive og er endurheimtanleg í ~30 daga (ekki varanlega eytt).')) return;
-    setRes(i,'<span style="color:#64748b">… eyði</span>');
+    setRes(i,'<span style="color:var(--blue)">… eyði</span>');
     var d;
     try{
       var rr=await fetch('/api/drive-multitool',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'trash',id:r.id,base_nafn:r.base_nafn})});
       d=await rr.json().catch(function(){return{ok:false,error:'HTTP '+rr.status};});
     }catch(e){ d={ok:false,error:(e&&e.message)||'net'}; }
-    if(!d.ok){ setRes(i,'<span style="color:#dc2626;font-weight:700">✗ '+esc(d.error||'villa')+'</span>'); return; }
+    if(!d.ok){ setRes(i,'<span style="color:var(--red);font-weight:700">✗ '+esc(d.error||'villa')+'</span>'); return; }
     dropRow(i);   // eytt (í rusl) → taka röðina af listanum
   }
 
@@ -1076,8 +1177,8 @@
     var o=r.__orig||{};
     // ekkert breytt og engin athugasemd → engin þörf á að skrá
     var changed=(newDt!==o.doc_type)||(newName!==(o.proposed_name||null))||(newYear!==(o.year!=null?o.year:null));
-    if(!changed && !note){ if(msg){ msg.style.color='#94a3b8'; msg.textContent='Ekkert breytt.'; } return; }
-    if(msg){ msg.style.color='#64748b'; msg.textContent='… vista'; }
+    if(!changed && !note){ if(msg){ msg.style.color='var(--blue)'; msg.textContent='Ekkert breytt.'; } return; }
+    if(msg){ msg.style.color='var(--blue)'; msg.textContent='… vista'; }
     r.__note=note;
     var body={ action:'log-correction', id:r.id, orig_name:r.name,
       proposed_doc_type:o.doc_type||null, proposed_name_orig:o.proposed_name||null,
@@ -1089,7 +1190,7 @@
       rr=await fetch('/api/drive-multitool',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
       d=await rr.json().catch(function(){return{ok:false,error:'HTTP '+rr.status};});
     }catch(e){ d={ok:false,error:(e&&e.message)||'net'}; }
-    if(!d.ok){ if(msg){ msg.style.color='#dc2626'; msg.textContent='✗ '+(d.error||'villa'); } return; }
+    if(!d.ok){ if(msg){ msg.style.color='var(--red)'; msg.textContent='✗ '+(d.error||'villa'); } return; }
     // vistun tókst → uppfæra röðina (svo „Keyra valið" noti leiðréttu gildin) + loka ritli
     r.doc_type=newDt; r.proposed_name=newName; r.year=newYear;
     if(newDt!==o.doc_type){ r.sub_hint=''; r.target=TARGET_LBL[newDt]||r.target; if(!OURS[newDt]){ r.site_id=null; r.site_nafn=null; } }
@@ -1100,8 +1201,8 @@
 
   // ── preview run loop ──
   async function runLoop(){
-    var src=folderId($('src').value); if(!src){ $('status').textContent='Settu inn möppu.'; return; }
-    try{ localStorage.setItem(MTKEY, src); }catch(_){}
+    var src=folderId($('src').value); if(!src || src.length < 20){ $('status').textContent='Vantar gilda Drive-möppu-auðkenni — límdu inn möppu-URL eða folder-id.'; return; }
+    munaSrc(src);
     var cap=Math.max(parseInt($('s-cap').value||'100',10)||100,1);
     var recurse=$('s-recurse').checked?'1':'0';
     var order=($('s-order')&&$('s-order').value)||'name';
@@ -1120,7 +1221,7 @@
         if(d.nextOffset==null){ running=false; paint(true); break; }
         offset=d.nextOffset;
       }
-      if(rows.length>=cap){ running=false; $('status').innerHTML=$('status').innerHTML.replace(/ …$/,'')+' <b style="color:#b45309">— stöðvað eftir '+cap+' skjöl</b>'; }
+      if(rows.length>=cap){ running=false; $('status').innerHTML=$('status').innerHTML.replace(/ …$/,'')+' <b style="color:var(--red)">— stöðvað eftir '+cap+' skjöl</b>'; }
     }catch(e){ running=false; $('status').textContent='Villa: '+(e&&e.message||e); }
     finally{ running=false; $('run').disabled=false; $('stop').disabled=true; }
   }
@@ -1129,7 +1230,7 @@
 
   // ── apply (Fasi 2) ──
   async function applyOne(i){
-    var r=rows[i]; setRes(i,'<span style="color:#64748b">… vinn</span>');
+    var r=rows[i]; setRes(i,'<span style="color:var(--blue)">… vinn</span>');
     var body={ action:'apply', id:r.id, doc_type:r.doc_type, base_id:r.base_id, base_nafn:r.base_nafn,
       year:r.year, invoice_number:r.invoice_number, site_id:r.site_id,
       proposed_name:(r.__finalName || r.proposed_name),
@@ -1141,16 +1242,16 @@
       var rr=await fetch('/api/drive-multitool',{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
       var d=await rr.json().catch(function(){ return {ok:false,error:'HTTP '+rr.status}; });
       r.__done=true;
-      if(!d.ok){ setRes(i,'<span style="color:#dc2626;font-weight:700">✗ '+esc(d.error||'villa')+'</span>'); return {res:'err'}; }
-      if(d.skipped==='not-ours'){ setRes(i,'<span style="color:#94a3b8">— sleppt (ekki okkar)</span>'); return {res:'skip'}; }
-      if(d.conflict){ setRes(i,'<span style="color:#b45309;font-weight:700">⚠ árekstur — ekki tengt</span>'+(d.moved?' <span style="color:#64748b">· fært</span>':'')); return {res:'conflict'}; }
+      if(!d.ok){ setRes(i,'<span style="color:var(--red);font-weight:700">✗ '+esc(d.error||'villa')+'</span>'); return {res:'err'}; }
+      if(d.skipped==='not-ours'){ setRes(i,'<span style="color:var(--blue)">— sleppt (ekki okkar)</span>'); return {res:'skip'}; }
+      if(d.conflict){ setRes(i,'<span style="color:var(--red);font-weight:700">⚠ árekstur — ekki tengt</span>'+(d.moved?' <span style="color:var(--blue)">· fært</span>':'')); return {res:'conflict'}; }
       var bits=[]; if(d.moved) bits.push('fært'); if(d.renamed) bits.push('endurnefnt');
       if(d.linkAction==='skipped_exists') bits.push('tengill til (ósnert)');
       else if(d.linked) bits.push('tengt'+(d.linkAction&&d.linkAction!=='linked'?(' ('+d.linkAction+')'):''));
       if(d.moveSkipped==='no-target') bits.push(inplaceOn()?'↩︎ á staðnum':'engin markmappa');
-      setRes(i,'<span style="color:#0f7a43;font-weight:700">✓ '+esc(bits.join(' + ')||'engin breyting')+'</span>');
+      setRes(i,'<span style="color:var(--green);font-weight:700">✓ '+esc(bits.join(' + ')||'engin breyting')+'</span>');
       return {res:'ok'};
-    }catch(e){ r.__done=true; setRes(i,'<span style="color:#dc2626;font-weight:700">✗ '+esc(e&&e.message||e)+'</span>'); return {res:'err'}; }
+    }catch(e){ r.__done=true; setRes(i,'<span style="color:var(--red);font-weight:700">✗ '+esc(e&&e.message||e)+'</span>'); return {res:'err'}; }
   }
   async function runApply(){
     var idxs=selectedIdxs(); if(!idxs.length) return;
@@ -1188,7 +1289,7 @@
     await Promise.all([worker(),worker()]);
     applying=false; $('apply-stop').disabled=true; $('apply-run').disabled=false; $('run').disabled=false; $('stop').disabled=true;
     document.querySelectorAll('.chk').forEach(function(c){ var i=parseInt(c.dataset.idx,10); if(!rows[i]||!rows[i].__done) c.disabled=false; });
-    $('apply-status').innerHTML+=' <b style="color:#0f7a43">— búið ✅</b>';
+    $('apply-status').innerHTML+=' <b style="color:var(--green)">— búið ✅</b>';
     updateSelCount();
   }
   $('apply-run').onclick=runApply;
@@ -1218,7 +1319,7 @@
           + '<div class="cmeta">'+fmtDate(c.created_at)+dtLine+yrLine+(c.drive_file_id?(' · <a href="/api/skjal?id='+encodeURIComponent(c.drive_file_id)+'" target="_blank" rel="noopener">opna PDF ↗</a>'):'')+'</div>'
           + '</div>';
       }).join('');
-    }catch(e){ $('corr-list').innerHTML='<div class="muted" style="padding:16px;color:#dc2626">Villa: '+esc(e&&e.message||e)+'</div>'; }
+    }catch(e){ $('corr-list').innerHTML='<div class="muted" style="padding:16px;color:var(--red)">Villa: '+esc(e&&e.message||e)+'</div>'; }
   }
   function closeCorr(){ $('corr-bg').classList.remove('on'); }
   $('show-corr').onclick=openCorrections;
@@ -1245,18 +1346,18 @@
   async function makeQuarFolders(){
     var src=folderId($('src').value);
     var msg=$('s-mkquar-msg'), btn=$('s-mkquar');
-    if(!src){ if(msg){ msg.style.color='#dc2626'; msg.textContent='Settu inn Drive-möppu efst fyrst.'; } return; }
+    if(!src){ if(msg){ msg.style.color='var(--red)'; msg.textContent='Settu inn Drive-möppu efst fyrst.'; } return; }
     if(btn) btn.disabled=true;
-    if(msg){ msg.style.color='#64748b'; msg.textContent='… bý til möppur'; }
+    if(msg){ msg.style.color='var(--blue)'; msg.textContent='… bý til möppur'; }
     try{
       var r=await fetch('/api/drive-multitool',{ method:'POST', headers:{'Content-Type':'application/json'},
         body:JSON.stringify({ action:'quarantine-folders', src:src, mode:quarMode() }) });
       var d=await r.json().catch(function(){ return {ok:false,error:'HTTP '+r.status}; });
       if(!d.ok) throw new Error((d.errors&&d.errors.join('; '))||d.error||'villa');
       QUAR={ src:src, mode:(d.mode==='presort'?'presort':'full'), folders:d.folders };
-      if(msg){ msg.style.color='#166534';
+      if(msg){ msg.style.color='var(--green)';
         msg.textContent='✓ '+(d.created&&d.created.length?('bjó til '+d.created.length+' möppur'):'möppurnar voru þegar til')+' — tilbúið.'; }
-    }catch(e){ if(msg){ msg.style.color='#dc2626'; msg.textContent='✗ '+(e&&e.message||e); } }
+    }catch(e){ if(msg){ msg.style.color='var(--red)'; msg.textContent='✗ '+(e&&e.message||e); } }
     finally{ if(btn) btn.disabled=false; syncSetUi(); paint(!running); }
   }
   if($('s-mkquar')) $('s-mkquar').onclick=makeQuarFolders;
@@ -1280,16 +1381,16 @@
       DEDUP=d;
       var groups=d.groups||[];
       $('dedup-count').textContent=d.total_files+' skrár · '+groups.length+' tvítaka-hópar · '+d.total_dupe_count+' aukaeintök';
-      if(!groups.length){ $('dedup-list').innerHTML='<div class="muted" style="padding:16px;color:#16a34a;font-weight:600">Engin tvítök eftir nafni. 🎉</div>'; return; }
+      if(!groups.length){ $('dedup-list').innerHTML='<div class="muted" style="padding:16px;color:var(--green);font-weight:600">Engin tvítök eftir nafni. 🎉</div>'; return; }
       $('dedup-list').innerHTML=groups.map(function(g){
-        var dupes=(g.dupes||[]).map(function(f){ return '<div style="padding:2px 0;color:#b91c1c;font-size:12.5px">🗑 <a href="'+f.viewUrl+'" target="_blank" rel="noopener">'+esc(f.name)+'</a></div>'; }).join('');
+        var dupes=(g.dupes||[]).map(function(f){ return '<div style="padding:2px 0;color:var(--red);font-size:12.5px">🗑 <a href="'+f.viewUrl+'" target="_blank" rel="noopener">'+esc(f.name)+'</a></div>'; }).join('');
         return '<div class="crow"><div class="cf">🗂️ '+esc(g.name)+' <span class="muted" style="font-weight:400">('+((g.dupes||[]).length+1)+' eintök)</span></div>'
-          + '<div style="padding:2px 0;color:#166534;font-size:12.5px">✅ Held: <a href="'+g.keeper.viewUrl+'" target="_blank" rel="noopener">'+esc(g.keeper.name)+'</a></div>'
+          + '<div style="padding:2px 0;color:var(--green);font-size:12.5px">✅ Held: <a href="'+g.keeper.viewUrl+'" target="_blank" rel="noopener">'+esc(g.keeper.name)+'</a></div>'
           + dupes + '</div>';
       }).join('');
       var total=d.total_dupe_count||0;
       var mv=$('dedup-move'); mv.style.display=''; mv.disabled=false; mv.textContent='🗑 Færa öll aukaeintök í rusl ('+total+')';
-    }catch(e){ $('dedup-list').innerHTML='<div class="muted" style="padding:16px;color:#dc2626">Villa: '+esc(e&&e.message||e)+'</div>'; }
+    }catch(e){ $('dedup-list').innerHTML='<div class="muted" style="padding:16px;color:var(--red)">Villa: '+esc(e&&e.message||e)+'</div>'; }
   }
   async function moveDedupes(){
     if(!DEDUP||!DEDUP.groups) return;

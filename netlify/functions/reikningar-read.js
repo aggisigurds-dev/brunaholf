@@ -11,11 +11,14 @@
 // content gives the customer kt + heildarupphæð, and fills gaps for unrenamed
 // "Nóta-…" exports. Kreditreikningar are detected and tagged (doc_type
 // 'kreditreikningur' so they don't inflate the reikningur counter). Batched by
-// `offset`; non-dry upserts customer_documents (dedup on drive_file_id).
+// `offset`; non-dry upserts customer_documents. Dedup: drive_file_id, and for a
+// new file also the invoice number (_tvitak.js) — a second copy is not inserted.
 
 const pdf = require('pdf-parse');
 const { freshAccessToken, json, cors } = require('./_google');
 const { sitesForBase, resolveSite, siteWriteAllowed, vidskiptategundSkjals } = require('./_spine');
+const KV = require('./_ktvorn');
+const { finnaTvitak, stolpaNumer } = require('./_tvitak');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -28,9 +31,20 @@ exports.handler = async (event) => {
 
   // Customer picker list for the editable Viðskiptavinur match (UI autocomplete).
   if (event.httpMethod === 'GET' && (event.queryStringParameters || {}).customers === '1') {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/customers_base?select=id,nafn,kennitala&order=nafn.asc`, { headers: sbHeaders({ Range: '0-4999' }) });
-    const rows = await r.json().catch(() => []);
-    return json(200, { customers: Array.isArray(rows) ? rows : [] });
+    // 21.09.2026 (úttekt): Range '0-4999' skilaði aðeins fyrstu 1000 (customers_base er 1.164 raðir) —
+    // blaðað 1000 í senn; villa → 502 með skýringu, ekki „200 + tómur listi". order fær id sem jafnteflisbrjót.
+    try {
+      const customers = [];
+      for (let from = 0; ; from += 1000) {
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/customers_base?select=id,nafn,kennitala&order=nafn.asc,id.asc`, { headers: sbHeaders({ Range: `${from}-${from + 999}`, 'Range-Unit': 'items' }) });
+        if (!r.ok) throw new Error('customers_base: ' + r.status + ' ' + (await r.text()).slice(0, 200));
+        const page = await r.json();
+        if (!Array.isArray(page)) throw new Error('customers_base: óvænt svar');
+        customers.push(...page);
+        if (page.length < 1000) break;
+      }
+      return json(200, { customers });
+    } catch (e) { return json(502, { error: String(e.message || e) }); }
   }
   // Manual override of one invoice's customer link (change company / mark wrong).
   if (event.httpMethod === 'POST') {
@@ -100,8 +114,8 @@ exports.handler = async (event) => {
         const address = extractAddress(text, f.name, kt);
         // Tengireglan (_spine): staðurinn AÐEINS með sönnun (stimpill / einn staður /
         // heimilisfang úr skráarheiti EÐA PDF-innihaldi) — annars ósnert, aldrei giskað.
-        let site = null;
-        if (base) { try { site = resolveSite(f.name, await sitesForBase(base.id), address); } catch (_) {} }
+        let site = null, fjolstada = false;
+        if (base) { try { const stadir = await sitesForBase(base.id); fjolstada = stadir.length > 1; site = resolveSite(f.name, stadir, address); } catch (_) {} }
 
         // Need at least one real signal to count it as an invoice.
         if (!kt && !invoice_number && !total) { stats.notInvoice++; continue; }
@@ -116,7 +130,13 @@ exports.handler = async (event) => {
         stats.rows.push(row);
 
         if (!dry) {
-          if (await alreadyIndexed(f.id)) { stats.dupSkip++; }
+          const skrad = await alreadyIndexed(f.id);
+          if (skrad) { stats.dupSkip++; }
+          else {
+            // Ný skrá fyrir reikning sem þegar er skráður undir annarri skrá → ekkert sett inn.
+            const til = await finnaTvitak({ url: SUPABASE_URL, headers: sbHeaders(), invoice_number, baseId: base ? base.id : null, amount: total, kredit, date, driveFileId: f.id });
+            if (til) { stats.dupSkip++; row.duplicate_of = til.id; continue; }
+          }
           const docRow = {
             customer_base_id: base ? base.id : null,
             doc_type: 'reikningur', year, drive_file_id: f.id,  // CHECK allows samningur/uttektarskyrsla/reikningur only; KREDIT is flagged in notes
@@ -128,6 +148,8 @@ exports.handler = async (event) => {
           // fyrirtaeki_id fylgir AÐEINS þegar hann er sannaður OG má skrifast
           // (merge-upsert má aldrei núlla/yfirskrifa stað sem er þegar réttur).
           if (site && await siteWriteAllowed(f.id, site)) docRow.fyrirtaeki_id = site.id;
+          // Ný röð hjá fjölstaða-félagi án sönnunar um stað: spurt („vantar stað"), aldrei giskað.
+          else if (!skrad && !site && fjolstada) docRow.needs_site = true;
           // vidskiptategund (Pakki 8): stimpluð við innlestur — sala → línur →
           // búðarmappa (folder-inn sem verið er að lesa) → ovisst. Sett gildi
           // á fyrirliggjandi röð er ALDREI yfirskrifað (merge-upsert skrifar
@@ -260,6 +282,9 @@ function customerKtFromName(name) { for (const kt of allKts(String(name || '')))
 function extractInvoiceNumberText(text) {
   let m = text.match(/Reikningur\s*nr\.?\s*:?\s*(\d{4,7})\b/i);
   if (m) return 'R-' + m[1];
+  // „Skilmáli1↵107628" felldi Stólpa-númerin út í leitinni hér að neðan (mælt 16.12.2026: 0 af 250).
+  const s = stolpaNumer(text);
+  if (s) return 'R-' + s;
   const re = /\b(1\d{5})\b(?!-?\d{4})/g; let x;
   while ((x = re.exec(text))) { const before = text.slice(Math.max(0, x.index - 7), x.index); if (!/\d[-\s]?$/.test(before)) return 'R-' + x[1]; }
   return '';
@@ -276,13 +301,12 @@ function extractYear(s) {
   m = s.match(/\b(20\d{2})\b/); if (m) return parseInt(m[1], 10);
   return null;
 }
-// Heildarupphæð m. vsk = the largest ISK-formatted figure (grand total ≥ every
-// line amount and the VSK amount). Numbers without a thousands separator
-// (invoice nr, raðnr, kt) are excluded by requiring "N.NNN".
+// Heildarupphæð m. vsk = talan við „Til greiðslu". Vanti hana: stærsta ISK-sniðna talan (N.NNN, svo númer og kt
+// teljist ekki). Stærsta talan eins og sér er röng á afsláttarreikningi (samtalan fyrir afslátt er stærri).
 function extractTotal(text) {
-  const kw = text.match(/Til\s*greiðslu\s*:?\s*(?:kr\.?)?\s*([\d.]{4,})/i);
+  const kw = text.match(/Til\s*greiðslu\s*(?:ISK\s*)?:?\s*(?:kr\.?)?\s*([\d.]{4,})/i);
+  if (kw) { const n = parseInt(kw[1].replace(/\./g, ''), 10); if (Number.isFinite(n) && n > 0) return n; }
   let best = 0;
-  if (kw) { const n = parseInt(kw[1].replace(/\./g, ''), 10); if (Number.isFinite(n)) best = n; }
   const re = /\b\d{1,3}(?:\.\d{3})+\b/g; let m;
   while ((m = re.exec(text))) { const n = parseInt(m[0].replace(/\./g, ''), 10); if (n > best) best = n; }
   return best || null;
@@ -366,8 +390,10 @@ async function createCompany(body) {
   let baseId = null;
   try {
     const ex = await fetch(`${SUPABASE_URL}/rest/v1/customers_base?kennitala=eq.${encodeURIComponent(ktDash)}&select=id&limit=1`, { headers: sbHeaders() });
+    // 29.10.2026: villa í leitinni var lesin sem „ekkert base á kt" → ný base-röð á kt sem átti þegar röð. Nú er ekkert stofnað.
+    if (!ex.ok) return json(502, { error: 'customers_base (kt-leit) ' + ex.status + ' — ekkert stofnað' });
     const rows = await ex.json().catch(() => []); if (Array.isArray(rows) && rows[0]) baseId = rows[0].id;
-  } catch (e) {}
+  } catch (e) { return json(502, { error: 'customers_base (kt-leit): ' + ((e && e.message) || e) + ' — ekkert stofnað' }); }
   if (!baseId) {
     const ins = await fetch(`${SUPABASE_URL}/rest/v1/customers_base`, { method: 'POST', headers: sbHeaders({ 'Content-Type': 'application/json', Prefer: 'return=representation' }), body: JSON.stringify([{ kennitala: ktDash, nafn, heimilisfang, general_notes: 'Stofnað úr Reikningalesara' }]) });
     if (!ins.ok) return json(500, { error: 'customers_base: ' + (await ins.text()).slice(0, 200) });
@@ -375,12 +401,13 @@ async function createCompany(body) {
   }
   // browsable company (fyrirtaeki) — best-effort, idempotent on kt
   try {
-    const exf = await fetch(`${SUPABASE_URL}/rest/v1/fyrirtaeki?kennitala=eq.${encodeURIComponent(ktDash)}&deleted_at=is.null&select=id,customer_base_id&limit=1`, { headers: sbHeaders() });
-    const fr = await exf.json().catch(() => []);
-    if (Array.isArray(fr) && fr[0]) {
-      if (!fr[0].customer_base_id && baseId) await fetch(`${SUPABASE_URL}/rest/v1/fyrirtaeki?id=eq.${fr[0].id}`, { method: 'PATCH', headers: sbHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ customer_base_id: baseId }) });
-    } else {
-      await fetch(`${SUPABASE_URL}/rest/v1/fyrirtaeki`, { method: 'POST', headers: sbHeaders({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }), body: JSON.stringify([{ nafn, kennitala: ktDash, customer_base_id: baseId, heimilisfang }]) });
+    // 29.10.2026 (Krókur 77): kennitölureglan (_ktvorn.js). Sama hegðun og áður (kt sem á lifandi röð fær enga nýja) en leitin er
+    // nú rétt og villa er EKKI lesin sem „ekkert til" — áður: `.json().catch(()=>[])` á villusvar → POST → tvífari.
+    const res = await KV.faTilStad({ sb: KV.defaultSb(), kt: ktDash, baseId, thjonusta: false, nyrStadurLeyfdur: false,
+      row: { nafn, heimilisfang, customer_base_id: baseId } });
+    if (!res.ok) console.warn('[reikningar-read] createCompany fyrirtaeki:', res.error);
+    else if (res.hvernig === 'til' && res.row && !res.row.customer_base_id && baseId) {
+      await fetch(`${SUPABASE_URL}/rest/v1/fyrirtaeki?id=eq.${res.row.id}`, { method: 'PATCH', headers: sbHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ customer_base_id: baseId }) });
     }
   } catch (e) {}
   // link the invoice itself, if one was passed
@@ -398,3 +425,6 @@ async function upsertDoc(row) {
   });
   if (!r.ok) throw new Error('upsert ' + r.status + ' ' + (await r.text()).slice(0, 200));
 }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'reikningar-read' }); }

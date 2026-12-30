@@ -16,6 +16,7 @@
 //     summary: { docs_total, by_type, by_year_type, dup_count,
 //                unreviewed_count, missing_doc_date, missing_file,
 //                has_2026_uttekt, last_uttekt_year, last_reikningur_year,
+//                sites_in_service, sites_with_2026_uttekt,
 //                reikningur_amount_total, ar_open_kr, ar_oldest_due },
 //     ai_flags: [ { severity:'warn'|'info'|'error', msg, hint? } ]
 //   }
@@ -159,14 +160,14 @@ exports.handler = async (event) => {
       const dashed = baseKtDigits.slice(0, 6) + '-' + baseKtDigits.slice(6);
       const rIn = await sbGet(
         `invoices?or=(kt_greidanda.eq.${encodeURIComponent(dashed)},kt_greidanda.eq.${baseKtDigits})` +
-        `&select=tilvisun,source,customer_name,kt_greidanda,gjalddagi,eindagi,hofudstoll,upphaed_total,status,greidsla_date,worksite_match,imported_at` +
+        `&select=tilvisun,source,customer_name,kt_greidanda,utgafudagur,gjalddagi,eindagi,hofudstoll,upphaed_total,status,greidsla_date,worksite_match,imported_at` +
         `&order=gjalddagi.desc.nullslast&limit=500`
       );
       if (rIn.ok) invoices = await rIn.json();
     }
 
     // 4) Summary aggregates
-    const summary = buildSummary(docs, invoices);
+    const summary = buildSummary(docs, invoices, sites);
 
     // 4b) Last email contact (verkefnalisti aaaa0cb6 — "síðasti samskipti" per
     // kúnna). Matches the SAME conservative exact-address logic as
@@ -203,10 +204,11 @@ async function fetchLastContact(base, sites) {
     .map(clean).filter(e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)))];
   if (!emails.length) return null;
   try {
-    const inList = emails.map(e => `"${e}"`).join(',');
+    // Listinn kóðaður í heild: netfang með & eða + braut annars síuna (PostgREST 400, „síðasti póstur" hvarf þegjandi).
+    const inList = encodeURIComponent('(' + emails.map(e => `"${e.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`).join(',') + ')');
     const rows = await sbGet(
       `email_digest?select=sender_email,to_addresses,subject,snippet,received_at,folder` +
-      `&sender_email=in.(${inList})&order=received_at.desc&limit=200`
+      `&sender_email=in.${inList}&order=received_at.desc&limit=200`
     ).then(r => r.ok ? r.json() : []);
     let inbound = null;
     for (const m of rows) {
@@ -232,13 +234,15 @@ async function fetchLastContact(base, sites) {
   } catch (_) { return null; }
 }
 
-function buildSummary(docs, invoices) {
+function buildSummary(docs, invoices, sites) {
   const by_type = { uttektarskyrsla: 0, reikningur: 0, samningur: 0, annad: 0 };
   const by_year_type = {};
   let dup_count = 0, unreviewed_count = 0, missing_doc_date = 0, missing_file = 0;
   let last_uttekt_year = null, last_reikningur_year = null;
   let reikningur_amount_total = 0;
-  let has_2026_uttekt = false;
+  const yearNow = new Date().getUTCFullYear();
+  const liveSites = (sites || []).filter(s => s.er_i_thjonustu === true);
+  const covered = new Set();
 
   for (const d of docs) {
     const t = d.doc_type || 'annad';
@@ -247,10 +251,13 @@ function buildSummary(docs, invoices) {
     if (y) {
       by_year_type[y] = by_year_type[y] || { uttektarskyrsla: 0, reikningur: 0, samningur: 0 };
       by_year_type[y][t] = (by_year_type[y][t] || 0) + 1;
-      if (t === 'uttektarskyrsla') {
-        if (y >= 2026) has_2026_uttekt = true;
+      if (t === 'uttektarskyrsla' && !d.is_duplicate) {
         if (!last_uttekt_year || y > last_uttekt_year) last_uttekt_year = y;
-      } else if (t === 'reikningur') {
+        if (y >= yearNow) {
+          if (d.fyrirtaeki_id) covered.add(Number(d.fyrirtaeki_id));
+          else if (liveSites.length === 1) covered.add(Number(liveSites[0].id));
+        }
+      } else if (t === 'reikningur' && !d.is_duplicate) {
         if (!last_reikningur_year || y > last_reikningur_year) last_reikningur_year = y;
       }
     }
@@ -261,7 +268,10 @@ function buildSummary(docs, invoices) {
     // gloppa, sem gaf falskt viðvörunarflagg á þau 241 skjöl sem eiga fína
     // Supabase-skrá en engan Drive-hlekk.
     if (!d.drive_file_id && !d.storage_path) missing_file++;
-    if (t === 'reikningur' && d.amount) reikningur_amount_total += Number(d.amount) || 0;
+    // 21.12.2026 (bókari, beiðni #215 — Teitur Jónasson): is_duplicate útilokað hér eins og á
+    // uttektarskyrsla hér fyrir ofan — annars tvítekur/þrítekur sama reikning (103.232 kr. taldist
+    // þrisvar: frumrit + tvö tvítök). Birtingarfix, ekkert í customer_documents breytt.
+    if (t === 'reikningur' && !d.is_duplicate && d.amount) reikningur_amount_total += Number(d.amount) || 0;
   }
 
   // Open AR = unpaid, non-draft, non-cancelled, non-credit invoices with no
@@ -281,11 +291,18 @@ function buildSummary(docs, invoices) {
     ? ar_open.map(i => i.gjalddagi).filter(Boolean).sort()[0] || null
     : null;
 
+  const sites_in_service = liveSites.length;
+  const sites_with_2026_uttekt = liveSites.filter(s => covered.has(Number(s.id))).length;
+  // Charlize: grænt á félaginu aðeins ef ALLIR þjónustustaðir eiga skýrslu þessa árs
+  // á sínu fyrirtaeki_id. Ein skýrsla á Grandi málar ekki Klöpp.
+  const has_2026_uttekt = sites_in_service > 0 && sites_with_2026_uttekt === sites_in_service;
+
   return {
     docs_total: docs.length,
     by_type, by_year_type,
     dup_count, unreviewed_count, missing_doc_date, missing_file,
     has_2026_uttekt, last_uttekt_year, last_reikningur_year,
+    sites_in_service, sites_with_2026_uttekt,
     reikningur_amount_total,
     invoices_total: invoices.length,
     ar_open_count: ar_open.length,
@@ -310,9 +327,17 @@ function computeFlags({ base, sites, docs, invoices, summary, last_contact }) {
     });
   }
 
-  // Missing yearly inspection
+  // Missing yearly inspection — per STAÐUR, ekki per kennitala
   if (base.er_i_thjonustu) {
-    if (!summary.has_2026_uttekt && (summary.last_uttekt_year || 0) < yearNow) {
+    const nLive = summary.sites_in_service || 0;
+    const nOk = summary.sites_with_2026_uttekt || 0;
+    if (nLive > 1 && nOk < nLive) {
+      f.push({
+        severity: 'warn',
+        msg: `${nLive - nOk} af ${nLive} stöðum vantar úttektarskýrslu ${yearNow}`,
+        hint: 'Þekja er per stað — skýrsla á einu húsi rekstrarfélags telst ekki á hinum.',
+      });
+    } else if (!summary.has_2026_uttekt && (summary.last_uttekt_year || 0) < yearNow) {
       f.push({
         severity: 'warn',
         msg: `Vantar úttektarskýrslu ${yearNow}`,
@@ -420,3 +445,6 @@ function cors() {
 function json(code, body) {
   return { statusCode: code, headers: { 'Content-Type': 'application/json', ...cors() }, body: JSON.stringify(body) };
 }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'customer' }); }

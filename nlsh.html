@@ -2,14 +2,24 @@
 <html lang="is">
 <head>
 <meta charset="utf-8">
+<script src="/js/islenskt-snid.js?v=20261224s"></script>
+<script src="/js/hub-bru.js"></script><!-- lota 13: innfelld síða fær tóka frá appinu (_vord.js) -->
+<meta name="color-scheme" content="light"/>
+<!-- Chrome Android Force Dark endurlitar síður sjálfkrafa og gerði sumar
+     hub-síður ólæsilegar í síma Agnars. `only light` er opt-out Blink.
+     ATH: body er EKKI málað hvítt — hannaðir dökkir fletir haldast.
+     Sama lagfæring og reyndist í slokkvitaeki (verk 58ddf148). -->
+<style>html{color-scheme:light}html,body{color-scheme:only light}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Landsspítalinn (NLSH) — Brunahólf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Playfair+Display:wght@700;800&display=swap">
 <style>
   :root{--card-bg:#fff;--border:#e3e7ec;--text:#1f2933;--text-dim:#5a6473;--accent:#0a84ff;--header-bg:#f5f7fa;--row-hover:#fafbfc}
   *{box-sizing:border-box}
   html,body{margin:0}
   body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#f3f5f8;color:var(--text)}
-  .wrap{max-width:1120px;margin:0 auto;padding:20px 16px 70px}
+  .wrap{max-width:1560px;margin:0 auto;padding:20px 16px 70px}
   .rg-header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:8px}
   .rg-h1{font-size:22px;margin:0;font-weight:800;display:flex;align-items:center;gap:8px}
   .rg-sub{font-size:12px;font-weight:400;color:var(--text-dim)}
@@ -17,6 +27,7 @@
   .tv-btn{padding:8px 14px;border:1px solid var(--border);background:#fff;border-radius:8px;cursor:pointer;font:inherit;font-size:13px;font-weight:600;color:var(--text)}
   .tv-btn:hover{background:#eef2f7}
   .nl-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:14px 0 8px}
+  @media(max-width:560px){.nl-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .nl-card{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:13px 16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
   .nl-card-l{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-dim);font-weight:600}
   .nl-card-v{font-size:23px;font-weight:700;margin-top:5px;color:var(--text)}
@@ -63,8 +74,9 @@
   .nl-note-author{padding:7px 10px;border:1px solid var(--border);border-radius:7px;font:inherit;font-size:13px;max-width:220px}
   .nl-note-body{padding:9px 11px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:13px;resize:vertical;min-height:70px}
   .nl-note-send{align-self:flex-start}
-  .foot{margin-top:30px;font-size:11px;color:#9aa3b2;text-align:center}
+  .foot{margin-top:30px;font-size:11px;color:#4b5568;text-align:center}
 </style>
+  <script src="/js/dags-snid.js?v=20260918b"></script>
 </head>
 <body>
 <div class="wrap">
@@ -76,11 +88,15 @@
     <div><button id="nl-refresh" class="tv-btn" type="button">↻ Sækja</button></div>
   </div>
   <div id="nl-cards" class="nl-cards"></div>
+  <h3 class="nl-h3" id="skyrsla">📌 Mánaðarlokaskýrsla Landsspítalans <span class="nl-note">(veldu mánuð · sláðu inn lokatölur · Vista — sömu tölur á öllum vélum)</span></h3>
+  <div id="nl-stada"></div>
+  <h3 class="nl-h3">Svæði — áætlað vs Ajour (4.–5. hæð × S1–S4)</h3>
+  <div id="nl-sections"></div>
   <h3 class="nl-h3">📅 Göt kláruð per dag <span class="nl-note">(síðustu 2 vikur)</span></h3>
   <div id="nl-day" class="nl-tw"></div>
   <h3 class="nl-h3">📈 Þróun per viku</h3>
   <div id="nl-charts" class="nl-charts"></div>
-  <h3 class="nl-h3">💰 Mánaðaruppgjör — rukkun per mánuð <span class="nl-note">(staða mánaðamóta − fyrri mánuður)</span></h3>
+  <h3 class="nl-h3">💰 Mánaðaruppgjör — rukkun per mánuð <span class="nl-note">(sömu tölur og Mánaðarlokaskýrslan)</span></h3>
   <div id="nl-monthly"></div>
   <div class="nl-grid">
     <div>
@@ -103,6 +119,8 @@
   <div id="nl-notes" class="nl-notes"></div>
   <div class="foot">Brunahólf ehf · gögn úr Ajour + Tímavera</div>
 </div>
+<script src="/js/nlsh-sections.js?v=20261225c"></script>
+<script src="/js/nlsh-stada.js?v=20261225c"></script>
 <script>
 (function(){
   const num = n => (Math.round(n||0)).toLocaleString('is-IS');
@@ -133,24 +151,21 @@
     const week=1+Math.round(((dt-firstThu)/86400000-3+((firstThu.getUTCDay()+6)%7))/7);
     return dt.getUTCFullYear()+'-W'+String(week).padStart(2,'0');
   }
-  async function loadMonthly(currentCum, canLock){
+  async function loadMonthly(){
+    // 26.12.2026: sömu tölur og Mánaðarlokaskýrslan (/api/nlsh-stada). Áður reiknað eftir dagsetningu lokana og föstum
+    // stöðum til maí: nóvember sýndi 10,1 m þegar rukkað var 7,6 m, því skráning sem færist í nýjan flokk fær nýja dagsetningu.
     const box=document.getElementById('nl-monthly'); if(!box) return;
-    const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    let snaps=[];
-    try{ const r=await fetch('/api/nlsh-monthly'); const j=await r.json(); snaps=j.snapshots||[]; }catch(_){}
     const now=new Date(), curM=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
-    const rows=snaps.map(s=>({month:s.month,cum:+s.cumulative_m_vsk,note:s.note,locked:true}));
-    if(currentCum!=null && !rows.find(r=>r.month===curM)) rows.push({month:curM,cum:Math.round(currentCum),note:'lifandi staða',locked:false});
-    rows.sort((a,b)=>a.month.localeCompare(b.month));
+    let man;
+    try{ const r=await fetch('/api/nlsh-stada?til='+curM); const j=await r.json(); if(!r.ok||j.error) throw new Error(j.error||('HTTP '+r.status)); man=j.skyrsla.manudir; }
+    catch(e){ box.textContent='Mánaðaruppgjörið náðist ekki: '+e.message; return; }
     const ML=['jan','feb','mar','apr','maí','jún','júl','ágú','sep','okt','nóv','des'];
     const ml=m=>{const p=m.split('-');return ML[+p[1]-1]+'. '+p[0];};
-    let prev=null;
-    const trs=rows.map(r=>{ const delta=prev==null?null:r.cum-prev; prev=r.cum;
-      return `<tr><td>${ml(r.month)}</td><td>${r.locked?num(r.cum):('<b>'+num(r.cum)+'</b> <span style=\"color:#94a3b8;font-size:11px\">(lifandi)</span>')}</td><td style="font-weight:700">${delta==null?'<span style=\"color:#94a3b8\">—</span>':kr(delta)}</td><td style="color:#94a3b8;font-size:11px;text-align:left">${esc(r.note||'')}</td></tr>`;
-    }).join('');
+    const trs=man.map(m=>`<tr><td>${ml(m.month)}</td><td>${num(m.totals.upphaed)}</td><td style="font-weight:700">${kr(m.totals.upphaed_man)}</td><td style="color:#4b5568;font-size:11px;text-align:left">${m.fryst?'sendur':m.month===curM?'í vinnslu':'ósendur'}</td></tr>`).join('');
     box.innerHTML=`<div class="nl-tw"><table class="nl-t">
-      <thead><tr><th>Mánuður</th><th>Heildarstaða m.vsk</th><th>Til að rukka (Δ)</th><th>Athugasemd</th></tr></thead>
-      <tbody>${trs}</tbody></table></div>`;
+      <thead><tr><th>Mánuður</th><th>Heildarstaða m.vsk</th><th>Upphæð mánaðar m.vsk</th><th>Staða</th></tr></thead>
+      <tbody>${trs}</tbody></table></div>
+      <span class="nl-note">Sömu tölur og í Mánaðarlokaskýrslunni. 5 % geymslufé er ekki dregið frá.</span>`;
   }
   const NOTE_AUTHOR='Starfsmaður';
   function fmtTs(s){ const t=new Date(s); if(isNaN(t)) return ''; return t.toLocaleString('is-IS',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }
@@ -162,7 +177,7 @@
     if(document.activeElement && document.activeElement.id==='nl-note-body') return;
     const keepA=(document.getElementById('nl-note-author')||{}).value;
     const keepB=(document.getElementById('nl-note-body')||{}).value;
-    box.innerHTML=`<div class="nl-thread" id="nl-thread">${notes.length?notes.map(n=>`<div class="nl-msg"><div class="nl-msg-h"><b>${esc(n.author)}</b> · ${fmtTs(n.created_at)}</div><div class="nl-msg-b">${esc(n.body)}</div></div>`).join(''):'<div style="color:#94a3b8;font-size:12px;padding:6px">Engin skilaboð enn — skrifaðu fyrsta skilaboðið hér að neðan.</div>'}</div>
+    box.innerHTML=`<div class="nl-thread" id="nl-thread">${notes.length?notes.map(n=>`<div class="nl-msg"><div class="nl-msg-h"><b>${esc(n.author)}</b> · ${fmtTs(n.created_at)}</div><div class="nl-msg-b">${esc(n.body)}</div></div>`).join(''):'<div style="color:#4b5568;font-size:12px;padding:6px">Engin skilaboð enn — skrifaðu fyrsta skilaboðið hér að neðan.</div>'}</div>
       <div class="nl-compose"><input id="nl-note-author" class="nl-note-author" placeholder="Nafn" value="${esc(keepA||NOTE_AUTHOR)}">
       <textarea id="nl-note-body" class="nl-note-body" placeholder="Skrifaðu skilaboð eða minnispunkt…">${esc(keepB||'')}</textarea>
       <button id="nl-note-send" class="tv-btn nl-note-send" type="button">Senda</button></div>`;
@@ -172,7 +187,17 @@
       const body=(box.querySelector('#nl-note-body').value||'').trim();
       if(!body){ box.querySelector('#nl-note-body').focus(); return; }
       const btn=box.querySelector('#nl-note-send'); btn.disabled=true; btn.textContent='Sendi…';
-      try{ await fetch('/api/nlsh-notes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({author,body})}); }catch(_){}
+      // 21.09.2026 (úttekt): reiturinn var ALLTAF tæmdur, líka þegar sendingin mistókst — skilaboð gátu horfið.
+      // Nú tæmist hann aðeins eftir r.ok; annars helst textinn, takkinn opnast aftur og villa sést.
+      let ok=false;
+      try{ const r=await fetch('/api/nlsh-notes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({author,body})}); ok=r.ok; }catch(_){}
+      if(!ok){
+        btn.disabled=false; btn.textContent='Senda';
+        let er=box.querySelector('#nl-note-err');
+        if(!er){ er=document.createElement('div'); er.id='nl-note-err'; er.style.cssText='color:#dc2626;font-size:12px;font-weight:600;padding:4px 6px'; box.appendChild(er); }
+        er.textContent='Sendist ekki — reyndu aftur';
+        return;
+      }
       box.querySelector('#nl-note-body').value=''; loadNotes();
     };
   }
@@ -181,13 +206,25 @@
     let d;
     try{ const r=await fetch('/api/nlsh-dashboard'); d=await r.json(); if(d.error) throw new Error(d.error); }
     catch(e){ meta.textContent='Villa: '+e.message; return; }
+    // 2026-09-10 (Agnar: „bæta við filter á byrjuðum verkum tala og kláruðum",
+    // „expand week"): borðið skilar EINNI holes-tölu — annaðhvort aðeins Done
+    // eða allt — svo það getur ekki sagt hvað er klárað OG hvað er ólokið.
+    // nlsh-starfsmadur telur hvort tveggja í sömu keyrslu. Bregðist kallið
+    // stendur vikuborðið óbreytt; dagaopnunin sýnir þá aðeins kláruðu tölurnar.
+    let _dagKl = {};
+    try{
+      const r2=await fetch('/api/nlsh-starfsmadur?dagar=200');
+      const s2=await r2.json();
+      (s2.dagar_allir||[]).forEach(x=>{ _dagKl[x.nr+'|'+x.dags]=x; });
+    }catch(_){ /* valfrjálst — má vanta */ }
     meta.textContent = d.only_done ? 'aðeins kláruð göt' : 'öll göt';
     document.getElementById('nl-cards').innerHTML = [
       card('Heildartekjur (m. vsk)', kr(d.totals.revenue_m_vsk), num(d.totals.heilar)+' heildir'),
       card('Göt kláruð', num(d.totals.holes), d.totals.unmapped_stakar?num(d.totals.unmapped_stakar)+' óflokkuð':''),
       card('Vinnustundir', num(d.totals.hours)+' klst', ''),
-      card('Afköst', (d.totals.holes_per_hour??'—')+' göt/klst', '')
+      card('Afköst', (d.totals.holes_per_hour!=null?Number(d.totals.holes_per_hour).toLocaleString('is-IS'):'—')+' göt/klst', '')
     ].join('');
+    if (typeof window.mountNlshSections === 'function') window.mountNlshSections();
     const wk = d.byWeek || [];
     document.getElementById('nl-charts').innerHTML =
       chartCard('Göt per viku', '▮ vikuleg · — uppsafnað (<b>'+num(d.totals.holes)+'</b>)',
@@ -208,7 +245,7 @@
       }).join('')}</tbody>
       <tfoot><tr><td>Samtals (14 dagar)</td><td>${num(d.byDayTotal||0)}</td><td></td><td>${kr(d.byDayRevTotal||0)}</td></tr></tfoot></table>`;
 
-    loadMonthly(d.totals.revenue_m_vsk, false);
+    loadMonthly();
     document.getElementById('nl-month').innerHTML = `<table class="nl-t">
       <thead><tr><th>Mánuður</th><th>Göt</th><th>Tekjur m.vsk</th><th>Uppsafnað</th><th>Klst</th></tr></thead>
       <tbody>${d.byMonth.map(m=>`<tr><td>${mLabel(m.month)}</td><td>${num(m.holes)}</td><td>${kr(m.revenue_m_vsk)}</td><td>${kr(m.cum_revenue_m_vsk)}</td><td>${num(m.hours)}</td></tr>`).join('')}</tbody></table>`;
@@ -222,7 +259,7 @@
       <tfoot><tr><td colspan="2">Samtals</td><td>${num(d.totals.holes)}</td><td>${num(d.totals.hours)}</td><td>${d.totals.holes_per_hour??'—'}</td></tr></tfoot></table>`;
     const escH=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     function miniTbl(rows,key,fmtK,head){
-      if(!rows.length) return '<div style="padding:10px;color:#94a3b8;font-size:12px">Engin gögn</div>';
+      if(!rows.length) return '<div style="padding:10px;color:#4b5568;font-size:12px">Engin gögn</div>';
       return `<table class="nl-t"><thead><tr><th>${head}</th><th>Göt</th><th>Klst</th><th>Göt/klst</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${fmtK(r[key])}</td><td>${num(r.holes)}</td><td>${num(r.hours)}</td><td>${r.hours?Math.round(r.holes/r.hours*100)/100:'—'}</td></tr>`).join('')}</tbody></table>`;
     }
     function showStaffDetail(nr){
@@ -255,20 +292,104 @@
       <thead><tr><th>Starfsmaður</th>${wkeys.map(w=>`<th>${w.replace(/^\d+-W/,'v')}</th>`).join('')}<th>Samtals</th><th>Göt/klst</th></tr></thead>
       <tbody>${staffRows.map(([nr,o])=>`<tr><td>${nameByNr[nr]||('Starfsmaður '+nr)}</td>${
         wkeys.map(w=>{ const c=o.wks[w]; if(!c||(!c.holes&&!c.hours)) return '<td style="color:#d3d9e0">·</td>';
-          return `<td title="${c.holes} göt · ${c.hours} klst"><b>${c.holes||0}</b><span style="color:#94a3b8">/${Math.round(c.hours)||0}</span></td>`; }).join('')
-      }<td><b>${o.tot.holes}</b><span style="color:#94a3b8">/${Math.round(o.tot.hours)}</span></td><td>${o.tot.hours?Math.round(o.tot.holes/o.tot.hours*100)/100:'—'}</td></tr>`).join('')}</tbody>
+          return `<td class="nl-wk" data-nr="${nr}" data-wk="${w}" title="${c.holes} göt · ${c.hours} klst — smelltu til að opna vikuna"><b>${c.holes||0}</b><span style="color:#4b5568">/${Math.round(c.hours)||0}</span></td>`; }).join('')
+      }<td><b>${o.tot.holes}</b><span style="color:#4b5568">/${Math.round(o.tot.hours)}</span></td><td>${o.tot.hours?Math.round(o.tot.holes/o.tot.hours*100)/100:'—'}</td></tr>`).join('')}</tbody>
       <tfoot><tr><td>Samtals</td>${wkeys.map(w=>{ const t=inWin.filter(r=>r.week===w).reduce((a,r)=>{a.h+=r.holes;a.k+=r.hours;return a;},{h:0,k:0});
-        return `<td><b>${t.h}</b><span style="color:#94a3b8">/${Math.round(t.k)}</span></td>`; }).join('')}<td><b>${winTot.holes}</b><span style="color:#94a3b8">/${Math.round(winTot.hours)}</span></td><td>${winTot.hours?Math.round(winTot.holes/winTot.hours*100)/100:'—'}</td></tr></tfoot></table>`
-      : '<div style="padding:14px;color:#94a3b8;font-size:13px">Engin gögn í þessum mánuðum.</div>';
+        return `<td><b>${t.h}</b><span style="color:#4b5568">/${Math.round(t.k)}</span></td>`; }).join('')}<td><b>${winTot.holes}</b><span style="color:#4b5568">/${Math.round(winTot.hours)}</span></td><td>${winTot.hours?Math.round(winTot.holes/winTot.hours*100)/100:'—'}</td></tr></tfoot></table>`
+      : '<div style="padding:14px;color:#4b5568;font-size:13px">Engin gögn í þessum mánuðum.</div>';
+
+    // ── 2026-09-10, ósk Agnars: „eða bara þarna að geta opnað á vikuna svo
+    // ég sjái dagana" (og á undan: „að ég geti valið starfsmannanúmer, td Hamza
+    // og séð hvað hann er að klára ... per dag").
+    //
+    // Vikureiturinn opnast núna niður í dagana sína. Gögnin eru ÞEGAR í
+    // svarinu (`byStaffDay`), svo þetta kostar ekkert kall — vikan opnast
+    // samstundis. ALLIR sjö dagar eru sýndir, líka þeir tómu: „ekkert þennan
+    // dag" er svar, ekki eyða. Helgar eru daufar svo mánudagur sjáist í röðinni.
+    (function opnaViku(){
+      const tafla = document.querySelector('#nl-perf table'); if(!tafla) return;
+      if(!document.getElementById('nl-wk-css')){
+        const st=document.createElement('style'); st.id='nl-wk-css';
+        st.textContent = 
+          '#nl-perf td.nl-wk{cursor:pointer}'+
+          '#nl-perf td.nl-wk:hover{background:#eef4ff;box-shadow:inset 0 0 0 1px #c7d9ff}'+
+          '#nl-perf td.nl-wk.opin{background:#e0ebff;box-shadow:inset 0 0 0 1px #93b4ff}'+
+          '#nl-perf tr.nl-wk-dagar>td{background:#f7f9fc;padding:0}'+
+          '#nl-perf .nl-wk-inn{padding:10px 12px}'+
+          '#nl-perf .nl-wk-h{font-size:12px;font-weight:700;color:#334155;margin-bottom:7px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}'+
+          '#nl-perf table.nl-dg{width:100%;border-collapse:collapse;font-size:12px}'+
+          '#nl-perf table.nl-dg th{text-align:right;color:#475569;font-weight:600;padding:3px 8px;border-bottom:1px solid #e2e8f0}'+
+          '#nl-perf table.nl-dg th:first-child{text-align:left}'+
+          '#nl-perf table.nl-dg td{text-align:right;padding:3px 8px;border-bottom:1px solid #eef2f7;font-variant-numeric:tabular-nums}'+
+          '#nl-perf table.nl-dg td:first-child{text-align:left}'+
+          '#nl-perf table.nl-dg tr.helgi td{color:#a3adba}'+
+          '#nl-perf table.nl-dg tr.tomur td{color:#c2cad4}';
+        document.head.appendChild(st);
+      }
+      // Mánudagur ISO-vikunnar út frá lyklinum (vika 1 inniheldur 4. janúar).
+      function manudagur(wk){
+        const m=/^(\d{4})-W(\d{2})$/.exec(wk); if(!m) return null;
+        const ar=+m[1], vika=+m[2];
+        const jan4=new Date(Date.UTC(ar,0,4));
+        const man1=new Date(jan4.getTime()-(((jan4.getUTCDay()+6)%7))*86400000);
+        return new Date(man1.getTime()+(vika-1)*7*86400000);
+      }
+      const VD=['mán','þri','mið','fim','fös','lau','sun'];
+      tafla.addEventListener('click', ev=>{
+        const td=ev.target.closest('td.nl-wk'); if(!td||!tafla.contains(td)) return;
+        const tr=td.parentElement;
+        const nr=+td.dataset.nr, wk=td.dataset.wk;
+        const naest=tr.nextElementSibling;
+        const opinNu = naest && naest.classList.contains('nl-wk-dagar') && naest.dataset.wk===wk;
+        if(naest && naest.classList.contains('nl-wk-dagar')) naest.remove();
+        tr.parentElement.querySelectorAll('td.nl-wk.opin').forEach(x=>x.classList.remove('opin'));
+        if(opinNu) return;                                  // sami reitur aftur → loka
+        td.classList.add('opin');
+        const man=manudagur(wk); if(!man) return;
+        const eftirDegi={};
+        (d.byStaffDay||[]).filter(r=>r.nr===nr).forEach(r=>{ eftirDegi[r.date]=r; });
+        const linur=[];
+        let sh=0, sk=0, so=0;
+        for(let i=0;i<7;i++){
+          const dd=new Date(man.getTime()+i*86400000);
+          const key=dd.toISOString().slice(0,10);
+          const r=eftirDegi[key]||{holes:0,hours:0};
+          const kl=_dagKl[nr+'|'+key];
+          // `holes` úr borðinu er KLÁRAÐ (borðið síar á Done). `olokid` kemur
+          // úr nlsh-starfsmadur og er gat sem er skráð þennan dag en ekki Done.
+          const klarad=r.holes||0, olokid=kl?kl.olokid:null;
+          sh+=klarad; sk+=r.hours||0; so+=(olokid||0);
+          const tomur=!(klarad||r.hours||olokid), helgi=i>=5;
+          linur.push(`<tr class="${tomur?'tomur ':''}${helgi?'helgi':''}">`+
+            `<td>${VD[i]} ${key.slice(8)}.${key.slice(5,7)}.</td>`+
+            `<td>${klarad}</td>`+
+            `<td>${olokid==null?'<span style="color:#c2cad4">—</span>':(olokid||0)}</td>`+
+            `<td>${Math.round((r.hours||0)*10)/10}</td>`+
+            `<td>${r.hours?Math.round(klarad/r.hours*100)/100:'—'}</td></tr>`);
+        }
+        const ny=document.createElement('tr');
+        ny.className='nl-wk-dagar'; ny.dataset.wk=wk;
+        ny.innerHTML=`<td colspan="${tr.children.length}"><div class="nl-wk-inn">`+
+          `<div class="nl-wk-h"><span>📅 ${(nameByNr[nr]||('Starfsmaður '+nr))} — ${wk.replace(/^\d+-W/,'vika ')}</span>`+
+          `<span style="color:#475569;font-weight:600">${sh} kláruð${so?' · '+so+' ólokin':''} · ${(Math.round(sk*10)/10).toLocaleString('is-IS')} klst · ${sk?(Math.round(sh/sk*100)/100).toLocaleString('is-IS'):'—'} göt/klst</span></div>`+
+          `<table class="nl-dg"><thead><tr><th>Dagur</th><th title="registration_status = Done">Kláruð</th><th title="Skráð á hann þennan dag en ekki Done">Ólokið</th><th>Klst</th><th>Göt/klst</th></tr></thead><tbody>${linur.join('')}</tbody></table>`+
+          '</div></td>';
+        tr.after(ny);
+      });
+    })();
     document.getElementById('nl-verk').innerHTML = `<table class="nl-t">
       <thead><tr><th>Verk</th><th>Verkliður</th><th>Búið</th><th>Markmið</th><th>%</th><th>Heildir</th><th>Verð/heild</th><th>Tekjur m.vsk</th></tr></thead>
       <tbody>${d.byVerk.map(v=>`<tr><td>${v.verk_nr}</td><td style="text-align:left">${v.label}</td><td>${num(v.stakar)}</td><td>${num(v.target)}</td><td style="text-align:left"><span class="nl-pct">${v.pct==null?'—':v.pct+'%'}</span></td><td>${v.heilar}</td><td>${kr(v.rate_m_vsk)}</td><td>${kr(v.amount_m_vsk)}</td></tr>`).join('')}</tbody>
       <tfoot><tr><td colspan="5">Samtals</td><td>${num(d.totals.heilar)}</td><td></td><td>${kr(d.totals.revenue_m_vsk)}</td></tr></tfoot></table>`;
   }
-  document.getElementById('nl-refresh').onclick=load;
+  document.getElementById('nl-refresh').onclick=()=>{ load(); if(window.__nlStadaReload) window.__nlStadaReload(); };
   load();
+  if(typeof window.mountNlshStada==='function') window.mountNlshStada();
   loadNotes();
-  setInterval(loadNotes,15000);
+  // 21.09.2026 (úttekt): sótti á 15 s fresti líka í földum flipa (5.760 köll á dag per flipa).
+  // Sama vörn og í index.html: aðeins sýnilegur flipi, 45 s, ferskt strax við visibilitychange.
+  setInterval(function(){ if(document.visibilityState==="visible") loadNotes(); },45000);
+  document.addEventListener("visibilitychange", function(){ if(document.visibilityState==="visible") loadNotes(); });
 })();
 </script>
 </body>

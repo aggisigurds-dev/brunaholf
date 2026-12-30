@@ -40,6 +40,7 @@
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const { skra } = require('./_keyrsluskra');
 
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return resp(204, '', cors());
@@ -65,6 +66,38 @@ exports.handler = async (event) => {
     days = Math.min(days, 730);
     const sinceIso = new Date(Date.now() - days * 86400000).toISOString();
 
+    // ── app_kv-skyndiminni á lista-svarinu (06.09.2026) ─────────────────────────────
+    // Svarið er það sama fyrir alla (lista-vítt, ekki per notanda) en kostar 5–6 s og
+    // tvö tv_history_sites-RPC + skönnun á ~7.700 póstum. Hver hleðsla appsins (295) kallaði
+    // hingað → á kvöldi með mörgum flipum/tækjum: 1.337 statement timeouts, 183 pool timeouts,
+    // 504 á app_settings/solur/uttaeki fyrir ALLA. Nú: reiknað í mesta lagi einu sinni á
+    // CACHE_TTL; stampede-lás (aðrir fá gamla svarið á meðan); gamalt svar ef reikningur bilar.
+    // ?fresh=1 þvingar endurreikning.
+    const CACHE_KEY = 'company_mail_v2_' + days;
+    const LOCK_KEY = CACHE_KEY + '_lock';
+    const wantFresh = q.fresh === '1' || q.nocache === '1';
+    let cached = null;
+    try { cached = await kvGet(CACHE_KEY); } catch (_) { cached = null; }
+    const cacheAge = (cached && cached.t) ? Date.now() - cached.t : Infinity;
+    if (!wantFresh && cached && cached.payload && cacheAge < CACHE_TTL) {
+      return json(200, { ...cached.payload, cached: true, cache_age_s: Math.round(cacheAge / 1000) });
+    }
+    // 16.12.2026 (verk 80e8e089): sjálfgefni listinn er hitaður af company-mail-upphitun-background á 15 mín.
+    // fresti á daginn, svo notandi bíður aldrei eftir reikningnum. Eldra en STALE_MAX (nóttin er styttri) =
+    // upphitunin er dottin niður og þá er reiknað hér eins og áður.
+    if (!wantFresh && days === UPPHITADIR_DAGAR && cached && cached.payload && cacheAge < STALE_MAX) {
+      return json(200, { ...cached.payload, cached: true, stale: true, cache_age_s: Math.round(cacheAge / 1000) });
+    }
+    if (!wantFresh && cached && cached.payload) {
+      let lock = null;
+      try { lock = await kvGet(LOCK_KEY); } catch (_) { lock = null; }
+      if (lock && lock.t && Date.now() - lock.t < LOCK_TTL) {
+        return json(200, { ...cached.payload, cached: true, stale: true, cache_age_s: Math.round(cacheAge / 1000) });
+      }
+    }
+    try { await kvSet(LOCK_KEY, { t: Date.now() }); } catch (_) { /* lásinn er best-effort */ }
+    const staleFallback = (cached && cached.payload) ? cached.payload : null;
+
     // Fire the felag-derived history set (broad green — the SAME source Þjónustuver
     // póstar uses) in PARALLEL with our own reads. It is ~3.4s server-side, so total
     // time ≈ max(this, the email_digest scan), not the sum. Never throws into the
@@ -72,10 +105,16 @@ exports.handler = async (event) => {
     // Cap felag so a slow view can never push the whole function past Netlify's
     // ~10s limit — if it doesn't answer in time, green falls back to the in-JS
     // single-site matches below (function stays fast and always returns 200).
-    const histPromise = Promise.race([
-      rpcHistorySites(days),
-      new Promise((res) => setTimeout(() => res(null), 6000)),
-    ]).catch(() => null);
+    // 24.12.2026: bilunin var gleypt og sást hvergi. Svarið er áfram óskert af henni, en hún er skráð (sjá saga_villa neðar).
+    const soguvillur = [];
+    const soguset = (dagar, ms) => Promise.race([
+      rpcHistorySites(dagar),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('tv_history_sites: ekkert svar innan ' + ms / 1000 + ' s')), ms)),
+    ]).catch((e) => { soguvillur.push(dagar + ' dagar: ' + String((e && e.message) || e).slice(0, 160)); return null; });
+    // 26.12.2026: upphitunin er bakgrunnsfall (15 mín. þak) en erfði 6 s mörkin og tvær þungar fyrirspurnir samtímis, og féll
+    // 2–3× á klst. Þar er nú hvor sagan sótt á eftir annarri með mörkum rétt undir statement_timeout fallsins (20 s).
+    const upphitun = event._upphitun === true;   // aðeins sett í ferlinu sjálfu, HTTP-beiðni getur það ekki
+    const histPromise = soguset(days, upphitun ? 19000 : 6000);
 
     // ALL-TIME availability set (up to tv_history_sites' own 1095-day ceiling — a
     // SUPERSET of the recent green above). Drives the „email-availability" sort +
@@ -83,14 +122,11 @@ exports.handler = async (event) => {
     // customers whose history is older than the green window (or matched a sibling)
     // stop being invisible. Separate + capped + best-effort: if it doesn't answer
     // in time we just omit histIds and the client falls back to the recent set.
-    const histAllPromise = Promise.race([
-      rpcHistorySites(1095),
-      new Promise((res) => setTimeout(() => res(null), 6500)),
-    ]).catch(() => null);
+    const histAllPromise = upphitun ? histPromise.then(() => soguset(1095, 19000)) : soguset(1095, 6500);
 
     // ---- service companies (live sites in service) ----
     const sites = await fetchAll('fyrirtaeki',
-      'select=id,nafn,kennitala,netfang,customer_base_id&er_i_thjonustu=eq.true&deleted_at=is.null');
+      'select=id,nafn,kennitala,netfang,customer_base_id&er_i_thjonustu=eq.true&deleted_at=is.null&order=id.asc');
 
     // ---- base-level emails (only usable when a base has ONE live service site) ----
     const baseIds = [...new Set(sites.map(s => s.customer_base_id).filter(Boolean))];
@@ -155,10 +191,50 @@ exports.handler = async (event) => {
     const baseToSites = {}; // base_id → [in-service fyrirtaeki_id]
     sites.forEach(s => { if (s.customer_base_id) (baseToSites[s.customer_base_id] = baseToSites[s.customer_base_id] || []).push(s.id); });
 
+    // ---- ALSO honour the Charlize tengiliðir links (charlize_contacts) ----
+    // We linked ~300 contact addresses to a company kennitala; feed them into the
+    // SAME maps so a company's mail connects on the list even when the address is
+    // not on its own fyrirtaeki/base record — the whole point of the tengiliðaskrá.
+    // A linked address whose kennitala maps to exactly ONE in-service site → strict
+    // claim (drives red/green + the „Póst-staða" sort); it also gets the broad
+    // per-base claim (yellow/signals) and marks the site as „has history" so the
+    // „Póstsaga til" sort covers it. Best-effort — never breaks the endpoint.
+    const charlizeSiteIds = new Set();
+    // 21.09.2026 (úttekt): ef tengiliðalesturinn KASTAR má svarið ekki þykjast vera heilt („enginn póstur") —
+    // það fær degraded:true + degraded_reason (lögun svarsins að öðru leyti óbreytt, framendinn virkar áfram).
+    let degradedReason = null;
+    try {
+      const ktToSites = {};
+      sites.forEach(s => { const k = String(s.kennitala || '').replace(/\D/g, ''); if (k) (ktToSites[k] = ktToSites[k] || []).push(s); });
+      // 21.09.2026 (uttekt): fetchAll tekur (tafla, qs) - her voru THRJU vidfong, svo slodin vard '?netfang,kennitala,hlutverk'
+      // (ogild fyrirspurn: allir dalkar, allar radir, status-sian datt ut). Hafnadir tengilidir hefdu talist med.
+      const contacts = await fetchAll('charlize_contacts', 'select=netfang,kennitala,hlutverk&kennitala=not.is.null&status=neq.rejected');
+      // 07.09.2026 (Agnar — Kirkjuvellir sýndi „Nýjasti póstur" frá Greenkey um Norðurhellu 17): netfang
+      // UMSJÓNARAÐILA (Eignaumsjón, Greenkey …) sem sér um mörg hús má aldrei verða strict per-hús
+      // tengiliður — annars eignast það hús sem kt-in hans var fyrst tengd við HVERN póst hans, óháð efni
+      // (Greenkey á kt 630216-1680 með TVEIMUR stöðum → engin strict-tenging þar, en Kirkjuvellir einn →
+      // strict; AMBIG-vörnin greip ekki). Tengiliðir með hlutverk „umsjón…" fá aðeins breiða (gula)
+      // tengingu + „póstsaga til" á öllum stöðum kt-arinnar; pósturinn sést áfram í Þjónustuver póstar.
+      const sharedRole = (c) => /umsj|umsýsl|eignaums|manager|property/i.test(String(c.hlutverk || ''));
+      contacts.forEach(c => {
+        const k = String(c.kennitala || '').replace(/\D/g, ''); const ss = ktToSites[k];
+        if (!ss || !ss.length) return;
+        if (ss.length === 1 && !sharedRole(c)) { claim(c.netfang, ss[0].id); charlizeSiteIds.add(ss[0].id); }
+        else ss.forEach(s => charlizeSiteIds.add(s.id)); // shared base / umsjón → all its in-service sites count as "has history"
+        if (ss[0].customer_base_id) claimBase(c.netfang, ss[0].customer_base_id);
+      });
+      Object.keys(emailToId).forEach(e => { if (emailToId[e] === AMBIG) delete emailToId[e]; });
+      Object.keys(emailToBase).forEach(e => { if (emailToBase[e] === AMBIG_B) delete emailToBase[e]; });
+    } catch (e) { /* charlize_contacts optional — never break the endpoint */
+      degradedReason = 'charlize_contacts: ' + String(e && e.message || e).slice(0, 160);
+      console.warn('[company-mail] tengiliðalestur féll:', degradedReason);
+    }
+
     const companyEmails = new Set(Object.keys(emailToId));
     if (!companyEmails.size) {
       return json(200, { byId: {}, generated_at: new Date().toISOString(),
-        scanned: { emails: 0, companies: sites.length, matched: 0 } });
+        scanned: { emails: 0, companies: sites.length, matched: 0 },
+        ...(degradedReason ? { degraded: true, degraded_reason: degradedReason } : {}) });
     }
 
     // ---- read recent email_digest (inbound + sent) — PARALLEL pages ----
@@ -167,7 +243,7 @@ exports.handler = async (event) => {
     // brings it to ~1.5s. See fetchAllParallel.
     const rows = await fetchAllParallel('email_digest',
       'select=sender_email,to_addresses,subject,snippet,body_preview,is_question,received_at,folder' +
-      `&received_at=gte.${encodeURIComponent(sinceIso)}&order=received_at.desc`);
+      `&received_at=gte.${encodeURIComponent(sinceIso)}&order=received_at.desc,id.asc`);
 
     // newest INBOUND per company email + collect SENT recipients timeline, and
     // scan ALL inbound in the window for "signals" (uppsögn/flutt/eigendaskipti/
@@ -350,10 +426,60 @@ exports.handler = async (event) => {
     try {
       const ha = await histAllPromise;
       if (ha && Array.isArray(ha.ids)) ha.ids.forEach(id => histIdSet.add(Number(id)));
+      // Bregðist kallið: halda því sem var síðast vitað, svo lélegt svar yfirskrifi ekki gott í skyndiminninu.
+      else if (cached && cached.payload && Array.isArray(cached.payload.histIds)) cached.payload.histIds.forEach(id => histIdSet.add(Number(id)));
     } catch (_) { /* best-effort — omit older ids on failure */ }
+    charlizeSiteIds.forEach(id => histIdSet.add(Number(id))); // tengiliðaskrá links → „has history"
+
+    // ── VÍÐ PÓSTSTAÐA + BLÁTT MERKI (09.09.2026, ósk Agnars) ─────────────────
+    // v_kunni_postur_stada er ein röð per KÚNNA (customers_base) og byggir á
+    // víðu tengingunni: netföng customers_base + lén sem á sér nákvæmlega einn
+    // kúnna (frípóstlén og okkar eigin kassar útilokaðir). Hún nær yfir 235
+    // kúnna á móti þeim ~206 sem nákvæma netfangið eitt fann — Granítsteinar er
+    // t.d. skráður bokhald@granitsteinar.is en allur póstur er við
+    // granitsteinar@granitsteinar.is.
+    //
+    // Blátt = beiðni um aukaþjónustu EÐA uppsögn á samningi (bh_postflokkur).
+    // Rautt/blátt gildir aðeins innan þess glugga þar sem við EIGUM sendan póst
+    // (SENT byrjar 18.07.2025); eldra verður grænt. Sú vörn er í viewinu sjálfu
+    // og tók 120 af 154 fölskum rauðum.
+    //
+    // Lagt OFAN Á það sem á undan er komið: má bæta við og lyfta í blátt, en
+    // aldrei fjarlægja rautt/gult sem nákvæma tengingin fann. Best-effort —
+    // bregðist lesturinn haldast merkin óbreytt (mælt 648 ms fyrir allar raðir).
+    let vidPunktar = 0;
+    try {
+      const stada = await fetchAll('v_kunni_postur_stada',
+        'select=customer_base_id,punktur,postar,sidast,sidasti_inn,sidasta_svar,sidasta_beidni,sidasta_uppsogn,osvarad');
+      for (const r of stada) {
+        for (const sid of (baseToSites[r.customer_base_id] || [])) {
+          const e = byId[sid] || (byId[sid] = {
+            from: null, subject: '', snippet: '', received_at: null,
+            is_question: false, unreplied: false, important: false,
+            signals: [], match: 'vid',
+          });
+          e.vid_punktur = r.punktur || null;
+          e.vid_postar = r.postar || 0;
+          e.history = true;
+          if (r.sidast && (!e.received_at || r.sidast > e.received_at)) e.received_at = r.sidast;
+          if (r.osvarad) e.unreplied = true;
+          if (r.punktur === 'blar') {
+            const upp = r.sidasta_uppsogn || '';
+            const bei = r.sidasta_beidni || '';
+            e.vid_tegund = (upp && upp >= bei) ? 'uppsogn' : 'beidni';
+            e.vid_merki_at = (upp > bei ? upp : bei) || null;
+          }
+          histIdSet.add(Number(sid));
+          vidPunktar++;
+        }
+      }
+    } catch (err) {
+      console.warn('[company-mail] víð póststaða féll:', String(err && err.message || err).slice(0, 160));
+    }
+
     const histIds = [...histIdSet];
 
-    return json(200, {
+    const payload = {
       byId,
       histIds,
       generated_at: new Date().toISOString(),
@@ -362,13 +488,53 @@ exports.handler = async (event) => {
         exact: exactMatched, with_signals: Object.values(byId).filter(v => v.signals && v.signals.length).length,
         history: historyAdded + felagGreen, history_felag: felagGreen,
         availability: histIds.length,
+        vid_punktar: vidPunktar,
+        blair: Object.values(byId).filter(v => v.vid_punktur === 'blar').length,
         green: Object.values(byId).filter(v => !v.unreplied && !(v.signals && v.signals.length)).length,
       },
-    });
+    };
+    // 21.09.2026 (úttekt): merkið fylgir svarinu inn í skyndiminnið — hverfur við næsta heila endurreikning.
+    if (degradedReason) { payload.degraded = true; payload.degraded_reason = degradedReason; }
+    if (soguvillur.length) {
+      payload.saga_villa = soguvillur.join(' · ');
+      await skra('company-mail-upphitun', { status: 'error', detail: 'póstsagan brást: ' + payload.saga_villa, source: 'company-mail' });
+    }
+    try { await kvSet(CACHE_KEY, { t: Date.now(), payload }); } catch (_) { /* cache er best-effort */ }
+    return json(200, payload);
   } catch (e) {
+    // gamalt svar frekar en 500 — merkin á listanum halda sér þótt grunnurinn hiksti
+    try {
+      const q2 = event.queryStringParameters || {};
+      let d2 = parseInt(q2.days, 10); if (!Number.isFinite(d2) || d2 <= 0) d2 = 365; d2 = Math.min(d2, 730);
+      const c2 = await kvGet('company_mail_v2_' + d2);
+      if (c2 && c2.payload) return json(200, { ...c2.payload, cached: true, stale: true, error: String(e && e.message || e).slice(0, 200) });
+    } catch (_) {}
     return json(500, { error: String(e && e.message || e) });
   }
 };
+
+// ── app_kv (key text, value jsonb) — sama mynstur og payday-föllin ─────────────────
+const CACHE_TTL = 15 * 60 * 1000;   // lista-svarið reiknað í mesta lagi einu sinni á korteri
+const LOCK_TTL = 60 * 1000;         // stampede-lás: aðrir fá gamla svarið meðan einn reiknar
+const STALE_MAX = 10 * 60 * 60 * 1000;   // upphitaða svarið má mest verða þetta gamalt (næturhlé áætlunarinnar er 7 klst)
+const UPPHITADIR_DAGAR = 365;            // glugginn sem appið biður um (295) og upphitunin reiknar
+async function kvGet(key) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/app_kv?key=eq.${encodeURIComponent(key)}&select=value`, {
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+  });
+  if (!r.ok) return null;
+  const rows = await r.json();
+  return rows && rows[0] ? rows[0].value : null;
+}
+async function kvSet(key, value) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/app_kv?on_conflict=key`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`,
+      'content-type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify([{ key, value, updated_at: new Date().toISOString() }]),
+  });
+  if (!r.ok) throw new Error('app_kv ' + r.status);
+}
 
 // Free/shared mail domains are still allowed as an exact address (it IS the
 // customer's address); the ambiguity guard drops any shared across companies.
@@ -497,3 +663,6 @@ function json(statusCode, payload) {
   return resp(statusCode, JSON.stringify(payload), { 'content-type': 'application/json', ...cors() });
 }
 function resp(statusCode, body, headers) { return { statusCode, headers, body }; }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'company-mail' }); }

@@ -14,3 +14,16 @@ deploy.bat
 
 # Sjalfgeneradur graphify-cache (~432k tokens) - ALDREI i git, keyrir a sto. velinni
 graphify-out/
+
+# responsive-craft live preview artifact (auto-copied into serve dir)
+_responsive-preview.html
+
+# remember-plugin session memory (staðbundið, aldrei í Git)
+.remember/
+
+# Netlify Edge Functions bootstrap lockfile (staðbundið build-artefakt)
+deno.lock
+
+# Vinnuskjöl lotna (kúnnagögn, póstur, tölur) — ALDREI í git; mappan á heima við hlið repósins, ekki inni í því
+_vinnuskjol/
+scratchpad/

@@ -38,7 +38,7 @@
       fb: { lang: "en-US", rate: 0.84, pitch: 0.68, pref: /alex|aaron|arthur|david|google us english/i }
     },
     arnold: {
-      name: "Arnold", emoji: "💪", role: "Öryggisvörðurinn — RLS & lyklar",
+      name: "Arnold", emoji: "💪", role: "Slökkvitæki á teikningar og kröfur um búnað · les öryggissviðið",
       voice_id: "2270085c19e14054b63e0e451593e0f0",   // Fish — Arnold Schwarzenegger
       sample: "Agnar. Three invoices, still drafts. Stop whining and send them. Do it. Do it now!",
       fb: { lang: "en-US", rate: 0.92, pitch: 0.58, pref: /alex|david|aaron|rishi/i }
@@ -48,6 +48,12 @@
       voice_id: "5dcaea7bfca74256bdbafc77593a8770",   // Fish — President Trump (in-house parody)
       sample: "Nobody sells fire extinguishers like Agnar. Nobody. Tremendous sales, the best. But those invoices — send them. Believe me.",
       fb: { lang: "en-US", rate: 0.92, pitch: 0.8, pref: /alex|david|aaron|google us english/i }
+    },
+    joakim: {
+      name: "Jóakim aðalönd", emoji: "🦆", role: "Rukkunarmál",
+      voice_id: null,   // engin Fish-rödd valin enn — límdu /m/<id> af fish.audio hér (Scrooge McDuck) og hún tekur við
+      sample: "Four invoices ready, one point two million krónur waiting. Every króna counts — send them, and mind the ones still unsent.",
+      fb: { lang: "en-GB", rate: 1.0, pitch: 0.9, pref: /daniel|arthur|george|uk english male|ryan/i }
     },
     harley: {
       name: "Harley", emoji: "🃏", role: "Ringulreiðs-áminningar",
@@ -62,7 +68,7 @@
       fb: { lang: "en-US", rate: 0.98, pitch: 1.06, pref: /samantha|ava|allison|google us english|female/i }
     },
     natalie: {
-      name: "Natalie", emoji: "🌸", role: "Hlý & róleg",
+      name: "Natalie", emoji: "🌸", role: "Factcheck 2025–26 — staðreyndayfirferð",
       voice_id: "9154a623447644788ce990c64e0f235a",   // Fish — Natalie Portman (calm, warm, empathetic)
       sample: "Hey Agnar. No rush — just so you know, three sales are ready to invoice whenever you are. You've got this.",
       fb: { lang: "en-US", rate: 0.95, pitch: 1.04, pref: /samantha|ava|allison|google us english|female/i }
@@ -79,13 +85,13 @@
       fb: { lang: "en-US", rate: 0.98, pitch: 0.92, pref: /alex|david|aaron|google us english/i }
     },
     statham: {
-      name: "Jason Statham", emoji: "🥊", role: "Rukkarinn — ógreitt",
+      name: "Jason Statham", emoji: "🥊", role: "Gagnaleiðslur — Tímavera, Ajour, Payday, póstur",
       voice_id: "656b4b83522644d9b1d11e31afb90cfd",   // Fish — Jason Statham
       sample: "Three invoices. Forty days overdue. I know exactly where they are. Consider it handled.",
       fb: { lang: "en-GB", rate: 1.00, pitch: 0.82, pref: /daniel|arthur|george|uk english male|ryan/i }
     },
     sara: {
-      name: "Sara", emoji: "🗂️", role: "Organizer — pör og skjöl",
+      name: "Sara", emoji: "🗂️", role: "Skýrslugerð & texta-innfylling — úttektarskýrslur LIVE",
       voice_id: "4575dfa5b64148ad8b48542a5ebd0749",   // Fish — Margot Robbie
       sample: "Okay! Every report is filed, every invoice is paired, and I flagged the gaps for you. You're welcome.",
       fb: { lang: "en-AU", rate: 1.02, pitch: 1.10, pref: /karen|samantha|ava|female/i }
@@ -109,7 +115,7 @@
       fb: { lang: "en-US", rate: 0.96, pitch: 0.85, pref: /alex|david|aaron|google us english/i }
     },
     charlize: {
-      name: "Charlize Theron", emoji: "❄️", role: "Verkstaðir",
+      name: "Charlize Theron", emoji: "❄️", role: "Kúnnaskráin — fyrirtæki og kennitölur",
       voice_id: "97f77cf6e657419ab543e9d94dcf10a0",   // Fish — Charlize Theron
       sample: "Landspítalinn is on schedule. Four hundred holes closed this month. No mistakes, no excuses.",
       fb: { lang: "en-US", rate: 0.97, pitch: 1.00, pref: /samantha|ava|allison|female/i }
@@ -231,16 +237,22 @@
    * Which agent answers when you TALK to Jarvis. Switch it from the 🎙️ tester
    * (tap the ★ on any agent) — e.g. flip the main between Natalie and Jarvis.
    * The HUD's tala() calls Jarvis.sayMain(text, {lang}) so replies use this. */
+  // 15.10.2026: valið er vidmot (js/vidmot.js → hub_state, eins á öllum vélum); gamli localStorage-lykillinn
+  // er aðeins einskiptis upphafsgildi.
   var MAIN_KEY = "jarvis_main_voice";
   function getMain() {
-    try { var m = localStorage.getItem(MAIN_KEY); return (m && AGENTS[m]) ? m : "jarvis"; }
+    try {
+      var m = (window.Vidmot && Vidmot.lesa(MAIN_KEY, null)) || localStorage.getItem(MAIN_KEY);
+      return (m && AGENTS[m]) ? m : "jarvis";
+    }
     catch (e) { return "jarvis"; }
   }
   function setMain(id) {
     if (!AGENTS[id]) return;
-    try { localStorage.setItem(MAIN_KEY, id); } catch (e) {}
+    try { if (window.Vidmot) Vidmot.setja(MAIN_KEY, id); } catch (e) {}
     reflectMain();
   }
+  try { if (window.Vidmot) Vidmot.hlada().then(function () { reflectMain(); }); } catch (e) {}
   function sayMain(text, opts) { return say(getMain(), text, opts); }
 
   /* ══ Radd-prufa: self-contained floating 🎙️ panel ══════════════════════════
@@ -300,7 +312,30 @@
       "#" + PANEL_ID + " .jvt-stop{background:#1a0a10;border:1px solid #5a2530;color:#ff8a98;border-radius:8px;padding:7px 11px;",
       "  font:700 12px system-ui;cursor:pointer}",
       "#" + PANEL_ID + " .jvt-stop:hover{border-color:#ff5a6e}",
-      "#" + PANEL_ID + " .jvt-status{font-size:10.5px;color:#3f7391;min-height:14px;flex:1;text-align:right}"
+      "#" + PANEL_ID + " .jvt-status{font-size:10.5px;color:#3f7391;min-height:14px;flex:1;text-align:right}",
+      // Ragnarök-útlit (html[data-thema=ragnarok], sjá js/ragnarok.js): sama spjald í bráðnu gulli.
+      "html[data-thema=ragnarok] #" + LAUNCH_ID + "{color:#f6dc95;background:linear-gradient(180deg,#1c1c1c,#070707);border-color:rgba(230,176,74,.55);border-radius:2px;font-family:'Chakra Petch',system-ui,sans-serif;letter-spacing:.1em}",
+      "html[data-thema=ragnarok] #" + LAUNCH_ID + ":hover{border-color:#f6dc95;box-shadow:0 0 14px rgba(255,200,90,.35),0 4px 18px rgba(0,0,0,.55)}",
+      "html[data-thema=ragnarok] #" + PANEL_ID + "{background:rgba(10,9,7,.97);border-color:rgba(201,160,74,.45);border-radius:4px;color:#f3e4bf;font-family:'Chakra Petch',system-ui,sans-serif}",
+      "html[data-thema=ragnarok] #" + PANEL_ID + " .jvt-hd b{color:#e6b04a}",
+      "html[data-thema=ragnarok] #" + PANEL_ID + " .jvt-x{color:#9c7a45}",
+      "html[data-thema=ragnarok] #" + PANEL_ID + " .jvt-x:hover{color:#ff5a36}",
+      "html[data-thema=ragnarok] #" + PANEL_ID + " textarea{background:#080706;border-color:rgba(201,160,74,.25);color:#f3e4bf}",
+      "html[data-thema=ragnarok] #" + PANEL_ID + " textarea:focus{border-color:#e6b04a}",
+      "html[data-thema=ragnarok] #" + PANEL_ID + " .jvt-ag{border-color:rgba(201,160,74,.22);background:#0f0d0a;color:#f3e4bf}",
+      "html[data-thema=ragnarok] #" + PANEL_ID + " .jvt-ag:hover{border-color:#c9982f}",
+      "html[data-thema=ragnarok] #" + PANEL_ID + " .jvt-ag.on{border-color:#f6dc95;background:#1f1709;box-shadow:0 0 0 1px #f6dc95,0 0 16px rgba(255,200,90,.35)}",
+      "html[data-thema=ragnarok] #" + PANEL_ID + " .jvt-ag.loading{border-color:#c9982f}",
+      "html[data-thema=ragnarok] #" + PANEL_ID + " .jvt-ag.ismain{border-color:#8f6a22}",
+      "html[data-thema=ragnarok] #" + PANEL_ID + " .jvt-star{color:#6e5520}",
+      "html[data-thema=ragnarok] #" + PANEL_ID + " .jvt-star:hover{color:#ffd873}",
+      "html[data-thema=ragnarok] #" + PANEL_ID + " .jvt-ag.ismain .jvt-star{color:#ffcf6a}",
+      "html[data-thema=ragnarok] #" + PANEL_ID + " .jvt-ag .rl,html[data-thema=ragnarok] #" + PANEL_ID + " .jvt-main{color:#bf9a5d}",
+      "html[data-thema=ragnarok] #" + PANEL_ID + " .jvt-main span{color:#9c7a45!important}",
+      "html[data-thema=ragnarok] #" + PANEL_ID + " .jvt-main b{color:#ffcf6a}",
+      "html[data-thema=ragnarok] #" + PANEL_ID + " .jvt-stop{background:#1f0804;border-color:#6e2010;color:#ffb09a}",
+      "html[data-thema=ragnarok] #" + PANEL_ID + " .jvt-stop:hover{border-color:#ff5a36}",
+      "html[data-thema=ragnarok] #" + PANEL_ID + " .jvt-status{color:#9c7a45}"
     ].join("");
     var st = document.createElement("style");
     st.id = STYLE_ID; st.textContent = css;

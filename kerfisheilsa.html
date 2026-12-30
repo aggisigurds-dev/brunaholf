@@ -4,9 +4,19 @@
 <!-- Villuvöktun: FYRST og ÓSEINKAÐ, svo hún grípi líka villur í
      boot-kóðanum. `defer` hefði látið hana ræsast Á EFTIR inline-
      scriptunum og þá sæist einmitt versta tegundin ekki. -->
-<script src="/js/villuvakt.js?v=1"></script>
+<script src="/js/villuvakt.js?v=20260918c"></script>
+<script src="/js/islenskt-snid.js?v=20261224s"></script>
 
 <meta charset="utf-8">
+<script src="/js/hub-bru.js"></script><!-- lota 13: innfelld síða fær tóka frá appinu (_vord.js) -->
+<meta name="color-scheme" content="dark"/>
+<!-- Chrome Android Force Dark endurlitar síður sjálfkrafa og gerði sumar
+     hub-síður ólæsilegar í síma Agnars. `only dark` er opt-out Blink.
+     ATH: ÞESSI síða er dökk að hönnun — dark, ekki light (mælt: bakgrunnur
+     undir 15% birtu, texti yfir 80%). „light“ hér gaf ljós UA-viðmót
+     (skrunstikur, reiti, sjálfvirka útfyllingu) ofan á næstum svartan flöt.
+     Sama lagfæring og reyndist í slokkvitaeki (verk 58ddf148). -->
+<style>html{color-scheme:dark}html,body{color-scheme:only dark}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kerfisheilsa — Brunahólf</title>
 <style>
@@ -150,6 +160,7 @@
     box-shadow:inset 0 1px 3px rgba(0,0,0,.7);
     font:11.5px ui-monospace,Menlo,Consolas,monospace;color:#a9c9dd}
 </style>
+  <script src="/js/dags-snid.js?v=20260918b"></script>
 </head>
 <body>
 <div class="wrap">
@@ -234,7 +245,8 @@ function fraGognum(d){
       dagar: dagar,
       meta: [s.newest_real?('nýjustu gögn '+String(s.newest_real).slice(0,10)):'',
              s.last_import?('síðast samstillt '+relTimi(s.last_import)):'',
-             s.count!=null?(s.count.toLocaleString('is-IS')+' færslur'):''].filter(Boolean).join(' · ')
+             s.count!=null?(s.count.toLocaleString('is-IS')+' færslur'):'',
+             s.aukalina||''].filter(Boolean).join(' · ')
     });
   });
   return out;
@@ -325,8 +337,10 @@ function kortHtml(s){
     s.sidasta_keyrsla && s.sidasta_keyrsla.at ? 'síðasta keyrsla '+relTimi(s.sidasta_keyrsla.at) : ''
   ].filter(Boolean).join(' · ');
 
+  // Póstsóknin krefst innskráningar: hún fer um fetch (kakan eða tóki appsins fylgir), ekki sem hlekkur í nýjan flipa.
   const acts = (s.adgerdir||[]).map(a =>
-    a.url ? '<a class="abtn'+(s.status==='raudt'?' abtn--fix':'')+'" href="'+esc(a.url)+'" target="_blank" rel="noopener">'+esc(a.label)+'</a>'
+    a.url && a.url.indexOf('/api/gmail-ingest') === 0 ? '<button class="abtn'+(s.status==='raudt'?' abtn--fix':'')+'" data-saekja="'+esc(a.url)+'">'+esc(a.label)+'</button>'
+    : a.url ? '<a class="abtn'+(s.status==='raudt'?' abtn--fix':'')+'" href="'+esc(a.url)+'" target="_blank" rel="noopener">'+esc(a.label)+'</a>'
     : a.rotate ? '<button class="abtn" data-rotate="'+esc(a.rotate)+'">'+esc(a.label)+'</button>'
           : '<button class="abtn" data-test="'+esc(a.test)+'">'+esc(a.label)+'</button>').join('')
     + (s.tenglar||[]).map(t =>
@@ -422,7 +436,9 @@ function nyl(t){
   if(m < 1440) return Math.round(m/60) + ' klst';
   return Math.round(m/1440) + ' d';
 }
-setInterval(saekjaVillur, 120000);
+// 21.09.2026 (úttekt): faldur flipi sækir ekki lengur; ferskt sótt þegar hann verður sýnilegur.
+setInterval(() => { if (document.visibilityState === 'visible') saekjaVillur(); }, 120000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') saekjaVillur(); });
 saekjaVillur();
 
 function teikna(services){
@@ -436,12 +452,24 @@ function teikna(services){
       try{
         await fetch('/api/vel-skipun', { method:'POST', headers:{'content-type':'application/json'},
           body: JSON.stringify({ action:'senda', vel:b.dataset.vel, uppskrift:b.dataset.upp,
-            beidandi: localStorage.getItem('ky_me')||null }) });
+            beidandi: localStorage.getItem('bh_me')||null }) });
       }catch(_){}
       b.textContent = '✓ Í röð'; setTimeout(()=>{ b.textContent = g; b.disabled = false; sakja(''); }, 1400);
     }));
   $('#body').querySelectorAll('[data-test]').forEach(b =>
     b.addEventListener('click', () => sakja(b.dataset.test, b)));
+  $('#body').querySelectorAll('[data-saekja]').forEach(b =>
+    b.addEventListener('click', async () => {
+      b.disabled = true; const g = b.textContent; b.textContent = '⏳ …';
+      try{
+        const r = await fetch(b.dataset.saekja, {cache:'no-store'});
+        const d = await r.json().catch(()=>({}));
+        if(r.status === 401) b.textContent = '✗ Skráðu þig inn';
+        else if(!r.ok || d.error) b.textContent = '✗ ' + String(d.error || ('HTTP ' + r.status)).slice(0,60);
+        else b.textContent = '✓ ' + (d.nyir ?? d.upserted ?? 0) + (d.nyir == null ? ' póstar' : ' nýir');
+      }catch(_){ b.textContent = '✗ Náði ekki sambandi'; }
+      setTimeout(()=>{ b.textContent = g; b.disabled = false; sakja(''); }, 2500);
+    }));
   // „Merkja endurnýjað" skráir AÐEINS tímastimpil — lykillinn sjálfur kemur
   // hvergi nálægt vafranum.
   $('#body').querySelectorAll('[data-rotate]').forEach(b =>
@@ -500,7 +528,9 @@ async function sakja(test, btn){
 $('#test').addEventListener('click', () => sakja('1'));
 $('#refresh').addEventListener('click', () => sakja(''));
 sakja('');                       // fyrsta hleðsla: ÓDÝRT, engin ytri köll
-setInterval(() => sakja(''), 120000);
+// 21.09.2026 (úttekt): faldur flipi sækir ekki lengur; ferskt (ódýrt) sótt þegar hann verður sýnilegur.
+setInterval(() => { if (document.visibilityState === 'visible') sakja(''); }, 120000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sakja(''); });
 </script>
 </body>
 </html>

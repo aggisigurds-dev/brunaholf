@@ -1,0 +1,35 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "brunaholf-dev",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "--yes",
+        "serve",
+        "-l",
+        "5601",
+        "."
+      ],
+      "port": 5601
+    },
+    {
+      "name": "brunaholf-proxy",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "tools/local-proxy-serve.cjs",
+        "8788"
+      ],
+      "port": 8788
+    },
+    {
+      "name": "adgangar-dev",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "tools/dev-hub-adgangar.cjs",
+        "8789"
+      ],
+      "port": 8789
+    }
+  ]
+}

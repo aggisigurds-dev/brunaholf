@@ -222,26 +222,29 @@ function build(accounts, kv, mailFresh, runs, probes) {
     const id = 'google:' + a.email, t = pr(id);
     const fersk = mailFresh[(a.email || '').toLowerCase()];
     const aldur = days(fersk);
+    // Agnar 11.09.2026: persónulega pósthólfið er utan innsogs. Kortið lifir (aðal-tengingin keyrir Drive + Sheets)
+    // en án „Sækja póst núna" og án pósts-ferskleika, sem yrði annars gulur eftir viku.
+    const personulegt = /^aggisigurds@gmail\.com$/i.test(a.email || '');
     let status = t ? (t.ok ? GREEN : RED) : AMBER;
     let detail = t ? t.detail : 'aldrei prófuð héðan';
-    if (status === GREEN && aldur != null && aldur > 7) {
+    if (!personulegt && status === GREEN && aldur != null && aldur > 7) {
       status = AMBER; detail += ' · nýjasti póstur ' + aldur + ' daga gamall';
     }
     if (!a.has_refresh) { status = RED; detail = 'enginn refresh-lykill — tengja þarf aftur'; }
     S.push({
       id, hopur: 'Pósthólf', heiti: a.email,
-      undir: a.id === 1 ? 'Aðal-aðgangur · Drive + Sheets + Gmail' : 'Gmail-innsog',
+      undir: personulegt ? 'Aðal-aðgangur · Drive + Sheets (póstur útilokaður)' : a.id === 1 ? 'Aðal-aðgangur · Drive + Sheets + Gmail' : 'Gmail-innsog',
       status, detail,
       hvernig: a.id === 1
         ? 'Þessi aðgangur keyrir ALLT Drive- og Sheets-dótið (skjalalestur, möppuflokkun, Sheet-smíði) auk Gmail. Í skýinu — engin tölva þarf að vera í gangi.'
         : 'Gmail API úr skýi (`/api/gmail-ingest?account=…`) sækir póstinn beint frá Google inn í email_digest. Engin tölva þarf að vera í gangi.',
-      talning: fersk ? { label: 'nýjasti póstur', dagar: aldur } : null,
+      talning: fersk && !personulegt ? { label: 'nýjasti póstur', dagar: aldur } : null,
       profad: t ? t.at : null,
       adgerdir: [
         { label: '⏱ Prófa', test: id },
         { label: '🔌 Tengja aftur', url: '/api/google-auth?account=' + encodeURIComponent(a.email) },
         { label: '📥 Sækja póst núna', url: '/api/gmail-ingest?account=' + encodeURIComponent(a.email) + '&days=10' },
-      ],
+      ].filter(x => !(personulegt && /gmail-ingest/.test(x.url || ''))),
       tenglar: [{ label: 'Google · aðgangsheimildir ↗', url: 'https://myaccount.google.com/permissions' }],
     });
   });
@@ -275,7 +278,9 @@ function build(accounts, kv, mailFresh, runs, probes) {
     'PAYDAY_CLIENT_ID/SECRET vantar', runs['payday-pull-slokk'],
     (kv['payday_oauth_slokk'] || {}).expires_at, {
       hvernig: 'Í SKÝINU. `/api/payday-pull-slokk` speglar ALLA Payday-reikninga Slökkvitækja í `payday_invoices_slokk` (aðskilið frá Brunahólfs-tölunum). Keyrir sjálfkrafa kl. 10 og 15 gegnum payday-sync-cron.',
-      adgerdir: [{ label: '📥 Sækja núna', url: '/api/payday-pull-slokk' }],
+      // 21.09.2026 (úttekt): fallið payday-pull-slokk býr á Slökkvitækja-síðunni, ekki hér — afstæða slóðin
+      // gaf 404 á brunaholf.netlify.app. Alger slóð á rétta síðu.
+      adgerdir: [{ label: '📥 Sækja núna', url: 'https://slokkvitaeki.netlify.app/api/payday-pull-slokk' }],
     }));
   // ── Gagnaleiðslur ────────────────────────────────────────
   S.push(svc('timavera', 'Gagnaleiðslur', 'Tímavera API', 'Vinnufærslur beint úr Tímaveru',
@@ -333,10 +338,6 @@ const SKRA = [
   { id: 'l:payday', heiti: 'Payday client secret', hvar: 'Netlify env — PAYDAY_CLIENT_ID/SECRET',
     opnar: 'Reikninga og kröfur beggja félaga', endurnyja: 'Payday → stillingar → API-aðgangur.',
     slod: 'https://app.payday.is', env: 'PAYDAY_CLIENT_SECRET', bil_dagar: 365 },
-  { id: 'l:dkplus', heiti: 'dkPlus (bókhald/reikningar)', hvar: 'Netlify env — DKPLUS_API_KEY + DKPLUS_COMPANY',
-    opnar: 'Reikningagerð Slökkvitækja í dkPlus — token-skipti (POST /api/v1/Token) og sölureikningar/kröfur gegnum /api/dkplus*.',
-    endurnyja: 'dkPlus → API-aðgangur → nýr auðkennislykill; uppfæra DKPLUS_API_KEY í Netlify env og keyra deploy.',
-    slod: 'https://api.dkplus.is/swagger', env: 'DKPLUS_API_KEY', bil_dagar: 365 },
   { id: 'l:timavera', heiti: 'Tímavera API-lykill', hvar: 'Gagnagrunnur (app_kv) — límdur inn í Bakendi',
     opnar: 'Vinnufærslur', endurnyja: 'Tímavera sendir nýjan lykil í tölvupósti (1Password-hlekkur). Líma inn í Bakendi-kortið „🕒 Tímavera API".',
     slod: '/#bakendi', bil_dagar: 365 },
@@ -461,3 +462,6 @@ function resp(code, body, headers) { return { statusCode: code, headers: headers
 function json(code, obj) {
   return resp(code, JSON.stringify(obj), Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, cors()));
 }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'kerfisheilsa' }); }

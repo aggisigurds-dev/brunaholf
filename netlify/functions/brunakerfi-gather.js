@@ -13,6 +13,7 @@
 
 const pdf = require('pdf-parse');
 const { freshAccessToken, json, cors } = require('./_google');
+const KV = require('./_ktvorn');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -37,6 +38,27 @@ async function driveFetch(url, opts, tries = 4) {
   }
   if (last instanceof Error) throw last;
   return last;
+}
+
+// 31.10.2026 (úttekt): EYDD SKRÁNING KEMUR EKKI AFTUR ÞEGJANDI. Skráningum sem var eytt úr customer_documents (t.d.
+// #6255/#6256 20.07, klukkutíma eftir að fyrri sópur bjó þær til) var skilað aftur 29.10 (#10356/#10358) af því þessi sópur
+// athugaði aðeins hvort drive_file_id væri skráð NÚNA. audit_vernd geymir hverja eyðingu (gikkurinn audit_vernd_guard), svo
+// hér er sótt einu sinni á keyrslu mengi Drive-auðkenna sem hefur verið eytt, og þeim er sleppt (row.indexed='eytt_adur').
+// Sé eyðingin röng er skráin tengd handvirkt — sjá tools/audit-skjal-endurkoma.cjs (slokkvitaeki) og Verkefnalista ae9f9b45.
+let _eyddar = null;
+async function eyddarSkrar() {
+  if (_eyddar) return _eyddar;
+  const out = new Set();
+  for (let fra = 0; ; fra += 1000) {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/audit_vernd?table_name=eq.customer_documents&op=eq.DELETE&select=fid:old_row->>drive_file_id&order=id`,
+      { headers: Object.assign(sbHeaders(), { Range: `${fra}-${fra + 999}`, 'Range-Unit': 'items' }) });
+    if (!r.ok) throw new Error('audit_vernd ' + r.status);   // kastar: tómt mengi myndi hleypa eyddum skráningum aftur inn
+    const b = await r.json();
+    for (const x of b) if (x.fid) out.add(String(x.fid));
+    if (b.length < 1000) break;
+  }
+  _eyddar = out;
+  return out;
 }
 
 exports.handler = async (event) => {
@@ -103,6 +125,7 @@ exports.handler = async (event) => {
         const ex = await fetch(`${SUPABASE_URL}/rest/v1/customer_documents?drive_file_id=eq.${encodeURIComponent(f.id)}&select=id&limit=1`, { headers: sbHeaders() });
         const exr = await ex.json().catch(() => []);
         if (Array.isArray(exr) && exr[0]) { st.skipped++; continue; }   // þegar tengt
+        if ((await eyddarSkrar()).has(String(f.id))) { st.skipped++; st.eytt_adur = (st.eytt_adur || 0) + 1; continue; }   // eytt áður — ekki aftur
         w++; st.scanned++;
         const text = await readPdfText(f.id, token);
         const parsed = await parseReport(text, f.name);
@@ -143,9 +166,21 @@ exports.handler = async (event) => {
         } else if (!pr.base && pr.kt && pr.kt.length === 10 && pr.kt !== '9999999999') {
           const base = await createBase(pr.kt, pr.company);
           if (base) {
-            const site = await createSite(pr.kt, pr.company, pr.address, contact, base.id);
-            if (site) {
-              st.created++; addIds.push(site.id);
+            // 29.10.2026 (Krókur 77): kennitölureglan (_ktvorn.js). Röð sem er til á kt er NOTUÐ (sama nafn/heimilisfang), kt sem á
+            // þegar staði fær ENGA nýja röð úr nafni í skjali (nyrStadurLeyfdur:false → Skýrslu-stöð sker úr), og leitarvilla
+            // stofnar ekkert. Áður: createSite setti inn röð án nokkurrar athugunar á fyrirtaeki.
+            const row = { nafn: (pr.company && String(pr.company).trim()) || ('kt ' + dash(pr.kt)), heimilisfang: pr.address || null, customer_base_id: base.id };
+            if (contact.simi) row.simi = contact.simi;
+            if (contact.netfang) row.netfang = contact.netfang;
+            if (contact.tengilidur) row['tengiliður'] = contact.tengilidur;
+            const res = await KV.faTilStad({ sb: KV.defaultSb(), kt: pr.kt, baseId: base.id, thjonusta: true, nyrStadurLeyfdur: false, row });
+            if (!res.ok) { st.errors++; }
+            else if (res.hvernig === 'til') { st.ambiguous++; }   // kt á þegar staði en enginn þeirra passar nafni/heimilisfangi
+            else {
+              const site = res.row;
+              if (res.hvernig === 'reuse') { if (await updateSiteContact(site.id, contact)) st.contact_filled++; st.upgraded++; }
+              else st.created++;
+              addIds.push(site.id);
               await fetch(`${SUPABASE_URL}/rest/v1/customer_documents?drive_file_id=eq.${encodeURIComponent(f.id)}`, {
                 method: 'PATCH', headers: sbHeaders(), body: JSON.stringify({ customer_base_id: base.id, fyrirtaeki_id: site.id }) });
             }
@@ -234,6 +269,8 @@ exports.handler = async (event) => {
             body: JSON.stringify(Object.assign({ doc_type: 'brunakerfi', year: year ? +year : null, customer_name: company },
               base ? { customer_base_id: base.id } : {}, siteId ? { fyrirtaeki_id: siteId } : {})) });
           row.indexed = 'updated';
+        } else if ((await eyddarSkrar()).has(String(f.id))) {
+          row.indexed = 'eytt_adur';            // skráningu var eytt áður — ekki skráð aftur (sjá eyddarSkrar)
         } else {
           await fetch(`${SUPABASE_URL}/rest/v1/customer_documents`, {
             method: 'POST', headers: sbHeaders({ Prefer: 'return=minimal' }),
@@ -311,18 +348,7 @@ async function createBase(kt, nafn) {
   const rows = await r.json().catch(() => []);
   return Array.isArray(rows) && rows[0] ? rows[0] : null;
 }
-// Búa til fyrirtæki (staður) fyrir nýtt brunakerfi-fyrirtæki.
-async function createSite(kt, nafn, address, contact, baseId) {
-  const body = { kennitala: dash(kt), nafn: (nafn && nafn.trim()) || ('kt ' + dash(kt)),
-    heimilisfang: address || null, er_i_thjonustu: true, customer_base_id: baseId };
-  if (contact.simi) body.simi = contact.simi;
-  if (contact.netfang) body.netfang = contact.netfang;
-  if (contact.tengilidur) body['tengiliður'] = contact.tengilidur;
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/fyrirtaeki`, {
-    method: 'POST', headers: sbHeaders({ Prefer: 'return=representation' }), body: JSON.stringify(body) });
-  const rows = await r.json().catch(() => []);
-  return Array.isArray(rows) && rows[0] ? rows[0] : null;
-}
+// (Staðurinn sjálfur er búinn til af KV.faTilStad í _ktvorn.js — hér var áður createSite sem setti inn röð án athugunar.)
 // Fylla AÐEINS auða reiti (yfirskrifar aldrei) + setja er_i_thjonustu=true.
 async function updateSiteContact(siteId, contact) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/fyrirtaeki?id=eq.${siteId}&select=simi,netfang,${encodeURIComponent('tengiliður')},er_i_thjonustu`, { headers: sbHeaders() });
@@ -338,22 +364,16 @@ async function updateSiteContact(siteId, contact) {
   return 1;
 }
 // Bæta stöðum í brunakerfisþjónustu-listann (app_settings.settings.brunakerfi_customers).
+// 16.12.2026 (8d0cbdfa): aðeins nýju staðirnir fara í app_settings_merge — allt skjalið er aldrei skrifað aftur.
 async function addToBrunakerfiMap(ids) {
   if (!ids.length) return 0;
   const r = await fetch(`${SUPABASE_URL}/rest/v1/app_settings?id=eq.1&select=settings`, { headers: sbHeaders() });
   const rows = await r.json().catch(() => []);
-  const exists = Array.isArray(rows) && rows[0];
-  const settings = (exists && rows[0].settings) || {};
-  const map = settings.brunakerfi_customers || {};
-  let added = 0;
-  for (const id of ids) { if (!map[id]) { map[id] = true; added++; } }
-  settings.brunakerfi_customers = map;
-  if (exists) {
-    await fetch(`${SUPABASE_URL}/rest/v1/app_settings?id=eq.1`, { method: 'PATCH', headers: sbHeaders(), body: JSON.stringify({ settings, updated_at: new Date().toISOString() }) });
-  } else {
-    await fetch(`${SUPABASE_URL}/rest/v1/app_settings`, { method: 'POST', headers: sbHeaders({ Prefer: 'return=minimal' }), body: JSON.stringify({ id: 1, settings, updated_at: new Date().toISOString() }) });
-  }
-  return added;
+  const map = (Array.isArray(rows) && rows[0] && rows[0].settings && rows[0].settings.brunakerfi_customers) || {};
+  const nyir = [...new Set(ids)].filter((id) => !map[id]);
+  if (!nyir.length) return 0;
+  const up = await fetch(`${SUPABASE_URL}/rest/v1/rpc/app_settings_merge`, { method: 'POST', headers: sbHeaders(), body: JSON.stringify({ p_patch: { brunakerfi_customers: Object.fromEntries(nyir.map((id) => [id, true])) } }) });
+  return up.ok ? nyir.length : 0;
 }
 // Tengiliðaupplýsingar úr skýrslunni: sími / netfang / tengiliður.
 // Útilokar SÖLUAÐILANN (Slökkvitæki: sími 565-4080, eldklar/brunaholf netföng).
@@ -497,9 +517,18 @@ async function ktByCompanyName(company, address) {
   const key = foldNm(company);
   if (!key || key.length < 4) return null;
   if (!_ktByNameCache) {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/fyrirtaeki?deleted_at=is.null&kennitala=not.is.null&select=nafn,kennitala,heimilisfang&limit=5000`, { headers: sbHeaders() });
-    const rows = await r.json().catch(() => []);
-    _ktByNameCache = Array.isArray(rows) ? rows : [];
+    // 21.09.2026 (úttekt): PostgREST skilar mest 1000 röðum óháð limit= (fyrirtaeki er 1.192 raðir) —
+    // blaðað með Range þar til síða er <1000; villa KASTAR (kallarinn grípur) í stað þess að geyma tóman lista.
+    const allRows = [];
+    for (let from = 0; ; from += 1000) {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/fyrirtaeki?deleted_at=is.null&kennitala=not.is.null&select=nafn,kennitala,heimilisfang&order=id.asc`, { headers: sbHeaders({ Range: `${from}-${from + 999}`, 'Range-Unit': 'items' }) });
+      if (!r.ok) throw new Error('fyrirtaeki (kt-uppfletting): ' + r.status + ' ' + (await r.text()).slice(0, 200));
+      const page = await r.json();
+      if (!Array.isArray(page)) throw new Error('fyrirtaeki (kt-uppfletting): óvænt svar');
+      allRows.push(...page);
+      if (page.length < 1000) break;
+    }
+    _ktByNameCache = allRows;
   }
   const hits = _ktByNameCache.filter(x => foldNm(x.nafn) === key && String(x.kennitala || '').replace(/\D/g, '').length === 10);
   if (!hits.length) return null;
@@ -516,6 +545,9 @@ async function ktByCompanyName(company, address) {
 async function matchBase(kt) {
   if (!kt) return null;
   const r = await fetch(`${SUPABASE_URL}/rest/v1/customers_base?kennitala=eq.${encodeURIComponent(dash(kt))}&select=id,nafn&limit=1`, { headers: sbHeaders() });
+  // 29.10.2026: villa (500/timeout) var lesin sem „ekkert base á kt" → createBase + staður bjuggu til tvífara. Nú KASTAR villan
+  // (köllunarstaðirnir eru innan try → skráin telst villa og er sleppt, ekkert er stofnað).
+  if (!r.ok) throw new Error('customers_base (kt-leit): ' + r.status + ' ' + (await r.text()).slice(0, 120));
   const rows = await r.json().catch(() => []);
   return (Array.isArray(rows) && rows[0]) ? rows[0] : null;
 }
@@ -536,3 +568,6 @@ async function matchSite(baseId, address) {
   const m = rows.filter(s => siteAddrKey(s.heimilisfang) === ak);
   return m.length === 1 ? m[0].id : null;
 }
+
+// ── Vörður (Powerplan lota 13, 17.11.2026): innskráning (hub_user) eða tóki (x-hub-toki / _hubtoki) — sjá _vord.js ──
+{ const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'brunakerfi-gather' }); }
