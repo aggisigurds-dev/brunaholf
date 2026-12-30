@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-29",
+ "generated": "2026-12-30",
  "agents": 58,
  "skills": 78,
- "a_odrum_velum": 3,
+ "a_odrum_velum": 9,
  "list": [
   {
    "id": "agent:3dwork",
@@ -330,12 +330,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/arnold.md",
-     "uppfaert": "2026-12-29",
-     "linur": 157
+     "uppfaert": "2026-12-30",
+     "linur": 163
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-29",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "turbopaint",
@@ -903,12 +903,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/birgdastjori.md",
-     "uppfaert": "2026-12-28",
-     "linur": 122
+     "uppfaert": "2026-12-30",
+     "linur": 128
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "vorubirgdir",
@@ -1476,12 +1476,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/bord-flettur.md",
-     "uppfaert": "2026-12-28",
-     "linur": 945
+     "uppfaert": "2026-12-30",
+     "linur": 954
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "field",
@@ -1853,12 +1853,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/center-hotel.md",
-     "uppfaert": "2026-12-28",
-     "linur": 295
+     "uppfaert": "2026-12-30",
+     "linur": 298
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "rekstrarfelog",
@@ -2074,12 +2074,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/elon-musk.md",
-     "uppfaert": "2026-12-28",
-     "linur": 508
+     "uppfaert": "2026-12-30",
+     "linur": 509
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "workshop",
@@ -2342,12 +2342,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/framendi.md",
-     "uppfaert": "2026-12-28",
-     "linur": 610
+     "uppfaert": "2026-12-30",
+     "linur": 615
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "verkkaupar",
@@ -2600,12 +2600,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/fyrirtaeki.md",
-     "uppfaert": "2026-12-28",
-     "linur": 168
+     "uppfaert": "2026-12-30",
+     "linur": 174
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "companies",
@@ -2702,12 +2702,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/gagnaleidslur.md",
-     "uppfaert": "2026-12-28",
-     "linur": 681
+     "uppfaert": "2026-12-30",
+     "linur": 687
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "dagurinn",
@@ -3200,12 +3200,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/heimaleiga.md",
-     "uppfaert": "2026-12-29",
-     "linur": 337
+     "uppfaert": "2026-12-30",
+     "linur": 340
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-29",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "rekstrarfelog",
@@ -4374,8 +4374,8 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/kodafraedingur.md",
-     "uppfaert": "2026-12-28",
-     "linur": 151
+     "uppfaert": "2026-12-30",
+     "linur": 154
     }
    ],
    "afbrigdi": [
@@ -4405,7 +4405,7 @@
      ]
     }
    ],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "uppferslubord",
@@ -4586,8 +4586,8 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/kunnaskra.md",
-     "uppfaert": "2026-12-28",
-     "linur": 411
+     "uppfaert": "2026-12-30",
+     "linur": 417
     }
    ],
    "afbrigdi": [
@@ -4617,7 +4617,7 @@
      ]
     }
    ],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "verkkaupar",
@@ -4954,12 +4954,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/natalie.md",
-     "uppfaert": "2026-12-28",
-     "linur": 383
+     "uppfaert": "2026-12-30",
+     "linur": 387
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "brunakerfi",
@@ -5068,12 +5068,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/netvordur.md",
-     "uppfaert": "2026-12-28",
-     "linur": 169
+     "uppfaert": "2026-12-30",
+     "linur": 174
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "jarvis-villuleit",
@@ -5853,12 +5853,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/prentun.md",
-     "uppfaert": "2026-12-28",
-     "linur": 135
+     "uppfaert": "2026-12-30",
+     "linur": 145
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "counter",
@@ -5941,12 +5941,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/rambo.md",
-     "uppfaert": "2026-12-28",
-     "linur": 69
+     "uppfaert": "2026-12-30",
+     "linur": 75
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "jarvis-oryggisnet",
@@ -6072,8 +6072,8 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/rukkari.md",
-     "uppfaert": "2026-12-29",
-     "linur": 540
+     "uppfaert": "2026-12-30",
+     "linur": 541
     },
     {
      "repo": "slokkvitaeki",
@@ -6105,7 +6105,7 @@
      ]
     }
    ],
-   "uppfaert": "2026-12-29",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "yfirlit",
@@ -6422,12 +6422,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/sala-reikningar.md",
-     "uppfaert": "2026-12-29",
-     "linur": 1447
+     "uppfaert": "2026-12-30",
+     "linur": 1454
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-29",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "krofuyfirlit",
@@ -6854,12 +6854,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/sara-coworker.md",
-     "uppfaert": "2026-12-28",
-     "linur": 361
+     "uppfaert": "2026-12-30",
+     "linur": 367
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "skodanir",
@@ -8372,7 +8372,8 @@
      "titill": "3dwork GitHub-sync",
      "hlutverk": "undiragent"
     }
-   ]
+   ],
+   "onnur_vel": true
   },
   {
    "id": "skill:add-feature",
@@ -8539,12 +8540,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/ajour/SKILL.md",
-     "uppfaert": "2026-12-29",
+     "uppfaert": "2026-12-30",
      "linur": 20
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-29",
+   "uppfaert": "2026-12-30",
    "sidur": []
   },
   {
@@ -8580,7 +8581,7 @@
     {
      "repo": "kjarni",
      "path": ".claude/skills/ajour-endpoint-capture/SKILL.md",
-     "uppfaert": "2026-08-18",
+     "uppfaert": "2026-08-17",
      "linur": 74
     }
    ],
@@ -8703,12 +8704,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/apex-constructions/SKILL.md",
-     "uppfaert": "2026-12-26",
+     "uppfaert": "2026-12-27",
      "linur": 20
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-26",
+   "uppfaert": "2026-12-27",
    "sidur": []
   },
   {
@@ -8799,12 +8800,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/arnold/SKILL.md",
-     "uppfaert": "2026-12-29",
+     "uppfaert": "2026-12-28",
      "linur": 30
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-29",
+   "uppfaert": "2026-12-28",
    "sidur": []
   },
   {
@@ -8833,7 +8834,8 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-19",
-   "sidur": []
+   "sidur": [],
+   "onnur_vel": true
   },
   {
    "id": "skill:bh-pdf",
@@ -8942,12 +8944,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/bord-uppfaersla/SKILL.md",
-     "uppfaert": "2026-12-28",
-     "linur": 149
+     "uppfaert": "2026-12-30",
+     "linur": 150
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": []
   },
   {
@@ -9179,7 +9181,7 @@
     {
      "repo": "kjarni",
      "path": ".claude/skills/cowork-doc-sweep/SKILL.md",
-     "uppfaert": "2026-08-18",
+     "uppfaert": "2026-08-17",
      "linur": 131
     }
    ],
@@ -9702,7 +9704,7 @@
     {
      "repo": "kjarni",
      "path": ".claude/skills/google-drive/SKILL.md",
-     "uppfaert": "2026-08-18",
+     "uppfaert": "2026-08-17",
      "linur": 126
     }
    ],
@@ -9771,8 +9773,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-29",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:grill-me",
@@ -9873,8 +9874,7 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-12-13",
-   "sidur": [],
-   "onnur_vel": true
+   "sidur": []
   },
   {
    "id": "skill:information-architecture",
@@ -9988,12 +9988,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/krofuyfirlit/SKILL.md",
-     "uppfaert": "2026-12-29",
+     "uppfaert": "2026-12-30",
      "linur": 20
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-29",
+   "uppfaert": "2026-12-30",
    "sidur": []
   },
   {
@@ -10025,12 +10025,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/landspitalinn/SKILL.md",
-     "uppfaert": "2026-12-29",
+     "uppfaert": "2026-12-30",
      "linur": 20
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-29",
+   "uppfaert": "2026-12-30",
    "sidur": []
   },
   {
@@ -10066,12 +10066,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/landsspitalinn/SKILL.md",
-     "uppfaert": "2026-12-29",
+     "uppfaert": "2026-12-30",
      "linur": 20
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-29",
+   "uppfaert": "2026-12-30",
    "sidur": []
   },
   {
@@ -10180,7 +10180,8 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-01",
-   "sidur": []
+   "sidur": [],
+   "onnur_vel": true
   },
   {
    "id": "skill:mobile-android-design",
@@ -10325,7 +10326,8 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-09-16",
-   "sidur": []
+   "sidur": [],
+   "onnur_vel": true
   },
   {
    "id": "skill:profa-fyrir-birtingu",
@@ -10401,12 +10403,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/rannsoknarhamur/SKILL.md",
-     "uppfaert": "2026-12-28",
+     "uppfaert": "2026-11-11",
      "linur": 140
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-11-11",
    "sidur": []
   },
   {
@@ -10428,7 +10430,8 @@
    "aldrei": [],
    "tools": [],
    "heimili": [
-    "brunaholf"
+    "brunaholf",
+    "notandi"
    ],
    "skrar": [
     {
@@ -10436,10 +10439,16 @@
      "path": ".claude/skills/reikningalota/SKILL.md",
      "uppfaert": "2026-12-29",
      "linur": 50
+    },
+    {
+     "repo": "notandi",
+     "path": "~/.claude/skills/reikningalota/SKILL.md",
+     "uppfaert": "2026-12-30",
+     "linur": 20
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-29",
+   "uppfaert": "2026-12-30",
    "sidur": []
   },
   {
@@ -10543,12 +10552,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/samthykki-a-bord/SKILL.md",
-     "uppfaert": "2026-12-28",
+     "uppfaert": "2026-11-11",
      "linur": 130
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-11-11",
    "sidur": []
   },
   {
@@ -11002,7 +11011,8 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-19",
-   "sidur": []
+   "sidur": [],
+   "onnur_vel": true
   },
   {
    "id": "skill:using-superpowers",
@@ -11030,7 +11040,8 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-19",
-   "sidur": []
+   "sidur": [],
+   "onnur_vel": true
   },
   {
    "id": "skill:utlitsvel",
@@ -11226,14 +11237,14 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/verkefnalisti/SKILL.md",
-     "uppfaert": "2026-12-24",
-     "linur": 71
+     "uppfaert": "2026-12-30",
+     "linur": 80
     },
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/verkefnalisti/SKILL.md",
-     "uppfaert": "2026-12-28",
-     "linur": 90
+     "uppfaert": "2026-12-30",
+     "linur": 99
     },
     {
      "repo": "kjarni",
@@ -11243,7 +11254,7 @@
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": []
   },
   {
@@ -11254,7 +11265,7 @@
    "rodd": null,
    "flokkur": "skill",
    "svid": null,
-   "lysing": "Prófa breytingu í Brunahólfs-hubbnum Í GEGNUM VIÐMÓTIÐ án þess að skrifa í lifandi gögn — staðbundinn þjónn (5601) með GET-köllum vísað á lifandi API, Playwright-route sem grípur öll skrif, PDF-ið fangað á leiðinni í /api/pdf-store og opnað með pdf.js. Notaðu áður en þú segir „lagað\" um glugga, takka, reikning, drög eða PDF í index.html, og eftir [deploy] til að staðfesta á lifandi síðu.",
+   "lysing": "Prófa breytingu í Brunahólfs-hubbnum Í GEGNUM VIÐMÓTIÐ án þess að skrifa í lifandi gögn — staðbundinn þjónn (5601) með GET-köllum vísað á lifandi API, Playwright-route sem grípur öll skrif, PDF-ið fangað á leiðinni í /api/pdf-store og opnað með pdf.js. Notaðu áður en þú segir „lagað\" um glugga, takka, reikning, drög eða PDF í index.html, og eftir [deploy] til að staðfesta á lifandi síðu. Líka: óbirt breyting á grein prófuð í vafra án birtingar (kafli 5, `tools/local-proxy-serve.cjs`).",
    "serhaefing": [],
    "kveikjuord": [
     "prófa",
@@ -11262,7 +11273,10 @@
     "virkar þetta",
     "sannreyna",
     "skjáskot af PDF",
-    "opnast glugginn"
+    "opnast glugginn",
+    "forskoðun",
+    "prófa grein",
+    "óbirt breyting"
    ],
    "aldrei": [
     "Staðfesta UI með API-kalli",
@@ -11276,12 +11290,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/vidmotsprof/SKILL.md",
-     "uppfaert": "2026-12-24",
-     "linur": 140
+     "uppfaert": "2026-12-30",
+     "linur": 155
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-30",
    "sidur": []
   },
   {
@@ -11399,7 +11413,8 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-06-23",
-   "sidur": []
+   "sidur": [],
+   "onnur_vel": true
   },
   {
    "id": "skill:webapp-testing",
@@ -11427,7 +11442,8 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-07-19",
-   "sidur": []
+   "sidur": [],
+   "onnur_vel": true
   }
  ],
  "pages": [
