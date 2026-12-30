@@ -61,11 +61,13 @@ exports.handler = async (event) => {
 
     // 1) Gather doc paths: the DB references plus everything in the document buckets.
     const listavillur = [];
+    haegar.length = 0;
     const wanted = await gatherWantedPaths(listavillur);    // [{bucket, path, size, breytt}]
     // 2) Subtract what's already backed up.
     const done = await loadBackedUpKeys();                  // Set('bucket\npath')
     const pending = wanted.filter(w => !done.has(lykill(w)));
-    const listar = listavillur.length ? ' · náði ekki að lista: ' + listavillur.join(' ; ') : '';
+    const listar = (listavillur.length ? ' · náði ekki að lista: ' + listavillur.join(' ; ') : '')
+      + (haegar.length ? ' · hæg listun: ' + haegar.join(' ; ') : '');
 
     if (dry) {
       await logRun(listavillur.length ? 'error' : pending.length ? 'warn' : 'success', `DRY: ${pending.length} pending af ${wanted.length} skjölum` + listar, started);
@@ -196,25 +198,34 @@ const listakall = async (slod, body) => {
     headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(body), signal: AbortSignal.timeout(60000),
   });
-  if (!r.ok) throw new Error('list ' + r.status);
+  if (!r.ok) throw Object.assign(new Error('list ' + r.status), { status: r.status });
   return r.json();
 };
 
 // Allar skrár í fötu. Flati listinn (list-v2) er ~1.000 skrár í kalli; möppugangan var eitt kall per möppu, um 5.000 köll og
 // 4 mínútur af keyrslunni. Svari flati listinn ekki eins og hann á að gera, eða sé hann tómur, er gengið möppu fyrir möppu.
+// 30.12.2026: Storage skilar slóðinni í `name`, ekki `key`. Hverju svari var því hafnað þegjandi og möppugangan keyrð
+// þrisvar á nóttu (~4.500 köll); 30.12 kl. 01:05 fraus gagnagrunnurinn undir henni. Nú sést í keyrsluskránni ef gangan er
+// notuð, og sé geymslan sjálf í vanda (429, 5xx, tímafall) er fötunni sleppt í stað þess að bæta þúsundum kalla á hana.
+const slodHlutar = (x) => (typeof x.key === 'string' ? x.key : x.name);
+const iVanda = (e) => !!e && (e.status === 429 || e.status >= 500 || e.name === 'TimeoutError' || e.name === 'AbortError');
+const haegar = [];   // fötur sem þurfti að ganga möppu fyrir möppu í þessari keyrslu
 async function listaFotu(bucket) {
   try {
     const skrar = [];
     for (let cursor; ;) {
       const j = await listakall('list-v2/' + bucket, { prefix: '', limit: 1000, with_delimiter: false, ...(cursor ? { cursor } : {}) });
-      if (!j || !Array.isArray(j.objects) || j.objects.some((x) => typeof x.key !== 'string')) throw new Error('óvænt snið');
-      for (const x of j.objects) if (!erGervi(x.key)) skrar.push(skra(x.key, x));
+      if (!j || !Array.isArray(j.objects) || j.objects.some((x) => typeof slodHlutar(x) !== 'string')) throw new Error('óvænt snið');
+      for (const x of j.objects) if (!erGervi(slodHlutar(x))) skrar.push(skra(slodHlutar(x), x));
       if (!j.hasNext) break;
       if (!j.nextCursor || j.nextCursor === cursor) throw new Error('bendil vantar');
       cursor = j.nextCursor;
     }
     if (skrar.length) return skrar;
-  } catch (_) {}
+  } catch (e) {
+    if (iVanda(e)) throw e;
+    haegar.push(bucket + ' (' + String((e && e.message) || e).slice(0, 60) + ')');
+  }
   return gangaMoppur(bucket);
 }
 

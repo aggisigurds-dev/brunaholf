@@ -164,6 +164,29 @@ test('flati listinn er notaður þegar hann svarar rétt, annars möppugangan', 
   assert.strictEqual(r.backed_up, 4, 'þrjár úr flata listanum og samningurinn úr möppugöngunni');
   assert.deepStrictEqual(slodir(), ['kostnadur/2026/a.pdf', 'kostnadur/2026/b.pdf', 'kostnadur/c.pdf', 'samningar/12/1_samningur.pdf']);
   assert.ok(!s.kall.some((k) => k.endsWith('/list/kostnadur')));
-  await keyra({ flatt: { kostnadur: [{ name: 'kvittun.jpg', id: 'c' }] } });   // „key" vantar → ekki treyst
+  await keyra({ flatt: { kostnadur: [{ id: 'c' }] } });   // engin slóð í svarinu → ekki treyst, og það sést
+  assert.match(s.keyrslur[0].detail, /hæg listun: .*kostnadur \(óvænt snið\)/);
   assert.deepStrictEqual(slodir(), ['kostnadur/kvittun.jpg', 'samningar/12/1_samningur.pdf']);
+});
+
+// Raunverulegt svar Storage (mælt 30.12.2026) ber slóðina í `name` og hefur engan `key`. Gamla prófið notaði uppdiktað snið og var grænt.
+test('raunverulegt snið list-v2 (aðeins name) er lesið án möppugöngu', async () => {
+  const flatt = { kostnadur: ['2026/a.pdf', '2026/b.pdf', 'c.pdf'].map((name, i) => ({ id: 'f' + i, name, updated_at: '2026-12-01', created_at: '2026-12-01', metadata: { size: 10 }, version: 'v', archived_at: null })) };
+  const r = await keyra({ flatt });
+  assert.strictEqual(r.backed_up, 4);
+  assert.ok(!s.kall.some((k) => k.endsWith('/list/kostnadur')), 'möppugangan má ekki keyra');
+  assert.doesNotMatch(s.keyrslur[0].detail, /kostnadur \(/);
+});
+
+test('sé geymslan í vanda er fötunni sleppt, ekki gengin möppu fyrir möppu', async () => {
+  const fyrir = global.fetch;
+  for (const st of [429, 544]) {
+    global.fetch = async (u, i) => (String(u).endsWith('/list-v2/kostnadur') ? (s.kall.push('POST ' + u), svar({}, st)) : fyrir(u, i));
+    try {
+      await keyra({});
+      assert.ok(!s.kall.some((k) => k.endsWith('/list/kostnadur')), 'engin möppuganga eftir ' + st);
+      assert.strictEqual(s.keyrslur[0].status, 'error');
+      assert.match(s.keyrslur[0].detail, new RegExp('náði ekki að lista: kostnadur \\(list ' + st));
+    } finally { global.fetch = fyrir; }
+  }
 });
