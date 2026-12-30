@@ -210,6 +210,8 @@ test('reikningur á sama verk með annan greiðanda: stöðvar þar til notandin
   assert.equal((await kalla(STOFNA)).gate, 'skyldir');
   const s = await kalla({ action: 'athuga' });
   assert.match(s.vidvaranir.join(), /R-410/);
+  PD.customer.email = '';
+  assert.match((await kalla({ action: 'athuga' })).vidvaranir.join(), /Ekkert netfang/);
   assert.equal((await kalla({ ...STOFNA, sed: s.sed })).status, 200);
 });
 

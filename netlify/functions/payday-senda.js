@@ -215,6 +215,7 @@ async function athuga(body) {
   if (!(u.meta && u.meta.wf_state && u.meta.wf_state.confirmed)) vidvaranir.push('Röðin er ekki merkt Staðfest.');
   for (const i of skyldir) vidvaranir.push(`Þegar í Payday: ${heitiReiknings(i)}, ${kr(i.amountIncludingVat)}, ${(i.customer || {}).name || ''}${i.reference ? ' · ' + i.reference : ''}. Er það sami reikningur?`);
   if (!vidskiptavinur) vidvaranir.push('Greiðandinn er ekki til í Payday og verður stofnaður.');
+  if (!(vidskiptavinur ? vidskiptavinur.netfang : u.d.netfang)) vidvaranir.push('Ekkert netfang er skráð: krafan færi í bankann en enginn póstur með reikningnum.');
   return {
     ok: true, greidandi: (vidskiptavinur && vidskiptavinur.nafn) || u.d.customer_name, kt: u.kt, net: u.net, total: u.total,
     tilvisun: u.tilvisun || u.worksite, netfang: vidskiptavinur ? vidskiptavinur.netfang : String(u.d.netfang || ''), rafraent: !!(vidskiptavinur && vidskiptavinur.rafraent),
