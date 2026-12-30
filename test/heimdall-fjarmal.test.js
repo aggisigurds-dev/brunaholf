@@ -22,6 +22,12 @@ test('Kennitala hefur forgang, óljós nöfn, eigin skjalasafn og skil milli fé
  assert.equal(links.get('tx:8').ambiguous,true)
  assert.notEqual(links.get('doc:1'),links.get('doc:2'))
 })
+test('Hreyfing ber innlesna skýringu reikningsins; vörulínur eru varaleið',async()=>{
+ const {movements}=await load()
+ const doc={tegund:'reikningur',id:1,seljandi:'Sýni ehf.',seljandi_kt:'1111111111',dags:'2026-12-02',reikningsnr:'1',upphaed:200}
+ const {list}=movements({docs:[{...doc,samantekt:'Þrjú sýnistæki',vorur:'99 Sýnistæki',tilvisun:'Prófgata'},{...doc,id:2,dags:'2026-12-01',vorur:'99 Sýnistæki',vegna:'Verk A',tilvisun:'Prófgata'},{...doc,id:3,dags:'2026-11-01'}]})
+ assert.deepEqual(list[0].rows.map(x=>[x.note,x.vegna,x.tilvisun]),[['Þrjú sýnistæki','','Prófgata'],['99 Sýnistæki','Verk A','Prófgata'],['','','']])
+})
 test('Excel heldur félögum aðskildum og flytur hvorki falin skjöl né formúlur',()=>{
  const firms=['brunaholf','slokkvitaeki']
  const ar=2026,all=func=>Object.fromEntries(firms.map(c=>[c,func(c)]))

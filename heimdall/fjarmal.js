@@ -1,6 +1,7 @@
 import {saveBlob,installButton,androidApp} from './uppsetning.js'
 import icons from './icons.js'
 import {currentPattern} from './reader.js'
+import {vegna} from './bokhald.js'
 function lastFirm(){try{return localStorage.getItem('heimdall.fjarmal.felag')}catch{return ''}}
 function rememberFirm(f){try{localStorage.setItem('heimdall.fjarmal.felag',f)}catch{};window.BhVistun?.notandi.setja('heimdall_fjarmal_felag',f)}   // valið fylgir notandanum milli tækja; localStorage er skyndiminnið
 import {firms,months,fullMonths,fmt,date,notes,ktFormat,firmKey,cleanDocs,curr,movements,localDocs,searchKey} from './gogn.js'
@@ -289,7 +290,7 @@ function contacts(){
 }
 function party(g){
  const f=filters()
- const rows=g.rows.filter(x=>(!f.sub||x.type===f.sub)&&monthOk(x.date)&&find(f.find,x.no,x.amount,x.label,x.date,date(x.date)))
+ const rows=g.rows.filter(x=>(!f.sub||x.type===f.sub)&&monthOk(x.date)&&find(f.find,x.no,x.amount,x.label,x.date,date(x.date),x.note,x.goods,x.vegna,x.tilvisun))
  sorted(rows,f.subsort)
  const total=type=>{
   const a=rows.filter(x=>x.type===type&&!x.voided&&(!x.currency||x.currency==='ISK'))
@@ -299,13 +300,13 @@ function party(g){
  <div class="identity"><span class="avatar">${initials(g)}</span><div><h2>${esc(g.name)}</h2><small>${ktFormat(g.id)} · ${g.rows.length} færslur</small>${g.id&&g.id!=='9999999999'?button('invoices:'+g.id,'Sölureikningar','FileText','link'):''}</div></div>
  ${!g.id||g.rows.some(x=>!x.kt)?hint(g.ambiguous?'Fleiri en ein kennitala ber þetta nafn. Ómerktar færslur eru sýndar sér.':'Hluti færslna er tengdur eftir nafni. Yfirfarðu tenginguna.',true):''}
  <div class="totals">${['Sala','Kaup','Banki'].map(t=>`<div><small>${t==='Banki'?'Banki · nettó':t+' m. VSK'}</small><b>${total(t)}</b></div>`).join('')}</div>
- ${head('Hreyfingar',badge(fmt(rows.length)))}<div class="filters">${search('Númer eða upphæð…','find')}${monthSelect()}${select('sub',{'':'Allar tegundir',Kaup:'Kaup',Sala:'Sala',Banki:'Banki'},f.sub,'Tegund hreyfingar')}${sorting(ordering,'subsort')}${tool('clearMoves','RotateCcw','Hreinsa hreyfingasíur')}</div>
- <div class="brow captions"><span>Dagur</span><span>Skýring / númer</span><span>Tegund</span><span>Upphæð</span></div>
+ ${head('Hreyfingar',badge(fmt(rows.length)))}<div class="filters">${search('Númer, upphæð eða skýring…','find')}${monthSelect()}${select('sub',{'':'Allar tegundir',Kaup:'Kaup',Sala:'Sala',Banki:'Banki'},f.sub,'Tegund hreyfingar')}${sorting(ordering,'subsort')}${tool('clearMoves','RotateCcw','Hreinsa hreyfingasíur')}</div>
+ <div class="brow move captions"><span>Dagur</span><span>Númer</span><span>Skýring</span><span>Tegund</span><span>Upphæð</span></div>
  ${pages(rows,x=>{
   const title=x.no?'Nr. '+x.no:x.label
   const pdf=x.pdf&&/^\/(?:api\/payday-skjol|api\/payday-invoice-pdf)\?|^https:\/\/(?:drive\.google\.com|[a-z0-9]+\.supabase\.co)\//.test(x.pdf)
   const main=pdf?'<a href="'+esc(x.pdf)+'" class="link" target="_blank" rel="noopener noreferrer">'+esc(title)+' '+ic('ArrowUpRight',14)+'</a>':x.doc?docLink(x.doc,title):x.local?docLink(x.local,title,true):x.tx?button('tx:'+x.tx,esc(title),'','link'):esc(title)
-  return `<div class="brow"><span>${date(x.date)}</span><span class="clip"><b>${main}</b><small title="${esc(x.label)}">${esc(x.paid?'Greitt '+date(x.paid):x.label)}</small></span>${badge(x.type,x.type==='Sala'?'green':x.type==='Banki'?'slate':'')}<b>${fmt(x.amount,x.currency&&x.currency!=='ISK'?' '+esc(x.currency):' kr.')}</b></div>`
+  return `<div class="brow move"><span>${date(x.date)}</span><span class="clip"><b>${main}</b><small title="${esc(x.label)}">${esc(x.paid?'Greitt '+date(x.paid):x.label)}</small></span><span class="note" title="${esc(x.goods||x.note)}">${x.note?`<span>${esc(x.note)}</span>`:''}${vegna(x)?`<small>Vegna: ${esc(vegna(x))}</small>`:''}</span>${badge(x.type,x.type==='Sala'?'green':x.type==='Banki'?'slate':'')}<b>${fmt(x.amount,x.currency&&x.currency!=='ISK'?' '+esc(x.currency):' kr.')}</b></div>`
  })}
  <small>Samtölur miðast við síur og íslenskar krónur. Bakfærð sala í Payday er undanskilin.</small>`
 }
