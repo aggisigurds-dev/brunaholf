@@ -266,7 +266,11 @@ function renderVidskiptavinir(t) {
       @media(max-width:980px){
         .vk-grid{grid-template-columns:minmax(0,1fr)}
         .vk-dh{flex-wrap:wrap}.vk-dact{width:100%;justify-content:flex-start}
-        .vk-list-panel{position:static;max-height:46vh}
+        .vk-list-panel{position:static;max-height:calc(100vh - 94px);max-height:max(400px,calc(100dvh - 94px))}
+        .vk-list-panel .boss-panel-head{flex:none}
+        .vk-list-panel .vk-list{flex:0 1 auto;min-height:0;overflow-y:auto}
+        .vk-list-panel .vk-row{overflow-wrap:anywhere}
+        #vk-detail,.vk-list-panel{scroll-margin-top:88px}
         .vk-name{font-size:22px}
         .vk-fact.wide{grid-column:auto}
       }
@@ -1437,7 +1441,7 @@ function renderVidskiptavinir(t) {
               <button type="button" class="vk-sia-chip" id="vk-sia-chip" hidden></button></div>
             <div class="vk-list"></div>
           </aside>
-          <section id="vk-detail"><div class="boss-panel vk-d"><div class="vk-empty">Veldu greiðanda úr listanum til vinstri.</div></div></section>
+          <section id="vk-detail"><div class="boss-panel vk-d"><div class="vk-empty">Veldu greiðanda úr listanum.</div></div></section>
         </div>`;
       wrap.querySelector('#vk-new').addEventListener('click', () => openModal(null, null));
       wrap.querySelector('#vk-search').addEventListener('input', e => { leit = e.target.value; teiknaLista(); });
