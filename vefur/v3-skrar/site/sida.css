@@ -178,12 +178,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .um__list p{margin:7px 0 0;font-size:15px;line-height:1.55}
 .company-tel{margin-top:auto;padding-top:9px;font-size:16px}
 .company-tel .ic{width:17px}
-.portal{padding-bottom:clamp(32px,3.6vw,54px)}
-.gattkort{padding:clamp(24px,3vw,38px);border-radius:12px;background:linear-gradient(90deg,#061f35 2%,#061f35eb 32%,#061f3500 80%),url(../../img/banner/hus-breid.webp) right center/cover var(--navy);color:#fff}
-#heim .gattkort h2{color:#fff;font-size:clamp(21px,2vw,27px)}
-.gattkort p{max-width:470px;font-size:15px;margin:9px 0 16px}
-#heim .gattkort .btn--line{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px #ffffff99}
-#heim .gattkort .btn--line:hover{background:#fff;color:var(--navy)}
 /* Að lokinni úttekt */
 .band{background:var(--band-blue);color:var(--on-navy)}
 .band__title{color:white}
@@ -220,7 +214,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   .services__moregrid,.um__list{grid-template-columns:1fr}
   .services__more{margin-top:18px}
   .um__lead{font-size:16px}
-  .gattkort{background-image:linear-gradient(90deg,#061f35fa,#061f35b5),url(../../img/banner/hus-breid.webp);background-position:85% center}
   .steps{gap:20px}
 }
 @media(max-width:580px){
@@ -246,6 +239,135 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   #heim [data-hetja="eldur"]::after{background:linear-gradient(180deg,#0001,#0003 20%,#020e16a6 52%,#031928e8),linear-gradient(90deg,#031d32bb,transparent 96%)}
 }
 .services__moregrid p a{display:inline-block;color:var(--orange-text);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+/* Ljósir þjónustufletir og myndir í tveimur röðum. */
+#thjonusta{background:linear-gradient(175deg,#f5fafe,#e6eff8 60%,#f7fbfe)}
+#heim .hero__actions .btn:first-child,#heim .portal .btn{background:linear-gradient(180deg,#ff994f,#ff7434);box-shadow:inset 0 1px 0 #ffffff66,0 6px 22px -9px #ff5a04a8}
+#heim .hero__actions .btn:first-child:hover,#heim .portal .btn:hover{background:#ff9858}
+.services__grid{gap:18px}
+.service{border-radius:14px;overflow:hidden;background:white;box-shadow:0 2px 5px #102c4708,0 11px 26px -17px #143b5f4f,0 0 0 1px #1039580a;transition:box-shadow .18s}
+.service:hover,.service:focus-within{box-shadow:0 7px 28px -12px #123d6055,0 0 0 1px #b8cfde}
+.service h3{font-size:clamp(16px,1.4vw,19px)}
+.service summary{justify-content:space-between;min-height:45px}
+.services .service summary .expand{border-radius:50%;box-shadow:0 0 0 6px #ffede3;background-color:#ffede3;margin-right:6px}
+.service details[open] summary{border-bottom:1px solid var(--line);margin-bottom:9px}
+.service .service-link{line-height:1.35;padding:8px 0}
+.services__more{margin-top:34px}
+.services__moregrid{column-gap:36px}
+.services__moregrid details{border-color:#cbdbe9}
+.about{background:#fff}
+.about .split{grid-template-columns:minmax(0,1fr) minmax(0,1.85fr);gap:clamp(30px,4vw,64px)}
+.about .about-intro h2{position:static}
+.about-photo{width:100%;max-height:360px;aspect-ratio:1.12;object-fit:cover;height:auto;border-radius:14px;margin-top:24px;box-shadow:0 16px 32px -20px #1230466b}
+@media(min-width:581px){
+ .service img{border-radius:0;aspect-ratio:1.94}
+ .service h3,.service>p,.service details{margin-inline:16px}
+ .service>p,.service details p{font-size:14px}
+ .service details{padding:5px 0 3px}
+ .service summary{border-top:1px solid #e2ebf2;margin-top:8px}
+ .service:has(details[open]){align-self:start}
+}
+@media(max-width:1000px){
+ .about .split{grid-template-columns:1fr;gap:24px}
+ .about-intro{display:grid;align-items:center;grid-template-columns:1fr 1fr;gap:12px}
+ .about-photo{margin:0;aspect-ratio:2}
+}
+@media(max-width:580px){
+ .services__grid{gap:12px}
+ .service{padding:10px 12px 0 10px;gap:0 12px;border:0;grid-template-columns:clamp(76px,23vw,112px) minmax(0,1fr)}
+ .service img{grid-row:1/3}
+ .service h3{font-size:16px}
+ .service summary{padding-left:calc(clamp(76px,23vw,112px) + 12px);font-size:13px}
+ .service>p{font-size:14px}
+ .about-photo{aspect-ratio:1.12}
+ .about h2 em{display:block}
+}
+@media(max-width:380px){
+ .service{grid-template-columns:66px minmax(0,1fr);column-gap:9px}
+ .service h3{font-size:15px}
+ .service summary{padding-left:75px}
+}
+
+/* Þjónustugáttin. Dæmið notar einungis innbyggð val í vafranum. */
+.portal-tour{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:white;font-weight:600;padding:10px}
+.portal-tour .ic{color:#ff9058}
+.portal-tour:hover{text-decoration:underline;text-underline-offset:5px}
+.portal{position:relative;isolation:isolate;background:radial-gradient(ellipse at 85% 35%,#1a5075,transparent 59%),linear-gradient(120deg,#041a30,#0e3454);color:white}
+.portal::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#d1ecff0c 1px,transparent 1px),linear-gradient(90deg,#d1ecff0c 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(90deg,transparent 10%,black)}
+.gattkort{display:grid;grid-template-columns:minmax(0,1fr) minmax(440px,1.1fr);gap:clamp(35px,6vw,90px);align-items:center;padding-block:clamp(42px,5vw,76px)}
+.portal-name{color:#d9edff;text-transform:uppercase;font-size:12px;letter-spacing:.13em;font-weight:700;display:flex;align-items:center;gap:10px;margin-bottom:17px}
+.portal-name:before{content:"";height:3px;width:26px;background:#ff803b}
+#heim #portal-title{color:#fff;font-size:clamp(30px,3vw,43px);line-height:1.1;text-wrap:pretty}
+#portal-title em{color:#ff9258;white-space:nowrap}
+.portal-lead{font-size:16px;line-height:1.62;color:#e1edf7;margin:16px 0 22px}
+.portal-features{display:grid;gap:16px;margin-bottom:26px}
+.portal-features li{display:flex;gap:14px;align-items:start}
+.portal-features .ic{width:37px;height:37px;stroke-width:1.6;background:#ffffff0c;padding:7px;border-radius:10px;color:#ff9a62;border:1px solid #ffffff29}
+.portal-features strong{font-size:16px}
+.portal-features p{font-size:14px;color:#caddea;line-height:1.55;margin-top:3px}
+.example{border-radius:19px;border:1px solid #ffffff3b;padding:7px;color:var(--navy-deep);background:#b6deff22;box-shadow:0 24px 54px -20px #001326be}
+.example-top{background:var(--header-blue);border-radius:12px 12px 0 0;display:flex;align-items:center;gap:9px;color:white;font-size:16px;font-weight:650;padding:15px 20px}
+.example-top .ic{color:#ff9158}
+.example-top small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-left:auto;background:#ffffff14;color:#e4f2fe;padding:4px 9px;border:1px solid #ffffff2e;border-radius:5px}
+.example fieldset{display:grid;grid-template-columns:1.34fr 1fr 1fr;gap:6px;min-width:0;position:relative;margin:0;padding:16px 18px 18px;background:#eaf2f9;border:0;border-radius:0 0 12px 12px}
+.example legend{float:left;grid-column:1/-1;font-size:13px;color:var(--text);font-weight:550;padding:0 0 2px}
+.example label{display:grid;place-items:center;cursor:pointer;font-size:13px;font-weight:650;line-height:1.25;min-height:41px;border:1px solid #cbdce9;background:white;color:#24435e;border-radius:8px}
+.example label:hover{border-color:#477da0}
+.example input:focus-visible + label{outline:3px solid var(--orange);outline-offset:2px}
+.example input:checked + label{background:#0a3150;border-color:#0a3150;color:#fff;box-shadow:inset 0 -3px #ff7a35,0 4px 12px #0c31501c}
+.property{display:none;grid-column:1/-1;border-radius:10px;background:white;overflow:hidden;margin-top:8px;box-shadow:0 3px 10px #0c315012}
+#eign-1:checked ~ #yfirlit-1,#eign-2:checked ~ #yfirlit-2,#eign-3:checked ~ #yfirlit-3{display:block}
+.property-cover{position:relative;display:flex;align-items:end;padding:16px 18px;min-height:128px;isolation:isolate;color:white;background:var(--navy)}
+.property-cover img,.property-cover:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 52%;z-index:-2}
+.property-cover:after{content:"";background:linear-gradient(15deg,#001934f5,transparent 72%);z-index:-1}
+.property-cover strong{font-size:23px;letter-spacing:-.025em}
+.property table{width:100%;border-collapse:collapse;font-size:13px;color:var(--navy);line-height:1.35}
+.property th,.property td{padding:10px 4px;text-align:left;border-bottom:1px solid #e2ebf2}
+.property th{font-weight:650}
+.property thead th{font-size:12px;color:#506478;background:#f7fafd;padding-block:9px}
+.property tr>:first-child{padding-left:16px}
+.property tr>:last-child{padding-right:16px;text-align:right}
+.property small{display:block;color:var(--muted);font-weight:450;font-size:12px}
+.state{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:650;border-radius:20px;white-space:nowrap;padding:4px 9px}
+.state:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.state--ok{background:#ddf7ee;color:#00654e}
+.state--planned{background:#e0f1fe;color:#0b5280}
+.state--due{background:#fff0de;color:#943c09}
+.property summary{display:flex;align-items:center;gap:9px;color:var(--navy);font-size:14px;font-weight:650;cursor:pointer;min-height:48px;padding:8px 16px}
+.property summary::-webkit-details-marker{display:none}
+.property summary:hover{background:#f1f8fc}
+.property summary .ic{color:var(--orange-text)}
+.property summary .ic:last-child{margin-left:auto;transform:rotate(90deg)}
+.property details[open] summary .ic:last-child{transform:rotate(-90deg)}
+.property details p{padding:0 16px 16px;font-size:14px;color:var(--text)}
+@media(max-width:920px){
+ .gattkort{grid-template-columns:1fr;max-width:670px;margin:auto;gap:26px}
+ .portal-features{gap:12px}
+}
+@media(max-width:600px){
+ .hero__actions .portal-tour{flex-basis:100%;padding:4px 0;font-size:13px}
+ #heim .hero--video .wrap{padding-bottom:18px}
+ .gattkort{padding-block:32px}
+ .portal-name{font-size:11px}
+ .example{padding:4px;margin-inline:-8px}
+ .example fieldset{padding:12px 8px;gap:4px;grid-template-columns:1.5fr 1fr 1fr}
+ .example label,.property table,.property summary{font-size:12px}
+ .example-top{font-size:14px;padding:12px 10px;gap:6px}
+ .example-top small{font-size:10px}
+ .property-cover{min-height:106px;padding:10px}
+ .property th,.property td{padding:10px 2px;overflow-wrap:anywhere}
+ .property th:first-child{width:45%}
+ .property tr>:first-child{padding-left:8px}
+ .property tr>:last-child{padding-right:8px}
+ .property thead th,.property small,.state{font-size:11px}
+ .state{padding:3px 6px}
+ .property summary{padding-inline:9px}
+}
+@media(max-width:360px){
+ .example label{font-size:11px}
+ .property table{font-size:11px}
+ .state:before{display:none}
+}
 
 /* ---- shop ---- */
 .shop{background:var(--bg-alt);border-top:1px solid var(--line)}
