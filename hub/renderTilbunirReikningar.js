@@ -95,6 +95,39 @@ async function renderTilbunirReikningar(t){
   }
   paint();
 }
+//§ snidDrogSida
+// Vistuð reikningsdrög í nýja skjalaútlitinu (30.12.2026). EFNIÐ er það sama og printSavedInvoice skrifar hér að neðan: sömu línur, orð,
+// tölur og skilyrði úr vistuðu röðinni, ekkert reiknað upp á nýtt. Breytist annað fallið verður hitt að fylgja (test/skjalasnid-prentdrog).
+function snidDrogSida(S, d){
+  const n = x => Number(x)||0, kr = x => Math.round(n(x)).toLocaleString('is-IS')+' kr.';
+  const dmy = s => { if(!s) return ''; const [y,m,g]=s.split('-'); return `${g}/${m}/${y}`; };
+  const radir = [], lina = (l,p,m,tot) => radir.push([l, p!=null?kr(p):'', m!=null&&m!==''?String(m):'', { h:'<b>'+S.esc(kr(tot))+'</b>' }]);
+  const dvH=n(d.hours_dagvinna), dvR=n(d.rate_dagvinna), evH=n(d.hours_eftirvinna), evR=n(d.rate_eftirvinna);
+  const km=n(d.akstur_km), fr=n(d.akstur_ferdir), gj=n(d.akstur_gjald), sma=n(d.smahlutagjald), stadf=n(d.stadfesting);
+  if(dvH>0) lina('Dagvinna', dvR, dvH.toFixed(2), Math.round(dvR*dvH));
+  if(evH>0) lina('Yfirvinna', evR, evH.toFixed(2), Math.round(evR*evH));
+  if(km>0||fr>0||gj>0) radir.push({ fy:'Akstur' });
+  if(km>0) lina('Ekinn km.', 186, km, km*186);
+  if(fr>0) lina('Ekinn ferð', 4000, fr, fr*4000);
+  if(gj>0) lina('Akstursgjald', gj, '1', gj);
+  const mats = Array.isArray(d.materials_jsonb)?d.materials_jsonb:[], synd = mats.filter(m=>n(m.qty)>0||n(m.total)>0);
+  if(synd.length) radir.push({ fy: mats.some(m=>m&&m.gat)?'Brunalokanir':'Efni' });
+  synd.forEach(m => { const q=n(m.qty), p=n(m.price); lina(m.label, p, q%1?q.toFixed(2):String(q), n(m.total)||Math.round(p*q)); });
+  if(sma>0||stadf>0) radir.push({ fy:'Aukagjöld' });
+  if(sma>0) lina('Smáhlutagjald = hanskar, þurrkur o.fl.', null, (dvH+evH).toFixed(2), sma);
+  if(stadf>0) lina('Staðfesting brunaþéttinga', null, '1', stadf);
+  const ui = (typeof state!=='undefined' && state.ui) || {}, lykill = (d.worksite_name||'')+'|'+(d.work_month||''), net = n(d.net_an_vsk);
+  const pct = (d.discount_pct!=null ? +d.discount_pct : ((ui.gr_discount && ui.gr_discount[lykill])||0)) || 0;
+  if(pct) radir.push(['Afsláttur ('+pct+'%)', '', '', { h:'<b>'+S.esc('−'+kr(Math.round(net*pct/(100-pct))))+'</b>' }]);
+  let fra='', til='';
+  if(/^\d{4}-\d{2}/.test(d.work_month||'')){ const [y,m]=d.work_month.split('-').map(Number); fra=`${d.work_month}-01`; til=`${d.work_month}-${String(new Date(y,m,0).getDate()).padStart(2,'0')}`; }
+  if(/^\d{4}-\d{2}-\d{2}/.test(String(d.period_from||'')) && /^\d{4}-\d{2}-\d{2}/.test(String(d.period_to||''))){ fra = String(d.period_from).slice(0,10); til = String(d.period_to).slice(0,10); }
+  const kaupi = !!(d.customer_name || d.kennitala || d.heimilisfang);
+  return S.sida({ heiti:'Efnislisti · '+(d.worksite_name||''), pilla:(ui.gr_date_text && ui.gr_date_text[lykill]) || (dmy(fra)+' til '+dmy(til)), eb:'Verðskrá / tilboð', titill:d.worksite_name||'', k:1,
+    efni: S.adilar({ eb:'Verktaki', nafn:'Brunahólf ehf', linur:['Verkstaður: '+(d.worksite_name||'')] }, kaupi ? { eb:'Verkkaupi', nafn:d.customer_name||'', linur:[d.kennitala ? 'kt. '+d.kennitala : '', d.heimilisfang||''] } : null)
+      + S.kort('Sundurliðun', S.tafla(['', ['Án vsk','r'], ['Magn','r'], ['Samtals','r']], radir, { kl:'bh-ef', breiddir:['','150px','120px','150px'] })
+      + S.samtolur([['Samtals án vsk', kr(net)], ['Vsk', kr(d.vsk_amount)], ['Samtals með vsk', kr(d.total_m_vsk)]]), { nr:false }) });
+}
 //§ printSavedInvoice
 
 // Prentar vistuð reikningsdrög — kallað úr Tilbúnum reikningum og úr sögu verks í Gerð reikninga.
@@ -107,6 +140,8 @@ async function printSavedInvoice(d){
   // NLSH-drögin geyma aðeins línur mánaðarins — skjalið með öllum mánuðum er í Efnislista · NLSH (08.10.2026,
   // Agnar: „pdf efnislistinn þarf að innihalda hina mánuðina líka").
   if(/landssp[ií]tal|nlsh/i.test(d && d.worksite_name || '') && typeof grOpenWorksite === 'function'){ grOpenWorksite('Landsspitalinn', d.work_month); return; }
+  // Nýja skjalaútlitið fyrst (30.12.2026); bregðist það prentast gamla skjalið hér að neðan, óbreytt.
+  if(typeof snidPrenta==='function' && snidPrenta('Vistuð drög', S => S.skjal({ titill:'Efnislisti — '+(d.worksite_name||'')+' — '+mlabel(d.work_month), sidur:[snidDrogSida(S, d)], css:snidBhCss() }))) return;
   const kr = n => fmt(n)+' kr.';
   const row = (l,p,m,tot)=>`<tr><td class="l">${esc(l)}</td><td class="p">${p!=null?kr(p):''}</td><td class="m">${m!=null&&m!==''?m:''}</td><td class="t">${kr(tot)}</td></tr>`;
   const dvH=Number(d.hours_dagvinna)||0, dvR=Number(d.rate_dagvinna)||0, evH=Number(d.hours_eftirvinna)||0, evR=Number(d.rate_eftirvinna)||0;

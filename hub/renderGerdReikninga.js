@@ -2135,6 +2135,8 @@ async function renderGerdReikninga(t){
     let grTbkLive = null;
     // ----- Print (open clean window) -----
     document.getElementById('gr-print').onclick = async () => {
+      // Nýja skjalaútlitið (30.12.2026): sama síða og PDF-takkinn. Bregðist það prentast gamla skjalið hér að neðan.
+      if(snidPrenta('Efnislisti til prentunar', S => S.skjal({ titill:'Efnislisti — '+name+' — '+monthLabel(month), sidur:[snidEfnislistiSida(S, grPdfData())], css:snidBhCss() }))) return;
       const w = window.open('', '_blank');
       if(!w){ alert('Leyfðu sprettiglugga til að prenta.'); return; }
       // Lógóið innfellt sem data-URL (2026-09-02): afrit forskoðunarinnar bar
@@ -2708,6 +2710,8 @@ async function renderGerdReikninga(t){
       finally{ btn.textContent = old; btn.disabled = false; }
     };
     document.getElementById('hk-print').onclick = async () => {
+      // Nýja skjalaútlitið (30.12.2026): sama síða og PDF-takkinn. Bregðist það prentast gamla skjalið hér að neðan.
+      if(snidPrenta('Efnislisti (göt) til prentunar', S => S.skjal({ titill:bhPdfName('Efnislisti', { ws:wsName, month }).replace(/\.pdf$/,''), sidur:[snidGatEfnislistiSida(S, pdfData())], css:snidBhCss() }))) return;
       const w = window.open('', '_blank'); if(!w){ alert('Leyfðu sprettiglugga til að prenta.'); return; }
       const logo = await bhLogoDataUrl();
       const html = document.getElementById('hk-doc').innerHTML.replace(/src="[^"]*"/, logo ? `src="${logo}"` : 'src=""');
@@ -3229,6 +3233,8 @@ async function renderGerdReikninga(t){
     };
     $('nle-print').onclick = () => {
       if(!D) return;
+      // Nýja skjalaútlitið (30.12.2026): sama síða og PDF-takkinn. Bregðist það prentast gamla skjalið hér að neðan.
+      if(snidPrenta('Efnislisti NLSH til prentunar', S => S.skjal({ titill:bhPdfName('Efnislisti', { ws:wsName, month }).replace(/\.pdf$/,''), sidur:[snidNlshSida(S, month, model(), { manNafn, manLang, baraHeilar: baraHeilar() })], css:snidBhCss() }))) return;
       const w = window.open('', '_blank'); if(!w){ alert('Leyfðu sprettiglugga til að prenta.'); return; }
       const css = [...bg.querySelectorAll('style')].map(s => s.textContent).join('\n');
       w.document.write(`<!DOCTYPE html><html lang="is"><head><meta charset="utf-8"><title>${escapeHtml(bhPdfName('Efnislisti', { ws: wsName, month }).replace(/\.pdf$/,''))}</title>

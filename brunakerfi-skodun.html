@@ -387,7 +387,43 @@ function restore(){
 }
 document.addEventListener('input', e=>{ if(e.target.matches('input,textarea,select')) scheduleSave(); });
 $('saveBtn').onclick=saveDraft;
-$('printBtn').onclick=()=>window.print();
+// ── Prentun í nýja skjalaútlitinu (30.12.2026) ──
+// Skjalasniðið er sama skrá og hubbinn notar, sótt þegar síðan hleðst svo prentglugginn opnist beint úr smellinum. Berist það ekki, sé
+// neyðarrofinn á (viðmótsvalið skjalasnid_gamalt), bili smíðin eða loki vafrinn glugganum prentast formið sjálft eins og áður.
+let snid = null;
+try{ const s = document.createElement('script'); s.src = '/hub/skjalasnid.js?v=' + new Date().toISOString().slice(0,10).replace(/-/g,'');
+  s.onload = () => { try{ snid = (typeof skjalasnid === 'function') ? skjalasnid() : null; }catch(_){ snid = null; } }; document.head.appendChild(s); }catch(_){}
+const undirskriftTom = () => { try{ const c=$('sig'), p=c.getContext('2d').getImageData(0,0,c.width,c.height).data; for(let i=3;i<p.length;i+=4) if(p[i]) return false; return true; }catch(_){ return false; } };
+function prentGogn(){ const d = collect(); if(undirskriftTom()) d.sig = ''; return d; }
+// Allt sem formið ber, í sömu röð. Auðir reitir prentast auðir svo fylla megi út með penna; alauðar aukalínur falla brott nema ein á flokk.
+function prentSkjal(S, d){
+  const f = k => String((d.f||{})[k]||''), dags = k => { const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(f(k)); return m ? m[3]+'.'+m[2]+'.'+m[1] : f(k); };
+  const hak = (reitur, gildi) => (d.seg||{})[reitur]===gildi ? S.hak() : '';
+  const linur = (r, n) => { const u=(r||[]).filter(x=>x.some(y=>String(y||'').trim())); return u.length ? u : [Array(n).fill('')]; };
+  const K = (heiti, inn) => S.kort(heiti, inn, { nr:false });
+  const ath = []; ATH_GROUPS.forEach(g => { ath.push({ fy:g }); linur((d.ath||{})['ath_'+g.replace(/[^a-zA-ZÀ-ÿ]/g,'')], 4).forEach(r => ath.push(r)); });
+  // Fáar mælingar og stutt ábending standa hlið við hlið: annars endar skýrslan á næstum tómri síðu.
+  const maelt = linur(d.hljod, 3), stutt = maelt.length <= 6 && f('f_abendingar').length <= 400;
+  const nanar = K('Hljóðstyrksmælingar — nánar', S.tafla(['Tegund mælingar', ['Hljóðst. (dB)','c'], 'Lýsing'], maelt, { breiddir: stutt ? ['','96px','38%'] : ['240px','120px',''] })), abend = K('Ábendingar', S.texti(f('f_abendingar') || ' '));
+  const efni =
+    S.adilar({ eb:'Þjónustuaðili', nafn:'Slökkvitæki ehf', linur:['Helluhrauni 10, 220 Hafnarfirði', 'kt. 600508-0400', 'Sími 565-4080 · eldklar@eldklar.is'] },
+      { eb:'Viðskiptavinur', nafn:f('f_vidskiptavinur'), linur:[f('f_adsetur'), f('f_postnr'), f('f_simi') ? 'Sími '+f('f_simi') : ''] }) +
+    K('Skoðunin', S.reitir([['Örm nr / verknúmer', f('f_orm')], ['Staður', f('f_stadur')], ['Dagsetning', dags('f_dags')], ['Skoðunarmaður (F.h. Slökkvitæki ehf)', f('f_starfsmadur')], ['Starfsmannanúmer', f('f_starfsnr')],
+      ['Umbeðið af (nafn / netfang)', f('f_umbedid')], ['Tengiliður á verkstað', f('f_tengilidur')]])) +
+    K('Búnaður', S.tafla(['Búnaður', ['Samtals','c'], ['Í lagi','c'], ['Ekki í lagi','c'], ['Vantar','c']], BUNADUR.map((b,i) => [b].concat(['samtals','ilagi','ekki','vantar'].map(k => f('bun_'+i+'_'+k)))), { breiddir:['','100px','100px','100px','100px'] })) +
+    K('Hljóðstyrksmælingar', S.tafla(['Mæling', ['Hljóðst. (dB)','c'], ['Í lagi','c'], ['Ekki í lagi','c']], HLJOD.map((h,i) => [h, f('hlj_'+i+'_db'), hak('hlj_'+i+'_ok','ok'), hak('hlj_'+i+'_ok','bad')]), { breiddir:['','120px','100px','100px'] })) +
+    K('Aðalstöð', S.reitir([['Aðalstöð (tegund)', f('f_adalstod')], ['Fjöldi rása / slaufa', f('f_fjoldi_rasa')], ['Tegund búnaðar', f('f_tegund')], ['Heiti fjargæsluaðila', f('f_fjargaesla')], ['Yfirlitsmynd teiknuð af', f('f_yfirlitsmynd')]]) +
+      S.tafla(['Prófun á stöð', ['Í lagi','c'], ['Ekki í lagi','c'], ['Á ekki við','c']], STOD.map((s,i) => [s, hak('stod_'+i,'ok'), hak('stod_'+i,'bad'), hak('stod_'+i,'na')]), { breiddir:['','100px','100px','100px'] })) +
+    K('Rafhlöðumælingar', S.reitir([['Stærð rafhlaðna','staerd'], ['Ástimpluð rýmd (Ah)','astimplud'], ['Mæld rýmd (%)','maeld_pct'], ['Mæld rýmd (Ah)','maeld_ah'], ['Árgerð rafhlaðna','argerd'], ['Spenna eftir prófun (V)','spenna'],
+      ['Straumdráttur í rafmagnsleysi i1 (mA)','i1'], ['Straumdráttur í útkalli i2 (mA)','i2'], ['Lágmarks ending (klst)','lagmark'], ['Áætluð ending (klst)','aaetlud'], ['Lágmarks rýmd rafhlaðna (Ah)','lagmark_rymd']].map(r => [r[0], f('rb_'+r[1])]))) +
+    K('Athugasemdir og ábendingar', S.tafla([['Númer','c'], ['Svæði','c'], 'Athugasemd', 'Lýsing'], ath, { breiddir:['80px','100px','200px',''] })) +
+    (stutt ? '<div class="tvo">' + nanar + abend + '</div>' : nanar + abend) +
+    S.undirskrift([{ texti:'Undirskrift skoðunarmanns (F.h. Slökkvitæki ehf)', nafn:f('f_starfsmadur'), mynd:d.sig }, { texti:'Staður og dagsetning', nafn:[f('f_sig_stadur'), dags('f_sig_dags')].filter(Boolean).join(', ') }]) +
+    S.athugasemd(['Afrit af skoðunarskýrslunni verður sent eldvarnareftirliti slökkviliðs ef kallað er eftir því.', 'Skoðað er samkvæmt nýjustu leiðbeiningum um sjálfvirka brunaviðvörun útg. af HMS 6.038.']);
+  return S.skjal({ titill:'Skoðunarskýrsla brunaviðvörunarkerfis — '+(f('f_vidskiptavinur') || f('f_stadur')), css:'.tf td{padding-top:calc(2.2px + 4.8px*var(--k));padding-bottom:calc(2.2px + 4.8px*var(--k))}', sidur:[S.sida({ felag:'sl', heiti:'Skoðunarskýrsla · '+(f('f_vidskiptavinur') || f('f_stadur')), pilla:dags('f_dags'), eb:'Sjálfvirk brunaviðvörun',
+    titill:'Skoðunarskýrsla brunaviðvörunarkerfis', k:0.5, efni })] });
+}
+$('printBtn').onclick=()=>{ if(snid && snid.prenta('Skoðunarskýrsla brunaviðvörunarkerfis', S => prentSkjal(S, prentGogn()), true)) return; window.print(); };
 $('clearBtn').onclick=()=>{ if(confirm('Hreinsa allt formið? Drög eyðast.')){ clearTimeout(saveTimer); if(window.BhDrog){ BhDrog.hreinsa(DRAG, LS_KEY); BhDrog.taema(); } else localStorage.removeItem(LS_KEY); location.reload(); } };
 
 // default today's date
