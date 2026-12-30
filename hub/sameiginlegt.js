@@ -5127,6 +5127,8 @@ function snidBhCss(){
     '.bh-vs b{color:#0b1c3d;font-weight:700;font-variant-numeric:tabular-nums}.bh-vs>div:last-child b{font-size:13.5px}',
     '.bh-vf .tf th{background:none;color:#4a5b7a;border-bottom:1px solid #cdd9ea}.bh-vf .tf tr:last-child td{border-bottom:0}',
     '.bh-st .sa{border-top:0}',
+    // Innsend skoðun: athugasemdareitur í fullri breidd með línuskilum eins og þau voru slegin inn, og „ekki undirritað“.
+    '.vi.bh-yf{margin:0;font-size:12px;white-space:pre-wrap}.vi.bh-yf b{display:inline;margin-right:8px}.un .l b.bh-ei{font-style:italic;font-weight:500;color:#6b7a95}',
   ].join('');
 }
 //§ snidEfnislistiSida
@@ -5283,8 +5285,9 @@ function snidNlshSida(S, month, M, o){
 // Prentskjal í nýja skjalaútlitinu (30.12.2026). Smíðar skjalið, opnar prentglugga, skrifar það þangað og prentar þegar letrið er komið
 // og síðurnar hafa raðast. Skilar true þegar prentglugginn tók við skjalinu; false → kallarinn prentar gamla útlitið, sem stendur
 // ÓBREYTT (snið vantar, neyðarrofinn skjalasnid_gamalt er á, eða smíðin kastaði: þá er bilunin skráð í Villuvakt). Skjalið er smíðað
-// ÁÐUR en glugginn opnast, svo aldrei opnast tveir. Loki vafrinn sprettiglugganum er það ekki útlitsbilun: sama viðvörun og áður.
-function snidPrenta(hvad, smida){
+// ÁÐUR en glugginn opnast, svo aldrei opnast tveir. Loki vafrinn sprettiglugganum er það ekki útlitsbilun: sama viðvörun og áður,
+// nema kallarinn eigi prentleið sem þarf engan glugga (anGlugga = true): þá er skilað false og hann notar hana.
+function snidPrenta(hvad, smida, anGlugga){
   let html = null;
   try {
     const S = (typeof skjalasnid === 'function') ? skjalasnid() : null;
@@ -5297,7 +5300,7 @@ function snidPrenta(hvad, smida){
     return false;
   }
   const win = window.open('', '_blank');
-  if(!win){ alert('Leyfðu sprettiglugga til að prenta.'); return true; }
+  if(!win){ if(anGlugga) return false; alert('Leyfðu sprettiglugga til að prenta.'); return true; }
   // Prentað þegar síðan er hlaðin og Poppins komið (annars prentast kerfisletur og síðuskiptin miðast við rangar hæðir), 150 ms síðar svo
   // röðun síðna ljúki. Leturskráin er sótt af netinu: hangi sú beiðni kviknar load aldrei, og þá er prentað samt eftir 4 sekúndur.
   const prenta = '<script>(function(){var b=0,p=function(){if(b)return;b=1;setTimeout(function(){window.print()},150)},f=function(){try{Promise.all(["400","500","600","700"].map(function(w){return document.fonts.load(w+" 12px Poppins","Þjónusta")})).then(p,p)}catch(e){p()}};if(document.readyState==="complete")f();else addEventListener("load",f);setTimeout(p,4000)})()<\/script>';
@@ -5439,4 +5442,28 @@ function snidGataUppgjorSida(S, d){
       (kragi.length ? S.kort('Eldvarnarkragi', bondTafla(kragi), { nr:false }) : '') +
       (bordi.length ? S.kort('Eldvarnar borði / band / háþenslukítti', bondTafla(bordi), { nr:false }) : '') +
       '<div class="kort bh-kb bh-st">' + S.samtolur(samt) + '</div>' });
+}
+//§ snidSkodunSida
+// Innsend brunakerfisskoðun (flipinn Skoðanir, „Prenta / PDF") í nýja skjalaútlitinu. EFNIÐ er það sama og glugginn á skjánum sýnir:
+// reitirnir tólf, ein lína á hvert skoðunaratriði (heiti = atriðalisti kallarans, niðurstaða, athugasemd), athugasemdir, undirritun
+// verkkaupa og hver skilaði. mottekid er móttökutíminn eins og kallarinn sniður hann. Breytist glugginn verður þetta fall að fylgja
+// (test/skjalasnid-skodun ber þau saman).
+function snidSkodunSida(S, s, heiti, mottekid){
+  const e = S.esc, inv = s.invite || {};
+  const fields = (s.form_data && s.form_data.fields) || {};
+  const checks = (s.form_data && s.form_data.checks) || {};
+  const g = x => (x == null || x === '') ? '—' : String(x);
+  const nidurstada = st => st === 'ok' ? { h: S.ilagi().h.replace(/Já$/, 'Í lagi') } : st === 'bad' ? { h: '<span class="ek">✗ Ólagi</span>' } : '—';
+  const reitir = S.reitir([['Verkkaupi', g(inv.verkkaupi)], ['Kennitala', g(inv.kennitala)], ['Heimilisfang', g(inv.heimilisfang)], ['Póstnr', g(inv.postnumer)],
+    ['Tengiliður', g(inv.tengilidur)], ['Sími', g(inv.simi)], ['Dags', g(fields.dagsetning)], ['Prófun', g(fields.profunarsvid)],
+    ['Tegund kerfis', g(fields.tegund_kerfis)], ['Næsta skoðun', g(fields.naesta_skodun)], ['Prófun framkv. af', g(fields.profun_af)], ['Móttekið', g(mottekid)]]);
+  const radir = Object.keys(heiti).map(k => { const c = checks[k] || {}; return [heiti[k], nidurstada(c.state), c.note || '']; });
+  const undirritad = s.signature_customer ? String(s.signature_customer) : '';
+  const undir = '<div class="un' + (undirritad ? '' : ' th2') + '"><div class="l">' +
+    '<div' + (undirritad ? ' class="us"><img src="' + e(undirritad) + '" alt="Undirskrift">' : '>') + 'Undirritun verkkaupa' + (undirritad ? '' : '<b class="bh-ei">— ekki undirritað —</b>') + '</div>' +
+    '<div>Skilað af<b>' + e(g(s.submitter_name)) + '</b>' + e(s.submitter_email || '') + '</div></div></div>';
+  return S.sida({ heiti:'Brunakerfi skoðun · '+(inv.verkkaupi||''), felag:'sl', pilla: fields.dagsetning || '', eb:'Brunakerfi skoðun', titill: inv.verkkaupi || '', k:0, buid:false,
+    efni: '<div class="kort bh-kb">' + reitir + '</div>' +
+      '<div class="kort bh-kb">' + S.tafla(['Heiti', 'Niðurstaða', 'Athugasemd'], radir, { kl:'tt bh-th', breiddir:['','106px','276px'] }) + '</div>' +
+      (fields.athugasemdir ? '<div class="vi bh-yf"><b>Athugasemdir:</b>' + e(fields.athugasemdir) + '</div>' : '') + undir });
 }

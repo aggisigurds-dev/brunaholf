@@ -153,7 +153,7 @@ function renderSkodanir(t){
       <div id="skodPrintHide" style="display:flex;justify-content:space-between;gap:10px;margin-bottom:16px">
         <div style="font-size:18px;font-weight:750">Skoðun · ${escH(inv.verkkaupi||'')}</div>
         <div style="display:flex;gap:6px">
-          <button onclick="window.print()" style="${btn}">🖨 Prenta / PDF</button>
+          <button id="skodPrenta" style="${btn}">🖨 Prenta / PDF</button>
           <button onclick="document.getElementById('skodModalBox').innerHTML=''" style="${btn}">Loka</button>
         </div>
       </div>
@@ -201,6 +201,14 @@ function renderSkodanir(t){
         </div>
       </div>
     `;
+    // Prenttakkinn (30.12.2026): skoðunin prentast sem sérskjal í nýja skjalaútlitinu. Bregðist það, eða loki vafrinn sprettiglugganum,
+    // prentast glugginn sjálfur eins og áður (window.print), svo prentunin stoppar aldrei á útlitinu.
+    const pb = $modal.querySelector('#skodPrenta');
+    if(pb) pb.onclick = () => {
+      let nytt = false;
+      try { nytt = snidPrenta('Brunakerfi skoðun', S => S.skjal({ titill:'Brunakerfi skoðun — '+(inv.verkkaupi||''), sidur:[snidSkodunSida(S, s, ROW_LABELS, fmtTs(s.submitted_at))], css:snidBhCss() }), true); } catch(_){}
+      if(!nytt) window.print();
+    };
   }
 
   async function emailSubmission(id){
