@@ -1,3 +1,76 @@
+// Sama gátt og viðskiptavinir nota. Sýnihamurinn les aðeins tilbúin gögn.
+(() => {
+  'use strict';
+  const win = document.getElementById('profa-gatt');
+  if (!win) return;
+  const pane = win.querySelector('.trial-pane');
+  const loading = win.querySelector('.trial-status');
+  const retry = win.querySelector('[data-retry]');
+  const size = win.querySelector('[data-size]');
+  const endpoint = 'https://slokkvitaeki.netlify.app/gatt/';
+  let frame, timer, trigger;
+  function load(view='yfirlit') {
+    clearTimeout(timer);
+    const url = new URL(endpoint);
+    url.search = '?demo=1&theme=premium&kynning=1';
+    if (/^900[0-7]$/.test(view)) url.searchParams.set('eign',view);
+    else if (['dagatal','skyrslur','eldvarnabok','reikningar'].includes(view)) url.searchParams.set('flipi',view);
+    loading.hidden=false;
+    loading.querySelector('span').textContent='Sæki sýnigátt Sólbríkur…';
+    retry.hidden=true;
+    frame=document.createElement('iframe');
+    frame.title='Þjónustugátt Sólbríkur með skálduðum gögnum';
+    frame.setAttribute('sandbox','allow-scripts allow-modals');
+    frame.referrerPolicy='no-referrer';
+    frame.src=url.href;
+    pane.replaceChildren(frame);
+    timer=setTimeout(()=>{
+      loading.querySelector('span').textContent='Gáttin er lengur að hlaðast en venjulega.';
+      retry.hidden=false;
+    },18000);
+  }
+  window.addEventListener('message',e=>{
+    if(!frame || e.source!==frame.contentWindow || e.data!=='brunaholf:syni-tilbuid')return;
+    clearTimeout(timer);
+    loading.hidden=true;
+  });
+  function open(view,button){
+    trigger=button;
+    if(!win.open)win.showModal();
+    load(view);
+  }
+  document.addEventListener('click',e=>{
+    const button=e.target.closest('[data-trial]');
+    if(!button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)return;
+    e.preventDefault();
+    open(button.dataset.trial,button);
+  });
+  win.querySelector('[data-exit]').onclick=()=>win.close();
+  win.addEventListener('click',e=>{if(e.target===win)win.close()});
+  win.querySelector('[data-start]').onclick=retry.onclick=()=>load();
+  size.onclick=()=>{
+    const full=win.classList.toggle('trial-full');
+    size.textContent=full?'Minnka':'Stækka';
+    size.setAttribute('aria-pressed',String(full));
+  };
+  win.addEventListener('close',()=>{
+    clearTimeout(timer);
+    pane.replaceChildren();
+    frame=null;
+    if(location.hash==='#profa-gatt') {
+      history.replaceState(history.state,'',location.pathname+location.search+'#gatt-yfirlit');
+      document.getElementById('gatt-yfirlit').scrollIntoView({block:'start'});
+    }
+    if(trigger)trigger.focus({preventScroll:true});
+  });
+  function route(){
+    if(location.hash==='#profa-gatt' && !win.open)open('yfirlit');
+    else if(win.open && location.hash!=='#profa-gatt')win.close();
+  }
+  window.addEventListener('hashchange',route);
+  route();
+})();
+
 // Local public preview only. No account, API, storage or customer data.
 (() => {
   'use strict';
@@ -46,58 +119,13 @@
   ];
   let resolved = false;
   const original = {...examples[2]};
-  const views = [...root.querySelectorAll('[data-g-view]')];
-  const properties = [...root.querySelectorAll('[data-g-property]')];
-  const results = root.querySelector('#g-results');
-  const phone = root.querySelector('.g-mini .g-phone');
   const dialog = root.querySelector('.g-dialog');
   const icon = name => '<svg class="ic" aria-hidden="true"><use href="#i-'+name+'"/></svg>';
   const stateClass = {'Í lagi':'ok','Á dagskrá':'planned','Úrbætur':'due'};
   const badge = state => '<span class="g-state g-'+stateClass[state]+'">'+state+'</span>';
   const docNames = ['Skoðunarskýrsla','Eldvarnabók','Reikningur'];
   const money = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' kr.';
-  let current = 0, view = 0;
-  function render() {
-    const item = examples[current];
-    const [kind,count,date] = item.checks[0];
-    const due = item.checks.some(row=>row[3]==='Úrbætur');
-    const issues = due?'1 opin athugasemd':'Engar athugasemdir';
-    views.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===view)));
-    properties.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===current)));
-    if(view===0){
-      results.innerHTML = `
-        <table aria-label="Skoðanir 2027 – ${item.title}">
-          <thead><tr><th scope="col">Búnaður</th><th scope="col">Næsta skoðun</th><th scope="col">Staða</th></tr></thead>
-          <tbody>${item.checks.map(([name,units,when,status])=>`
-            <tr><th scope="row">${name}<small>${units}</small></th><td>${when}</td><td>${badge(status)}</td></tr>`).join('')}</tbody>
-        </table>
-        <button type="button" class="g-more" data-g-go="1">${icon('calendar')}${due?'Skoða athugasemd':'Skoða áætlun fyrir 2027'}${icon('arrow')}</button>`;
-    }else if(view===1){
-      results.innerHTML = `
-        <div class="g-schedule">
-          <strong>Skoðanir 2027 · ${item.title}</strong>
-          ${item.checks.map(([name,,when])=>`<div><span>${when}</span>${name}</div>`).join('')}
-          <p class="${due?'g-alert':''}">${item.follow}</p>
-        </div>
-        <button type="button" class="g-more" data-g-doc="0">${icon('report')}Skoða síðustu skýrslu${icon('arrow')}</button>`;
-    }else{
-      const descriptions = [item.service,'Færsla úr þjónustusögu',item.date];
-      results.innerHTML = `
-        <div class="g-files"><strong>Skjöl · ${item.title}</strong>
-        ${docNames.map((name,i)=>`
-          <button type="button" data-g-doc="${i}" aria-haspopup="dialog">${icon('report')}<span>${name}<small>${descriptions[i]}</small></span>${icon('out')}</button>`).join('')}
-        </div>`;
-    }
-    phone.querySelector('.g-phone-top strong').textContent = item.title;
-    phone.querySelector('img').src = properties[current].querySelector('img').src;
-    phone.querySelector('.g-phone-info').innerHTML = `
-      <span>Næsta skoðun</span>
-      <strong>${date} 2027</strong>
-      <p>${kind}<small>${count}</small></p>
-      <span class="g-phone-status ${due?'g-due':'g-ok'}">${issues}</span>
-      <button type="button" data-g-doc="0" aria-haspopup="dialog">Sjá skýrslu ${icon('out')}</button>`;
-  }
-  function showDocument(i, index=current){
+  function showDocument(i, index){
     const item = examples[index];
     let body = '';
     if(i===2){
@@ -115,85 +143,9 @@
       <footer>Tilbúin gögn til kynningar</footer>`;
     dialog.showModal();
   }
-  function changeView(n){
-    view=n;
-    render();
-    if(matchMedia('(max-width: 960px)').matches){
-      const devices=root.querySelector('.g-show');
-      if(devices.getBoundingClientRect().bottom>window.innerHeight)
-        devices.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-    }
-  }
-  views.forEach((el,i)=>el.addEventListener('click',()=>changeView(i)));
-  properties.forEach((el,i)=>el.addEventListener('click',()=>{current=i;render()}));
-  root.addEventListener('click',e=>{
-    const btn=e.target.closest('button');
-    if(!btn)return;
-    if(btn.hasAttribute('data-g-doc'))showDocument(Number(btn.dataset.gDoc));
-    if(btn.hasAttribute('data-g-go')){
-      changeView(Number(btn.dataset.gGo));
-      results.querySelector('button').focus({preventScroll:true});
-    }
-  });
   dialog.querySelector('button').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
   window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close()});
-  render();
-  const slides = [...root.querySelectorAll('[data-slide]')];
-  const shots = ['skyrslur','eldvarnabok','teikningar','yfirlit','simi'];
-  const label = i => i===4?'Yfirlit í síma':slides[i].querySelector('strong').textContent;
-  const preview = root.querySelector('#g-real');
-  const photoDialog = root.querySelector('.g-lightbox');
-  const pan = photoDialog.querySelector('.g-pan');
-  const expand = photoDialog.querySelector('[data-enlarge]');
-  const modeButtons=[...root.querySelectorAll('[data-show]')];
-  let slide=0, zoomIndex=0;
-  function setShot(node,i){
-    node.src='img/synigatt-'+shots[i]+'.jpg';
-    node.alt=label(i)+' · Sýnigögn';
-  }
-  function changeSlide(i){
-    slide=i;
-    slides.forEach((btn,n)=>btn.setAttribute('aria-pressed',String(n===i)));
-    setShot(preview.querySelector('.g-device img'),i);
-    preview.querySelector('.g-caption').textContent=label(i)+' · Sýnigögn úr gáttinni';
-  }
-  function setZoom(on){
-    expand.setAttribute('aria-pressed',String(on));
-    expand.textContent=on?'Minnka':'Stækka';
-    pan.classList.toggle('g-actual',on);
-    pan.scrollTop=pan.scrollLeft=0;
-  }
-  function zoomPhoto(i){
-    zoomIndex=(i+shots.length)%shots.length;
-    setShot(pan.querySelector('img'),zoomIndex);
-    photoDialog.querySelector('#g-photo-name').textContent=label(zoomIndex);
-    photoDialog.querySelector('.g-light-nav span').textContent='Sýnigögn · '+(zoomIndex+1)+' / '+shots.length;
-    setZoom(false);
-    if(!photoDialog.open)photoDialog.showModal();
-  }
-  modeButtons.forEach(b=>b.addEventListener('click',()=>{
-    const mini=b.dataset.show==='demo';
-    modeButtons.forEach(m=>m.setAttribute('aria-pressed',String(m===b)));
-    root.querySelectorAll('.g-mini').forEach(el=>el.hidden=!mini);
-    preview.hidden=root.querySelector('.g-slides').hidden=mini;
-  }));
-  slides.forEach((el,i)=>el.addEventListener('click',()=>changeSlide(i)));
-  preview.querySelectorAll('[data-zoom]').forEach(b=>b.addEventListener('click',()=>zoomPhoto(b.dataset.zoom==='phone'?4:slide)));
-  photoDialog.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>zoomPhoto(zoomIndex+Number(b.dataset.step))));
-  expand.addEventListener('click',()=>setZoom(!pan.classList.contains('g-actual')));
-  photoDialog.addEventListener('keydown',e=>{
-    if(pan.classList.contains('g-actual'))return;
-    if(['ArrowLeft','ArrowRight'].includes(e.key)){
-      e.preventDefault();zoomPhoto(zoomIndex+(e.key==='ArrowLeft'?-1:1));
-    }
-  });
-  photoDialog.addEventListener('click',e=>{
-    if(e.target===photoDialog||e.target.closest('[data-dismiss]'))photoDialog.close();
-  });
-  window.addEventListener('hashchange',()=>{if(photoDialog.open)photoDialog.close()});
-
-  // The full-size playground and compact device preview share the same fictional records.
   const app=document.querySelector('#synigatt .tour-app');
   if(!app)return;
   const content=app.querySelector('#tour-content');
@@ -201,7 +153,7 @@
   const notices=app.querySelector('#tour-state');
   const months=['janúar','febrúar','mars','apríl','maí','júní','júlí','ágúst','september','október','nóvember','desember'];
   let part=0, selected=-1;
-  const thumb=i=>'<img width="132" height="88" loading="lazy" alt="" src="'+properties[i].querySelector('img').src+'">';
+  const thumb=i=>'<img width="132" height="88" loading="lazy" alt="" src="'+['img/skrifstofuhus.webp','img/fjolbyli.webp','img/voruhus.webp'][i]+'">';
   const photo=(after=false)=>'<img width="1672" height="941" loading="lazy" src="img/kefli-'+(after?'eftir':'fyrir')+'.webp" alt="'+(after?'Greið leið að slöngukefli eftir að vörur voru færðar':'Kassar á bretti fyrir framan slöngukefli')+'">';
   const tasks=()=>examples.flatMap((x,i)=>x.checks.map(([name,qty,date])=>{
     const [day,month]=date.split('. ');
@@ -265,7 +217,6 @@
     examples[2]=value?{...original,checks:original.checks.map(([n,q,d,s])=>[n,q,d,s==='Úrbætur'?'Í lagi':s]),
       follow:'Bretti fært úr vörumóttöku. Umsjónarmaður staðfesti aðgengi að slöngukefli og lokaði athugasemdinni.',
       log:'Athugasemd við eitt slöngukefli af átta var tekin til afgreiðslu í vörumóttöku.'}:original;
-    render();
   }
   app.addEventListener('click',event=>{
     const button=event.target.closest('button');
@@ -273,10 +224,10 @@
     const d=button.dataset;
     if('file' in d){showDocument(Number(d.file),Number(d.site));return}
     if('part' in d){part=Number(d.part);selected=-1;update();return}
-    if('property' in d){part=0;selected=Number(d.property);current=selected;view=0;render()}
+    if('property' in d){part=0;selected=Number(d.property)}
     if('open' in d){part=Number(d.open);if(part!==3)selected=-1}
     if('resolve' in d){setResolved(true)}
-    if('reset' in d){selected=-1;part=0;current=0;view=0;setResolved(false)}
+    if('reset' in d){selected=-1;part=0;setResolved(false)}
     update(true);
   });
   app.addEventListener('change',e=>{
