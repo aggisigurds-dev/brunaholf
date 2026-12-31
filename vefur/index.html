@@ -17,11 +17,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Questrial&display=swap">
 <link rel="stylesheet" href="v3-skrar/verslun/verslun.css">
-<link rel="stylesheet" href="v3-skrar/site/sida.css?v=20261231p">
+<link rel="stylesheet" href="v3-skrar/site/sida.css?v=20261231r">
 
 <link rel="stylesheet" href="v3-skrar/hus/hus.css?v=20261231b">
 <script type="module" src="v3-skrar/hus/hus.js?v=20261231b"></script>
-<script src="v3-skrar/site/gatt-demo.js?v=20261231p" defer></script>
+<script src="v3-skrar/site/gatt-demo.js?v=20261231r" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -66,11 +66,12 @@
         <nav class="nav" aria-label="Aðalvalmynd" data-k="sida.site-header.site-header__in.site-header__r.nav">
           <a href="#top" data-spy="top" aria-current="true" data-e="sida.nav.a">Forsíða</a>
           <a href="#thjonusta" data-spy="thjonusta" data-e="sida.nav.thjonusta">Þjónusta</a>
+          <a href="#gatt-yfirlit" data-spy="gatt" data-e="sida.nav.gatt">Þjónustugátt</a>
           <a href="#brunathettingar" data-spy="brunathettingar" data-e="sida.nav.a2">Brunaþéttingar</a>
           <a href="#verslun" data-spy="slokkvitaeki" data-filter="slokkvitaeki" data-e="sida.nav.a3">Slökkvitæki</a>
           <a href="#verslun" data-spy="verslun" data-filter="" data-e="sida.nav.a4">Verslun</a>
         </nav>
-        <a class="gatt" href="https://slokkvitaeki.netlify.app/gatt/" aria-label="Þjónustugátt, innskráning viðskiptavina" data-k="sida.site-header.site-header__in.site-header__r.gatt"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span data-e="sida.haus.span">Þjónustugátt</span></a>
+        <a class="gatt" href="https://slokkvitaeki.netlify.app/gatt/" aria-label="Þjónustugátt, innskráning viðskiptavina" data-k="sida.site-header.site-header__in.site-header__r.gatt"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span data-e="sida.haus.span">Innskráning</span></a>
         <a class="cart w-cart" href="#karfa" aria-label="Karfa" data-k="sida.w-cart"><svg class="ic" aria-hidden="true"><use href="#i-cart"/></svg><span class="cart__n" id="w-cart-n" hidden>0</span></a>
         <button class="icon-btn" type="button" id="menuOpen" aria-label="Opna valmynd" aria-expanded="false" aria-controls="drawer" data-k="sida.menuopen"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
       </div>
@@ -84,12 +85,12 @@
     </div>
     <a class="drawer__link" href="#top" data-k="sida.drawer.drawer__link"><span data-e="sida.drawer.a">Forsíða</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     <a class="drawer__link" href="#thjonusta" data-k="sida.drawer.thjonusta"><span data-e="sida.drawer.thjonusta">Þjónusta</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-    <a class="drawer__link" href="#gatt-yfirlit"><span data-e="sida.drawer.gattkynning">Prófa þjónustugátt</span><svg class="ic" aria-hidden="true"><use href="#i-building"/></svg></a>
+    <a class="drawer__link" href="#synigatt"><span data-e="sida.drawer.gattkynning">Prófa þjónustugátt</span><svg class="ic" aria-hidden="true"><use href="#i-building"/></svg></a>
     <a class="drawer__link" href="#hus"><span data-e="sida.drawer.hus">Brunavarnir í þrívídd</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9.5 5.3v9.4L12 22l-9.5-5.3V7.3L12 2Zm0 20V12L2.5 7.3M12 12l9.5-4.7"/></svg></a>
     <a class="drawer__link" href="#brunathettingar" data-k="sida.drawer.drawer__link.2"><span data-e="sida.drawer.a2">Brunaþéttingar</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     <a class="drawer__link" href="#verslun" data-filter="slokkvitaeki" data-k="sida.drawer.drawer__link.3"><span data-e="sida.drawer.a3">Slökkvitæki</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     <a class="drawer__link" href="#verslun" data-filter="" data-k="sida.drawer.drawer__link.4"><span data-e="sida.drawer.a4">Verslun</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-    <a class="drawer__link" href="https://slokkvitaeki.netlify.app/gatt/" data-k="sida.drawer.drawer__link.5"><span data-e="sida.drawer.a5">Þjónustugátt</span><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
+    <a class="drawer__link" href="https://slokkvitaeki.netlify.app/gatt/" data-k="sida.drawer.drawer__link.5"><span data-e="sida.drawer.a5">Innskráning í þjónustugátt</span><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
     <a class="drawer__link" href="#hafa-samband" data-k="sida.drawer.drawer__link.6"><span data-e="sida.drawer.a6">Hafa samband</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     <div class="drawer__contact" data-k="sida.drawer.drawer__contact">
       <span data-e="sida.drawer.span"><strong>Skrifstofa</strong> · 547-0100 · brunaholf@brunaholf.is</span>
@@ -116,7 +117,7 @@
         <p class="hero__text" data-e="heim.hero-video.lysing">Við sjáum um brunaþéttingar, slökkvitæki og eftirlit með brunakerfum. Í þjónustugáttinni heldur þú utan um skoðanir og skýrslur fyrir allar þínar eignir.</p>
         <div class="hero__actions" data-k="heim.hero-video.adgerdir">
           <a class="btn" href="#thjonusta"><span data-e="heim.hero-video.thjonusta">Skoða þjónustu</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <a class="btn hero__portal" href="#gatt-yfirlit"><svg class="ic" aria-hidden="true"><use href="#i-building"/></svg><span data-e="heim.hero-video.gatt">Prófa þjónustugátt</span></a>
+          <a class="btn hero__portal" href="#synigatt"><svg class="ic" aria-hidden="true"><use href="#i-building"/></svg><span data-e="heim.hero-video.gatt">Prófa þjónustugátt</span></a>
           <a class="btn hero__contact" href="#hafa-samband"><span data-e="heim.hero-video.samband">Hafa samband</span></a>
           <a class="portal-tour hus-link" href="#hus"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9.5 5.3v9.4L12 22l-9.5-5.3V7.3L12 2Zm0 20V12L2.5 7.3M12 12l9.5-4.7"/></svg><span data-e="heim.hus.hlekkur">Skoða húsið í 3D</span></a>
         </div>
@@ -255,26 +256,58 @@
           <div class="g-copy" data-k="heim.thjonusta.wrap.gattkort.div">
             <p class="portal-name" data-e="heim.gatt.heiti">Þjónustugátt Brunahólfs</p>
             <h2 id="portal-title" data-e="heim.thjonusta.h3">Allar fasteignirnar þínar. <em>Ein þjónustugátt.</em></h2>
-            <p class="portal-lead" data-e="heim.thjonusta.p">Hvort sem þú sérð um eitt hús eða tugi fasteigna færðu yfirsýn yfir brunavarnir þeirra með einni innskráningu.</p>
-            <div class="g-views" role="group" aria-label="Veldu hvað þú vilt skoða í sýnidæminu">
+            <p class="portal-lead" data-e="heim.thjonusta.p">Hvar er næsta skoðun? Hvaða athugasemdir eru enn opnar? Með einni innskráningu sérðu stöðuna í öllum húsunum sem þú sérð um.</p>
+            <div class="g-views g-slides" role="group" aria-label="Skjámyndir úr þjónustugátt">
+              <button type="button" data-slide="0" aria-pressed="true" aria-controls="g-real">
+                <svg class="ic" aria-hidden="true"><use href="#i-report"/></svg><span><strong data-e="heim.mynd.skyrslur.titill">Úttektarskýrslur</strong><span data-e="heim.mynd.skyrslur.texti">Veldu eina eign eða skoðaðu allar úttektir saman. Finndu niðurstöður og skýrslur eftir mánuði.</span></span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>
+              </button>
+              <button type="button" data-slide="1" aria-pressed="false" aria-controls="g-real">
+                <svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span><strong data-e="heim.mynd.eldvarnabok.titill">Rafræn eldvarnabók</strong><span data-e="heim.mynd.eldvarnabok.texti">Farðu yfir gátlistann fyrir mánuðinn, skráðu frávik og sjáðu hvaða mánuðir hafa verið undirritaðir.</span></span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>
+              </button>
+              <button type="button" data-slide="2" aria-pressed="false" aria-controls="g-real">
+                <svg class="ic" aria-hidden="true"><use href="#i-building"/></svg><span><strong data-e="heim.mynd.teikningar.titill">Búnaður á teikningum</strong><span data-e="heim.mynd.teikningar.texti">Finndu staðsetningu búnaðar eftir hæðum þar sem merktar teikningar liggja fyrir.</span></span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>
+              </button>
+              <button type="button" data-slide="3" aria-pressed="false" aria-controls="g-real">
+                <svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span><strong data-e="heim.mynd.yfirlit.titill">Yfirlit allra eigna</strong><span data-e="heim.mynd.yfirlit.texti">Leitaðu eftir heimilisfangi og sjáðu hvaða þjónusta er skráð á hvert hús og hvaða erindi eru opin.</span></span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>
+              </button>
+            </div>
+            <div class="g-views g-mini" hidden role="group" aria-label="Veldu hvað þú vilt skoða í sýnidæminu">
               <button type="button" data-g-view="0" aria-controls="g-screen" aria-pressed="true">
-                <svg class="ic" aria-hidden="true"><use href="#i-building"/></svg><span><strong data-e="heim.gatt.building.titill">Yfirlit eigna</strong><span data-e="heim.gatt.building.lysing">Veldu eign og sjáðu hvaða búnaður er í þjónustu.</span></span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>
+                <svg class="ic" aria-hidden="true"><use href="#i-building"/></svg><span><strong data-e="heim.gatt.building.titill">Yfirlit eigna</strong><span data-e="heim.gatt.building.lysing">Sjáðu hvaða búnað við þjónustum í hverju húsi, frá slökkvitækjum til neyðarlýsingar.</span></span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>
               </button>
               <button type="button" data-g-view="1" aria-controls="g-screen" aria-pressed="false">
-                <svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span><strong data-e="heim.gatt.calendar.titill">Skoðanir og úrbætur</strong><span data-e="heim.gatt.calendar.lysing">Sjáðu næstu skoðun fyrir hvert kerfi og hvaða athugasemdir bíða úrlausnar.</span></span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>
+                <svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span><strong data-e="heim.gatt.calendar.titill">Skoðanir og úrbætur</strong><span data-e="heim.gatt.calendar.lysing">Hvert kerfi á sinn skoðunartíma. Sjáðu hvað er á dagskrá og hvar þarf að bregðast við.</span></span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>
               </button>
               <button type="button" data-g-view="2" aria-controls="g-screen" aria-pressed="false">
-                <svg class="ic" aria-hidden="true"><use href="#i-report"/></svg><span><strong data-e="heim.gatt.report.titill">Eldvarnabók og skjöl</strong><span data-e="heim.gatt.report.lysing">Finndu skoðunarskýrslur, reikninga og þjónustusögu hverrar eignar.</span></span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>
+                <svg class="ic" aria-hidden="true"><use href="#i-report"/></svg><span><strong data-e="heim.gatt.report.titill">Eldvarnabók og skjöl</strong><span data-e="heim.gatt.report.lysing">Þegar nýr umsjónarmaður tekur við fylgja skýrslur, reikningar og þjónustusaga eigninni.</span></span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>
               </button>
             </div>
           </div>
           <div class="g-actions">
-            <a class="btn" href="https://slokkvitaeki.netlify.app/gatt/" data-k="heim.thjonusta.wrap.gattkort.btn--line"><span data-e="heim.thjonusta.a">Opna þjónustugátt</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <a class="g-request" href="mailto:brunaholf@brunaholf.is?subject=Kynning%20%C3%A1%20%C3%BEj%C3%B3nustug%C3%A1tt"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span data-e="heim.gatt.kynning">Fá kynningu</span></a>
+            <a class="btn" target="_blank" rel="noopener" href="https://slokkvitaeki.netlify.app/gatt/?demo=1&amp;theme=premium"><span data-e="heim.gatt.profa">Opna sýniham</span><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
+            <a class="g-request" href="https://slokkvitaeki.netlify.app/gatt/" data-k="heim.thjonusta.wrap.gattkort.btn--line"><span data-e="heim.thjonusta.a">Innskráning</span><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></a>
           </div>
 
           <!-- Sýnidæmið les aðeins tilbúnar staðbundnar færslur. -->
           <div class="g-show" id="g-screen" role="group" aria-label="Sýnidæmi úr þjónustugátt">
+            <div class="g-mode" role="group" aria-label="Veldu kynningu">
+              <button type="button" aria-pressed="true" data-show="photos">Skjámyndir úr gáttinni</button>
+              <button type="button" aria-pressed="false" data-show="demo">Prófa dæmieignir</button>
+            </div>
+            <div id="g-real">
+              <div class="g-real-frame">
+                <button type="button" class="g-device" data-zoom="large" aria-haspopup="dialog" aria-label="Stækka skjámynd">
+                  <img src="img/synigatt-skyrslur.jpg" width="1485" height="891" alt="Úttektarskýrslur" loading="lazy">
+                </button>
+                <button type="button" class="g-phone" data-zoom="phone" aria-haspopup="dialog" aria-label="Stækka símamynd">
+                  <img src="img/synigatt-simi.jpg" width="399" height="819" alt="Yfirlit í síma" loading="lazy">
+                </button>
+              </div>
+              <div class="g-lens"><button type="button" data-zoom="large" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg> Stækka mynd</button><button type="button" data-zoom="phone" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-mobile"/></svg> Símaskjár</button></div>
+              <p class="g-caption" aria-live="polite">Úttektarskýrslur · Sýnigögn úr gáttinni</p>
+              <p class="g-disclaimer">Tölurnar á myndunum sýna eingöngu dæmi um notkun gáttarinnar.</p>
+            </div>
+            <div class="g-mini g-mini-frame" hidden>
             <div class="g-device">
               <div class="g-laptop">
                 <div class="g-bar">
@@ -303,11 +336,51 @@
               <div class="g-phone-info"></div>
             </div>
             <p class="g-hint"><svg class="ic" aria-hidden="true"><use href="#i-building"/></svg><span data-e="heim.gatt.syni">Prófaðu að skipta um eign. Öll gögn í sýnidæminu eru tilbúin.</span></p>
+            </div>
           </div>
+          <dialog class="g-lightbox" aria-labelledby="g-photo-name">
+            <div class="g-light-head"><strong id="g-photo-name">Skjámynd</strong>
+              <button type="button" data-enlarge aria-pressed="false">Stækka</button>
+              <button type="button" data-dismiss aria-label="Loka mynd" autofocus><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+            </div>
+            <div class="g-pan" tabindex="0"><img alt=""></div>
+            <div class="g-light-nav">
+              <button type="button" data-step="-1" aria-label="Fyrri mynd"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+              <span aria-live="polite"></span>
+              <button type="button" data-step="1" aria-label="Næsta mynd"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            </div>
+          </dialog>
           <dialog class="g-dialog" aria-labelledby="g-doc-title">
             <header><span><svg class="ic" aria-hidden="true"><use href="#i-report"/></svg> Sýnidæmi úr þjónustugátt</span><button type="button" aria-label="Loka skjali" autofocus><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></header>
             <div class="g-page"></div>
           </dialog>
+        </div>
+      </div>
+    </section>
+
+    <section id="synigatt" aria-labelledby="tour-title">
+      <div class="wrap">
+        <div class="tour-head">
+          <div><p class="portal-name" data-e="heim.syn.heiti">Þjónustugáttin í notkun</p>
+            <h2 id="tour-title" data-e="heim.syn.titill">Hvað þarf að gera <em>næst?</em></h2></div>
+          <p data-e="heim.syn.lead">Þú sérð um þrjár fasteignir. Í einni þeirra þarf að bregðast við athugasemd úr síðustu skoðun. Prófaðu að fylgja málinu eftir.</p>
+        </div>
+        <div class="tour-app" hidden>
+          <div class="tour-switch" role="group" aria-label="Veldu yfirlit í sýnigátt">
+            <button type="button" data-part="0" aria-controls="tour-content"><svg class="ic" aria-hidden="true"><use href="#i-building"/></svg><span>Eignir</span><b>3</b></button>
+            <button type="button" data-part="1" aria-controls="tour-content"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span>Skoðanir</span><b>9</b></button>
+            <button type="button" data-part="2" aria-controls="tour-content"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Úrbætur</span><b>1</b></button>
+            <button type="button" data-part="3" aria-controls="tour-content"><svg class="ic" aria-hidden="true"><use href="#i-report"/></svg><span>Skjöl</span><b>9</b></button>
+          </div>
+          <div id="tour-content" tabindex="-1"></div>
+          <p class="vh" role="status" id="tour-state"></p>
+          <div class="tour-foot"><span><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg> Sýnidæmi með tilbúnum gögnum. Engin innskráning og engar breytingar vistast.</span><button type="button" data-reset>Byrja aftur</button></div>
+        </div>
+        <noscript>Kveiktu á JavaScript til að opna sýnigáttina.</noscript>
+        <div class="tour-end">
+          <div><h3 data-e="heim.syn.spurning">Hvernig myndi þetta líta út hjá þér?</h3>
+          <p data-e="heim.syn.samband">Segðu okkur hvaða fasteignir þú sérð um og við sýnum þér hvernig má halda utan um brunavarnir þeirra í gáttinni.</p></div>
+          <div><a class="g-request" href="mailto:brunaholf@brunaholf.is?subject=Kynning%20%C3%A1%20%C3%BEj%C3%B3nustug%C3%A1tt"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span data-e="heim.gatt.kynning">Fá kynningu</span></a><a href="tel:+3545470100"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>547 0100</a></div>
         </div>
       </div>
     </section>
@@ -754,7 +827,7 @@
 /* Stillingar þessarar útgáfu fyrir leiðarskriftuna */
 window.BH_SITE = {
   nav: '.nav a[data-spy]', current: 'true', bar: '.site-header',
-  kaflar: [['thjonusta', 'thjonusta'], ['verslun-kynning', 'verslun']],
+  kaflar: [['thjonusta', 'thjonusta'], ['gatt-yfirlit', 'gatt'], ['hus', 'thjonusta'], ['verslun-kynning', 'verslun']],
   nedst: null,
   sameiginlegt: ['hafa-samband'],
   kynningFjoldi: 6,
