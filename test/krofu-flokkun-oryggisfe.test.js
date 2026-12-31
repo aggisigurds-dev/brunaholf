@@ -62,3 +62,18 @@ test('drög án kennitölu finna greiðandann í kortinu (maí og júlí á Land
   const t = keyra([drog('Landsspitalinn', '2026-05', 4643084, { kennitala: null, customer_name: null })], [rod(7, '319', 4410930, '2026-05-31', 'PAID')], kort('10'));
   assert.equal(t.get('draftinv|Landsspitalinn|2026-05').haldid_eftir, 232154);
 });
+
+test('námundun: reikningur úr payday-senda parast alltaf við drögin sín, líka þegar Payday námundar heildina (31.12.2026)', () => {
+  const { reikningsupphaed } = require('../netlify/functions/payday-senda.js');
+  for (let total = 3720000; total < 3721000; total++) {
+    const payday = Math.round(reikningsupphaed({ net: 0, total }, 5).net * 1.24);
+    assert.ok(keyra([drog('Landsspitalinn', '2026-12', total)], [rod(9, '410', payday, '2026-12-31', 'SENT')], kort('5')).size, String(total));
+  }
+});
+
+test('drög í Payday að frádregnu öryggisfé teljast ekki í viðbót við drögin okkar', () => {
+  const d = drog('Landsspitalinn', '2026-12', 3817635), inv = [rod(9, 'PD-1', 3626753, '2026-12-31', 'DRAFT')];
+  const telja = (ret) => K.tvitekinPaydayDrog({ invoices: inv, metaBy: new Map(), drafts: [d], tenging: new Map(), resolvePayer: K.greidendur({ cwmap: kort(ret), pguide: [], invoices: inv }) }).size;
+  assert.equal(telja('5'), 1);
+  assert.equal(telja('0'), 0, 'án skráðs öryggisfjár er 95 % önnur upphæð');
+});

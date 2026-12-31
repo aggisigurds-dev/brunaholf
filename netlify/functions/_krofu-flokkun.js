@@ -113,6 +113,9 @@ function dragStadreyndir(d, resolvePayer) {
     faktorar: [1, ...((payer && payer.hald) || []).map((p) => 1 - p / 100)] };
 }
 
+// Með öryggisfé eru þrjár námundanir (haldið, net, heild Payday) og munurinn verður allt að 1,5 kr: þar gilda 2 kr (31.12.2026).
+const passarUpphaed = (u, s) => s.faktorar.some((f) => Math.abs(u - s.amt * f) <= (f < 1 ? 2 : 1));
+
 function sjalfvirkTenging({ drafts, invoices, resolvePayer, metaBy }) {
   const out = new Map();
   const frataekid = new Set((drafts || []).filter((d) => d.payday_invoice_id != null).map((d) => String(d.payday_invoice_id)));
@@ -127,7 +130,7 @@ function sjalfvirkTenging({ drafts, invoices, resolvePayer, metaBy }) {
       .filter((r) => !frataekid.has(String(r.id)) && !nei.has(String(r.id)) && digits(r.kt_greidanda) === s.kt && ekkiFyrirManud(r, s.manudur) && passar(+r.upphaed_total))
       .sort((a, b) => String(a.gjalddagi).localeCompare(String(b.gjalddagi)));
   };
-  const nakvaemir = (d, s) => lausir(d, s, (u) => s.faktorar.some((f) => Math.abs(u - s.amt * f) <= 1));
+  const nakvaemir = (d, s) => lausir(d, s, (u) => passarUpphaed(u, s));
   const taka = (d, s, hit) => {
     frataekid.add(String(hit.id));
     const haldid = Math.round(s.amt - (+hit.upphaed_total));
@@ -372,9 +375,8 @@ function tvitekinPaydayDrog({ invoices, metaBy, drafts, resolvePayer, tenging })
       const kt = digits(d.kt_greidanda), amt = upph(d);
       const hit = okkar.find((x) => {
         if (tekinD.has(x)) return false;
-        const payer = resolvePayer ? (resolvePayer(x.worksite_name) || resolvePayer(x.customer_name)) : null;
-        const xkt = digits(x.kennitala) || (payer && digits(payer.kt)) || '';
-        return xkt && xkt === kt && Math.abs((+x.total_m_vsk || 0) - amt) <= 1;
+        const s = dragStadreyndir(x, resolvePayer);
+        return s.kt && s.kt === kt && passarUpphaed(amt, s);
       });
       if (!hit) continue;
       tekinD.add(hit);
