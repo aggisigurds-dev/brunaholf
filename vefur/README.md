@@ -47,6 +47,14 @@ Vefurinn er smíðaður úr þremur Claude-artifactum, tillögunum V2, V1 og V3,
 | `manifest.webmanifest`, `img/app-192.png`, `img/app-512.png`, `img/app-maskable-512.png`, `img/apple-touch-icon.png` | Tákn fyrir heimaskjá síma: loginn úr merkinu á dökkbláum grunni. Allar síðurnar nefna `apple-touch-icon.png`; aðalsíðan nefnir líka manifestið, svo flýtileið af henni heitir Brunahólf og opnar aðalsíðuna í vafranum (`display: browser`, gestum er ekki boðið að setja upp app). Flýtileið af `v1.html` eða `v2.html` opnar þá síðu. Litla táknið í flipa vafrans er áfram `img/taknmynd.png`. |
 | `img/`, `vv/v/`, `myndir/` | Merkið, myndskeiðið í forsíðuhausnum og myndir bannerasafnsins (þrjár þeirra í `img/banner/`), bakgrunnur innskráningarskjásins (`img/innskraning.webp`, sama mynd og á innskráningarsíðu þjónustugáttarinnar), vörumyndir (heitið er númer vörunnar) og myndir á vörusíðum. Sameiginlegar. |
 
+## Fyrirspurnir (V3)
+
+Hver hlekkur með `data-fyrirspurn="<þjónusta>"` opnar fyrirspurnarformið með þjónustuna valda (`v3-skrar/site/fyrirspurn.js` og `.css`). `href` hlekksins er áfram tölvupóstur og virkar því án skriftu. Í ritlinum opnast formið ekki, svo hægt sé að breyta textanum á hlekknum.
+
+Formið sendir á `/api/vefur-fyrirspurn` (`netlify/functions/vefur-fyrirspurn.js`). Fyrirspurnin verður óúthlutað mál á Þjónustuborðinu með merkjunum `vefur` og `fyrirspurn`; mynd eða PDF fylgir með hlekk. Enginn póstur fer út. Ný þjónusta fer á þrjá staði: valið í forminu í `index.html`, `THJONUSTA` í fallinu og reglan `BRUNAHOLF` í skriftunni ef símanúmerið á að vera 547-0100. Prófið `test/vefur-fyrirspurn.test.js` fellur ef listarnir stangast á.
+
+Sama skrifta stýrir kaflanum „Hvað þarf mitt húsnæði?“. Myndirnar `eldhuskerfi`, `ryming` og `reyklosun` í `img/` eru unnar með gervigreind.
+
 ## Slóðir
 
 Hver síða er ein skrá með þremur sýnum sem skipt er á milli með #-slóðum.

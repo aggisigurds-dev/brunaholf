@@ -8,8 +8,8 @@
       title:'Skrifstofuhús',
       checks:[
         ['Neyðarlýsing','22 ljós','14. janúar','Á dagskrá'],
-        ['Slökkvitæki','18 tæki','11. mars','Í skilum'],
-        ['Bruna&shy;viðvörunar&shy;kerfi','64 einingar','9. júní','Í skilum']
+        ['Slökkvitæki','18 tæki','11. mars','Í lagi'],
+        ['Bruna&shy;viðvörunar&shy;kerfi','64 einingar','9. júní','Í lagi']
       ],
       follow:'Engar opnar athugasemdir. Skipt var um skilti við stigagang á annarri hæð.',
       date:'11. mars 2026', service:'Ársskoðun slökkvitækja',
@@ -21,8 +21,8 @@
       title:'Fjölbýli',
       checks:[
         ['Reykskynjarar','12 skynjarar','3. febrúar','Á dagskrá'],
-        ['Brunaslöngur','6 kefli','8. apríl','Í skilum'],
-        ['Stigleiðslur','4 úttök','8. apríl','Í skilum']
+        ['Brunaslöngur','6 kefli','8. apríl','Í lagi'],
+        ['Stigleiðslur','4 úttök','8. apríl','Í lagi']
       ],
       follow:'Engar opnar athugasemdir. Merking við inntak stigleiðslu var endurnýjuð.',
       date:'8. apríl 2026', service:'Yfirferð stigleiðslu',
@@ -35,7 +35,7 @@
       checks:[
         ['Bruna&shy;viðvörunar&shy;kerfi','91 eining','6. maí','Á dagskrá'],
         ['Brunaslöngur','8 kefli','12. október','Úrbætur'],
-        ['Slökkvitæki','26 tæki','12. október','Í skilum']
+        ['Slökkvitæki','26 tæki','12. október','Í lagi']
       ],
       follow:'Gera þarf aðgengi að slöngukefli við vörumóttöku greiðara. Athugasemdin er enn opin.',
       date:'12. október 2026', service:'Skoðun brunaslangna',
@@ -52,7 +52,7 @@
   const phone = root.querySelector('.g-mini .g-phone');
   const dialog = root.querySelector('.g-dialog');
   const icon = name => '<svg class="ic" aria-hidden="true"><use href="#i-'+name+'"/></svg>';
-  const stateClass = {'Í skilum':'ok','Á dagskrá':'planned','Úrbætur':'due'};
+  const stateClass = {'Í lagi':'ok','Á dagskrá':'planned','Úrbætur':'due'};
   const badge = state => '<span class="g-state g-'+stateClass[state]+'">'+state+'</span>';
   const docNames = ['Skoðunarskýrsla','Eldvarnabók','Reikningur'];
   const money = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' kr.';
@@ -216,7 +216,7 @@
         return '<button type="button" data-property="'+i+'">'+thumb(i)+
           '<span><strong>'+x.title+'</strong><small>3 þjónustuliðir</small></span>'+
           '<span><strong>'+date+'</strong><small>'+name+'</small></span>'+
-          (i===2&&!resolved?badge('Úrbætur'):badge('Í skilum'))+icon('arrow')+'</button>';
+          (i===2&&!resolved?badge('Úrbætur'):badge('Í lagi'))+icon('arrow')+'</button>';
       }).join('')+'</div><aside class="tg-issue"><div>'+photo(resolved)+'<span>'+issueLabel()+'</span></div>'+
       '<strong>Vöruhús · Vörumóttaka</strong><p>'+(resolved?'Umsjónarmaður staðfesti að búið væri að færa vörurnar.':'Vörur hindra aðgang að slöngukefli. Hvað gerist eftir skoðunina?')+
       '</p><button type="button" data-open="2">'+(resolved?'Skoða afgreitt mál':'Fylgja eftir athugasemd')+icon('arrow')+'</button></aside></div>';
@@ -262,7 +262,7 @@
   }
   function setResolved(value){
     resolved=value;
-    examples[2]=value?{...original,checks:original.checks.map(([n,q,d,s])=>[n,q,d,s==='Úrbætur'?'Í skilum':s]),
+    examples[2]=value?{...original,checks:original.checks.map(([n,q,d,s])=>[n,q,d,s==='Úrbætur'?'Í lagi':s]),
       follow:'Bretti fært úr vörumóttöku. Umsjónarmaður staðfesti aðgengi að slöngukefli og lokaði athugasemdinni.',
       log:'Athugasemd við eitt slöngukefli af átta var tekin til afgreiðslu í vörumóttöku.'}:original;
     render();

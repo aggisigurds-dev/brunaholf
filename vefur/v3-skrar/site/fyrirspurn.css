@@ -1,0 +1,108 @@
+/* Fyrirspurnarformið, „Hvað þarf mitt húsnæði?“, verkefnalínan og algengar spurningar (V3). Litir og letur koma úr site/sida.css. */
+.fs{width:min(640px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;border-radius:16px;background:#fff;color:var(--text);font-size:15px;line-height:1.5;overflow:auto;overscroll-behavior:contain;box-shadow:0 28px 64px #0007}
+.fs::backdrop{background:#021323c9;backdrop-filter:blur(4px)}
+body:has(.fs[open]){overflow:hidden}
+.fs-haus{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 12px 24px;background:var(--header-blue)}
+.fs-haus h2{font:650 21px/1.25 var(--font-body);color:#fff}
+.fs-haus button{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#ffffff1a;color:#fff;cursor:pointer}
+.fs-haus button:hover{background:#ffffff33}
+.fs-efni{padding:20px 24px 24px}
+.fs form{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.fs form[hidden]{display:none}
+.fs-r{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fs-breitt{grid-column:1/-1}
+.fs label,.fs-merki{font-weight:600;font-size:14px;color:var(--heading)}
+.fs small{font-weight:400;font-size:13px;color:var(--muted)}
+.fs :is(input:not([type=file]),select,textarea){width:100%;min-height:46px;margin:0;padding:10px 12px;border:1px solid #8ba3b6;border-radius:8px;background:#fff;color:var(--navy-deep);font:16px/1.4 var(--font-body)}
+.fs textarea{min-height:104px;resize:vertical}
+.fs :is(input,select,textarea):focus-visible{outline:2px solid var(--orange);outline-offset:1px}
+.fs [aria-invalid]{border-color:#b42318!important;box-shadow:0 0 0 1px #b42318}
+.fs-fjoldi{display:none}
+.fs[data-thjonusta="arsskodun"] .fs-fjoldi{display:flex}
+.fs[data-thjonusta="arsskodun"] .fs-heimili{grid-column:auto}
+.fs-gildra{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.fs-skra{display:flex;gap:8px;align-items:stretch}
+.fs-skra label{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 12px;border:1px dashed #8ba3b6;border-radius:8px;background:var(--plate);cursor:pointer}
+.fs-skra label:hover{border-color:var(--orange-text)}
+.fs-skra label:focus-within{outline:2px solid var(--orange);outline-offset:1px}
+.fs-skra .ic{color:var(--orange-text)}
+.fs-skra input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.fs-skra__nafn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fs-skra__burt{flex:none;min-height:46px;padding:0 14px;border:1px solid #8ba3b6;border-radius:8px;background:#fff;color:var(--heading);font-weight:600;cursor:pointer}
+.fs-skra__burt[hidden]{display:none}
+.fs-villa{padding:10px 12px;border-radius:8px;background:#fdecea;color:#8f1d14;font-weight:600}
+.fs-nedst{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.fs .btn{min-height:48px;padding:12px 22px;border:0;border-radius:7px;background:#ff6f43;color:#061e34;cursor:pointer}
+.fs .btn:disabled{opacity:.65;cursor:default;transform:none}
+.fs-simi{font-size:14px;color:var(--muted)}
+.fs-simi a{color:var(--orange-text);font-weight:600;white-space:nowrap}
+.fs-takk{text-align:center;padding:18px 0 10px}
+.fs-takk .ic{width:52px;height:52px;padding:13px;border-radius:50%;background:#e3f5ea;color:#177a42;margin:0 auto 14px;display:block}
+.fs-takk h3{font:650 22px/1.3 var(--font-body);outline:0}
+.fs-takk p{margin:8px auto 20px;max-width:44ch}
+@media(max-width:560px){
+  .fs{width:100vw;max-height:100dvh;height:100dvh;border-radius:0;margin:0}
+  .fs-haus{padding-left:18px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+  .fs-efni{padding:16px 18px calc(24px + env(safe-area-inset-bottom,0px))}
+  .fs form{grid-template-columns:1fr}
+  .fs .btn{width:100%}
+}
+
+/* Hnappar í þjónustukaflanum */
+.services__cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.services__cta .btn{min-height:44px;padding:10px 18px;border-radius:9px;font-size:15px;background:var(--orange-text)}
+.service__links{display:flex;flex-wrap:wrap;gap:0 18px}
+
+.footer__fyrirspurn{min-height:46px;margin-top:18px;padding:11px 20px;border-radius:7px;background:#ff6f43;color:#061e34;text-shadow:none}
+
+/* Verkefnalínan undir þjónustunni */
+.verklina{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin-top:28px;padding:14px 20px;border-radius:14px;background:var(--band-blue);color:var(--on-navy);font-size:15px}
+.verklina strong{color:#fff}
+.verklina ul{display:flex;flex-wrap:wrap;gap:4px 20px;flex:1 1 380px}
+.verklina li{white-space:nowrap}
+.verklina li+li::before{content:"·";margin-right:20px;color:var(--orange-on-navy)}
+.verklina a{display:inline-flex;align-items:center;gap:7px;min-height:44px;color:#ffb08a;font-weight:600}
+.verklina a:hover{text-decoration:underline;text-underline-offset:4px}
+
+/* Hvað þarf mitt húsnæði? */
+.hvad{background:#fff}
+.hvad h2,.spurt h2{font:650 clamp(23px,2.3vw,31px)/1.2 var(--font-body);letter-spacing:-.03em;color:var(--navy-deep)}
+.hvad__lysing{margin-top:8px;max-width:70ch}
+.hvad__takkar{display:none;flex-wrap:wrap;gap:8px;margin:18px 0}
+.er-virkt .hvad__takkar{display:flex}
+.hvad__takkar button{min-height:44px;padding:9px 17px;border:1px solid #b5c8d7;border-radius:999px;background:#fff;color:var(--heading);font-weight:600;font-size:15px;cursor:pointer}
+.hvad__takkar button:hover{border-color:var(--navy)}
+.hvad__takkar button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.hvad__spjald{padding:20px 22px;border-radius:14px;background:var(--bg-alt)}
+.hvad__spjald+.hvad__spjald{margin-top:14px}
+.hvad__spjald[hidden]{display:none}
+.hvad__spjald h3{font:650 18px/1.3 var(--font-body);color:var(--navy-deep)}
+.hvad__spjald ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 26px;margin:14px 0 18px}
+.hvad__spjald li{display:grid;grid-template-columns:auto 1fr;gap:10px;font-size:15px;line-height:1.45}
+.hvad__spjald li .ic{margin-top:2px;color:#177a42}
+.hvad__spjald li strong{display:block;color:var(--navy-deep)}
+.hvad__fotur{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.hvad__fotur .btn{min-height:44px;padding:10px 18px;border-radius:9px;font-size:15px;background:var(--orange-text)}
+.hvad__fotur p{font-size:14px;color:var(--text);flex:1 1 300px}
+
+/* Algengar spurningar */
+.spurt{background:#fff}
+.spurt__listi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin-top:16px;align-items:start}
+.spurt details{border-top:1px solid #cbdbe9}
+.spurt summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;padding:12px 0;list-style:none;cursor:pointer;font-weight:600;color:var(--navy);line-height:1.35}
+.spurt summary::-webkit-details-marker{display:none}
+.spurt summary:hover span:first-child{text-decoration:underline;text-underline-offset:4px}
+.spurt .expand{width:14px;height:14px;flex:none;color:var(--orange-text);background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 100% no-repeat}
+.spurt details[open] .expand{background-size:100% 2px,0 0}
+.spurt p{padding:0 24px 16px 0;font-size:15px;line-height:1.6}
+.spurt p a{color:var(--orange-text);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:900px){.hvad__spjald ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+  .spurt__listi{grid-template-columns:1fr}
+  .hvad__takkar button{padding:8px 13px;font-size:14px}
+  .hvad__spjald{padding:16px}
+  .verklina{padding:12px 16px;margin-top:20px}
+  .verklina li+li::before{display:none}
+  .services__head .services__cta{margin-top:10px}
+}
+@media(max-width:520px){.hvad__spjald ul{grid-template-columns:1fr}}
