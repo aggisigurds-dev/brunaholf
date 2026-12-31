@@ -19,6 +19,8 @@
 <link rel="stylesheet" href="v3-skrar/verslun/verslun.css">
 <link rel="stylesheet" href="v3-skrar/site/sida.css?v=20261231a">
 
+<link rel="stylesheet" href="v3-skrar/hus/hus.css">
+<script type="module" src="v3-skrar/hus/hus.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -81,6 +83,7 @@
     </div>
     <a class="drawer__link" href="#top" data-k="sida.drawer.drawer__link"><span data-e="sida.drawer.a">Forsíða</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     <a class="drawer__link" href="#thjonusta" data-k="sida.drawer.thjonusta"><span data-e="sida.drawer.thjonusta">Þjónusta</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    <a class="drawer__link" href="#hus"><span data-e="sida.drawer.hus">Brunavarnir í þrívídd</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9.5 5.3v9.4L12 22l-9.5-5.3V7.3L12 2Zm0 20V12L2.5 7.3M12 12l9.5-4.7"/></svg></a>
     <a class="drawer__link" href="#brunathettingar" data-k="sida.drawer.drawer__link.2"><span data-e="sida.drawer.a2">Brunaþéttingar</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     <a class="drawer__link" href="#verslun" data-filter="slokkvitaeki" data-k="sida.drawer.drawer__link.3"><span data-e="sida.drawer.a3">Slökkvitæki</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     <a class="drawer__link" href="#verslun" data-filter="" data-k="sida.drawer.drawer__link.4"><span data-e="sida.drawer.a4">Verslun</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
@@ -112,6 +115,7 @@
         <div class="hero__actions" data-k="heim.hero-video.adgerdir">
           <a class="btn" href="#thjonusta"><span data-e="heim.hero-video.thjonusta">Skoða þjónustu</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           <a class="btn hero__contact" href="#hafa-samband"><span data-e="heim.hero-video.samband">Hafa samband</span></a>
+          <a class="portal-tour hus-link" href="#hus"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9.5 5.3v9.4L12 22l-9.5-5.3V7.3L12 2Zm0 20V12L2.5 7.3M12 12l9.5-4.7"/></svg><span data-e="heim.hus.hlekkur">Skoða húsið í 3D</span></a>
           <a class="portal-tour" href="#gatt-yfirlit"><svg class="ic" aria-hidden="true"><use href="#i-building"/></svg><span data-e="heim.hero-video.gatt">Kynna mér þjónustugáttina</span></a>
         </div>
       </div>
@@ -239,6 +243,117 @@
             <summary><span data-e="heim.thjonusta.auk8">Ársskoðanir og þjónustusamningar</span><span class="expand" aria-hidden="true" data-k="heim.thjonusta.split.checks.ul2.li8.tick"></span></summary>
             <p data-e="heim.thjonusta.li12">Við skráum búnað eftir eignum og skipuleggjum endurteknar skoðanir. Slökkvitæki og brunaviðvörunarkerfi geta verið á ólíkum skoðunartímum í sömu eign.</p>
           </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="hus" aria-labelledby="hus-title" data-k="heim.hus">
+      <div class="wrap">
+        <div class="hus-heading">
+          <div>
+            <h2 id="hus-title" data-e="heim.hus.titill">Brunavarnir í <em>þrívídd</em></h2>
+            <p class="hus-live" id="hus-guide" data-e="heim.hus.leid">Veldu númer á húsinu til að skoða þjónustuna á hverri hæð.</p>
+          </div>
+          <div class="hus-levels hus-live" role="group" aria-label="Velja hæð">
+            <button type="button" aria-pressed="true">Allar hæðir</button>
+            <button type="button" aria-pressed="false">1. hæð</button>
+            <button type="button" aria-pressed="false">2. hæð</button>
+            <button type="button" aria-pressed="false">3. hæð</button>
+          </div>
+        </div>
+        <div class="hus-shell">
+          <div class="hus-scene">
+            <div class="hus-viewport" role="group" aria-label="Þrívíddarlíkan af þriggja hæða húsi" aria-describedby="hus-guide">
+              <img class="hus-still" src="img/hus.webp" alt="Þverskurður af húsi með móttöku, skrifstofum og tæknirými" width="1400" height="948" loading="lazy">
+              <canvas aria-hidden="true" width="700" height="474"></canvas>
+              <button type="button" class="hus-pin" title="Brunaþéttingar" aria-label="1. Brunaþéttingar, 3. hæð" aria-pressed="true" aria-controls="hus-kort-1"><span>1</span></button>
+              <button type="button" class="hus-pin" title="Vatnsúðakerfi" aria-label="2. Vatnsúðakerfi, 3. hæð" aria-pressed="false" aria-controls="hus-kort-2"><span>2</span></button>
+              <button type="button" class="hus-pin" title="Eldvarnarhurðir" aria-label="3. Eldvarnarhurðir, 2. hæð" aria-pressed="false" aria-controls="hus-kort-3"><span>3</span></button>
+              <button type="button" class="hus-pin" title="Neyðarlýsing" aria-label="4. Neyðarlýsing, 2. hæð" aria-pressed="false" aria-controls="hus-kort-4"><span>4</span></button>
+              <button type="button" class="hus-pin" title="Stigleiðslur" aria-label="5. Stigleiðslur, 2. hæð" aria-pressed="false" aria-controls="hus-kort-5"><span>5</span></button>
+              <button type="button" class="hus-pin" title="Slökkvitæki og brunaslöngur" aria-label="6. Slökkvitæki og brunaslöngur, 1. hæð" aria-pressed="false" aria-controls="hus-kort-6"><span>6</span></button>
+              <button type="button" class="hus-pin" title="Brunaviðvörunarkerfi" aria-label="7. Brunaviðvörunarkerfi, 1. hæð" aria-pressed="false" aria-controls="hus-kort-7"><span>7</span></button>
+            </div>
+            <div class="hus-tools hus-live">
+              <button type="button" aria-label="Snúa til vinstri" title="Snúa til vinstri"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><path d="M4 10a8.4 8.4 0 1 1 1.3 7M4 4v6h6"/></svg></button>
+              <button type="button" aria-label="Endurstilla sjónarhorn" title="Endurstilla sjónarhorn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9.5 5.3v9.4L12 22l-9.5-5.3V7.3L12 2Zm0 20V12L2.5 7.3M12 12l9.5-4.7"/></svg></button>
+              <button type="button" aria-label="Snúa til hægri" title="Snúa til hægri"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><path d="M4 10a8.4 8.4 0 1 1 1.3 7M4 4v6h6"/></svg></button>
+              <span>Dragðu til að snúa</span>
+            </div>
+          </div>
+          <div class="hus-info">
+            <div aria-live="polite" aria-atomic="true">
+              <article id="hus-kort-1" class="hus-card">
+                <img width="660" height="437" loading="lazy" src="img/bruna/lagnir.webp" alt="" data-m="heim.hus.1.mynd">
+                <div class="hus-text">
+                  <div class="hus-kicker"><b aria-hidden="true">01</b><span data-e="heim.hus.1.stadur">3. hæð · Tæknirými</span></div>
+                  <h3 data-e="heim.hus.1.heiti">Brunaþéttingar</h3>
+                  <p data-e="heim.hus.1.lysing">Hér fara lagnir í gegnum vegg milli brunahólfa. Við þéttum í kringum þær, skráum efni og myndir fyrir hvert gat og vottum fráganginn.</p>
+                  <a href="#brunathettingar"><span data-e="heim.hus.1.hlekkur">Skoða brunaþéttingar</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                </div>
+              </article>
+              <article id="hus-kort-2" class="hus-card" hidden>
+                <img width="660" height="437" loading="lazy" src="img/vatnsudakerfi.webp" alt="" data-m="heim.hus.2.mynd">
+                <div class="hus-text">
+                  <div class="hus-kicker"><b aria-hidden="true">02</b><span data-e="heim.hus.2.stadur">3. hæð · Tæknirými</span></div>
+                  <h3 data-e="heim.hus.2.heiti">Vatnsúðakerfi</h3>
+                  <p data-e="heim.hus.2.lysing">Á rauðu lögninni sjást úðastútar sprinklerkerfisins. Sendu okkur síðustu skoðunarskýrslu og við förum yfir hvaða þjónustu vantar.</p>
+                  <a href="mailto:slokkvitaeki@brunaholf.is?subject=Fyrirspurn%20%E2%80%93%20Vatns%C3%BA%C3%B0akerfi"><span data-e="heim.hus.2.hlekkur">Spyrja um vatnsúðakerfi</span><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></a>
+                </div>
+              </article>
+              <article id="hus-kort-3" class="hus-card" hidden>
+                <img width="660" height="437" loading="lazy" src="img/hurd.webp" alt="" data-m="heim.hus.3.mynd">
+                <div class="hus-text">
+                  <div class="hus-kicker"><b aria-hidden="true">03</b><span data-e="heim.hus.3.stadur">2. hæð · Skrifstofur</span></div>
+                  <h3 data-e="heim.hus.3.heiti">Eldvarnarhurðir</h3>
+                  <p data-e="heim.hus.3.lysing">Við skoðum frágang í kringum hurðarkarminn, förum yfir reykþéttingar og bendum á hvar þarf að gera úrbætur.</p>
+                  <a href="mailto:brunaholf@brunaholf.is?subject=Fyrirspurn%20%E2%80%93%20Eldvarnarhur%C3%B0ir"><span data-e="heim.hus.3.hlekkur">Spyrja um frágang</span><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></a>
+                </div>
+              </article>
+              <article id="hus-kort-4" class="hus-card" hidden>
+                <img width="660" height="437" loading="lazy" src="img/neydarlysing.webp" alt="" data-m="heim.hus.4.mynd">
+                <div class="hus-text">
+                  <div class="hus-kicker"><b aria-hidden="true">04</b><span data-e="heim.hus.4.stadur">2. hæð · Skrifstofur</span></div>
+                  <h3 data-e="heim.hus.4.heiti">Neyðarlýsing</h3>
+                  <p data-e="heim.hus.4.lysing">Hér sést útljós yfir dyrunum. Við skoðum útljós og neyðarljós á flóttaleiðum og skráum hvaða ljós þarfnast viðgerðar.</p>
+                  <a href="mailto:slokkvitaeki@brunaholf.is?subject=Fyrirspurn%20%E2%80%93%20Ney%C3%B0arl%C3%BDsing"><span data-e="heim.hus.4.hlekkur">Óska eftir skoðun</span><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></a>
+                </div>
+              </article>
+              <article id="hus-kort-5" class="hus-card" hidden>
+                <img width="660" height="437" loading="lazy" src="img/stigleidsla.webp" alt="" data-m="heim.hus.5.mynd">
+                <div class="hus-text">
+                  <div class="hus-kicker"><b aria-hidden="true">05</b><span data-e="heim.hus.5.stadur">2. hæð · Stigahús</span></div>
+                  <h3 data-e="heim.hus.5.heiti">Stigleiðslur</h3>
+                  <p data-e="heim.hus.5.lysing">Rauða lögnin liggur á milli hæða í stigahúsinu. Við skoðum inntak slökkviliðs, tengi og merkingar og skráum hvert úttak eftir hæð.</p>
+                  <a href="mailto:slokkvitaeki@brunaholf.is?subject=Fyrirspurn%20%E2%80%93%20Stiglei%C3%B0slur"><span data-e="heim.hus.5.hlekkur">Spyrja um stigleiðslur</span><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></a>
+                </div>
+              </article>
+              <article id="hus-kort-6" class="hus-card" hidden>
+                <img width="660" height="437" loading="lazy" src="img/handslokkvitaeki.webp" alt="" data-m="heim.hus.6.mynd">
+                <div class="hus-text">
+                  <div class="hus-kicker"><b aria-hidden="true">06</b><span data-e="heim.hus.6.stadur">1. hæð · Móttaka</span></div>
+                  <h3 data-e="heim.hus.6.heiti">Slökkvitæki og brunaslöngur</h3>
+                  <p data-e="heim.hus.6.lysing">Við yfirförum slökkvitæki og hleðum þau á verkstæðinu. Í sömu heimsókn getum við skoðað slöngukefli og þrýstiprófað brunaslöngur.</p>
+                  <a href="mailto:slokkvitaeki@brunaholf.is?subject=Fyrirspurn%20%E2%80%93%20Sl%C3%B6kkvit%C3%A6ki%20og%20brunasl%C3%B6ngur"><span data-e="heim.hus.6.hlekkur">Óska eftir yfirferð</span><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></a>
+                </div>
+              </article>
+              <article id="hus-kort-7" class="hus-card" hidden>
+                <img width="660" height="437" loading="lazy" src="img/brunakerfi.webp" alt="" data-m="heim.hus.7.mynd">
+                <div class="hus-text">
+                  <div class="hus-kicker"><b aria-hidden="true">07</b><span data-e="heim.hus.7.stadur">1. hæð · Móttaka</span></div>
+                  <h3 data-e="heim.hus.7.heiti">Brunaviðvörunarkerfi</h3>
+                  <p data-e="heim.hus.7.lysing">Hér er stjórnstöð brunaviðvörunarkerfisins. Við prófum skynjara, handboða og hljóðgjafa og skráum niðurstöðurnar í þjónustubók.</p>
+                  <a href="mailto:slokkvitaeki@brunaholf.is?subject=Fyrirspurn%20%E2%80%93%20Brunavi%C3%B0v%C3%B6runarkerfi"><span data-e="heim.hus.7.hlekkur">Óska eftir skoðun</span><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></a>
+                </div>
+              </article>
+            </div>
+            <div class="hus-pager hus-live">
+              <button type="button" aria-label="Fyrri þjónustuliður"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+              <span>1 af 7</span>
+              <button type="button" aria-label="Næsti þjónustuliður"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            </div>
+            <a class="hus-static" href="#thjonusta">Skoða alla þjónustu <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
         </div>
       </div>
     </section>

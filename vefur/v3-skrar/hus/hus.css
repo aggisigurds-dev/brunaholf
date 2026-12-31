@@ -1,0 +1,95 @@
+/* Gagnvirkt sýningarhús */
+#hus{background:linear-gradient(#f7fbfe,#e4eff7);padding-bottom:clamp(30px,4.5vw,68px);color:var(--navy-deep)}
+#hus [hidden],#hus:not(.hus-ready) :is(.hus-live,.hus-pin,canvas),#hus.hus-ready :is(.hus-still,.hus-static){display:none}
+#hus button{border:0;cursor:pointer;font-family:inherit;font-weight:600;color:inherit;padding:0;background:none;touch-action:manipulation}
+#hus button:focus-visible{outline:3px solid #ff9c5d;outline-offset:3px}
+.hus-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:21px}
+.hus-heading h2 em{color:#d94913}
+.hus-heading p{font-size:15px;color:#405d75;line-height:1.45;margin-top:7px}
+.hus-levels{display:flex;background:#e1ebf4;box-shadow:0 0 0 1px #cfdeed;border-radius:11px;padding:4px}
+#hus .hus-levels button{padding:0 16px;min-height:39px;font-size:14px;border-radius:8px}
+#hus .hus-levels button[aria-pressed=true]{color:white;background:linear-gradient(145deg,#1c4a6e,#062741);box-shadow:0 2px 5px #041d3740}
+#hus .hus-levels button[aria-pressed=false]:hover{background:#ffffffae}
+.hus-shell{display:grid;grid-template-columns:minmax(0,1.92fr) minmax(315px,1fr);border-radius:21px;overflow:hidden;background:white;box-shadow:0 18px 48px -21px #123a5c55,0 0 0 1px #17385c15}
+.hus-scene{position:relative;display:grid;align-content:center;padding:5px 10px 52px;isolation:isolate;background:radial-gradient(ellipse at 54% 42%,#25597b,#103754 52%,#041b30 98%);overflow:hidden}
+.hus-scene::before{content:"";position:absolute;inset:0;z-index:-2;background-image:linear-gradient(#8ed1fd14 1px,transparent 1px),linear-gradient(90deg,#8ed1fd14 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(135deg,#000,transparent 58%,#000)}
+.hus-scene::after{content:"";position:absolute;z-index:-1;inset:62% 2% 6%;background:radial-gradient(ellipse,#011323b3,transparent 70%);transform:rotate(4deg)}
+.hus-viewport{position:relative;width:100%;min-width:0;aspect-ratio:1.53;user-select:none;-webkit-user-select:none;touch-action:pan-y pinch-zoom}
+.hus-ready .hus-viewport{cursor:grab}
+.hus-viewport.hus-moving{cursor:grabbing}
+.hus-viewport canvas,.hus-still{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#hus .hus-pin{position:absolute;display:grid;place-items:center;transform:translate(-50%,-100%);width:44px;height:44px;border-radius:50%;z-index:1;touch-action:pan-y pinch-zoom}
+.hus-pin::after{content:"";position:absolute;width:2px;height:11px;bottom:-2px;background:#ffc394;box-shadow:0 0 3px #33190a77;z-index:-1}
+.hus-pin span{display:grid;place-items:center;border-radius:50%;width:30px;height:30px;font:700 14px/1 var(--font-body);color:#fff;background:linear-gradient(#194b70,#06223d);border:2px solid #ffa36d;box-shadow:0 3px 8px #031c36a8,0 0 0 4px #fe812834}
+#hus .hus-pin:is(:hover,:focus-visible,[aria-pressed=true]){z-index:2}
+.hus-pin:is(:hover,:focus-visible,[aria-pressed=true]) span{color:#161f2c;background:linear-gradient(#ffb46a,#ff712a);border-color:white;box-shadow:0 0 0 5px #ff73295e,0 0 24px 5px #ff792fd1}
+.hus-tools{position:absolute;bottom:15px;justify-self:center;display:flex;align-items:center;padding:2px;color:#fff;border-radius:12px;background:#061b30c9;border:1px solid #85b2d547}
+#hus .hus-tools button,.hus-pager button{display:grid;place-items:center;border-radius:9px;width:39px;height:37px;font-size:16px}
+#hus .hus-tools button:hover{background:#264f70}
+.hus-tools span{font-size:12px;color:#c3dbed;line-height:1.4;border-left:1px solid #b5d8ff42;padding:2px 12px;margin-left:3px;white-space:nowrap}
+.hus-tools button:last-of-type svg,.hus-pager button:first-child svg{transform:scaleX(-1)}
+.hus-tools button:nth-child(2) svg{color:#ff985e}
+.hus-info{display:flex;flex-direction:column;justify-content:space-between;min-width:0;--side:clamp(21px,2.2vw,31px)}
+.hus-card img{height:clamp(145px,14.5vw,196px);width:100%;object-fit:cover;background:#dfeaf1}
+.hus-text{padding:23px var(--side) 12px}
+.hus-kicker{display:flex;align-items:center;gap:10px;font:700 11px/1.35 var(--font-body);color:#46667d;letter-spacing:.095em;text-transform:uppercase}
+.hus-kicker b{display:grid;place-items:center;width:31px;height:26px;background:#ffecdf;color:#a73a0e;letter-spacing:0;font-size:13px;border-radius:7px}
+.hus-card h3{font:700 clamp(20px,1.7vw,25px)/1.19 var(--font-body);letter-spacing:-.03em;margin:13px 0 9px;overflow-wrap:anywhere}
+.hus-card p{color:#37526a;font:400 15px/1.56 var(--font-body);text-wrap:pretty}
+.hus-text a,.hus-static{display:inline-flex;color:#b63d08;align-items:center;font:650 14px/1.45 var(--font-body);gap:9px;min-height:42px;margin-top:8px}
+.hus-text a:hover,.hus-static:hover{text-decoration:underline;text-underline-offset:4px}
+.hus-static{margin:0 var(--side) 12px}
+.hus-pager{display:flex;align-items:center;margin:0 var(--side);padding:15px 0;justify-content:space-between;border-top:1px solid #deebf4;font-size:13px;font-weight:600;color:#48647a}
+#hus .hus-pager button{border:1px solid #d0e1ed;background:#f3f8fc;color:#0c3557;width:42px;height:38px}
+#hus .hus-pager button:hover{color:white;background:#0e3656}
+@media(prefers-reduced-motion:no-preference){
+ .hus-pin span{transition:background .15s,box-shadow .2s}
+ .hus-pin[aria-pressed=true] span{animation:hus-focus 1.4s ease-out 2}
+ @keyframes hus-focus{50%{box-shadow:0 0 0 10px #ff732933,0 0 27px 7px #ff842eed}}
+}
+@media(max-width:940px){
+ .hus-heading{gap:14px}
+ .hus-viewport{aspect-ratio:1.32}
+ .hus-info{--side:20px}
+ .hus-card img{height:134px}
+ .hus-card p{font-size:14px}
+ .hus-text{padding-top:17px}
+}
+@media(max-width:780px){
+ .hus-shell{display:block;border-radius:16px}
+ .hus-heading{display:block;margin-bottom:13px}
+ .hus-levels{max-width:445px;margin-top:14px}
+ #hus .hus-levels button{flex:1 0 auto;font-size:13px;padding:0 7px;min-height:36px}
+ .hus-viewport{aspect-ratio:1.5;width:100%;max-width:545px;justify-self:center}
+ .hus-scene{padding:9px 3px 48px}
+ .hus-tools{bottom:10px}
+ .hus-info{position:relative;--side:18px}
+ .hus-card img{position:absolute;top:18px;left:var(--side);width:74px;height:66px;border-radius:10px}
+ .hus-card h3,.hus-kicker{margin-left:87px}
+ .hus-card h3{font-size:19px;margin-top:6px;min-height:34px;margin-bottom:13px}
+ .hus-text{padding-bottom:5px}
+ .hus-pager{padding:9px 0}
+ #hus .hus-pager button{width:46px;height:40px}
+ .hus-pin span{width:26px;height:26px;font-size:13px}
+}
+@media(max-width:520px){
+ .hus-viewport{aspect-ratio:1.29}
+ .hus-heading p{font-size:14px}
+ .hus-info{--side:15px}
+ .hus-kicker{letter-spacing:.045em;gap:7px;font-size:10px}
+ .hus-kicker b{height:22px;width:25px;font-size:12px}
+ .hus-card img{width:55px;height:57px}
+ .hus-card h3,.hus-kicker{margin-left:66px}
+ .hus-card h3{font-size:17px;min-height:29px}
+ .hus-text a{margin-top:4px;min-height:37px}
+}
+@media(max-width:390px){
+ #hus .hus-levels button{font-size:12px;padding:0 4px}
+ .hus-tools span{padding:2px 7px;font-size:11px}
+ .hus-card h3{font-size:16px}
+ .hus-pin span{width:24px;height:24px;font-size:12px}
+}
+@media(max-width:700px){
+ .hero__actions .hus-link{padding-right:30px}
+}
+#hus .hus-tools button:disabled{opacity:.38;cursor:default}
