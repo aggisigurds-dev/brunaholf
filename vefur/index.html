@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="v3-skrar/site/sida.css?v=20261231r">
 
 <link rel="stylesheet" href="v3-skrar/site/fyrirspurn.css?v=20261231a">
+<link rel="stylesheet" href="v3-skrar/site/lausnir.css?v=20261231a">
 <link rel="stylesheet" href="v3-skrar/hus/hus.css?v=20261231b">
 <script type="module" src="v3-skrar/hus/hus.js?v=20261231b"></script>
 <script src="v3-skrar/site/gatt-demo.js?v=20261231s" defer></script>
@@ -85,6 +86,7 @@
       <button class="icon-btn" type="button" id="menuClose" aria-label="Loka valmynd" data-k="sida.menuclose"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
     <a class="drawer__link" href="#top" data-k="sida.drawer.drawer__link"><span data-e="sida.drawer.a">Forsíða</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    <a class="drawer__link" href="#husnaedi"><span data-e="sida.drawer.husnaedi">Lausnir eftir húsnæði</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-building"/></svg></a>
     <a class="drawer__link" href="#thjonusta" data-k="sida.drawer.thjonusta"><span data-e="sida.drawer.thjonusta">Þjónusta</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     <a class="drawer__link" href="#synigatt"><span data-e="sida.drawer.gattkynning">Prófa þjónustugátt</span><svg class="ic" aria-hidden="true"><use href="#i-building"/></svg></a>
     <a class="drawer__link" href="#hus"><span data-e="sida.drawer.hus">Brunavarnir í þrívídd</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9.5 5.3v9.4L12 22l-9.5-5.3V7.3L12 2Zm0 20V12L2.5 7.3M12 12l9.5-4.7"/></svg></a>
@@ -117,7 +119,7 @@
         <h1 id="hero-title" data-e="heim.hero-video.hero-title">Brunavarnir <em>á einum stað</em></h1>
         <p class="hero__text" data-e="heim.hero-video.lysing">Við sjáum um brunaþéttingar, slökkvitæki og eftirlit með brunakerfum. Í þjónustugáttinni heldur þú utan um skoðanir og skýrslur fyrir allar þínar eignir.</p>
         <div class="hero__actions" data-k="heim.hero-video.adgerdir">
-          <a class="btn" href="#thjonusta"><span data-e="heim.hero-video.thjonusta">Skoða þjónustu</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn" href="#husnaedi"><span data-e="heim.hero-video.thjonusta">Velja húsnæði</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           <a class="btn hero__portal" href="#synigatt"><svg class="ic" aria-hidden="true"><use href="#i-building"/></svg><span data-e="heim.hero-video.gatt">Prófa þjónustugátt</span></a>
           <a class="btn hero__contact" href="#hafa-samband"><span data-e="heim.hero-video.samband">Hafa samband</span></a>
           <a class="portal-tour hus-link" href="#hus"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9.5 5.3v9.4L12 22l-9.5-5.3V7.3L12 2Zm0 20V12L2.5 7.3M12 12l9.5-4.7"/></svg><span data-e="heim.hus.hlekkur">Skoða húsið í 3D</span></a>
@@ -126,9 +128,192 @@
       <button class="hero__spila" type="button" data-hetja-takki hidden aria-label="Stöðva myndskeið" data-k="heim.efni.hero--video.hero__spila"><svg class="ic i-stopp" aria-hidden="true"><use href="#i-pause"/></svg><svg class="ic i-spila" aria-hidden="true"><use href="#i-play"/></svg></button>
     </section>
 
+    <section class="section hvad" id="husnaedi" aria-labelledby="husnaedi-titill" data-k="heim.husnaedi">
+      <div class="wrap">
+        <div class="lausn-haus">
+          <div><p class="lausn-label" data-e="heim.husnaedi.kafli">Lausnir eftir tegund húsnæðis</p>
+          <h2 id="husnaedi-titill" data-e="heim.husnaedi.titill">Ein eign. <em>Öll þjónustan.</em></h2></div>
+          <a href="#thjonusta" class="service-link"><span data-e="heim.husnaedi.allt">Allir þjónustuliðir</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+        <p class="hvad__lysing" data-e="heim.husnaedi.lysing">Veldu húsnæði til að sjá hvað við getum gert fyrir þig. Smelltu á þjónustulið til að senda fyrirspurn.</p>
+        <div class="hvad__takkar" role="group" aria-label="Veldu tegund húsnæðis">
+          <button type="button" data-hus="husfelag" aria-pressed="false" aria-controls="lausn-husfelag"><img src="img/lausnir/husfelag.webp" width="764" height="508" alt="" loading="lazy"><span data-e="heim.husnaedi.husfelag.val">Húsfélög</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></button>
+          <button type="button" data-hus="hotel" aria-pressed="false" aria-controls="lausn-hotel"><img src="img/lausnir/hotel.webp" width="764" height="508" alt="" loading="lazy"><span data-e="heim.husnaedi.hotel.val">Hótel og gisting</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></button>
+          <button type="button" data-hus="verkstaedi" aria-pressed="false" aria-controls="lausn-verkstaedi"><img src="img/lausnir/verkstaedi.webp" width="764" height="508" alt="" loading="lazy"><span data-e="heim.husnaedi.verkstaedi.val">Atvinnu&shy;húsnæði</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></button>
+          <button type="button" data-hus="verslun" aria-pressed="false" aria-controls="lausn-verslun"><img src="img/lausnir/verslun.webp" width="764" height="508" alt="" loading="lazy"><span data-e="heim.husnaedi.verslun.val">Verslanir</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></button>
+          <button type="button" data-hus="veitingar" aria-pressed="false" aria-controls="lausn-veitingar"><img src="img/lausnir/veitingar.webp" width="764" height="508" alt="" loading="lazy"><span data-e="heim.husnaedi.veitingar.val">Veitingastaðir</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></button>
+          <button type="button" data-hus="stofnanir" aria-pressed="false" aria-controls="lausn-stofnanir"><img src="img/lausnir/stofnanir.webp" width="764" height="508" alt="" loading="lazy"><span data-e="heim.husnaedi.stofnanir.val">Skólar og stofnanir</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></button>
+          <button type="button" data-hus="nybygging" aria-pressed="false" aria-controls="lausn-nybygging"><img src="img/lausnir/nybygging.webp" width="764" height="508" alt="" loading="lazy"><span data-e="heim.husnaedi.nybygging.val">Nýbyggingar</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></button>
+          <button type="button" data-hus="heimili" aria-pressed="false" aria-controls="lausn-heimili"><img src="img/lausnir/heimili.webp" width="764" height="508" alt="" loading="lazy"><span data-e="heim.husnaedi.heimili.val">Heimili</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></button>
+        </div>
+        <div class="lausn-efni" id="heildarthjonusta">
+          <div class="hvad__spjald" id="lausn-husfelag" data-hus-spjald="husfelag" data-k="heim.husnaedi.husfelag" role="group" aria-labelledby="heiti-husfelag">
+            <div class="lausn-mynd"><img src="img/lausnir/husfelag.webp" width="764" height="508" alt="" loading="lazy"><h3 id="heiti-husfelag" data-e="heim.husnaedi.husfelag.titill">Sameign í fjölbýlishúsi</h3></div>
+            <ul data-k="heim.husnaedi.husfelag.listi">
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=H%C3%BAsf%C3%A9lag%20%E2%80%93%20Sl%C3%B6kkvit%C3%A6ki" data-fyrirspurn="arsskodun" data-husnaedi="Húsfélag" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8V10a4 4 0 0 0-8 0zM8 12h8M8 17h8M12 6V3l5-1M12 3H8C4 3 3 7 3 10v5M10 3l6 2"/></svg><span data-e="heim.husnaedi.husfelag.l1"><strong>Slökkvitæki</strong>Við yfirförum tækin í stigahúsi, kjallara og bílgeymslu.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:brunaholf@brunaholf.is?subject=H%C3%BAsf%C3%A9lag%20%C2%B7%20Reykskynjarar%20%E2%80%93%20Reykskynjarar" data-fyrirspurn="annad" data-husnaedi="Húsfélag · Reykskynjarar" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6zM8 12l3 3 5-6"/></svg><span data-e="heim.husnaedi.husfelag.l2"><strong>Reykskynjarar</strong>Við skoðum skynjara á göngum og í sameiginlegum rýmum.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=H%C3%BAsf%C3%A9lag%20%E2%80%93%20Ney%C3%B0arl%C3%BDsing" data-fyrirspurn="neydarlysing" data-husnaedi="Húsfélag" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20v12H2zM6 12h11m-3-3 3 3-3 3M8 3h8"/></svg><span data-e="heim.husnaedi.husfelag.l3"><strong>Neyðarlýsing</strong>Við prófum lýsingu í stigahúsum og á leiðum úr bílgeymslu.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:brunaholf@brunaholf.is?subject=H%C3%BAsf%C3%A9lag%20%E2%80%93%20Eldvarnarhur%C3%B0ir" data-fyrirspurn="hurdir" data-husnaedi="Húsfélag" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h20M5 21V4h14v17M5 4l10-2v19M12 12h.1"/></svg><span data-e="heim.husnaedi.husfelag.l4"><strong>Eldvarnarhurðir</strong>Við skoðum lokun og þéttingar við stigahús og kjallara.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=H%C3%BAsf%C3%A9lag%20%E2%80%93%20Stiglei%C3%B0slur%20og%20reyklosun" data-fyrirspurn="stigleidslur" data-husnaedi="Húsfélag" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h5v-5h5v-5h5V6h5M4 12l8-8M6 4h6v6"/></svg><span data-e="heim.husnaedi.husfelag.l5"><strong>Stigleiðslur og reyklosun</strong>Við yfirförum stigleiðslur og prófum reyklúgur þar sem þær eru.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:brunaholf@brunaholf.is?subject=H%C3%BAsf%C3%A9lag%20%E2%80%93%20Bruna%C3%BE%C3%A9ttingar" data-fyrirspurn="brunathettingar" data-husnaedi="Húsfélag" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM3 9h18M3 15h18M8 4v5M15 4v5M12 9v6M8 15v5M15 15v5"/></svg><span data-e="heim.husnaedi.husfelag.l6"><strong>Brunaþéttingar</strong>Við þéttum í kringum ný rör og kapla milli hæða.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+            </ul>
+            <div class="lausn-gatt">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-building"/></svg>
+              <p><strong data-e="heim.husnaedi.husfelag.gattheiti">Þjónustugátt Brunahólfs</strong><span data-e="heim.husnaedi.husfelag.gatt">Hússtjórnin getur séð hvað var skoðað í sameigninni, hvenær næsta heimsókn er áætluð og hvaða úrbætur bíða þegar ný stjórn tekur við.</span></p>
+              <a href="#gatt-yfirlit"><span data-e="heim.husnaedi.husfelag.skoda">Skoða gáttina</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+            <div class="hvad__fotur">
+              <p data-e="heim.husnaedi.husfelag.fyrirvari">Þetta eru dæmi um þjónustu. Umfangið fer eftir stærð, notkun og brunahönnun hússins.</p>
+              <a class="btn" href="mailto:slokkvitaeki@brunaholf.is?subject=H%C3%BAsf%C3%A9lag%20%E2%80%93%20F%C3%A1%20tilbo%C3%B0%20%C3%AD%20%C3%BEj%C3%B3nustu" data-fyrirspurn="samningur" data-husnaedi="Húsfélag" aria-haspopup="dialog"><span data-e="heim.husnaedi.husfelag.hnappur">Fá tilboð í þjónustu</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+          </div>
+          <div class="hvad__spjald" id="lausn-hotel" data-hus-spjald="hotel" data-k="heim.husnaedi.hotel" role="group" aria-labelledby="heiti-hotel">
+            <div class="lausn-mynd"><img src="img/lausnir/hotel.webp" width="764" height="508" alt="" loading="lazy"><h3 id="heiti-hotel" data-e="heim.husnaedi.hotel.titill">Hótel, gistiheimili og íbúðagisting</h3></div>
+            <ul data-k="heim.husnaedi.hotel.listi">
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=H%C3%B3tel%20og%20gisting%20%E2%80%93%20Brunavi%C3%B0v%C3%B6runarkerfi" data-fyrirspurn="brunakerfi" data-husnaedi="Hótel og gisting" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h16l-2-3V9a6 6 0 0 0-12 0v5zM10 20q2 3 4 0M2 9q0-4 3-6M22 9q0-4-3-6"/></svg><span data-e="heim.husnaedi.hotel.l1"><strong>Bruna&shy;viðvörunar&shy;kerfi</strong>Við prófum skynjara og boð og skráum niðurstöður.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=H%C3%B3tel%20og%20gisting%20%E2%80%93%20Sl%C3%B6kkvit%C3%A6ki%20og%20sl%C3%B6ngur" data-fyrirspurn="arsskodun" data-husnaedi="Hótel og gisting" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8V10a4 4 0 0 0-8 0zM8 12h8M8 17h8M12 6V3l5-1M12 3H8C4 3 3 7 3 10v5M10 3l6 2"/></svg><span data-e="heim.husnaedi.hotel.l2"><strong>Slökkvitæki og slöngur</strong>Við yfirförum búnað og merkingar á gestahæðum og í bakrýmum.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=H%C3%B3tel%20og%20gisting%20%E2%80%93%20Ney%C3%B0arl%C3%BDsing%20og%20%C3%BAtlj%C3%B3s" data-fyrirspurn="neydarlysing" data-husnaedi="Hótel og gisting" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20v12H2zM6 12h11m-3-3 3 3-3 3M8 3h8"/></svg><span data-e="heim.husnaedi.hotel.l3"><strong>Neyðarlýsing og útljós</strong>Við prófum ljós á göngum, í stigahúsum og við útganga.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=H%C3%B3tel%20og%20gisting%20%E2%80%93%20R%C3%BDmingar%C3%A1%C3%A6tlanir" data-fyrirspurn="ryming" data-husnaedi="Hótel og gisting" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V4h11v4M3 20h11v-4M9 12h13m-4-4 4 4-4 4"/></svg><span data-e="heim.husnaedi.hotel.l4"><strong>Rýmingaráætlanir</strong>Við merkjum flóttaleiðir á teikningar fyrir gesti og starfsfólk.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:brunaholf@brunaholf.is?subject=H%C3%B3tel%20og%20gisting%20%E2%80%93%20Eldvarnarhur%C3%B0ir" data-fyrirspurn="hurdir" data-husnaedi="Hótel og gisting" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h20M5 21V4h14v17M5 4l10-2v19M12 12h.1"/></svg><span data-e="heim.husnaedi.hotel.l5"><strong>Eldvarnarhurðir</strong>Við skoðum hurðir á milli herbergja, ganga og stigahúsa.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=H%C3%B3tel%20og%20gisting%20%E2%80%93%20Eldh%C3%BAs%20og%20m%C3%B6tuneyti" data-fyrirspurn="eldhuskerfi" data-husnaedi="Hótel og gisting" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6l6 6v3H3v-3l6-6zM3 15h18M8 21h8"/></svg><span data-e="heim.husnaedi.hotel.l6"><strong>Eldhús og mötuneyti</strong>Við setjum upp og prófum slökkvikerfi í eldhúsháfum.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+            </ul>
+            <div class="lausn-gatt">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-building"/></svg>
+              <p><strong data-e="heim.husnaedi.hotel.gattheiti">Þjónustugátt Brunahólfs</strong><span data-e="heim.husnaedi.hotel.gatt">Rekstrarstjóri getur fylgst með mörgum gististöðum í einu, flett upp skýrslu fyrir eitt hótel og séð næstu skoðun hvers kerfis.</span></p>
+              <a href="#gatt-yfirlit"><span data-e="heim.husnaedi.hotel.skoda">Skoða gáttina</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+            <div class="hvad__fotur">
+              <p data-e="heim.husnaedi.hotel.fyrirvari">Þetta eru dæmi um þjónustu. Umfangið fer eftir stærð, notkun og brunahönnun hússins.</p>
+              <a class="btn" href="mailto:slokkvitaeki@brunaholf.is?subject=H%C3%B3tel%20og%20gisting%20%E2%80%93%20F%C3%A1%20tilbo%C3%B0%20%C3%AD%20%C3%BEj%C3%B3nustu" data-fyrirspurn="samningur" data-husnaedi="Hótel og gisting" aria-haspopup="dialog"><span data-e="heim.husnaedi.hotel.hnappur">Fá tilboð í þjónustu</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+          </div>
+          <div class="hvad__spjald" id="lausn-verkstaedi" data-hus-spjald="verkstaedi" data-k="heim.husnaedi.verkstaedi" role="group" aria-labelledby="heiti-verkstaedi">
+            <div class="lausn-mynd"><img src="img/lausnir/verkstaedi.webp" width="764" height="508" alt="" loading="lazy"><h3 id="heiti-verkstaedi" data-e="heim.husnaedi.verkstaedi.titill">Verkstæði, skrifstofur og vöruhús</h3></div>
+            <ul data-k="heim.husnaedi.verkstaedi.listi">
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=Atvinnuh%C3%BAsn%C3%A6%C3%B0i%20og%20lager%20%E2%80%93%20Sl%C3%B6kkvit%C3%A6ki" data-fyrirspurn="slokkvitaeki" data-husnaedi="Atvinnuhúsnæði og lager" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8V10a4 4 0 0 0-8 0zM8 12h8M8 17h8M12 6V3l5-1M12 3H8C4 3 3 7 3 10v5M10 3l6 2"/></svg><span data-e="heim.husnaedi.verkstaedi.l1"><strong>Slökkvitæki</strong>Við aðstoðum við val og staðsetningu tækja eftir starfsemi.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=Atvinnuh%C3%BAsn%C3%A6%C3%B0i%20og%20lager%20%E2%80%93%20Brunasl%C3%B6ngur" data-fyrirspurn="brunaslongur" data-husnaedi="Atvinnuhúsnæði og lager" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M17 12a5 5 0 1 0-5 5h7l3 4M12 12h.1"/></svg><span data-e="heim.husnaedi.verkstaedi.l2"><strong>Brunaslöngur</strong>Við skoðum slöngukefli og aðgengi að þeim á lager.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:brunaholf@brunaholf.is?subject=Atvinnuh%C3%BAsn%C3%A6%C3%B0i%20og%20lager%20%E2%80%93%20Brunah%C3%B3lf" data-fyrirspurn="brunathettingar" data-husnaedi="Atvinnuhúsnæði og lager" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM3 9h18M3 15h18M8 4v5M15 4v5M12 9v6M8 15v5M15 15v5"/></svg><span data-e="heim.husnaedi.verkstaedi.l3"><strong>Brunahólf</strong>Við þéttum lagnaleiðir milli verkstæðis, lagers og skrifstofu.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=Atvinnuh%C3%BAsn%C3%A6%C3%B0i%20og%20lager%20%E2%80%93%20Brunavi%C3%B0v%C3%B6runarkerfi" data-fyrirspurn="brunakerfi" data-husnaedi="Atvinnuhúsnæði og lager" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h16l-2-3V9a6 6 0 0 0-12 0v5zM10 20q2 3 4 0M2 9q0-4 3-6M22 9q0-4-3-6"/></svg><span data-e="heim.husnaedi.verkstaedi.l4"><strong>Bruna&shy;viðvörunar&shy;kerfi</strong>Við prófum kerfið og förum yfir athugasemdir með umsjónarmanni.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=Atvinnuh%C3%BAsn%C3%A6%C3%B0i%20og%20lager%20%E2%80%93%20Vatns%C3%BA%C3%B0akerfi" data-fyrirspurn="vatnsudakerfi" data-husnaedi="Atvinnuhúsnæði og lager" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18M8 4v4h8V4M12 8v3m-6 0h12M6 15l-2 3m8-3v4m6-4 2 3"/></svg><span data-e="heim.husnaedi.verkstaedi.l5"><strong>Vatnsúðakerfi</strong>Við skipuleggjum reglulegar skoðanir og skráum niðurstöður.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=Atvinnuh%C3%BAsn%C3%A6%C3%B0i%20og%20lager%20%E2%80%93%20Ney%C3%B0arl%C3%BDsing%20og%20skilti" data-fyrirspurn="neydarlysing" data-husnaedi="Atvinnuhúsnæði og lager" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20v12H2zM6 12h11m-3-3 3 3-3 3M8 3h8"/></svg><span data-e="heim.husnaedi.verkstaedi.l6"><strong>Neyðarlýsing og skilti</strong>Við prófum útljós og skoðum merkingar eftir breytingar á rýmum.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+            </ul>
+            <div class="lausn-gatt">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-building"/></svg>
+              <p><strong data-e="heim.husnaedi.verkstaedi.gattheiti">Þjónustugátt Brunahólfs</strong><span data-e="heim.husnaedi.verkstaedi.gatt">Umsjónarmaður sér hvaða búnaður er í þjónustu á hverjum stað og getur fylgt eftir athugasemdum í vörumóttöku, á lager eða á verkstæði.</span></p>
+              <a href="#gatt-yfirlit"><span data-e="heim.husnaedi.verkstaedi.skoda">Skoða gáttina</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+            <div class="hvad__fotur">
+              <p data-e="heim.husnaedi.verkstaedi.fyrirvari">Þetta eru dæmi um þjónustu. Umfangið fer eftir stærð, notkun og brunahönnun hússins.</p>
+              <a class="btn" href="mailto:slokkvitaeki@brunaholf.is?subject=Atvinnuh%C3%BAsn%C3%A6%C3%B0i%20og%20lager%20%E2%80%93%20F%C3%A1%20tilbo%C3%B0%20%C3%AD%20%C3%BEj%C3%B3nustu" data-fyrirspurn="samningur" data-husnaedi="Atvinnuhúsnæði og lager" aria-haspopup="dialog"><span data-e="heim.husnaedi.verkstaedi.hnappur">Fá tilboð í þjónustu</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+          </div>
+          <div class="hvad__spjald" id="lausn-verslun" data-hus-spjald="verslun" data-k="heim.husnaedi.verslun" role="group" aria-labelledby="heiti-verslun">
+            <div class="lausn-mynd"><img src="img/lausnir/verslun.webp" width="764" height="508" alt="" loading="lazy"><h3 id="heiti-verslun" data-e="heim.husnaedi.verslun.titill">Verslanir og verslunarmiðstöðvar</h3></div>
+            <ul data-k="heim.husnaedi.verslun.listi">
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=Verslanir%20og%20verslunarmi%C3%B0st%C3%B6%C3%B0var%20%E2%80%93%20Brunavi%C3%B0v%C3%B6runarkerfi" data-fyrirspurn="brunakerfi" data-husnaedi="Verslanir og verslunarmiðstöðvar" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h16l-2-3V9a6 6 0 0 0-12 0v5zM10 20q2 3 4 0M2 9q0-4 3-6M22 9q0-4-3-6"/></svg><span data-e="heim.husnaedi.verslun.l1"><strong>Bruna&shy;viðvörunar&shy;kerfi</strong>Við samræmum prófanir í verslunum og á sameiginlegum svæðum.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=Verslanir%20og%20verslunarmi%C3%B0st%C3%B6%C3%B0var%20%E2%80%93%20Sl%C3%B6kkvit%C3%A6ki%20og%20sl%C3%B6ngur" data-fyrirspurn="arsskodun" data-husnaedi="Verslanir og verslunarmiðstöðvar" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8V10a4 4 0 0 0-8 0zM8 12h8M8 17h8M12 6V3l5-1M12 3H8C4 3 3 7 3 10v5M10 3l6 2"/></svg><span data-e="heim.husnaedi.verslun.l2"><strong>Slökkvitæki og slöngur</strong>Við yfirförum tæki og kefli á sölusvæðum og í bakrýmum.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=Verslanir%20og%20verslunarmi%C3%B0st%C3%B6%C3%B0var%20%E2%80%93%20Ney%C3%B0arl%C3%BDsing" data-fyrirspurn="neydarlysing" data-husnaedi="Verslanir og verslunarmiðstöðvar" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20v12H2zM6 12h11m-3-3 3 3-3 3M8 3h8"/></svg><span data-e="heim.husnaedi.verslun.l3"><strong>Neyðarlýsing</strong>Við prófum útljós og skoðum merkingar á gönguleiðum.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=Verslanir%20og%20verslunarmi%C3%B0st%C3%B6%C3%B0var%20%E2%80%93%20Vatns%C3%BA%C3%B0akerfi" data-fyrirspurn="vatnsudakerfi" data-husnaedi="Verslanir og verslunarmiðstöðvar" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18M8 4v4h8V4M12 8v3m-6 0h12M6 15l-2 3m8-3v4m6-4 2 3"/></svg><span data-e="heim.husnaedi.verslun.l4"><strong>Vatnsúðakerfi</strong>Við sjáum um reglulegt eftirlit samkvæmt þjónustusamningi.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:brunaholf@brunaholf.is?subject=Verslanir%20og%20verslunarmi%C3%B0st%C3%B6%C3%B0var%20%E2%80%93%20Breytingar%20%C3%A1%20r%C3%BDmum" data-fyrirspurn="brunathettingar" data-husnaedi="Verslanir og verslunarmiðstöðvar" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM3 9h18M3 15h18M8 4v5M15 4v5M12 9v6M8 15v5M15 15v5"/></svg><span data-e="heim.husnaedi.verslun.l5"><strong>Breytingar á rýmum</strong>Við brunaþéttum ný gegnumtök milli verslana og lagerrýma.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=Verslanir%20og%20verslunarmi%C3%B0st%C3%B6%C3%B0var%20%E2%80%93%20R%C3%BDmingar%C3%A1%C3%A6tlanir" data-fyrirspurn="ryming" data-husnaedi="Verslanir og verslunarmiðstöðvar" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V4h11v4M3 20h11v-4M9 12h13m-4-4 4 4-4 4"/></svg><span data-e="heim.husnaedi.verslun.l6"><strong>Rýmingaráætlanir</strong>Við uppfærum teikningar þegar skipulag verslunarrýma breytist.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+            </ul>
+            <div class="lausn-gatt">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-building"/></svg>
+              <p><strong data-e="heim.husnaedi.verslun.gattheiti">Þjónustugátt Brunahólfs</strong><span data-e="heim.husnaedi.verslun.gatt">Rekstrarfélagið finnur skýrslur fyrir hverja eign og getur fylgt eftir opnum málum þegar verslanir skipta um húsnæði eða innréttingar breytast.</span></p>
+              <a href="#gatt-yfirlit"><span data-e="heim.husnaedi.verslun.skoda">Skoða gáttina</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+            <div class="hvad__fotur">
+              <p data-e="heim.husnaedi.verslun.fyrirvari">Þetta eru dæmi um þjónustu. Umfangið fer eftir stærð, notkun og brunahönnun hússins.</p>
+              <a class="btn" href="mailto:slokkvitaeki@brunaholf.is?subject=Verslanir%20og%20verslunarmi%C3%B0st%C3%B6%C3%B0var%20%E2%80%93%20F%C3%A1%20tilbo%C3%B0%20%C3%AD%20%C3%BEj%C3%B3nustu" data-fyrirspurn="samningur" data-husnaedi="Verslanir og verslunarmiðstöðvar" aria-haspopup="dialog"><span data-e="heim.husnaedi.verslun.hnappur">Fá tilboð í þjónustu</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+          </div>
+          <div class="hvad__spjald" id="lausn-veitingar" data-hus-spjald="veitingar" data-k="heim.husnaedi.veitingar" role="group" aria-labelledby="heiti-veitingar">
+            <div class="lausn-mynd"><img src="img/lausnir/veitingar.webp" width="764" height="508" alt="" loading="lazy"><h3 id="heiti-veitingar" data-e="heim.husnaedi.veitingar.titill">Veitingastaðir, mötuneyti og kaffihús</h3></div>
+            <ul data-k="heim.husnaedi.veitingar.listi">
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=Veitingasta%C3%B0ur%20%E2%80%93%20Sl%C3%B6kkvikerfi%20%C3%AD%20h%C3%A1fi" data-fyrirspurn="eldhuskerfi" data-husnaedi="Veitingastaður" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6l6 6v3H3v-3l6-6zM3 15h18M8 21h8"/></svg><span data-e="heim.husnaedi.veitingar.l1"><strong>Slökkvikerfi í háfi</strong>Við setjum upp og prófum kerfið yfir eldunarbúnaði.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=Veitingasta%C3%B0ur%20%E2%80%93%20H%C3%A1far%20og%20%C3%BAtsog" data-fyrirspurn="hafar" data-husnaedi="Veitingastaður" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6l6 6v3H3v-3l6-6zM3 15h18M8 21h8"/></svg><span data-e="heim.husnaedi.veitingar.l2"><strong>Háfar og útsog</strong>Við tökum við beiðnum um skoðun og hreinsun á háfum og útsogsrörum.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=Veitingasta%C3%B0ur%20%E2%80%93%20Sl%C3%B6kkvit%C3%A6ki%20og%20eldvarnarteppi" data-fyrirspurn="slokkvitaeki" data-husnaedi="Veitingastaður" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8V10a4 4 0 0 0-8 0zM8 12h8M8 17h8M12 6V3l5-1M12 3H8C4 3 3 7 3 10v5M10 3l6 2"/></svg><span data-e="heim.husnaedi.veitingar.l3"><strong>Slökkvitæki og eldvarnarteppi</strong>Við ráðleggjum um val á búnaði fyrir eldhús og sal.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=Veitingasta%C3%B0ur%20%E2%80%93%20Ney%C3%B0arl%C3%BDsing%20og%20%C3%BAtlj%C3%B3s" data-fyrirspurn="neydarlysing" data-husnaedi="Veitingastaður" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20v12H2zM6 12h11m-3-3 3 3-3 3M8 3h8"/></svg><span data-e="heim.husnaedi.veitingar.l4"><strong>Neyðarlýsing og útljós</strong>Við prófum ljós í sal, eldhúsi og við útganga.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=Veitingasta%C3%B0ur%20%E2%80%93%20R%C3%BDmingar%C3%A1%C3%A6tlun" data-fyrirspurn="ryming" data-husnaedi="Veitingastaður" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V4h11v4M3 20h11v-4M9 12h13m-4-4 4 4-4 4"/></svg><span data-e="heim.husnaedi.veitingar.l5"><strong>Rýmingaráætlun</strong>Við setjum flóttaleiðir og búnað inn á grunnmynd staðarins.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=Veitingasta%C3%B0ur%20%E2%80%93%20Brunavi%C3%B0v%C3%B6run" data-fyrirspurn="brunakerfi" data-husnaedi="Veitingastaður" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h16l-2-3V9a6 6 0 0 0-12 0v5zM10 20q2 3 4 0M2 9q0-4 3-6M22 9q0-4-3-6"/></svg><span data-e="heim.husnaedi.veitingar.l6"><strong>Brunaviðvörun</strong>Við yfirförum kerfið og skráum niðurstöður prófana.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+            </ul>
+            <div class="lausn-gatt">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-building"/></svg>
+              <p><strong data-e="heim.husnaedi.veitingar.gattheiti">Þjónustugátt Brunahólfs</strong><span data-e="heim.husnaedi.veitingar.gatt">Veitingastjóri getur séð hvenær slökkvikerfið í eldhúsinu var síðast prófað og fundið skýrslur og reikninga fyrir hvern stað.</span></p>
+              <a href="#gatt-yfirlit"><span data-e="heim.husnaedi.veitingar.skoda">Skoða gáttina</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+            <div class="hvad__fotur">
+              <p data-e="heim.husnaedi.veitingar.fyrirvari">Þetta eru dæmi um þjónustu. Umfangið fer eftir stærð, notkun og brunahönnun hússins.</p>
+              <a class="btn" href="mailto:slokkvitaeki@brunaholf.is?subject=Veitingasta%C3%B0ur%20%E2%80%93%20F%C3%A1%20tilbo%C3%B0%20%C3%AD%20%C3%BEj%C3%B3nustu" data-fyrirspurn="eldhuskerfi" data-husnaedi="Veitingastaður" aria-haspopup="dialog"><span data-e="heim.husnaedi.veitingar.hnappur">Fá tilboð í þjónustu</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+          </div>
+          <div class="hvad__spjald" id="lausn-stofnanir" data-hus-spjald="stofnanir" data-k="heim.husnaedi.stofnanir" role="group" aria-labelledby="heiti-stofnanir">
+            <div class="lausn-mynd"><img src="img/lausnir/stofnanir.webp" width="764" height="508" alt="" loading="lazy"><h3 id="heiti-stofnanir" data-e="heim.husnaedi.stofnanir.titill">Skólar og heilbrigðisstofnanir</h3></div>
+            <ul data-k="heim.husnaedi.stofnanir.listi">
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=Sk%C3%B3lar%20og%20heilbrig%C3%B0isstofnanir%20%E2%80%93%20Brunavi%C3%B0v%C3%B6runarkerfi" data-fyrirspurn="brunakerfi" data-husnaedi="Skólar og heilbrigðisstofnanir" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h16l-2-3V9a6 6 0 0 0-12 0v5zM10 20q2 3 4 0M2 9q0-4 3-6M22 9q0-4-3-6"/></svg><span data-e="heim.husnaedi.stofnanir.l1"><strong>Bruna&shy;viðvörunar&shy;kerfi</strong>Við skipuleggjum prófanir með umsjónarfólki hverrar byggingar.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:brunaholf@brunaholf.is?subject=Sk%C3%B3lar%20og%20heilbrig%C3%B0isstofnanir%20%E2%80%93%20Eldvarnarhur%C3%B0ir" data-fyrirspurn="hurdir" data-husnaedi="Skólar og heilbrigðisstofnanir" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h20M5 21V4h14v17M5 4l10-2v19M12 12h.1"/></svg><span data-e="heim.husnaedi.stofnanir.l2"><strong>Eldvarnarhurðir</strong>Við skoðum lokun, pumpur og þéttingar milli deilda.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=Sk%C3%B3lar%20og%20heilbrig%C3%B0isstofnanir%20%E2%80%93%20Ney%C3%B0arl%C3%BDsing" data-fyrirspurn="neydarlysing" data-husnaedi="Skólar og heilbrigðisstofnanir" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20v12H2zM6 12h11m-3-3 3 3-3 3M8 3h8"/></svg><span data-e="heim.husnaedi.stofnanir.l3"><strong>Neyðarlýsing</strong>Við prófum ljós á göngum, við útganga og í stigahúsum.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:brunaholf@brunaholf.is?subject=Sk%C3%B3lar%20og%20heilbrig%C3%B0isstofnanir%20%E2%80%93%20Bruna%C3%BE%C3%A9ttingar" data-fyrirspurn="brunathettingar" data-husnaedi="Skólar og heilbrigðisstofnanir" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM3 9h18M3 15h18M8 4v5M15 4v5M12 9v6M8 15v5M15 15v5"/></svg><span data-e="heim.husnaedi.stofnanir.l4"><strong>Brunaþéttingar</strong>Við yfirförum lagnaleiðir og þéttum eftir framkvæmdir.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=Sk%C3%B3lar%20og%20heilbrig%C3%B0isstofnanir%20%E2%80%93%20Sl%C3%B6kkvit%C3%A6ki%20og%20sl%C3%B6ngur" data-fyrirspurn="arsskodun" data-husnaedi="Skólar og heilbrigðisstofnanir" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8V10a4 4 0 0 0-8 0zM8 12h8M8 17h8M12 6V3l5-1M12 3H8C4 3 3 7 3 10v5M10 3l6 2"/></svg><span data-e="heim.husnaedi.stofnanir.l5"><strong>Slökkvitæki og slöngur</strong>Við skoðum búnað og skráum athugasemdir eftir staðsetningu.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=Sk%C3%B3lar%20og%20heilbrig%C3%B0isstofnanir%20%E2%80%93%20R%C3%BDmingar%C3%A1%C3%A6tlanir" data-fyrirspurn="ryming" data-husnaedi="Skólar og heilbrigðisstofnanir" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V4h11v4M3 20h11v-4M9 12h13m-4-4 4 4-4 4"/></svg><span data-e="heim.husnaedi.stofnanir.l6"><strong>Rýmingaráætlanir</strong>Við uppfærum grunnmyndir með flóttaleiðum og búnaði.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+            </ul>
+            <div class="lausn-gatt">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-building"/></svg>
+              <p><strong data-e="heim.husnaedi.stofnanir.gattheiti">Þjónustugátt Brunahólfs</strong><span data-e="heim.husnaedi.stofnanir.gatt">Umsjónarfólk getur haldið utan um skoðanir í mörgum byggingum, skráð eigið eftirlit í eldvarnabók og fundið eldri skýrslur við vaktaskipti.</span></p>
+              <a href="#gatt-yfirlit"><span data-e="heim.husnaedi.stofnanir.skoda">Skoða gáttina</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+            <div class="hvad__fotur">
+              <p data-e="heim.husnaedi.stofnanir.fyrirvari">Þetta eru dæmi um þjónustu. Umfangið fer eftir stærð, notkun og brunahönnun hússins.</p>
+              <a class="btn" href="mailto:slokkvitaeki@brunaholf.is?subject=Sk%C3%B3lar%20og%20heilbrig%C3%B0isstofnanir%20%E2%80%93%20F%C3%A1%20tilbo%C3%B0%20%C3%AD%20%C3%BEj%C3%B3nustu" data-fyrirspurn="samningur" data-husnaedi="Skólar og heilbrigðisstofnanir" aria-haspopup="dialog"><span data-e="heim.husnaedi.stofnanir.hnappur">Fá tilboð í þjónustu</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+          </div>
+          <div class="hvad__spjald" id="lausn-nybygging" data-hus-spjald="nybygging" data-k="heim.husnaedi.nybygging" role="group" aria-labelledby="heiti-nybygging">
+            <div class="lausn-mynd"><img src="img/lausnir/nybygging.webp" width="764" height="508" alt="" loading="lazy"><h3 id="heiti-nybygging" data-e="heim.husnaedi.nybygging.titill">Verktakar og nýbyggingar</h3></div>
+            <ul data-k="heim.husnaedi.nybygging.listi">
+              <li><a href="mailto:brunaholf@brunaholf.is?subject=Verktakar%20og%20n%C3%BDbyggingar%20%E2%80%93%20Yfirfer%C3%B0%20teikninga" data-fyrirspurn="brunathettingar" data-husnaedi="Verktakar og nýbyggingar" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM3 9h18M3 15h18M8 4v5M15 4v5M12 9v6M8 15v5M15 15v5"/></svg><span data-e="heim.husnaedi.nybygging.l1"><strong>Yfirferð teikninga</strong>Við förum yfir lagnaleiðir og umfang þéttinga með verktaka.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:brunaholf@brunaholf.is?subject=Verktakar%20og%20n%C3%BDbyggingar%20%E2%80%93%20Bruna%C3%BE%C3%A9ttingar" data-fyrirspurn="brunathettingar" data-husnaedi="Verktakar og nýbyggingar" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM3 9h18M3 15h18M8 4v5M15 4v5M12 9v6M8 15v5M15 15v5"/></svg><span data-e="heim.husnaedi.nybygging.l2"><strong>Brunaþéttingar</strong>Við þéttum í kringum rör, kapla og stokka í veggjum og gólfum.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:brunaholf@brunaholf.is?subject=Verktakar%20og%20n%C3%BDbyggingar%20%E2%80%93%20Skr%C3%A1ning%20og%20vottun" data-fyrirspurn="brunathettingar" data-husnaedi="Verktakar og nýbyggingar" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM3 9h18M3 15h18M8 4v5M15 4v5M12 9v6M8 15v5M15 15v5"/></svg><span data-e="heim.husnaedi.nybygging.l3"><strong>Skráning og vottun</strong>Við skráum myndir, staðsetningu og efni fyrir hvert gegnumtak.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:brunaholf@brunaholf.is?subject=Verktakar%20og%20n%C3%BDbyggingar%20%E2%80%93%20Eldvarnarhur%C3%B0ir" data-fyrirspurn="hurdir" data-husnaedi="Verktakar og nýbyggingar" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h20M5 21V4h14v17M5 4l10-2v19M12 12h.1"/></svg><span data-e="heim.husnaedi.nybygging.l4"><strong>Eldvarnarhurðir</strong>Við yfirförum frágang, þéttingar og lokun hurða.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=Verktakar%20og%20n%C3%BDbyggingar%20%E2%80%93%20B%C3%BAna%C3%B0ur%20og%20merkingar" data-fyrirspurn="slokkvitaeki" data-husnaedi="Verktakar og nýbyggingar" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8V10a4 4 0 0 0-8 0zM8 12h8M8 17h8M12 6V3l5-1M12 3H8C4 3 3 7 3 10v5M10 3l6 2"/></svg><span data-e="heim.husnaedi.nybygging.l5"><strong>Búnaður og merkingar</strong>Við aðstoðum við val, uppsetningu og merkingar á slökkvitækjum.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=Verktakar%20og%20n%C3%BDbyggingar%20%E2%80%93%20Afhending%20og%20eftirlit" data-fyrirspurn="samningur" data-husnaedi="Verktakar og nýbyggingar" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-samningur"/></svg><span data-e="heim.husnaedi.nybygging.l6"><strong>Afhending og eftirlit</strong>Við skipuleggjum áframhaldandi þjónustu með rekstraraðila.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+            </ul>
+            <div class="lausn-gatt">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-building"/></svg>
+              <p><strong data-e="heim.husnaedi.nybygging.gattheiti">Þjónustugátt Brunahólfs</strong><span data-e="heim.husnaedi.nybygging.gatt">Við afhendingu fær verkkaupi gögn um brunaþéttingar. Í þjónustugáttinni getur rekstraraðili síðan fylgst með skoðunum og þjónustusögu eignarinnar.</span></p>
+              <a href="#gatt-yfirlit"><span data-e="heim.husnaedi.nybygging.skoda">Skoða gáttina</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+            <div class="hvad__fotur">
+              <p data-e="heim.husnaedi.nybygging.fyrirvari">Þetta eru dæmi um þjónustu. Umfangið fer eftir stærð, notkun og brunahönnun hússins.</p>
+              <a class="btn" href="mailto:brunaholf@brunaholf.is?subject=Verktakar%20og%20n%C3%BDbyggingar%20%E2%80%93%20F%C3%A1%20tilbo%C3%B0%20%C3%AD%20bruna%C3%BE%C3%A9ttingar" data-fyrirspurn="brunathettingar" data-husnaedi="Verktakar og nýbyggingar" aria-haspopup="dialog"><span data-e="heim.husnaedi.nybygging.hnappur">Fá tilboð í brunaþéttingar</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+          </div>
+          <div class="hvad__spjald" id="lausn-heimili" data-hus-spjald="heimili" data-k="heim.husnaedi.heimili" role="group" aria-labelledby="heiti-heimili">
+            <div class="lausn-mynd"><img src="img/lausnir/heimili.webp" width="764" height="508" alt="" loading="lazy"><h3 id="heiti-heimili" data-e="heim.husnaedi.heimili.titill">Íbúðir, einbýlishús og sumarhús</h3></div>
+            <ul data-k="heim.husnaedi.heimili.listi">
+              <li><a href="mailto:brunaholf@brunaholf.is?subject=Heimili%20%C2%B7%20Reykskynjarar%20%E2%80%93%20Reykskynjarar" data-fyrirspurn="annad" data-husnaedi="Heimili · Reykskynjarar" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6zM8 12l3 3 5-6"/></svg><span data-e="heim.husnaedi.heimili.l1"><strong>Reykskynjarar</strong>Við hjálpum þér að velja skynjara fyrir húsið eða íbúðina.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=Heimili%20%E2%80%93%20Sl%C3%B6kkvit%C3%A6ki" data-fyrirspurn="slokkvitaeki" data-husnaedi="Heimili" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8V10a4 4 0 0 0-8 0zM8 12h8M8 17h8M12 6V3l5-1M12 3H8C4 3 3 7 3 10v5M10 3l6 2"/></svg><span data-e="heim.husnaedi.heimili.l2"><strong>Slökkvitæki</strong>Við ráðleggjum um stærð, gerð og staðsetningu tækja.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:brunaholf@brunaholf.is?subject=Heimili%20%C2%B7%20Eldvarnarteppi%20%E2%80%93%20Eldvarnarteppi" data-fyrirspurn="annad" data-husnaedi="Heimili · Eldvarnarteppi" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6zM8 12l3 3 5-6"/></svg><span data-e="heim.husnaedi.heimili.l3"><strong>Eldvarnarteppi</strong>Við aðstoðum við val á teppi fyrir eldhúsið.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:brunaholf@brunaholf.is?subject=Heimili%20%C2%B7%20Gasskynjarar%20%E2%80%93%20Gasskynjarar" data-fyrirspurn="annad" data-husnaedi="Heimili · Gasskynjarar" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6zM8 12l3 3 5-6"/></svg><span data-e="heim.husnaedi.heimili.l4"><strong>Gasskynjarar</strong>Við veitum ráðgjöf um skynjara fyrir hús þar sem gas er í notkun.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=Heimili%20%E2%80%93%20Fl%C3%B3ttalei%C3%B0ir" data-fyrirspurn="ryming" data-husnaedi="Heimili" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V4h11v4M3 20h11v-4M9 12h13m-4-4 4 4-4 4"/></svg><span data-e="heim.husnaedi.heimili.l5"><strong>Flóttaleiðir</strong>Við förum yfir leiðir út úr húsinu með þér.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+              <li><a href="mailto:slokkvitaeki@brunaholf.is?subject=Heimili%20%E2%80%93%20Yfirfer%C3%B0%20og%20hle%C3%B0sla" data-fyrirspurn="slokkvitaeki" data-husnaedi="Heimili" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8V10a4 4 0 0 0-8 0zM8 12h8M8 17h8M12 6V3l5-1M12 3H8C4 3 3 7 3 10v5M10 3l6 2"/></svg><span data-e="heim.husnaedi.heimili.l6"><strong>Yfirferð og hleðsla</strong>Komdu með tækið á verkstæðið okkar í Helluhrauni 10.</span><span class="vh"> · Senda fyrirspurn</span></a></li>
+            </ul>
+            <div class="lausn-gatt">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-building"/></svg>
+              <p><strong data-e="heim.husnaedi.heimili.gattheiti">Þjónustugátt Brunahólfs</strong><span data-e="heim.husnaedi.heimili.gatt">Fyrir búnað á heimilinu geturðu leitað til verslunar og verkstæðis í Helluhrauni 10. Ef húsfélagið er í þjónustu má fylgjast með sameigninni í gáttinni.</span></p>
+              <a href="#gatt-yfirlit"><span data-e="heim.husnaedi.heimili.skoda">Skoða gáttina</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+            <div class="hvad__fotur">
+              <p data-e="heim.husnaedi.heimili.fyrirvari">Þetta eru dæmi um þjónustu. Umfangið fer eftir stærð, notkun og brunahönnun hússins.</p>
+              <a class="btn" href="mailto:brunaholf@brunaholf.is?subject=Heimili%20%E2%80%93%20F%C3%A1%20r%C3%A1%C3%B0gj%C3%B6f" data-fyrirspurn="annad" data-husnaedi="Heimili" aria-haspopup="dialog"><span data-e="heim.husnaedi.heimili.hnappur">Fá ráðgjöf</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="thjonusta" aria-labelledby="svc-title" data-k="heim.thjonusta">
       <div class="wrap services" data-k="heim.thjonusta.split">
-        <div class="services__head"><h2 id="svc-title" data-e="heim.thjonusta.svc-title">Þjónustan okkar</h2><div class="services__cta"><a class="btn" href="mailto:slokkvitaeki@brunaholf.is?subject=%C3%81rssko%C3%B0un%20sl%C3%B6kkvit%C3%A6kja" data-fyrirspurn="arsskodun"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span data-e="heim.thjonusta.arsskodun">Panta ársskoðun</span></a><a class="service-link" href="#um-okkur"><span data-e="heim.thjonusta.um">Um fyrirtækin</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></div>
+        <div class="services__head"><h2 id="svc-title" data-e="heim.thjonusta.svc-title">Þjónustan okkar</h2><div class="services__cta"><a class="service-link" href="#husnaedi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-building"/></svg><span data-e="heim.thjonusta.velja">Velja húsnæði</span></a><a class="btn" href="mailto:slokkvitaeki@brunaholf.is?subject=%C3%81rssko%C3%B0un%20sl%C3%B6kkvit%C3%A6kja" data-fyrirspurn="arsskodun"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span data-e="heim.thjonusta.arsskodun">Panta ársskoðun</span></a><a class="service-link" href="#um-okkur"><span data-e="heim.thjonusta.um">Um fyrirtækin</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></div>
         <div data-k="heim.thjonusta.split.checks">
         <div class="services__grid" data-k="heim.thjonusta.split.checks.ul1">
           <article class="service" data-k="heim.thjonusta.split.checks.ul1.li1">
@@ -284,95 +469,6 @@
           <strong data-e="heim.verklina.titill">Meðal verkefna í brunaþéttingum</strong>
           <ul data-k="heim.verklina.listi"><li data-e="heim.verklina.v1">Nýi Landspítalinn</li><li data-e="heim.verklina.v2">Kringlan</li><li data-e="heim.verklina.v3">Fjallaböðin</li><li data-e="heim.verklina.v4">Laugarás Lagoon</li></ul>
           <a href="#brunathettingar" data-verkefni><span data-e="heim.verklina.hlekkur">Skoða verkefnin</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        </div>
-      </div>
-    </section>
-
-    <section class="section hvad" id="husnaedi" aria-labelledby="husnaedi-titill" data-k="heim.husnaedi">
-      <div class="wrap">
-        <h2 id="husnaedi-titill" data-e="heim.husnaedi.titill">Hvað þarf mitt húsnæði?</h2>
-        <p class="hvad__lysing" data-e="heim.husnaedi.lysing">Veldu tegund húsnæðis og sjáðu hvaða brunavarnir þarf yfirleitt að huga að.</p>
-        <div class="hvad__takkar" role="group" aria-label="Veldu tegund húsnæðis">
-          <button type="button" data-hus="husfelag" aria-pressed="false">Húsfélag</button>
-          <button type="button" data-hus="hotel" aria-pressed="false">Hótel og gisting</button>
-          <button type="button" data-hus="veitingar" aria-pressed="false">Veitingastaður</button>
-          <button type="button" data-hus="verkstaedi" aria-pressed="false">Verkstæði og lager</button>
-          <button type="button" data-hus="heimili" aria-pressed="false">Heimili</button>
-        </div>
-        <div class="hvad__spjald" data-hus-spjald="husfelag" data-k="heim.husnaedi.husfelag">
-          <h3 data-e="heim.husnaedi.husfelag.titill">Sameign í fjölbýlishúsi</h3>
-          <ul data-k="heim.husnaedi.husfelag.listi">
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.husfelag.l1"><strong>Slökkvitæki</strong> Í stigahúsi, kjallara og bílgeymslu. Yfirfarin árlega.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.husfelag.l2"><strong>Reykskynjarar</strong> Í stigagangi, geymslugangi og þvottahúsi.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.husfelag.l3"><strong>Neyðarlýsing</strong> Í gluggalausum göngum, bílgeymslu og hærri stigahúsum.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.husfelag.l4"><strong>Eldvarnarhurðir</strong> Milli stigahúss, kjallara og bílgeymslu.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.husfelag.l5"><strong>Reyklosun og stigleiðslur</strong> Þar sem slíkur búnaður er í húsinu.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.husfelag.l6"><strong>Brunaþéttingar</strong> Eftir lagnavinnu eða nýjar tengingar milli hæða.</span></li>
-          </ul>
-          <div class="hvad__fotur">
-            <a class="btn" href="mailto:slokkvitaeki@brunaholf.is?subject=Fyrirspurn" data-fyrirspurn="samningur" data-husnaedi="Húsfélag"><span data-e="heim.husnaedi.husfelag.hnappur">Fá tilboð í þjónustu</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <p data-e="heim.husnaedi.husfelag.fyrirvari">Listinn er til viðmiðunar. Kröfur ráðast af stærð, notkun og brunahönnun hússins.</p>
-          </div>
-        </div>
-        <div class="hvad__spjald" data-hus-spjald="hotel" data-k="heim.husnaedi.hotel">
-          <h3 data-e="heim.husnaedi.hotel.titill">Hótel, gistiheimili og íbúðagisting</h3>
-          <ul data-k="heim.husnaedi.hotel.listi">
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.hotel.l1"><strong>Brunaviðvörunarkerfi</strong> Regluleg skoðun og prófun á skynjurum og boðum.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.hotel.l2"><strong>Slökkvitæki og brunaslöngur</strong> Á hverri hæð, merkt og yfirfarin árlega.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.hotel.l3"><strong>Neyðarlýsing og útljós</strong> Á göngum, í stigahúsum og við útganga.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.hotel.l4"><strong>Rýmingaráætlun</strong> Flóttaleiðir sýndar á teikningu fyrir gesti og starfsfólk.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.hotel.l5"><strong>Eldvarnarhurðir</strong> Milli ganga, herbergja og stigahúsa.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.hotel.l6"><strong>Slökkvikerfi í eldhúsi</strong> Ef steikt er eða grillað í húsinu.</span></li>
-          </ul>
-          <div class="hvad__fotur">
-            <a class="btn" href="mailto:slokkvitaeki@brunaholf.is?subject=Fyrirspurn" data-fyrirspurn="samningur" data-husnaedi="Hótel og gisting"><span data-e="heim.husnaedi.hotel.hnappur">Fá tilboð í þjónustu</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <p data-e="heim.husnaedi.hotel.fyrirvari">Listinn er til viðmiðunar. Kröfur ráðast af stærð, notkun og brunahönnun hússins.</p>
-          </div>
-        </div>
-        <div class="hvad__spjald" data-hus-spjald="veitingar" data-k="heim.husnaedi.veitingar">
-          <h3 data-e="heim.husnaedi.veitingar.titill">Veitingastaðir, mötuneyti og kaffihús</h3>
-          <ul data-k="heim.husnaedi.veitingar.listi">
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.veitingar.l1"><strong>Slökkvikerfi í háf</strong> Prófað á sex mánaða fresti.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.veitingar.l2"><strong>Hreinsun háfa</strong> Háfur og útsogsrör hreinsuð minnst einu sinni á ári.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.veitingar.l3"><strong>Slökkvitæki</strong> Tæki sem hentar feiti- og rafmagnseldum, og eldvarnarteppi.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.veitingar.l4"><strong>Neyðarlýsing og útljós</strong> Í sal, eldhúsi og á leið út.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.veitingar.l5"><strong>Rýmingaráætlun</strong> Svo starfsfólk viti hver gerir hvað.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.veitingar.l6"><strong>Brunaviðvörun</strong> Kerfi eða skynjarar eftir stærð staðarins.</span></li>
-          </ul>
-          <div class="hvad__fotur">
-            <a class="btn" href="mailto:slokkvitaeki@brunaholf.is?subject=Fyrirspurn" data-fyrirspurn="eldhuskerfi" data-husnaedi="Veitingastaður"><span data-e="heim.husnaedi.veitingar.hnappur">Fá tilboð í þjónustu</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <p data-e="heim.husnaedi.veitingar.fyrirvari">Listinn er til viðmiðunar. Kröfur ráðast af stærð, notkun og brunahönnun hússins.</p>
-          </div>
-        </div>
-        <div class="hvad__spjald" data-hus-spjald="verkstaedi" data-k="heim.husnaedi.verkstaedi">
-          <h3 data-e="heim.husnaedi.verkstaedi.titill">Verkstæði, iðnaður og lagerhúsnæði</h3>
-          <ul data-k="heim.husnaedi.verkstaedi.listi">
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.verkstaedi.l1"><strong>Slökkvitæki</strong> Rétt gerð við hættupunkta og útganga.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.verkstaedi.l2"><strong>Brunaslöngur</strong> Slöngukefli sem ná í öll horn rýmisins.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.verkstaedi.l3"><strong>Brunahólf</strong> Þéttingar og hurðir milli verkstæðis, lagers og skrifstofu.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.verkstaedi.l4"><strong>Brunaviðvörunarkerfi</strong> Skoðun og prófun samkvæmt þjónustusamningi.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.verkstaedi.l5"><strong>Vatnsúðakerfi og reyklosun</strong> Þar sem slíkur búnaður er í húsinu.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.verkstaedi.l6"><strong>Merkingar og neyðarlýsing</strong> Skilti við búnað og útljós á flóttaleiðum.</span></li>
-          </ul>
-          <div class="hvad__fotur">
-            <a class="btn" href="mailto:slokkvitaeki@brunaholf.is?subject=Fyrirspurn" data-fyrirspurn="samningur" data-husnaedi="Verkstæði og lager"><span data-e="heim.husnaedi.verkstaedi.hnappur">Fá tilboð í þjónustu</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <p data-e="heim.husnaedi.verkstaedi.fyrirvari">Listinn er til viðmiðunar. Kröfur ráðast af stærð, notkun og brunahönnun hússins.</p>
-          </div>
-        </div>
-        <div class="hvad__spjald" data-hus-spjald="heimili" data-k="heim.husnaedi.heimili">
-          <h3 data-e="heim.husnaedi.heimili.titill">Íbúðir, einbýlishús og sumarhús</h3>
-          <ul data-k="heim.husnaedi.heimili.listi">
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.heimili.l1"><strong>Reykskynjarar</strong> Minnst einn á hverri hæð og helst í hverju svefnherbergi.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.heimili.l2"><strong>Slökkvitæki</strong> Á sýnilegum stað við útgang.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.heimili.l3"><strong>Eldvarnarteppi</strong> Í eldhúsinu, þar sem auðvelt er að grípa það.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.heimili.l4"><strong>Gasskynjari</strong> Ef þú notar gas í húsinu eða sumarhúsinu.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.heimili.l5"><strong>Flóttaleiðir</strong> Tvær leiðir út og fjölskyldan veit af þeim.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-e="heim.husnaedi.heimili.l6"><strong>Yfirferð á tækjum</strong> Komdu með slökkvitækið á verkstæðið einu sinni á ári.</span></li>
-          </ul>
-          <div class="hvad__fotur">
-            <a class="btn" href="mailto:slokkvitaeki@brunaholf.is?subject=Fyrirspurn" data-fyrirspurn="annad" data-husnaedi="Heimili"><span data-e="heim.husnaedi.heimili.hnappur">Fá ráðgjöf</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <p data-e="heim.husnaedi.heimili.fyrirvari">Listinn er til viðmiðunar. Kröfur ráðast af stærð, notkun og brunahönnun hússins.</p>
-          </div>
         </div>
       </div>
     </section>
@@ -1036,7 +1132,7 @@
 /* Stillingar þessarar útgáfu fyrir leiðarskriftuna */
 window.BH_SITE = {
   nav: '.nav a[data-spy]', current: 'true', bar: '.site-header',
-  kaflar: [['thjonusta', 'thjonusta'], ['gatt-yfirlit', 'gatt'], ['hus', 'thjonusta'], ['verslun-kynning', 'verslun']],
+  kaflar: [['husnaedi', 'thjonusta'], ['thjonusta', 'thjonusta'], ['gatt-yfirlit', 'gatt'], ['hus', 'thjonusta'], ['verslun-kynning', 'verslun']],
   nedst: null,
   sameiginlegt: ['hafa-samband'],
   kynningFjoldi: 6,

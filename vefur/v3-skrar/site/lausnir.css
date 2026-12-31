@@ -1,0 +1,111 @@
+/* Tegund húsnæðis, þjónusta og gátt. Val og fyrirspurnir nota fyrirspurn.js. */
+#husnaedi{background:linear-gradient(165deg,#fff 20%,#f2f8fd);--join:clamp(18px,2.6vw,36px);--orange-line:#f47c41}
+#heim #husnaedi{padding-block:clamp(28px,3vw,46px) 26px}
+.lausn-haus{display:flex;align-items:end;justify-content:space-between;gap:12px}
+.lausn-label{display:flex;align-items:center;gap:10px;color:#315877;font-size:11px;letter-spacing:.13em;font-weight:700;text-transform:uppercase;margin-bottom:7px}
+.lausn-label:before{content:"";width:26px;height:3px;border-radius:2px;background:#f96c2f}
+#husnaedi h2{font:700 clamp(27px,2.6vw,37px)/1.15 var(--font-body);letter-spacing:-.045em}
+#husnaedi h2 em{color:#d74b16}
+.lausn-haus .ic{transform:rotate(90deg)}
+#husnaedi .hvad__lysing{font-size:15px;max-width:none;margin:9px 0 18px;line-height:1.5}
+#husnaedi.er-virkt .hvad__takkar{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin:0 0 22px}
+#husnaedi .hvad__takkar button{display:flex;flex-direction:column;position:relative;border-radius:12px;padding:0;box-shadow:0 3px 10px #0a385016;overflow:hidden;background:white;border:1px solid #d6e3ee;transition:box-shadow .18s,color .18s,background .18s;min-width:0}
+#husnaedi .hvad__takkar span{display:grid;align-items:center;flex:1;width:100%;font-size:clamp(11px,1.04vw,13px);font-weight:650;padding:6px 2px;min-height:36px;line-height:1.2;overflow-wrap:anywhere}
+#husnaedi .hvad__takkar img{width:100%;height:clamp(72px,6.65vw,95px);object-fit:cover}
+#husnaedi .hvad__takkar button:hover{box-shadow:0 0 0 1px #4382ab,0 6px 16px #0c416429}
+#husnaedi .hvad__takkar button[aria-pressed=true]{background:#0c3354;box-shadow:0 0 0 2px #ff7b39,0 6px 17px #12344533;border-color:#fff;color:white}
+.hvad__takkar .ic{display:none;position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;stroke-width:3;padding:4px;background:#f76223;color:white;box-shadow:0 1px 5px #00132845}
+.hvad__takkar [aria-pressed=true] .ic{display:block}
+#heildarthjonusta{scroll-margin-top:calc(var(--header-h) + 14px)}
+#husnaedi .hvad__spjald{position:relative;padding:0;background:none;margin:0}
+#husnaedi .hvad__spjald:not([hidden]){display:grid;grid-template-columns:1fr 35% 1fr;column-gap:var(--join);grid-template-rows:repeat(3,1fr) auto auto}
+#husnaedi .hvad__spjald+.hvad__spjald{margin-top:20px}
+#husnaedi.er-virkt .hvad__spjald+.hvad__spjald{margin:0}
+.lausn-mynd{position:relative;grid-area:1/2/4/3;display:flex;align-items:flex-end;isolation:isolate;background:#103c5c;min-height:284px;border-radius:17px;box-shadow:0 12px 30px -15px #01244299}
+.lausn-mynd img,.lausn-mynd::after{position:absolute;inset:0;z-index:-2;border-radius:inherit;width:100%;height:100%;object-fit:cover}
+.lausn-mynd::after{content:"";z-index:-1;background:linear-gradient(0deg,#00192ff7,rgba(3,27,48,.67) 20%,transparent 57%)}
+.lausn-mynd::before{position:absolute;content:"";height:18px;width:2px;bottom:-18px;left:50%;background:var(--orange-line)}
+#husnaedi .lausn-mynd h3{font-size:clamp(18px,1.7vw,24px);line-height:1.18;letter-spacing:-.03em;color:white;text-shadow:0 2px 6px #05203577;margin:22px;text-wrap:balance}
+#husnaedi .lausn-mynd h3:before{content:"";display:block;width:34px;height:3px;background:#ff914b;border-radius:2px;margin:0 0 10px}
+#husnaedi .hvad__spjald ul{display:contents}
+#husnaedi .hvad__spjald li{display:flex;position:relative;min-width:0;grid-column:1}
+#husnaedi .hvad__spjald li:nth-child(n+4){grid-column:3}
+#husnaedi .hvad__spjald li:nth-child(3n+1){grid-row:1}
+#husnaedi .hvad__spjald li:nth-child(3n+2){grid-row:2}
+#husnaedi .hvad__spjald li:nth-child(3n){grid-row:3}
+#husnaedi .hvad__spjald li:before,#husnaedi .hvad__spjald li:after{content:"";position:absolute;top:50%;left:100%;height:1px;width:var(--join);background:#a8bfd4}
+#husnaedi .hvad__spjald li:after{width:11px;height:11px;border:2px solid #fff;transform:translate(-50%,-50%);border-radius:50%;background:#ff7431;left:calc(100% + var(--join));box-shadow:0 0 0 4px #ff9d5f52,0 2px 8px #0923424d}
+#husnaedi .hvad__spjald li:nth-child(n+4):before,#husnaedi .hvad__spjald li:nth-child(n+4):after{left:calc(-1 * var(--join))}
+#husnaedi .hvad__spjald li:has(a:is(:hover,:focus-visible)):before{background:var(--orange-line);height:2px}
+#husnaedi .hvad__spjald li a{display:flex;flex:1;align-items:center;gap:12px;font-size:13px;line-height:1.38;padding:10px 9px;border-radius:10px;overflow-wrap:anywhere}
+#husnaedi .hvad__spjald li strong{font-size:15px;margin-bottom:3px;line-height:1.27;letter-spacing:-.02em}
+#husnaedi .hvad__spjald li .ic{width:38px;height:38px;padding:8px;color:#175780;background:#e5f0f9;border-radius:11px;margin:0}
+#husnaedi .hvad__spjald li a:is(:hover,:focus-visible){background:#fff;box-shadow:0 2px 12px #0b426817}
+#husnaedi .hvad__spjald li a:is(:hover,:focus-visible) .ic{background:#fff0e6;color:#c7450b}
+.lausn-gatt{grid-column:1/-1;display:flex;align-items:center;gap:17px;background:linear-gradient(110deg,#061f37,#114366);color:white;border-radius:14px;padding:17px 22px;margin-top:18px}
+.lausn-gatt>.ic{width:42px;height:42px;padding:9px;background:linear-gradient(135deg,#ff9854,#e94912);border-radius:11px;box-shadow:inset 0 1px 1px #ffffff69,0 3px 10px #0003}
+.lausn-gatt p{font-size:14px;color:#e4f1fa;line-height:1.48;margin-right:auto;max-width:90ch}
+.lausn-gatt strong{display:block;color:white;font-size:16px;margin-bottom:2px}
+.lausn-gatt a{display:flex;align-items:center;justify-content:center;gap:12px;flex:none;font-size:14px;font-weight:600;border-radius:8px;border:1px solid #b8e0fc5c;padding:10px 15px;background:#ffffff0d}
+.lausn-gatt a:hover{background:#ffffff20}
+.lausn-gatt a .ic{color:#ff955f}
+#husnaedi .hvad__fotur{grid-column:1/-1;margin-top:15px}
+#husnaedi .hvad__fotur p{font-size:13px}
+#heim #husnaedi .btn{min-height:44px;font-size:14px;border-radius:9px;padding:11px 17px;background:linear-gradient(#ff974d,#ff7535)}
+#heim #husnaedi .btn:hover{background:#ff9d60}
+@media(prefers-reduced-motion:no-preference){
+ #husnaedi.er-virkt .lausn-mynd img{animation:lausn-val .3s ease-out}
+ @keyframes lausn-val{from{opacity:.6}to{opacity:1}}
+}
+@media(max-width:1090px){
+ #husnaedi.er-virkt .hvad__takkar{gap:7px}
+ #husnaedi .hvad__spjald li a{padding:7px 4px;gap:7px}
+ #husnaedi .hvad__spjald li .ic{width:32px;height:32px;padding:6px}
+ #husnaedi .hvad__spjald li strong{font-size:14px}
+ #husnaedi .hvad__spjald:not([hidden]){grid-template-columns:1fr 31% 1fr}
+}
+@media(max-width:970px){
+ #husnaedi.er-virkt .hvad__takkar{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+ #husnaedi .hvad__takkar span{min-height:31px;font-size:13px}
+ #husnaedi .hvad__spjald li a{font-size:12px}
+ #husnaedi .hvad__spjald li .ic{display:none}
+}
+@media(max-width:760px){
+ #husnaedi .hvad__spjald:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;gap:0 14px}
+ #husnaedi .lausn-mynd{grid-area:1/1/2/3;min-height:clamp(142px,33vw,208px);margin-bottom:7px;border-radius:13px}
+ #husnaedi .lausn-mynd h3{font-size:20px;margin:16px}
+ #husnaedi .hvad__spjald li:nth-child(n){grid-row:auto;grid-column:auto;border-bottom:1px solid #dde8ef}
+ #husnaedi .hvad__spjald li:nth-child(n):before,#husnaedi .hvad__spjald li:nth-child(n):after,.lausn-mynd:before{display:none}
+ #husnaedi .hvad__spjald li a{padding:11px 0;align-items:flex-start}
+ #husnaedi .hvad__spjald li strong{font-size:13px}
+ #husnaedi .hvad__spjald li strong:after{content:" ›";color:#d44a0c}
+ .lausn-gatt{display:block;padding:16px;margin-top:14px}
+ .lausn-gatt>.ic{float:left;width:30px;height:30px;padding:6px;margin-right:9px}
+ .lausn-gatt strong{font-size:15px;line-height:30px;margin-bottom:9px}
+ .lausn-gatt a{margin-top:12px}
+ .lausn-gatt p{font-size:13px}
+ #husnaedi .hvad__fotur{flex-direction:column-reverse;align-items:stretch}
+ #husnaedi .hvad__fotur p{flex:none;font-size:12px}
+ #husnaedi .hvad__lysing{font-size:14px;margin-bottom:13px}
+ #husnaedi.er-virkt .hvad__takkar{margin-bottom:15px;gap:7px}
+ #husnaedi .hvad__takkar img{height:clamp(52px,13vw,75px)}
+ #husnaedi .hvad__takkar span{font-size:12px}
+ .lausn-haus{flex-wrap:wrap;gap:5px}
+ .lausn-haus .service-link{min-height:32px;font-size:13px}
+}
+@media(max-width:540px){
+ #husnaedi .hvad__takkar span{font-size:11px}
+ #husnaedi.er-virkt .hvad__takkar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #husnaedi .hvad__takkar button{flex-direction:row;align-items:center;border-radius:8px}
+ #husnaedi .hvad__takkar img{width:30%;height:47px}
+ #husnaedi .hvad__takkar span{padding:3px}
+ .hvad__takkar .ic{top:3px;right:auto;left:3px;width:16px;height:16px;padding:3px}
+ #husnaedi .hvad__spjald li strong{overflow-wrap:break-word}
+ .lausn-haus .service-link{display:none}
+}
+@media(max-width:376px){
+ #husnaedi .hvad__spjald:not([hidden]){grid-template-columns:100%}
+ #husnaedi .lausn-mynd{grid-column:1}
+ #husnaedi .hvad__spjald li .ic{display:block}
+ #husnaedi .hvad__spjald li a{align-items:center;gap:10px}
+}
