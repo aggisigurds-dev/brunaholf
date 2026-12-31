@@ -17,10 +17,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Questrial&display=swap">
 <link rel="stylesheet" href="v3-skrar/verslun/verslun.css">
-<link rel="stylesheet" href="v3-skrar/site/sida.css?v=20261231a">
+<link rel="stylesheet" href="v3-skrar/site/sida.css?v=20261231p">
 
 <link rel="stylesheet" href="v3-skrar/hus/hus.css?v=20261231b">
 <script type="module" src="v3-skrar/hus/hus.js?v=20261231b"></script>
+<script src="v3-skrar/site/gatt-demo.js?v=20261231p" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -83,6 +84,7 @@
     </div>
     <a class="drawer__link" href="#top" data-k="sida.drawer.drawer__link"><span data-e="sida.drawer.a">Forsíða</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     <a class="drawer__link" href="#thjonusta" data-k="sida.drawer.thjonusta"><span data-e="sida.drawer.thjonusta">Þjónusta</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    <a class="drawer__link" href="#gatt-yfirlit"><span data-e="sida.drawer.gattkynning">Prófa þjónustugátt</span><svg class="ic" aria-hidden="true"><use href="#i-building"/></svg></a>
     <a class="drawer__link" href="#hus"><span data-e="sida.drawer.hus">Brunavarnir í þrívídd</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9.5 5.3v9.4L12 22l-9.5-5.3V7.3L12 2Zm0 20V12L2.5 7.3M12 12l9.5-4.7"/></svg></a>
     <a class="drawer__link" href="#brunathettingar" data-k="sida.drawer.drawer__link.2"><span data-e="sida.drawer.a2">Brunaþéttingar</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     <a class="drawer__link" href="#verslun" data-filter="slokkvitaeki" data-k="sida.drawer.drawer__link.3"><span data-e="sida.drawer.a3">Slökkvitæki</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
@@ -114,9 +116,9 @@
         <p class="hero__text" data-e="heim.hero-video.lysing">Við sjáum um brunaþéttingar, slökkvitæki og eftirlit með brunakerfum. Í þjónustugáttinni heldur þú utan um skoðanir og skýrslur fyrir allar þínar eignir.</p>
         <div class="hero__actions" data-k="heim.hero-video.adgerdir">
           <a class="btn" href="#thjonusta"><span data-e="heim.hero-video.thjonusta">Skoða þjónustu</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn hero__portal" href="#gatt-yfirlit"><svg class="ic" aria-hidden="true"><use href="#i-building"/></svg><span data-e="heim.hero-video.gatt">Prófa þjónustugátt</span></a>
           <a class="btn hero__contact" href="#hafa-samband"><span data-e="heim.hero-video.samband">Hafa samband</span></a>
           <a class="portal-tour hus-link" href="#hus"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9.5 5.3v9.4L12 22l-9.5-5.3V7.3L12 2Zm0 20V12L2.5 7.3M12 12l9.5-4.7"/></svg><span data-e="heim.hus.hlekkur">Skoða húsið í 3D</span></a>
-          <a class="portal-tour" href="#gatt-yfirlit"><svg class="ic" aria-hidden="true"><use href="#i-building"/></svg><span data-e="heim.hero-video.gatt">Kynna mér þjónustugáttina</span></a>
         </div>
       </div>
       <button class="hero__spila" type="button" data-hetja-takki hidden aria-label="Stöðva myndskeið" data-k="heim.efni.hero--video.hero__spila"><svg class="ic i-stopp" aria-hidden="true"><use href="#i-pause"/></svg><svg class="ic i-spila" aria-hidden="true"><use href="#i-play"/></svg></button>
@@ -247,6 +249,69 @@
       </div>
     </section>
 
+    <section class="portal" id="gatt-yfirlit" aria-labelledby="portal-title">
+      <div class="wrap" data-k="heim.thjonusta.wrap">
+        <div class="gattkort" data-k="heim.thjonusta.wrap.gattkort">
+          <div class="g-copy" data-k="heim.thjonusta.wrap.gattkort.div">
+            <p class="portal-name" data-e="heim.gatt.heiti">Þjónustugátt Brunahólfs</p>
+            <h2 id="portal-title" data-e="heim.thjonusta.h3">Allar fasteignirnar þínar. <em>Ein þjónustugátt.</em></h2>
+            <p class="portal-lead" data-e="heim.thjonusta.p">Hvort sem þú sérð um eitt hús eða tugi fasteigna færðu yfirsýn yfir brunavarnir þeirra með einni innskráningu.</p>
+            <div class="g-views" role="group" aria-label="Veldu hvað þú vilt skoða í sýnidæminu">
+              <button type="button" data-g-view="0" aria-controls="g-screen" aria-pressed="true">
+                <svg class="ic" aria-hidden="true"><use href="#i-building"/></svg><span><strong data-e="heim.gatt.building.titill">Yfirlit eigna</strong><span data-e="heim.gatt.building.lysing">Veldu eign og sjáðu hvaða búnaður er í þjónustu.</span></span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>
+              </button>
+              <button type="button" data-g-view="1" aria-controls="g-screen" aria-pressed="false">
+                <svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span><strong data-e="heim.gatt.calendar.titill">Skoðanir og úrbætur</strong><span data-e="heim.gatt.calendar.lysing">Sjáðu næstu skoðun fyrir hvert kerfi og hvaða athugasemdir bíða úrlausnar.</span></span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>
+              </button>
+              <button type="button" data-g-view="2" aria-controls="g-screen" aria-pressed="false">
+                <svg class="ic" aria-hidden="true"><use href="#i-report"/></svg><span><strong data-e="heim.gatt.report.titill">Eldvarnabók og skjöl</strong><span data-e="heim.gatt.report.lysing">Finndu skoðunarskýrslur, reikninga og þjónustusögu hverrar eignar.</span></span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="g-actions">
+            <a class="btn" href="https://slokkvitaeki.netlify.app/gatt/" data-k="heim.thjonusta.wrap.gattkort.btn--line"><span data-e="heim.thjonusta.a">Opna þjónustugátt</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="g-request" href="mailto:brunaholf@brunaholf.is?subject=Kynning%20%C3%A1%20%C3%BEj%C3%B3nustug%C3%A1tt"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span data-e="heim.gatt.kynning">Fá kynningu</span></a>
+          </div>
+
+          <!-- Sýnidæmið les aðeins tilbúnar staðbundnar færslur. -->
+          <div class="g-show" id="g-screen" role="group" aria-label="Sýnidæmi úr þjónustugátt">
+            <div class="g-device">
+              <div class="g-laptop">
+                <div class="g-bar">
+                  <img src="img/logo.webp" width="500" height="150" alt="Brunahólf" loading="lazy">
+                  <span>Þjónustugátt</span><b>Sýnidæmi</b>
+                </div>
+                <div class="g-banner">
+                  <span>Staða brunavarna</span>
+                  <strong>Eignir í þjónustu <b>3</b></strong>
+                </div>
+                <div class="g-properties" role="group" aria-label="Veldu fasteign">
+                  <button type="button" id="eign-1" aria-pressed="true" data-g-property="0" aria-controls="g-results"><img src="img/skrifstofuhus.webp" loading="lazy" width="440" height="291" alt=""><span>Skrifstofuhús</span></button>
+                  <button type="button" id="eign-2" aria-pressed="false" data-g-property="1" aria-controls="g-results"><img src="img/fjolbyli.webp" loading="lazy" width="440" height="291" alt=""><span>Fjölbýli</span></button>
+                  <button type="button" id="eign-3" aria-pressed="false" data-g-property="2" aria-controls="g-results"><img src="img/voruhus.webp" loading="lazy" width="440" height="291" alt=""><span>Vöruhús</span></button>
+                </div>
+                <div id="g-results" aria-live="polite" aria-atomic="true"></div>
+                <noscript><p>Virkjaðu JavaScript til að prófa sýnidæmið.</p></noscript>
+              </div>
+            </div>
+            <div class="g-phone" aria-label="Símayfirlit sömu eignar" role="group">
+              <div class="g-phone-top">
+                <img class="g-phone-pic" src="img/skrifstofuhus.webp" loading="lazy" width="440" height="291" alt="">
+                <span>Þjónustugátt</span>
+                <strong>Skrifstofuhús</strong>
+              </div>
+              <div class="g-phone-info"></div>
+            </div>
+            <p class="g-hint"><svg class="ic" aria-hidden="true"><use href="#i-building"/></svg><span data-e="heim.gatt.syni">Prófaðu að skipta um eign. Öll gögn í sýnidæminu eru tilbúin.</span></p>
+          </div>
+          <dialog class="g-dialog" aria-labelledby="g-doc-title">
+            <header><span><svg class="ic" aria-hidden="true"><use href="#i-report"/></svg> Sýnidæmi úr þjónustugátt</span><button type="button" aria-label="Loka skjali" autofocus><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+            <div class="g-page"></div>
+          </dialog>
+        </div>
+      </div>
+    </section>
+
     <section id="hus" aria-labelledby="hus-title" data-k="heim.hus">
       <div class="wrap">
         <div class="hus-heading">
@@ -356,73 +421,6 @@
               <button type="button" aria-label="Næsti þjónustuliður"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
             </div>
             <a class="hus-static" href="#thjonusta">Skoða alla þjónustu <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="portal" id="gatt-yfirlit" aria-labelledby="portal-title">
-      <div class="wrap" data-k="heim.thjonusta.wrap">
-        <div class="gattkort" data-k="heim.thjonusta.wrap.gattkort">
-          <div data-k="heim.thjonusta.wrap.gattkort.div">
-            <p class="portal-name" data-e="heim.gatt.heiti">Þjónustugátt viðskiptavina</p>
-            <h2 id="portal-title" data-e="heim.thjonusta.h3">Haltu utan um allar eignirnar <em>á einum stað</em></h2>
-            <p class="portal-lead" data-e="heim.thjonusta.p">Hvaða hús á næstu skoðun? Hvar er síðasta skýrslan? Í þjónustugáttinni færðu yfirsýn yfir brunavarnir allra eigna í þjónustu með einni innskráningu.</p>
-            <ul class="portal-features">
-              <li><svg class="ic" aria-hidden="true"><use href="#i-building"/></svg><div><strong data-e="heim.gatt.building.titill">Allar eignirnar þínar</strong><p data-e="heim.gatt.building.lysing">Veldu fasteign til að sjá hvaða búnaður er í þjónustu og hvar þarf að fylgja eftir athugasemdum.</p></div></li>
-              <li><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><div><strong data-e="heim.gatt.calendar.titill">Næsta skoðun</strong><p data-e="heim.gatt.calendar.lysing">Slökkvitæki og brunakerfi geta verið á ólíkri áætlun. Þú sérð hvenær kemur að hverri skoðun í dagatalinu.</p></div></li>
-              <li><svg class="ic" aria-hidden="true"><use href="#i-report"/></svg><div><strong data-e="heim.gatt.report.titill">Gögnin fylgja eigninni</strong><p data-e="heim.gatt.report.lysing">Opnaðu eldvarnabókina, skoðaðu þjónustusöguna og sæktu skýrslur og reikninga fyrir rétta fasteign.</p></div></li>
-            </ul>
-            <a class="btn" href="https://slokkvitaeki.netlify.app/gatt/" data-k="heim.thjonusta.wrap.gattkort.btn--line"><span data-e="heim.thjonusta.a">Opna þjónustugátt</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          </div>
-          <!-- Tilbúið sýnidæmi. Engin tenging við viðskiptavinagögn. -->
-          <div class="example">
-            <div class="example-top"><svg class="ic" aria-hidden="true"><use href="#i-building"/></svg> Eignir í þjónustu <small>Sýnidæmi</small></div>
-            <fieldset>
-              <legend>Veldu eign til að skoða</legend>
-              <input class="vh" type="radio" id="eign-1" name="daemi-eign" aria-controls="yfirlit-1" checked>
-              <label for="eign-1">Skrifstofuhús</label>
-              <input class="vh" type="radio" id="eign-2" name="daemi-eign" aria-controls="yfirlit-2">
-              <label for="eign-2">Fjölbýli</label>
-              <input class="vh" type="radio" id="eign-3" name="daemi-eign" aria-controls="yfirlit-3">
-              <label for="eign-3">Vöruhús</label>
-              <div class="property" id="yfirlit-1">
-                <div class="property-cover"><img src="img/skrifstofuhus.webp" width="440" height="291" loading="lazy" alt=""><strong>Skrifstofuhús</strong></div>
-                <table aria-label="Skoðanir – Skrifstofuhús">
-                  <thead><tr><th scope="col">Búnaður</th><th scope="col">Næsta skoðun</th><th scope="col">Staða</th></tr></thead>
-                  <tbody>
-                  <tr><th scope="row">Slökkvitæki<small>18 tæki</small></th><td>Mars</td><td><span class="state state--ok">Í skilum</span></td></tr>
-                  <tr><th scope="row">Brunaviðvörunar&shy;kerfi<small>64 einingar</small></th><td>Júní</td><td><span class="state state--ok">Í skilum</span></td></tr>
-                  <tr><th scope="row">Neyðarlýsing<small>22 ljós</small></th><td>Janúar</td><td><span class="state state--planned">Á dagskrá</span></td></tr>
-                  </tbody>
-                </table>
-                <details><summary><svg class="ic" aria-hidden="true"><use href="#i-report"/></svg><span>Ársskoðun slökkvitækja</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></summary><p>Öll 18 tækin voru skoðuð. Skipt var um eitt skilti við stigagang á annarri hæð.</p></details>
-              </div>
-              <div class="property" id="yfirlit-2">
-                <div class="property-cover"><img src="img/fjolbyli.webp" width="440" height="291" loading="lazy" alt=""><strong>Fjölbýli</strong></div>
-                <table aria-label="Skoðanir – Fjölbýli">
-                  <thead><tr><th scope="col">Búnaður</th><th scope="col">Næsta skoðun</th><th scope="col">Staða</th></tr></thead>
-                  <tbody>
-                  <tr><th scope="row">Brunaslöngur<small>6 kefli</small></th><td>Apríl</td><td><span class="state state--ok">Í skilum</span></td></tr>
-                  <tr><th scope="row">Stigleiðslur<small>4 úttök</small></th><td>Apríl</td><td><span class="state state--ok">Í skilum</span></td></tr>
-                  <tr><th scope="row">Reykskynjarar<small>12 skynjarar</small></th><td>Febrúar</td><td><span class="state state--planned">Á dagskrá</span></td></tr>
-                  </tbody>
-                </table>
-                <details><summary><svg class="ic" aria-hidden="true"><use href="#i-report"/></svg><span>Yfirferð stigleiðslu</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></summary><p>Inntak og fjögur úttök voru skoðuð. Merking við inntak var endurnýjuð.</p></details>
-              </div>
-              <div class="property" id="yfirlit-3">
-                <div class="property-cover"><img src="img/voruhus.webp" width="440" height="291" loading="lazy" alt=""><strong>Vöruhús</strong></div>
-                <table aria-label="Skoðanir – Vöruhús">
-                  <thead><tr><th scope="col">Búnaður</th><th scope="col">Næsta skoðun</th><th scope="col">Staða</th></tr></thead>
-                  <tbody>
-                  <tr><th scope="row">Slökkvitæki<small>26 tæki</small></th><td>Október</td><td><span class="state state--ok">Í skilum</span></td></tr>
-                  <tr><th scope="row">Brunaslöngur<small>8 kefli</small></th><td>Október</td><td><span class="state state--due">Úrbætur</span></td></tr>
-                  <tr><th scope="row">Brunaviðvörunar&shy;kerfi<small>91 eining</small></th><td>Maí</td><td><span class="state state--ok">Í skilum</span></td></tr>
-                  </tbody>
-                </table>
-                <details><summary><svg class="ic" aria-hidden="true"><use href="#i-report"/></svg><span>Skoðun brunaslangna</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></summary><p>Gera þarf aðgengi að slöngukefli við vörumóttöku greiðara. Önnur kefli voru án athugasemda.</p></details>
-              </div>
-            </fieldset>
           </div>
         </div>
       </div>
