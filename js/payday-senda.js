@@ -31,10 +31,11 @@
         + '#bh-payday-modal input[type=date]{width:100%;box-sizing:border-box;height:44px;padding:0 8px;border:1px solid var(--edge,#bbb);border-radius:7px;background:var(--input-bg,#f6f3ec);color:var(--ink,#111);font:inherit}'
         + '#bh-payday-modal .bp-skjal{display:flex;gap:10px;align-items:center;min-height:44px;border-top:1px solid var(--line,#ddd);cursor:pointer;overflow-wrap:anywhere}#bh-payday-modal .bp-skjal input{width:18px;height:18px;flex:none}'
         + '#bh-payday-modal .bp-v{border:1px solid var(--warn,#a65f00);border-radius:9px;padding:9px 12px;margin-top:8px}#bh-payday-modal .bp-tomt{color:var(--warn,#a65f00)}'
+        + '#bh-payday-modal summary{cursor:pointer;min-height:32px;line-height:32px;color:var(--muted,#666)}#bh-payday-modal .bp-texti{white-space:pre-line;border-left:3px solid var(--line-2,#ccc);padding-left:10px;overflow-wrap:anywhere}'
         + '#bh-payday-modal .bp-t{display:flex;flex-wrap:wrap;gap:9px}#bh-payday-modal button{flex:1 1 150px;min-height:46px;padding:8px 14px;border:1px solid var(--edge,#bbb);border-radius:8px;background:var(--card,#fff);color:var(--ink,#111);font:inherit;font-weight:700;cursor:pointer}'
         + '#bh-payday-modal button.bp-g{background:#26683f;border-color:#1e5c37;color:#fff}#bh-payday-modal button:disabled{opacity:.5;cursor:default}'
         + '</style><div class="bp-k" role="dialog" aria-modal="true" aria-label="Reikningur í Payday">'
-        + '<div class="bp-h"><h3>Reikningur í Payday</h3><small>' + esc(o.titill) + ' · ' + kr(o.upphaed) + '</small></div>'
+        + '<div class="bp-h"><h3>Reikningur í Payday</h3><small>' + esc(o.titill) + ' · <span class="bp-upph">' + kr(o.upphaed) + '</span></small></div>'
         + '<div class="bp-stada" style="min-height:74px" aria-live="polite">Athuga í Payday…</div>'
         + '<div class="bp-r"><label>Reikningsdagur<input type="date" name="dags"></label><label>Gjalddagi<input type="date" name="gjalddagi"></label><label>Eindagi<input type="date" name="eindagi"></label></div>'
         + '<div><b>Fylgiskjal</b>' + skjol + '</div>'
@@ -58,7 +59,12 @@
         if (j.error) return villa(j.error);
         svar = j;
         ['dags', 'gjalddagi', 'eindagi'].forEach(function (n) { if (!reitur(n).value) reitur(n).value = j[n]; });
-        stada.innerHTML = '<b>' + esc(j.greidandi) + '</b> · kt. ' + esc(j.kt.slice(0, 6) + '-' + j.kt.slice(6)) + '<br>' + kr(j.net) + ' án vsk · <b>' + kr(j.total) + '</b> með vsk<br>Tilvísun: ' + esc(j.tilvisun)
+        // Með geymslufé er reikningurinn lægri en drögin: hausinn má þá ekki standa með tölu draganna eina.
+        if (j.haldid) w.querySelector('.bp-upph').textContent = 'uppgjör ' + kr(j.drog_total) + ', reikningur ' + kr(j.total);
+        stada.innerHTML = '<b>' + esc(j.greidandi) + '</b> · kt. ' + esc(j.kt.slice(0, 6) + '-' + j.kt.slice(6)) + '<br>' + kr(j.net) + ' án vsk · <b>' + kr(j.total) + '</b> með vsk'
+          + (j.haldid ? '<br>Uppgjör ' + kr(j.drog_total) + ' að frádregnu ' + String(j.geymslufe_pct).replace('.', ',') + ' % geymslufé, ' + kr(j.haldid) : '')
+          + '<br>Tilvísun: ' + esc(j.tilvisun)
+          + (j.texti ? '<details' + (j.haldid ? ' open' : '') + '><summary>Texti á reikningnum</summary><div class="bp-texti">' + esc(j.lina) + '\n' + esc(j.texti) + '</div></details>' : '')
           + (j.vidvaranir || []).map(function (v) { return '<div class="bp-v">' + esc(v) + '</div>'; }).join('');
         w.querySelectorAll('[data-ham]').forEach(function (b) { b.disabled = b.getAttribute('data-ham') === 'krafa' && !!j.adeins_drog; });
       });

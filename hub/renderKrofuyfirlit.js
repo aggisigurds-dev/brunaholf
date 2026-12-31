@@ -901,7 +901,7 @@ async function renderKrofuyfirlit(t){
         ${false&&rv?wfBtn('rev','review','👔','Yfirferð','var(--blue-deep)',rvOn?'Taka úr yfirferð (afturkalla beiðni)':'Senda Efnislistann í yfirferð til yfirmanns (birtist í The Big Boss appinu)',rvOn):''}
         ${wfBtn('conf','confirm','✓','Staðfest','var(--green)',conf?'Staðfest — smelltu aftur til að af-staðfesta':'Staðfesta',conf)}
         ${withCap(wfBtn('send','send','📤',inv.sent?'Sent í bókun':'Senda í bókun','var(--green)',inv.sent?'Þegar sent í bókun':'Senda skjölin á bókarann — þú velur hvaða skjöl fara með',!!inv.sent), estCap)}
-        ${wfBtn('mark','sentmark','📨','Krafa send','var(--green)',sentMarked(inv)?('Krafa merkt send'+(inv.done_by?' af '+esc(inv.done_by):'')+(inv.done_at?' '+fmtDate(inv.done_at):'')+' — smelltu til að afmerkja (vistast fyrir allar tölvur)'):(String(inv.inv_key).startsWith('draftinv|')?'Stofna drög í Payday, senda kröfu eða merkja aðeins að hún sé send':'Merkja að krafan sé send — verður grænt og vistast fyrir allar tölvur'),sentMarked(inv))}
+        ${wfBtn('mark','sentmark','📨',!sentMarked(inv)&&String(inv.inv_key).startsWith('draftinv|')?'Senda í Payday':'Krafa send','var(--green)',sentMarked(inv)?('Krafa merkt send'+(inv.done_by?' af '+esc(inv.done_by):'')+(inv.done_at?' '+fmtDate(inv.done_at):'')+' — smelltu til að afmerkja (vistast fyrir allar tölvur)'):(String(inv.inv_key).startsWith('draftinv|')?'Stofna drög í Payday, senda kröfu eða merkja aðeins að hún sé send':'Merkja að krafan sé send — verður grænt og vistast fyrir allar tölvur'),sentMarked(inv))}
       </span>
       ${rvHtml}
     </span>`;

@@ -27,9 +27,9 @@ globalThis.fetch = async (input, init = {}) => {
       const data = JSON.parse(form ? init.body.get('data') : init.body);
       const hegdun = PD.svor.shift() || 'ok';
       KOLL.push({ data, skjal: form ? Buffer.from(await init.body.get('attachment1').arrayBuffer()) : null });
-      if (hegdun === 'slitnar') { PD.invoices.push({ id: 'ny', number: 500, status: data.status, reference: data.reference, invoiceDate: data.invoiceDate, amountIncludingVat: 124000, customer: { ssn: KT } }); throw new Error('socket hang up'); }
+      if (hegdun === 'slitnar') { PD.invoices.push({ id: 'ny', number: 500, status: data.status, reference: data.reference, invoiceDate: data.invoiceDate, amountIncludingVat: Math.round(data.lines[0].unitPriceExcludingVat * 1.24), customer: { ssn: KT } }); throw new Error('socket hang up'); }
       if (hegdun === 'xml') return svar({ message: 'Customer does not accept electronic invoices' }, 400);
-      const ny = { id: 'ny', number: data.status === 'DRAFT' ? null : 500, status: data.status, reference: data.reference, amountIncludingVat: 124000, customer: { ssn: KT } };
+      const ny = { id: 'ny', number: data.status === 'DRAFT' ? null : 500, status: data.status, reference: data.reference, amountIncludingVat: Math.round(data.lines[0].unitPriceExcludingVat * 1.24), customer: { ssn: KT } };
       PD.invoices.push(ny);
       return svar(ny);
     }
@@ -177,8 +177,10 @@ test('drögin sjálf stöðva: breytt upphæð, ósamræmi í vsk, tvær kennit�
   assert.equal(await breyta({ merged_into: '2026-11' }), 'stada');
   DB.customer_worksite_map = [{ worksite_name: 'Prufugata 1', kt_greidanda: '222222-2229' }];
   assert.equal(await breyta({}), 'kt');
-  DB.customer_worksite_map = [{ worksite_name: 'Prufugata 1', kt_greidanda: '111111-1119', retention_pct: 5 }];
-  assert.equal(await breyta({}), 'geymslufe');
+  DB.customer_worksite_map = [{ worksite_name: 'Prufugata 1', kt_greidanda: '111111-1119', retention_pct: 15 }];
+  assert.equal(await breyta({}), 'geymslufe', 'óvenjulegt hlutfall er ekki reiknað');
+  DB.customer_worksite_map = [5, 10].map((p) => ({ worksite_name: 'Prufugata 1', kt_greidanda: '111111-1119', retention_pct: p }));
+  assert.equal(await breyta({}), 'geymslufe', 'tvö hlutföll');
   assert.equal(KOLL.length, 0);
 });
 
@@ -243,4 +245,67 @@ test('dagsetningar: mánaðarlok verksins, aldrei gjalddagi í fortíð; röng r
   assert.equal((await kalla({ ...STOFNA, eindagi: '2099-12-01' })).status, 400);
   assert.equal((await kalla({ ...STOFNA, dags: '2099-02-31' })).status, 400);
   assert.equal((await kalla({ ...STOFNA, dags: '2026-11-30' })).status, 400, 'á undan verkinu');
+});
+
+// ── Geymslufé (31.12.2026, Landspítalinn) ──
+const NL = 'draftinv|Landsspitalinn|2026-12';
+const nlsh = (kort = [{ worksite_name: 'Landsspitalinn', kt_greidanda: '111111-1119', tilvisun: 'Landsspítalinn', retention_pct: 5 }]) => {
+  Object.assign(DB.invoice_drafts[0], { worksite_name: 'Landsspitalinn', net_an_vsk: 3078738, total_m_vsk: 3817635 });
+  DB.krofur_yfirlit_meta[0].inv_key = NL;
+  DB.customer_worksite_map = kort;
+  DB.efnislisti_documents.forEach((x) => { x.worksite_name = 'Landsspitalinn'; });
+};
+const NK = { inv_key: NL, upphaed: 3817635 };
+
+test('geymslufé: reikningsupphæðin er sú sama upp á krónu og bókarinn gaf út fjóra síðustu mánuði', () => {
+  for (const [drog, haldid, reikn, net] of [[6435896, 321795, 6114101, 4930727], [3827435, 191372, 3636063, 2932309], [5006681, 250334, 4756347, 3835764], [7628263, 381413, 7246850, 5844234]]) {
+    assert.deepEqual(F.reikningsupphaed({ net: 0, total: drog }, 5), { net, total: reikn, drog_total: drog, haldid, pct: 5 });
+  }
+});
+
+test('geymslufé: athuga sýnir reikninginn og textann; krafan ber 95 %, tilvísun og reikningsdæmið', async () => {
+  nlsh();
+  const a = await kalla({ ...NK, action: 'athuga' });
+  assert.equal(a.status, 200, a.error);
+  assert.deepEqual([a.drog_total, a.haldid, a.total, a.net, a.adeins_drog], [3817635, 190882, 3626753, 2924801, false]);
+  assert.equal(KOLL.length, 0);
+  const r = await kalla({ ...STOFNA, ...NK, ham: 'krafa' });
+  assert.equal(r.status, 200, r.error);
+  const { data } = KOLL[0];
+  assert.equal(data.reference, 'Landsspítalinn');
+  assert.deepEqual(data.lines, [{ description: 'Vinna', quantity: 1, unitPriceExcludingVat: 2924801, vatPercentage: 24, discountPercentage: 0 }]);
+  assert.equal(data.description, a.texti, 'glugginn sýndi nákvæmlega þann texta sem fór');
+  assert.match(data.description, /desember 2026\n5 % geymslufé .*\n3\.817\.635 - 190\.882 = 3\.626\.753 kr með vsk$/);
+  assert.equal(DB.krofur_yfirlit_meta[0].wf_state.payday.upphaed, 3626753);
+});
+
+test('geymslufé: bókarinn er búinn að skrá hvora upphæðina sem er: stöðvað', async () => {
+  for (const u of [3626753, 3817635]) {
+    nlsh(); PD.invoices = [{ id: 'g', number: 410, status: 'SENT', reference: 'annað', amountIncludingVat: u, customer: { ssn: KT } }];
+    const r = await kalla({ ...STOFNA, ...NK });
+    assert.equal(r.gate, 'til'); assert.match(r.error, /^Reikningur á sama greiðanda.*R-410/);
+  }
+  assert.equal(KOLL.length, 0);
+});
+
+test('geymslufé: óvíst svar og ný tilraun finnur 95 % reikninginn og stofnar ekki annan', async () => {
+  nlsh(); PD.svor = ['slitnar'];
+  assert.equal((await kalla({ ...STOFNA, ...NK, ham: 'krafa' })).gate, 'ovist');
+  assert.equal(DB.krofur_yfirlit_meta[0].wf_state.payday_tilraun.upphaed, 3626753);
+  DB.app_kv.find((x) => x.key === 'payday_senda|7').updated_at = '2020-01-01T00:00:00.000Z';
+  const r = await kalla({ ...STOFNA, ...NK, ham: 'krafa' });
+  assert.equal(r.var_til, true, r.error);
+  assert.equal(KOLL.length, 1);
+});
+
+test('geymslufé: síðasti reikningur 95 % leyfir kröfu, annað hlutfall aðeins drög; óskráð á Landspítala stöðvar allt', async () => {
+  nlsh();
+  DB.invoice_drafts.push({ id: 5, worksite_name: 'Landsspitalinn', work_month: '2026-11', merged_into: null, total_m_vsk: 7628263, payday_invoice_id: 77 });
+  DB.invoices = [{ id: 77, tilvisun: '403', upphaed_total: 7246850 }];
+  assert.equal((await kalla({ ...NK, action: 'athuga' })).adeins_drog, false);
+  DB.invoices[0].upphaed_total = 7628263;
+  assert.match((await kalla({ ...STOFNA, ...NK, ham: 'krafa' })).error, /100 % af drögunum, en skráð geymslufé er 5 %/);
+  nlsh([]);
+  assert.equal((await kalla({ ...STOFNA, ...NK })).gate, 'geymslufe');
+  assert.equal(KOLL.length, 0);
 });

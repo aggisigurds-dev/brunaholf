@@ -70,7 +70,7 @@ Verkið er talið á TVO vegu. Ruglaðu þeim aldrei saman og segðu alltaf hvor
   af sjálfu sér, því staðan núna er talin upp á nýtt (leiðrétt 24.12.2026: hér stóð „kemur hvergi fram sjálfkrafa: hækka þarf lokatölu í
   næsta opna mánuði með hendi“). Mælt 24.12.2026: 15 mánuðir, 2025-09 til 2026-11, allir frosnir (nóvember 16.12.2026). (leiðrétt
   24.12.2026: hér stóðu 14 mánuðir og samtala í krónum; hún er `sum(upphaed_man)`, m. vsk og FYRIR 5 % geymslufé)
-- **5 % geymslufé** dregst frá í Payday, ALDREI í drögum: reikningur = Efnislisti × 0,95.
+- **5 % geymslufé** dregst frá í Payday, ALDREI í drögum: reikningur = Efnislisti × 0,95. Síðan 31.12.2026 gerir „Senda í Payday“ í Kröfu yfirliti það sjálft (`payday-senda.js`, `retention_pct` á verkstaðnum).
   Uppsafnað öryggisfé stendur efst í Mánaðarlokaskýrslunni (`netlify/functions/_nlsh-oryggisfe.js`: sendur efnislisti −
   paraður Payday-reikningur per mánuð; mánuður sem parast ekki er ómældur, aldrei 0).
 - **Efnislisti NLSH** = sama glugginn og PDF-ið sem fer til ÞG (skill `gata-manadarlok`). Dálkurinn „Stakar“ í Samtals blandar götum og

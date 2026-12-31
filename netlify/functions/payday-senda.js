@@ -13,13 +13,18 @@
 // TVÍRUKKUN er hættan: bókarinn getur verið búinn að skrá sama mánuð. Því er (1) drögin tekin frá í app_kv (einkvæmur lykill),
 // (2) gáð BEINT í Payday að sama greiðanda og sömu upphæð frá upphafi verkmánaðar, og (3) óvíst svar (tenging slitnar, 5xx)
 // losar ekki frátektina, svo næsta tilraun gáir fyrst. Náist ekki að gá fer ekkert.
+//
+// GEYMSLUFÉ (31.12.2026, Landspítalinn): sé hlutfall skráð á verkstaðinn (customer_worksite_map.retention_pct) er það dregið frá
+// drögunum og reikningurinn er mismunurinn, eins og bókarinn gerði (R-370, 376, 388, 403). Drögin sjálf breytast ekki. Eftir
+// undirbua() eru `net` og `total` upphæð REIKNINGSINS; `drog_total` er upphæð draganna. Óskráð geymslufé stöðvar kröfu (haldidEftir).
 'use strict';
 const pull = require('./payday-pull.js');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const FRATEKT_MS = 3 * 60 * 1000;
-const LINA = 'Útseld vinna og efni';
+const LINA = 'Útseld vinna og efni', LINA_GEYMSLUFE = 'Vinna';   // hvor um sig eins og bókarinn skrifar hana
+const MANUDIR = ['janúar', 'febrúar', 'mars', 'apríl', 'maí', 'júní', 'júlí', 'ágúst', 'september', 'október', 'nóvember', 'desember'];
 
 class Villa extends Error { constructor(status, message, gate) { super(message); this.status = status; this.gate = gate; } }
 const tolur = (s) => String(s == null ? '' : s).replace(/\D/g, '');
@@ -65,8 +70,9 @@ function metaDrog({ d, meta, kort, upphaed, kt }) {
   if (d.payday_invoice_id != null) throw new Villa(409, 'Drögin hanga þegar á Payday-reikningi', 'tengt');
   if (d.merged_into || ['void', 'skipped', 'merged', 'invoiced'].includes(String(d.status || ''))) throw new Villa(409, 'Þetta eru ekki opin drög (sameinuð, felld eða þegar reikningsfærð)', 'stada');
   if (meta && (meta.paid || meta.done)) throw new Villa(409, 'Röðin er þegar merkt ' + (meta.paid ? 'greidd' : 'send'), 'stada');
-  if (/landssp[ií]tal|landsspital|nlsh/i.test(d.worksite_name) || (kort || []).some((k) => Number(k.retention_pct) > 0)) {
-    throw new Villa(409, 'Geymslufé dregst af þessu verki, svo upphæð draganna er ekki reikningsupphæðin. Reikninginn þarf að gera í Payday.', 'geymslufe');
+  const pct = [...new Set((kort || []).map((k) => Number(k.retention_pct) || 0).filter((x) => x > 0))];
+  if (pct.length > 1 || pct[0] > 10 || (!pct.length && /landssp[ií]tal|nlsh/i.test(d.worksite_name))) {
+    throw new Villa(409, 'Geymslufé dregst af þessu verki en hlutfallið er ' + (pct.length ? 'óljóst (' + pct.join(' og ') + ' %)' : 'ekki skráð') + '. Reikninginn þarf að gera í Payday.', 'geymslufe');
   }
   const net = Math.round((Number(d.net_an_vsk) || 0) * 100) / 100, total = Math.round(Number(d.total_m_vsk) || 0);
   if (!(net > 0) || !(total > 0)) throw new Villa(409, 'Drögin bera enga upphæð', 'upphaed');
@@ -76,7 +82,15 @@ function metaDrog({ d, meta, kort, upphaed, kt }) {
   const kts = [...new Set([tolur(d.kennitala), ...(kort || []).map((k) => tolur(k.kt_greidanda))].filter((x) => x.length === 10))];
   if (!kts.length) throw new Villa(409, 'Kennitölu greiðanda vantar. Settu hana á með ✎ Greiðandi.', 'kt');
   if (kts.length > 1 || (tolur(kt) && tolur(kt) !== kts[0])) throw new Villa(409, 'Drögin og verkstaðurinn bera ekki sömu kennitölu greiðanda. Lagaðu hana með ✎ Greiðandi.', 'kt');
-  return { net, total, kt: kts[0] };
+  return { ...reikningsupphaed({ net, total }, pct[0] || 0), kt: kts[0] };
+}
+
+/** Drög → upphæð reiknings. Haldið er eftir af heildinni með vsk og hún ræður: net er leitt af henni. */
+function reikningsupphaed({ net, total }, pct) {
+  if (!pct) return { net, total, drog_total: total, haldid: 0, pct: 0 };
+  const haldid = Math.round(total * pct / 100), upph = total - haldid, n = Math.round(upph / 1.24);
+  if (Math.abs(n * 1.24 - upph) > 1) throw new Villa(409, 'Reikningsupphæðin stemmir ekki eftir geymslufé', 'upphaed');
+  return { net: n, total: upph, drog_total: total, haldid, pct };
 }
 
 const norm = (s) => String(s || '').normalize('NFC').toLowerCase().replace(/\s+/g, '');
@@ -93,18 +107,26 @@ function finnaTvitak(listi, { kt, upphaedir, tilvisun, worksite }) {
 /** Mánuðirnir sem drögin ná yfir (samreikningur ber upprunamánuðina í merged_from). */
 const manudirDraga = (d) => [...new Set([d.work_month, ...(Array.isArray(d.merged_from) ? d.merged_from : []).map((x) => x && x.work_month)].filter((m) => /^\d{4}-\d{2}$/.test(String(m || ''))))].sort();
 
-function smidaReikning({ net, vidskiptavinur, tilvisun, worksite, ham, dags, gjalddagi, eindagi }) {
+/** Textinn á reikningnum. Glugginn sýnir hann óbreyttan áður en ýtt er. */
+function texti({ tilvisun, worksite, total, drog_total, haldid, pct, manudir }) {
+  if (!haldid) return 'Sjá sundurliðun í fylgiskjölum\nVegna ' + [tilvisun, worksite].filter((x, i, a) => x && a.indexOf(x) === i).join(', ');
+  const t = (n) => kr(n).replace(' kr', ''), m = manudir.map((x) => MANUDIR[Number(x.slice(5)) - 1] + ' ' + x.slice(0, 4)).join(', ');
+  return `Sjá sundurliðun í fylgiskjölum\nVegna ${tilvisun || worksite}, ${m}\n${String(pct).replace('.', ',')} % geymslufé dregst frá uppgjörinu:\n${t(drog_total)} - ${t(haldid)} = ${kr(total)} með vsk`;
+}
+
+function smidaReikning(u) {
+  const { net, vidskiptavinur, tilvisun, worksite, ham, dags, gjalddagi, eindagi } = u;
   const krafa = ham === 'krafa';
   return {
     customer: { id: vidskiptavinur.id },
-    description: 'Sjá sundurliðun í fylgiskjölum\nVegna ' + [tilvisun, worksite].filter((x, i, a) => x && a.indexOf(x) === i).join(', '),
+    description: texti(u),
     reference: tilvisun || worksite,
     invoiceDate: dags, dueDate: gjalddagi, finalDueDate: eindagi, currencyCode: 'ISK',
     status: krafa ? 'SENT' : 'DRAFT',
     createClaim: true,
     createElectronicInvoice: krafa && vidskiptavinur.rafraent,
     sendEmail: krafa && !!vidskiptavinur.netfang,
-    lines: [{ description: LINA, quantity: 1, unitPriceExcludingVat: net, vatPercentage: 24, discountPercentage: 0 }],
+    lines: [{ description: u.haldid ? LINA_GEYMSLUFE : LINA, quantity: 1, unitPriceExcludingVat: net, vatPercentage: 24, discountPercentage: 0 }],
   };
 }
 
@@ -150,9 +172,9 @@ async function undirbua(body) {
     sb(`customer_worksite_map?worksite_name=eq.${e(worksite)}&select=kt_greidanda,tilvisun,retention_pct`),
   ]);
   if (!d) throw new Villa(404, `Drög finnast ekki: ${worksite} ${month}`);
-  const { net, total, kt } = metaDrog({ d, meta, kort, upphaed: body.upphaed, kt: body.kt });
+  const upph = metaDrog({ d, meta, kort, upphaed: body.upphaed, kt: body.kt });
   const tilvisun = String(d.tilvisun || '').trim() || String(((kort || []).find((k) => k.tilvisun) || {}).tilvisun || '').trim() || null;
-  return { d, meta: meta || null, worksite, month, net, total, kt, tilvisun, manudir: manudirDraga(d) };
+  return { d, meta: meta || null, worksite, month, ...upph, tilvisun, manudir: manudirDraga(d) };
 }
 
 /** Er reikningurinn þegar til? Spyr Payday sjálft, ekki spegilinn. Skilar { skyldir, fyrri }; fyrri = reikningur úr eigin
@@ -184,30 +206,35 @@ async function gaIPayday(u) {
     if (fyrri && norm(fyrri.reference) === norm(tilraun.tilvisun)) return { skyldir: [], fyrri };
   }
   const hlutar = (Array.isArray(u.d.merged_from) ? u.d.merged_from : []).map((x) => Number(x && x.total_m_vsk)).filter((x) => x > 0);
-  const t = finnaTvitak(listi, { ...u, upphaedir: [u.total, ...hlutar] });
+  // Með geymslufé gæti bókarinn hafa skrifað hvora upphæðina sem er, fyrir frádrátt eða eftir.
+  const eftirHald = u.pct ? hlutar.map((x) => x - Math.round(x * u.pct / 100)) : [];
+  const t = finnaTvitak(listi, { ...u, upphaedir: [u.total, u.drog_total, ...hlutar, ...eftirHald] });
   if (t.sami) {
-    const hluti = Math.abs(Number(t.sami.amountIncludingVat) - u.total) > 2;
+    const hluti = [u.total, u.drog_total].every((x) => Math.abs(Number(t.sami.amountIncludingVat) - x) > 2);
     throw new Villa(409, `${hluti ? 'Einn mánuður samreikningsins' : 'Reikningur á sama greiðanda og sömu upphæð'} er þegar til í Payday: ${heitiReiknings(t.sami)}. Ekkert var stofnað.`, 'til');
   }
   return { skyldir: t.skyldir, fyrri: null };
 }
 
-/** Var síðasti reikningur verksins lægri en drögin hans? Þá er haldið eftir af verkinu (Tindasel 90 %) þótt það sé óskráð. */
-async function haldidEftir(worksite) {
+/** Var síðasti reikningur verksins lægri en drögin hans? Þá er haldið eftir af verkinu (Tindasel 90 %) þótt það sé óskráð.
+ *  Sé geymslufé skráð (pct) á hann að hafa verið nákvæmlega svo mikið lægri; annað hlutfall er spurning, ekki krafa. */
+async function haldidEftir(worksite, pct) {
   const drog = await sb(`invoice_drafts?worksite_name=eq.${encodeURIComponent(worksite)}&payday_invoice_id=not.is.null&merged_into=is.null&total_m_vsk=gt.0&select=payday_invoice_id,total_m_vsk,work_month&order=work_month.desc`);
   if (!drog || !drog.length) return null;
   const id = drog[0].payday_invoice_id;
   const [i] = await sb(`invoices?id=eq.${encodeURIComponent(id)}&select=tilvisun,upphaed_total`);
   const summa = drog.filter((x) => x.payday_invoice_id === id).reduce((t, x) => t + Number(x.total_m_vsk), 0);
   const hlutfall = i ? Number(i.upphaed_total) / summa : 1;
-  return hlutfall > 0 && hlutfall < 0.98 ? `Síðasti reikningur verksins (R-${i.tilvisun}) var ${Math.round(hlutfall * 100)} % af drögunum. Er haldið eftir af þessu verki?` : null;
+  const segja = `Síðasti reikningur verksins (R-${i ? i.tilvisun : ''}) var ${Math.round(hlutfall * 100)} % af drögunum`;
+  if (pct) return Math.abs(hlutfall - (1 - pct / 100)) > 0.005 ? `${segja}, en skráð geymslufé er ${pct} %. Hvort er rétt?` : null;
+  return hlutfall > 0 && hlutfall < 0.98 ? `${segja}. Er haldið eftir af þessu verki?` : null;
 }
 
 const heitiReiknings = (i) => (i.number ? 'R-' + i.number : 'drög') + (/^draft/i.test(String(i.status || '')) ? ' (ósent)' : '');
 
 async function athuga(body) {
   const u = await undirbua(body);
-  const [vidskiptavinur, { skyldir, fyrri }, eftir] = await Promise.all([finnaVidskiptavin(u.kt), gaIPayday(u), haldidEftir(u.worksite)]);
+  const [vidskiptavinur, { skyldir, fyrri }, eftir] = await Promise.all([finnaVidskiptavin(u.kt), gaIPayday(u), haldidEftir(u.worksite, u.pct)]);
   const vidvaranir = [];
   if (fyrri) vidvaranir.push(`Fyrri tilraun tókst: ${heitiReiknings(fyrri)} er í Payday (${kr(fyrri.amountIncludingVat)}). Ýttu á annan hvorn takkann til að merkja röðina; ekkert nýtt verður stofnað.`);
   if (eftir) vidvaranir.push(eftir + ' Héðan er aðeins hægt að stofna drög.');
@@ -217,7 +244,8 @@ async function athuga(body) {
   if (!vidskiptavinur) vidvaranir.push('Greiðandinn er ekki til í Payday og verður stofnaður.');
   if (!(vidskiptavinur ? vidskiptavinur.netfang : u.d.netfang)) vidvaranir.push('Ekkert netfang er skráð: krafan færi í bankann en enginn póstur með reikningnum.');
   return {
-    ok: true, greidandi: (vidskiptavinur && vidskiptavinur.nafn) || u.d.customer_name, kt: u.kt, net: u.net, total: u.total,
+    ok: true, greidandi: (vidskiptavinur && vidskiptavinur.nafn) || u.d.customer_name, kt: u.kt, net: u.net, total: u.total, drog_total: u.drog_total, haldid: u.haldid, geymslufe_pct: u.pct,
+    lina: u.haldid ? LINA_GEYMSLUFE : LINA, texti: texti(u),
     tilvisun: u.tilvisun || u.worksite, netfang: vidskiptavinur ? vidskiptavinur.netfang : String(u.d.netfang || ''), rafraent: !!(vidskiptavinur && vidskiptavinur.rafraent),
     vidvaranir, sed: skyldir.map((i) => i.id), adeins_drog: !!eftir, ...dagsetningar(u.month, new Date().toISOString().slice(0, 10)),
   };
@@ -321,7 +349,7 @@ async function stofna(body) {
     const sed = new Set((Array.isArray(body.sed) ? body.sed : []).map(String));
     const nyr = skyldir.find((i) => !sed.has(String(i.id)));
     if (nyr) throw new Villa(409, `Í Payday er kominn reikningur sem þú hefur ekki séð: ${heitiReiknings(nyr)}, ${kr(nyr.amountIncludingVat)}. Lokaðu glugganum og opnaðu hann aftur.`, 'skyldir');
-    if (ham === 'krafa') { const eftir = await haldidEftir(u.worksite); if (eftir) throw new Villa(409, eftir + ' Stofnaðu drög og lagaðu upphæðina í Payday.', 'geymslufe'); }
+    if (ham === 'krafa') { const eftir = await haldidEftir(u.worksite, u.pct); if (eftir) throw new Villa(409, eftir + ' Stofnaðu drög og lagaðu upphæðina í Payday.', 'geymslufe'); }
     const fylgiskjal = await saekjaFylgiskjal(u, idar);
     const vidskiptavinur = (await finnaVidskiptavin(u.kt)) || (await stofnaVidskiptavin(u.kt, u.d));
     const reikningur = smidaReikning({ ...u, vidskiptavinur, ham, dags, gjalddagi, eindagi });
@@ -365,6 +393,7 @@ exports.handler = async (event) => {
   } catch (e) { return svar(e.status || 502, { error: String(e.message || e).slice(0, 500), gate: e.gate || null }); }
 };
 exports.dagsetningar = dagsetningar;
+exports.reikningsupphaed = reikningsupphaed;
 
 // ── Vörður: STRANGT. Fallið stofnar reikninga, svo óinnskráður fær 401 (sjá _vord.js) ──
 { const _V = require('./_vord'); exports._innra = exports.handler; exports.handler = _V.vafinn(exports.handler, { fall: 'payday-senda', krefst: true }); }
