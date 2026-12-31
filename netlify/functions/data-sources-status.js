@@ -15,6 +15,8 @@
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
+const { redderStada } = require('./_redderstada');
+
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return resp(204, '', cors());
   if (!SUPABASE_URL || !SUPABASE_KEY) return json(500, { error: 'Supabase env missing' });
@@ -206,6 +208,13 @@ exports.handler = async (event) => {
   // ekki aðeins nýjasti innlesni reikningur — annars sýndi hubbinn „sótt 16/10" þótt lesarinn keyrði á 30 mín fresti.
   const rdRun = await get('automation_runs?job_name=eq.redder-bridge&status=eq.success&select=finished_at&order=finished_at.desc.nullslast&limit=1').catch(() => null);
   const rdTs = [rdLatest?.[0]?.imported_at, rdRun?.[0]?.finished_at].filter(Boolean).sort().pop() || null;
+  // 31.12.2026: Redder er borinn við póstinn, ekki dæmdur eftir aldri nýjasta reikningsins (_redderstada.js).
+  const rdFra = new Date(now - 45 * 86400000).toISOString();
+  const [rdPostar, rdInni] = await Promise.all([
+    get(`email_digest?sender_email=ilike.*@redder.is&subject=ilike.${encodeURIComponent('Sölureikningur*')}&received_at=gte.${rdFra}&select=subject,received_at&limit=500`),
+    get(`redder_invoices?dagsetning=gte.${new Date(now - 75 * 86400000).toISOString().slice(0, 10)}&select=invoice_nr&limit=1000`),
+  ]);
+  const rdStada = redderStada({ postar: rdPostar, reikningar: rdInni, aldurLesara: ageDays(rdTs), aldurReiknings: ageDays(rdReal), statusFor, nu: now });
   const edTs = edLatest?.[0]?.received_at;
   const edReal = edTs; // for email the received_at IS the real data date
 
@@ -293,11 +302,11 @@ exports.handler = async (event) => {
     },
     {
       key: 'redder', label: 'Redder efnisreikningar',
-      file_hint: 'Reikningur-NNNNNN.PDF (Drive)',
+      file_hint: rdStada.olesnir && rdStada.olesnir.length ? `ólesið í pósti: ${rdStada.olesnir.slice(0, 5).join(', ')}` : 'Reikningur-NNNNNN.PDF (Drive)',
       icon: '📦',
       last_import: rdTs, newest_real: rdReal,
-      age_days: ageDays(rdReal), status: statusFor(ageDays(rdReal)),
-      count: rdCount, details: null,
+      age_days: ageDays(rdReal), status: rdStada.status,
+      count: rdCount, details: rdStada.olesnir && !rdStada.olesnir.length ? 'Allir reikningar úr pósti síðustu 45 daga eru inni' : null,
     },
     {
       key: 'email', label: 'Email digest',
