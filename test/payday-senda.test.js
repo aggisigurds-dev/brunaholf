@@ -240,8 +240,8 @@ test('neyðarrofi varðarins lokar fallinu í stað þess að opna það', async
 });
 
 test('dagsetningar: mánaðarlok verksins, aldrei gjalddagi í fortíð; röng röð stöðvuð', async () => {
-  assert.deepEqual(F.dagsetningar('2026-12', '2026-12-30'), { dags: '2026-12-31', gjalddagi: '2026-12-31', eindagi: '2027-01-15' });
-  assert.deepEqual(F.dagsetningar('2026-11', '2026-12-30'), { dags: '2026-11-30', gjalddagi: '2026-12-30', eindagi: '2027-01-14' });
+  assert.deepEqual(F.dagsetningar('2026-12', '2026-12-30'), { dags: '2026-12-31', gjalddagi: '2027-01-07', eindagi: '2027-01-10' });
+  assert.deepEqual(F.dagsetningar('2026-11', '2026-12-30'), { dags: '2026-11-30', gjalddagi: '2027-01-06', eindagi: '2027-01-09' });
   const sk = { gjalddagi_dagur: 20, eindagi_dagar: 3 };
   assert.deepEqual(F.dagsetningar('2026-12', '2026-12-31', sk), { dags: '2026-12-31', gjalddagi: '2027-01-20', eindagi: '2027-01-23' });
   assert.deepEqual(F.dagsetningar('2027-01', '2027-02-02', sk), { dags: '2027-01-31', gjalddagi: '2027-02-20', eindagi: '2027-02-23' });

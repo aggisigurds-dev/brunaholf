@@ -59,13 +59,14 @@ function lesaLykil(lykill) {
 }
 
 // Hrein föll (prófuð sér) ────────────────────────────────────────────────────────────────────────────────────────────
-/** Skilmálar verkstaðarins (customer_worksite_map): gjalddagi_dagur = dagur í mánuðinum á eftir verkinu, eindagi_dagar = dagar þar
+/** Almenna reglan (Agnar 31.12.2026): gjalddagi 7 dögum eftir reikningsdag eða sendingu, hvort sem er síðar, og eindagi 3 dögum þar á eftir.
+ *  Skilmálar verkstaðarins (customer_worksite_map): gjalddagi_dagur = dagur í mánuðinum á eftir verkinu, eindagi_dagar = dagar þar
  *  á eftir. Landspítalinn er 20. og 3 (Agnar 31.12.2026). Sé sá dagur liðinn gildir dagurinn í dag. */
 function dagsetningar(month, idag, { gjalddagi_dagur: dagurinn, eindagi_dagar: dagar } = {}) {
   const dags = manadarlok(month);
-  const skrad = dagurinn ? baetaDogum(dags, Number(dagurinn)) : dags;
+  const skrad = dagurinn ? baetaDogum(dags, Number(dagurinn)) : baetaDogum(dags > idag ? dags : idag, 7);
   const gjalddagi = skrad > idag ? skrad : idag;
-  return { dags, gjalddagi, eindagi: baetaDogum(gjalddagi, dagar == null ? 15 : Number(dagar)) };
+  return { dags, gjalddagi, eindagi: baetaDogum(gjalddagi, dagar == null ? 3 : Number(dagar)) };
 }
 
 /** Hvað stöðvar drögin, áður en Payday er spurt. Skilar kt greiðanda. */
