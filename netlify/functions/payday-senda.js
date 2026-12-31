@@ -59,10 +59,13 @@ function lesaLykil(lykill) {
 }
 
 // Hrein föll (prófuð sér) ────────────────────────────────────────────────────────────────────────────────────────────
-function dagsetningar(month, idag) {
+/** Skilmálar verkstaðarins (customer_worksite_map): gjalddagi_dagur = dagur í mánuðinum á eftir verkinu, eindagi_dagar = dagar þar
+ *  á eftir. Landspítalinn er 20. og 3 (Agnar 31.12.2026). Sé sá dagur liðinn gildir dagurinn í dag. */
+function dagsetningar(month, idag, { gjalddagi_dagur: dagurinn, eindagi_dagar: dagar } = {}) {
   const dags = manadarlok(month);
-  const gjalddagi = dags > idag ? dags : idag;
-  return { dags, gjalddagi, eindagi: baetaDogum(gjalddagi, 15) };
+  const skrad = dagurinn ? baetaDogum(dags, Number(dagurinn)) : dags;
+  const gjalddagi = skrad > idag ? skrad : idag;
+  return { dags, gjalddagi, eindagi: baetaDogum(gjalddagi, dagar == null ? 15 : Number(dagar)) };
 }
 
 /** Hvað stöðvar drögin, áður en Payday er spurt. Skilar kt greiðanda. */
@@ -169,12 +172,12 @@ async function undirbua(body) {
   const [[d], [meta], kort] = await Promise.all([
     sb(`invoice_drafts?worksite_name=eq.${e(worksite)}&work_month=eq.${e(month)}&select=*`),
     sb(`krofur_yfirlit_meta?inv_key=eq.${e(body.inv_key)}&select=*`),
-    sb(`customer_worksite_map?worksite_name=eq.${e(worksite)}&select=kt_greidanda,tilvisun,retention_pct`),
+    sb(`customer_worksite_map?worksite_name=eq.${e(worksite)}&select=kt_greidanda,tilvisun,retention_pct,gjalddagi_dagur,eindagi_dagar`),
   ]);
   if (!d) throw new Villa(404, `Drög finnast ekki: ${worksite} ${month}`);
   const upph = metaDrog({ d, meta, kort, upphaed: body.upphaed, kt: body.kt });
   const tilvisun = String(d.tilvisun || '').trim() || String(((kort || []).find((k) => k.tilvisun) || {}).tilvisun || '').trim() || null;
-  return { d, meta: meta || null, worksite, month, ...upph, tilvisun, manudir: manudirDraga(d) };
+  return { d, meta: meta || null, worksite, month, ...upph, tilvisun, skilmalar: (kort || []).find((k) => k.gjalddagi_dagur) || {}, manudir: manudirDraga(d) };
 }
 
 /** Er reikningurinn þegar til? Spyr Payday sjálft, ekki spegilinn. Skilar { skyldir, fyrri }; fyrri = reikningur úr eigin
@@ -247,7 +250,7 @@ async function athuga(body) {
     ok: true, greidandi: (vidskiptavinur && vidskiptavinur.nafn) || u.d.customer_name, kt: u.kt, net: u.net, total: u.total, drog_total: u.drog_total, haldid: u.haldid, geymslufe_pct: u.pct,
     lina: u.haldid ? LINA_GEYMSLUFE : LINA, texti: texti(u),
     tilvisun: u.tilvisun || u.worksite, netfang: vidskiptavinur ? vidskiptavinur.netfang : String(u.d.netfang || ''), rafraent: !!(vidskiptavinur && vidskiptavinur.rafraent),
-    vidvaranir, sed: skyldir.map((i) => i.id), adeins_drog: !!eftir, ...dagsetningar(u.month, new Date().toISOString().slice(0, 10)),
+    vidvaranir, sed: skyldir.map((i) => i.id), adeins_drog: !!eftir, ...dagsetningar(u.month, new Date().toISOString().slice(0, 10), u.skilmalar),
   };
 }
 
