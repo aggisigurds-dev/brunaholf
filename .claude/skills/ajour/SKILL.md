@@ -51,3 +51,6 @@ næstu umferð) og ræstu agentinn á meðan sem `general-purpose` með skrána 
 ## Mörk
 
 Ekkert er skrifað í Ajour sjálft og engu eytt úr `ajour_registrations`. Ekkert fer út úr húsi nema Agnar ýti.
+
+**Landspítalinn, talning í reikning (Agnar 31.12.2026):** heildarstaða hverrar stærðar núna − heildarstaðan á síðasta efnislista. Liður fer
+aldrei í mínus: hafi göt verið færð í annan flokk í Ajour er hann 0 þar til talan er unnin upp. Reglan í heild: `dr-house.md`.

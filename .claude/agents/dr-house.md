@@ -63,7 +63,7 @@ Verkið er talið á TVO vegu. Ruglaðu þeim aldrei saman og segðu alltaf hvor
 - **Nýr efnislisti = STAÐAN NÚNA − staðan á síðasta efnislista** (regla Agnars 04.12.2026), ekki lokanir Ajour per mánuð, því stærðum er
   breytt eftir á. Staðan núna = allt sem er klárað í Ajour í dag, líka án dagsetningar, + föst leiðrétting (`LEIDR`): 1.2 −35 og 3.1 bilið við
   síðustu vistun (`ajour_vid_vistun`). Lokanir dagsettar eftir mánaðamót teljast næsta mánuði. [C#3135]
-- **Lína lækkar aldrei:** sýni Ajour færri en síðasti listi stendur fyrri talan (Δ 0) og skorturinn vinnst upp áður en nýtt rukkast.
+- **Lína fer aldrei í mínus:** sýni Ajour færri en síðasti listi er liðurinn 0 þar til við vinnum okkur yfir þá tölu (Agnar 26.12 og 31.12.2026).
   Handslegin lægri tala gildir. [C#3144] (leiðrétt 24.12.2026: hér stóð „Mánaðaruppgjör = MISMUNUR: rukkað = lokastaða núna − lokastaða
   síðast“; gamla reglan gildir aðeins um opinn mánuð sem á sendan mánuð á eftir sér)
 - **Frosinn mánuður** (`nlsh_manadarlok.fryst_at`) er ALDREI endurreiknaður. Seinkomin flokkabreyting í Ajour kemur inn í næsta efnislista
@@ -112,10 +112,12 @@ og þess síðasta. Þetta er ÞÆR tölur sem verkkaupi sér um Brunahólf (15.
 ### D. Efnislisti desember 2026 — yfirferð 30.12.2026 (Dr. House + Jackie Chan, staðfest með SQL) [C#5660–5665]
 - **Tölurnar í glugganum stemma upp á krónu.** Verð/heild og Upphæð eru M. VSK, „Án vsk“ er heildin ÷ 1,24. Mismunurinn 581.482 á skjámynd 30.12. var VSK (596.131) − 3.1 (14.649), ekki villa (aðallotan ruglaði m. vsk og án vsk). Geymslufé 5 % er ekki í tölunni, Payday-reikningurinn er 95 %. [C#5661]
 - **Raunverulega villan: 56 göt endurflokkuð úr 2.2 í 2.1 eftir að þau voru rukkuð** (08.–22.12., allar Done í báðum flokkum, sannað með afritunum `public.backup_20261119e_skr_skraningar` og `innri.backup_20261226_skr_skraningar`).
-  Þær teljast nú nýjar á 2.1 (200.648 kr m. vsk í desember) á meðan 2.2 stendur í 309 vegna „aldrei í mínus“ (390.640 kr hanga þar umfram Ajour). Ákvörðun Agnars: láta standa, draga 56 frá 2.1 (og festa −56 í `LEIDR` svo það komi ekki aftur), eða kreditlína.
+  Þær teljast nú nýjar á 2.1 (200.648 kr m. vsk í desember) á meðan 2.2 stendur í 309 vegna „aldrei í mínus“ (390.640 kr hanga þar umfram Ajour). **Úrskurðað 31.12.2026: stendur svona.** 2.2 gefur 0 á hverjum lista þar til Ajour fer yfir 309. Ekkert er dregið frá 2.1, engin kreditlína og engin −56 í `LEIDR`.
   Raðnúmerin eru í C#5660. Endurflokkun endurdagsetur skráninguna í Ajour, svo „staðan núna − síðasti listi“ er rétta reglan, ekki mánuðir. [C#5660, C#5663]
 - **Júlí 2026 á 2.2 er eina frosna línan með stakar = heilar** (139 = 139, 2.714.948 kr; allar aðrar 2.x raðir eru 2:1). 1.357.474 kr munur ef 2:1 átti að gilda; hvort það er villa er ÓMÆLT (frosið úr blaðinu sem var sent ÞG). [C#5662]
-- **Annað sem er opið** (aukaverk án liðar, 76,1 m metraskrá án Ajour-skráningar, 1.1/1.3 án Ajour-flokks, 140 möguleg tvítök, Raf raufar ≥200 mm): C#5665. Ekkert af þessu er lagað; það eru ákvarðanir Agnars og skrifstofuvélarinnar.
+- **Aukaverk án liðar:** 11 Done skráningar (#3234, 4428, 6041, 6042, 8798, 12267, 12268, 12269, 12329, 12386, 12898) eru í Verkdagbók Slökkvitæki-appsins
+  (tafla `verkdagbok`, 7 línur merktar AUKAVERK, 31.12.2026). Hvernig þau eru rukkuð er óákveðið. [C#5684]
+- **Annað sem er opið** (76,1 m metraskrá án Ajour-skráningar, 1.1/1.3 án Ajour-flokks, 140 möguleg tvítök, Raf raufar ≥200 mm): C#5665. Ekkert af þessu er lagað; það eru ákvarðanir Agnars og skrifstofuvélarinnar.
 
 ### Keðjan sem tengir þær (mæld 20.11.2026 eftir innflutning úr Ajour, notaðu hana sem fyrirmynd, ekki sem gildandi tölur)
 ```
@@ -132,6 +134,8 @@ segðu hvaða liður skýrir hvað, með fjölda.
 
 ## Hvernig þú svarar „hvað er búið og hvað er eftir"
 1. **Uppfæra fyrst ef gögnin gætu verið gömul** (spyrðu ekki, þetta er aðeins lestur í Ajour og afturkræft í okkar grunni):
+   röð í `automation_triggers` með `workflow` `ajour` (hubbinn) og `ajour-apex-nlsh` (Apex), virkar úr hvaða lotu sem er [C#5670]. Í höndunum á
+   skrifstofuvélinni:
    `node C:/Users/Slokkvitaeki/luna-bridge/ajour-export-allt.js --project NLSH --no-photos --no-pdf`
    → þurrkeyrsla `node tools/skraning-gatakort-innflutningur.cjs` úr `apps/slokkvitaeki` í **Kjarna** (tólin eru þar, ekki í brunaholf; á
    skrifstofuvélinni er vinnutréð `C:\Users\Slokkvitaeki\kjarni-skrkort`)
@@ -175,6 +179,10 @@ LOFTTEIKNINGU 5. hæðar; gólf 5. hæðar á teikningum 4. hæðar. Skrá án t
   númers (76,1 m á 6H2S) eiga sér enga skráningu í Ajour (mælt yfir allan tímann). Ógert hvort þær eiga að skrást.
 - 26.12: „getum ekki farið í mínustölu“: lækki Ajour lið undir það sem þegar er rukkað (göt færð úr 2.2 í 2.1) stendur liðurinn í 0 þar til það vinnst upp.
   Kerfið gerir það sjálft; ekki draga frá með hendi. [C#5118]
+- 31.12: „reikningsreglan er … að þú tekur heildarstöðuna á hverri stærð núna og mínusar heildarstöðuna frá síðasta efnislistareikningi“ og
+  „fer ekki í mínus … heldur er það bara 0 þangað til við vinnum okkur yfir þá tölu“. Dæmi, mælt sama dag: 2.2 stóð í 309 á nóvemberlistanum en
+  273 í Ajour → 0 í desember og áfram 0 þar til gat nr. 310 er klárað; 1.3 stóð í 1 en 0 í Ajour → 0. **Þetta er ekki villa og ekki tvítalning:
+  leggðu aldrei til frádrátt, kreditlínu eða mínuslínu vegna þess**, segðu bara hve mörg göt vantar upp í töluna. [C#5118]
 
 ## Skil
 Fyrst svarið með tölu og hvaðan hún kemur (bók A eða B, dagsetning). Svo keðjan ef tölur stangast á. Svo hvað er ÓMÆLT.
