@@ -1,0 +1,94 @@
+/* Þjónustuyfirlit */
+.nav [data-leid] {display:inline-flex;gap:9px;align-items:center}
+.nav [data-leid]::before {content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);order:2}
+html:has(#leidarvisir[open]:not(.leid-edit)){overflow:hidden}
+#leidarvisir {border:none;border-radius:18px;padding:0;margin:auto;width:min(1060px,94vw);max-height:89dvh;color:var(--navy-deep);background:white;box-shadow:0 24px 110px #01152d66;overscroll-behavior:contain}
+#leidarvisir::backdrop {background:#01192f9c;backdrop-filter:blur(4px)}
+#leidarvisir.leid-edit {position:static;width:100%;max-height:none}
+.leid-head,.leyfi-haus,.flokkur-meira,.leid-grid a,.flokkur a,.allar>summary {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.leid-head {position:sticky;top:0;padding:12px 26px;background:var(--header-blue);z-index:1}
+#leidarvisir .leid-head h2 {font:650 20px/1.3 var(--font-body);color:white}
+.leid-head button {display:grid;place-items:center;background:#ffffff1a;border:1px solid #ffffff44;color:white;border-radius:50%;width:40px;height:40px;cursor:pointer;flex-shrink:0}
+.leid-grid,.flokkar,.client-grid,.valin ul {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.leid-grid {padding:24px 30px 30px;gap:26px 38px}
+.leid-grid h3,.clients h3 {display:flex;gap:9px;align-items:center;font:700 17px/1.3 var(--font-body);margin-bottom:8px}
+.leid-grid h3 .ic,.valin .ic {color:var(--orange-strong);flex-shrink:0}
+.leid-grid a,.flokkur a {min-height:36px;padding:6px 0;border-top:1px solid var(--line);color:var(--navy);font:500 14px/1.4 var(--font-body)}
+.leid-grid a .ic,.flokkur a .ic {color:#698aa4;width:15px;flex-shrink:0}
+.leid-grid a:hover,.flokkur a:hover,.valin a:hover {color:var(--orange-text);text-decoration:underline;text-underline-offset:3px}
+.flokkar {align-items:start}
+.flokkur {background:white;border-radius:15px;box-shadow:var(--shadow);scroll-margin-top:calc(var(--header-h) + 18px);overflow:hidden}
+.flokkur:hover,.flokkur[open]{box-shadow:0 6px 28px -10px #122c5044,0 0 0 1px #a9c3d5}
+.flokkur:focus-within{outline:2px solid var(--orange);outline-offset:2px}
+.services .flokkur>summary {display:block;font:400 14px/1.48 var(--font-body);color:var(--text);padding:0 19px}
+.flokkur summary img {width:calc(100% + 38px);max-width:none;height:auto;aspect-ratio:2.42;object-fit:cover;margin:0 -19px 15px;background:#cddfee}
+.flokkur strong {display:block;font:700 clamp(17px,1.55vw,20px)/1.3 var(--font-body);color:var(--navy-deep);letter-spacing:-.03em;margin-bottom:6px}
+.flokkur strong+span {display:block;min-height:4.44em;text-wrap:pretty}
+.flokkur-meira {border-top:1px solid var(--line);margin-top:12px;min-height:43px;font-weight:600;color:var(--orange-text)}
+.flokkur-meira .expand {margin-right:5px}
+.flokkur[open] .flokkur-meira span:first-child{display:none}
+.flokkur[open] .flokkur-meira{justify-content:flex-end;min-height:30px}
+.flokkur>div {padding:0 19px 12px;font-size:14px;line-height:1.52}
+.flokkur>div p {margin-bottom:14px}
+.flokkar-allt {float:right;margin-top:14px}
+.services .allar>summary {justify-content:flex-start;gap:16px;font-size:14px;padding:13px 0 0;min-height:55px}
+.allar[open]>.services__more,.allar[open]>div:first-of-type {clear:both;margin-top:18px}
+.allar[open] .service details:not([open]) summary .expand{background-size:100% 2px,2px 100%}
+.flokkar-allt+.allar+* {clear:both}
+#starfsleyfi {padding:0 0 36px}
+#starfsleyfi .leyfi-haus,#heim .valin .leyfi-haus {margin-bottom:16px;flex-wrap:wrap;gap:5px}
+#heim #starfsleyfi h2,#heim .valin h2,.clients h2 {font:700 clamp(21px,2vw,27px)/1.25 var(--font-body);letter-spacing:-.035em}
+#starfsleyfi ul {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--band-blue);padding:23px 4px;border-radius:15px;color:white}
+#starfsleyfi li {display:grid;grid-template-columns:auto 1fr;align-items:center;line-height:1.5;gap:2px 12px;padding:0 18px;font-size:15px}
+#starfsleyfi li+li {border-left:1px solid #ffffff33}
+#starfsleyfi li .ic {grid-row:1/3;width:30px;height:30px;border-radius:50%;border:1px solid currentColor;padding:5px;color:#ffa26b}
+#starfsleyfi li span {font-size:13px;color:#d3e3f1}
+.valin {background:#f1f7fc}
+.valin a:not(.service-link) {display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px 5px;font-weight:650;color:var(--navy);font-size:16px;line-height:1.4}
+.valin a img {grid-column:1/-1;border-radius:12px;width:100%;height:auto;aspect-ratio:2.22;object-fit:cover}
+.clients {padding:34px 0 46px;background:linear-gradient(#f3f8fc,white)}
+.client-grid {gap:18px 36px;margin-top:24px;grid-template-columns:1.3fr 1.06fr .85fr}
+.client-grid>div {border-top:1px solid #bfd3e3;padding-top:14px}
+.clients h3::before {content:"";width:19px;height:3px;background:var(--orange);border-radius:3px;flex-shrink:0}
+.client-grid ul {display:flex;flex-wrap:wrap;gap:5px 0;font-size:15px;font-weight:500;line-height:1.5;list-style:none}
+.client-grid li:not(:last-child)::after {content:"·";margin:0 9px;color:#7292ab}
+@media(max-width:1040px){
+ #starfsleyfi ul {grid-template-columns:1fr 1fr;row-gap:20px}
+ #starfsleyfi li:nth-child(odd){border-left:0}
+ .client-grid {gap:20px}
+ .clients h3 {font-size:15px}
+}
+@media(max-width:900px){
+ .flokkar,.leid-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .client-grid {grid-template-columns:1fr}
+ .flokkar-allt {float:none;margin-top:8px}
+ .services .allar>summary {min-height:40px;padding:0}
+}
+@media(max-width:640px){
+ .leid-grid,.flokkar,.valin ul,#starfsleyfi ul {grid-template-columns:minmax(0,1fr)}
+ .leid-grid {padding:18px 20px 22px;gap:20px}
+ .leid-grid a,.flokkur a {min-height:44px}
+ .leid-head {padding:8px 15px}
+ #leidarvisir .leid-head h2 {font-size:17px}
+ .flokkar {gap:12px}
+ .services .flokkur>summary{display:grid;grid-template-columns:30% minmax(0,1fr);gap:5px 12px;padding:12px 12px 0}
+ .flokkur summary img {grid-row:1/3;width:100%;height:100%;min-height:95px;max-height:135px;aspect-ratio:auto;margin:0;border-radius:9px}
+ .flokkur strong {margin:0;font-size:16px;overflow-wrap:anywhere}
+ .flokkur strong+span {min-height:0;font-size:13px}
+ .flokkur-meira {grid-column:1/-1;margin-top:5px;min-height:40px;font-size:13px}
+ .flokkur>div {padding-inline:12px}
+ #starfsleyfi li+li {border:0}
+ #starfsleyfi ul {gap:15px;padding:18px 0}
+ .valin a:not(.service-link){font-size:15px}
+ .clients {padding:16px 0 30px}
+ .client-grid ul {font-size:14px}
+}
+@media(max-width:640px) {
+ #eldvarnamalun summary img {object-position:80% center}
+ #thjonusta .services__cta a[href="#um-okkur"]{display:none}
+ #thjonusta .services__cta {justify-content:space-between;width:100%}
+}
+@media(min-width:861px) and (max-width:960px) {
+ .nav {gap:12px}
+ .nav a {font-size:13px}
+}

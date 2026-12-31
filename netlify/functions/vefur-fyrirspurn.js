@@ -42,6 +42,12 @@ const THJONUSTA = {
   urbaetur: { heiti: 'Úrbætur eftir eldvarnaúttekt', brunaholf: true },
   samningur: { heiti: 'Þjónustusamningur' },
   gatt: { heiti: 'Kynning á þjónustugátt' },
+  malun: { heiti: 'Eldvarnamálun', brunaholf: true },
+  klaedning: { heiti: 'Brunavarnaklæðningar', brunaholf: true },
+  holfun: { heiti: 'Brunahólfun', brunaholf: true },
+  radgjof: { heiti: 'Eldvarnaráðgjöf', brunaholf: true },
+  onnurkerfi: { heiti: 'Önnur slökkvikerfi' },
+  skodun: { heiti: 'Skoðanir og úttektir' },
   annad: { heiti: 'Annað' },
 };
 

@@ -14,7 +14,7 @@
   function iVerslun() { return SHOP.test(location.hash.slice(1)); }
   function synFyrir(h) {
     if (SHOP.test(h)) return 'verslun';
-    if (h === 'brunathettingar') return 'bruna';
+    if (h === 'brunathettingar' || ((h === 'bruna-verk' || h === 'vidskiptavinir') && syn.bruna && syn.bruna.contains(d.getElementById(h)))) return 'bruna';
     if (C.sameiginlegt.indexOf(h) >= 0) return nuna;
     return 'heim';
   }

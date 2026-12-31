@@ -12,7 +12,7 @@
   var API = '/api/vefur-fyrirspurn', MAX = 4 * 1024 * 1024;
   var opnad = 0, husnaedi = '', iSendingu = false;
 
-  var simi = dlg.querySelector('.fs-simi a'), BRUNAHOLF = /^(brunathettingar|hurdir|urbaetur|gatt|annad)$/;
+  var simi = dlg.querySelector('.fs-simi a'), BRUNAHOLF = /^(malun|klaedning|holfun|radgjof|brunathettingar|hurdir|urbaetur|gatt|annad)$/;
   function stilla() {
     var nr = BRUNAHOLF.test(val.value) ? '547-0100' : '565-4080';      /* Brunahólf ehf. eða Slökkvitæki */
     dlg.setAttribute('data-thjonusta', val.value);
@@ -44,6 +44,7 @@
     var a = e.target.closest('[data-fyrirspurn]');
     if (!a || e.ctrlKey || e.metaKey || /[?&]ritill/.test(location.search)) return;     /* í ritlinum er hlekkurinn texti sem má breyta */
     e.preventDefault();
+    form.elements.erindi.value = a.dataset.erindi || (a.dataset.fyrirspurn === 'arsskodun' ? 'skodun' : 'fyrirspurn');
     opna(a.getAttribute('data-fyrirspurn'), a.getAttribute('data-husnaedi'));
   });
   dlg.addEventListener('click', function (e) { if (e.target.closest('[data-loka]')) dlg.close(); });
@@ -102,7 +103,7 @@
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           thjonusta: val.value, nafn: f.nafn.value, simi: f.simi.value, netfang: f.netfang.value, heimilisfang: f.heimilisfang.value,
-          fjoldi: val.value === 'arsskodun' ? f.fjoldi.value : '', husnaedi: husnaedi, skilabod: f.skilabod.value,
+          fjoldi: val.value === 'arsskodun' ? f.fjoldi.value : '', husnaedi: husnaedi, skilabod: (f.erindi.value === 'fyrirspurn' ? '' : f.erindi.selectedOptions[0].textContent + ' · ' + val.selectedOptions[0].textContent + '\n') + f.skilabod.value,
           skra: s, skra_nafn: s ? skra.files[0].name : '', vefsida: f.vefsida.value, ms: Date.now() - opnad
         })
       }).then(function (r) {
@@ -136,12 +137,4 @@
     velja(takkar[0].getAttribute('data-hus'));
     hv.classList.add('er-virkt');
   }
-
-  /* „Skoða verkefnin“ á forsíðunni opnar Brunaþéttingar og fer beint í verkefnin */
-  var v = d.querySelector('[data-verkefni]');
-  if (v) v.addEventListener('click', function (e) {
-    e.preventDefault();
-    location.hash = '#brunathettingar';
-    setTimeout(function () { var t = d.getElementById('bruna-verk'); if (t) t.scrollIntoView(); }, 60);
-  });
 })();
