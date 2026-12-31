@@ -72,7 +72,10 @@ test('skjal: PDF vistast með hlekk, annað er hafnað þótt vafrinn kalli þa�
   assert.equal((await senda({ ...gott, skra: pdf, skra_nafn: 'skýrsla.pdf' })).kodi, 200);
   const m = JSON.parse(innsett()[0].body);
   assert.match(m.attachment_url, /^https:\/\/grunnur\.test\/storage\/v1\/object\/sign\/gatt\//);
-  assert.match(m.notes, /Skjal: https/);
+  assert.match(m.notes, /Fylgiskjal: skýrsla\.pdf/);
+  const f = innsett()[1];
+  assert.match(f.url, /thjonustubeidni_files$/);
+  assert.deepStrictEqual([JSON.parse(f.body).beidni_id, JSON.parse(f.body).url], [1, m.attachment_url]);
   const html = 'data:image/png;base64,' + Buffer.from('<html><script>1</script></html>').toString('base64');
   assert.equal((await senda({ ...gott, skra: html })).kodi, 400);
   svor.geymsla = false;

@@ -11,7 +11,7 @@
 // og mest 40 fyrirspurnir alls á klukkustund.
 //
 // SKJAL. Ein mynd eða PDF, mest 4 MB. Gerðin er lesin af fyrstu bætunum, ekki af því sem vafrinn segir. Skjalið fer í einkahólfið
-// `gatt` undir vefur-fyrirspurnir/ og málið ber undirritaðan hlekk á það.
+// `gatt` undir vefur-fyrirspurnir/ og undirritaður hlekkur á það í thjonustubeidni_files, sem borðið sýnir undir „Fylgiskjöl“.
 
 const crypto = require('crypto');
 
@@ -99,7 +99,7 @@ function mal(g, skjal) {
   const upplys = [
     ['Þjónusta', t.heiti], ['Félag', t.brunaholf ? 'Brunahólf ehf.' : 'Brunahólf Slökkvitæki ehf.'],
     ['Nafn', g.nafn], ['Sími', g.simi], ['Netfang', g.netfang], ['Heimilisfang', g.heimilisfang],
-    ['Húsnæði', g.husnaedi], ['Fjöldi tækja', g.fjoldi], ['Skjal', skjal && skjal.slod],
+    ['Húsnæði', g.husnaedi], ['Fjöldi tækja', g.fjoldi], ['Fylgiskjal', skjal && skjal.nafn],
   ].filter((x) => x[1]).map((x) => x[0] + ': ' + x[1]).join('\n');
   const row = {
     customer_nafn: g.nafn,
@@ -128,7 +128,7 @@ async function geymaSkra(s, nafn) {
   const u = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/${BUCKET}/${path}`, { method: 'POST', headers: { ...LYKLAR(), 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: HLEKKUR_SEK }) });
   if (!u.ok) return null;
   const j = await u.json();
-  return j && j.signedURL ? { path, slod: `${SUPABASE_URL}/storage/v1${j.signedURL}`, nafn: lina(nafn, 80) || 'Skjal', mynd: s.mime !== 'application/pdf' } : null;
+  return j && j.signedURL ? { path, slod: `${SUPABASE_URL}/storage/v1${j.signedURL}`, nafn: lina(nafn, 80) || 'Skjal', mynd: s.mime !== 'application/pdf', mime: s.mime, staerd: s.buf.length } : null;
 }
 
 exports.handler = async (event) => {
@@ -170,6 +170,11 @@ exports.handler = async (event) => {
       return svar(event, 502, { error: 'Ekki tókst að senda fyrirspurnina. Reyndu aftur eða hringdu í okkur.' });
     }
     ip[addr].push(nu);
+    if (skjal) {
+      // Málið er komið inn: bregðist þessi röð er fyrirspurnin samt móttekin og hlekkurinn stendur í attachment_url.
+      const fr = await sb('thjonustubeidni_files', { method: 'POST', body: JSON.stringify({ beidni_id: vistad[0].id, name: skjal.nafn, url: skjal.slod, size: skjal.staerd, mime_type: skjal.mime }) }).catch(() => null);
+      if (!fr || !fr.ok) console.error('vefur-fyrirspurn: fylgiskjal náðist ekki á málið', vistad[0].id);
+    }
     return svar(event, 200, { ok: true });
   } catch (e) {
     console.error('vefur-fyrirspurn:', (e && e.message) || e);
