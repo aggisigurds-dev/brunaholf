@@ -11,8 +11,8 @@
 #hus .hus-levels button[aria-pressed=true]{color:white;background:linear-gradient(145deg,#1c4a6e,#062741);box-shadow:0 2px 5px #041d3740}
 #hus .hus-levels button[aria-pressed=false]:hover{background:#ffffffae}
 .hus-shell{display:grid;grid-template-columns:minmax(0,1.92fr) minmax(315px,1fr);border-radius:21px;overflow:hidden;background:white;box-shadow:0 18px 48px -21px #123a5c55,0 0 0 1px #17385c15}
-.hus-scene{position:relative;display:grid;align-content:center;padding:5px 10px 52px;isolation:isolate;background:radial-gradient(ellipse at 54% 42%,#25597b,#103754 52%,#041b30 98%);overflow:hidden}
-.hus-scene::before{content:"";position:absolute;inset:0;z-index:-2;background-image:linear-gradient(#8ed1fd14 1px,transparent 1px),linear-gradient(90deg,#8ed1fd14 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(135deg,#000,transparent 58%,#000)}
+.hus-scene{position:relative;display:grid;align-content:center;padding:5px 10px 52px;isolation:isolate;background:radial-gradient(ellipse at 54% 42%,#275476,#112e49 52%,#04152a 98%);overflow:hidden}
+.hus-scene::before{content:"";position:absolute;inset:0;z-index:-2;background-image:linear-gradient(#8ed1fd0d 1px,transparent 1px),linear-gradient(90deg,#8ed1fd0d 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(135deg,#000,transparent 58%,#000)}
 .hus-scene::after{content:"";position:absolute;z-index:-1;inset:62% 2% 6%;background:radial-gradient(ellipse,#011323b3,transparent 70%);transform:rotate(4deg)}
 .hus-viewport{position:relative;width:100%;min-width:0;aspect-ratio:1.53;user-select:none;-webkit-user-select:none;touch-action:pan-y pinch-zoom}
 .hus-ready .hus-viewport{cursor:grab}
@@ -93,3 +93,17 @@
  .hero__actions .hus-link{padding-right:30px}
 }
 #hus .hus-tools button:disabled{opacity:.38;cursor:default}
+
+#hus .hus-eye{position:absolute;right:12px;top:12px;z-index:3;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:#e4f3ff;border:1px solid #95c3e34d;background:#061b30c9}
+#hus .hus-eye:hover{background:#264f70}
+#hus .hus-eye .ic{width:21px;height:21px}
+#hus .hus-slash,#hus.hus-clean .hus-pin,#hus:not(.hus-ready) .hus-eye{display:none}
+#hus.hus-clean .hus-slash{display:inline}
+#hus.hus-clean .hus-eye{color:#ffa065}
+.hus-viewport canvas,.hus-still{filter:drop-shadow(0 14px 10px #000e2385)}
+.hus-viewport.hus-moving canvas{filter:none}
+#hus{scroll-margin-top:calc(var(--header-h) + env(safe-area-inset-top,0px) + 16px)}
+@media(max-width:520px){
+ #hus .hus-eye{width:35px;height:35px;right:6px;top:6px;border-radius:9px}
+ #hus .hus-eye .ic{width:18px;height:18px}
+}

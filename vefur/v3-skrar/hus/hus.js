@@ -1,5 +1,5 @@
-import {makeRenderer} from './draw.js';
-import {points} from './model.js';
+import {makeRenderer} from './draw.js?v=20261231b';
+import {points} from './model.js?v=20261231b';
 
 const root=document.getElementById('hus');
 const viewport=root.querySelector('.hus-viewport');
@@ -10,6 +10,12 @@ const cards=[...root.querySelectorAll('.hus-card')];
 const levels=[...root.querySelectorAll('.hus-levels button')];
 const pager=root.querySelectorAll('.hus-pager button');
 const turns=root.querySelectorAll('.hus-tools button');
+const eye=root.querySelector('.hus-eye');
+eye.addEventListener('click',()=>{
+  const clean=root.classList.toggle('hus-clean');
+  eye.title=clean?'Sýna númer':'Fela númer';
+  eye.setAttribute('aria-label',eye.title);
+});
 const initial=.38, limit=.64;
 let yaw=initial,level=0,selected=0,drag=null,frame=0,settle,renderer;
 const clamp=x=>Math.max(-limit,Math.min(limit,x));
@@ -28,7 +34,7 @@ function showCard(i){
 function paint(quick=false){
   const width=viewport.clientWidth,height=viewport.clientHeight;
   if(!width||!height)return;
-  if(!renderer)renderer=makeRenderer();
+  if(!renderer)return;
   const scale=quick?Math.min(1,620/width):Math.min(2,1320/width,Math.sqrt(1200000/(width*height)));
   const w=Math.round(width*scale),h=Math.round(height*scale);
   const {data,anchors}=renderer(w,h,yaw,level,quick);
@@ -90,7 +96,23 @@ function release(e){
   }
 }
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])viewport.addEventListener(ev,release);
-function start(){
+// The texture contains material, soft shadows and light for each face. Load only near the house.
+async function start(){
+  let atlas;
+  try{
+    const image=new Image();
+    image.src=new URL('./light.webp?v=20261231b',import.meta.url).href;
+    await image.decode();
+    const buffer=document.createElement('canvas');
+    const w=buffer.width=image.naturalWidth, h=buffer.height=image.naturalHeight;
+    const input=buffer.getContext('2d',{willReadFrequently:true});
+    input.drawImage(image,0,0);
+    atlas=new Uint32Array(input.getImageData(0,0,w,h).data.buffer);
+    buffer.width=buffer.height=1;
+  }catch{
+    // Retain a functional flat-shaded model if the texture is unavailable.
+  }
+  renderer=makeRenderer(atlas);
   showCard(0);
   redraw();
   if('ResizeObserver' in window)new ResizeObserver(redraw).observe(viewport);
@@ -99,6 +121,6 @@ function start(){
 if(ctx&&'IntersectionObserver' in window){
   const observer=new IntersectionObserver(entries=>{
     if(entries.some(e=>e.isIntersecting)){observer.disconnect();start()}
-  },{rootMargin:'500px'});
+  },{rootMargin:'850px'});
   observer.observe(root);
 }else if(ctx)start();
