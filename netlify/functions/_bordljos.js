@@ -32,16 +32,20 @@ const heitiManadar = (wm) => MANUDIR[Number(String(wm).slice(5, 7)) - 1] || Stri
 const lokManadar = (wm) => Date.parse(wm + '-01T00:00:00Z') && Date.UTC(Number(wm.slice(0, 4)), Number(wm.slice(5, 7)), 1);
 const hastafur = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const tugabrot = (x) => (Math.round(x * 10) / 10).toString().replace('.', ',');
-const timi = (klst) => (klst < 1 ? Math.max(1, Math.round(klst * 60)) + ' mín.' : klst < 48 ? Math.round(klst) + ' klst.' : ord(Math.floor(klst / 24), 'degi', 'dögum'));
+const timi = (klst, et = 'degi', ft = 'dögum') => (klst < 1 ? Math.max(1, Math.round(klst * 60)) + ' mín.' : klst < 48 ? Math.round(klst) + ' klst.' : ord(Math.floor(klst / 24), et, ft));   // „fyrir 2 dögum“
+const iTima = (klst) => (klst === Infinity ? '' : ' í ' + timi(klst, 'dag', 'daga'));   // „ekki lesið í 2 daga“
+const gamalt = (d) => ord(d, 'dags', 'daga');   // „21 dags gamalt“
 
 // Ósend drög Brunahólfs fyrir liðna mánuði. Mánuðurinn sem stendur yfir er enn í vinnslu og telst ekki.
 const osend = (drog, nu) => fylki(drog.verk, 'verk').filter((v) => String(v.wm) <= manudur(nu, -1) && !v.sent && !v.hidden);
 
 // Mánaðaruppgjör eins verkstaðar: er síðasti liðni mánuður (og þeir eldri) sendur?
-function manadarverk(drog, mynstur, nu) {
-  const sidast = manudur(nu, -1), minar = fylki(drog.verk, 'verk').filter((v) => mynstur.test(String(v.ws)) && !v.hidden);
-  const opnir = new Set(minar.filter((v) => !v.sent && String(v.wm) <= sidast).map((v) => v.wm));
-  if (!minar.some((v) => v.wm === sidast)) opnir.add(sidast);   // engin drög fyrir mánuðinn: hann er líka ógerður
+// lokid: mánuðir sem eru farnir úr smíðum (rukkaðir, sameinaðir, slepptir eða greiddir). Listi draganna sleppir þeim, svo þeir mega ekki lesast sem ógerðir.
+function manadarverk(drog, lokid, mynstur, nu) {
+  const sidast = manudur(nu, -1), minar = fylki(drog.verk, 'verk').filter((v) => mynstur.test(String(v.ws)));
+  const buid = fylki(lokid, 'lokid').some((v) => v.wm === sidast && mynstur.test(String(v.ws)));
+  const opnir = new Set(minar.filter((v) => !v.sent && !v.hidden && String(v.wm) <= sidast).map((v) => v.wm));
+  if (!buid && !minar.some((v) => v.wm === sidast)) opnir.add(sidast);   // engin drög fyrir mánuðinn: hann er líka ógerður
   const l = [...opnir].sort();
   if (!l.length) return { l: 0, n: 0, t: hastafur(heitiManadar(sidast)) + ' er sendur' };
   const dagur = new Date(nu).getUTCDate();
@@ -55,21 +59,21 @@ const SYNIR = { verkbord: 'Þjónustuborð', sala: 'Söluborð', afgreidsla: 'Af
   krofuyfirlit: 'Kröfu yfirlit', hreyfingarlisti: 'Hreyfingarlisti', birgdir: 'Birgðir', geymsla: 'Geymsla' };
 const VELAR = { 'DESKTOP-M5FO3I6': ['Heimatölvan', 'Heimatolva'], 'DESKTOP-509MN7M': ['Skrifstofutölvan', 'Skrifstofutolva'], 'SLÖKKVITÆKI': ['Afgreiðslutölvan', 'Afgreidslutolva'] };
 // Lífsmarkið (luna-bridge/heartbeat.js) ber með sér hvenær hver tölva samstillti síðast: „MasterCenter: Heimatolva=<ISO> Skrifstofutolva=<ISO> …“.
-// Fleiri en ein vél getur sagt frá; nýjasti tíminn á hverja vél gildir. Skilar null ef engin vél segir neitt.
-function samstilling(athugasemdir) {
-  const ut = {};
-  for (const a of athugasemdir) {
-    const m = /MasterCenter: ([^|]*)/.exec(String(a || ''));
-    for (const x of m ? m[1].trim().split(/\s+/) : []) { const i = x.indexOf('='), t = Date.parse(x.slice(i + 1)); if (i > 0 && Number.isFinite(t)) ut[x.slice(0, i)] = Math.max(ut[x.slice(0, i)] || 0, t); }
+// Fleiri en ein vél getur sagt frá; nýjasti tíminn á hverja vél gildir. sagt = hvenær síðast var sagt frá. Skilar null ef engin vél segir neitt.
+function samstilling(velar) {
+  const timar = {}; let sagt = 0;
+  for (const v of velar) {
+    const m = /MasterCenter: ([^|]*)/.exec(String(v.athugasemd || ''));
+    for (const x of m ? m[1].trim().split(/\s+/) : []) { const i = x.indexOf('='), t = Date.parse(x.slice(i + 1)); if (i > 0 && Number.isFinite(t)) { timar[x.slice(0, i)] = Math.max(timar[x.slice(0, i)] || 0, t); sagt = Math.max(sagt, Date.parse(v.at) || 0); } }
   }
-  return Object.keys(ut).length ? ut : null;
+  return sagt ? { timar, sagt } : null;
 }
 
 // id verks á borðinu → { tharf: heimildirnar, vaegi: hve ofarlega í „Mælt með“, f: (gögn, nú) → { l: 0–3, n, t, svar? } }
 // svar = það sem fer í reit verksins (spurt) þegar það er opnað af ráðleggingunni.
 const LJOS = {
-  nlsh: { tharf: ['drog'], vaegi: 8, f: (g, nu) => manadarverk(g.drog, /land+s+p/i, nu) },
-  heklureitur: { tharf: ['drog'], vaegi: 8, f: (g, nu) => manadarverk(g.drog, /heklu/i, nu) },
+  nlsh: { tharf: ['drog', 'lokid'], vaegi: 8, f: (g, nu) => manadarverk(g.drog, g.lokid, /land+s+p/i, nu) },
+  heklureitur: { tharf: ['drog', 'lokid'], vaegi: 8, f: (g, nu) => manadarverk(g.drog, g.lokid, /heklu/i, nu) },
   reikningar: { tharf: ['drog', 'krafaSl'], vaegi: 10, f: (g, nu) => {
     const bh = osend(g.drog, nu), sl = fylki(g.krafaSl, 'krafaSl').filter((r) => !r.i_bid), n = bh.length + sl.length;
     const d = Math.max(0, ...bh.map((v) => dagsnumer(nu) - dagsnumer(lokManadar(v.wm))), ...sl.map((r) => Number(r.dagar) || 0));
@@ -97,15 +101,16 @@ const LJOS = {
   } },
   svorin: { tharf: ['svor', 'akvardanir'], vaegi: 8, f: (g, nu) => {
     const r = [...fylki(g.svor, 'svor'), ...fylki(g.akvardanir, 'akvardanir')];
-    return { l: eftirAldri(r.length, elsti(r, 'updated_at', nu), 2, 7), n: r.length, t: r.length ? ord(r.length, 'svar', 'svör') + ' frá þér óunnin' : 'Engin óunnin svör' };
+    return { l: eftirAldri(r.length, elsti(r, 'updated_at', nu), 2, 7), n: r.length, t: r.length ? ord(r.length, 'svar', 'svör') + ' frá þér ' + (eintala(r.length) ? 'óunnið' : 'óunnin') : 'Engin óunnin svör' };
   } },
   postur: { tharf: ['postur'], vaegi: 7, f: (g, nu) => {
     const r = fylki(g.postur.postar, 'postar'), bida = r.filter((p) => p.svara !== false), d = elsti(bida, 'barst', nu);
-    return { l: eftirAldri(bida.length, d, 5, 14), n: r.length, t: r.length ? ord(r.length, 'póstur bíður', 'póstar bíða') + (d > 1 ? ', elsti ' + d + ' daga' : '') : 'Engum pósti ósvarað' };
+    if (!bida.length) return { l: 0, n: 0, t: 'Engum pósti ósvarað' };
+    return { l: eftirAldri(bida.length, d, 5, 14), n: r.length, t: ord(r.length, 'póstur bíður', 'póstar bíða') + (d > 1 ? ', elsti ' + gamalt(d) : '') };
   } },
   svara: { tharf: ['postur'], vaegi: 8, f: (g, nu) => {
     const r = fylki(g.postur.postar, 'postar').filter((p) => SKJOL.includes(p.flokkur)), d = elsti(r, 'barst', nu), fyrst = r.slice().sort((a, b) => Date.parse(a.barst) - Date.parse(b.barst))[0];
-    return { l: eftirAldri(r.length, d, 3, 7), n: r.length, t: r.length ? ord(r.length, 'beiðni', 'beiðnir') + ' um skjal' + (d > 1 ? ', elsta ' + d + ' daga' : '') : 'Engin beiðni um skjal', svar: fyrst && Number(fyrst.digest_id) > 0 ? String(Number(fyrst.digest_id)) : undefined };
+    return { l: eftirAldri(r.length, d, 3, 7), n: r.length, t: r.length ? ord(r.length, 'beiðni', 'beiðnir') + ' um skjal' + (d > 1 ? ', elsta ' + gamalt(d) : '') : 'Engin beiðni um skjal', svar: fyrst && Number(fyrst.digest_id) > 0 ? String(Number(fyrst.digest_id)) : undefined };
   } },
   hreyfingarlisti: { tharf: ['postur'], vaegi: 0, f: (g, nu) => {
     const r = fylki(g.postur.postar, 'postar').filter((p) => p.flokkur === 'hreyfingarlisti');
@@ -120,9 +125,9 @@ const LJOS = {
     const k = tala(g.ajour.age_hours, 'age_hours');
     return { l: k > 74 ? 3 : k > 50 || g.ajour.stale ? 2 : k > 26 ? 1 : 0, n: null, t: 'Sótt fyrir ' + timi(k) };
   } },
-  bilad: { tharf: ['villur'], vaegi: 6, f: (g) => {
-    const c = g.villur.counts || {}, opnar = tala(c.opnar, 'opnar'), nytt = tala(c.nytt, 'nytt');
-    return { l: nytt >= 5 ? 3 : nytt ? 2 : opnar ? 1 : 0, n: opnar, t: opnar ? ord(opnar, 'opin villa', 'opnar villur') + ', ' + (nytt ? nytt + ' nýjar í dag' : 'engin ný í dag') : 'Engin opin villa', svar: 'opnu villurnar í villuskránni (/api/villur)' };
+  bilad: { tharf: ['villur'], vaegi: 6, f: (g, nu) => {
+    const r = fylki(g.villur, 'villur'), opnar = r.length, nytt = r.filter((x) => nu - Date.parse(x.fyrst_at || '') < DAGUR).length;
+    return { l: nytt >= 5 ? 3 : nytt ? 2 : opnar ? 1 : 0, n: opnar, t: opnar ? ord(opnar, 'opin villa', 'opnar villur') + ', ' + (nytt ? ord(nytt, 'ný', 'nýjar') : 'engin ný') + ' síðasta sólarhring' : 'Engin opin villa', svar: 'opnu villurnar í villuskránni (/api/villur)' };
   } },
   haegt: { tharf: ['hradi'], vaegi: 4, f: (g) => {
     const s = Object.entries(g.hradi.sidur || {}).filter(([, x]) => Number(x.n) >= 3 && Number(x.ms) > 0).map(([k, x]) => ({ heiti: SYNIR[k] || k, ms: Number(x.ms) })).sort((a, b) => b.ms - a.ms);
@@ -134,7 +139,7 @@ const LJOS = {
   agentar: { tharf: ['agentar', 'keyrslur'], vaegi: 3, f: (g, nu) => {
     const a = fylki(g.agentar.atridi, 'atridi'), raud = a.filter((x) => x.merki === '🔴').length, d = aldur((g.keyrslur['agenta-samstilling'] || {}).sidast, nu);
     if (!a.length) throw new Error('agentaskráin er tóm');
-    return { l: raud >= 15 ? 3 : raud >= 5 || d > 30 ? 2 : raud || d > 14 ? 1 : 0, n: raud, t: raud ? raud + ' af ' + a.length + (eintala(raud) ? ' úreltur' : ' úreltir') + (d > 1 ? ', yfirferð ' + d + ' daga gömul' : '') : 'Enginn úreltur' };
+    return { l: raud >= 15 ? 3 : raud >= 5 || d > 30 ? 2 : raud || d > 14 ? 1 : 0, n: raud, t: raud ? raud + ' af ' + a.length + (eintala(raud) ? ' úreltur' : ' úreltir') + (d > 1 ? ', yfirferð ' + gamalt(d) + ' gömul' : '') : 'Enginn úreltur' };
   } },
   vikan: { tharf: ['lotur'], vaegi: 4, f: (g) => {
     const n = tala((g.lotur.tolur || {}).olokid, 'olokid');
@@ -150,22 +155,27 @@ const LJOS = {
     const k = (r, hvad) => { const t = Date.parse((fylki(r, hvad)[0] || {}).finished_at || ''); return Number.isFinite(t) ? Math.max(0, nu - t) / KLST : Infinity; };
     const tb = k(g.thunderbird, 'thunderbird'), ek = k(g.eldklar, 'eldklar'), stig = (x, a, b, c) => (x > c ? 3 : x > b ? 2 : x > a ? 1 : 0);
     const l1 = stig(tb, 1.5, 6, 24), l2 = stig(ek, 5, 12, 24), sl = l1 >= l2, x = sl ? tb : ek;
-    return { l: Math.max(l1, l2), n: null, t: Math.max(l1, l2) ? (sl ? 'Thunderbird' : 'eldklar-pósturinn') + ' ekki lesinn' + (x === Infinity ? '' : ' í ' + timi(x).replace('dögum', 'daga').replace('degi', 'dag')) : 'Lesið fyrir ' + timi(tb) };
+    return { l: Math.max(l1, l2), n: null, t: Math.max(l1, l2) ? (sl ? 'Thunderbird' : 'eldklar-pósturinn') + ' ekki lesinn' + iTima(x) : 'Lesið fyrir ' + timi(tb) };
   } },
-  tengingar: { tharf: ['tengingar'], vaegi: 9, f: (g) => {
-    const c = g.tengingar.counts; if (!c || !(Number(c.graent) > 0 || Number(c.gult) > 0 || Number(c.raudt) > 0)) throw new Error('counts vantar');
-    const r = Number(c.raudt) || 0, gu = Number(c.gult) || 0;   // lykillinn vantar þegar enginn er í þeim lit
-    return { l: r ? 3 : gu ? 1 : 0, n: r + gu, t: r ? ord(r, 'tenging rofin', 'tengingar rofnar') : gu ? ord(gu, 'tenging', 'tengingar') + ' þarf að skoða' : 'Allar lifandi' };
+  // Lyklaskráin (l:…) segir hvar lykill er geymdur, ekki hvort tengingin lifi, og telst ekki. Prófið sjálft keyrir vaktin kvölds og morgna.
+  tengingar: { tharf: ['tengingar'], vaegi: 9, f: (g, nu) => {
+    const t = fylki(g.tengingar.services, 'services').filter((x) => !String(x.id).startsWith('l:') && x.status !== 'graat'), prof = Math.max(...t.map((x) => Date.parse(x.profad || '') || 0));
+    if (!t.length || nu - prof > 7 * DAGUR) throw new Error('tengingar eru óprófaðar');
+    const r = t.filter((x) => x.status === 'raudt').length, gu = t.filter((x) => x.status !== 'raudt' && x.status !== 'graent').length;
+    return { l: r ? 3 : gu ? 1 : 0, n: r + gu, t: r ? ord(r, 'tenging rofin', 'tengingar rofnar') : gu ? ord(gu, 'tengingu', 'tengingar') + ' þarf að skoða' : 'Allar lifandi, prófað fyrir ' + timi(Math.max(0, nu - prof) / KLST) };
   } },
   velar: { tharf: ['velar'], vaegi: 6, f: (g, nu) => {
-    const r = fylki(g.velar.velar, 'velar'), ss = samstilling(r.map((v) => v.athugasemd));
+    const r = fylki(g.velar, 'velar'), ss = samstilling(r);
+    if (!r.length) throw new Error('engin vél');
     const ut = Object.entries(VELAR).map(([vel, [heiti, mappa]]) => {
-      const v = r.find((x) => x.vel === vel), lif = v && v.at ? (nu - Date.parse(v.at)) / KLST : Infinity, sam = ss ? (ss[mappa] ? (nu - ss[mappa]) / KLST : Infinity) : null;
-      if (lif < 3 && /MasterCenter: fannst ekki/.test(String(v.athugasemd || ''))) return { heiti, l: 2, t: 'nær ekki í Drive-möppuna' };
-      // Slökkt vél er ekki bilun fyrr en hún hefur þagað lengi. Vél sem er í gangi en samstillir ekki er það strax.
-      if (sam != null && lif < 3 && sam > 6) return { heiti, l: 2, t: 'ekki samstillt' + (sam === Infinity ? '' : ' í ' + timi(sam).replace('dögum', 'daga').replace('degi', 'dag')) };
-      if (lif > 72) return { heiti, l: 2, t: 'ekkert lífsmark' + (lif === Infinity ? '' : ' í ' + Math.floor(lif / 24) + ' daga') };
-      return { heiti, l: lif > 24 ? 1 : 0, t: 'ekkert lífsmark í ' + timi(lif) };
+      const v = r.find((x) => x.vel === vel), sidast = (ss && ss.timar[mappa]) || 0;
+      const sast = Math.max((v && Date.parse(v.at)) || 0, sidast), lif = sast ? (nu - sast) / KLST : Infinity;   // samstilling er líka lífsmark
+      if (v && /MasterCenter: fannst ekki/.test(String(v.athugasemd || ''))) return { heiti, l: 2, t: 'nær ekki í Drive-möppuna' };
+      // Slökkt vél er ekki bilun fyrr en hún hefur þagað lengi. Vél sem hafði verið í gangi yfir 6 klst. án þess að samstilla er það, líka þótt slökkt sé á henni
+      // núna. Borið saman við þann tíma sem síðast var sagt frá, svo þögn vélarinnar sem segir frá verði ekki að bilun hinna.
+      if (ss && sast && Math.min(sast, ss.sagt) - sidast > 6 * KLST) return { heiti, l: 2, t: 'ekki samstillt' + (sidast ? iTima((nu - sidast) / KLST) : '') };
+      if (lif > 72) return { heiti, l: 2, t: 'ekkert lífsmark' + iTima(lif) };
+      return { heiti, l: lif > 24 ? 1 : 0, t: 'ekkert lífsmark' + iTima(lif) };
     }).sort((a, b) => b.l - a.l);
     const n = ut.filter((x) => x.l).length;
     return { l: ut[0].l, n, t: n ? ut[0].heiti + ': ' + ut[0].t : ss ? 'Allar þrjár samstilltar' : 'Allar þrjár með lífsmark' };
@@ -225,12 +235,22 @@ const HEIMILDIR = {
     if (!r.ok) throw new Error('póstur ' + r.status); return r.json();
   },
   drog: () => innra(() => require('./reikningspunktar'), { op: 'stada' }),
+  // Listi draganna (að ofan) sleppir mánuðum sem eru ekki lengur í smíðum eða eru greiddir.
+  lokid: async (c) => {
+    const wm = manudur(c.nu, -1), [d, m] = await Promise.all([sb('invoice_drafts?select=worksite_name,work_month&status=not.in.(draft,overdue)&work_month=eq.' + wm), sb('krofur_yfirlit_meta?select=inv_key&paid=is.true&inv_key=like.draftinv%7C*%7C' + wm)]);
+    return [...fylki(d, 'drög').map((x) => ({ ws: x.worksite_name, wm: x.work_month })), ...fylki(m, 'meta').map((x) => ({ ws: x.inv_key.split('|')[1], wm }))];
+  },
   skuldir: () => innra(() => require('./debtors')),
   tengingar: () => innra(() => require('./kerfisheilsa')),
   lotur: () => innra(() => require('./lotur'), { days: '7', limit: '1' }),
   hradi: () => innra(() => require('./velarrymi')),
-  velar: () => innra(() => require('./vel-heartbeat')),
-  villur: () => innra(() => require('./villur'), { dagar: '7' }),
+  // Beint úr töflunum: föllin villur og vel-heartbeat skila tómum lista þegar grunnurinn svarar ekki, og tómt má ekki verða grænt.
+  // Vél án luna-bridge (Skrifstofutölvan) sést á Claude-lotunum sínum, eins og í vel-heartbeat.js.
+  velar: async () => {
+    const [h, l] = await Promise.all([sb('vel_heartbeat?select=vel,at,athugasemd'), sb('charlize_sessions?select=vel:machine,at:last_at&order=last_at.desc&limit=300')]);
+    return [...fylki(h, 'vélar'), ...fylki(l, 'lotur').filter((x) => !h.some((v) => v.vel === x.vel))];
+  },
+  villur: (c) => sb('villur?select=fyrst_at&leyst_at=is.null&limit=1000&sidast_at=gte.' + new Date(c.nu - 7 * DAGUR).toISOString()),   // sömu 7 dagar og /api/villur
   ajour: () => innra(() => require('./ajour-yfirlit')),
   krafaSl: () => sb('v_krafa_ekki_send_adgerd?select=dagar,i_bid'),
   rukkun: () => sb('thjonustubeidni?select=created_at,tags&or=(tags.cs.%5B%22krofur:rukka%22%5D,tags.cs.%5B%22krofur:kanna%22%5D)&' + opin),
@@ -270,4 +290,4 @@ async function lesaLog() {
   return v && Array.isArray(v.keyrslur) ? v.keyrslur : [];
 }
 
-module.exports = { LITIR, LJOS, HEIMILDIR, LOG, reikna, radlagt, versnad, safna, lesaLog, samstilling, timi, ord, sb };
+module.exports = { LITIR, LJOS, HEIMILDIR, LOG, reikna, radlagt, versnad, safna, lesaLog, samstilling, timi, ord, sb, innra };

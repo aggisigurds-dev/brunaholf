@@ -290,6 +290,7 @@
   .ttl .ljos{min-width:0;margin-left:0}.ttl .ljos:not([data-l]),.tk .ljos:not([data-l]){display:none}.ttl small:empty{display:block}
   .maelt{color:var(--ink2)!important}
   .enginljos .verk .ljos{display:none}
+  .gomulljos :is(.ljos,#pera,.braut path[data-l]){filter:grayscale(1);opacity:.75}.gamalt{color:var(--gult)}
   .braut path[data-l=graenn]{fill:#1f8a66}.braut path[data-l=gulur]{fill:#d9b23a}.braut path[data-l=appelsinugulur]{fill:#f08a30}.braut path[data-l=raudur]{fill:#ff5d70}
   .braut path[data-l].merkt{fill:#79f7ff}.braut path[data-l].bent{fill:var(--ok-hi)}
   /* Mælt með núna */
@@ -385,7 +386,7 @@
   var HAMARK = 1900, SLOD = 'claude://code/new';
   // Innfelld í Slökkvitæki-appinu: hlekkir á borðið opna síðu í appinu sjálfu og innskráðu köllin fara um það (sækja).
   var innfelld = /[?&]embed=1(&|$)/.test(location.search) && window.parent !== window, APP = 'https://slokkvitaeki.netlify.app', APPID = APP + (innfelld ? '/app/verkefni/' : '/');
-  var ljos = {}, maelt1 = 0, PIL = '<svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  var ljos = {}, maelt1 = 0, reynt = 0, PIL = '<svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   var verk = {}, vidb = [], valin = [], med = {}, skTimi = null, flokkar = [], virkur = 'h0', brast = false, hlidar = [[], [], []];   // hlidar: auðkenni í vinstri dálki, hægri dálki og pósti
 
   function syna(t, c, opna) {
@@ -446,7 +447,10 @@
     return m > 0 ? LITIR[m] : l.some(function (x) { return x.litur === 'omaelt'; }) ? 'omaelt' : 'graenn';
   }
   function radHtml(id, v, x, ikon) { return '<button type="button" class="rad" data-rad="' + esc(id) + '"><span class="ljos" data-l="' + esc(x.litur) + '">' + lampi(x) + '</span><span><b>' + esc(v.heiti) + '</b><span>' + esc(x.texti) + '</span></span>' + ikon + '</button>'; }
-  function klukkan(iso) { var d = new Date(iso); return isNaN(d) ? '' : ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function klukkan(iso, nu) {   // „kl. 07:20“, og „28.12. kl. 07:20“ sé það ekki í dag
+    var d = new Date(iso), n = new Date(nu || Date.now()); if (isNaN(d)) return '';
+    return (d.toDateString() === n.toDateString() ? '' : d.getDate() + '.' + (d.getMonth() + 1) + '. ') + 'kl. ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
   // Flokkarnir í tvo dálka, sem jafnasta: lengsti fyrst, alltaf í styttri dálkinn. Skilar röð númera, hver dálkur í upphaflegri röð.
   function skipta(fjoldar) {
     var d = [[], []], n = [0, 0];
@@ -747,7 +751,7 @@
   }
   // Ljósin: lampi og texti á hvert mælt verk, versti litur á flokkinn, strikin í hringnum, peran og „Mælt með núna“.
   function setjaLjos(j) {
-    ljos = j.verk || {}; maelt1 = Date.now();
+    ljos = j.verk || {}; maelt1 = reynt = Date.now(); document.documentElement.classList.remove('gomulljos');
     Object.keys(ljos).forEach(function (id) {
       var k = kassi(id), la = k && k.querySelector('.ljos'), x = ljos[id]; if (!la) return;
       la.setAttribute('data-l', x.litur); la.innerHTML = lampi(x); la.title = x.texti;
@@ -757,23 +761,30 @@
     });
     var b = j.bord || { litur: 'omaelt' }; $('pera').setAttribute('data-l', b.litur); $('pera-n').textContent = b.n == null ? '' : b.n; $('pera-t').textContent = b.texti;
     var l = (j.radlagt || []).filter(function (id) { return verk[id] && ljos[id]; }), gat = Object.keys(ljos).filter(function (id) { return ljos[id].litur === 'omaelt'; }).length;
-    var html = l.map(function (id) { return radHtml(id, verk[id], ljos[id], PIL); }).join('') || '<p class="bod">' + (gat ? 'Ekkert aðkallandi í því sem náðist að mæla.' : 'Ekkert liggur á. Öll ljósin eru græn.') + '</p>';
+    var html = l.map(function (id) { return radHtml(id, verk[id], ljos[id], PIL); }).join('') || '<p class="bod">' + (gat ? 'Ekkert aðkallandi í því sem náðist að mæla.' : b.litur !== 'graenn' ? 'Engin verk liggja á.' : 'Ekkert liggur á. Öll ljósin eru græn.') + '</p>';
     if ($('rad-l').innerHTML !== html) $('rad-l').innerHTML = html;
     var v = j.vakt, vn = v ? (v.versnad || []).map(function (id) { return id === 'bord' ? 'Þjónustuborðið' : verk[id] ? verk[id].heiti : ''; }).filter(Boolean) : [];
-    $('rad-v').innerHTML = 'Mælt kl. ' + klukkan(j.sott) + (gat ? ', ' + gat + (eintala(gat) ? ' mæling náðist ekki' : ' mælingar náðust ekki') : '') + (v ? '. Vaktin kl. ' + klukkan(v.timi) + ': ' + (vn.length ? 'versnaði: ' + esc(vn.join(', ')) : 'ekkert versnaði') : '') +
+    $('rad-v').innerHTML = 'Mælt ' + klukkan(j.sott) + (gat ? ', ' + gat + (eintala(gat) ? ' mæling náðist ekki' : ' mælingar náðust ekki') : '') + (v ? '. Vaktin ' + klukkan(v.timi) + ': ' + (vn.length ? 'versnaði: ' + esc(vn.join(', ')) : 'ekkert versnaði') : '') +
       '<div class="lit"><span data-l="graenn">ekkert bíður</span><span data-l="gulur">bíður</span><span data-l="appelsinugulur">orðið gamalt</span><span data-l="raudur">brýnt</span></div>';
     talning(); hringur(valdir()); linur();
   }
   function saekjaLjos() {
     if (!Object.keys(verk).length) return;
+    reynt = Date.now();
     saekja('stada').then(function (r) {
       if (r.status === 200) { setjaLjos(r.j); return; }
       if (maelt1 || (r.status !== 401 && r.status !== 403)) throw new Error(r.status);
       document.documentElement.classList.add('enginljos'); $('radlagt').hidden = true; flipar();   // óinnskráður sér borðið án ljósa; póstlínan segir honum að skrá sig inn
-    }).catch(function () { if (!maelt1) $('rad-l').innerHTML = '<p class="bod">Ljósin náðust ekki núna. Verkin virka áfram.</p>'; });
+    }).catch(function (e) {
+      if (!maelt1) { $('rad-l').innerHTML = '<p class="bod">Ljósin náðust ekki núna. Verkin virka áfram.</p>'; return; }
+      // Mæling sem náðist áður stendur, en dofnar og segir hvenær hún var gerð: gamalt ljós má ekki líta út eins og nýtt.
+      document.documentElement.classList.add('gomulljos'); var g = $('rad-v').querySelector('.gamalt') || $('rad-v').insertBefore(document.createElement('div'), $('rad-v').firstChild);
+      g.className = 'gamalt'; g.textContent = (/^40[13]$/.test(e && e.message) ? 'Innskráningin er útrunnin. ' : 'Náði ekki að mæla aftur ' + klukkan(reynt) + '. ') + 'Ljósin eru frá því ' + klukkan(maelt1) + '.';
+    });
   }
-  // Borð sem stendur opið mælir aftur þegar það er skoðað, en aldrei oftar en á 10 mínútna fresti.
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && maelt1 && Date.now() - maelt1 > 600000) { maelt1 = Date.now(); saekjaLjos(); } });
+  // Borð sem er á skjánum mælir aftur á 10 mínútna fresti, og um leið og það er skoðað aftur. Falið borð mælir ekkert.
+  function aftur() { if (!document.hidden && maelt1 && Date.now() - reynt > 600000) saekjaLjos(); }
+  document.addEventListener('visibilitychange', aftur); setInterval(aftur, 60000);
   $('rad-l').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-rad]'); if (!b) return;
     var id = b.getAttribute('data-rad'), v = verk[id], x = (ljos[id] || {}).svar, k = kassi(id), i = k.querySelector('form input');

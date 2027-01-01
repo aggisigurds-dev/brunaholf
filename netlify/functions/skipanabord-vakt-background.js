@@ -12,6 +12,10 @@ const { skra } = require('./_keyrsluskra');
 
 const GEYMDAR = 30;
 
+// Sama próf og takkinn „Prófa allt“ á Kerfisheilsu: fæst aðgangslykill hjá Google og Payday, svarar Tímavera? Aðeins lestur. Án þess vissi
+// enginn að tenging væri rofin fyrr en gögnin hættu að berast. Bregðist prófið sjálft segir tengingaljósið til um aldur síðustu prófunar.
+const profaTengingar = () => L.innra(() => require('./kerfisheilsa'), { test: '1' }).catch((e) => console.warn('[skipanabord-vakt] tengingar', String((e && e.message) || e).slice(0, 160)));
+
 async function vakta(nu) {
   const safn = await L.safna({ kaka: null, nu }, { hver: 25000, heild: 120000, samtimis: 4 });
   const { verk, bord } = L.reikna(safn.gogn, nu), log = await L.lesaLog(), ljos = { ...verk, bord };
@@ -25,6 +29,7 @@ async function vakta(nu) {
 exports.handler = async () => {
   const started_at = new Date().toISOString();
   try {
+    await profaTengingar();
     const { faersla, keyrslur } = await vakta(Date.now());
     await L.sb('app_kv?on_conflict=key', { method: 'POST', headers: { prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ key: L.LOG, value: { keyrslur }, updated_at: faersla.timi }) });
     const t = (litur) => Object.values(faersla.ljos).filter((x) => x.litur === litur).length;

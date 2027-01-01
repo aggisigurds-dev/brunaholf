@@ -254,7 +254,8 @@ test('ljós flokks: versti liturinn ræður, ómælt felur aldrei rautt og verð
 
 test('mælt með: textinn úr mælingunni er óvirkur, og klukkan þolir rangt gildi', () => {
   const h = H.radHtml('krofur', v('krofur'), { litur: 'raudur', n: 2, texti: '<img src=x onerror=alert(1)>' }, ''); assert.ok(!h.includes('<img') && h.includes('data-rad="krofur"'));
-  assert.equal(H.klukkan('rugl'), ''); assert.match(H.klukkan('2027-01-01T07:20:00Z'), /^\d\d:\d\d$/);
+  assert.equal(H.klukkan('rugl'), '');
+  const nu = new Date(2027, 0, 1, 20, 0); assert.equal(H.klukkan(new Date(2027, 0, 1, 7, 20), nu), 'kl. 07:20'); assert.equal(H.klukkan(new Date(2026, 11, 20, 7, 20), nu), '20.12. kl. 07:20', 'gömul vakt má ekki líta út eins og vakt dagsins');
 });
 
 test('innfelld síða talar aðeins við Slökkvitæki-appið og tekur aðeins við svari þaðan', () => {

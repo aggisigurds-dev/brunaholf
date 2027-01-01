@@ -19,15 +19,17 @@ const fyrir = (dagar, klst = 0) => new Date(NU - dagar * 864e5 - klst * 36e5).to
 const n = (fjoldi, f) => Array.from({ length: fjoldi }, (_, i) => f(i));
 const aging = (a, b, c, d) => [['Ógjaldfallið', 9], ['0–30 dagar', a], ['31–90 dagar', b], ['91–365 dagar', c], ['Eldri en ár', d]].map(([bucket, x]) => ({ bucket, n: x, kr: 1 }));
 const keyrt = (klst) => [{ finished_at: fyrir(0, klst) }];
+// Lyklaskráin (l:…) fylgir alltaf með og má aldrei ráða ljósinu.
+const tengt = (stodur, dagar = 1) => ({ services: [...stodur.map((status, i) => ({ id: 'teng' + i, status, profad: fyrir(dagar) })), { id: 'l:vel', status: 'gult' }, { id: 'l:365', status: 'raudt' }] });
 const VELAR = ['DESKTOP-M5FO3I6', 'DESKTOP-509MN7M', 'SLÖKKVITÆKI'];
 
 // Allt í lagi: hvert ljós á að vera grænt á þessum gögnum.
 const ro = () => ({
   drog: { verk: [{ ws: 'Landsspitalinn', wm: '2026-12', sent: true }, { ws: 'Heklu reitur', wm: '2026-12', sent: true }, { ws: 'Dæmigata 1', wm: '2027-01', sent: false }] },
-  krafaSl: [], skuldir: { aging: aging(0, 0, 0, 0) }, rukkun: [], vasinn: [], olesid: [], innholf: [], teya: [], svor: [], akvardanir: [], bord: [], verkefni: [],
-  postur: { postar: [] }, ajour: { age_hours: 11.7, stale: false }, villur: { counts: { opnar: 0, nytt: 0 } }, hradi: { sidur: { sala: { ms: 900, n: 40 } } },
+  lokid: [], krafaSl: [], skuldir: { aging: aging(0, 0, 0, 0) }, rukkun: [], vasinn: [], olesid: [], innholf: [], teya: [], svor: [], akvardanir: [], bord: [], verkefni: [],
+  postur: { postar: [] }, ajour: { age_hours: 11.7, stale: false }, villur: [], hradi: { sidur: { sala: { ms: 900, n: 40 } } },
   agentar: { atridi: [{ merki: '🟢' }] }, keyrslur: { 'agenta-samstilling': { sidast: '2026-12-30' } }, lotur: { tolur: { olokid: 0 } }, heilsa: { ok: true, alerts: [] },
-  thunderbird: keyrt(0.5), eldklar: keyrt(1), tengingar: { counts: { graent: 15, graat: 2 } }, velar: { velar: VELAR.map((vel) => ({ vel, at: fyrir(0, 1) })) },
+  thunderbird: keyrt(0.5), eldklar: keyrt(1), tengingar: tengt(['graent', 'graent', 'graat']), velar: VELAR.map((vel) => ({ vel, at: fyrir(0, 1) })),
 });
 const ljos = (breytt, nu = NU) => L.reikna({ ...ro(), ...breytt }, nu).verk;
 
@@ -62,12 +64,15 @@ test('hver heimild sem ljós þarf er til, og hver heimild er notuð', () => {
 
 test('mánaðaruppgjör: janúar telst ekki enn, desember sést strax og gamall mánuður er rauður', () => {
   const v = (sent, wm = '2026-12') => ({ ws: 'Heklu reitur', wm, sent });
-  const f = (verk, dags) => ljos({ drog: { verk } }, Date.parse(dags + 'T10:00:00Z')).heklureitur;
+  const f = (verk, dags, lokid = []) => ljos({ drog: { verk }, lokid }, Date.parse(dags + 'T10:00:00Z')).heklureitur;
   assert.equal(f([v(false)], '2027-01-01').litur, 'gulur'); assert.equal(f([v(false)], '2027-01-09').litur, 'appelsinugulur'); assert.equal(f([v(false)], '2027-01-15').litur, 'raudur');
   assert.equal(f([v(true)], '2027-01-15').litur, 'graenn');
   assert.deepEqual(f([v(true), v(false, '2026-10')], '2027-01-02'), { litur: 'raudur', n: 1, texti: 'Október er ósendur' });
   assert.equal(f([v(true, '2026-11')], '2027-01-02').texti, 'Desember er ósendur', 'engin drög fyrir mánuðinn = ógerður');
   assert.equal(f([v(true), { ...v(false, '2026-10'), hidden: true }], '2027-01-02').litur, 'graenn', 'falin drög teljast ekki');
+  assert.equal(f([{ ...v(false), hidden: true }], '2027-01-02').litur, 'graenn', 'falinn mánuður er afgreiddur, ekki ógerður');
+  assert.equal(f([v(true, '2026-11')], '2027-01-20', [{ ws: 'Heklu reitur', wm: '2026-12' }]).litur, 'graenn', 'rukkaður eða greiddur mánuður er farinn úr drögunum');
+  assert.equal(f([v(true, '2026-11')], '2027-01-20', [{ ws: 'Annar staður', wm: '2026-12' }, { ws: 'Heklu reitur', wm: '2026-11' }]).litur, 'raudur');
 });
 
 test('reikningar: bæði félög talin saman, liturinn fylgir þeim elsta og það sem bíður viljandi telst ekki', () => {
@@ -108,23 +113,39 @@ test('vaktin: rauð ábending, þögull innlestur, rofin tenging og vél sem sam
   assert.deepEqual([0.5, 3, 12, 30].map((k) => ljos({ thunderbird: keyrt(k) }).innlestur.litur), ['graenn', 'gulur', 'appelsinugulur', 'raudur']);
   assert.equal(ljos({ thunderbird: [] }).innlestur.litur, 'raudur', 'hefur aldrei lesið');
   assert.equal(ljos({ eldklar: keyrt(60) }).innlestur.texti, 'eldklar-pósturinn ekki lesinn í 2 daga');
-  assert.equal(ljos({ tengingar: { counts: { graent: 3, raudt: 1, gult: 2 } } }).tengingar.litur, 'raudur');
+  assert.equal(ljos({ thunderbird: keyrt(24 * 21 + 1) }).innlestur.texti, 'Thunderbird ekki lesinn í 21 dag');
+  const te = (...a) => ljos({ tengingar: tengt(...a) }).tengingar;
+  assert.deepEqual(te(['graent', 'raudt', 'gult']), { litur: 'raudur', n: 2, texti: '1 tenging rofin' }); assert.deepEqual(te(['graent', 'gult']), { litur: 'gulur', n: 1, texti: '1 tengingu þarf að skoða' });
+  assert.equal(te(['graent']).texti, 'Allar lifandi, prófað fyrir 24 klst.', 'lyklaskráin ræður engu');
+  assert.equal(te(['graent'], 8).litur, 'omaelt', 'vikugamalt próf segir ekkert um daginn í dag'); assert.equal(te([]).litur, 'omaelt');
   const v = (i, at, ath) => VELAR.map((vel, k) => ({ vel, at: k === i ? at : fyrir(0, 1), athugasemd: k === 0 ? ath : null }));
-  assert.equal(ljos({ velar: { velar: v(1, fyrir(0, 30)) } }).velar.litur, 'gulur', 'slökkt yfir nótt er ekki bilun');
-  assert.equal(ljos({ velar: { velar: v(1, fyrir(5)) } }).velar.texti, 'Skrifstofutölvan: ekkert lífsmark í 5 daga');
-  assert.equal(ljos({ velar: { velar: v(9).slice(0, 2) } }).velar.texti, 'Afgreiðslutölvan: ekkert lífsmark');
+  assert.equal(ljos({ velar: v(1, fyrir(0, 30)) }).velar.litur, 'gulur', 'slökkt yfir nótt er ekki bilun');
+  assert.equal(ljos({ velar: v(1, fyrir(5)) }).velar.texti, 'Skrifstofutölvan: ekkert lífsmark í 5 daga');
+  assert.equal(ljos({ velar: v(9).slice(0, 2) }).velar.texti, 'Afgreiðslutölvan: ekkert lífsmark');
   const ss = (k) => 'annað | MasterCenter: Heimatolva=' + fyrir(0, 0.2) + ' Skrifstofutolva=' + fyrir(0, k) + ' Afgreidslutolva=' + fyrir(0, 0.3);
-  assert.equal(ljos({ velar: { velar: v(9, null, ss(0.5)) } }).velar.texti, 'Allar þrjár samstilltar');
-  assert.equal(ljos({ velar: { velar: v(9, null, ss(20)) } }).velar.texti, 'Skrifstofutölvan: ekki samstillt í 20 klst.');
-  assert.equal(ljos({ velar: { velar: v(9, null, 'MasterCenter: fannst ekki') } }).velar.texti, 'Heimatölvan: nær ekki í Drive-möppuna');
-  assert.equal(L.samstilling(['MasterCenter: rugl', null]), null);
-  assert.deepEqual(L.samstilling(['MasterCenter: A=' + fyrir(1), 'x | MasterCenter: A=' + fyrir(0) + ' B=' + fyrir(2)]), { A: NU, B: NU - 2 * 864e5 });
+  assert.equal(ljos({ velar: v(9, null, ss(0.5)) }).velar.texti, 'Allar þrjár samstilltar');
+  assert.equal(ljos({ velar: v(9, null, ss(20)) }).velar.texti, 'Skrifstofutölvan: ekki samstillt í 20 klst.');
+  assert.equal(ljos({ velar: v(1, fyrir(0, 10), ss(24 * 20)) }).velar.texti, 'Skrifstofutölvan: ekki samstillt í 20 daga', 'slökkt núna, en var í gangi án þess að samstilla');
+  assert.equal(ljos({ velar: v(1, fyrir(0, 20), ss(20.4)) }).velar.litur, 'graenn', 'samstillti rétt áður en slökkt var á henni');
+  const thogul = v(9, null, 'MasterCenter: Heimatolva=' + fyrir(0, 40) + ' Skrifstofutolva=' + fyrir(0, 40.2) + ' Afgreidslutolva=' + fyrir(0, 40.3)); thogul[0].at = fyrir(0, 40);
+  assert.deepEqual(ljos({ velar: thogul }).velar, { litur: 'gulur', n: 1, texti: 'Heimatölvan: ekkert lífsmark í 40 klst.' }, 'vélin sem segir frá þagnar: hinar eru ekki bilaðar fyrir það');
+  assert.equal(ljos({ velar: [] }).velar.litur, 'omaelt');
+  assert.equal(ljos({ velar: [v(9, null, ss(0.5))[0]] }).velar.texti, 'Allar þrjár samstilltar', 'samstilling er líka lífsmark vélar sem sendir ekkert sjálf');
+  assert.equal(ljos({ velar: v(9, null, 'MasterCenter: fannst ekki') }).velar.texti, 'Heimatölvan: nær ekki í Drive-möppuna');
+  assert.equal(L.samstilling([{ at: fyrir(0), athugasemd: 'MasterCenter: rugl' }, { at: fyrir(0) }]), null);
+  assert.deepEqual(L.samstilling([{ at: fyrir(3), athugasemd: 'MasterCenter: A=' + fyrir(1) }, { at: fyrir(0), athugasemd: 'x | MasterCenter: A=' + fyrir(0) + ' B=' + fyrir(2) }]), { timar: { A: NU, B: NU - 2 * 864e5 }, sagt: NU });
 });
 
 test('hitt: eigin forgangur Agnars, nýjar villur, hægar síður, úreltir agentar og óskráðar lotur', () => {
   const o = (flag, status = 'beidni') => ({ flag, status });
   assert.deepEqual([[o(0)], [o(0), o(2)], [o(3)], [o(3, 'i_yfirferd')]].map((verkefni) => ljos({ verkefni }).verkefni.litur), ['gulur', 'appelsinugulur', 'raudur', 'graenn']);
-  assert.deepEqual([[4, 0], [4, 1], [9, 5]].map(([opnar, nytt]) => ljos({ villur: { counts: { opnar, nytt } } }).bilad.litur), ['gulur', 'appelsinugulur', 'raudur']);
+  const vi = (opnar, nytt) => ljos({ villur: n(opnar, (i) => ({ fyrst_at: fyrir(i < nytt ? 0.5 : 3) })) }).bilad;
+  assert.deepEqual([[4, 0], [4, 1], [9, 5]].map(([a, b]) => vi(a, b).litur), ['gulur', 'appelsinugulur', 'raudur']);
+  assert.deepEqual([vi(4, 1).texti, vi(4, 2).texti, vi(1, 0).texti], ['4 opnar villur, 1 ný síðasta sólarhring', '4 opnar villur, 2 nýjar síðasta sólarhring', '1 opin villa, engin ný síðasta sólarhring']);
+  assert.equal(ljos({ svor: [{ updated_at: fyrir(0) }] }).svorin.texti, '1 svar frá þér óunnið');
+  const p = (dagar, svara) => ({ digest_id: 1, flokkur: 'annad', barst: fyrir(dagar), svara });
+  assert.equal(ljos({ postur: { postar: [p(21, true)] } }).postur.texti, '1 póstur bíður, elsti 21 dags');
+  assert.deepEqual(ljos({ postur: { postar: [p(9, false)] } }).postur, { litur: 'graenn', n: 0, texti: 'Engum pósti ósvarað' }, 'grænt ljós ber enga tölu');
   assert.deepEqual([2900, 3400, 5200, 9000].map((ms) => ljos({ hradi: { sidur: { sala: { ms, n: 9 }, fair: { ms: 99000, n: 2 } } } }).haegt.litur), ['graenn', 'gulur', 'appelsinugulur', 'raudur']);
   assert.deepEqual(ljos({ hradi: { sidur: { sala: { ms: 3359, n: 9 } } } }).haegt, { litur: 'gulur', n: 1, texti: 'Söluborð: 3,4 sek.', svar: 'Söluborð' });
   assert.equal(ljos({ agentar: { atridi: n(40, (i) => ({ merki: i < 6 ? '🔴' : '🟢' })) } }).agentar.texti, '6 af 40 úreltir, yfirferð 2 daga gömul');
@@ -151,18 +172,18 @@ test('mælt með: það alvarlegasta fyrst, peningar á undan öðru í sama lit
 test('vaktskráin: aðeins það sem versnaði í appelsínugult eða rautt er frétt; gat er hvorki frétt né núllstilling', async () => {
   const l = (litur) => ({ litur });
   assert.deepEqual(L.versnad({ a: l('graenn'), b: l('raudur'), c: l('gulur'), d: l('omaelt') }, { a: l('gulur'), b: l('raudur'), c: l('raudur'), d: l('raudur'), e: l('raudur') }), ['c']);
-  const V = require('../netlify/functions/skipanabord-vakt-background.js'), net = global.fetch, sent = [];
+  const V = require('../netlify/functions/skipanabord-vakt-background.js'), net = global.fetch, sent = [], prof = [];
   const eldri = [{ timi: 'b', ljos: { vikan: l('omaelt') } }, { timi: 'a', ljos: { vikan: l('gulur') } }, ...n(40, () => ({ timi: 'x', ljos: {} }))];
   const gamlar = { ...L.HEIMILDIR };
   for (const h of Object.keys(L.HEIMILDIR)) L.HEIMILDIR[h] = async () => (h === 'lotur' ? { tolur: { olokid: 40 } } : h === 'heilsa' ? { ok: false, alerts: ['🔴 dæmi'] } : ro()[h]);
-  global.fetch = async (u, o) => { if (o && o.method === 'POST') sent.push([String(u), JSON.parse(o.body)]); return new Response(JSON.stringify(/app_kv/.test(u) ? [{ value: { keyrslur: eldri } }] : []), { status: 200 }); };
+  global.fetch = async (u, o) => { if (o && o.method === 'POST') (/kerfisheilsa_probes/.test(o.body) ? prof : sent).push([String(u), JSON.parse(o.body)]); return new Response(JSON.stringify(/app_kv/.test(u) ? [{ value: { keyrslur: eldri } }] : []), { status: 200 }); };
   try {
     assert.equal((await V.handler()).statusCode, 200);
     const [kv, run] = sent; assert.match(kv[0], /\/app_kv\?on_conflict=key$/); assert.match(run[0], /\/automation_runs$/);
     assert.equal(kv[1].key, 'skipanabord_vakt'); assert.equal(kv[1].value.keyrslur.length, 30);
     assert.deepEqual(kv[1].value.keyrslur[0].versnad, ['vikan']); assert.deepEqual(kv[1].value.keyrslur[0].abendingar, ['🔴 dæmi']);
-    assert.equal(run[1].job_name, 'skipanabord-vakt'); assert.equal(run[1].status, 'success'); assert.equal(sent.length, 2, 'ekkert annað er skrifað');
-    global.fetch = async (u, o) => { if (o && o.method === 'POST') sent.push([String(u), JSON.parse(o.body)]); return new Response('x', { status: 500 }); };
+    assert.equal(run[1].job_name, 'skipanabord-vakt'); assert.equal(run[1].status, 'success'); assert.equal(sent.length, 2, 'ekkert annað er skrifað'); assert.equal(prof.length, 1, 'tengingarnar eru prófaðar á hverri vakt');
+    global.fetch = async (u, o) => { if (o && o.method === 'POST') (/kerfisheilsa_probes/.test(o.body) ? prof : sent).push([String(u), JSON.parse(o.body)]); return new Response('x', { status: 500 }); };
     assert.equal((await V.handler()).statusCode, 500); assert.equal(sent.length, 3, 'náist gamla skráin ekki er hún aldrei yfirskrifuð'); assert.equal(sent[2][1].status, 'error');
   } finally { global.fetch = net; Object.assign(L.HEIMILDIR, gamlar); }
 });
@@ -200,4 +221,13 @@ test('svarið ber aðeins tölur og stuttan texta: ekkert nafn, heiti verkstaða
     rukkun: [{ ...leynt, created_at: fyrir(90), tags: ['krofur:rukka'] }], bord: [{ ...leynt, created_at: fyrir(9), tags: [] }], heilsa: { ok: false, alerts: ['🔴 LEYNT'] } }, NU);
   assert.doesNotMatch(JSON.stringify(r), /LEYNT|Leynigata|987654/);
   for (const x of Object.values(r.verk)) assert.ok(x.texti.length <= 52, x.texti);
+});
+
+test('grunnurinn svarar ekki: engin heimild úr honum skilar tómu, og ekkert ljós verður grænt', async () => {
+  const net = global.fetch; global.fetch = async () => new Response('{"message":"niðri"}', { status: 500 });
+  try {
+    const { gogn } = await L.safna({ kaka: 'x', nu: NU }), { verk, bord } = L.reikna(gogn, NU);
+    assert.deepEqual(Object.keys(verk).filter((id) => verk[id].litur !== 'omaelt'), ['vakt']); assert.equal(bord.litur, 'omaelt');
+    assert.equal(verk.vakt.litur, 'raudur', 'heilsuvaktin segir sjálf að grunnurinn svari ekki');
+  } finally { global.fetch = net; }
 });
