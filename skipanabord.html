@@ -38,6 +38,7 @@
   .tk[aria-pressed=true]{background:var(--valid);border-color:var(--acc);color:var(--acc-hi)}
   .gera{flex:none;min-height:50px;padding:0 18px;border:1px solid var(--ok);background:linear-gradient(180deg,var(--ok-hi),var(--ok));color:#022417;font-size:18px;font-weight:700}
   
+  .gera:focus-visible{outline-color:#022417;outline-offset:-5px}
   input{min-width:0;font-size:17px;color:var(--ink);background:#02070d;border:1px solid var(--brun);border-radius:0;padding:0 12px;min-height:48px}
   input::placeholder{color:var(--muted);opacity:1}
   .pnl{position:relative;border:2px solid transparent;background:linear-gradient(var(--spjald),var(--spjald)) padding-box,var(--rammi) border-box;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
@@ -59,6 +60,7 @@
   .adal span{display:block;color:var(--muted);font-size:15px;line-height:18px;overflow-wrap:anywhere}
   .afr{flex:none;width:44px;padding:0;border:0;background:none;color:#8fb4c8;display:grid;place-items:center}
   .verk form{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:8px;padding:2px 12px 12px 46px}
+  .verk form label{flex:1 0 100%;line-height:18px}
   .verk form input{flex:1 1 160px}
   .valid form .gera{display:none}
   .villa{flex:1 0 100%;margin:0;color:var(--bad);font-size:15px}.villa:empty{display:none}
@@ -74,11 +76,11 @@
   .frjalst{display:flex;gap:8px}.frjalst input{flex:1}
   /* Póstlínan hefur fasta hæð frá byrjun, svo ekkert færist undan fingri þegar pósturinn berst. */
   .post{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:48px;color:var(--muted)}
-  .post a:not(.tk){color:var(--acc);padding:12px 0}
+  .post a:not(.tk){color:var(--acc);padding:14px 0}
   .post .tk{flex:1 1 0;min-height:48px;padding:0 8px;white-space:nowrap}.post .tk b{color:var(--acc-hi);font-size:23px;font-weight:700}
   #post-t{border-color:var(--warn)}#post-t b{color:var(--warn)}#post-t[aria-expanded=true]{background:var(--valid)}
   #post-t svg{width:15px;height:15px;transition:transform .15s}#post-t[aria-expanded=true] svg{transform:rotate(180deg)}
-  #post-g{margin-top:8px;border:1px solid rgba(79,216,255,.28)}
+  #post-g{max-height:232px;overflow-y:auto;margin-top:8px;border:1px solid rgba(79,216,255,.28)}
   .flisar{display:flex;flex-wrap:wrap;gap:8px}
   .flisar .tk{padding:4px 12px;text-align:left;overflow-wrap:anywhere}.flisar .tk svg{width:15px;height:15px;stroke-width:3}
   #valin{list-style:none;margin:0;padding:0;display:none;flex-direction:column;gap:6px}
@@ -89,21 +91,23 @@
   #bk-nofn{margin:0;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #stokk{display:none}
   .dalkur{display:flex;flex-direction:column;gap:14px;min-width:0}
-  #opin,main>#uppah{margin-top:14px}
+  #opin,#uppah{margin-top:14px}
   #i-lotu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
   #i-lotu button{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 13px 9px 14px;border:0;background:none;color:#8fb4c8;text-align:left}
   #i-lotu button+button{border-left:1px solid rgba(79,216,255,.28)}
   #i-lotu span{flex:1;min-width:0}#i-lotu b{display:block;color:var(--ink);font-size:17px;line-height:20px;font-weight:700}#i-lotu small{display:block;color:var(--muted);font-size:15px;line-height:17px}
   #flisar{padding:12px}
   #linur{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
-  #linur path{fill:none;stroke:var(--acc);stroke-width:2}#linur circle{fill:var(--acc-hi)}
+  #linur path{fill:none;stroke:var(--acc)}#linur circle{fill:var(--acc-hi)}
   #sk{position:fixed;z-index:6;left:12px;right:12px;bottom:calc(12px + var(--bh));max-width:620px;margin:0 auto;display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--acc);background:#04121f;color:var(--ink)}
-  #sk div{flex:1;min-width:0}#sk code{display:block;margin-top:2px;color:var(--muted);font:13px/1.4 ui-monospace,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #sk-x{flex:none;width:44px;height:44px;margin:-6px -8px -6px -4px;padding:0;border:0;background:none;display:grid;place-items:center}
+  body:has(#sk:not([hidden])) main{padding-bottom:calc(100px + var(--bh))}   /* hægt að skruna því neðsta undan skilaboðunum */
+  #sk div{flex:1;min-width:0}#sk code{display:block;margin-top:2px;color:var(--muted);font:14px/1.4 ui-monospace,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   /* Aðeins með mús: í síma héldi takkinn annars lýsingunni eftir snertingu. */
-  @media (hover:hover){.tk:hover{border-color:var(--acc);color:var(--acc-hi)}.gera:hover{background:var(--ok-hi)}.verk:hover{background:#06192a}.afr:hover{color:var(--acc-hi)}#valin button:hover{background:#14405a}#i-lotu button:hover{background:#06192a;color:var(--acc-hi)}}
+  @media (hover:hover){.tk:hover{border-color:var(--acc);color:var(--acc-hi)}.gera:hover{background:var(--ok-hi)}.verk:not(.valid):hover{background:#06192a}.afr:hover{color:var(--acc-hi)}#valin button:hover{background:#14405a}#i-lotu button:hover{background:#06192a;color:var(--acc-hi)}}
   @media (min-width:1180px){
     main{display:grid;grid-template-columns:minmax(0,1fr) 380px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:26px;align-items:start}
-    header{grid-column:1/-1}main>#uppah{grid-column:1;grid-row:3}
+    header{grid-column:1/-1}#uppah{grid-column:2;grid-row:4}
     #bord{display:contents}#bord>.bod{grid-column:1;grid-row:2}
     .dalkur:nth-child(1){grid-column:1;grid-row:2/span 3}.dalkur:nth-child(2){grid-column:3;grid-row:2/span 3}
     #midja{grid-column:2;grid-row:2;margin:0}#opin{grid-column:2;grid-row:3}#i-lotu{display:block}#i-lotu button{width:100%}#i-lotu button+button{border-left:0;border-top:1px solid var(--lina)}
@@ -117,7 +121,8 @@
     #bakki{position:fixed;z-index:3;left:0;right:0;bottom:0;clip-path:none;border:0;border-top:2px solid var(--acc);background:var(--spjald);display:grid;grid-template-columns:102px minmax(0,1fr);gap:8px 12px;align-items:center;padding:10px 20px calc(10px + env(safe-area-inset-bottom))}
     #hr-l{grid-row:span 3}
   }
-  @media (min-width:701px) and (max-width:1179px){#vidb-t{display:none}}
+  @media (min-width:701px) and (max-width:1179px) and (min-height:501px){#vidb-t{display:none}}
+  @media (max-width:1179px) and (max-height:500px){#vidb:not(.opid),#bk-nofn{display:none}#hr-l{width:64px;height:64px;grid-row:auto;justify-self:end}#hr-l b{font-size:28px;line-height:28px}#vidb{grid-column:1/-1;max-height:40vh;overflow-y:auto}}
   @media (max-width:700px){
     main{padding:0 10px calc(12px + var(--bh))}
     header{padding:5px 0 5px 4px}header p{display:none}h1{flex:1;font-size:22px;letter-spacing:.16em}
@@ -126,7 +131,7 @@
     #stokk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}#stokk .tk{padding:2px 4px;gap:6px}#stokk .tk:last-child:nth-child(3n+1){grid-column:1/-1}
     #stokk i{min-width:20px;padding:0 5px;background:var(--acc);color:#03202f;font-style:normal;font-size:15px;line-height:20px;font-weight:700;text-align:center}
     #bord{display:block}.hop:not(.synd){display:none}.hop>.ttl{display:none}
-    #opin,main>#uppah{margin-top:0}#opin.synd .ttl{display:flex}#i-lotu{display:block}#i-lotu button{width:100%}#i-lotu button+button{border-left:0;border-top:1px solid var(--lina)}
+    #opin,#uppah{margin-top:0}#opin.synd .ttl{display:flex}#i-lotu{display:block}#i-lotu button{width:100%}#i-lotu button+button{border-left:0;border-top:1px solid var(--lina)}
     .verk form{padding-left:12px}
     #bakki{padding:10px 10px calc(10px + env(safe-area-inset-bottom))}#hr-l{grid-row:auto}#bk-nofn{display:none}
     #vidb{order:-1;grid-column:1/-1;max-height:40vh;overflow-y:auto}#vidb:not(.opid){display:none}#vidb .tk{flex:1 0 auto;text-align:center}
@@ -141,7 +146,7 @@
   <div id="midja">
     <div class="hr" id="hr-s" aria-hidden="true"></div>
     <section class="pnl" id="inn" aria-label="Annað verk og pósturinn">
-      <form class="frjalst" id="frjalst"><input id="annad" aria-label="Annað verk" placeholder="Annað verk: skrifaðu hvað á að gera" autocomplete="off"><button class="tk" type="submit">Hefja</button></form>
+      <form class="frjalst" id="frjalst"><input id="annad" aria-label="Annað verk" placeholder="Annað verk: hvað á að gera?" autocomplete="off"><button class="tk" type="submit">Hefja</button></form>
       <div id="postur" role="group" aria-label="Beiðnir í pósti"><div class="post" id="post-l" aria-live="polite">Sæki póstinn…</div><div id="post-g" hidden></div></div>
     </section>
     <section class="pnl" id="bakki" aria-label="Valin verk" hidden>
@@ -157,7 +162,7 @@
   <section class="hop pnl" id="uppah" data-fl="uppah" aria-labelledby="h-uppah" hidden><h2 class="ttl" id="h-uppah">Uppáhaldið þitt</h2><div class="flisar" id="flisar"></div></section>
   <svg id="linur" aria-hidden="true"></svg>
 </main>
-<div id="sk" role="status" aria-live="polite" hidden><div><span id="sk-t"></span><code id="sk-c"></code></div><a class="tk" id="sk-a" href="https://claude.ai/code" target="_blank" rel="noopener" hidden>Opna í vafra</a></div>
+<div id="sk" role="status" aria-live="polite" hidden><div><span id="sk-t"></span><code id="sk-c"></code></div><a class="tk" id="sk-a" href="https://claude.ai/code" target="_blank" rel="noopener" hidden>Opna í vafra</a><button type="button" id="sk-x" aria-label="Loka"><svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <script src="/js/vidmot.js?v=1"></script>
 <script>
 (function () {
@@ -216,7 +221,7 @@
   function flisHtml(v, lykill, afr) {
     var id = esc(lykill), reitur = v.spurt && !v.svar;
     return '<div class="verk" data-id="' + id + '"><label class="hak"><input type="checkbox" aria-label="Velja: ' + esc(v.heiti) + '"></label><button type="button" class="adal"' + (reitur ? ' aria-expanded="false" aria-controls="f-' + id + '"' : '') + '><b>' + esc(v.heiti) + '</b><span>' + esc(v.undir) + '</span></button>' +
-      (reitur ? '<form id="f-' + id + '" hidden><input aria-label="' + esc(v.spurt) + '" aria-describedby="v-' + id + '" placeholder="' + esc(v.spurt) + '" autocomplete="off"><button class="gera" type="submit">Hefja</button><p class="villa" id="v-' + id + '" aria-live="polite"></p></form>'
+      (reitur ? '<form id="f-' + id + '" hidden><label for="i-' + id + '">' + esc(v.spurt) + '</label><input id="i-' + id + '" aria-describedby="v-' + id + '" autocomplete="off"><button class="gera" type="submit">Hefja</button><p class="villa" id="v-' + id + '" aria-live="polite"></p></form>'
         : v.svar ? '' : '<button type="button" class="afr" title="Afrita textann" aria-label="Afrita textann: ' + esc(v.heiti) + '">' + afr + '</button>') + '</div>';
   }
   // Flokkarnir í tvo dálka, sem jafnasta: lengsti fyrst, alltaf í styttri dálkinn. Skilar röð númera, hver dálkur í upphaflegri röð.
@@ -253,7 +258,6 @@
         return '<section class="hop pnl" data-fl="h' + i + '" aria-labelledby="h' + i + '"><h2 class="ttl" id="h' + i + '">' + esc(hopar[i].heiti) + '<small></small></h2>' + hopar[i].verk.map(function (v) { return flis(v, v.id); }).join('') + '</section>';
       }).join('') + '</div>';
     }).join('');
-    document.querySelector('.dalkur').appendChild($('uppah'));   // uppáhaldið neðst í vinstri dálkinn
     flipar(); bakki();
     if (window.ResizeObserver) { var ro = new ResizeObserver(linur); [].forEach.call(document.querySelectorAll('.dalkur, #midja'), function (e) { ro.observe(e); }); }
   }
@@ -283,7 +287,7 @@
     var P = function (r, a) { a = a * Math.PI / 180; return (100 + r * Math.sin(a)).toFixed(2) + ' ' + (100 - r * Math.cos(a)).toFixed(2); };
     var ids = [].concat.apply([], hlidar), strik = geislar(hlidar[0].length, hlidar[1].length, hlidar[2].length).map(function (g, i) {
       var a = g[0] - g[1] * 0.34, b = g[0] + g[1] * 0.34, l = valin.indexOf(ids[i]) >= 0, ut = l ? 97 : 95, inn = l ? 76 : 79;
-      return '<path fill="' + (l ? '#4fd8ff' : '#14405a') + '" d="M' + P(inn, a) + 'L' + P(ut, a) + 'A' + ut + ' ' + ut + ' 0 0 1 ' + P(ut, b) + 'L' + P(inn, b) + 'A' + inn + ' ' + inn + ' 0 0 0 ' + P(inn, a) + 'Z"/>';
+      return '<path fill="' + (l ? '#4fd8ff' : '#2f7099') + '" d="M' + P(inn, a) + 'L' + P(ut, a) + 'A' + ut + ' ' + ut + ' 0 0 1 ' + P(ut, b) + 'L' + P(inn, b) + 'A' + inn + ' ' + inn + ' 0 0 0 ' + P(inn, a) + 'Z"/>';
     }).join('');
     var h = '<svg viewBox="0 0 200 200">' + strik + '<circle cx="100" cy="100" r="69" fill="#04121f" stroke="#2f7099" stroke-width="1.2"/></svg><div>' + (allt ? '<b>' + allt + '</b><span>verk ' + (eintala(allt) ? 'valið' : 'valin') + '</span>' : '<i>Ekkert valið</i><span>Hakaðu við verk</span>') + '</div>';
     $('hr-s').innerHTML = h; $('hr-l').innerHTML = h;
@@ -293,6 +297,7 @@
     var L = $('linur'); if (!breitt.matches || !valin.length) { L.innerHTML = ''; return; }
     var m = document.querySelector('main').getBoundingClientRect(), r = $('hr-s').getBoundingClientRect(), R = r.width * 0.485, cx = r.left + r.width / 2 - m.left, cy = r.top + r.height / 2 - m.top;
     var g = geislar(hlidar[0].length, hlidar[1].length, hlidar[2].length);
+    L.style.strokeWidth = valin.length > 6 ? 1.2 : 2;
     L.innerHTML = [0, 1].map(function (k) {
       var att = k ? -1 : 1, l = hlidar[k].map(function (id, i) { return { id: id, h: g[(k ? hlidar[0].length : 0) + i][0] * Math.PI / 180 }; }).filter(function (x) { return valin.indexOf(x.id) >= 0; });
       var bil = l.length > 1 ? Math.min(4, 13 / (l.length - 1)) : 0;
@@ -372,6 +377,7 @@
     var b = ev.target.closest('[data-v]'); if (!b) return; var id = b.getAttribute('data-v');
     med[id] = !ertu(id); b.setAttribute('aria-pressed', String(med[id])); b.innerHTML = (med[id] ? HAK : '') + esc(b.textContent); vidbTala();
   });
+  $('sk-x').addEventListener('click', function () { $('sk').hidden = true; });
   $('vidb-t').addEventListener('click', function () { vidbOpid(!$('vidb').classList.contains('opid')); });
   $('valin').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-af]'); if (!b) return; var id = b.getAttribute('data-af');
@@ -435,7 +441,7 @@
       $('i-lotu').innerHTML = (j.i_lotu || []).map(function (l) { return '<button type="button" data-l="' + esc(l.skipun) + '"><span><b>' + esc(l.heiti) + '</b><small>' + esc(l.undir) + '</small></span>' + AFR + '</button>'; }).join('');
       teikna(j.bord); postbeidnir();
     })
-    .catch(function (e) { brast = !flokkar.length; flipar(); $('postur').hidden = !verk.svara; $('bord').innerHTML = '<p class="bod">Verkin náðust ekki (' + esc(e.message) + '). Skrifaðu verkið í reitinn að ofan, hann virkar áfram.</p>'; });
+    .catch(function (e) { brast = !flokkar.length; flipar(); if (brast) $('hr-s').style.display = 'none'; $('postur').hidden = !verk.svara; $('bord').innerHTML = '<p class="bod">Verkin náðust ekki (' + esc(e.message) + '). Reiturinn „Annað verk“ virkar áfram.</p>'; });
   hringur(0);
   // Bakkinn er fastur neðst á mjórri skjá: síðan og skilaboðin víkja fyrir raunverulegri hæð hans.
   function baktHaed() { document.documentElement.style.setProperty('--bh', (breitt.matches ? 0 : $('bakki').offsetHeight) + 'px'); linur(); }

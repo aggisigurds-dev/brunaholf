@@ -195,3 +195,9 @@ test('textalitir Agentanetsins lesast: a.m.k. 4,5:1 á öllum flötum borðsins,
   }
   assert.ok(!SIDA.includes('text-shadow'));
 });
+
+test('spurningin er sýnilegt merki reitsins, ekki placeholder sem klippist í síma', () => {
+  const h = H.flisHtml({ id: 'x', heiti: 'X', undir: 'u', spurt: 'Nafn eða <kennitala>', texti: 't {svar}' }, 'x', '');
+  assert.match(h, /<label for="i-x">Nafn eða &lt;kennitala&gt;<\/label><input id="i-x"/);
+  assert.ok(!h.includes('placeholder='));
+});
