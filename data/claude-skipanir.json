@@ -77,6 +77,7 @@
     },
     {
       "heiti": "Heimatölvan",
+      "stutt": "Tölvan",
       "verk": [
         { "id": "prenta", "heiti": "Prenta í Bambu", "undir": "Stillingar valdar eftir partinum, þú staðfestir prentun", "spurt": "Hvað á að prenta: skrá, hlutur eða slóð", "med": ["mynd"],
           "texti": "/3dJoker Opnaðu Bambu Studio og undirbúðu prentun: {x}. Veldu plastið, fyllinguna, stuðninginn og lagþykktina sem hentar partinum best, sneiddu og segðu mér hvað þú valdir, tíma og grömm. Sendu í prentarann þegar ég segi já, endaðu á „Ég bíð eftir já.“, ekki á spurningu. Þetta á við heimatölvuna (þar er Bambu Studio uppsett). Sé þetta önnur tölva: segðu það í einni línu og stoppaðu." },

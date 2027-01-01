@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#061a2a">
 <meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
 <!-- 01.01.2027 (Agnar: „I kind of want some more comfortable command board to do different tasks“): einn takki á verk.
      Verkin búa í data/claude-skipanir.json (bord), sömu skrá og Claude-skipanir í Jarvis; uppáhaldið er sama stjarnan (Vidmot).
      Takkinn opnar nýja lotu í Claude-forritinu með textann tilbúinn (claude://code/new?q=, tölvur og símaforritin). Ekkert sendist sjálft.
@@ -30,7 +30,7 @@
   button,input,a.t{font:inherit;color:inherit}button{margin:0;cursor:pointer}
   svg.t{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
   :focus-visible{outline:2px solid var(--acc-hi);outline-offset:-2px}
-  main{position:relative;max-width:1480px;margin:0 auto;padding:0 20px calc(20px + var(--bh))}
+  main{position:relative;max-width:1480px;margin:0 auto;padding:0 20px calc(100px + var(--bh))}   /* 100 px: hægt að skruna því neðsta undan skilaboðunum. Alltaf, annars hoppar síðan þegar þau hverfa. */
   header{display:flex;align-items:center;gap:6px 22px;padding:12px 0}
   h1{margin:0;color:var(--acc-hi);font-size:27px;line-height:32px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
   header p{flex:1;margin:0;color:var(--muted);font-size:16px;line-height:20px}
@@ -88,7 +88,7 @@
   #valin span{flex:1;min-width:0;padding:4px 0 4px 12px;overflow-wrap:anywhere}
   #valin button{flex:none;align-self:stretch;width:44px;padding:0;border:0;background:none;color:var(--acc-hi);display:grid;place-items:center}
   .bk-t{display:flex;flex-wrap:wrap;gap:8px}.bk-t .gera{flex:1}
-  #bk-nofn{margin:0;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #bk-nofn,#bk-med{margin:0;color:var(--ink2);line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#bk-med{color:var(--muted)}#bk-med:empty{display:none}
   #stokk{display:none}
   .dalkur{display:flex;flex-direction:column;gap:14px;min-width:0}
   #opin,#uppah{margin-top:14px}
@@ -101,8 +101,8 @@
   #linur path{fill:none;stroke:var(--acc)}#linur circle{fill:var(--acc-hi)}
   #sk{position:fixed;z-index:6;left:12px;right:12px;bottom:calc(12px + var(--bh));max-width:620px;margin:0 auto;display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--acc);background:#04121f;color:var(--ink)}
   #sk-x{flex:none;width:44px;height:44px;margin:-6px -8px -6px -4px;padding:0;border:0;background:none;display:grid;place-items:center}
-  body:has(#sk:not([hidden])) main{padding-bottom:calc(100px + var(--bh))}   /* hægt að skruna því neðsta undan skilaboðunum */
   #sk div{flex:1;min-width:0}#sk code{display:block;margin-top:2px;color:var(--muted);font:14px/1.4 ui-monospace,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #fljot{position:fixed;z-index:4;bottom:20px;right:max(20px,calc(50vw - 720px));box-shadow:0 0 0 6px #02070d}
   /* Aðeins með mús: í síma héldi takkinn annars lýsingunni eftir snertingu. */
   @media (hover:hover){.tk:hover{border-color:var(--acc);color:var(--acc-hi)}.gera:hover{background:var(--ok-hi)}.verk:not(.valid):hover{background:#06192a}.afr:hover{color:var(--acc-hi)}#valin button:hover{background:#14405a}#i-lotu button:hover{background:#06192a;color:var(--acc-hi)}}
   @media (min-width:1180px){
@@ -111,20 +111,20 @@
     #bord{display:contents}#bord>.bod{grid-column:1;grid-row:2}
     .dalkur:nth-child(1){grid-column:1;grid-row:2/span 3}.dalkur:nth-child(2){grid-column:3;grid-row:2/span 3}
     #midja{grid-column:2;grid-row:2;margin:0}#opin{grid-column:2;grid-row:3}#i-lotu{display:block}#i-lotu button{width:100%}#i-lotu button+button{border-left:0;border-top:1px solid var(--lina)}
-    #hr-s,#linur{display:block}#hr-l,#vidb-t,#bk-nofn{display:none}
+    #hr-s,#linur{display:block}#hr-l,#vidb-t,#bk-nofn,#bk-med{display:none}
     /* Takkinn er efst í bakkanum: hann stendur þá kyrr hvað sem mörg verk eru valin, og sést líka á lágum skjá. */
     #bakki{display:flex;flex-direction:column;gap:12px;padding:12px}
     #valin{display:flex}#vidb .tk{flex:1 0 auto;text-align:center}
   }
-  @media (max-width:1179px){
+  @media (max-width:1179.98px){
     #bord{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}#bord>.bod{grid-column:1/-1}
     #bakki{position:fixed;z-index:3;left:0;right:0;bottom:0;clip-path:none;border:0;border-top:2px solid var(--acc);background:var(--spjald);display:grid;grid-template-columns:102px minmax(0,1fr);gap:8px 12px;align-items:center;padding:10px 20px calc(10px + env(safe-area-inset-bottom))}
     #hr-l{grid-row:span 3}
   }
-  @media (min-width:701px) and (max-width:1179px) and (min-height:501px){#vidb-t{display:none}}
-  @media (max-width:1179px) and (max-height:500px){#vidb:not(.opid),#bk-nofn{display:none}#hr-l{width:64px;height:64px;grid-row:auto;justify-self:end}#hr-l b{font-size:28px;line-height:28px}#vidb{grid-column:1/-1;max-height:40vh;overflow-y:auto}}
-  @media (max-width:700px){
-    main{padding:0 10px calc(12px + var(--bh))}
+  @media (min-width:701px) and (max-width:1179.98px) and (min-height:501px){#vidb-t,#bk-med{display:none}}
+  @media (max-width:1179.98px) and (max-height:500px){#vidb:not(.opid){display:none}#bk-nofn,#bk-med{order:-1;grid-column:1/-1}#hr-l{width:64px;height:64px;grid-row:auto;justify-self:end}#hr-l b{font-size:28px;line-height:28px}#vidb{grid-column:1/-1;max-height:40vh;overflow-y:auto}}
+  @media (max-width:700.98px){
+    main{padding:0 10px calc(100px + var(--bh))}
     header{padding:5px 0 5px 4px}header p{display:none}h1{flex:1;font-size:22px;letter-spacing:.16em}
     header .tk{width:44px;padding:0;margin-right:-2px}header .tk span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
     #midja{margin-bottom:8px}#inn{padding:0;border:0;background:none;clip-path:none}
@@ -133,10 +133,11 @@
     #bord{display:block}.hop:not(.synd){display:none}.hop>.ttl{display:none}
     #opin,#uppah{margin-top:0}#opin.synd .ttl{display:flex}#i-lotu{display:block}#i-lotu button{width:100%}#i-lotu button+button{border-left:0;border-top:1px solid var(--lina)}
     .verk form{padding-left:12px}
-    #bakki{padding:10px 10px calc(10px + env(safe-area-inset-bottom))}#hr-l{grid-row:auto}#bk-nofn{display:none}
+    #bakki{padding:10px 10px calc(10px + env(safe-area-inset-bottom))}#hr-l{grid-row:auto}#bk-nofn,#bk-med{order:-1;grid-column:1/-1}#bk-nofn{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
     #vidb{order:-1;grid-column:1/-1;max-height:40vh;overflow-y:auto}#vidb:not(.opid){display:none}#vidb .tk{flex:1 0 auto;text-align:center}
     .bk-t .gera{flex:1 0 100%}#vidb-t{flex:1;padding:0 8px}
   }
+  @media (max-width:359px){main{padding-bottom:calc(160px + var(--bh))}}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -151,7 +152,7 @@
     </section>
     <section class="pnl" id="bakki" aria-label="Valin verk" hidden>
       <p class="sr" id="bk-fj" aria-live="polite"></p>
-      <div class="hr" id="hr-l" aria-hidden="true"></div><p id="bk-nofn"></p>
+      <div class="hr" id="hr-l" aria-hidden="true"></div><p id="bk-nofn"></p><p id="bk-med"></p>
       <div class="bk-t"><button type="button" class="tk" id="vidb-t" aria-expanded="false" aria-controls="vidb"></button><button type="button" class="tk" id="hreinsa">Hreinsa</button><button type="button" class="gera" id="saman">Opna í einni lotu</button></div>
       <ul id="valin"></ul><div class="flisar" id="vidb" role="group" aria-label="Viðbætur"></div>
     </section>
@@ -162,6 +163,7 @@
   <section class="hop pnl" id="uppah" data-fl="uppah" aria-labelledby="h-uppah" hidden><h2 class="ttl" id="h-uppah">Uppáhaldið þitt</h2><div class="flisar" id="flisar"></div></section>
   <svg id="linur" aria-hidden="true"></svg>
 </main>
+<button type="button" class="gera" id="fljot" hidden></button>
 <div id="sk" role="status" aria-live="polite" hidden><div><span id="sk-t"></span><code id="sk-c"></code></div><a class="tk" id="sk-a" href="https://claude.ai/code" target="_blank" rel="noopener" hidden>Opna í vafra</a><button type="button" id="sk-x" aria-label="Loka"><svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <script src="/js/vidmot.js?v=1"></script>
 <script>
@@ -259,7 +261,7 @@
       }).join('') + '</div>';
     }).join('');
     flipar(); bakki();
-    if (window.ResizeObserver) { var ro = new ResizeObserver(linur); [].forEach.call(document.querySelectorAll('.dalkur, #midja'), function (e) { ro.observe(e); }); }
+    if (window.ResizeObserver) { var ro = new ResizeObserver(function () { linur(); fljot(); }); [].forEach.call(document.querySelectorAll('.dalkur, #midja'), function (e) { ro.observe(e); }); }
   }
   // Flipar flokkanna sjást aðeins í síma (≤700 px). Flokkur sem er ekki til á síðunni fær engan flipa.
   function flipar() {
@@ -322,7 +324,7 @@
         $('post-g').innerHTML = l.map(function (p) { return flis(postverk(p, verk.svara), 'p' + Number(p.id)); }).join('');
         hlidar[2] = l.map(function (p) { return 'p' + Number(p.id); });
         setja('<button type="button" class="tk" id="post-t" aria-expanded="false" aria-controls="post-g"><b>' + l.length + '</b>' + (eintala(l.length) ? 'beiðni' : 'beiðnir') + ' um skjal' + NIDUR + '</button>' + allir);
-        bakki();
+        hringur(valdir()); linur();   // ekki bakki(): hann endurteiknar viðbæturnar og þá tapast lyklaborðsfókus
         $('post-t').addEventListener('click', function () { var opid = $('post-g').hidden; $('post-g').hidden = !opid; this.setAttribute('aria-expanded', String(opid)); });
       });
     }).catch(function () { setja('Pósturinn náðist ekki núna. <a href="' + SLOD_A + '">Opna Anastasiu</a>'); });
@@ -342,12 +344,18 @@
   // Viðbót er valin ef Agnar ýtti á hana, annars ef einhver af völdu verkunum mælir með henni.
   var maelt = function (id) { return valin.some(function (v) { return (verk[v].med || []).indexOf(id) >= 0; }); };
   var ertu = function (id) { return id in med ? med[id] : maelt(id); };
+  // Á breiðum skjá er „Opna í einni lotu“ í miðjunni: sé hann utan skjás tekur fastur takki niðri til hægri við.
+  function fljot() {
+    var s = $('saman').getBoundingClientRect(), n = valdir();
+    $('fljot').hidden = !n || !breitt.matches || (s.top >= 0 && s.bottom <= innerHeight);
+    $('fljot').textContent = 'Opna ' + n + ' í einni lotu';
+  }
+  function valdir() { return valin.length ? valin.length + ($('annad').value.trim() ? 1 : 0) : 0; }
   function bakki() {
     if (valin.length) takaMed();
-    var n = valin.length, annad = $('annad').value.trim();
-    var allt = n ? n + (annad ? 1 : 0) : 0;
+    var n = valin.length, annad = $('annad').value.trim(), allt = valdir();
     $('bakki').hidden = !n; hringur(allt); talning(); linur();
-    if (!n) { med = {}; vidbOpid(false); return; }
+    if (!n) { med = {}; vidbOpid(false); fljot(); return; }
     $('bk-fj').textContent = fjoldi(allt);
     $('bk-nofn').textContent = valin.map(function (id) { return verk[id].heiti; }).concat(annad ? ['það sem þú skrifaðir'] : []).join(' · ');
     $('valin').innerHTML = valin.map(function (id) { return [id, verk[id].heiti]; }).concat(annad ? [['', annad]] : []).map(function (x) {
@@ -356,9 +364,13 @@
     $('vidb').innerHTML = vidb.map(function (m) {
       return '<button type="button" class="tk" data-v="' + esc(m.id) + '" aria-pressed="' + ertu(m.id) + '" title="' + esc(m.texti) + '">' + (ertu(m.id) ? HAK : '') + esc(m.heiti) + '</button>';
     }).join('');
-    vidbTala();
+    vidbTala(); fljot();
   }
-  function vidbTala() { $('vidb-t').textContent = 'Viðbætur: ' + vidb.filter(function (m) { return ertu(m.id); }).length + ' af ' + vidb.length; }
+  function vidbTala() {
+    var l = vidb.filter(function (m) { return ertu(m.id); });
+    $('vidb-t').textContent = 'Viðbætur: ' + l.length + ' af ' + vidb.length;
+    $('bk-med').textContent = l.length ? 'Með: ' + l.map(function (m) { return m.heiti; }).join(' · ') : '';
+  }
   function vidbOpid(a) { $('vidb').classList.toggle('opid', a); $('vidb-t').setAttribute('aria-expanded', String(a)); }
   function samsetning() {
     return skipun(valin.map(function (id) { return { verk: verk[id], svar: svar(id) }; }), $('annad').value.trim(),
@@ -397,6 +409,8 @@
     hefja(samsetning());
   });
   $('annad').addEventListener('input', bakki);
+  $('fljot').addEventListener('click', function () { $('saman').click(); });
+  window.addEventListener('scroll', fljot, { passive: true });
   hlusta('click', function (ev) {
     var b = ev.target.closest('button'), k = ev.target.closest('.verk'); if (!b || !k || b.type === 'submit') return;
     var v = verk[k.getAttribute('data-id')];
@@ -444,7 +458,7 @@
     .catch(function (e) { brast = !flokkar.length; flipar(); if (brast) $('hr-s').style.display = 'none'; $('postur').hidden = !verk.svara; $('bord').innerHTML = '<p class="bod">Verkin náðust ekki (' + esc(e.message) + '). Reiturinn „Annað verk“ virkar áfram.</p>'; });
   hringur(0);
   // Bakkinn er fastur neðst á mjórri skjá: síðan og skilaboðin víkja fyrir raunverulegri hæð hans.
-  function baktHaed() { document.documentElement.style.setProperty('--bh', (breitt.matches ? 0 : $('bakki').offsetHeight) + 'px'); linur(); }
+  function baktHaed() { document.documentElement.style.setProperty('--bh', (breitt.matches ? 0 : $('bakki').offsetHeight) + 'px'); linur(); fljot(); }
   if (window.ResizeObserver) new ResizeObserver(baktHaed).observe($('bakki'));
   window.addEventListener('resize', baktHaed);
   if (window.Vidmot) { teiknaUppahald(); Vidmot.vid(teiknaUppahald); Vidmot.hlada(); }
