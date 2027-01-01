@@ -392,7 +392,7 @@ function toki(uid, leynd = LEYND) {
 }
 const IDAG = new Date().toISOString().slice(0, 10);
 const AR = Number(IDAG.slice(0, 4));
-const SOLUDAGUR = AR === 2026 ? '2026-09-10' : `${AR}-02-10`;
+const SOLUDAGUR = AR === 2026 ? '2026-09-10' : `${AR}-01-01`;   // 1. janúar er aldrei í framtíðinni (01.01.2027: 10.02. féll við áramót)
 function gervi(opt = {}) {
   const notendur = { 1: { id: 1, nafn: 'Stjórnandi A', rola: 'Admin', virkur: true }, 2: { id: 2, nafn: 'Starfsmaður B', rola: 'Starfsmaður', virkur: true } };
   const kall = [];

@@ -82,7 +82,9 @@ test('skjal: PDF vistast með hlekk, annað er hafnað þótt vafrinn kalli þa�
   assert.equal((await senda({ ...gott, skra: pdf })).kodi, 502);
 });
 test('síðan: valið í forminu, hlekkirnir og fallið nota sömu þjónustulykla', () => {
-  const val = [...HTML.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);
+  // Síðan er með tvo vallista síðan 31.12.2026 (erindi og þjónusta); þjónustulyklarnir eru aðeins í fs-thjonusta.
+  const listi = (HTML.match(/<select id="fs-thjonusta"[\s\S]*?<\/select>/) || [''])[0];
+  const val = [...listi.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);
   assert.deepStrictEqual([...val].sort(), Object.keys(_prof.THJONUSTA).sort());
   const hlekkir = [...HTML.matchAll(/data-fyrirspurn="([^"<]+)"/g)].map((m) => m[1]);
   assert.ok(hlekkir.length > 20);
