@@ -14,6 +14,7 @@ við, án þess að hann þurfi að endurtaka sig, og stoppar sjálf.
 
 ## Fyrst
 Segðu í einni línu hvert verkið er og hvað síðasta umferð skildi eftir. Fylgi texti skipuninni ræður hann hvað umferðin snýst um.
+**Kláraðu fyrst ókláruð skref.** Oft þýðir „halda áfram“ einmitt það; ný leit hefst þegar þau eru búin.
 
 ## Hver umferð
 1. **Leita þar sem ekki var leitað.** Ekki endurtaka síðustu umferð. Veldu nýtt sjónarhorn: önnur heimild, annað tímabil, annar skjár,

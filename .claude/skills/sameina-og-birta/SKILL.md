@@ -16,9 +16,10 @@ description: >
 |---|---|---|---|
 | slokkvitaeki | `master` | `[deploy]` í fyrirsögn haus-commits | `slokkvitaeki.netlify.app/build.json` |
 | brunaholf | `main` | `[deploy]` í fyrirsögn haus-commits | `brunaholf.netlify.app/build.json` |
-| kjarni | `main`, alltaf gegnum PR | PR sameinað á `main` (Vercel) | útgáfan á kjarni.vercel.app |
+| kjarni | `main`, gegnum PR | PR sameinað á `main` (Vercel) | útgáfan á kjarni.vercel.app |
 
 Reglur hvers repós í CLAUDE.md og skill `deploy` ganga framar þessari skrá, og í slokkvitaeki er skill `profa-fyrir-birtingu` skylda.
+Undantekning: skref 3 stendur þótt `deploy` setji rýnina á eftir birtingu (regla Agnars 17.11.2026).
 
 ## Skref, í röð
 1. **Staðan.** `git fetch`, `git status -sb`, `git diff --stat origin/<aðalgrein>...HEAD`. Aðeins þínar skrár fara með; skrár sem önnur lota
@@ -28,10 +29,14 @@ Reglur hvers repós í CLAUDE.md og skill `deploy` ganga framar þessari skrá, 
    breyttist. Alvarlegt er lagað og rýnt aftur. Ekkert fer á aðalgrein áður en rýnin er búin (regla Agnars 17.11.2026).
 4. **Sameina.** Taka aðalgreinina inn í greinina, keyra prófin aftur ef eitthvað kom með, og ýta svo á aðalgrein. PR aðeins í kjarna eða sé beðið
    um það. Aldrei `--force` á aðalgrein. Sé önnur birting í gangi: bíða eftir henni.
-5. **Birta.** Eitt commit með `[deploy]` í FYRIRSÖGN. Merkið fer aldrei í commit sem á ekki að birtast.
-6. **Staðfesta.** Bíða þar til `commit` í `build.json` er þitt. Opna síðuna í 1280 og 412 px, sjá breytinguna á réttum stað og lesa console.
+5. **Hvað fer út með þessu?** Birting tekur ALLT sem er óbirt á aðalgreininni, líka vinnu annarra lota:
+   `git log --oneline <commit í build.json>..origin/<aðalgrein>`. Sé þar eitthvað sem þú átt ekki og snertir reikninga, kröfur, póst eða
+   er merkt óbirt: ekki birta, nefndu það. 17.11.2026 fór órýnd reikningsbreyting út með birtingu annarrar lotu.
+6. **Birta.** Eitt commit með `[deploy]` í FYRIRSÖGN. Merkið fer aldrei í commit sem á ekki að birtast.
+7. **Staðfesta.** Bíða þar til `commit` í `build.json` er þitt. Opna síðuna í 1280 og 412 px, sjá breytinguna á réttum stað og lesa console.
    Fylgjast með GitHub-keyrslunni þar til hún er græn: rautt CI er póstur til Agnars.
-7. **Brotni eitthvað:** bakka strax (`git revert`), laga svo. Segja frá því með klukkutíma.
+8. **Brotni eitthvað:** bakka strax og laga svo. `git revert` eitt og sér birtist ekki, því fyrirsögnin ber ekki merkið:
+   `git revert --no-edit <commit> && git commit --allow-empty -m "[deploy] bakka <commit>" && git push`. Segja frá því með klukkutíma.
 
 ## Svarið
 Hvað er komið í loftið og slóðin á það, hvernig það var prófað, og lína um það sem er ÓPRÓFAÐ ef eitthvað er. Ekki enda á „Má ég birta?“.

@@ -35,9 +35,29 @@ test('viðbætur: einkvæmt id, og hver „med“ á verki vísar í viðbót se
   for (const v of verk) for (const m of v.med || []) assert.ok(ids.includes(m), v.id + ': ' + m);
 });
 
-test('öll verkin í einu komast í einn hlekk: skipunin ber aðeins id, skill skipanabord sækir textana', () => {
-  const allt = '/skipanabord ' + verk.map((v) => v.id).join(' · ') + ' · með: ' + D.vidbaetur.map((m) => m.id).join(', ');
-  assert.ok(('claude://code/new?q=' + encodeURIComponent(allt)).length < HAMARK);
+// Hreinu föllin eru keyrð úr síðunni sjálfri, ekki afrit af þeim.
+const H = new Function('SLOD', 'HAMARK', SIDA.slice(SIDA.indexOf('/* hreint:'), SIDA.indexOf('/* hreint endar */')) + ';return { hlekkur, fylla, hreinsaSvar, skipun, fjoldi };')('claude://code/new', HAMARK);
+const v = (id) => verk.find((x) => x.id === id);
+
+test('skipunin: öll valin verk, svör og viðbætur, í röðinni sem hakað var', () => {
+  assert.equal(H.skipun([{ verk: v('krofur') }, { verk: v('fyrirtaeki'), svar: 'A · „B“ ehf' }], 'finna mynd', ['plan', 'uppgjor']),
+    '/skipanabord krofur · fyrirtaeki „A - "B" ehf“ · annað „finna mynd“ · með: plan, uppgjor');
+  assert.equal(H.skipun([{ verk: v('krofur') }], '', []), v('krofur').texti);
+  assert.equal(H.skipun([{ verk: v('fyrirtaeki'), svar: '$& ehf' }], '', []), v('fyrirtaeki').texti.replace('{x}', () => '$& ehf'));
+  assert.equal(H.skipun([{ verk: v('krofur') }], '', ['ryni']), '/skipanabord krofur · með: ryni');
+});
+
+test('hlekkur: of langur texti fer aldrei í slóðina, þá opnast auð lota og textinn er afritaður', () => {
+  assert.deepEqual(H.hlekkur('ab'), { langur: false, slod: 'claude://code/new?q=ab' });
+  assert.deepEqual(H.hlekkur('þ'.repeat(400)), { langur: true, slod: 'claude://code/new' });
+  assert.match(SIDA, /langur && !afritad/);
+});
+
+test('fjöldinn beygist rétt', () => { assert.deepEqual([1, 2, 11, 21].map(H.fjoldi), ['Eitt verk valið', '2 verk valin', '11 verk valin', '21 verk valið']); });
+
+test('öll verkin án svars komast í einn hlekk; skill skipanabord sækir textana eftir id', () => {
+  const allt = H.skipun(verk.map((x) => ({ verk: { id: x.id } })), '', D.vidbaetur.map((m) => m.id));
+  assert.equal(H.hlekkur(allt).langur, false, String(encodeURIComponent(allt).length));
   const s = lesa('.claude/skills/skipanabord/SKILL.md');
   assert.ok(s.includes('data/claude-skipanir.json') && s.includes('vidbaetur'));
 });
@@ -55,6 +75,25 @@ test('skástriksskipun á borðinu er skráð „alls staðar“, og skills þes
     if (fs.existsSync(path.join(ROT, skill))) assert.ok(lesa(skill).includes('<!-- skipun-alls-stadar -->'), n + ' virkar ekki úr öðrum möppum');
     for (const s of D.hopar.flatMap((h) => h.skipanir)) if (s.skipun === '/' + n) assert.equal(s.hvar, 'alls staðar', n);
   }
+});
+
+test('hver agent og hvert skill sem verk eða viðbót nefnir er til', () => {
+  const agentar = new Set(Object.keys(JSON.parse(lesa('netlify/functions/_agent-prompts-all.json')).agents));
+  // Skills hinna repóanna eru ekki hér á diski í CI; nýtt nafn fer á listann þegar staðfest er að það sé til þar.
+  const onnur = new Set(['3dJoker', 'arnold', 'apex-constructions', 'codefix', 'svara-posti', 'agenta-samstilling', 'lotu-uttekt', 'samthykki-a-bord', 'verkefnalisti']);
+  const til = (n) => onnur.has(n) || fs.existsSync(path.join(ROT, '.claude/skills', n, 'SKILL.md'));
+  for (const x of [...verk, ...D.vidbaetur]) {
+    for (const m of x.texti.matchAll(/Notaðu ([a-z][\w-]*)(?: og ([a-z][\w-]*))?:/g)) for (const n of [m[1], m[2]].filter(Boolean)) assert.ok(agentar.has(n), x.id + ': agentinn ' + n);
+    for (const m of x.texti.matchAll(/(?:^\/|skill )([\w-]+)/g)) assert.ok(til(m[1]), x.id + ': skill ' + m[1]);
+  }
+});
+
+test('póstbeiðnir: fallið skilar aðeins skjalaflokkum, aldrei texta póstsins, netfangi né kennitölu', async () => {
+  const F = require('../netlify/functions/skipanabord-postur.js'), nu = Date.parse('2027-01-01T12:00:00Z');
+  const grunn = { fra: 'Jón', netfang: 'j@daemi.is', texti: 'LEYNT', barst: '2026-12-29T10:00:00Z', kunni: { nafn: 'Dæmi ehf', kt: '1234567890' }, efni: 'Yfirlit\n  2026' };
+  const ut = F.velja({ postar: [{ ...grunn, digest_id: 7, flokkur: 'hreyfingarlisti', drog: { texti: 'LEYNT' } }, { ...grunn, digest_id: 8, flokkur: 'kvortun' }, { ...grunn, digest_id: 9, flokkur: 'constructor' }] }, nu);
+  assert.deepEqual(ut, [{ id: 7, flokkur: 'hreyfingarlisti', heiti: 'Hreyfingarlisti', fra: 'Dæmi ehf', efni: 'Yfirlit 2026', dagar: 3, drog: true }]);
+  assert.equal((await F._innra({ httpMethod: 'GET', headers: {} })).statusCode, 401);
 });
 
 test('engin persónugögn í opnu skránni: netföng, kennitölur, upphæðir', () => {

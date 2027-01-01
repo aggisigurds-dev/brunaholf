@@ -18,8 +18,8 @@ Agnar biður um þetta í lok næstum hverrar lotu (23 sinnum á einni viku, mæ
    Hver þeirra er: búin, hálf eða ógerð.
 2. **Mæla það sem er sagt búið.** Ein skipun eða fyrirspurn á hvert atriði, keyrð núna: síðan opin, `build.json` á réttu commit, talan
    í gagnagrunninum. Standist það ekki: laga það fyrst, eða segja það hreint út.
-3. **Óbirt vinna.** `git fetch`, `git status -sb` og `git worktree list` í repóunum sem lotan snerti. Þínar breytingar sem eiga að vera
-   komnar út fara gegnum skill `sameina-og-birta`. Skrár annarra lota eru ósnertar, en nefndar.
+3. **Óbirt vinna.** `git fetch`, `git status -sb` og `git worktree list` í repóunum sem lotan snerti. Breytingar sem Agnar bað um að færu út
+   fara gegnum skill `sameina-og-birta`; annað óbirt er nefnt með nafni greinarinnar. Skrár annarra lota eru ósnertar, en nefndar.
 4. **Lærdómurinn, á réttan stað og aðeins einu sinni:**
 
    | Hvað | Hvert |
@@ -31,8 +31,10 @@ Agnar biður um þetta í lok næstum hverrar lotu (23 sinnum á einni viku, mæ
 
    Ekki skrá tölur dagsins, dagbók né það sem stendur þegar í kóðanum. Engin netföng, símar né kúnnagögn í repóin: þau eru opin.
 5. **Ógert.** Mest EITT nýtt verk á stóra verkefnalistann fyrir alla lotuna, með næsta skrefi og slóð. Sé til verk um málið fær það
-   dagsetta línu í staðinn. Ekki stofna mál á Þjónustuborðið.
-6. **Tiltekt.** Þjónar sem lotan ræsti, tímabundnar stillingar, eigin worktree sem búið er að sameina og prufugögn sem hún bjó til.
+   dagsetta línu í staðinn. Flettu fyrst upp í `odin_reglur`, fylgdu skill `verkefnalisti` og lestu röðina til baka: vörðurinn í
+   grunninum hafnar sumum röðum þegjandi. Ekki stofna mál á Þjónustuborðið.
+6. **Tiltekt.** Þjónar sem lotan ræsti, tímabundnar stillingar, og worktree sem ÞESSI lota bjó til og er
+   sameinað (`git worktree remove`, aldrei `--force`). Prófunarraðir eru ógiltar og faldar, ekki eyddar. Sé óvíst hver á: láta vera og nefna.
 7. **Svarið**, mest sex línur: hvað er búið, hvað lærðist og hvar það er skráð, hvað er ógert og hvar það bíður, og „þessari lotu má loka“
    eða nákvæmlega hvað stendur í vegi.
 

@@ -16,23 +16,27 @@ keyra í sama session“). Textar verkanna búa á einum stað, `data/claude-ski
 `/skipanabord <id> · <id> „svar“ · annað „frjáls texti“ · með: <viðbót>, <viðbót>`
 
 - **Verk** aðskilin með `·`. Texti í „ “ á eftir id er svarið sem fer í `{x}`. `annað` er verk sem Agnar skrifaði sjálfur: textinn er verkið.
-- **með:** eru viðbætur sem gilda um allt sem keyrt er.
+- **með:** eru viðbætur sem gilda einu sinni um keyrsluna alla. Viðbót sem er ekki talin upp er ekki valin, þótt verkið mæli með henni.
 
-Sæktu textana: `bord[].verk[]` (`id`, `texti`) og `vidbaetur[]` (`id`, `texti`) í `data/claude-skipanir.json`.
-Lifandi skráin er `https://brunaholf.netlify.app/data/claude-skipanir.json` (opin, engin innskráning).
-Finnist id ekki: segðu það í einni línu og taktu hin verkin.
+Sæktu textana í `https://brunaholf.netlify.app/data/claude-skipanir.json` (opin, engin innskráning): `bord[].verk[]` (`id`, `texti`) og
+`vidbaetur[]` (`id`, `texti`). Lifandi skráin ræður. Náist hún ekki: `data/claude-skipanir.json` í brunaholf-repóinu.
+Finnist verk ekki: segðu það í einni línu og taktu hin. Finnist viðbót ekki: segðu það; vanti `plan` er engu breytt fyrr en Agnar segir já.
 
 ## Að keyra
-1. Settu verkin á verkefnalista lotunnar, eitt skref á verk, í röðinni sem þau komu. Byrjaði texti verks á `/nafn`: kallaðu á það
+1. Settu verkin á skrefalista lotunnar (ekki stóra verkefnalistann), eitt skref á verk, í röðinni sem þau komu. Byrjaði texti verks á `/nafn`: kallaðu á það
    skill með Skill-tólinu og láttu restina af textanum fylgja. Segi textinn „Notaðu <agent>“: það er agentinn sem á verkið.
+   `annað` sem nefnir engan: finndu agentinn eða skillið eftir efninu, annars tekur lotan það sjálf.
 2. Eitt verk í einu, klárað áður en það næsta byrjar. Verk sem aðeins lesa og snerta ekki sömu gögn mega fara samtímis í undiragenta.
 3. Strandi verk: skráðu hvað vantar og haltu áfram með það næsta. Ein stöðvun má ekki stöðva hin.
-4. **Spurningar í einum bunka.** Safnaðu þeim saman og spurðu einu sinni, í lokin. Spurðu fyrr aðeins ef ekkert verkanna kemst áfram.
-5. Viðbæturnar koma síðast, í þessari röð þegar þær eru valdar: rýni, birting, skjámynd, uppgjör. „Plan fyrst“ kemur á undan öllu.
+4. **Spurningar í einum bunka.** Safnaðu þeim saman og spurðu einu sinni, á eftir öllum verkunum. Það gildir líka um agenta sem spyrja annars
+   eitt í einu. Spurðu fyrr aðeins ef ekkert verkanna kemst áfram.
+5. **Röð viðbóta:** `plan` (eitt plan fyrir öll verkin; lestur má hefjast, breytingar ekki) → verkin → `umferdir` → `ryni` → `birta` → `mynd` →
+   `bord` → `uppgjor`. Hafi Agnar valið `bord` gildir það framar reglunni „ekki stofna mál á Þjónustuborðið“ í gera-upp-lotu.
+   Bíði spurningar svars er `uppgjor` gert að öðru leyti og sagt að lotan þurfi að standa opin þar til svarið er komið.
 
 ## Mörkin standa óbreytt
 Mörg verk í einu eru ekki nýtt leyfi. Póstur, SMS, krafa, reikningur, kredit, Payday-sending, eyðing gagna, sameining fyrirtækja,
-kennitala og verð: lotan undirbýr, Agnar ýtir.
+kennitala, verð og borð annarra starfsmanna: lotan undirbýr og Agnar tekur ákvörðunina. Birting á vef aðeins ef verkið eða `birta` segir það.
 
 ## Svarið
-Ein lína á verk: hvað kom út. Svo það sem bíður Agnars, í einum lista. Ekki endursegja textana af borðinu.
+Ein lína á verk: hvað kom út (biðji verkið um töflu kemur hún þar undir). Svo það sem bíður Agnars, í einum lista. Ekki endursegja textana af borðinu.
