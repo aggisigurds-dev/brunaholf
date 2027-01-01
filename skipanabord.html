@@ -5,7 +5,7 @@
 <script src="/js/islenskt-snid.js?v=20261224s"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Skipanaborð — Brunahólf</title>
-<meta name="theme-color" content="#061a2a">
+<meta name="theme-color" content="#020407">
 <meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
@@ -21,13 +21,13 @@
      Hringurinn hefur eitt strik á verk. ≥1180 px: dálkur, miðja, dálkur og lína frá völdu verki í hringinn. Mjórra: bakkinn fastur neðst. ≤700 px: flokkarnir eru flipar. -->
 <link rel="stylesheet" href="/css/jarvis-ring.css?v=20261104">
 <style>
-  :root{color-scheme:dark;--spjald:#030d19;--reitur:#061827;--valid:#0b2b3f;--brun:#3d7ea3;--lina:rgba(79,216,255,.16);--acc:#4fd8ff;--acc-hi:#bff2ff;--ink:#f1f8fb;--ink2:#d6e3ea;--muted:#a9bfcb;--warn:#f5c542;--bad:#ff9dab;--ok:#3fe0a0;--ok-hi:#8af5c9;
+  :root{color-scheme:dark;--spjald:#04080d;--reitur:#060e16;--valid:#092432;--brun:#3d7ea3;--lina:rgba(79,216,255,.14);--acc:#4fd8ff;--acc-hi:#bff2ff;--ink:#f1f8fb;--ink2:#d6e3ea;--muted:#a9bfcb;--warn:#f5c542;--bad:#ff9dab;--ok:#3fe0a0;--ok-hi:#8af5c9;
     --rammi:linear-gradient(135deg,#1c4a66 0%,#3d7ea3 22%,#0b2435 48%,#2a6587 72%,#0e2d42 100%);--bh:0px}
   *{box-sizing:border-box}
   [hidden]{display:none!important}
-  html{background:#02070d;scroll-padding-bottom:calc(var(--bh) + 16px)}
+  html{background:#010204;scroll-padding-bottom:calc(var(--bh) + 16px)}
   body{margin:0;min-height:100vh;color:var(--ink2);font:500 16px/1.2 Rajdhani,"Segoe UI",system-ui,sans-serif;
-    background:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px) 0 0/40px 40px,radial-gradient(ellipse at 50% 0,#061a2a 0,#02090f 620px,#02070d 1100px)}
+    background:radial-gradient(ellipse 460px 430px at 50% 205px,#061927 0%,#030b12 47%,transparent 100%),#010204}
   body::before{content:"";display:block;height:3px;background:linear-gradient(90deg,transparent,var(--acc),var(--acc-hi),var(--acc),transparent)}
   button,input,a.t{font:inherit;color:inherit}button{margin:0;cursor:pointer}
   svg.t{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -151,17 +151,17 @@
   header p{max-width:660px;margin-right:auto;padding-left:18px;border-left:1px solid var(--lina)}
   #hle{width:44px;padding:0}
   #hle[aria-pressed=false] .spila,#hle[aria-pressed=true] .stopp{display:none}
-  .pnl{border-width:1px;background:linear-gradient(155deg,#071824,var(--spjald) 50%,#030c15) padding-box,var(--rammi) border-box}
-  .ttl{background:linear-gradient(100deg,#0c2a3b,transparent);color:var(--acc-hi);letter-spacing:.14em;min-height:40px}
+  .pnl{border-width:1px;background:linear-gradient(155deg,#071019,var(--spjald) 42%,#030609) padding-box,var(--rammi) border-box}
+  .ttl{background:linear-gradient(100deg,#0a1d29,#060d15 65%,#04090e);color:var(--acc-hi);letter-spacing:.14em;min-height:40px}
   .ttl::before{background:none;border:1px solid var(--acc);box-shadow:0 0 8px var(--skin)}
   .ttl small:not(:empty){color:var(--ok-hi);display:flex;align-items:center;gap:8px}
   .dalkur .ttl small:not(:empty)::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 9px var(--ok)}
   #opin .ttl small{font-weight:500;color:var(--muted)}
   .tk,.gera,.verk,.hak input,.afr{transition:background-color .18s,border-color .18s,box-shadow .18s,color .18s}
-  .tk{background:linear-gradient(#0b2233,var(--reitur));border-color:#28556d}
+  .tk{background:linear-gradient(#0b1925,var(--reitur));border-color:#28556d}
   .tk[aria-pressed=true]{box-shadow:inset 0 0 14px #4fd8ff14}
   .gera{box-shadow:0 0 15px #3fe0a022,inset 0 1px #defff6}
-  .verk.valid,#valin li{background:linear-gradient(90deg,#0d3448,var(--valid) 54%,#082331);box-shadow:inset 3px 0 var(--acc),inset 0 0 20px #4fd8ff0b}
+  .verk.valid,#valin li{background:linear-gradient(90deg,#0c2e42,var(--valid) 54%,#06141e);box-shadow:inset 3px 0 var(--acc),inset 0 0 20px #4fd8ff0b}
   #valin li{border-color:#22637d;min-height:42px}
   .hak input{width:19px;height:19px;border:1px solid #518299;background-color:#030d16;border-radius:3px}
   .hak input:checked{box-shadow:0 0 12px var(--skin)}
@@ -174,25 +174,40 @@
     .gera:hover{box-shadow:0 0 17px #3fe0a056}
   }
   #post-t{border-color:#967a36;background-color:#221e10}
-  .hr{isolation:isolate;background:radial-gradient(circle,#103751 0,#042032 27%,#03111ce6 62%,transparent 70%)}
-  .hr::before{content:"";position:absolute;inset:5%;border-radius:50%;box-shadow:0 0 42px #22bdff38,inset 0 0 40px #00cfff15;z-index:-1}
+  .hr{isolation:isolate;background:radial-gradient(circle,#0a2436 0,#051421 27%,#02080de6 58%,transparent 70%)}
+  .hr::before{content:"";position:absolute;inset:5%;border-radius:50%;box-shadow:0 0 28px #22bdff2b,inset 0 0 32px #00cfff12;z-index:-1}
   #hr-s::after{content:"";position:absolute;inset:49.9% -18%;height:1px;z-index:-1;background:linear-gradient(90deg,var(--acc),transparent 38% 62%,var(--acc));box-shadow:0 0 8px var(--skin);opacity:.57}
   .hr .jr{position:absolute;inset:0;margin:auto}
   .hr .jr-core{display:none}
-  .hr .jr-sweep{animation-duration:12s;opacity:.42}
+  /* Hreyfingin er bundin við skipanaborðið, einnig þegar ekkert verk er valið.
+     Strikin sem vísa á verk, textinn og tengipunktarnir eru kyrr. */
+  .hr .jr-sweep{opacity:.48}
+  .hr .jr-g{transform-box:view-box;transform-origin:260px 260px}
+  .hr .jr-g-a{animation:sb-snun 48s linear infinite}
+  .hr .jr-g-b{animation:sb-snun 74s linear infinite reverse}
+  .hr .jr-g-c{animation:sb-snun 32s linear infinite reverse}
+  .hr .jr-g-d{animation:sb-snun 105s linear infinite}
+  .hr .jr-sweep{animation:sb-snun 22s linear infinite}
+  .hr .hreyfimerki{position:absolute;inset:0;overflow:visible;pointer-events:none}
+  .hreyfimerki .ferill{transform-box:view-box;transform-origin:100px 100px;animation:sb-snun 34s linear infinite}
+  .hreyfimerki .ljosbogi{fill:none;stroke:#75eaff;stroke-width:1.25;stroke-linecap:round;opacity:.86;filter:drop-shadow(0 0 3px #16caff)}
+  .hreyfimerki .ljospunktur{fill:#e4fcff;filter:drop-shadow(0 0 4px #42dbff)}
+  .hreyfimerki .slod{fill:none;stroke:#3285ab;stroke-width:.65;stroke-linecap:round;opacity:.45}
+  #hr-l .hreyfimerki{display:none}
+  @keyframes sb-snun{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
   .hr .jr-deg{font-size:9px;letter-spacing:0;color:var(--acc-hi)}
   .hr .kjarnatexti{pointer-events:none;color:var(--acc-hi);font-size:16px;line-height:20px}
   .hr .kjarnatexti::before{content:"J.A.R.V.I.S.";font:600 10px/15px var(--mono);letter-spacing:.18em;color:var(--acc)}
   .hr b{font-size:62px;line-height:58px;font-variant-numeric:tabular-nums}
   .hr i{font-size:18px;line-height:26px}
   .hr .braut{position:absolute;inset:0;overflow:visible;pointer-events:none}
-  .braut path{fill:#297099;transition:fill .2s}
+  .braut path{fill:#215273;transition:fill .2s}
   .braut .merkt{fill:#79f7ff;filter:drop-shadow(0 0 3px #28d5ff)}
   .braut .bent{fill:var(--ok-hi);filter:drop-shadow(0 0 3px var(--ok))}
   .spor{fill:none;stroke:var(--acc);stroke-width:1;stroke-dasharray:1 4;stroke-linecap:round;opacity:.46}
   #hr-l .kjarnatexti::before,#hr-l .spor{display:none}
   #hr-l b{font-size:30px;line-height:32px}
-  #linur path{stroke:#46d9ff;opacity:.65;stroke-linejoin:round}
+  #linur path{stroke:#46d9ff;opacity:.74;stroke-linejoin:round}
   #linur circle{filter:drop-shadow(0 0 4px #3af6ff)}
   #linur .puls{stroke:#dcffff;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:7 130;opacity:0;filter:drop-shadow(0 0 3px #16cbff)}
   @keyframes ferill{0%{stroke-dashoffset:7;opacity:0}10%,62%{opacity:1}74%,100%{stroke-dashoffset:-100;opacity:0}}
@@ -200,9 +215,11 @@
   @media(prefers-reduced-motion:no-preference){
     #linur .puls{animation:ferill 3.8s ease-in-out infinite}
     .kjarnatexti b{animation:vakna .24s ease-out}
-    html.hle main *{animation-play-state:paused!important}
   }
-  @media(prefers-reduced-motion:reduce){#hle{display:none}*{transition:none!important;animation:none!important}}
+  html.hle main *{animation-play-state:paused!important}
+  @media(prefers-reduced-motion:reduce){
+    html:not(.hreyfing-valin) main *{animation-play-state:paused!important;transition:none!important}
+  }
   @media(max-width:1179.98px){
     #bakki{background:#061523;box-shadow:0 -6px 30px #02070dc9}
   }
@@ -226,7 +243,7 @@
   #hr-l .jr-stars{display:none}
   .valrofi{display:flex;gap:6px}
   .valrofi .tk{flex:1;min-height:40px;letter-spacing:.04em}
-  .valrofi [aria-pressed=true]{background:linear-gradient(120deg,#0c384a,#08202e);border-color:var(--acc)}
+  .valrofi [aria-pressed=true]{background:linear-gradient(120deg,#0b2c3a,#07141d);border-color:var(--acc)}
   #gpt-gluggi{width:min(600px,96vw);max-height:92dvh;padding:18px;background:#061623;color:var(--ink);border:1px solid var(--brun);box-shadow:0 0 48px #21baff24}
   #gpt-gluggi::backdrop{background:#01070edb;backdrop-filter:blur(5px)}
   #gpt-gluggi h2{margin:0;font-size:23px;color:var(--acc-hi)}
@@ -246,7 +263,7 @@
   .ser .ttl::after{content:"ChatGPT";font:600 11px var(--mono);color:var(--ok-hi);letter-spacing:.06em;text-transform:none}
   .ser .ttl small:empty{display:block}
   .valrofi [aria-pressed=true]::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 9px var(--ok)}
-  .ser .ttl{background:linear-gradient(110deg,#0c343b,#041824)}
+  .ser .ttl{background:linear-gradient(110deg,#0b2228,#040b10)}
   #gpt-gluggi textarea{font-family:"Segoe UI",system-ui,sans-serif;font-size:15px}
   #gpt-gluggi input{font-size:16px}
   #gpt-stada a{margin-left:10px}
@@ -605,7 +622,7 @@
     [$('hr-s'), $('hr-l')].forEach(function (e, litill) {
       if (!e.firstChild) {
         if (window.JarvisRing) JarvisRing.mount(e, { size:litill ? 82 : 244, labels:!litill, stars:!litill, core:'' });
-        e.insertAdjacentHTML('beforeend','<svg class="braut" viewBox="0 0 200 200"><ellipse class="spor" cx="100" cy="100" rx="120" ry="63"/><g></g></svg><div class="kjarnatexti"></div>');
+        e.insertAdjacentHTML('beforeend','<svg class="braut" viewBox="0 0 200 200"><ellipse class="spor" cx="100" cy="100" rx="120" ry="63"/><g></g></svg><svg class="hreyfimerki" viewBox="0 0 200 200"><circle class="slod" cx="100" cy="100" r="87"/><g class="ferill"><path class="slod" d="M38.48 38.48 A87 87 0 0 1 100 13"/><path class="ljosbogi" d="M70.24 18.25 A87 87 0 0 1 100 13"/><circle class="ljospunktur" cx="100" cy="13" r="1.9"/><circle class="ljospunktur" cx="100" cy="187" r=".95" opacity=".58"/></g></svg><div class="kjarnatexti"></div>');
       }
       e.querySelector('.braut g').innerHTML = strik;
       e.querySelector('.kjarnatexti').innerHTML = allt ? '<b>' + allt + '</b><span>verk ' + (eintala(allt) ? 'valið' : 'valin') + '</span>' : '<i>Ekkert valið</i><span>Hakaðu við verk</span>';
@@ -618,10 +635,31 @@
     if (p) p.classList.toggle('bent', ev.type === 'pointerover' || ev.type === 'focusin');
   }
   ['pointerover','pointerout','focusin','focusout'].forEach(function (t) { hlusta(t,benda); });
+  // Virðum minni hreyfingu í stýrikerfinu. Spilunarhnappurinn er samt
+  // alltaf sýnilegur, svo notandinn geti valið hreyfingu á þessu borði.
+  var minniHreyfing = matchMedia('(prefers-reduced-motion: reduce)');
+  var hreyfiVal = new URLSearchParams(location.search).get('hreyfing');
+  var handvalinHreyfing = hreyfiVal === '1' || hreyfiVal === '0';
+  function stillaHreyfingu(hle) {
+    document.documentElement.classList.toggle('hle', hle);
+    var b = $('hle');
+    b.setAttribute('aria-pressed', String(hle));
+    b.title = hle ? 'Kveikja á hreyfingu' : 'Stöðva hreyfingu';
+  }
+  if (handvalinHreyfing) document.documentElement.classList.add('hreyfing-valin');
+  stillaHreyfingu(handvalinHreyfing ? hreyfiVal === '0' : minniHreyfing.matches);
+  if (minniHreyfing.addEventListener) minniHreyfing.addEventListener('change', function (ev) {
+    if (!handvalinHreyfing) stillaHreyfingu(ev.matches);
+  });
   $('hle').addEventListener('click', function () {
-    var hle = document.documentElement.classList.toggle('hle');
-    this.setAttribute('aria-pressed', String(hle));
-    this.title = hle ? 'Halda hreyfingu áfram' : 'Stöðva hreyfingu';
+    handvalinHreyfing = true;
+    document.documentElement.classList.add('hreyfing-valin');
+    var hle = !document.documentElement.classList.contains('hle');
+    stillaHreyfingu(hle);
+    // Valið fylgir slóð borðsins við endurhleðslu og bókamerki.
+    var slod = new URL(location.href);
+    slod.searchParams.set('hreyfing', hle ? '0' : '1');
+    if (/^https?:$/.test(slod.protocol)) history.replaceState(history.state, '', slod);
   });
   // Lína frá hverju völdu verki að striki þess. Neðri röð fær ytri braut í bilinu, þá krossast engar tvær.
   function linur() {
