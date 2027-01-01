@@ -1,6 +1,61 @@
 {
   "_lysing": "Claude-skipanir á agentaborðinu í Jarvis (flipinn „Claude-skipanir“ í mælalínu agentanetsins, js/agentanet.js). Það sem Agnar skrifar í Claude-lotu og hvernig það er ræst. Bættu línu hér þegar ný skipun, skill eða plugin er sett upp. Skills og agentar í agentaskránni (js/agents-registry.js) birtast sjálfkrafa neðst og eiga ekki heima hér.",
-  "uppfaert": "2026-12-30",
+  "uppfaert": "2027-01-01",
+  "bord_lysing": "Skipanaborðið (/skipanabord.html, 01.01.2027): einn takki á verk. texti = það sem fer í nýja Claude-lotu; {x} = svarið við spurt. Engin nöfn kúnna, upphæðir né lyklar hér: skráin er opin.",
+  "bord": [
+    {
+      "heiti": "Peningar",
+      "verk": [
+        { "id": "nlsh", "heiti": "Landspítalinn: loka mánuði", "undir": "Efnislisti kláraður og tilbúinn í Payday",
+          "texti": "/landsspitalinn Lokaðu fyrsta opna mánuðinum: berðu Ajour saman við síðasta efnislista, kláraðu Efnislistann og gerðu hann tilbúinn í Payday. Ég ýti sjálfur á senda. Spurðu mig í einu lagi um það sem þú getur ekki mælt." },
+        { "id": "heklureitur", "heiti": "Heklureitur: loka mánuði", "undir": "Göt talin úr Ajour, drög og PDF",
+          "texti": "/gata-manadarlok Heklureitur: lokaðu fyrsta opna mánuðinum, kláraðu drögin og PDF og gerðu hann tilbúinn í Payday. Ég ýti sjálfur á senda. Spurðu mig í einu lagi um það sem þú getur ekki mælt." },
+        { "id": "reikningar", "heiti": "Reikningar: hvað er tilbúið", "undir": "Bæði félög, hvað má senda og hvað vantar",
+          "texti": "/reikningalota Farðu yfir stöðuna: hvað er tilbúið að senda, hvað vantar og hvað þarf ég að ákveða. Kláraðu það sem þú getur sjálf." },
+        { "id": "krofur", "heiti": "Kröfur: ógreitt og ósent", "undir": "Kröfu yfirlit Brunahólfs yfirfarið",
+          "texti": "/krofuyfirlit Farðu yfir Kröfu yfirlit: hvað er ógreitt, hvað er ósent og hvað stemmir ekki." },
+        { "id": "kostnadur", "heiti": "Kostnaðarreikningar lesnir", "undir": "Bókhaldsinnhólfið og Vasinn",
+          "texti": "Kíktu í bókhaldsinnhólfið og Vasann: lestu nýja kostnaðarreikninga, flokkaðu þá og segðu mér hvað þarf að samþykkja." }
+      ]
+    },
+    {
+      "heiti": "Borðið og pósturinn",
+      "verk": [
+        { "id": "svorin", "heiti": "Vinna úr svörunum mínum", "undir": "Þjónustuborðið, það sem ég er búinn að svara",
+          "texti": "Notaðu samthykktir: vinndu úr svörunum mínum á Þjónustuborðinu, mældu forsendurnar aftur, kláraðu það sem ég samþykkti og lokaðu með sönnun." },
+        { "id": "postur", "heiti": "Ósvaraður póstur", "undir": "Hvað liggur á, með drögum að svari",
+          "texti": "Notaðu postur: hvaða póstum er ósvarað hjá báðum félögum og á hverju liggur? Sannreyndu í Sent-möppunni, skrifaðu drög að svörum og sendu ekkert." },
+        { "id": "verkefni", "heiti": "Næstu verk af listanum", "undir": "Stóri verkefnalistinn, tekið eftir áhrifum",
+          "texti": "Farðu yfir stóra verkefnalistann, taktu þau verk sem þú getur klárað sjálf, byrjaðu á þeim sem skipta mestu og segðu mér hvað bíður mín." },
+        { "id": "fyrirtaeki", "heiti": "Skoða fyrirtæki", "undir": "Saga, skýrslur, reikningar, hvað er opið", "spurt": "Nafn eða kennitala",
+          "texti": "Notaðu fyrirtaeki: farðu yfir {x}. Hvað er í þjónustu, stemma skýrslur og reikningar, hvað er opið og hvað þarf að gera næst?" }
+      ]
+    },
+    {
+      "heiti": "Verkstaðir og smíði",
+      "verk": [
+        { "id": "ajour", "heiti": "Ajour: sækja nýtt", "undir": "Hvað er nýtt og hvað vantar",
+          "texti": "/ajour Hvenær var síðast sótt úr Ajour, sæktu það nýjasta og segðu mér hvað bættist við á hverju verki." },
+        { "id": "arnold", "heiti": "Teikning eða tilboð", "undir": "Arnold: búnaður, kröfur og staðsetning", "spurt": "Hvaða hús eða teikning og hvað á að gera",
+          "texti": "/arnold {x}" },
+        { "id": "smidi", "heiti": "Hvað kostar að smíða", "undir": "Apex Constructions: efni, vinna, birgjar", "spurt": "Hvaða framkvæmd",
+          "texti": "/apex-constructions {x}" },
+        { "id": "3d", "heiti": "3D-prentun", "undir": "Hanna, laga eða prenta part", "spurt": "Hvaða partur og hvað á að gera",
+          "texti": "/3dJoker {x}" }
+      ]
+    },
+    {
+      "heiti": "Kerfin",
+      "verk": [
+        { "id": "bilad", "heiti": "Eitthvað er bilað", "undir": "Finna villuna, laga, prófa og birta", "spurt": "Hvaða síða og hvað gerist",
+          "texti": "/codefix {x}" },
+        { "id": "afram", "heiti": "Halda áfram með eldra verk", "undir": "Finnur gömlu lotuna, svo hún þarf ekki að bíða opin", "spurt": "Um hvað var lotan",
+          "texti": "Finndu síðustu lotu um „{x}“ í samtalaskránum og í Charlize. Lestu hvar hún hætti og hvað er ógert, segðu mér stöðuna í þremur línum og haltu svo áfram hér." },
+        { "id": "tolvan", "heiti": "Tölvan er hæg", "undir": "Hvað veldur álaginu núna",
+          "texti": "Kíktu á gang tölvunnar: hvað veldur mestu álagi núna? Slökktu ekki á neinu án þess að spyrja mig." }
+      ]
+    }
+  ],
   "hopar": [
     {
       "heiti": "Ráðgjafi og smíði",
@@ -158,7 +213,7 @@
       "skipanir": [
         { "skipun": "/rannsoknarhamur", "hvad": "Leitar að peningum og gleymdum málum sem enginn hefur spurt um, sex lotur samtímis.", "hvar": "alls staðar" },
         { "skipun": "/samthykki-a-bord", "hvad": "Setur ákvarðanir sem bíða þín á Þjónustuborðið, með ✓ og ✕ úr símanum.", "hvar": "alls staðar" },
-        { "skipun": "/reikningalota", "hvad": "Byrjar reikningalotu: tengingar, Drög-stöðin og staðan í fjórum línum.", "hvar": "brunaholf" },
+        { "skipun": "/reikningalota", "hvad": "Byrjar reikningalotu: tengingar, Drög-stöðin og staðan í fjórum línum.", "hvar": "alls staðar" },
         { "skipun": "/simahermir", "hvad": "Síðan í 360, 390 og 412 px á einni mynd, áður en þú opnar hana í símanum.", "hvar": "brunaholf, slokkvitaeki" },
         { "skipun": "/profa-fyrir-birtingu", "hvad": "Skylduprófin áður en breyting á Slökkvitæki-appinu er birt.", "hvar": "slokkvitaeki" },
         { "skipun": "/allsherjar-uttekt", "hvad": "Úttekt á öllu kerfinu í einu, með eftirfylgni.", "hvar": "slokkvitaeki" },
@@ -167,7 +222,7 @@
         { "skipun": "/sannreyna-fyrirtaeki", "hvad": "Fer yfir fyrirtæki eitt í einu: kt, heimilisfang, tæki, netfang og staða.", "hvar": "slokkvitaeki" },
         { "skipun": "/uttekt-audit", "hvad": "Samræmi ársins: tækjaskrá, skýrsla og reikningur fyrir hvert skoðað fyrirtæki.", "hvar": "slokkvitaeki" },
         { "skipun": "/lotu-uttekt", "hvad": "Fer yfir lotur tímabils og skilar því sem þær lærðu í þekkingargrunninn.", "hvar": "slokkvitaeki" },
-        { "skipun": "/gata-manadarlok", "hvad": "Mánaðarlok Landspítalans og Heklureits: drög og PDF.", "hvar": "brunaholf" },
+        { "skipun": "/gata-manadarlok", "hvad": "Mánaðarlok Landspítalans og Heklureits: drög, PDF og undirbúið í Payday.", "hvar": "alls staðar" },
         { "skipun": "/stadfesting-brunalokana", "hvad": "Staðfesting brunalokana til verkkaupa í Eyðublöðum.", "hvar": "brunaholf" }
       ]
     },

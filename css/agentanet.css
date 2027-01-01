@@ -94,6 +94,9 @@ body.an-lock #jvt-launch,body.an-lock #jvt-panel{display:none!important}
 .an-ov .an-sp .an-cs.an-cs-d{padding:3px 0 3px 14px;border-bottom-style:dashed}
 .an-ov .an-sp .an-cs.an-cs-d code{font-size:10.5px;color:var(--ink)}
 .an-ov .an-sp .an-cs .an-lnk{flex:none;align-self:center}
+/* 01.01.2027: efnisyfirlitið er ein löng lína; án min-width:0 teygði hún spjaldið í 2.400 px við ~1280 px skjá og Afrita/stjarnan lentu utan skjás */
+.an-ov .an-side,.an-ov .an-sp,.an-ov .an-sp .an-toc{min-width:0;max-width:100%}
+.an-ov .an-sp .an-sb{flex:none;display:inline-flex;align-items:center;align-self:flex-start;min-height:44px;height:auto;padding:6px 14px;text-decoration:none;letter-spacing:.03em;text-transform:none}
 /* Stjarnan (uppáhald): útlína þegar ekki valið, fyllt í áherslulit þegar valið */
 .an-ov .an-sp .an-stj{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:1px solid transparent;background:none;color:var(--muted);cursor:pointer}
 .an-ov .an-sp .an-stj svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}

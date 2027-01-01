@@ -2099,6 +2099,27 @@
    "athugasemd": "Eigandi skráður 24.12.2026 (agenta-samstilling)"
   },
   {
+   "id": "skipanabord",
+   "titill": "Skipanaborð",
+   "tegund": "sida",
+   "leid": "/skipanabord.html",
+   "skilgreind": [
+    "skipanabord.html",
+    "data/claude-skipanir.json"
+   ],
+   "yfir": "jarvis",
+   "eigandi": "jarvis",
+   "undiragentar": [
+    "framendi"
+   ],
+   "kveikjuord": [
+    "Skipanaborð",
+    "skipanaborðið",
+    "command board",
+    "einn takki á verk"
+   ]
+  },
+  {
    "id": "spyrja",
    "titill": "Spyrja agent — Brunahólf",
    "tegund": "sida",

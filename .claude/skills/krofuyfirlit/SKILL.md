@@ -51,7 +51,7 @@ næstu umferð) og ræstu agentinn á meðan sem `general-purpose` með skrána 
   (árið), `krofu-greidslur.js` (síðustu greiðslur), `drog-timar.js` (drög úr Tímaveru), `_gata-magn.js` og `_gata-drog.js`
   (gata-drög eftir Ajour), `gata-uppgjor.js`.
 - „Senda í Payday“ (hét „Krafa send“) → Payday: `js/payday-senda.js` (glugginn) og `payday-senda.js` (fallið). `athuga` stofnar ekkert; `stofna` býr til drög eða
-  sendir kröfu og **aðeins Agnar ýtir á það**. Staðan er í `wf_state.payday`; óvíst svar skilur eftir `wf_state.payday_tilraun` og næsta tilraun finnur reikninginn. Geymslufé (`customer_worksite_map.retention_pct`, Landspítalinn 5 %) er dregið frá þar en ekki í drögunum; óskráð geymslufé leyfir aðeins drög.
+  sendir kröfu og **aðeins Agnar ýtir á það**. Staðan er í `wf_state.payday`; óvíst svar skilur eftir `wf_state.payday_tilraun` og næsta tilraun finnur reikninginn. Geymslufé (`customer_worksite_map.retention_pct`, Landspítalinn 5 %) er dregið frá þar en ekki í drögunum; sé það óskráð stöðvast Landspítalinn alveg, en önnur verk fá aðeins drög ef síðasti tengdi reikningur var undir 98 % af drögunum, annars má senda (leiðrétt 01.01.2027: hér stóð „óskráð geymslufé leyfir aðeins drög“).
 - Staða krafna: taflan `krofur_yfirlit_meta`. Drög: `invoice_drafts`.
 - Föllin sem bera kröfutölur (`/api/krofu-yfirlit-bru`) svara 401 án köku lotunnar: `CLAUDE.md`, „Innskráning lotunnar“ (uid 10).
 - Kynningin sem sparar útskýringar: `docs/REIKNINGALOTA.md`.

@@ -8,12 +8,18 @@ description: >
   göt", „lokastaðan", „setja stöðuna inn", „sendi reikning fyrir mismuninum", eða þegar
   NLSH/Heklureits-gluggi opnast læstur, á röngum mánuði eða með 0 kr.
 ---
+<!-- skipun-alls-stadar -->
 
 # Mánaðarlok gata-verka (NLSH + Heklureitur)
 
 Hvorugt verkið rukkast eftir Tímaveru. **Dýpri þekking (verð, reglur, saga): agent `bokari`**
 (kaflarnir „NLSH" og „Heklureitur"). Minni: `project-nlsh-skyrsla`, `project-heklureitur-efnislisti`.
-**Claude stofnar aldrei né sendir reikning** — vistar drög og PDF þegar Agnar biður um það.
+**Claude stofnar aldrei né sendir reikning** — vistar drög og PDF þegar Agnar biður um það. Hann ýtir sjálfur á „Senda í Payday“.
+
+**„Loka mánuðinum“ í einni setningu (01.01.2027):** sú beiðni er heimild fyrir skrefum 1–5 hér að neðan OG undirbúningnum í
+„Síðasta skrefið: í Payday“. Kláraðu allt sem þú getur mælt og safnaðu spurningunum í EITT skeyti (það sem aðeins Agnar veit: hvort
+umdeild lokun teljist, texti á reikning). Segðu svo hvar hann ýtir. Sé fyrsti opni mánuðurinn sá sem er í gangi núna er hann ekki liðinn:
+segðu að síðasti mánuður sé þegar frosinn og hvað er komið í þennan, en lokaðu honum ekki.
 
 ## NLSH — Efnislisti · NLSH
 
@@ -76,7 +82,34 @@ Mátaðu verkstaðinn með `/landssp|nlsh/i`, aldrei stafsetningu.
 - **Sent PDF aftur:** `efnislisti_documents` (doc_type `efnislisti_pdf`, `public_url`) geymir PDF-ið
   þótt Payday-reikningurinn sé ótengdur drögunum (Heklureitur R-387 ↔ drög #343).
 
-**Uppsafnaður listi á undan Ajour (mælt 28.12.2026, liður 3.1):** áður en mánaðartala er sett, berðu uppsafnað á listanum við fjölda Done í Ajour í dag. Sé listinn hærri: ekkert bætist við, og sláðu töluna ALDREI inn óbreytta — bilið vistast og hver ný klárun rukkast ofan á, líka þær sem þegar eru rukkaðar. Berðu undir Agnar (hálft eða fullt verð á skráningu í 3.1 er óákveðið).
+**Uppsafnaður listi á undan Ajour (mælt 28.12.2026, liður 3.1):** áður en mánaðartala er sett, berðu uppsafnað á listanum við fjölda Done í Ajour í dag. Sé listinn hærri: ekkert bætist við, og sláðu töluna ALDREI inn óbreytta — bilið vistast og hver ný klárun rukkast ofan á, líka þær sem þegar eru rukkaðar. Láttu tillögu gluggans standa: kerfið
+heldur línunni í 0 þar til Ajour er komið fram úr listanum (regla Agnars 26. og 31.12.2026) og ekkert þarf að spyrja um það. Segðu honum aðeins hve
+stórt bilið er. Hálft eða fullt verð á skráningu í 3.1 er óákveðið; kerfið reiknar hálft, og því er ekki breytt án orða hans. (leiðrétt 01.01.2027:
+hér stóð „Berðu undir Agnar“)
+
+**Hvar mánuðurinn endar (Agnar 04.12.2026, „skipta mánuðum“):** „staðan núna“ telur allt sem er klárað, en lokanir sem Ajour dagsetur EFTIR mánaðamót
+fara sjálfkrafa á næsta mánuð (`seinniUnnid` í `nlsh-stada.js`). Ekki draga þær frá í höndunum.
+
+## Síðasta skrefið: í Payday (bæði verkin, síðan 31.12.2026)
+
+Kröfu yfirlit → línan → **„Senda í Payday“** (`js/payday-senda.js` glugginn, `payday-senda.js` fallið: `athuga` stofnar ekkert,
+`stofna` býr til drög eða sendir). Leiðin er raunprófuð; enginn handsláttur í Payday lengur. Nánar: skill `krofuyfirlit`.
+
+1. **Undirbúningur lotunnar:** drögin vistuð og lesin til baka, PDF-ið rétt, og texti sem á að sjást á reikningnum („Vegna …“, t.d.
+   hvaða bil eða hús) í `invoice_drafts.tilvisun` ÁÐUR en glugginn er opnaður. Keyrðu `athuga` og berðu upphæðina saman við drögin.
+   Sami texti verður líka tilvísun (reference) reikningsins og kemur Í STAÐ skráða heitisins: nefndu alltaf verkið líka
+   („Landsspítalinn, bil 101“, ekki aðeins „bil 101“). „Tilbúið í Payday“ = drög vistuð í hubbnum, ekki drög í Payday.
+   PDF efnislistans á að standa hakað undir fylgiskjölum í glugganum; standi þar „Ekkert vistað PDF“ þarf að búa það til fyrst.
+2. **5 % geymslufé:** `customer_worksite_map.retention_pct`. Sendingin dregur það frá sjálf: drögin = full upphæð, reikningur = × 0,95.
+   Lækkaðu aldrei drögin sjálf, þá dregst það tvisvar frá. Sé geymslufé óskráð stöðvast Landspítalinn
+   alveg; önnur verk fá aðeins drög ef síðasti tengdi reikningur var undir 98 % af drögunum sínum, annars má senda. Óskráð þýðir því
+   ekki öruggt: berðu saman við síðasta reikning.
+3. **Gjalddagi og eindagi** koma úr `customer_worksite_map` (`gjalddagi_dagur`, `eindagi_dagar`): Landspítalinn 20. mánaðarins á eftir
+   og eindagi 3 dögum síðar; annars 7 dagar og 3 í viðbót. Sé skráði dagurinn liðinn verður gjalddagi dagurinn í dag. Ekki spyrja Agnar um þetta aftur.
+4. **Agnar ýtir.** Þú stofnar hvorki drög í Payday né sendir.
+5. **Eftir að hann ýtti:** lestu reikninginn til baka úr Payday (sendur, upphæð, gjalddagi) og, á Landspítalanum, að mánuðurinn sé
+   frosinn (`nlsh_manadarlok.fryst_at`; drög í Payday frysta ekki, aðeins sendur eða greiddur reikningur). Heklureitur á enga frystingu: þar
+   nægir sendi reikningurinn. Þá fyrst er mánuðurinn búinn.
 
 ## Heklureitur — Efnislisti · göt
 

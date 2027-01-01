@@ -558,6 +558,7 @@
         var q = leitTexti(claudeLeit), passar = function (r) { return !q || r.leit.indexOf(q) !== -1; };
         var fm = favMap();
         var h = '<div class="an-chips"><span class="an-chip"><b>' + Object.keys(handvalid).length + '</b> skipanir</span><span class="an-chip"><b>' + R.skills + '</b> skills</span><span class="an-chip"><b>' + R.agents + '</b> agentar</span></div>';
+        h += '<a class="btn-out an-sb" href="/skipanabord.html" target="_blank" rel="noopener">Opna skipanaborðið: einn takki á verk</a>';
         h += '<input class="an-leit" id="an-claude-leit" placeholder="Leita: improve, Blender, reikningur…" value="' + esc(claudeLeit) + '">';
         var fundid = 0;
         // Uppáhald efst, í þeirri röð sem stjarnan var sett (elsta fyrst). Lína sem er horfin úr listanum birtist ekki.
@@ -849,6 +850,11 @@
     if (rod) {
       btn.className = 'tskra'; btn.innerHTML = SVG.net + '<span>Agentanet</span>'; btn.title = 'Agentanetið — stjóri → sérfræðingar → síður';
       rod.appendChild(btn);
+      // 01.01.2027: Skipanaborðið, einn takki á verk (skipanabord.html). Nýr flipi: Jarvis er líka innfelldur í hubbnum.
+      var sb = document.createElement('a');
+      sb.id = 'an-open-sb'; sb.className = 'tskra'; sb.href = '/skipanabord.html'; sb.target = '_blank'; sb.rel = 'noopener';
+      sb.style.textDecoration = 'none'; sb.style.order = '-1'; sb.title = 'Skipanaborðið: ýttu á verk og ný Claude-lota opnast með textann tilbúinn'; sb.textContent = 'Skipanaborð';
+      rod.appendChild(sb);
     } else {
       btn.className = 'an-open'; btn.style.margin = '2px 0 6px';
       btn.innerHTML = SVG.net + '<span>Agentanetið — stjóri → sérfræðingar → síður</span>';

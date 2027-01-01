@@ -12,6 +12,9 @@ Agnar 04.12.2026: „næ oft ekki að kalla á réttu agent í öðrum sessions 
 **Verkið** er textinn sem fylgdi skipuninni. Fylgdi enginn texti: láttu `dr-house` skila stöðunni (búið · eftir · órukkað)
 og hættu þar.
 
+**Sé verkið mánaðarlok** („loka mánuðinum", „klára Efnislistann", „setja í Payday"): fylgdu `../gata-manadarlok/SKILL.md` frá upphafi
+til enda, líka kaflanum „Síðasta skrefið: í Payday". Allt teymið þarf þá ekki; `dr-house` og `bokari` mæla töluna áður en Agnar ýtir.
+
 ## Teymið
 
 | Agent | Á | Kallaður |
