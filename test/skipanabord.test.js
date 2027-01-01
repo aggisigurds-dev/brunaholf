@@ -36,7 +36,7 @@ test('viðbætur: einkvæmt id, og hver „med“ á verki vísar í viðbót se
 });
 
 // Hreinu föllin eru keyrð úr síðunni sjálfri, ekki afrit af þeim.
-const H = new Function('SLOD', 'HAMARK', SIDA.slice(SIDA.indexOf('/* hreint:'), SIDA.indexOf('/* hreint endar */')) + ';return { hlekkur, fylla, hreinsaSvar, skipun, fjoldi };')('claude://code/new', HAMARK);
+const H = new Function('SLOD', 'HAMARK', SIDA.slice(SIDA.indexOf('/* hreint:'), SIDA.indexOf('/* hreint endar */')) + ';return { hlekkur, fylla, hreinsaSvar, skipun, fjoldi, postverk, smellur, flisHtml };')('claude://code/new', HAMARK);
 const v = (id) => verk.find((x) => x.id === id);
 
 test('skipunin: öll valin verk, svör og viðbætur, í röðinni sem hakað var', () => {
@@ -45,6 +45,27 @@ test('skipunin: öll valin verk, svör og viðbætur, í röðinni sem hakað va
   assert.equal(H.skipun([{ verk: v('krofur') }], '', []), v('krofur').texti);
   assert.equal(H.skipun([{ verk: v('fyrirtaeki'), svar: '$& ehf' }], '', []), v('fyrirtaeki').texti.replace('{x}', () => '$& ehf'));
   assert.equal(H.skipun([{ verk: v('krofur') }], '', ['ryni']), '/skipanabord krofur · með: ryni');
+});
+
+test('póstbeiðni: aðeins númerið fer í skipunina, nafn og efni eru óvirk á flísinni', () => {
+  const ilt = '<img src=x onerror=alert(1)>"', p = H.postverk({ id: 7, heiti: 'Hreyfingarlisti', fra: ilt, efni: ilt, dagar: 21, drog: true }, v('svara'));
+  assert.equal(H.fylla(p, p.svar), '/svara-posti 7'); assert.equal(H.skipun([{ verk: p, svar: p.svar }, { verk: v('krofur') }], '', []), '/skipanabord svara „7“ · krofur');
+  const h = H.flisHtml(p, 'p7', ''); assert.ok(!h.includes('<img') && !h.includes('<form') && h.includes('&lt;img') && h.includes('beðið í 21 dag ·'));
+  assert.deepEqual([0, 1, 2].map((d) => H.postverk({ dagar: d, efni: '' }, v('svara')).undir), [' · kom í dag', ' · kom í gær', ' · beðið í 2 daga']);
+});
+
+test('smellur á flís: sé eitthvað hakað velur hann flísina, annars opnar hann eða spyr', () => {
+  assert.equal(H.smellur(v('krofur'), 1), 'haka'); assert.equal(H.smellur(v('fyrirtaeki'), 2), 'haka');
+  assert.equal(H.smellur(v('krofur'), 0), 'opna'); assert.equal(H.smellur(v('fyrirtaeki'), 0), 'spyrja'); assert.equal(H.smellur({ spurt: 'x', svar: '7' }, 0), 'opna');
+  for (const t of ['if (valin.length) takaMed();', 'if (valin.length) { bakki(); $(\'saman\').focus(); return; }', "if (valin.length) $('saman').click();", 'if (!valin.length) { hefja(t); return; }', 'if (autt.length) {']) assert.ok(SIDA.includes(t.replace(/\\'/g, "'")), t);
+});
+
+test('öryggissetningarnar standa í textunum', () => {
+  const t = (id) => [...verk, ...D.vidbaetur].find((x) => x.id === id).texti;
+  for (const id of ['plan', 'prenta', 'tiltekt', 'tolvan']) assert.match(t(id), /Ég bíð eftir já\.“, ekki á spurningu/, id);
+  assert.match(t('tiltekt'), /eyddu engu fyrr en ég segi já/); assert.match(t('tiltekt'), /AjourRegistrationData/); assert.match(t('profa'), /Setja í reikning/); assert.match(t('orukkad'), /krofur:kanna/); assert.match(t('orukkad'), /ekkert er sent/);
+  const b = lesa('.claude/skills/sameina-og-birta/SKILL.md');
+  assert.ok(b.indexOf('**Hvað fer út með þessu?**') < b.indexOf('**Sameina.**') && b.indexOf('**Óháð rýni.**') < b.indexOf('**Birta.**')); assert.match(b, /git revert --no-commit/);
 });
 
 test('hlekkur: of langur texti fer aldrei í slóðina, þá opnast auð lota og textinn er afritaður', () => {
@@ -93,6 +114,21 @@ test('póstbeiðnir: fallið skilar aðeins skjalaflokkum, aldrei texta póstsin
   const grunn = { fra: 'Jón', netfang: 'j@daemi.is', texti: 'LEYNT', barst: '2026-12-29T10:00:00Z', kunni: { nafn: 'Dæmi ehf', kt: '1234567890' }, efni: 'Yfirlit\n  2026' };
   const ut = F.velja({ postar: [{ ...grunn, digest_id: 7, flokkur: 'hreyfingarlisti', drog: { texti: 'LEYNT' } }, { ...grunn, digest_id: 8, flokkur: 'kvortun' }, { ...grunn, digest_id: 9, flokkur: 'constructor' }] }, nu);
   assert.deepEqual(ut, [{ id: 7, flokkur: 'hreyfingarlisti', heiti: 'Hreyfingarlisti', fra: 'Dæmi ehf', efni: 'Yfirlit 2026', dagar: 3, drog: true }]);
+  // Almanaksdagar, ekki sólarhringar: póstur frá því kl. 15 í gær „kom í gær“ þótt klukkan sé átta.
+  assert.equal(F.velja({ postar: [{ ...grunn, digest_id: 7, flokkur: 'hreyfingarlisti', barst: '2026-12-31T15:00:00Z' }] }, Date.parse('2027-01-01T08:00:00Z'))[0].dagar, 1);
+});
+
+test('póstbeiðnir: hliðið ræður. Óinnskráður, útrunninn og almennur starfsmaður fá ekkert og pósturinn er ekki einu sinni sóttur', async () => {
+  const B = require('../netlify/functions/_bok'), F = require('../netlify/functions/skipanabord-postur.js'), gamalt = B.krefjastStjornanda, net = global.fetch, kall = [];
+  const ev = { httpMethod: 'GET', headers: { cookie: 'a=1; hub_user=KAKA' } };
+  global.fetch = async (u, o) => { kall.push([String(u), o.headers.cookie]); return new Response(JSON.stringify({ postar: [] }), { status: 200 }); };
+  try {
+    for (const k of [401, 403]) { B.krefjastStjornanda = async () => ({ svar: B.json(k, { error: 'x' }) }); assert.equal((await F._innra(ev)).statusCode, k); }
+    assert.equal(kall.length, 0);
+    B.krefjastStjornanda = async () => ({ nafn: 'Stjórnandi' });
+    assert.equal((await F._innra({ ...ev, httpMethod: 'POST' })).statusCode, 405); assert.equal(kall.length, 0);
+    assert.equal((await F._innra(ev)).statusCode, 200); assert.equal(kall.length, 1); assert.match(kall[0][0], /\/api\/anastasia$/); assert.equal(kall[0][1], 'hub_user=KAKA');
+  } finally { B.krefjastStjornanda = gamalt; global.fetch = net; }
   assert.equal((await F._innra({ httpMethod: 'GET', headers: {} })).statusCode, 401);
 });
 

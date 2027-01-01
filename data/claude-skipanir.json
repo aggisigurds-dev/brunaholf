@@ -15,7 +15,7 @@
         { "id": "krofur", "heiti": "Kröfur: ógreitt og ósent", "undir": "Kröfu yfirlit Brunahólfs yfirfarið",
           "texti": "/krofuyfirlit Farðu yfir Kröfu yfirlit: hvað er ógreitt, hvað er ósent og hvað stemmir ekki." },
         { "id": "orukkad", "heiti": "Hvað er órukkað", "undir": "Unnið eða keypt inn fyrir kúnna, ekki á reikningi", "med": ["umferdir"],
-          "texti": "Notaðu rukkari: hvað hefur verið unnið eða keypt inn fyrir kúnna en ekki rukkað? Berðu vinnublöð, skýrslur, tímaskýrslur og aðkeypta þjónustu saman við reikninga beggja félaga. Sýndu töflu með sönnun fyrir hverri línu, stærstu upphæðir fyrst. Athugaðu fyrst línur merktar krofur:hent, þær á ekki að rukka. Það sem stendur eftir fer á Kröfur-flipann (krofur:rukka), ekki í samþykktir. Drögin undirbúa sala-reikningar og bokari, ekkert er sent." },
+          "texti": "Notaðu rukkari: hvað hefur verið unnið eða keypt inn fyrir kúnna en ekki rukkað? Berðu vinnublöð, skýrslur, tímaskýrslur og aðkeypta þjónustu saman við reikninga beggja félaga. Sýndu töflu með sönnun fyrir hverri línu, stærstu upphæðir fyrst. Athugaðu fyrst línur merktar krofur:hent, þær á ekki að rukka. Það sem stendur eftir fer á Kröfur-flipann, ekki í samþykktir: krofur:rukka ef sönnun er fyrir verkinu, annars krofur:kanna. Drögin undirbúa sala-reikningar og bokari, ekkert er sent." },
         { "id": "kostnadur", "heiti": "Kostnaðarreikningar lesnir", "undir": "Bókhaldsinnhólfið og Vasinn",
           "texti": "Kíktu í bókhaldsinnhólfið og Vasann: lestu nýja kostnaðarreikninga, flokkaðu þá og segðu mér hvað þarf að samþykkja." },
         { "id": "teya", "heiti": "Teya á móti sölum", "undir": "Posagreiðslur án sölu og sölur án greiðslu",
@@ -79,13 +79,13 @@
       "heiti": "Heimatölvan",
       "verk": [
         { "id": "prenta", "heiti": "Prenta í Bambu", "undir": "Stillingar valdar eftir partinum, þú staðfestir prentun", "spurt": "Hvað á að prenta: skrá, hlutur eða slóð", "med": ["mynd"],
-          "texti": "/3dJoker Opnaðu Bambu Studio og undirbúðu prentun: {x}. Veldu plastið, fyllinguna, stuðninginn og lagþykktina sem hentar partinum best, sneiddu og segðu mér hvað þú valdir, tíma og grömm. Sendu í prentarann þegar ég segi já. Þetta á við heimatölvuna (þar er Bambu Studio uppsett). Sé þetta önnur tölva: segðu það í einni línu og stoppaðu." },
+          "texti": "/3dJoker Opnaðu Bambu Studio og undirbúðu prentun: {x}. Veldu plastið, fyllinguna, stuðninginn og lagþykktina sem hentar partinum best, sneiddu og segðu mér hvað þú valdir, tíma og grömm. Sendu í prentarann þegar ég segi já, endaðu á „Ég bíð eftir já.“, ekki á spurningu. Þetta á við heimatölvuna (þar er Bambu Studio uppsett). Sé þetta önnur tölva: segðu það í einni línu og stoppaðu." },
         { "id": "forrit", "heiti": "Forrit opnast ekki eða vantar", "undir": "Finna orsökina, laga eða setja upp aftur", "spurt": "Hvaða forrit og hvað á að gerast",
           "texti": "Í þessari tölvu: {x}. Finndu orsökina áður en þú breytir nokkru, sæktu aðeins af síðu framleiðandans, athugaðu undirskriftina og sýndu mér að forritið opnist. Þetta á við heimatölvuna (þar er Bambu Studio uppsett). Sé þetta önnur tölva: segðu það í einni línu og stoppaðu." },
         { "id": "tiltekt", "heiti": "Taka til í tölvunni", "undir": "Downloads, skyndiminni og pláss",
-          "texti": "Taktu til í tölvunni: flokkaðu Downloads í möppurnar á skjáborðinu, finndu hvað tekur mest pláss og losaðu skyndiminni sem má fara. Færðu aldrei AjourRegistrationData*.csv, Tímaver*.xlsx né möppur með kóða (t.d. slokkvitaeki-source): önnur kerfi lesa þær þar sem þær eru. Sýndu mér lista yfir það sem ætti að eyða og eyddu engu fyrr en ég segi já. Þetta á við heimatölvuna (þar er Bambu Studio uppsett). Sé þetta önnur tölva: segðu það í einni línu og stoppaðu." },
+          "texti": "Taktu til í tölvunni: flokkaðu Downloads í möppurnar á skjáborðinu, finndu hvað tekur mest pláss og losaðu skyndiminni sem má fara. Færðu aldrei AjourRegistrationData*.csv, Tímaver*.xlsx né möppur með kóða (t.d. slokkvitaeki-source): önnur kerfi lesa þær þar sem þær eru. Sýndu mér lista yfir það sem ætti að eyða og eyddu engu fyrr en ég segi já, endaðu á „Ég bíð eftir já.“, ekki á spurningu. Þetta á við heimatölvuna (þar er Bambu Studio uppsett). Sé þetta önnur tölva: segðu það í einni línu og stoppaðu." },
         { "id": "tolvan", "heiti": "Tölvan er hæg", "undir": "Hvað veldur álaginu núna",
-          "texti": "Kíktu á gang tölvunnar: hvað veldur mestu álagi núna? Slökktu ekki á neinu án þess að spyrja mig." },
+          "texti": "Kíktu á gang tölvunnar: hvað veldur mestu álagi núna? Slökktu ekki á neinu fyrr en ég segi já. Eigi að slökkva á einhverju: endaðu á „Ég bíð eftir já.“, ekki á spurningu." },
         { "id": "tolva-annad", "heiti": "Annað í tölvunni", "undir": "Hvað sem er: stillingar, skrár, forrit", "spurt": "Hvað á að gera í tölvunni",
           "texti": "Gerðu þetta í tölvunni sjálfri: {x}. Notaðu PowerShell þar sem það dugar og músina aðeins ef þess þarf. Sýndu mér að það hafi tekist. Þetta á við heimatölvuna (þar er Bambu Studio uppsett). Sé þetta önnur tölva: segðu það í einni línu og stoppaðu." }
       ]

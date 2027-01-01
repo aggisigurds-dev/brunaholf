@@ -27,16 +27,19 @@ Undantekning: skref 3 stendur þótt `deploy` setji rýnina á eftir birtingu (r
 2. **Próf.** Málfræði og prófin sem ná yfir breytinguna, EXIT lesið í sér skipun. Breytingin sjálf keyrð, ekki aðeins prófin.
 3. **Óháð rýni.** Undiragent sem skrifaði ekki kóðann les diffið: `/code-review` eða `kodafraedingur`, og `utlitsserfraedingur` ef skjár
    breyttist. Alvarlegt er lagað og rýnt aftur. Ekkert fer á aðalgrein áður en rýnin er búin (regla Agnars 17.11.2026).
-4. **Sameina.** Taka aðalgreinina inn í greinina, keyra prófin aftur ef eitthvað kom með, og ýta svo á aðalgrein. PR aðeins í kjarna eða sé beðið
-   um það. Aldrei `--force` á aðalgrein. Sé önnur birting í gangi: bíða eftir henni.
-5. **Hvað fer út með þessu?** Birting tekur ALLT sem er óbirt á aðalgreininni, líka vinnu annarra lota:
+4. **Hvað fer út með þessu?** Áður en nokkru er ýtt: birting tekur ALLT sem er óbirt á aðalgreininni, líka vinnu annarra lota:
    `git log --oneline <commit í build.json>..origin/<aðalgrein>`. Sé þar eitthvað sem þú átt ekki og snertir reikninga, kröfur, póst eða
-   er merkt óbirt: ekki birta, nefndu það. 17.11.2026 fór órýnd reikningsbreyting út með birtingu annarrar lotu.
+   er merkt óbirt: ekki ýta, nefndu það. 17.11.2026 fór órýnd reikningsbreyting út með birtingu annarrar lotu. Í brunaholf birtir
+   `morning-deploy.yml` allt sem er á `main` kl. 06:15 hvort sem það ber `[deploy]` eða ekki: það sem má ekki birtast bíður á grein.
+5. **Sameina.** Taka aðalgreinina inn í greinina, keyra prófin aftur ef eitthvað kom með, og ýta svo á aðalgrein. PR aðeins í kjarna eða sé beðið
+   um það. Aldrei `--force` á aðalgrein. Sé önnur birting í gangi: bíða eftir henni.
 6. **Birta.** Eitt commit með `[deploy]` í FYRIRSÖGN. Merkið fer aldrei í commit sem á ekki að birtast.
 7. **Staðfesta.** Bíða þar til `commit` í `build.json` er þitt. Opna síðuna í 1280 og 412 px, sjá breytinguna á réttum stað og lesa console.
    Fylgjast með GitHub-keyrslunni þar til hún er græn: rautt CI er póstur til Agnars.
-8. **Brotni eitthvað:** bakka strax og laga svo. `git revert` eitt og sér birtist ekki, því fyrirsögnin ber ekki merkið:
-   `git revert --no-edit <commit> && git commit --allow-empty -m "[deploy] bakka <commit>" && git push`. Segja frá því með klukkutíma.
+8. **Brotni eitthvað:** bakka strax og laga svo. Teldu upp þín eigin commits með efni, nýjasta fyrst; tóma `[deploy]`-commitið er ekki með
+   (revert á því stöðvar keðjuna) og ekki nota bil (`a..b`), það fellur á samrunacommiti:
+   `git revert --no-commit <nýjasta> <næsta> && git commit -m "[deploy] bakka <hvað>" && git push`. Í kjarna fer bökkunin í gegnum PR eins og
+   birtingin. Segja frá því með klukkutíma.
 
 ## Svarið
 Hvað er komið í loftið og slóðin á það, hvernig það var prófað, og lína um það sem er ÓPRÓFAÐ ef eitthvað er. Ekki enda á „Má ég birta?“.

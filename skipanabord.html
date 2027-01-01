@@ -19,7 +19,7 @@
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   main{max-width:1120px;margin:0 auto;padding:14px 14px 96px}
-  main.med-bakka{padding-bottom:230px}
+  main.med-bakka{padding-bottom:230px}html:has(main.med-bakka){scroll-padding-bottom:240px}
   header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-bottom:10px}
   h1{font-size:20px;margin:0}
   header p{margin:0;color:var(--muted);font-size:13.5px}
@@ -48,6 +48,9 @@
   .verk form{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--gull-ljos)}
   .verk form input{flex:1 1 160px}
   .verk form[hidden]{display:none}
+  /* Póstlínan hefur fasta hæð frá byrjun, svo verkin fyrir neðan færist ekki undan fingri þegar pósturinn berst. */
+  .post{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;min-height:46px;color:var(--muted);font-size:13.5px}.post a{color:var(--gull);padding:12px 0}
+  .post .flis{min-height:44px;border-color:var(--gull);font-weight:600;color:var(--ink)}#postur .grid{margin-top:8px}#postur .grid[hidden]{display:none}
   .villa{flex:1 0 100%;margin:0;color:#9b2414;font-size:13px}.villa:empty{display:none}
   .simi .afr{display:none}
   .flisar{display:flex;flex-wrap:wrap;gap:6px}
@@ -93,7 +96,6 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   // Snertiskjár, líka sími í „tölvusýn“ (þar segir userAgent ekki Android): textinn er þá afritaður um leið og Claude er opnað.
   var simi = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (!!window.matchMedia && matchMedia('(pointer:coarse)').matches);
   var AFR = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
@@ -121,6 +123,7 @@
     aKlippibord(texti, function (ok) { if (ok) syna(skilabod || 'Afritað.', texti, false); else window.prompt('Afritaðu textann:', texti); });
   }
   /* hreint: prófað í test/skipanabord.test.js */
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function hlekkur(texti) { var slod = SLOD + '?q=' + encodeURIComponent(texti), l = slod.length > HAMARK; return { langur: l, slod: l ? SLOD : slod }; }
   // split/join: svarið fer orðrétt inn, líka þótt í því sé $&
   function fylla(v, x) { return v.texti.split('{x}').join(x); }
@@ -132,7 +135,22 @@
     return '/skipanabord ' + valid.map(function (v) { return v.verk.id + (v.verk.spurt ? ' „' + hreinsaSvar(v.svar) + '“' : ''); })
       .concat(annad ? ['annað „' + hreinsaSvar(annad) + '“'] : []).concat(med.length ? ['með: ' + med.join(', ')] : []).join(' · ');
   }
-  function fjoldi(n) { return n === 1 ? 'Eitt verk valið' : n + ' verk ' + (n % 10 === 1 && n % 100 !== 11 ? 'valið' : 'valin'); }
+  function eintala(n) { return n % 10 === 1 && n % 100 !== 11; }
+  function fjoldi(n) { return n === 1 ? 'Eitt verk valið' : n + ' verk ' + (eintala(n) ? 'valið' : 'valin'); }
+  // Póstbeiðni verður að verkinu „svara“. Aðeins númer póstsins fer í skipunina; nafn og efni sjást á flísinni og hvergi annars staðar.
+  function postverk(p, grunnur) {
+    var d = Number(p.dagar) || 0, bid = d > 1 ? 'beðið í ' + d + (eintala(d) ? ' dag' : ' daga') : d === 1 ? 'kom í gær' : 'kom í dag';
+    return { id: 'svara', heiti: p.heiti + ': ' + p.fra, undir: p.efni + ' · ' + bid + (p.drog ? ' · drög til' : ''), spurt: grunnur.spurt, svar: String(Number(p.id)), texti: grunnur.texti, med: grunnur.med };
+  }
+  // Hvað gerir smellur á flís? Sé eitthvað hakað velur hann flísina líka (eða tekur hana úr), svo ekkert valið verði óvart eftir.
+  function smellur(v, fjoldiValinna) { return fjoldiValinna ? 'haka' : v.spurt && !v.svar ? 'spyrja' : 'opna'; }
+  // lykill = auðkenni flísarinnar á síðunni. Póstbeiðni er verkið „svara“ með svarið (númer póstsins) þegar komið: þá er enginn reitur.
+  function flisHtml(v, lykill, afr) {
+    var id = esc(lykill), reitur = v.spurt && !v.svar;
+    return '<div class="verk" data-id="' + id + '"><label class="hak"><input type="checkbox" aria-label="Velja: ' + esc(v.heiti) + '"></label><button type="button" class="adal"' + (reitur ? ' aria-expanded="false" aria-controls="f-' + id + '"' : '') + '><b>' + esc(v.heiti) + '</b><span>' + esc(v.undir) + '</span></button>' +
+      (reitur ? '<form id="f-' + id + '" hidden><input aria-label="' + esc(v.spurt) + '" aria-describedby="v-' + id + '" placeholder="' + esc(v.spurt) + '" autocomplete="off"><button class="gera" type="submit">Hefja</button><p class="villa" id="v-' + id + '" aria-live="polite"></p></form>'
+        : v.svar ? '' : '<button type="button" class="afr" title="Afrita textann" aria-label="Afrita textann: ' + esc(v.heiti) + '">' + afr + '</button>') + '</div>';
+  }
   /* hreint endar */
   function hefja(texti) {
     var h = hlekkur(texti), langur = h.langur;
@@ -144,40 +162,41 @@
     };
     if (simi || langur) aKlippibord(texti, opna); else opna(false);
   }
-  // lykill = auðkenni flísarinnar á síðunni. Póstbeiðni er verkið „svara“ með svarið (númer póstsins) þegar komið: þá er enginn reitur.
-  function flis(v, lykill) {
-    verk[lykill] = v; var id = esc(lykill), reitur = v.spurt && !v.svar;
-    return '<div class="verk" data-id="' + id + '"><label class="hak"><input type="checkbox" aria-label="Velja: ' + esc(v.heiti) + '"></label><button type="button" class="adal"' + (reitur ? ' aria-expanded="false" aria-controls="f-' + id + '"' : '') + '><b>' + esc(v.heiti) + '</b><span>' + esc(v.undir) + '</span></button>' +
-      (reitur ? '<form id="f-' + id + '" hidden><input aria-label="' + esc(v.spurt) + '" aria-describedby="v-' + id + '" placeholder="' + esc(v.spurt) + '" autocomplete="off"><button class="gera" type="submit">Hefja</button><p class="villa" id="v-' + id + '" aria-live="polite"></p></form>'
-        : v.svar ? '' : '<button type="button" class="afr" title="Afrita textann" aria-label="Afrita textann: ' + esc(v.heiti) + '">' + AFR + '</button>') + '</div>';
-  }
+  function flis(v, lykill) { verk[lykill] = v; return flisHtml(v, lykill, AFR); }
   function teikna(hopar) {
     $('stokk').innerHTML = hopar.map(function (h, i) { return '<a href="#h' + i + '">' + esc(h.heiti) + '</a>'; }).join('');
     $('bord').innerHTML = hopar.map(function (h, i) {
       return '<h2 id="h' + i + '">' + esc(h.heiti) + '</h2><div class="grid">' + h.verk.map(function (v) { return flis(v, v.id); }).join('') + '</div>';
     }).join('');
   }
-  // Beiðnir um skjöl sem bíða svars. Aðeins númer póstsins fer í skipunina, aldrei nafn né efni.
+  // Beiðnir um skjöl sem bíða svars: ein lína efst, flísarnar opnast þegar ýtt er á hana.
   function postbeidnir() {
-    var haus = function (t) { return '<h2 id="hp">Beiðnir í pósti <small>' + t + '</small></h2>'; }, ana = ' <a href="https://slokkvitaeki.netlify.app/#anastasia">Opna Anastasiu</a>';
-    var setja = function (h) { $('bord').insertAdjacentHTML('afterbegin', h); };
-    return fetch('/api/skipanabord-postur', { cache: 'no-store' }).then(function (r) {
-      if (r.status === 401 || r.status === 403) { setja(haus('<a href="/adgangar.html">Skráðu þig inn</a> til að sjá þær hér.')); return; }
+    if (!verk.svara) return;
+    $('bord').insertAdjacentHTML('afterbegin', '<section id="postur" aria-labelledby="hp"><h2 id="hp">Beiðnir í pósti</h2><div class="post" id="post-l" aria-live="polite">Sæki póstinn…</div><div class="grid" id="post-g" hidden></div></section>');
+    var setja = function (h) { $('post-l').innerHTML = h; }, ana = function (t) { return ' <a href="https://slokkvitaeki.netlify.app/#anastasia">' + t + '</a>'; };
+    fetch('/api/skipanabord-postur', { cache: 'no-store' }).then(function (r) {
+      if (r.status === 401) { setja('<a href="/adgangar.html?next=/skipanabord.html">Skráðu þig inn til að sjá þær hér</a>'); return; }
+      if (r.status === 403) { setja('Aðeins stjórnandi sér póstinn hér.'); return; }
       if (!r.ok) throw new Error(r.status);
       return r.json().then(function (j) {
-        var l = j.postar || [], grunnur = verk.svara; if (!grunnur) return;
-        if (!l.length) { setja(haus('Engin beiðni um skjal bíður. Alls bíða ' + Number(j.alls || 0) + ' póstar.' + ana)); return; }
-        setja(haus('Alls bíða ' + Number(j.alls || 0) + ' póstar.' + ana) + '<div class="grid">' + l.map(function (p) {
-          var bid = p.dagar > 1 ? 'beðið í ' + Number(p.dagar) + ' daga' : p.dagar === 1 ? 'kom í gær' : 'kom í dag';
-          return flis({ id: 'svara', heiti: p.heiti + ': ' + p.fra, undir: p.efni + ' · ' + bid + (p.drog ? ' · drög til' : ''), spurt: grunnur.spurt, svar: String(Number(p.id)), texti: grunnur.texti, med: grunnur.med }, 'p' + Number(p.id));
-        }).join('') + '</div>');
+        var l = j.postar || [], allir = ana('Allir póstar sem bíða: ' + Number(j.alls || 0));
+        if (!l.length) { setja('Engin beiðni um skjal bíður.' + allir); return; }
+        $('post-g').innerHTML = l.map(function (p) { return flis(postverk(p, verk.svara), 'p' + Number(p.id)); }).join('');
+        setja('<button type="button" class="flis" id="post-t" aria-expanded="false" aria-controls="post-g">Sýna ' + l.length + (eintala(l.length) ? ' beiðni' : ' beiðnir') + ' um skjal</button>' + allir);
+        $('post-t').addEventListener('click', function () {
+          var opid = $('post-g').hidden; $('post-g').hidden = !opid; this.setAttribute('aria-expanded', String(opid)); this.textContent = (opid ? 'Fela' : 'Sýna ' + l.length) + (eintala(l.length) ? ' beiðni' : ' beiðnir') + ' um skjal';
+        });
       });
-    }).catch(function () { setja(haus('Pósturinn náðist ekki núna.' + ana)); });
+    }).catch(function () { setja('Pósturinn náðist ekki núna.' + ana('Opna Anastasiu')); });
   }
   function opnaSvar(k, opid) {
     var f = k.querySelector('form'); if (!f) return;
-    f.hidden = !opid; k.querySelector('.adal').setAttribute('aria-expanded', String(opid));
-    if (opid) f.querySelector('input').focus();
+    var varLokad = f.hidden; f.hidden = !opid; k.querySelector('.adal').setAttribute('aria-expanded', String(opid));
+    if (opid && varLokad) f.querySelector('input').focus();
+  }
+  // Svar sem búið er að skrifa í opna flís sem er ekki hökuð á að fylgja þeim sem eru það: annars yrði það þegjandi eftir.
+  function takaMed() {
+    [].forEach.call(document.querySelectorAll('.verk:not(.valid) form:not([hidden])'), function (f) { if (f.querySelector('input').value.trim()) f.closest('.verk').querySelector('.hak input').click(); });
   }
   var kassi = function (id) { return document.querySelector('.verk[data-id="' + id + '"]'); };
   var svar = function (id) { if (verk[id].svar) return verk[id].svar; var f = kassi(id).querySelector('form'); return f ? f.querySelector('input').value.trim() : ''; };
@@ -186,6 +205,7 @@
   var maelt = function (id) { return valin.some(function (v) { return (verk[v].med || []).indexOf(id) >= 0; }); };
   var ertu = function (id) { return id in med ? med[id] : maelt(id); };
   function bakki() {
+    if (valin.length) takaMed();
     var n = valin.length, annad = $('annad').value.trim();
     $('bakki').hidden = !n; document.querySelector('main').classList.toggle('med-bakka', !!n);
     if (!n) { med = {}; return; }
@@ -219,7 +239,7 @@
   $('saman').addEventListener('click', function () {
     var autt = valin.filter(function (id) { return verk[id].spurt && !svar(id); });
     autt.forEach(function (id) { kassi(id).querySelector('.villa').textContent = vantar(verk[id]); });
-    if (autt.length) { opnaSvar(kassi(autt[0]), true); return; }
+    if (autt.length) { var k = kassi(autt[0]); opnaSvar(k, true); k.querySelector('form input').focus({ preventScroll: true }); k.scrollIntoView({ block: 'center' }); return; }
     hefja(samsetning());
   });
   $('annad').addEventListener('input', bakki);
@@ -227,21 +247,20 @@
     var b = ev.target.closest('button'), k = ev.target.closest('.verk'); if (!b || !k || b.type === 'submit') return;
     var v = verk[k.getAttribute('data-id')];
     if (b.classList.contains('afr')) { afrita(v.texti); return; }
-    // Þegar eitthvað er hakað velur smellur á flís hana líka (eða tekur hana úr), svo ekkert valið verði óvart eftir.
-    if (valin.length) { k.querySelector('.hak input').click(); return; }
-    if (v.svar) { hefja(fylla(v, v.svar)); return; }
-    if (!v.spurt) { hefja(v.texti); return; }
-    opnaSvar(k, k.querySelector('form').hidden);
+    var g = smellur(v, valin.length);
+    if (g === 'haka') k.querySelector('.hak input').click();
+    else if (g === 'opna') hefja(v.svar ? fylla(v, v.svar) : v.texti);
+    else opnaSvar(k, k.querySelector('form').hidden);
   });
   $('bord').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var k = ev.target.closest('.verk'), v = verk[k.getAttribute('data-id')], i = ev.target.querySelector('input'), x = i.value.trim();
     ev.target.querySelector('.villa').textContent = x ? '' : vantar(v);
     if (!x) { i.focus(); return; }
-    if (k.classList.contains('valid')) { $('saman').focus(); return; }   // hakað við: svarið fer með hinum verkunum
+    if (valin.length) { bakki(); $('saman').focus(); return; }   // eitthvað hakað: svarið fer með hinum verkunum (takaMed hakar við þessa flís)
     hefja(fylla(v, x));
   });
-  $('bord').addEventListener('input', function (ev) { var f = ev.target.closest('form'); if (f) f.querySelector('.villa').textContent = ''; });
+  $('bord').addEventListener('input', function (ev) { var f = ev.target.closest('form'); if (f) { f.querySelector('.villa').textContent = ''; if (valin.length) bakki(); } });
   $('frjalst').addEventListener('submit', function (ev) { ev.preventDefault(); var x = $('annad').value.trim(); if (valin.length) $('saman').click(); else if (x) hefja(x); else $('annad').focus(); });
 
   // Uppáhald: sömu stjörnur og í Claude-skipunum (lykill claude_skipanir_fav.<id>). Lesið eingöngu.
@@ -255,7 +274,9 @@
     }).join('');
   }
   $('i-lotu').addEventListener('click', function (ev) { var b = ev.target.closest('[data-l]'); if (b) afrita(b.getAttribute('data-l'), 'Afritað. Límdu í lotuna sem er opin.'); });
-  $('flisar').addEventListener('click', function (ev) { var b = ev.target.closest('[data-t]'); if (b) hefja(b.getAttribute('data-t')); });
+  $('flisar').addEventListener('click', function (ev) { var b = ev.target.closest('[data-t]'); if (!b) return; var t = b.getAttribute('data-t');
+    if (!valin.length) { hefja(t); return; }
+    var i = $('annad'); i.value = (i.value.trim() ? i.value.trim() + ', ' : '') + t; bakki(); i.focus(); });   // eitthvað hakað: uppáhaldið fer í reitinn efst og með í sömu lotu
 
   fetch('/data/claude-skipanir.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (j) {

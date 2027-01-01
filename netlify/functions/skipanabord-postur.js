@@ -13,10 +13,12 @@ const SL = () => (process.env.SLOKKVITAEKI_URL || 'https://slokkvitaeki.netlify.
 const SKJOL = { hreyfingarlisti: 'Hreyfingarlisti', reikningur_afrit: 'Afrit af reikningi', reikningur_spurt: 'Spurt um reikning', skyrsla_stadfesting: 'Skýrsla eða staðfesting' };
 const stutt = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
 
+const dagur = (ms) => Math.floor(ms / 86400000);   // almanaksdagur; Ísland er á UTC allt árið
+
 function velja(j, nu) {
   return (j.postar || []).filter((p) => Object.hasOwn(SKJOL, p.flokkur) && Number(p.digest_id) > 0).map((p) => ({
     id: Number(p.digest_id), flokkur: p.flokkur, heiti: SKJOL[p.flokkur], fra: stutt((p.kunni && p.kunni.nafn) || p.fra, 60), efni: stutt(p.efni, 90),
-    dagar: Math.max(0, Math.floor((nu - Date.parse(p.barst)) / 86400000)) || 0, drog: !!p.drog }));
+    dagar: Math.max(0, dagur(nu) - dagur(Date.parse(p.barst))) || 0, drog: !!p.drog }));
 }
 
 exports.handler = async (event) => {
