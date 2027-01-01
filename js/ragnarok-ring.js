@@ -48,6 +48,21 @@
   :host([variant="forged"][active]) .r2{animation-duration:20s}
   :host([variant="forged"][active]) .comet{animation-duration:9s}
   :host([variant="forged"][active]) .orbital{animation-duration:12s}
+  /* Blackened Norse reactor shell — the live arcs, embers and bearings remain separate. */
+  :host([variant="forged"]) .armor{position:absolute;inset:4.4%;width:91.2%;height:91.2%;pointer-events:none;object-fit:contain;opacity:0;animation:spin 165s linear infinite;filter:drop-shadow(0 0 5px rgba(255,76,20,.22))}
+  :host([variant="forged"]) .has-armor .armor{opacity:1}
+  :host([variant="forged"]) .has-armor .forge,:host([variant="forged"]) .has-armor .etch{visibility:hidden}
+  :host([variant="forged"]) .has-armor .r1{inset:19.7%;animation-duration:70s;filter:drop-shadow(0 0 6px #ff4f16)}
+  :host([variant="forged"]) .has-armor .r2{inset:21.2%;animation-duration:50s}
+  :host([variant="forged"]) .has-armor .r3{inset:18.5%;opacity:.54}
+  :host([variant="forged"]) .has-armor .face{inset:23%;background:radial-gradient(circle,#020101 48%,#0c0302 86%,#260c04);box-shadow:inset 0 0 12px #ff57161c}
+  :host([variant="forged"]) .has-armor .comet{inset:22.4%;animation-duration:38s}
+  :host([variant="forged"]) .has-armor .orbital{inset:19.5%;animation-duration:42s}
+  :host([variant="forged"][active]) .has-armor .armor{animation-duration:88s}
+  :host([variant="forged"][active]) .has-armor .r1{animation-duration:24s}
+  :host([variant="forged"][active]) .has-armor .r2{animation-duration:20s}
+  :host([variant="forged"][active]) .has-armor .comet{animation-duration:9s}
+  :host([variant="forged"][active]) .has-armor .orbital{animation-duration:12s}
   @keyframes spin{to{transform:rotate(360deg)}}@keyframes spinr{to{transform:rotate(-360deg)}}
   @keyframes pulse{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.05)}}
   @keyframes flicker{0%,92%,100%{opacity:1}93%{opacity:.4}95%{opacity:1}97%{opacity:.6}}`;
@@ -77,6 +92,13 @@
         <canvas class="particles" width="${size * 2}" height="${size * 2}"></canvas>${gauge}${bearings}
         ${mode === "gauge" ? `<div class="gl" style="font-size:${fs}px">${label}</div>` : `<div class="txt" style="font-size:${fs}px">${label}${sub ? `<small>${sub}</small>` : ''}</div>`}</div>`;
       if (forged) {
+        const wrap=this.shadowRoot.querySelector('.w');
+        const armor=document.createElement('img');
+        armor.className='armor'; armor.alt=''; armor.setAttribute('aria-hidden','true');
+        // Keep the procedural outer layer if the image is not available.
+        armor.addEventListener('load',()=>wrap.classList.add('has-armor'),{once:true});
+        armor.src='/assets/ragnarok-reactor-frame.webp?v=1';
+        wrap.insertBefore(armor,wrap.querySelector('.particles').nextSibling);
         this.drawForge(this.shadowRoot.querySelector('.forge'), false);
         this.drawForge(this.shadowRoot.querySelector('.etch'), true);
       }
