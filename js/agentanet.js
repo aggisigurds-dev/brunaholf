@@ -411,6 +411,7 @@
     stageEl.innerHTML = '<svg width="' + SW + '" height="' + SH + '" viewBox="0 0 ' + SW + ' ' + SH + '" aria-hidden="true">' + dots + ln + '</svg>' +
       '<div class="an-ring" id="an-ring" style="left:' + (CX - RING / 2) + 'px;top:' + (CY - RING / 2) + 'px;width:' + RING + 'px;height:' + RING + 'px"></div>' + lab + nd;
     ring = window.JarvisRing ? window.JarvisRing.mount(stageEl.querySelector('#an-ring'), { size: RING, theme: erRagnarok() ? 'ragnarok' : 'jarvis', sub: R.agents + ' agentar · ' + R.skills + ' skills' }) : null;
+    samraemaHring();
     teiknaVerdi();
     fitStage();
   }
@@ -795,12 +796,32 @@
     }
     malaThema();
   }
+  // Reuse the Jarvis Ragnarök forged renderer; the blue SVG core stays untouched.
+  // Create lazily, because the overlay can be rebuilt when live data arrives.
+  function samraemaHring() {
+    if (!stageEl || !ring) return;
+    var holder = stageEl.querySelector('#an-ring');
+    if (!holder || !erRagnarok() || !window.customElements || !customElements.get('ragnarok-ring')) return;
+    if (!holder.querySelector('.an-forged-ring')) {
+      var rg = document.createElement('ragnarok-ring');
+      rg.className = 'an-forged-ring';
+      rg.setAttribute('variant', 'forged');
+      rg.setAttribute('size', String(RING));
+      rg.setAttribute('density', '.13');
+      rg.setAttribute('bearings', '');
+      rg.setAttribute('aria-hidden', 'true');
+      holder.insertBefore(rg, holder.firstChild);
+      holder.classList.add('an-forged');
+    }
+  }
+
   function malaThema() {
     if (!ov) return;
     var rg = erRagnarok();
     themaKlasi(ov); if (bsOv) themaKlasi(bsOv);
     ov.querySelectorAll('.an-tabs [data-t]').forEach(function (b) { var on = (b.getAttribute('data-t') === 'ragnarok') === rg; b.classList.toggle('tab-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     if (ring) ring.setTheme(rg ? 'ragnarok' : 'jarvis');
+    samraemaHring();
   }
 
   function buildNet() {
