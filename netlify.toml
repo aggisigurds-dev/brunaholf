@@ -387,6 +387,13 @@
 [functions."daily-health-background"]
   schedule = "10 7 * * *"
 
+# ── Morgun- og kvöldvakt Skipanaborðsins (2027-01-01) ────────────────────────
+# Mælir öll ljósin á skipanabord.html, ber þau saman við síðustu vakt og skilur
+# eftir færslu (app_kv.skipanabord_vakt). Sendir ekkert. Morgunvaktin er tíu
+# mínútum á eftir heilsuvaktinni svo ábendingar dagsins séu komnar.
+[functions."skipanabord-vakt-background"]
+  schedule = "20 7,21 * * *"
+
 # ── Afkasta-caching (2026-08-13) ─────────────────────────────────────────────
 # Allar <script>/<link> tilvísanir nota ?v= útgáfustimpil, svo það er óhætt að
 # leyfa vafranum að endurnota skrárnar án 304-umferðar í klukkustund — og

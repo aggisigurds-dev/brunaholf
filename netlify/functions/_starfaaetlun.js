@@ -26,6 +26,7 @@ const STORF = {
   'storage-backup':             { max: 18.5, bh: 'storage-backup-background' },
   'company-mail-upphitun':      { max: 13.5, bh: 'company-mail-upphitun-background', skrad: 6 },   // árangur skráður á 6 klst. fresti
   'daily-health':               { max: DAGLEGA, bh: 'daily-health-background' },
+  'skipanabord-vakt':           { max: 14.5, bh: 'skipanabord-vakt-background' },
 
   'payday-sync-cron':           { max: 19.5, sl: 'payday-sync-cron' },
   'verkefnalisti-vision-cron':  { max: 7, sl: 'verkefnalisti-vision-cron', skrad: 6 },
@@ -45,6 +46,8 @@ const STORF = {
   'luna-bridge':                { max: DAGLEGA },
   'redder-bridge':              { max: DAGLEGA },
   'skra-stada':                 { max: DAGLEGA },
+  // Tímasett Claude-verk á heimatölvunni (kl. 12 og 17). Keyrir aðeins þegar kveikt er á henni, svo einn dagur má falla út.
+  'teya-faerslur':              { max: 2 * DAGLEGA },
   'ajour-vakandi':              { max: null },
   'lunabridge-watcher':         { max: null },   // heartbeat.js skráir aðeins frost og bata
   'ajour-nlsh':                 { max: null },

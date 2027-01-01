@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="/js/islenskt-snid.js?v=20261224s"></script>
+<script src="/js/hub-bru.js"></script><!-- innfelld síða fær tóka frá appinu (_vord.js) -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Skipanaborð — Brunahólf</title>
 <meta name="theme-color" content="#020407">
@@ -18,10 +19,13 @@
      Beiðnir úr pósti (sama dag): /api/skipanabord-postur les Anastasiu með köku þess sem er innskráður. Án innskráningar sést ekkert nafn hér.
      01.01.2027: ?chatgpt=1 bætir við sérverkum. Forskoðun og afritun eingöngu, enginn texti fer í slóð ChatGPT.
      Útlitið er Agentanetið (sama dag, Agnar valdi mockup B): litirnir eru úr css/agentanet.css, en án ljóma á texta (13.12.2026: „hálf erfitt að lesa“).
+     Ljósin (sama dag, „svo það komi upp grænn, gulur, appelsínugulur, rauður“): /api/skipanabord-stada mælir hvert verk sem er merkt ljos í skránni.
+     Litirnir og mörkin eru í netlify/functions/_bordljos.js. Liturinn stendur aldrei einn: tala og texti fylgja. Ómælt er holur hringur, aldrei grænt.
+     Innfelld í Slökkvitæki-appinu (?embed=1) fylgir kakan ekki, þá sækir appið fyrir hana (slokkvitaeki js/patches/514-bh-bru.js).
      Hringurinn hefur eitt strik á verk. ≥1180 px: dálkur, miðja, dálkur og lína frá völdu verki í hringinn. Mjórra: bakkinn fastur neðst. ≤700 px: flokkarnir eru flipar. -->
 <link rel="stylesheet" href="/css/jarvis-ring.css?v=20261104">
 <style>
-  :root{color-scheme:dark;--spjald:#04080d;--reitur:#060e16;--valid:#092432;--brun:#3d7ea3;--lina:rgba(79,216,255,.14);--acc:#4fd8ff;--acc-hi:#bff2ff;--ink:#f1f8fb;--ink2:#d6e3ea;--muted:#a9bfcb;--warn:#f5c542;--bad:#ff9dab;--ok:#3fe0a0;--ok-hi:#8af5c9;
+  :root{color-scheme:dark;--spjald:#04080d;--reitur:#060e16;--valid:#092432;--brun:#3d7ea3;--lina:rgba(79,216,255,.14);--acc:#4fd8ff;--acc-hi:#bff2ff;--ink:#f1f8fb;--ink2:#d6e3ea;--muted:#a9bfcb;--warn:#f5c542;--bad:#ff9dab;--ok:#3fe0a0;--ok-hi:#8af5c9;--gult:#ffd84d;--appelsina:#ff9a3d;--rautt:#ff7080;
     --rammi:linear-gradient(135deg,#1c4a66 0%,#3d7ea3 22%,#0b2435 48%,#2a6587 72%,#0e2d42 100%);--bh:0px}
   *{box-sizing:border-box}
   [hidden]{display:none!important}
@@ -276,6 +280,40 @@
   #samval button{padding:3px 4px;font-size:15px;line-height:17px;overflow-wrap:anywhere}
   .hak input:checked{transition:none}
   @media(max-width:380px){#samval button{font-size:14px}.bk-t .gera{font-size:16px;padding:0 6px}}
+  /* Ljósin: tala og lampi í föstum dálki, svo ekkert færist þegar mælingin berst. Holur hringur = ómælt. */
+  [data-l=graenn]{--l:var(--ok)}[data-l=gulur]{--l:var(--gult)}[data-l=appelsinugulur]{--l:var(--appelsina)}[data-l=raudur]{--l:var(--rautt)}
+  .ljos{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:flex-end;gap:7px;min-width:42px;color:var(--l,var(--muted));font-size:18px;line-height:20px;font-weight:700;font-variant-numeric:tabular-nums}
+  .ljos::after{content:"";flex:none;width:12px;height:12px;border-radius:50%;border:1.5px solid #5f93ad}
+  .ljos[data-l]:not([data-l=omaelt])::after{border-color:transparent;background:radial-gradient(circle at 38% 32%,#fff9 0,transparent 42%),var(--l);box-shadow:0 0 9px var(--l)}
+  .ljos[data-l=graenn]::after{box-shadow:0 0 6px #3fe0a066}
+  .ljos.einn{margin-right:44px}
+  .ttl .ljos{min-width:0;margin-left:0}.ttl .ljos:not([data-l]),.tk .ljos:not([data-l]){display:none}.ttl small:empty{display:block}
+  .maelt{color:var(--ink2)!important}
+  .enginljos .verk .ljos{display:none}
+  .gomulljos :is(.ljos,#pera,.braut path[data-l]){filter:grayscale(1);opacity:.75}.gamalt{color:var(--gult)}
+  .braut path[data-l=graenn]{fill:#1f8a66}.braut path[data-l=gulur]{fill:#d9b23a}.braut path[data-l=appelsinugulur]{fill:#f08a30}.braut path[data-l=raudur]{fill:#ff5d70}
+  .braut path[data-l].merkt{fill:#79f7ff}.braut path[data-l].bent{fill:var(--ok-hi)}
+  /* Mælt með núna */
+  #radlagt{margin-bottom:14px}
+  .rad{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 13px 6px 10px;border:0;background:none;text-align:left;color:#8fb4c8}
+  .rad+.rad{border-top:1px solid var(--lina)}
+  .rad>span:nth-child(2){flex:1;min-width:0}.rad b{display:block;color:var(--ink);font-size:17px;line-height:20px;font-weight:700}.rad b+span{display:block;color:var(--ink2);font-size:15px;line-height:18px;overflow-wrap:anywhere}
+  .rad .ljos{min-width:40px}
+  .rad svg{width:16px;height:16px}
+  #rad-v{margin:0;padding:9px 14px 10px;border-top:1px solid rgba(79,216,255,.28);color:var(--muted);font-size:15px;line-height:19px}#rad-v:empty{display:none}
+  .lit{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:3px}.lit span{display:inline-flex;align-items:center;gap:6px}.lit span::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--l)}
+  /* Peran: Þjónustuborðið hans. Logar þegar eitthvað þar bíður hans, í sama lit og alvarleikinn. */
+  #pera{justify-content:flex-start;min-height:48px;padding:4px 12px;text-align:left}
+  #pera svg{width:24px;height:24px;color:#6f95a8}#pera[data-l]:not([data-l=graenn]):not([data-l=omaelt]) svg{color:var(--l);fill:color-mix(in srgb,var(--l) 30%,transparent);filter:drop-shadow(0 0 7px var(--l))}
+  #pera>span{flex:1;min-width:0}#pera small{display:block;color:var(--muted);font-size:15px;line-height:17px;font-weight:500}#pera>b{color:var(--l,var(--muted));font-size:23px;font-weight:700;font-variant-numeric:tabular-nums}
+  @media(hover:hover){.rad:hover{background:linear-gradient(90deg,#0a283b,#06192a);color:var(--acc-hi)}}
+  @media (min-width:1180px){
+    main{grid-template-rows:auto auto auto auto 1fr}#radlagt{grid-column:2;grid-row:3;margin:14px 0 0}#opin{grid-row:4}#uppah{grid-row:5}
+    .dalkur:nth-child(1),.dalkur:nth-child(2){grid-row:2/span 4}
+  }
+  @media(min-width:701px) and (max-width:1179.98px){#rad-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#rad-l .bod{grid-column:1/-1}.rad:nth-child(2){border-top:0}.rad:nth-child(even){border-left:1px solid var(--lina)}}
+  @media(max-width:700.98px){#radlagt{margin-bottom:0}#radlagt.synd .ttl{display:flex}.ljos.einn{margin-right:12px}#stokk .ljos{min-width:0;gap:0}#stokk .ljos::after{width:10px;height:10px}}
+  .gpt #radlagt{display:none}
 </style>
 </head>
 <body>
@@ -299,6 +337,7 @@
       </div>
       <form class="frjalst" id="frjalst"><input id="annad" aria-label="Annað verk" placeholder="Annað verk: hvað á að gera?" autocomplete="off"><button class="tk" type="submit">Hefja</button></form>
       <div id="postur" role="group" aria-label="Beiðnir í pósti"><div class="post" id="post-l" aria-live="polite">Sæki póstinn…</div><div id="post-g" hidden></div></div>
+      <a class="tk" id="pera" href="https://slokkvitaeki.netlify.app/#samthykkja"><svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 15.2A6.5 6.5 0 1 1 15.5 15.2c-.7.5-1 1.2-1 2v.3h-5v-.3c0-.8-.3-1.5-1-2z"/><path d="M9.8 20.5h4.4M12 17.3v-4.2l-1.8-1.8M12 13.1l1.8-1.8"/></svg><span>Þjónustuborðið þitt<small id="pera-t">Mál sem bíða þín</small></span><b id="pera-n"></b></a>
     </section>
     <section class="pnl" id="bakki" aria-label="Valin verk" hidden>
       <p class="sr" id="bk-fj" aria-live="polite"></p>
@@ -308,6 +347,7 @@
     </section>
   </div>
   <nav id="stokk" aria-label="Flokkar"></nav>
+  <section class="hop pnl" id="radlagt" data-fl="radlagt" aria-labelledby="h-rad"><h2 class="ttl" id="h-rad">Mælt með núna</h2><div id="rad-l" aria-live="polite"><p class="bod">Mæli stöðuna…</p></div><div id="rad-v"></div></section>
   <div id="bord"><p class="bod">Sæki verkin…</p></div>
   <section class="hop pnl" id="opin" data-fl="opin" aria-labelledby="h-opin" hidden><h2 class="ttl" id="h-opin">Í opinni lotu <small>Ýttu til að afrita, límdu svo</small></h2><div id="i-lotu"></div></section>
   <section class="hop pnl" id="uppah" data-fl="uppah" aria-labelledby="h-uppah" hidden><h2 class="ttl" id="h-uppah">Uppáhaldið þitt</h2><div class="flisar" id="flisar"></div></section>
@@ -344,6 +384,9 @@
   var breitt = matchMedia('(min-width:1180px)');
   // Chrome á Windows hendir þegjandi hlekk í forrit sem er lengri en 2048 stafir, og íslenskur stafur tekur sex.
   var HAMARK = 1900, SLOD = 'claude://code/new';
+  // Innfelld í Slökkvitæki-appinu: hlekkir á borðið opna síðu í appinu sjálfu og innskráðu köllin fara um það (sækja).
+  var innfelld = /[?&]embed=1(&|$)/.test(location.search) && window.parent !== window, APP = 'https://slokkvitaeki.netlify.app', APPID = APP + (innfelld ? '/app/verkefni/' : '/');
+  var ljos = {}, maelt1 = 0, reynt = 0, PIL = '<svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   var verk = {}, vidb = [], valin = [], med = {}, skTimi = null, flokkar = [], virkur = 'h0', brast = false, hlidar = [[], [], []];   // hlidar: auðkenni í vinstri dálki, hægri dálki og pósti
 
   function syna(t, c, opna) {
@@ -387,11 +430,26 @@
   // Hvað gerir smellur á flís? Sé eitthvað hakað velur hann flísina líka (eða tekur hana úr), svo ekkert valið verði óvart eftir.
   function smellur(v, fjoldiValinna) { return fjoldiValinna ? 'haka' : v.spurt && !v.svar ? 'spyrja' : 'opna'; }
   // lykill = auðkenni flísarinnar á síðunni. Póstbeiðni er verkið „svara“ með svarið (númer póstsins) þegar komið: þá er enginn reitur.
+  // Verk sem er merkt ljos í skránni á fast sæti fyrir lampann frá byrjun; hin fá engan.
   function flisHtml(v, lykill, afr) {
     var id = esc(lykill), reitur = v.spurt && !v.svar;
-    return '<div class="verk" data-id="' + id + '"><label class="hak"><input type="checkbox" aria-label="Velja: ' + esc(v.heiti) + '"></label><button type="button" class="adal"' + (reitur ? ' aria-expanded="false" aria-controls="f-' + id + '"' : '') + '><b>' + esc(v.heiti) + '</b><span>' + esc(v.undir) + '</span></button>' +
+    return '<div class="verk" data-id="' + id + '"><label class="hak"><input type="checkbox" aria-label="Velja: ' + esc(v.heiti) + '"></label><button type="button" class="adal"' + (reitur ? ' aria-expanded="false" aria-controls="f-' + id + '"' : '') + '><b>' + esc(v.heiti) + '</b><span>' + esc(v.undir) + '</span></button>' + (v.ljos ? '<span class="ljos' + (reitur ? ' einn' : '') + '"></span>' : '') +
       (reitur ? '<form id="f-' + id + '" hidden><label for="i-' + id + '">' + esc(v.spurt) + '</label><input id="i-' + id + '" aria-describedby="v-' + id + '" autocomplete="off"><button class="gera" type="submit">Hefja</button><p class="villa" id="v-' + id + '" aria-live="polite"></p></form>'
         : v.svar ? '' : '<button type="button" class="afr" title="Afrita textann" aria-label="Afrita textann: ' + esc(v.heiti) + '">' + afr + '</button>') + '</div>';
+  }
+  var LITIR = ['graenn', 'gulur', 'appelsinugulur', 'raudur'], LITAHEITI = { graenn: 'Grænt', gulur: 'Gult', appelsinugulur: 'Appelsínugult', raudur: 'Rautt', omaelt: 'Ómælt' };
+  // Liturinn er aldrei einn: talan sést og heiti litarins er lesið upp.
+  function lampi(x) { return (x.n ? '<span aria-hidden="true">' + Number(x.n) + '</span>' : '') + '<span class="sr">' + LITAHEITI[x.litur] + '</span>'; }
+  // Versta ljósið í flokki. Ómælt felur aldrei rautt, og eitt ómælt ljós innan um græn gerir flokkinn ómældan.
+  function verst(listi) {
+    var l = listi.filter(Boolean); if (!l.length) return '';
+    var m = Math.max.apply(null, l.map(function (x) { return LITIR.indexOf(x.litur); }));
+    return m > 0 ? LITIR[m] : l.some(function (x) { return x.litur === 'omaelt'; }) ? 'omaelt' : 'graenn';
+  }
+  function radHtml(id, v, x, ikon) { return '<button type="button" class="rad" data-rad="' + esc(id) + '"><span class="ljos" data-l="' + esc(x.litur) + '">' + lampi(x) + '</span><span><b>' + esc(v.heiti) + '</b><span>' + esc(x.texti) + '</span></span>' + ikon + '</button>'; }
+  function klukkan(iso, nu) {   // „kl. 07:20“, og „28.12. kl. 07:20“ sé það ekki í dag
+    var d = new Date(iso), n = new Date(nu || Date.now()); if (isNaN(d)) return '';
+    return (d.toDateString() === n.toDateString() ? '' : d.getDate() + '.' + (d.getMonth() + 1) + '. ') + 'kl. ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
   }
   // Flokkarnir í tvo dálka, sem jafnasta: lengsti fyrst, alltaf í styttri dálkinn. Skilar röð númera, hver dálkur í upphaflegri röð.
   function skipta(fjoldar) {
@@ -493,7 +551,7 @@
       return { id:id, stutt:f.stutt, verk:ids };
     });
     flokkar = a ? ser.concat(grunnFlokkar) : grunnFlokkar;
-    virkur = flokkar[0].id;
+    virkur = a || $('radlagt').hidden ? flokkar[0].id : 'radlagt';
     flipar(); bakki();
   }
   var claudeInfo = $('upplysingar').textContent;
@@ -571,7 +629,7 @@
     $('bord').innerHTML = skipta(hopar.map(function (h) { return h.verk.length; })).map(function (d, k) {
       hlidar[k] = [].concat.apply([], d.map(function (i) { return flokkar[i].verk; }));
       return '<div class="dalkur">' + d.map(function (i) {
-        return '<section class="hop pnl" data-fl="h' + i + '" aria-labelledby="h' + i + '"><h2 class="ttl" id="h' + i + '">' + esc(hopar[i].heiti) + '<small></small></h2>' + hopar[i].verk.map(function (v) { return flis(v, v.id); }).join('') + '</section>';
+        return '<section class="hop pnl" data-fl="h' + i + '" aria-labelledby="h' + i + '"><h2 class="ttl" id="h' + i + '">' + esc(hopar[i].heiti) + '<small></small><span class="ljos"></span></h2>' + hopar[i].verk.map(function (v) { return flis(v, v.id); }).join('') + '</section>';
       }).join('') + '</div>';
     }).join('');
     grunnFlokkar = flokkar;
@@ -586,7 +644,7 @@
   }
   // Flipar flokkanna sjást aðeins í síma (≤700 px). Flokkur sem er ekki til á síðunni fær engan flipa.
   function flipar() {
-    var l = flokkar.concat($('opin').hidden ? [] : [{ id: 'opin', stutt: 'Opin lota' }], $('uppah').hidden ? [] : [{ id: 'uppah', stutt: 'Uppáhald' }]);
+    var l = ($('radlagt').hidden || gpt ? [] : [{ id: 'radlagt', stutt: 'Mælt með' }]).concat(flokkar, $('opin').hidden ? [] : [{ id: 'opin', stutt: 'Opin lota' }], $('uppah').hidden ? [] : [{ id: 'uppah', stutt: 'Uppáhald' }]);
     if (!l.length || (!flokkar.length && !brast)) return;   // uppáhaldið berst stundum á undan verkunum og má þá ekki verða fremsti flipinn
     if (!l.some(function (f) { return f.id === virkur; })) virkur = l[0].id;
     $('stokk').innerHTML = l.map(function (f) { return '<button type="button" class="tk" data-f="' + f.id + '">' + esc(f.stutt) + '</button>'; }).join('');
@@ -605,19 +663,21 @@
     flokkar.forEach(function (f) {
       var n = f.verk.filter(function (id) { return valin.indexOf(id) >= 0; }).length, h = $(f.id), b = document.querySelector('#stokk [data-f="' + f.id + '"]');
       if (h) h.querySelector('small').textContent = n ? n + (eintala(n) ? ' valið' : ' valin') : '';
-      if (b) b.innerHTML = esc(f.stutt) + (n ? '<i>' + n + '</i>' : '');
+      var lit = verst(f.verk.map(function (id) { return ljos[id]; })), la = h && h.querySelector('.ljos');
+      if (la && lit) { la.setAttribute('data-l', lit); la.innerHTML = lampi({ litur: lit }); }
+      if (b) b.innerHTML = esc(f.stutt) + (n ? '<i>' + n + '</i>' : '') + (lit && lit !== 'graenn' ? '<span class="ljos" data-l="' + lit + '">' + lampi({ litur: lit }) + '</span>' : '');
     });
   }
   // Endurnýtum JarvisRing. Aðeins strik og talning breytast við val.
   var sidastaVal, sidustuLinur;
   function hringur(allt) {
-    var ids = [].concat.apply([], hlidar), lykill = [ids.join(), valin.join(), allt].join('|');
+    var ids = [].concat.apply([], hlidar), lykill = [ids.map(function (id) { return id + (ljos[id] ? ljos[id].litur : ''); }).join(), valin.join(), allt].join('|');
     if (lykill === sidastaVal) return;
     sidastaVal = lykill;
     var P = function (r, a) { a = a * Math.PI / 180; return (100 + r * Math.sin(a)).toFixed(2) + ' ' + (100 - r * Math.cos(a)).toFixed(2); };
     var strik = geislar(hlidar[0].length, hlidar[1].length, hlidar[2].length).map(function (g, i) {
       var a = g[0] - g[1] * .39, b = g[0] + g[1] * .39, l = valin.indexOf(ids[i]) >= 0, ut = l ? 97 : 95, inn = l ? 92 : 93;
-      return '<path data-verk="' + esc(ids[i]) + '" class="' + (l ? 'merkt' : '') + '" d="M' + P(inn,a) + 'L' + P(ut,a) + 'A' + ut + ' ' + ut + ' 0 0 1 ' + P(ut,b) + 'L' + P(inn,b) + 'A' + inn + ' ' + inn + ' 0 0 0 ' + P(inn,a) + 'Z"/>';
+      return '<path data-verk="' + esc(ids[i]) + '"' + (ljos[ids[i]] ? ' data-l="' + ljos[ids[i]].litur + '"' : '') + ' class="' + (l ? 'merkt' : '') + '" d="M' + P(inn,a) + 'L' + P(ut,a) + 'A' + ut + ' ' + ut + ' 0 0 1 ' + P(ut,b) + 'L' + P(inn,b) + 'A' + inn + ' ' + inn + ' 0 0 0 ' + P(inn,a) + 'Z"/>';
     }).join('');
     [$('hr-s'), $('hr-l')].forEach(function (e, litill) {
       if (!e.firstChild) {
@@ -679,24 +739,79 @@
     }).join('');
     if (teikning !== sidustuLinur) { L.innerHTML = teikning; sidustuLinur = teikning; }
   }
+  // Innskráð köll borðsins. Innfelld síða biður appið (sama skilaboðaleið og js/hub-bru.js): það sækir með innskráningu notandans og skilar svarinu.
+  function saekja(hvad) {
+    if (!innfelld) return fetch('/api/skipanabord-' + hvad, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json().then(function (j) { return { status: 200, j: j }; }) : { status: r.status }; });
+    return new Promise(function (ja, nei) {
+      var id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), t = setTimeout(function () { lok(); nei(new Error('appið svaraði ekki')); }, 20000);
+      function lok() { clearTimeout(t); removeEventListener('message', a); }
+      function a(e) { var d = e.data || {}; if (e.origin !== APP || e.source !== window.parent || d.type !== 'skipanabord-svar' || d.id !== id) return; lok(); ja({ status: Number(d.status), j: d.json }); }
+      addEventListener('message', a); window.parent.postMessage({ type: 'skipanabord', id: id, hvad: hvad }, APP);
+    });
+  }
+  // Ljósin: lampi og texti á hvert mælt verk, versti litur á flokkinn, strikin í hringnum, peran og „Mælt með núna“.
+  function setjaLjos(j) {
+    ljos = j.verk || {}; maelt1 = reynt = Date.now(); document.documentElement.classList.remove('gomulljos');
+    Object.keys(ljos).forEach(function (id) {
+      var k = kassi(id), la = k && k.querySelector('.ljos'), x = ljos[id]; if (!la) return;
+      la.setAttribute('data-l', x.litur); la.innerHTML = lampi(x); la.title = x.texti;
+      var u = k.querySelector('.adal span'), nyr = x.litur === 'graenn' || x.litur === 'omaelt' ? verk[id].undir : x.texti;
+      if (u.textContent === nyr) return;
+      u.style.minHeight = u.offsetHeight + 'px'; u.textContent = nyr; u.classList.toggle('maelt', nyr !== verk[id].undir); k.querySelector('.adal').title = nyr === verk[id].undir ? '' : verk[id].undir;
+    });
+    var b = j.bord || { litur: 'omaelt' }; $('pera').setAttribute('data-l', b.litur); $('pera-n').textContent = b.n == null ? '' : b.n; $('pera-t').textContent = b.texti;
+    var l = (j.radlagt || []).filter(function (id) { return verk[id] && ljos[id]; }), gat = Object.keys(ljos).filter(function (id) { return ljos[id].litur === 'omaelt'; }).length;
+    var html = l.map(function (id) { return radHtml(id, verk[id], ljos[id], PIL); }).join('') || '<p class="bod">' + (gat ? 'Ekkert aðkallandi í því sem náðist að mæla.' : b.litur !== 'graenn' ? 'Engin verk liggja á.' : 'Ekkert liggur á. Öll ljósin eru græn.') + '</p>';
+    if ($('rad-l').innerHTML !== html) $('rad-l').innerHTML = html;
+    var v = j.vakt, vn = v ? (v.versnad || []).map(function (id) { return id === 'bord' ? 'Þjónustuborðið' : verk[id] ? verk[id].heiti : ''; }).filter(Boolean) : [];
+    $('rad-v').innerHTML = 'Mælt ' + klukkan(j.sott) + (gat ? ', ' + gat + (eintala(gat) ? ' mæling náðist ekki' : ' mælingar náðust ekki') : '') + (v ? '. Vaktin ' + klukkan(v.timi) + ': ' + (vn.length ? 'versnaði: ' + esc(vn.join(', ')) : 'ekkert versnaði') : '') +
+      '<div class="lit"><span data-l="graenn">ekkert bíður</span><span data-l="gulur">bíður</span><span data-l="appelsinugulur">orðið gamalt</span><span data-l="raudur">brýnt</span></div>';
+    talning(); hringur(valdir()); linur();
+  }
+  function saekjaLjos() {
+    if (!Object.keys(verk).length) return;
+    reynt = Date.now();
+    saekja('stada').then(function (r) {
+      if (r.status === 200) { setjaLjos(r.j); return; }
+      if (maelt1 || (r.status !== 401 && r.status !== 403)) throw new Error(r.status);
+      document.documentElement.classList.add('enginljos'); $('radlagt').hidden = true; flipar();   // óinnskráður sér borðið án ljósa; póstlínan segir honum að skrá sig inn
+    }).catch(function (e) {
+      if (!maelt1) { $('rad-l').innerHTML = '<p class="bod">Ljósin náðust ekki núna. Verkin virka áfram.</p>'; return; }
+      // Mæling sem náðist áður stendur, en dofnar og segir hvenær hún var gerð: gamalt ljós má ekki líta út eins og nýtt.
+      document.documentElement.classList.add('gomulljos'); var g = $('rad-v').querySelector('.gamalt') || $('rad-v').insertBefore(document.createElement('div'), $('rad-v').firstChild);
+      g.className = 'gamalt'; g.textContent = (/^40[13]$/.test(e && e.message) ? 'Innskráningin er útrunnin. ' : 'Náði ekki að mæla aftur ' + klukkan(reynt) + '. ') + 'Ljósin eru frá því ' + klukkan(maelt1) + '.';
+    });
+  }
+  // Borð sem er á skjánum mælir aftur á 10 mínútna fresti, og um leið og það er skoðað aftur. Falið borð mælir ekkert.
+  function aftur() { if (!document.hidden && maelt1 && Date.now() - reynt > 600000) saekjaLjos(); }
+  document.addEventListener('visibilitychange', aftur); setInterval(aftur, 60000);
+  $('rad-l').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-rad]'); if (!b) return;
+    var id = b.getAttribute('data-rad'), v = verk[id], x = (ljos[id] || {}).svar, k = kassi(id), i = k.querySelector('form input');
+    if (valin.length || (v.spurt && !x)) {   // eitthvað hakað: verkið fer með hinum. Vanti svar opnast reiturinn á verkinu sjálfu.
+      if (i && x && !i.value.trim()) i.value = x;
+      if (valin.length) { if (valin.indexOf(id) < 0) k.querySelector('.hak input').click(); } else { synaFlokk(k.closest('.hop').getAttribute('data-fl')); opnaSvar(k, true); }
+      return;
+    }
+    hefja(v.spurt ? fylla(v, x) : v.texti);
+  });
   // Beiðnir um skjöl sem bíða svars: tveir takkar, flísarnar opnast undir þeim.
   function postbeidnir() {
     if (!verk.svara) { $('postur').hidden = true; return; }
-    var setja = function (h) { $('post-l').innerHTML = h; }, SLOD_A = 'https://slokkvitaeki.netlify.app/#anastasia';
-    fetch('/api/skipanabord-postur', { cache: 'no-store' }).then(function (r) {
-      if (r.status === 401) { setja('<a href="/adgangar.html?next=/skipanabord.html">Skráðu þig inn til að sjá beiðnir í pósti</a>'); return; }
-      if (r.status === 403) { setja('Aðeins stjórnandi sér póstinn hér.'); return; }
-      if (!r.ok) throw new Error(r.status);
-      return r.json().then(function (j) {
-        var l = j.postar || [], n = Number(j.alls || 0), allir = '<a class="tk" href="' + SLOD_A + '"><b>' + n + '</b>' + (eintala(n) ? 'póstur bíður' : 'póstar bíða') + '</a>';
-        if (!l.length) { setja('<span>Engin beiðni um skjal bíður.</span>' + allir); return; }
-        $('post-g').innerHTML = l.map(function (p) { return flis(postverk(p, verk.svara), 'p' + Number(p.id)); }).join('');
-        hlidar[2] = l.map(function (p) { return 'p' + Number(p.id); });
-        setja('<button type="button" class="tk" id="post-t" aria-expanded="false" aria-controls="post-g"><b>' + l.length + '</b>' + (eintala(l.length) ? 'beiðni' : 'beiðnir') + ' um skjal' + NIDUR + '</button>' + allir);
-        hringur(valdir()); linur();   // ekki bakki(): hann endurteiknar viðbæturnar og þá tapast lyklaborðsfókus
-        $('post-t').addEventListener('click', function () { var opid = $('post-g').hidden; $('post-g').hidden = !opid; this.setAttribute('aria-expanded', String(opid)); });
-      });
-    }).catch(function () { setja('Pósturinn náðist ekki núna. <a href="' + SLOD_A + '">Opna Anastasiu</a>'); });
+    var setja = function (h) { $('post-l').innerHTML = h; }, ut = innfelld ? ' target="_top"' : '', SLOD_A = APPID + '#anastasia';
+    saekja('postur').then(function (r) {
+      if (r.status === 401) { setja('<a' + ut + ' href="' + (innfelld ? APP + '/innskraning.html' : '/adgangar.html?next=/skipanabord.html') + '">Skráðu þig inn til að sjá ljósin og póstinn</a>'); return; }
+      if (r.status === 403) { setja('Aðeins stjórnandi sér ljósin og póstinn hér.'); return; }
+      if (r.status !== 200) throw new Error(r.status);
+      var j = r.j;
+      var l = j.postar || [], n = Number(j.alls || 0), allir = '<a class="tk"' + ut + ' href="' + SLOD_A + '"><b>' + n + '</b>' + (eintala(n) ? 'póstur bíður' : 'póstar bíða') + '</a>';
+      if (!l.length) { setja('<span>Engin beiðni um skjal bíður.</span>' + allir); return; }
+      $('post-g').innerHTML = l.map(function (p) { return flis(postverk(p, verk.svara), 'p' + Number(p.id)); }).join('');
+      hlidar[2] = l.map(function (p) { return 'p' + Number(p.id); });
+      setja('<button type="button" class="tk" id="post-t" aria-expanded="false" aria-controls="post-g"><b>' + l.length + '</b>' + (eintala(l.length) ? 'beiðni' : 'beiðnir') + ' um skjal' + NIDUR + '</button>' + allir);
+      hringur(valdir()); linur();   // ekki bakki(): hann endurteiknar viðbæturnar og þá tapast lyklaborðsfókus
+      $('post-t').addEventListener('click', function () { var opid = $('post-g').hidden; $('post-g').hidden = !opid; this.setAttribute('aria-expanded', String(opid)); });
+    }).catch(function () { setja('Pósturinn náðist ekki núna. <a' + ut + ' href="' + SLOD_A + '">Opna Anastasiu</a>'); });
   }
   function opnaSvar(k, opid) {
     var f = k.querySelector('form'); if (!f) return;
@@ -828,9 +943,10 @@
       vidb = j.vidbaetur || [];
       $('opin').hidden = !(j.i_lotu || []).length;
       $('i-lotu').innerHTML = (j.i_lotu || []).map(function (l) { return '<button type="button" data-l="' + esc(l.skipun) + '"><span><b>' + esc(l.heiti) + '</b><small>' + esc(l.undir) + '</small></span>' + AFR + '</button>'; }).join('');
-      teikna(j.bord); postbeidnir();
+      teikna(j.bord); postbeidnir(); saekjaLjos();
     })
-    .catch(function (e) { brast = !flokkar.length; flipar(); if (brast) $('hr-s').style.display = 'none'; $('postur').hidden = !verk.svara; $('bord').innerHTML = '<p class="bod">Verkin náðust ekki (' + esc(e.message) + '). Reiturinn „Annað verk“ virkar áfram.</p>'; });
+    .catch(function (e) { brast = !flokkar.length; $('radlagt').hidden = true; flipar(); if (brast) $('hr-s').style.display = 'none'; $('postur').hidden = !verk.svara; $('bord').innerHTML = '<p class="bod">Verkin náðust ekki (' + esc(e.message) + '). Reiturinn „Annað verk“ virkar áfram.</p>'; });
+  if (innfelld) { $('pera').href = APPID + '#samthykkja'; $('pera').target = '_top'; var allar = document.querySelector('header a.tk'); allar.href = '/jarvis.html?embed=1#claude-skipanir'; }
   skiptaLotu(new URLSearchParams(location.search).get('chatgpt') === '1');
   hringur(0);
   // Bakkinn er fastur neðst á mjórri skjá: síðan og skilaboðin víkja fyrir raunverulegri hæð hans.

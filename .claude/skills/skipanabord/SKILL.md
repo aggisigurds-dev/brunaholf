@@ -41,7 +41,15 @@ kennitala, verð og borð annarra starfsmanna: lotan undirbýr og Agnar tekur á
 ## Svarið
 Ein lína á verk: hvað kom út (biðji verkið um töflu kemur hún þar undir). Svo það sem bíður Agnars, í einum lista. Ekki endursegja textana af borðinu.
 
+## Ljósin á borðinu
+Hvert verk sem er merkt `ljos` í skránni ber lit og tölu úr kerfinu: grænt = ekkert bíður, gult = bíður, appelsínugult = orðið gamalt, rautt = brýnt,
+holur hringur = náðist ekki að mæla (aldrei grænt). Mælarnir, mörkin og heimildirnar eru í `netlify/functions/_bordljos.js`, hvergi annars staðar.
+- Nýtt ljós: mælir í `LJOS`, heimild í `HEIMILDIR`, `"ljos": true` á verkið. Notaðu fallið sem síða verksins notar, svo borðið og síðan segi sömu tölu.
+- Segi ljós annað en síðan: berðu saman við síðuna fyrst og lagaðu mælinn, ekki mörkin.
+- Morgun- og kvöldvaktin (07:20 og 21:20) skilur eftir færslu í `app_kv`, lykill `skipanabord_vakt`: litina, hvað versnaði og ábendingarnar.
+- Innfellt í Þjónustuborðs-appinu (`?embed=1`) koma tölurnar gegnum `/api/skipanabord` í slokkvitaeki (514-bh-bru.js).
+
 ## Þegar borðinu sjálfu er breytt
 Nýtt verk eða viðbót fer aðeins í `data/claude-skipanir.json`; síðan, hringurinn og dálkarnir fylgja sjálf. Heiti flokks yfir 11 stöfum
 þarf `stutt` fyrir flipann í síma. Útlitið er Agentanetið, valið af Agnari 01.01.2027 (undantekning frá „ljóst og létt“, aðeins hér).
-Próf: `node --test test/skipanabord.test.js`.
+Próf: `node --test test/skipanabord.test.js test/bordljos.test.js`.
