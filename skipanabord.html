@@ -10,25 +10,34 @@
 <!-- 01.01.2027 (Agnar: „I kind of want some more comfortable command board to do different tasks“): einn takki á verk.
      Verkin búa í data/claude-skipanir.json (bord), sömu skrá og Claude-skipanir í Jarvis; uppáhaldið er sama stjarnan (Vidmot).
      Takkinn opnar nýja lotu í Claude-forritinu með textann tilbúinn (claude://code/new?q=, tölvur og símaforritin). Ekkert sendist sjálft.
-     Á snertiskjá er textinn líka afritaður, og „Opna í vafra“ er varaleið ef forritið svarar ekki. Síðan skrifar ekkert neins staðar. -->
+     Á snertiskjá er textinn líka afritaður, og „Opna í vafra“ er varaleið ef forritið svarar ekki. Síðan skrifar ekkert neins staðar.
+     Hakið (sama dag, „geta hakað við nokkur svipuð atriði til að keyra í sama session“): valin verk + viðbætur verða að EINNI stuttri
+     skipun, /skipanabord <id> · <id>, sem sækir textana sjálf. Hlekkurinn er því alltaf stuttur, sjá HAMARK. -->
 <style>
   :root{color-scheme:only light;--bg:#f4f1ea;--card:#fff;--ink:#161513;--muted:#5f594e;--line:#d9d3c6;--edge:#c9c2b3;--gull:#7a5912;--gull-ljos:#fbf3dc;--ok:#1f6b3a}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   main{max-width:1120px;margin:0 auto;padding:14px 14px 96px}
+  main.med-bakka{padding-bottom:230px}
   header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-bottom:10px}
   h1{font-size:20px;margin:0}
   header p{margin:0;color:var(--muted);font-size:13.5px}
-  h2{font-size:14px;margin:18px 0 7px;color:var(--gull)}
+  h2{font-size:14px;margin:18px 0 7px;color:var(--gull);scroll-margin-top:8px}
+  h2 small{font-weight:400;color:var(--muted);font-size:13px}
+  nav{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:6px}nav a{color:var(--gull);font-size:13.5px;padding:12px 0}nav:empty{display:none}
   .frjalst{display:flex;gap:8px}
   input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--edge);border-radius:8px;padding:0 12px;min-height:46px}
   input::placeholder{color:#656056}
   button,a.t{font:inherit;color:inherit}
   .gera{flex:none;min-height:46px;padding:0 18px;border:1px solid var(--ink);border-radius:8px;background:var(--ink);color:#fff;font-weight:600;cursor:pointer}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
   .verk{display:flex;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
   .verk:hover{border-color:var(--gull)}
-  .adal{flex:1;min-width:0;min-height:62px;text-align:left;border:0;background:none;padding:9px 12px;cursor:pointer}
+  .verk.valid{border-color:var(--gull);background:var(--gull-ljos)}
+  .hak{flex:none;width:44px;display:grid;place-items:center;cursor:pointer}
+  .hak input{flex:none;width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:var(--gull);cursor:pointer}
+  .adal{flex:1;min-width:0;min-height:62px;text-align:left;border:0;background:none;padding:9px 12px 9px 0;cursor:pointer}
+  .valid form .gera{display:none}
   .adal b{display:block;font-size:15px}
   .adal span{display:block;color:var(--muted);font-size:13px}
   .afr{flex:none;width:48px;border:0;border-left:1px solid var(--line);background:none;color:var(--muted);cursor:pointer;display:grid;place-items:center}
@@ -42,10 +51,21 @@
   .flisar{display:flex;flex-wrap:wrap;gap:6px}
   .flis{min-height:36px;padding:4px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:13.5px;overflow-wrap:anywhere;text-align:left}
   .flis:hover{border-color:var(--gull)}
+  .flis[aria-pressed=true]{background:var(--gull);border-color:var(--gull);color:#fff}
+  .flis small{display:block;color:var(--muted);font-size:12.5px}
   @media (pointer:coarse){.flis{min-height:44px}}
   .nedst{margin-top:20px;color:var(--muted);font-size:13.5px}.nedst a{color:var(--gull);display:inline-block;padding:12px 0}
   :focus-visible{outline:2px solid var(--gull);outline-offset:2px}
-  #sk{position:fixed;left:12px;right:12px;bottom:12px;max-width:620px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+  #nedri{position:fixed;left:0;right:0;bottom:0;pointer-events:none}
+  #nedri>*{pointer-events:auto}
+  #sk{margin:0 auto 12px;width:calc(100% - 24px);max-width:620px;background:var(--ink);color:#fff;border-radius:10px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+  #bakki{background:var(--card);border-top:1px solid var(--edge);box-shadow:0 -4px 16px rgba(22,21,19,.1);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+  #bakki[hidden]{display:none}
+  .bk{max-width:1092px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+  .bk p{flex:1 1 220px;min-width:0;margin:0;font-size:14px}.bk p b{display:block}.bk p span{display:block;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bk .flisar{flex:1 0 100%;order:-1}
+  .hreinsa{flex:none;min-height:46px;padding:0 10px;border:0;background:none;color:var(--gull);cursor:pointer;text-decoration:underline}
+  @media (max-width:600px){.bk .flisar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px 2px}.bk .flis{flex:none}.bk p{flex-basis:100%}.bk .gera{flex:1}}
   #sk[hidden]{display:none}
   #sk div{flex:1;min-width:0;font-size:14px}#sk code{display:block;margin-top:2px;color:#d9d3c6;font:12.5px/1.4 ui-monospace,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #sk a{flex:none;color:#161513;background:#f5d76e;border-radius:8px;padding:11px 14px;text-decoration:none;font-weight:600}
@@ -54,13 +74,18 @@
 </head>
 <body>
 <main>
-  <header><h1>Skipanaborð</h1><p>Ýttu á verk: ný lota opnast í Claude með textann tilbúinn. Þú ýtir á senda.</p></header>
+  <header><h1>Skipanaborð</h1><p>Ýttu á verk og ný lota opnast í Claude með textann tilbúinn. Hakaðu við nokkur til að taka þau saman. Þú ýtir á senda.</p></header>
   <form class="frjalst" id="frjalst"><input id="annad" aria-label="Annað verk" placeholder="Annað verk: skrifaðu hvað á að gera" autocomplete="off"><button class="gera" type="submit">Hefja</button></form>
+  <section id="opin" hidden><h2>Í lotu sem er þegar opin <small>Ýttu til að afrita, límdu svo í lotuna</small></h2><div class="flisar" id="i-lotu"></div></section>
+  <nav id="stokk" aria-label="Flokkar"></nav>
   <div id="bord"><p class="nedst">Sæki verkin…</p></div>
   <section id="uppah" hidden><h2>Uppáhaldið þitt</h2><div class="flisar" id="flisar"></div></section>
   <p class="nedst"><a href="/jarvis.html#claude-skipanir">Allar skipanir, og stjörnur til að velja uppáhald</a></p>
 </main>
+<div id="nedri">
 <div id="sk" role="status" aria-live="polite" hidden><div><span id="sk-t"></span><code id="sk-c"></code></div><a id="sk-a" href="https://claude.ai/code" target="_blank" rel="noopener" hidden>Opna í vafra</a></div>
+<section id="bakki" aria-label="Valin verk" hidden><div class="bk"><div class="flisar" id="vidb" role="group" aria-label="Viðbætur"></div><p><b id="bk-fj" aria-live="polite"></b><span id="bk-nofn"></span></p><button type="button" class="hreinsa" id="hreinsa">Hreinsa</button><button type="button" class="gera" id="saman">Opna í einni lotu</button></div></section>
+</div>
 <script src="/js/vidmot.js?v=1"></script>
 <script>
 (function () {
@@ -70,7 +95,9 @@
   // Snertiskjár, líka sími í „tölvusýn“ (þar segir userAgent ekki Android): textinn er þá afritaður um leið og Claude er opnað.
   var simi = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (!!window.matchMedia && matchMedia('(pointer:coarse)').matches);
   var AFR = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
-  var verk = {}, skTimi = null;
+  // Chrome á Windows hendir þegjandi hlekk í forrit sem er lengri en 2048 stafir, og íslenskur stafur tekur sex.
+  var HAMARK = 1900, SLOD = 'claude://code/new';
+  var verk = {}, vidb = [], valin = [], med = {}, skTimi = null;
   document.body.classList.toggle('simi', simi);
 
   function syna(t, c, opna) {
@@ -78,52 +105,107 @@
     $('sk-a').hidden = !opna; if (opna) $('sk-a').href = 'https://claude.ai/code/new?q=' + encodeURIComponent(c);
     clearTimeout(skTimi); skTimi = setTimeout(function () { $('sk').hidden = true; }, opna ? 20000 : 6000);
   }
-  function afrita(texti) {
-    var buid = function () { syna('Afritað.', texti, false); };
+  // skil(tókst). Bregðist allt er textinn sýndur í glugga svo hann tapist ekki.
+  function aKlippibord(texti, skil) {
     var vara = function () {
       var ta = document.createElement('textarea'); ta.value = texti; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
       document.body.appendChild(ta); ta.select(); var ok = false;
-      try { ok = document.execCommand('copy'); } catch (_) { /* sýnt í glugga að neðan */ }
-      document.body.removeChild(ta);
-      if (ok) buid(); else window.prompt('Afritaðu textann:', texti);
+      try { ok = document.execCommand('copy'); } catch (_) { /* skil(false) að neðan */ }
+      document.body.removeChild(ta); skil(ok);
     };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texti).then(buid, vara); else vara();
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texti).then(function () { skil(true); }, vara); else vara();
+  }
+  function afrita(texti, skilabod) {
+    aKlippibord(texti, function (ok) { if (ok) syna(skilabod || 'Afritað.', texti, false); else window.prompt('Afritaðu textann:', texti); });
   }
   function hefja(texti) {
+    var slod = SLOD + '?q=' + encodeURIComponent(texti), langur = slod.length > HAMARK;
     var opna = function (afritad) {
-      var a = document.createElement('a'); a.href = 'claude://code/new?q=' + encodeURIComponent(texti);
+      if (langur && !afritad) { window.prompt('Textinn er of langur fyrir hlekk. Afritaðu hann og límdu í nýja lotu:', texti); return; }
+      var a = document.createElement('a'); a.href = langur ? SLOD : slod;
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      syna(afritad ? 'Opna Claude… Textinn er líka afritaður.' : 'Opna Claude…', texti, true);
+      syna(langur ? 'Textinn er langur og því afritaður. Límdu hann í nýju lotuna.' : afritad ? 'Opna Claude… Textinn er líka afritaður.' : 'Opna Claude…', texti, true);
     };
-    if (simi && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texti).then(function () { opna(true); }, function () { opna(false); });
-    else opna(false);
+    if (simi || langur) aKlippibord(texti, opna); else opna(false);
   }
   // split/join: svarið fer orðrétt inn, líka þótt í því sé $&
   var fylla = function (v, x) { return v.texti.split('{x}').join(x); };
 
   function teikna(hopar) {
-    $('bord').innerHTML = hopar.map(function (h) {
-      return '<h2>' + esc(h.heiti) + '</h2><div class="grid">' + h.verk.map(function (v) {
+    $('stokk').innerHTML = hopar.map(function (h, i) { return '<a href="#h' + i + '">' + esc(h.heiti) + '</a>'; }).join('');
+    $('bord').innerHTML = hopar.map(function (h, i) {
+      return '<h2 id="h' + i + '">' + esc(h.heiti) + '</h2><div class="grid">' + h.verk.map(function (v) {
         verk[v.id] = v; var id = esc(v.id);
-        return '<div class="verk" data-id="' + id + '"><button type="button" class="adal"' + (v.spurt ? ' aria-expanded="false" aria-controls="f-' + id + '"' : '') + '><b>' + esc(v.heiti) + '</b><span>' + esc(v.undir) + '</span></button>' +
+        return '<div class="verk" data-id="' + id + '"><label class="hak"><input type="checkbox" aria-label="Velja: ' + esc(v.heiti) + '"></label><button type="button" class="adal"' + (v.spurt ? ' aria-expanded="false" aria-controls="f-' + id + '"' : '') + '><b>' + esc(v.heiti) + '</b><span>' + esc(v.undir) + '</span></button>' +
           (v.spurt ? '<form id="f-' + id + '" hidden><input aria-label="' + esc(v.spurt) + '" aria-describedby="v-' + id + '" placeholder="' + esc(v.spurt) + '" autocomplete="off"><button class="gera" type="submit">Hefja</button><p class="villa" id="v-' + id + '" aria-live="polite"></p></form>'
             : '<button type="button" class="afr" title="Afrita textann" aria-label="Afrita textann: ' + esc(v.heiti) + '">' + AFR + '</button>') + '</div>';
       }).join('') + '</div>';
     }).join('');
   }
+  function opnaSvar(k, opid) {
+    var f = k.querySelector('form'); if (!f) return;
+    f.hidden = !opid; k.querySelector('.adal').setAttribute('aria-expanded', String(opid));
+    if (opid) f.querySelector('input').focus();
+  }
+  var kassi = function (id) { return document.querySelector('.verk[data-id="' + id + '"]'); };
+  var svar = function (id) { var f = kassi(id).querySelector('form'); return f ? f.querySelector('input').value.trim() : ''; };
+  var vantar = function (v) { return 'Skrifaðu fyrst: ' + v.spurt.charAt(0).toLowerCase() + v.spurt.slice(1) + '.'; };
+  // Viðbót er valin ef Agnar ýtti á hana, annars ef einhver af völdu verkunum mælir með henni.
+  var maelt = function (id) { return valin.some(function (v) { return (verk[v].med || []).indexOf(id) >= 0; }); };
+  var ertu = function (id) { return id in med ? med[id] : maelt(id); };
+  function bakki() {
+    var n = valin.length, annad = $('annad').value.trim();
+    $('bakki').hidden = !n; document.querySelector('main').classList.toggle('med-bakka', !!n);
+    if (!n) { med = {}; return; }
+    var allt = n + (annad ? 1 : 0);
+    $('bk-fj').textContent = allt === 1 ? 'Eitt verk valið' : allt + ' verk valin';
+    $('bk-nofn').textContent = valin.map(function (id) { return verk[id].heiti; }).concat(annad ? ['það sem þú skrifaðir efst'] : []).join(' · ');
+    $('vidb').innerHTML = vidb.slice().sort(function (a, b) { return maelt(b.id) - maelt(a.id); }).map(function (m) {
+      return '<button type="button" class="flis" data-v="' + esc(m.id) + '" aria-pressed="' + ertu(m.id) + '" title="' + esc(m.texti) + '">' + esc(m.heiti) + '</button>';
+    }).join('');
+  }
+  // Ein stutt skipun fyrir allt sem er valið; skill skipanabord sækir textana eftir id. Eitt verk án viðbóta fer beint með eigin texta.
+  function samsetning() {
+    var annad = $('annad').value.trim(), v = vidb.filter(function (m) { return ertu(m.id); }).map(function (m) { return m.id; });
+    if (valin.length === 1 && !annad && !v.length) { var eitt = verk[valin[0]]; return eitt.spurt ? fylla(eitt, svar(eitt.id)) : eitt.texti; }
+    return '/skipanabord ' + valin.map(function (id) { return id + (verk[id].spurt ? ' „' + svar(id) + '“' : ''); })
+      .concat(annad ? ['annað „' + annad + '“'] : []).concat(v.length ? ['með: ' + v.join(', ')] : []).join(' · ');
+  }
+  $('bord').addEventListener('change', function (ev) {
+    if (ev.target.type !== 'checkbox') return;
+    var k = ev.target.closest('.verk'), id = k.getAttribute('data-id'), a = ev.target.checked;
+    valin = valin.filter(function (x) { return x !== id; }).concat(a ? [id] : []);
+    k.classList.toggle('valid', a); if (verk[id].spurt) opnaSvar(k, a);
+    bakki();
+  });
+  $('vidb').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-v]'); if (!b) return; var id = b.getAttribute('data-v');
+    med[id] = !ertu(id); b.setAttribute('aria-pressed', String(med[id]));
+  });
+  $('hreinsa').addEventListener('click', function () {
+    valin.forEach(function (id) { var k = kassi(id); k.classList.remove('valid'); k.querySelector('.hak input').checked = false; opnaSvar(k, false); });
+    valin = []; bakki();
+  });
+  $('saman').addEventListener('click', function () {
+    var autt = valin.filter(function (id) { return verk[id].spurt && !svar(id); });
+    autt.forEach(function (id) { kassi(id).querySelector('.villa').textContent = vantar(verk[id]); });
+    if (autt.length) { opnaSvar(kassi(autt[0]), true); return; }
+    hefja(samsetning());
+  });
+  $('annad').addEventListener('input', bakki);
   $('bord').addEventListener('click', function (ev) {
     var b = ev.target.closest('button'), k = ev.target.closest('.verk'); if (!b || !k || b.type === 'submit') return;
     var v = verk[k.getAttribute('data-id')];
     if (b.classList.contains('afr')) { afrita(v.texti); return; }
     if (!v.spurt) { hefja(v.texti); return; }
-    var f = k.querySelector('form'); f.hidden = !f.hidden; b.setAttribute('aria-expanded', String(!f.hidden));
-    if (!f.hidden) f.querySelector('input').focus();
+    opnaSvar(k, k.querySelector('form').hidden);
   });
   $('bord').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var k = ev.target.closest('.verk'), v = verk[k.getAttribute('data-id')], i = ev.target.querySelector('input'), x = i.value.trim();
-    ev.target.querySelector('.villa').textContent = x ? '' : 'Skrifaðu fyrst: ' + v.spurt.charAt(0).toLowerCase() + v.spurt.slice(1) + '.';
+    ev.target.querySelector('.villa').textContent = x ? '' : vantar(v);
     if (!x) { i.focus(); return; }
+    if (k.classList.contains('valid')) { $('saman').focus(); return; }   // hakað við: svarið fer með hinum verkunum
     hefja(fylla(v, x));
   });
   $('bord').addEventListener('input', function (ev) { var f = ev.target.closest('form'); if (f) f.querySelector('.villa').textContent = ''; });
@@ -139,12 +221,15 @@
       return '<button type="button" class="flis" data-t="' + esc(t) + '">' + esc(ag || id) + '</button>';
     }).join('');
   }
+  $('i-lotu').addEventListener('click', function (ev) { var b = ev.target.closest('[data-l]'); if (b) afrita(b.getAttribute('data-l'), 'Afritað. Límdu í lotuna sem er opin.'); });
   $('flisar').addEventListener('click', function (ev) { var b = ev.target.closest('[data-t]'); if (b) hefja(b.getAttribute('data-t')); });
 
   fetch('/data/claude-skipanir.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (j) {
       if (!Array.isArray(j.bord) || !j.bord.length) throw new Error('engin verk í skránni');
-      teikna(j.bord);
+      vidb = j.vidbaetur || []; teikna(j.bord);
+      $('opin').hidden = !(j.i_lotu || []).length;
+      $('i-lotu').innerHTML = (j.i_lotu || []).map(function (l) { return '<button type="button" class="flis" data-l="' + esc(l.skipun) + '"><b>' + esc(l.heiti) + '</b><small>' + esc(l.undir) + '</small></button>'; }).join('');
     })
     .catch(function (e) { $('bord').innerHTML = '<p class="nedst">Verkin náðust ekki (' + esc(e.message) + '). Skrifaðu verkið í reitinn að ofan, hann virkar áfram.</p>'; });
   if (window.Vidmot) { teiknaUppahald(); Vidmot.vid(teiknaUppahald); Vidmot.hlada(); }
