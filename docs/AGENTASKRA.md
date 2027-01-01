@@ -238,7 +238,7 @@ Bæði slökkvitæki og brunahólf lesa sama Supabase `osfdzskyvisifcwyjkuk`.
 <!-- SIDUKORT:BEGIN -->
 ## Síðukort — hver á hverja síðu (búið til af `node tools/build-agents-registry.cjs`)
 
-Byggt 2026-12-30 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/sidukort.json`, `kjarni/.claude/sidukort.json`. Staða: ✅ eigandi til · ⚠️ eigandi ekki í registry eða skilgreind-skrá finnst ekki · ❌ enginn eigandi. Breyttu síðukortinu, ekki hér.
+Byggt 2027-01-01 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/sidukort.json`, `kjarni/.claude/sidukort.json`. Staða: ✅ eigandi til · ⚠️ eigandi ekki í registry eða skilgreind-skrá finnst ekki · ❌ enginn eigandi. Breyttu síðukortinu, ekki hér.
 
 | Vefur | Síða | Leið | Skilgreind | Eigandi | Undiragentar | Staða |
 |---|---|---|---|---|---|---|
@@ -356,6 +356,7 @@ Byggt 2026-12-30 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/si
 | brunaholf | Rekstrarreikningur | `/#rekstrarreikningur` | `hub/sameiginlegt.js#renderRekstrarreikningur` · `rekstrarreikningur.html` | `endurskodandi` | `bokari` | ✅ |
 | brunaholf | Fylgiskjöl fyrir bókara | `/bokari.html` | `bokari.html` | `endurskodandi` | `skjol` | ✅ |
 | brunaholf | Mælingar húsa · Brunahólf | `/maelingar.html` | `maelingar.html` | `arnold` | `framendi` | ✅ |
+| brunaholf | Skipanaborð | `/skipanabord.html` | `skipanabord.html` · `data/claude-skipanir.json` | `jarvis` | `framendi` | ✅ |
 | brunaholf | Spyrja agent — Brunahólf | `/spyrja.html` | `spyrja.html` | `jarvis` | `framendi` | ✅ |
 | brunaholf | Brunahólf – Slökkvitæki | `/vefur/` | `vefur/index.html` | `framendi` | `captain-america` | ✅ |
 | brunaholf | Skjalaheiti — endurnefna úttektarskýrslur · Brunahólf | `/skjalaheiti/` | `skjalaheiti/index.html` | `skjol` | `sara-organizer` | ✅ |
@@ -580,6 +581,7 @@ Byggt 2026-12-30 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/si
 | kjarni | Marks (tilvísun) | `/marks` | `apps/slokkvitaeki/app/marks/page.tsx` | `kjarni-vefur` | — | ✅ |
 | kjarni | Brunavarnir í öruggum höndum | `/` | `apps/slokkvitaeki/app/page.tsx` | `kjarni-vefur` | `joker` | ✅ |
 | kjarni | Nýr vefur | `/s/[slug]` | `apps/slokkvitaeki/app/s/[slug]/page.tsx` | `kjarni-vefur` | — | ✅ |
+| kjarni | Cool Drawings — hvítt blað, litamyndir og myndasafn (Klecks) | `/cool-drawings` | `apps/slokkvitaeki/public/cool-drawings/index.html` · `apps/slokkvitaeki/public/cool-drawings/mala.html` · `apps/slokkvitaeki/public/cool-drawings/safn.js` | `kjarni-vefur` | — | ✅ |
 | kjarni | Skjalarinn — skjöl · pdf · lestur | `/skjalarinn` | `apps/slokkvitaeki/app/skjalarinn/page.tsx` | `bh:skjol` | — | ✅ |
 | kjarni | Stjórnborð — Brunahólf Slökkvitæki | `/stjorn` | `apps/slokkvitaeki/app/stjorn/page.tsx` | `sl:bord-flettur` | `kjarni-vefur` | ✅ |
 | kjarni | Verslun — Slökkvitæki ehf | `/verslun` | `apps/slokkvitaeki/app/verslun/page.tsx` | `kjarni-vefur` | `sala-reikningar` | ✅ |
@@ -626,7 +628,7 @@ Byggt 2026-12-30 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/si
 | kjarni | Apex Ajour — starfsmenn | `/kjarni/skraning/starfsmadur` | `apps/slokkvitaeki/app/kjarni/skraning/starfsmadur/page.tsx` | — | — | ❌ |
 | kjarni | slokkvitaeki /tonklippa | `/tonklippa` | `apps/slokkvitaeki/app/tonklippa/page.tsx` | — | — | ❌ |
 
-**Samantekt:** brunaholf 119/119 með eiganda (100%), 0 ⚠️, 0 ❌ · slokkvitaeki 138/138 með eiganda (100%), 0 ⚠️, 0 ❌ · kjarni 108/126 með eiganda (86%), 0 ⚠️, 18 ❌
+**Samantekt:** brunaholf 120/120 með eiganda (100%), 0 ⚠️, 0 ❌ · slokkvitaeki 138/138 með eiganda (100%), 0 ⚠️, 0 ❌ · kjarni 109/127 með eiganda (86%), 0 ⚠️, 18 ❌
 
 ### Síður án eiganda
 

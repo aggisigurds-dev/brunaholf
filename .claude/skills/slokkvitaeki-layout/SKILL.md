@@ -2,7 +2,7 @@
 name: slokkvitaeki-layout
 description: Layout, CSS and responsive rules specific to the Slokkvitaeki app. Use BEFORE writing any CSS, media query, container query, or layout change in this repo - including mobile/desktop adjustments, sidebar/nav work, table layout, spacing, theming, contrast fixes, or floating/FAB buttons. Explains why stylesheet !important silently fails here, which @container breakpoints already exist, how two patches can fight over one CSS class, and how to verify a change actually took effect. Kveikjuorð: layout, CSS, media query, container query, sími, mobile, grind, !important, sidebar, kontrast, contrast, FAB, fljótandi takki. Útlit án grindar → joker.
 ---
-> ⚠️ **Afrit** — frumrit í C:\projects\slokkvitaeki\.claude\skills\slokkvitaeki-layout\SKILL.md (samstillt 2026-12-24). Breyttu þar.
+> ⚠️ **Afrit** — frumrit í ../slokkvitaeki/.claude/skills/slokkvitaeki-layout/SKILL.md (samstillt 2027-01-01). Breyttu þar.
 
 # Slokkvitaeki layout rules
 
@@ -651,3 +651,9 @@ measurement is wrong - debug `maela()`. If it is NOT in `SAETI` (like
 `._mg-fab`), that is the fix: add it to the array with a `bil` that places it
 above whatever's already stacked, rather than giving it a standalone
 `position:fixed` rule. Do not invent a second stacking system.
+
+## 14. Stærri kassar: mæla þrjár breiddir (30.12.2026)
+
+Regla sem stækkar flísar með föstum stærðum (`414-ars-efri-a.js`, hausinn á Ársskoðun) virtist í lagi á 1900 px
+en klippti flísarnar á 1366 og 1450 px. Mældu á 1366, 1450 og 1900 px (`scrollWidth > clientWidth` á hverri flís)
+og gefðu miðbilinu eigin reglu (`staerraThrongt`, 1101–1720 px) í stað þess að minnka allt.

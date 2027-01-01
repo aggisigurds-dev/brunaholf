@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30",
+ "generated": "2027-01-01",
  "_athugasemd": "GENERATED af tools/build-agents-registry.cjs úr <repo>/.claude/sidukort.json — breyttu síðukortunum, ekki hér.",
  "vefir": [
   {
@@ -7,8 +7,8 @@
    "repo": "brunaholf",
    "utgafa": 1,
    "vefagent": "framendi",
-   "alls": 119,
-   "med_eiganda": 119,
+   "alls": 120,
+   "med_eiganda": 120,
    "vidvorun": 0,
    "an_eiganda": 0,
    "hlutfall": 100
@@ -29,8 +29,8 @@
    "repo": "kjarni",
    "utgafa": 1,
    "vefagent": "kjarni-vefur",
-   "alls": 126,
-   "med_eiganda": 108,
+   "alls": 127,
+   "med_eiganda": 109,
    "vidvorun": 0,
    "an_eiganda": 18,
    "hlutfall": 86
@@ -2892,6 +2892,34 @@
    "stada": "✅",
    "astaeda": [],
    "eigandi_nafn": "arnold",
+   "eigandi_utan": false
+  },
+  {
+   "vefur": "brunaholf",
+   "repo": "brunaholf",
+   "id": "skipanabord",
+   "titill": "Skipanaborð",
+   "tegund": "sida",
+   "leid": "/skipanabord.html",
+   "skilgreind": [
+    "skipanabord.html",
+    "data/claude-skipanir.json"
+   ],
+   "yfir": "jarvis",
+   "eigandi": "jarvis",
+   "undiragentar": [
+    "framendi"
+   ],
+   "kveikjuord": [
+    "Skipanaborð",
+    "skipanaborðið",
+    "command board",
+    "einn takki á verk"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "jarvis",
    "eigandi_utan": false
   },
   {
@@ -8332,6 +8360,34 @@
     "nýr vefur"
    ],
    "merki": "stubbur",
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "kjarni-vefur",
+   "eigandi_utan": false
+  },
+  {
+   "vefur": "kjarni",
+   "repo": "kjarni",
+   "id": "slokkvitaeki:/cool-drawings",
+   "titill": "Cool Drawings — hvítt blað, litamyndir og myndasafn (Klecks)",
+   "tegund": "sida",
+   "leid": "/cool-drawings",
+   "skilgreind": [
+    "apps/slokkvitaeki/public/cool-drawings/index.html",
+    "apps/slokkvitaeki/public/cool-drawings/mala.html",
+    "apps/slokkvitaeki/public/cool-drawings/safn.js"
+   ],
+   "yfir": null,
+   "eigandi": "kjarni-vefur",
+   "undiragentar": [],
+   "kveikjuord": [
+    "Cool Drawings",
+    "mála",
+    "lita",
+    "litamynd",
+    "Klecks"
+   ],
+   "merki": null,
    "stada": "✅",
    "astaeda": [],
    "eigandi_nafn": "kjarni-vefur",

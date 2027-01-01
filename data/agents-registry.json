@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-30",
+ "generated": "2027-01-01",
  "agents": 58,
- "skills": 79,
- "a_odrum_velum": 3,
+ "skills": 86,
+ "a_odrum_velum": 1,
  "list": [
   {
    "id": "agent:3dwork",
@@ -225,12 +225,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/anastasia.md",
-     "uppfaert": "2026-12-28",
-     "linur": 76
+     "uppfaert": "2027-01-01",
+     "linur": 77
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2027-01-01",
    "sidur": [
     {
      "id": "anastasia",
@@ -331,7 +331,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/agents/arnold.md",
      "uppfaert": "2026-12-30",
-     "linur": 163
+     "linur": 165
     }
    ],
    "afbrigdi": [],
@@ -479,12 +479,12 @@
     {
      "repo": "kjarni",
      "path": ".claude/agents/artcraft.md",
-     "uppfaert": "2026-12-01",
-     "linur": 98
+     "uppfaert": "2026-12-30",
+     "linur": 108
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-01",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "turbopaint",
@@ -904,7 +904,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/agents/birgdastjori.md",
      "uppfaert": "2026-12-30",
-     "linur": 128
+     "linur": 129
     }
    ],
    "afbrigdi": [],
@@ -1003,8 +1003,8 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/black-widow.md",
-     "uppfaert": "2026-12-28",
-     "linur": 93,
+     "uppfaert": "2027-01-01",
+     "linur": 109,
      "afrit": true
     },
     {
@@ -1015,7 +1015,7 @@
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2027-01-01",
    "sidur": [
     {
      "id": "verdsamanburdur",
@@ -1092,12 +1092,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/bokari.md",
-     "uppfaert": "2026-12-28",
-     "linur": 855
+     "uppfaert": "2026-12-30",
+     "linur": 858
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "yfirlit",
@@ -1477,7 +1477,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/agents/bord-flettur.md",
      "uppfaert": "2026-12-30",
-     "linur": 954
+     "linur": 958
     }
    ],
    "afbrigdi": [],
@@ -1770,8 +1770,8 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/captain-america.md",
-     "uppfaert": "2026-11-15",
-     "linur": 98,
+     "uppfaert": "2027-01-01",
+     "linur": 104,
      "afrit": true
     },
     {
@@ -1782,7 +1782,7 @@
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2027-01-01",
    "sidur": [
     {
      "id": "vefur",
@@ -1854,7 +1854,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/agents/center-hotel.md",
      "uppfaert": "2026-12-30",
-     "linur": 298
+     "linur": 295
     }
    ],
    "afbrigdi": [],
@@ -2003,12 +2003,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/dr-house.md",
-     "uppfaert": "2026-12-28",
-     "linur": 192
+     "uppfaert": "2027-01-01",
+     "linur": 213
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2027-01-01",
    "sidur": [
     {
      "id": "nlsh",
@@ -2253,12 +2253,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/endurskodandi.md",
-     "uppfaert": "2026-12-28",
-     "linur": 238
+     "uppfaert": "2026-12-30",
+     "linur": 239
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "bokhald",
@@ -2343,7 +2343,7 @@
      "repo": "brunaholf",
      "path": ".claude/agents/framendi.md",
      "uppfaert": "2026-12-30",
-     "linur": 615
+     "linur": 616
     }
    ],
    "afbrigdi": [],
@@ -2506,6 +2506,12 @@
      "hlutverk": "undiragent"
     },
     {
+     "id": "skipanabord",
+     "vefur": "brunaholf",
+     "titill": "Skipanaborð",
+     "hlutverk": "undiragent"
+    },
+    {
      "id": "spyrja",
      "vefur": "brunaholf",
      "titill": "Spyrja agent — Brunahólf",
@@ -2601,7 +2607,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/agents/fyrirtaeki.md",
      "uppfaert": "2026-12-30",
-     "linur": 174
+     "linur": 178
     }
    ],
    "afbrigdi": [],
@@ -2702,12 +2708,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/gagnaleidslur.md",
-     "uppfaert": "2026-12-30",
-     "linur": 687
+     "uppfaert": "2026-12-31",
+     "linur": 691
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-30",
+   "uppfaert": "2026-12-31",
    "sidur": [
     {
      "id": "dagurinn",
@@ -2974,7 +2980,13 @@
     "stokkaskurður",
     "stærðir af teikningu",
     "uppfæra gatakort úr Ajour",
-    "breyta í Ajour"
+    "breyta í Ajour",
+    "rangir flokkar",
+    "vitlaus flokkur",
+    "göt í röngum flokki",
+    "listinn yfir flokkana",
+    "flokkalistinn",
+    "myndgreining á götum"
    ],
    "aldrei": [
     "--write án þurrkeyrslu, eða NLSH-tól keyrt óbreytt á annað verk",
@@ -3003,12 +3015,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/gatakort.md",
-     "uppfaert": "2026-12-28",
-     "linur": 234
+     "uppfaert": "2027-01-01",
+     "linur": 253
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2027-01-01",
    "sidur": [
     {
      "id": "gatakort-kredit",
@@ -3103,8 +3115,8 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/hawkeye.md",
-     "uppfaert": "2026-12-28",
-     "linur": 84,
+     "uppfaert": "2027-01-01",
+     "linur": 90,
      "afrit": true
     },
     {
@@ -3115,7 +3127,7 @@
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2027-01-01",
    "sidur": [
     {
      "id": "verdlisti",
@@ -3349,12 +3361,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/innkaupabokari.md",
-     "uppfaert": "2026-12-28",
-     "linur": 102
+     "uppfaert": "2026-12-30",
+     "linur": 103
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "kostnadur",
@@ -3549,6 +3561,12 @@
      "id": "jarvis-hljod",
      "vefur": "brunaholf",
      "titill": "Hljóð (raddminni)",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "skipanabord",
+     "vefur": "brunaholf",
+     "titill": "Skipanaborð",
      "hlutverk": "eigandi"
     },
     {
@@ -3768,8 +3786,8 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/joker.md",
-     "uppfaert": "2026-12-29",
-     "linur": 386
+     "uppfaert": "2026-12-30",
+     "linur": 388
     }
    ],
    "afbrigdi": [
@@ -3798,7 +3816,7 @@
      ]
     }
    ],
-   "uppfaert": "2026-12-29",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "vefryni",
@@ -4201,6 +4219,12 @@
      "hlutverk": "eigandi"
     },
     {
+     "id": "slokkvitaeki:/cool-drawings",
+     "vefur": "kjarni",
+     "titill": "Cool Drawings — hvítt blað, litamyndir og myndasafn (Klecks)",
+     "hlutverk": "eigandi"
+    },
+    {
      "id": "slokkvitaeki:/stjorn",
      "vefur": "kjarni",
      "titill": "Stjórnborð — Brunahólf Slökkvitæki",
@@ -4595,14 +4619,14 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/kunnaskra.md",
-     "uppfaert": "2026-12-28",
-     "linur": 475
+     "uppfaert": "2026-12-30",
+     "linur": 479
     },
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/kunnaskra.md",
      "uppfaert": "2026-12-30",
-     "linur": 417
+     "linur": 428
     }
    ],
    "afbrigdi": [
@@ -4873,8 +4897,8 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/logfraedingur.md",
-     "uppfaert": "2026-11-16",
-     "linur": 96,
+     "uppfaert": "2027-01-01",
+     "linur": 109,
      "afrit": true
     },
     {
@@ -4885,7 +4909,7 @@
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2027-01-01",
    "sidur": [
     {
      "id": "tilbodhub",
@@ -4962,8 +4986,8 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/natalie.md",
-     "uppfaert": "2026-12-28",
-     "linur": 385,
+     "uppfaert": "2027-01-01",
+     "linur": 388,
      "afrit": true
     },
     {
@@ -4974,7 +4998,7 @@
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-30",
+   "uppfaert": "2027-01-01",
    "sidur": [
     {
      "id": "brunakerfi",
@@ -5084,7 +5108,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/agents/netvordur.md",
      "uppfaert": "2026-12-30",
-     "linur": 174
+     "linur": 183
     }
    ],
    "afbrigdi": [],
@@ -5164,8 +5188,8 @@
     "Write",
     "Skill",
     "ToolSearch",
-    "mcp__supabase__execute_sql",
     "mcp__Supabase__execute_sql",
+    "mcp__supabase__execute_sql",
     "mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql"
    ],
    "heimili": [
@@ -5176,8 +5200,8 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/odin.md",
-     "uppfaert": "2026-12-28",
-     "linur": 155,
+     "uppfaert": "2027-01-01",
+     "linur": 207,
      "afrit": true
     },
     {
@@ -5188,7 +5212,7 @@
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2027-01-01",
    "sidur": []
   },
   {
@@ -5713,7 +5737,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/agents/postur.md",
      "uppfaert": "2026-12-30",
-     "linur": 306
+     "linur": 309
     }
    ],
    "afbrigdi": [],
@@ -6088,13 +6112,13 @@
      "repo": "brunaholf",
      "path": ".claude/agents/rukkari.md",
      "uppfaert": "2026-12-30",
-     "linur": 541
+     "linur": 636
     },
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/rukkari.md",
-     "uppfaert": "2026-12-29",
-     "linur": 214
+     "uppfaert": "2026-12-30",
+     "linur": 211
     }
    ],
    "afbrigdi": [
@@ -6438,7 +6462,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/agents/sala-reikningar.md",
      "uppfaert": "2026-12-30",
-     "linur": 1461
+     "linur": 1477
     }
    ],
    "afbrigdi": [],
@@ -6724,12 +6748,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/samthykktir.md",
-     "uppfaert": "2026-12-28",
-     "linur": 434
+     "uppfaert": "2026-12-30",
+     "linur": 436
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "sameining",
@@ -6870,7 +6894,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/agents/sara-coworker.md",
      "uppfaert": "2026-12-30",
-     "linur": 367
+     "linur": 368
     }
    ],
    "afbrigdi": [],
@@ -7009,12 +7033,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/sara-organizer.md",
-     "uppfaert": "2026-12-28",
-     "linur": 359
+     "uppfaert": "2026-12-30",
+     "linur": 369
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "leidsogn",
@@ -7174,12 +7198,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/skjol.md",
-     "uppfaert": "2026-12-28",
-     "linur": 910
+     "uppfaert": "2026-12-30",
+     "linur": 919
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "skyrslustod",
@@ -7515,8 +7539,8 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/spider-man.md",
-     "uppfaert": "2026-12-28",
-     "linur": 98,
+     "uppfaert": "2027-01-01",
+     "linur": 124,
      "afrit": true
     },
     {
@@ -7527,7 +7551,7 @@
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2027-01-01",
    "sidur": [
     {
      "id": "radgjafinn",
@@ -7843,12 +7867,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/thjonustugatt.md",
-     "uppfaert": "2026-12-28",
-     "linur": 147
+     "uppfaert": "2026-12-30",
+     "linur": 157
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": [
     {
      "id": "br-thjonustugatt",
@@ -7985,8 +8009,8 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/tony-stark.md",
-     "uppfaert": "2026-12-28",
-     "linur": 265,
+     "uppfaert": "2027-01-01",
+     "linur": 344,
      "afrit": true
     },
     {
@@ -7997,7 +8021,7 @@
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2027-01-01",
    "sidur": [
     {
      "id": "radgjafinn",
@@ -8514,12 +8538,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/agenta-samstilling/SKILL.md",
-     "uppfaert": "2026-12-24",
-     "linur": 90
+     "uppfaert": "2027-01-01",
+     "linur": 98
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2027-01-01",
    "sidur": []
   },
   {
@@ -8548,8 +8572,8 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/ajour/SKILL.md",
-     "uppfaert": "2026-12-24",
-     "linur": 54
+     "uppfaert": "2026-12-31",
+     "linur": 57
     },
     {
      "repo": "notandi",
@@ -8559,7 +8583,7 @@
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-29",
+   "uppfaert": "2026-12-31",
    "sidur": []
   },
   {
@@ -8595,12 +8619,12 @@
     {
      "repo": "kjarni",
      "path": ".claude/skills/ajour-endpoint-capture/SKILL.md",
-     "uppfaert": "2026-08-18",
-     "linur": 74
+     "uppfaert": "2026-12-30",
+     "linur": 77
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-30",
    "sidur": []
   },
   {
@@ -8673,12 +8697,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/anastasia-postsvor/SKILL.md",
-     "uppfaert": "2026-12-28",
-     "linur": 127
+     "uppfaert": "2027-01-01",
+     "linur": 129
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2027-01-01",
    "sidur": []
   },
   {
@@ -8718,12 +8742,12 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/apex-constructions/SKILL.md",
-     "uppfaert": "2026-12-26",
+     "uppfaert": "2026-12-30",
      "linur": 20
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-26",
+   "uppfaert": "2026-12-30",
    "sidur": []
   },
   {
@@ -8808,8 +8832,8 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/arnold/SKILL.md",
-     "uppfaert": "2026-12-28",
-     "linur": 119
+     "uppfaert": "2026-12-30",
+     "linur": 120
     },
     {
      "repo": "notandi",
@@ -8819,7 +8843,7 @@
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-29",
+   "uppfaert": "2026-12-30",
    "sidur": []
   },
   {
@@ -8877,12 +8901,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/bh-pdf/SKILL.md",
-     "uppfaert": "2026-12-24",
-     "linur": 71
+     "uppfaert": "2026-12-30",
+     "linur": 99
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-30",
    "sidur": []
   },
   {
@@ -8958,7 +8982,7 @@
      "repo": "slokkvitaeki",
      "path": ".claude/skills/bord-uppfaersla/SKILL.md",
      "uppfaert": "2026-12-30",
-     "linur": 150
+     "linur": 152
     }
    ],
    "afbrigdi": [],
@@ -9069,12 +9093,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/brunaholf-layout/SKILL.md",
-     "uppfaert": "2026-12-24",
-     "linur": 106
+     "uppfaert": "2026-12-30",
+     "linur": 108
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-30",
    "sidur": []
   },
   {
@@ -9176,7 +9200,8 @@
    "aldrei": [],
    "tools": [],
    "heimili": [
-    "slokkvitaeki"
+    "slokkvitaeki",
+    "notandi"
    ],
    "skrar": [
     {
@@ -9184,6 +9209,12 @@
      "path": ".claude/skills/codefix/SKILL.md",
      "uppfaert": "2026-12-30",
      "linur": 85
+    },
+    {
+     "repo": "notandi",
+     "path": "~/.claude/skills/codefix/SKILL.md",
+     "uppfaert": "2026-12-30",
+     "linur": 20
     }
    ],
    "afbrigdi": [],
@@ -9224,12 +9255,12 @@
     {
      "repo": "kjarni",
      "path": ".claude/skills/cowork-doc-sweep/SKILL.md",
-     "uppfaert": "2026-08-18",
-     "linur": 131
+     "uppfaert": "2026-12-30",
+     "linur": 143
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-30",
    "sidur": []
   },
   {
@@ -9271,8 +9302,8 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/deploy/SKILL.md",
-     "uppfaert": "2026-12-24",
-     "linur": 99
+     "uppfaert": "2026-12-30",
+     "linur": 102
     }
    ],
    "afbrigdi": [
@@ -9293,7 +9324,7 @@
      ]
     }
    ],
-   "uppfaert": "2026-12-26",
+   "uppfaert": "2026-12-30",
    "sidur": []
   },
   {
@@ -9652,18 +9683,25 @@
    ],
    "tools": [],
    "heimili": [
-    "brunaholf"
+    "brunaholf",
+    "notandi"
    ],
    "skrar": [
     {
      "repo": "brunaholf",
      "path": ".claude/skills/gata-manadarlok/SKILL.md",
-     "uppfaert": "2026-12-28",
-     "linur": 110
+     "uppfaert": "2027-01-01",
+     "linur": 143
+    },
+    {
+     "repo": "notandi",
+     "path": "~/.claude/skills/gata-manadarlok/SKILL.md",
+     "uppfaert": "2027-01-01",
+     "linur": 26
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2027-01-01",
    "sidur": []
   },
   {
@@ -9712,6 +9750,48 @@
    "sidur": []
   },
   {
+   "id": "skill:gera-upp-lotu",
+   "type": "skill",
+   "name": "gera-upp-lotu",
+   "emoji": "🧩",
+   "rodd": null,
+   "flokkur": "verkfaeri",
+   "svid": null,
+   "lysing": "Gerir upp lotuna sem er opin núna, svo henni megi loka: það sem var sagt búið er mælt aftur, lærdómurinn fer í Charlize, kúnnaminni og rétta agent- og skill-skrá, það sem er ógert fer á einn stað, og lotan tekur til eftir sig. Notaðu þegar Agnar segir „gera upp lotuna“, „gera upp þessa session“, „uppfæra skills, agenta og gagnagrunn“, „uppfæra í kúnnaskrá“, „setja á stóra verkefnalistann ef eitthvað er ógert“ eða „má loka þessari lotu?“. Yfirferð á MÖRGUM eldri lotum er skill lotu-uttekt (slokkvitaeki).",
+   "serhaefing": [],
+   "kveikjuord": [
+    "gera upp lotuna",
+    "gera upp þessa session",
+    "uppfæra skills, agenta og gagnagrunn",
+    "uppfæra í kúnnaskrá",
+    "setja á stóra verkefnalistann ef eitthvað er ógert",
+    "má loka þessari lotu?"
+   ],
+   "aldrei": [],
+   "tools": [],
+   "heimili": [
+    "brunaholf",
+    "notandi"
+   ],
+   "skrar": [
+    {
+     "repo": "brunaholf",
+     "path": ".claude/skills/gera-upp-lotu/SKILL.md",
+     "uppfaert": "2027-01-01",
+     "linur": 42
+    },
+    {
+     "repo": "notandi",
+     "path": "~/.claude/skills/gera-upp-lotu/SKILL.md",
+     "uppfaert": "2027-01-01",
+     "linur": 24
+    }
+   ],
+   "afbrigdi": [],
+   "uppfaert": "2027-01-01",
+   "sidur": []
+  },
+  {
    "id": "skill:google-drive",
    "type": "skill",
    "name": "google-drive",
@@ -9741,18 +9821,18 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/google-drive/SKILL.md",
-     "uppfaert": "2026-10-28",
-     "linur": 128
+     "uppfaert": "2026-12-30",
+     "linur": 131
     },
     {
      "repo": "kjarni",
      "path": ".claude/skills/google-drive/SKILL.md",
-     "uppfaert": "2026-08-18",
-     "linur": 126
+     "uppfaert": "2027-01-01",
+     "linur": 132
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-10-28",
+   "uppfaert": "2027-01-01",
    "sidur": []
   },
   {
@@ -9810,14 +9890,13 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/graphify/SKILL.md",
-     "uppfaert": "2026-07-29",
+     "uppfaert": "2027-01-01",
      "linur": 738
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-07-29",
-   "sidur": [],
-   "onnur_vel": true
+   "uppfaert": "2027-01-01",
+   "sidur": []
   },
   {
    "id": "skill:grill-me",
@@ -9912,14 +9991,13 @@
     {
      "repo": "notandi",
      "path": "~/.claude/skills/improve/SKILL.md",
-     "uppfaert": "2026-12-13",
+     "uppfaert": "2027-01-01",
      "linur": 123
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-13",
-   "sidur": [],
-   "onnur_vel": true
+   "uppfaert": "2027-01-01",
+   "sidur": []
   },
   {
    "id": "skill:information-architecture",
@@ -10027,8 +10105,8 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/krofuyfirlit/SKILL.md",
-     "uppfaert": "2026-12-29",
-     "linur": 60
+     "uppfaert": "2027-01-01",
+     "linur": 62
     },
     {
      "repo": "notandi",
@@ -10038,7 +10116,7 @@
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-29",
+   "uppfaert": "2027-01-01",
    "sidur": []
   },
   {
@@ -10105,8 +10183,8 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/landsspitalinn/SKILL.md",
-     "uppfaert": "2026-12-04",
-     "linur": 56
+     "uppfaert": "2027-01-01",
+     "linur": 59
     },
     {
      "repo": "notandi",
@@ -10116,7 +10194,7 @@
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-29",
+   "uppfaert": "2027-01-01",
    "sidur": []
   },
   {
@@ -10191,12 +10269,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/lotu-uttekt/SKILL.md",
-     "uppfaert": "2026-12-24",
-     "linur": 100
+     "uppfaert": "2026-12-30",
+     "linur": 108
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-30",
    "sidur": []
   },
   {
@@ -10318,6 +10396,48 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-12-24",
+   "sidur": []
+  },
+  {
+   "id": "skill:onnur-umferd",
+   "type": "skill",
+   "name": "onnur-umferd",
+   "emoji": "🧩",
+   "rodd": null,
+   "flokkur": "verkfaeri",
+   "svid": null,
+   "lysing": "Heldur áfram með verkið sem er í gangi, umferð eftir umferð, þar til umferð finnur ekkert nýtt eða þrjár eru búnar. Hver umferð leitar á nýjum stað, lagar það sem hún finnur og mælir það. Notaðu þegar Agnar segir „halda áfram“, „önnur umferð“, „meira“, „taktu aðra umferð“, „haltu áfram þar til þetta er búið“ eða „farðu vel yfir þetta allt“ um verk sem þegar er hafið.",
+   "serhaefing": [],
+   "kveikjuord": [
+    "halda áfram",
+    "önnur umferð",
+    "meira",
+    "taktu aðra umferð",
+    "haltu áfram þar til þetta er búið",
+    "farðu vel yfir þetta allt"
+   ],
+   "aldrei": [],
+   "tools": [],
+   "heimili": [
+    "brunaholf",
+    "notandi"
+   ],
+   "skrar": [
+    {
+     "repo": "brunaholf",
+     "path": ".claude/skills/onnur-umferd/SKILL.md",
+     "uppfaert": "2027-01-01",
+     "linur": 36
+    },
+    {
+     "repo": "notandi",
+     "path": "~/.claude/skills/onnur-umferd/SKILL.md",
+     "uppfaert": "2027-01-01",
+     "linur": 23
+    }
+   ],
+   "afbrigdi": [],
+   "uppfaert": "2027-01-01",
    "sidur": []
   },
   {
@@ -10531,6 +10651,34 @@
    "sidur": []
   },
   {
+   "id": "skill:responsive-craft",
+   "type": "skill",
+   "name": "responsive-craft",
+   "emoji": "🧩",
+   "rodd": null,
+   "flokkur": "verkfaeri",
+   "svid": null,
+   "lysing": "Implement responsive design for websites and web apps — from standard mobile-first layouts to complex patterns (sticky elements, scroll coordination, data tables, dashboards). Three modes: transform existing sites, build responsive from scratch, or launch a live multi-breakpoint preview. Surfaces design forks where there's no single right answer. Use when building responsive layouts, fixing mobile issues, adding breakpoints, working with sticky/scroll patterns, previewing breakpoints, or when the user mentions responsive, mobile, breakpoints, viewport, adaptive design, or responsive preview.",
+   "serhaefing": [],
+   "kveikjuord": [],
+   "aldrei": [],
+   "tools": [],
+   "heimili": [
+    "notandi"
+   ],
+   "skrar": [
+    {
+     "repo": "notandi",
+     "path": "~/.claude/skills/responsive-craft/SKILL.md",
+     "uppfaert": "2027-01-01",
+     "linur": 193
+    }
+   ],
+   "afbrigdi": [],
+   "uppfaert": "2027-01-01",
+   "sidur": []
+  },
+  {
    "id": "skill:run-slokkvitaeki",
    "type": "skill",
    "name": "run-slokkvitaeki",
@@ -10566,6 +10714,48 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-12-17",
+   "sidur": []
+  },
+  {
+   "id": "skill:sameina-og-birta",
+   "type": "skill",
+   "name": "sameina-og-birta",
+   "emoji": "🧩",
+   "rodd": null,
+   "flokkur": "verkfaeri",
+   "svid": null,
+   "lysing": "Klárar breytingu alla leið út á lifandi vef: próf, óháð rýni, sameining við aðalgrein, `[deploy]`, og staðfesting á lifandi síðu. Virkar í öllum þremur repóunum (slokkvitaeki, brunaholf, kjarni). Notaðu þegar Agnar segir „sameina og birta“, „birta“, „birtu þetta“, „setja í loftið“, „merge“ eða „deploya“ um vinnu sem er tilbúin í lotunni.",
+   "serhaefing": [],
+   "kveikjuord": [
+    "sameina og birta",
+    "birta",
+    "birtu þetta",
+    "setja í loftið",
+    "merge",
+    "deploya"
+   ],
+   "aldrei": [],
+   "tools": [],
+   "heimili": [
+    "brunaholf",
+    "notandi"
+   ],
+   "skrar": [
+    {
+     "repo": "brunaholf",
+     "path": ".claude/skills/sameina-og-birta/SKILL.md",
+     "uppfaert": "2027-01-01",
+     "linur": 46
+    },
+    {
+     "repo": "notandi",
+     "path": "~/.claude/skills/sameina-og-birta/SKILL.md",
+     "uppfaert": "2027-01-01",
+     "linur": 23
+    }
+   ],
+   "afbrigdi": [],
+   "uppfaert": "2027-01-01",
    "sidur": []
   },
   {
@@ -10670,12 +10860,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/sara/SKILL.md",
-     "uppfaert": "2026-12-24",
+     "uppfaert": "2027-01-01",
      "linur": 333
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2027-01-01",
    "sidur": []
   },
   {
@@ -10797,6 +10987,74 @@
    "sidur": []
   },
   {
+   "id": "skill:skipanabord",
+   "type": "skill",
+   "name": "skipanabord",
+   "emoji": "🧩",
+   "rodd": null,
+   "flokkur": "verkfaeri",
+   "svid": null,
+   "lysing": "Keyrir eitt eða fleiri verk af Skipanaborðinu (brunaholf.netlify.app/skipanabord.html) í sömu lotu, í réttri röð, með viðbótunum sem Agnar hakaði við. Skipunin kemur tilbúin af borðinu: `/skipanabord nlsh · krofur · fyrirtaeki „Nafn“ · með: ryni, uppgjor`. Notaðu líka þegar Agnar segir „keyra af skipanaborðinu“, „nokkur verk í einu“ eða „taktu þessi verk saman“.",
+   "serhaefing": [],
+   "kveikjuord": [
+    "Nafn",
+    "keyra af skipanaborðinu",
+    "nokkur verk í einu",
+    "taktu þessi verk saman"
+   ],
+   "aldrei": [],
+   "tools": [],
+   "heimili": [
+    "brunaholf",
+    "notandi"
+   ],
+   "skrar": [
+    {
+     "repo": "brunaholf",
+     "path": ".claude/skills/skipanabord/SKILL.md",
+     "uppfaert": "2027-01-01",
+     "linur": 48
+    },
+    {
+     "repo": "notandi",
+     "path": "~/.claude/skills/skipanabord/SKILL.md",
+     "uppfaert": "2027-01-01",
+     "linur": 23
+    }
+   ],
+   "afbrigdi": [],
+   "uppfaert": "2027-01-01",
+   "sidur": []
+  },
+  {
+   "id": "skill:skyrsluleit",
+   "type": "skill",
+   "name": "skyrsluleit",
+   "emoji": "🧩",
+   "rodd": null,
+   "flokkur": "verkfaeri",
+   "svid": null,
+   "lysing": "Nota þegar finna á úttektarskýrslu sem tilheyrir reikningi eða félagi og tengja hana í customer_documents (Slökkvitæki/Brunahólf).",
+   "serhaefing": [],
+   "kveikjuord": [],
+   "aldrei": [],
+   "tools": [],
+   "heimili": [
+    "slokkvitaeki"
+   ],
+   "skrar": [
+    {
+     "repo": "slokkvitaeki",
+     "path": ".claude/skills/skyrsluleit/SKILL.md",
+     "uppfaert": "2027-01-01",
+     "linur": 26
+    }
+   ],
+   "afbrigdi": [],
+   "uppfaert": "2027-01-01",
+   "sidur": []
+  },
+  {
    "id": "skill:sleek-design-mobile-apps",
    "type": "skill",
    "name": "sleek-design-mobile-apps",
@@ -10865,24 +11123,24 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/slokkvitaeki-layout/SKILL.md",
-     "uppfaert": "2026-12-24",
-     "linur": 654
+     "uppfaert": "2027-01-01",
+     "linur": 660
     },
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/slokkvitaeki-layout/SKILL.md",
-     "uppfaert": "2026-12-24",
-     "linur": 653
+     "uppfaert": "2026-12-30",
+     "linur": 659
     },
     {
      "repo": "kjarni",
      "path": ".claude/skills/slokkvitaeki-layout/SKILL.md",
-     "uppfaert": "2026-12-17",
-     "linur": 643
+     "uppfaert": "2027-01-01",
+     "linur": 660
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2027-01-01",
    "sidur": []
   },
   {
@@ -10917,12 +11175,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/stadfesting-brunalokana/SKILL.md",
-     "uppfaert": "2026-12-24",
-     "linur": 272
+     "uppfaert": "2026-12-30",
+     "linur": 278
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-24",
+   "uppfaert": "2026-12-30",
    "sidur": []
   },
   {
@@ -10953,6 +11211,47 @@
    "uppfaert": "2026-11-08",
    "sidur": [],
    "onnur_vel": true
+  },
+  {
+   "id": "skill:svara-posti",
+   "type": "skill",
+   "name": "svara-posti",
+   "emoji": "🧩",
+   "rodd": null,
+   "flokkur": "verkfaeri",
+   "svid": null,
+   "lysing": "Svarar einum pósti frá viðskiptavini sem biður um skjal (hreyfingarlisti, afrit af reikningi, skýrsla): finnur póstinn, sækir eða býr til skjalið sem PDF, sýnir Agnari svarið og skjalið, og setur það svo tilbúið í Afgreiðslu eða opnar það útfyllt í Thunderbird á tölvunni. Sendir aldrei. Notaðu þegar Agnar ýtir á póstbeiðni á Skipanaborðinu (`/svara-posti 128155`), eða segir „svaraðu þessum pósti“, „sendu honum hreyfingarlista“, „hengdu yfirlitið við“, „opnaðu Thunderbird með svarinu“ eða „hreyfingarlisti sem PDF“.",
+   "serhaefing": [],
+   "kveikjuord": [
+    "svaraðu þessum pósti",
+    "sendu honum hreyfingarlista",
+    "hengdu yfirlitið við",
+    "opnaðu Thunderbird með svarinu",
+    "hreyfingarlisti sem PDF"
+   ],
+   "aldrei": [],
+   "tools": [],
+   "heimili": [
+    "slokkvitaeki",
+    "notandi"
+   ],
+   "skrar": [
+    {
+     "repo": "slokkvitaeki",
+     "path": ".claude/skills/svara-posti/SKILL.md",
+     "uppfaert": "2027-01-01",
+     "linur": 68
+    },
+    {
+     "repo": "notandi",
+     "path": "~/.claude/skills/svara-posti/SKILL.md",
+     "uppfaert": "2027-01-01",
+     "linur": 24
+    }
+   ],
+   "afbrigdi": [],
+   "uppfaert": "2027-01-01",
+   "sidur": []
   },
   {
    "id": "skill:tekjuskraning",
@@ -11278,24 +11577,24 @@
     {
      "repo": "brunaholf",
      "path": ".claude/skills/verkefnalisti/SKILL.md",
-     "uppfaert": "2026-12-30",
-     "linur": 80
+     "uppfaert": "2027-01-01",
+     "linur": 103
     },
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/verkefnalisti/SKILL.md",
-     "uppfaert": "2026-12-30",
-     "linur": 99
+     "uppfaert": "2027-01-01",
+     "linur": 102
     },
     {
      "repo": "kjarni",
      "path": ".claude/skills/verkefnalisti/SKILL.md",
-     "uppfaert": "2026-08-20",
-     "linur": 51
+     "uppfaert": "2027-01-01",
+     "linur": 103
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-30",
+   "uppfaert": "2027-01-01",
    "sidur": []
   },
   {
@@ -11420,12 +11719,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/vinnublad-i-reikning/SKILL.md",
-     "uppfaert": "2026-12-28",
+     "uppfaert": "2026-12-30",
      "linur": 185
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2026-12-30",
    "sidur": []
   },
   {
@@ -14341,6 +14640,34 @@
    "stada": "✅",
    "astaeda": [],
    "eigandi_nafn": "arnold",
+   "eigandi_utan": false
+  },
+  {
+   "vefur": "brunaholf",
+   "repo": "brunaholf",
+   "id": "skipanabord",
+   "titill": "Skipanaborð",
+   "tegund": "sida",
+   "leid": "/skipanabord.html",
+   "skilgreind": [
+    "skipanabord.html",
+    "data/claude-skipanir.json"
+   ],
+   "yfir": "jarvis",
+   "eigandi": "jarvis",
+   "undiragentar": [
+    "framendi"
+   ],
+   "kveikjuord": [
+    "Skipanaborð",
+    "skipanaborðið",
+    "command board",
+    "einn takki á verk"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "jarvis",
    "eigandi_utan": false
   },
   {
@@ -19789,6 +20116,34 @@
   {
    "vefur": "kjarni",
    "repo": "kjarni",
+   "id": "slokkvitaeki:/cool-drawings",
+   "titill": "Cool Drawings — hvítt blað, litamyndir og myndasafn (Klecks)",
+   "tegund": "sida",
+   "leid": "/cool-drawings",
+   "skilgreind": [
+    "apps/slokkvitaeki/public/cool-drawings/index.html",
+    "apps/slokkvitaeki/public/cool-drawings/mala.html",
+    "apps/slokkvitaeki/public/cool-drawings/safn.js"
+   ],
+   "yfir": null,
+   "eigandi": "kjarni-vefur",
+   "undiragentar": [],
+   "kveikjuord": [
+    "Cool Drawings",
+    "mála",
+    "lita",
+    "litamynd",
+    "Klecks"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "kjarni-vefur",
+   "eigandi_utan": false
+  },
+  {
+   "vefur": "kjarni",
+   "repo": "kjarni",
    "id": "slokkvitaeki:/skjalarinn",
    "titill": "Skjalarinn — skjöl · pdf · lestur",
    "tegund": "sida",
@@ -20785,8 +21140,8 @@
    "repo": "brunaholf",
    "utgafa": 1,
    "vefagent": "framendi",
-   "alls": 119,
-   "med_eiganda": 119,
+   "alls": 120,
+   "med_eiganda": 120,
    "vidvorun": 0,
    "an_eiganda": 0,
    "hlutfall": 100
@@ -20807,8 +21162,8 @@
    "repo": "kjarni",
    "utgafa": 1,
    "vefagent": "kjarni-vefur",
-   "alls": 126,
-   "med_eiganda": 108,
+   "alls": 127,
+   "med_eiganda": 109,
    "vidvorun": 0,
    "an_eiganda": 18,
    "hlutfall": 86
