@@ -12,7 +12,7 @@
  *   GULT   = annað hvort
  *   RAUTT  = hvorugt, þótt lotan hafi unnið (>= 6 verkfærakall)
  * Hún sér ekki: hvað undiragentar lásu í eigin afritum, skill sem hook kveikti sjálfkrafa, hvort gögnin voru rétt notuð.
- * Á síðuna fara: titill lotu (annars fyrstu 60 stafir fyrstu beiðni) og tölur — aldrei texti svara. Skrárnar eru einkamál (OneDrive), ekki birtar opinberlega.
+ * Á síðuna fara: titill lotu (annars fyrstu 60 stafir fyrstu beiðni) og tölur — aldrei texti svara. Skrárnar eru einkamál (aðeins á vélinni), ekki birtar opinberlega.
  * lotur-stada.json ber að auki stöðu hverrar lotu fyrir lotugluggann (mod lotustjornur, 18.11.2026): stada (bidur/buid),
  * spurning (síðasta spurning lotunnar til Agnars) og samantekt (síðasta wrap_up-samantekt eða fyrsta lína síðasta svars).
  * Skyndiminni per skrá (stærð+mtime) svo 10 mínútna keyrsla kostar nánast ekkert.
@@ -23,7 +23,7 @@ const H = process.env.USERPROFILE ? process.env.USERPROFILE.replace(/\\/g, '/') 
 const args = process.argv.slice(2);
 const arg = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
 const DAGAR = Number(arg('dagar', 7));
-const OUT = arg('out', H + '/OneDrive/Lotuyfirlit');
+const OUT = arg('out', H + '/.claude/lotuyfirlit');
 const PROJ = H + '/.claude/projects';
 const ROD_EFTIR = 6;
 
@@ -147,7 +147,7 @@ async function greina(p) {
   fs.writeFileSync(cachePath, JSON.stringify(nyCache));
   const gogn = { bunad: new Date(nu).toISOString(), dagar: DAGAR, lotur: raðir };
   fs.writeFileSync(path.join(OUT, 'lotur-stada.json'), JSON.stringify(gogn));
-  // Eintak vélarinnar sjálfrar handa lotuglugganum (mod lotustjornur): OneDrive-mappan er sameiginleg milli véla,
+  // Eintak vélarinnar sjálfrar handa lotuglugganum (mod lotustjornur): sé --out sameiginleg mappa milli véla
   // en hver vél á sínar lotur, svo glugginn les þetta eintak og aldrei það sem önnur vél skrifaði.
   const STADVAERT = H + '/.claude/lotuyfirlit';
   try { fs.mkdirSync(STADVAERT, { recursive: true }); fs.writeFileSync(path.join(STADVAERT, 'lotur-stada.json'), JSON.stringify(gogn)); } catch {}
