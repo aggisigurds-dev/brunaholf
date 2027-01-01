@@ -269,6 +269,7 @@
         { "skipun": "/rannsoknarhamur", "hvad": "Leitar að peningum og gleymdum málum sem enginn hefur spurt um, sex lotur samtímis.", "hvar": "alls staðar" },
         { "skipun": "/samthykki-a-bord", "hvad": "Setur ákvarðanir sem bíða þín á Þjónustuborðið, með ✓ og ✕ úr símanum.", "hvar": "alls staðar" },
         { "skipun": "/reikningalota", "hvad": "Byrjar reikningalotu: tengingar, Drög-stöðin og staðan í fjórum línum.", "hvar": "alls staðar" },
+        { "skipun": "/skyrsluleit:skyrsluleit", "hvad": "Finnur úttektarskýrslu sem vantar við reikning eða félag og tengir hana.", "hvar": "alls staðar" },
         { "skipun": "/simahermir", "hvad": "Síðan í 360, 390 og 412 px á einni mynd, áður en þú opnar hana í símanum.", "hvar": "brunaholf, slokkvitaeki" },
         { "skipun": "/profa-fyrir-birtingu", "hvad": "Skylduprófin áður en breyting á Slökkvitæki-appinu er birt.", "hvar": "slokkvitaeki" },
         { "skipun": "/allsherjar-uttekt", "hvad": "Úttekt á öllu kerfinu í einu, með eftirfylgni.", "hvar": "slokkvitaeki" },
