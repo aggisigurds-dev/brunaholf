@@ -59,6 +59,8 @@ Verkið er talið á TVO vegu. Ruglaðu þeim aldrei saman og segðu alltaf hvor
 - **Opið á 2.11 (mælt 30.12.2026, Verkefnalisti 75885e06):** rauf 11679 gæti verið tvítalin (jafn stór og ónúmeruð lína í
   skránni); 39 línur skrárinnar hafa ekkert verknúmer og parast því ekki; raufar 12866/12867 eru óklaraðar með spurningu
   starfsmanns um hvernig eigi að loka mjög stóru opi.
+- **Göt í röngum flokki:** listinn er í `v_nlsh_rangir_flokkar` (metin 31.12.2026, `gatakort` á hann). Lestu hann fyrir
+  hver mánaðarlok: `where stada_mals = 'óleiðrétt' and vissa = 'viss'`, `forgangur = 1` fyrst. Flokki er breytt í Ajour, aldrei í uppgjörinu.
 - **3.1 sameinar** „Raf göt", „Raf raufar (Metrar og Stk.)" og „Raflagnaþéttingar, göt og raufar".
 - **Nýr efnislisti = STAÐAN NÚNA − staðan á síðasta efnislista** (regla Agnars 04.12.2026), ekki lokanir Ajour per mánuð, því stærðum er
   breytt eftir á. Staðan núna = allt sem er klárað í Ajour í dag, líka án dagsetningar, + föst leiðrétting (`LEIDR`): 1.2 −35 og 3.1 bilið við

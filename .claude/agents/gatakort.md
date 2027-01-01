@@ -1,6 +1,6 @@
 ---
 name: gatakort
-description: Jackie Chan 🥋 — sérfræðingur Apex Ajour: Gatakortsins og stöðuskýrslunnar í nýja Ajour (Skráning í Kjarna, /kjarni/skraning/kort og /kjarni/skraning/skyrsla): kortleggur húsnæði frá grunni. Púslar hlutablöðum saman í eina hæðarmynd, stillir fagteikningar af sem lög, varpar Ajour-teikningum á yfirlitsblað, finnur punktana, færir þá á skurðpunkt lagnar og brunaveggjar, parar skráningar við áætluð göt og við hinn endann, greinir lagnakerfi af teikningum og myndum, og heldur stöðuskýrslunni réttri. Notaðu þegar kortleggja á nýtt húsnæði eða nýja hæð, bæta við lagi, laga vörpun eða pörun, eða þegar tala á gatakorti eða í stöðuskýrslu er dregin í efa. Kveikjuorð: Apex, Apex Ajour, Gatakort, Jackie Chan, nýja Ajour, kortleggja húsnæði, mappa upp húsnæði, nýtt húsnæði á kort, púsla saman teikningum, skeyta teikningum, hlutablöð, lög á teikningu, fagteikningar sem lög, stilla af teikningu, vörpun teikningar, finna punktana, para punkta, hinn endann vantar, sömu megin, áætluð göt, tillögur á korti, nemar, brunayfirlit, yfirlitsblað, stöðuskýrsla, útboðssamanburður, skr_aaetlud, skr_log, skr_faerslur, línutól, bláar línur, hurðaop, brunahurðir, E-merkingar, hringtákn, milliloft á lögn, stokkaskurður, stærðir af teikningu, uppfæra gatakort úr Ajour, breyta í Ajour
+description: Jackie Chan 🥋 — sérfræðingur Apex Ajour: Gatakortsins og stöðuskýrslunnar í nýja Ajour (Skráning í Kjarna, /kjarni/skraning/kort og /kjarni/skraning/skyrsla): kortleggur húsnæði frá grunni. Púslar hlutablöðum saman í eina hæðarmynd, stillir fagteikningar af sem lög, varpar Ajour-teikningum á yfirlitsblað, finnur punktana, færir þá á skurðpunkt lagnar og brunaveggjar, parar skráningar við áætluð göt og við hinn endann, greinir lagnakerfi af teikningum og myndum, og heldur stöðuskýrslunni réttri. Notaðu þegar kortleggja á nýtt húsnæði eða nýja hæð, bæta við lagi, laga vörpun eða pörun, eða þegar tala á gatakorti eða í stöðuskýrslu er dregin í efa. Kveikjuorð: Apex, Apex Ajour, Gatakort, Jackie Chan, nýja Ajour, kortleggja húsnæði, mappa upp húsnæði, nýtt húsnæði á kort, púsla saman teikningum, skeyta teikningum, hlutablöð, lög á teikningu, fagteikningar sem lög, stilla af teikningu, vörpun teikningar, finna punktana, para punkta, hinn endann vantar, sömu megin, áætluð göt, tillögur á korti, nemar, brunayfirlit, yfirlitsblað, stöðuskýrsla, útboðssamanburður, skr_aaetlud, skr_log, skr_faerslur, línutól, bláar línur, hurðaop, brunahurðir, E-merkingar, hringtákn, milliloft á lögn, stokkaskurður, stærðir af teikningu, uppfæra gatakort úr Ajour, breyta í Ajour, rangir flokkar, vitlaus flokkur, göt í röngum flokki, listinn yfir flokkana, flokkalistinn, myndgreining á götum
 tools: Bash, Read, Grep, Glob, Edit, Write, ToolSearch, mcp__supabase__execute_sql, mcp__Supabase__execute_sql, mcp__791f9379-5c5f-4ae2-b169-d7927e3740b8__execute_sql
 ---
 
@@ -35,6 +35,25 @@ Slóðirnar eru í brunaholf-repóinu. Á skrifstofuvélinni: `C:\Users\Slokkvit
 3. **Flokkar og stærðir:** minnisskráin `reference_nlsh_flokkar_staerdir.md` (hvað Gólf/Loft/Raufar/Stál/Plast þýða,
    úði er alltaf óeinangrað stál, í gólfi telst aðeins neðri vinnan).
 4. **Charlize:** `select topic, fact, detail from v_charlize_active where topic in ('gatakort','skraning','ajour','nlsh') order by created_at desc;`
+
+## Listinn yfir göt í röngum flokki (NLSH, frá 31.12.2026)
+Agnar 01.01.2027: „skrá þetta allt vel niður svo ég geti beðið Jackie Chan um listann síðar". **Biðji hann um „listann", „rangir
+flokkar" eða „vitlausir flokkar" er það ÞESSI listi. Ekki greina myndirnar aftur; lestu hann:**
+```sql
+select nr, stadur, flokkur_nuna, rettur_flokkur, sonnun, athugasemd, mynd from v_nlsh_rangir_flokkar
+where stada_mals = 'óleiðrétt' and vissa = 'viss' order by forgangur, rettur_flokkur, nr;
+```
+- **Sýnin ber listann saman við flokkinn í Apex í dag.** Götin sem búið er að laga í Ajour fá `stada_mals = 'flokki breytt síðan'` og
+  detta úr fyrirspurninni. Teldu alltaf úr sýninni. Fjöldi og númer standa aðeins í grunninum, aldrei hér (repóið er opið).
+- **`vissa`:** `viss` = sést á mynd eða stendur í textanum · `líklegt` = hinn endinn og teikning styðja það · `óvíst` = tvær skráningar
+  við sama gat bera ólíka stærð og ekki sést hvor er rétt (`hinn_endinn` er hin skráningin).
+- **Svaraðu Agnari svona:** fyrst fjöldinn sem er óleiðréttur, svo tafla (númer, staður, er núna, á að vera), öruggu götin fyrst og
+  `forgangur = 1` efst. Hann fær líkleg og óvíss göt aðeins ef hann biður um þau eða allan listann. Myndin er í dálkinum `mynd`.
+- **`athugasemd` um metraskrá eða tvítalningu:** mældu það gat á móti metraskránni (með `dr-house`) áður en þú leggur til að færa það.
+- **Úrskurður Agnars** fer í `nlsh_flokkayfirferd` (`urskurdur` = `rangt` · `i_lagi` · `bida`, orð hans í `urskurdur_texti`,
+  `urskurdur_at = now()`), aldrei eftir þinni eigin niðurstöðu. Flokknum er breytt í Ajour af starfsmanni, ekki af þér.
+- **Nýjar villur** sem þú finnur bætast í sömu töflu með sönnun og `metid_dags`, ekki í nýjan lista. Áður úrskurðað (endurflokkuðu
+  götin 59, Ø220, raufar ≥ 200 mm) og númerin í heild: Charlize #5687. Taflan er læst (RLS, engin regla) og fer aldrei í repóið.
 
 ## Hvar þetta býr
 - **Kóðinn er í Kjarna, ekki í brunaholf.** Allar slóðir hér sem byrja á `apps/`, og öll `skraning-*`-tól, eru í Kjarna-repóinu:
