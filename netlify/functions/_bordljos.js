@@ -47,7 +47,7 @@ function manadarverk(drog, lokid, mynstur, nu) {
   const opnir = new Set(minar.filter((v) => !v.sent && !v.hidden && String(v.wm) <= sidast).map((v) => v.wm));
   if (!buid && !minar.some((v) => v.wm === sidast)) opnir.add(sidast);   // engin drög fyrir mánuðinn: hann er líka ógerður
   const l = [...opnir].sort();
-  if (!l.length) return { l: 0, n: 0, t: hastafur(heitiManadar(sidast)) + ' er sendur' };
+  if (!l.length) return { l: 0, n: 0, t: hastafur(heitiManadar(sidast)) + (minar.some((v) => v.wm === sidast && v.sent) ? ' er sendur' : ' er frágenginn') };
   const dagur = new Date(nu).getUTCDate();
   return { l: l[0] < sidast ? 3 : dagur > 14 ? 3 : dagur > 7 ? 2 : 1, n: l.length,
     t: hastafur(heitiManadar(l[0])) + ' er ósendur' + (l.length > 1 ? ' og ' + (l.length - 1) + ' til' : '') };
@@ -158,11 +158,13 @@ const LJOS = {
     return { l: Math.max(l1, l2), n: null, t: Math.max(l1, l2) ? (sl ? 'Thunderbird' : 'eldklar-pósturinn') + ' ekki lesinn' + iTima(x) : 'Lesið fyrir ' + timi(tb) };
   } },
   // Lyklaskráin (l:…) segir hvar lykill er geymdur, ekki hvort tengingin lifi, og telst ekki. Prófið sjálft keyrir vaktin kvölds og morgna.
+  // Þjónustustaða Claude er augnabliksmynd sem er löngu úrelt næst þegar borðið er opnað, og er ekki okkar tenging. Aldurinn fylgir alltaf með.
   tengingar: { tharf: ['tengingar'], vaegi: 9, f: (g, nu) => {
-    const t = fylki(g.tengingar.services, 'services').filter((x) => !String(x.id).startsWith('l:') && x.status !== 'graat'), prof = Math.max(...t.map((x) => Date.parse(x.profad || '') || 0));
-    if (!t.length || nu - prof > 7 * DAGUR) throw new Error('tengingar eru óprófaðar');
-    const r = t.filter((x) => x.status === 'raudt').length, gu = t.filter((x) => x.status !== 'raudt' && x.status !== 'graent').length;
-    return { l: r ? 3 : gu ? 1 : 0, n: r + gu, t: r ? ord(r, 'tenging rofin', 'tengingar rofnar') : gu ? ord(gu, 'tengingu', 'tengingar') + ' þarf að skoða' : 'Allar lifandi, prófað fyrir ' + timi(Math.max(0, nu - prof) / KLST) };
+    const t = fylki(g.tengingar.services, 'services').filter((x) => !String(x.id).startsWith('l:') && x.id !== 'claude-status' && x.status !== 'graat');
+    const r = t.filter((x) => x.status === 'raudt'), gu = t.filter((x) => x.status !== 'raudt' && x.status !== 'graent');
+    const elst = Math.min(...(r.length ? r : gu.length ? gu : t).map((x) => Date.parse(x.profad || '') || 0)), prof = elst ? ', prófað fyrir ' + timi(Math.max(0, nu - elst) / KLST) : '';
+    if (!t.some((x) => x.profad) || (!r.length && !gu.length && nu - elst > 7 * DAGUR)) throw new Error('tengingar eru óprófaðar');   // elsta prófið ræður: eitt nýtt segir ekkert um hinar
+    return { l: r.length ? 3 : gu.length ? 1 : 0, n: r.length + gu.length, t: (r.length ? ord(r.length, 'tenging rofin', 'tengingar rofnar') : gu.length ? ord(gu.length, 'tengingu', 'tengingar') + ' þarf að skoða' : 'Allar lifandi') + prof };
   } },
   velar: { tharf: ['velar'], vaegi: 6, f: (g, nu) => {
     const r = fylki(g.velar, 'velar'), ss = samstilling(r);
@@ -178,7 +180,7 @@ const LJOS = {
       return { heiti, l: lif > 24 ? 1 : 0, t: 'ekkert lífsmark' + iTima(lif) };
     }).sort((a, b) => b.l - a.l);
     const n = ut.filter((x) => x.l).length;
-    return { l: ut[0].l, n, t: n ? ut[0].heiti + ': ' + ut[0].t : ss ? 'Allar þrjár samstilltar' : 'Allar þrjár með lífsmark' };
+    return { l: ut[0].l, n, t: n ? ut[0].heiti + ': ' + ut[0].t : ss && nu - ss.sagt <= 6 * KLST ? 'Allar þrjár samstilltar' : 'Allar þrjár með lífsmark' };
   } },
 };
 
@@ -235,9 +237,9 @@ const HEIMILDIR = {
     if (!r.ok) throw new Error('póstur ' + r.status); return r.json();
   },
   drog: () => innra(() => require('./reikningspunktar'), { op: 'stada' }),
-  // Listi draganna (að ofan) sleppir mánuðum sem eru ekki lengur í smíðum eða eru greiddir.
+  // Listi draganna (að ofan) sleppir mánuðum sem eru ekki lengur í smíðum eða eru greiddir. Ógiltur mánuður (void) er ekki frágenginn.
   lokid: async (c) => {
-    const wm = manudur(c.nu, -1), [d, m] = await Promise.all([sb('invoice_drafts?select=worksite_name,work_month&status=not.in.(draft,overdue)&work_month=eq.' + wm), sb('krofur_yfirlit_meta?select=inv_key&paid=is.true&inv_key=like.draftinv%7C*%7C' + wm)]);
+    const wm = manudur(c.nu, -1), [d, m] = await Promise.all([sb('invoice_drafts?select=worksite_name,work_month&status=not.in.(draft,overdue,void)&work_month=eq.' + wm), sb('krofur_yfirlit_meta?select=inv_key&paid=is.true&inv_key=like.draftinv%7C*%7C' + wm)]);
     return [...fylki(d, 'drög').map((x) => ({ ws: x.worksite_name, wm: x.work_month })), ...fylki(m, 'meta').map((x) => ({ ws: x.inv_key.split('|')[1], wm }))];
   },
   skuldir: () => innra(() => require('./debtors')),

@@ -72,6 +72,7 @@ test('mánaðaruppgjör: janúar telst ekki enn, desember sést strax og gamall 
   assert.equal(f([v(true), { ...v(false, '2026-10'), hidden: true }], '2027-01-02').litur, 'graenn', 'falin drög teljast ekki');
   assert.equal(f([{ ...v(false), hidden: true }], '2027-01-02').litur, 'graenn', 'falinn mánuður er afgreiddur, ekki ógerður');
   assert.equal(f([v(true, '2026-11')], '2027-01-20', [{ ws: 'Heklu reitur', wm: '2026-12' }]).litur, 'graenn', 'rukkaður eða greiddur mánuður er farinn úr drögunum');
+  assert.equal(f([v(true, '2026-11')], '2027-01-20', [{ ws: 'Heklu reitur', wm: '2026-12' }]).texti, 'Desember er frágenginn'); assert.equal(f([v(true)], '2027-01-15').texti, 'Desember er sendur');
   assert.equal(f([v(true, '2026-11')], '2027-01-20', [{ ws: 'Annar staður', wm: '2026-12' }, { ws: 'Heklu reitur', wm: '2026-11' }]).litur, 'raudur');
 });
 
@@ -115,9 +116,11 @@ test('vaktin: rauð ábending, þögull innlestur, rofin tenging og vél sem sam
   assert.equal(ljos({ eldklar: keyrt(60) }).innlestur.texti, 'eldklar-pósturinn ekki lesinn í 2 daga');
   assert.equal(ljos({ thunderbird: keyrt(24 * 21 + 1) }).innlestur.texti, 'Thunderbird ekki lesinn í 21 dag');
   const te = (...a) => ljos({ tengingar: tengt(...a) }).tengingar;
-  assert.deepEqual(te(['graent', 'raudt', 'gult']), { litur: 'raudur', n: 2, texti: '1 tenging rofin' }); assert.deepEqual(te(['graent', 'gult']), { litur: 'gulur', n: 1, texti: '1 tengingu þarf að skoða' });
+  assert.deepEqual(te(['graent', 'raudt', 'gult']), { litur: 'raudur', n: 2, texti: '1 tenging rofin, prófað fyrir 24 klst.' }); assert.deepEqual(te(['graent', 'gult']), { litur: 'gulur', n: 1, texti: '1 tengingu þarf að skoða, prófað fyrir 24 klst.' });
   assert.equal(te(['graent']).texti, 'Allar lifandi, prófað fyrir 24 klst.', 'lyklaskráin ræður engu');
   assert.equal(te(['graent'], 8).litur, 'omaelt', 'vikugamalt próf segir ekkert um daginn í dag'); assert.equal(te([]).litur, 'omaelt');
+  const bl = tengt(['graent', 'graent']); bl.services[0].profad = fyrir(90); assert.equal(ljos({ tengingar: bl }).tengingar.litur, 'omaelt', 'eitt nýtt próf gerir hin ekki ný');
+  const cl = tengt(['graent']); cl.services.push({ id: 'claude-status', status: 'raudt', profad: fyrir(0) }); assert.equal(ljos({ tengingar: cl }).tengingar.litur, 'graenn', 'bilun hjá Claude er ekki rofin tenging hjá okkur');
   const v = (i, at, ath) => VELAR.map((vel, k) => ({ vel, at: k === i ? at : fyrir(0, 1), athugasemd: k === 0 ? ath : null }));
   assert.equal(ljos({ velar: v(1, fyrir(0, 30)) }).velar.litur, 'gulur', 'slökkt yfir nótt er ekki bilun');
   assert.equal(ljos({ velar: v(1, fyrir(5)) }).velar.texti, 'Skrifstofutölvan: ekkert lífsmark í 5 daga');
@@ -127,6 +130,7 @@ test('vaktin: rauð ábending, þögull innlestur, rofin tenging og vél sem sam
   assert.equal(ljos({ velar: v(9, null, ss(20)) }).velar.texti, 'Skrifstofutölvan: ekki samstillt í 20 klst.');
   assert.equal(ljos({ velar: v(1, fyrir(0, 10), ss(24 * 20)) }).velar.texti, 'Skrifstofutölvan: ekki samstillt í 20 daga', 'slökkt núna, en var í gangi án þess að samstilla');
   assert.equal(ljos({ velar: v(1, fyrir(0, 20), ss(20.4)) }).velar.litur, 'graenn', 'samstillti rétt áður en slökkt var á henni');
+  const tiu = v(9, null, ss(10)); tiu[0].at = fyrir(0, 10); tiu[1].at = fyrir(0, 10); assert.equal(ljos({ velar: tiu }).velar.texti, 'Allar þrjár með lífsmark', 'enginn hefur sagt frá samstillingu í 10 klst.');
   const thogul = v(9, null, 'MasterCenter: Heimatolva=' + fyrir(0, 40) + ' Skrifstofutolva=' + fyrir(0, 40.2) + ' Afgreidslutolva=' + fyrir(0, 40.3)); thogul[0].at = fyrir(0, 40);
   assert.deepEqual(ljos({ velar: thogul }).velar, { litur: 'gulur', n: 1, texti: 'Heimatölvan: ekkert lífsmark í 40 klst.' }, 'vélin sem segir frá þagnar: hinar eru ekki bilaðar fyrir það');
   assert.equal(ljos({ velar: [] }).velar.litur, 'omaelt');
