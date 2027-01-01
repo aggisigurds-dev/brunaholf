@@ -31,7 +31,7 @@ Undantekning: skref 3 stendur þótt `deploy` setji rýnina á eftir birtingu (r
    `git log --oneline <commit í build.json>..origin/<aðalgrein>`. Sé þar eitthvað sem þú átt ekki og snertir reikninga, kröfur, póst eða
    er merkt óbirt: ekki ýta, nefndu það. 17.11.2026 fór órýnd reikningsbreyting út með birtingu annarrar lotu. Í brunaholf birtir
    `morning-deploy.yml` allt sem er á `main` kl. 06:15 hvort sem það ber `[deploy]` eða ekki: það sem má ekki birtast bíður á grein.
-5. **Sameina.** Taka aðalgreinina inn í greinina, keyra prófin aftur ef eitthvað kom með, og ýta svo á aðalgrein. PR aðeins í kjarna eða sé beðið
+5. **Sameina.** Taka aðalgreinina inn í greinina. Komi eitthvað nýtt með: skref 4 aftur og prófin aftur. Ýta svo á aðalgrein. PR aðeins í kjarna eða sé beðið
    um það. Aldrei `--force` á aðalgrein. Sé önnur birting í gangi: bíða eftir henni.
 6. **Birta.** Eitt commit með `[deploy]` í FYRIRSÖGN. Merkið fer aldrei í commit sem á ekki að birtast.
 7. **Staðfesta.** Bíða þar til `commit` í `build.json` er þitt. Opna síðuna í 1280 og 412 px, sjá breytinguna á réttum stað og lesa console.

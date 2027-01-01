@@ -60,12 +60,22 @@ test('smellur á flís: sé eitthvað hakað velur hann flísina, annars opnar h
   for (const t of ['if (valin.length) takaMed();', 'if (valin.length) { bakki(); $(\'saman\').focus(); return; }', "if (valin.length) $('saman').click();", 'if (!valin.length) { hefja(t); return; }', 'if (autt.length) {']) assert.ok(SIDA.includes(t.replace(/\\'/g, "'")), t);
 });
 
+test('takaMed: öll svör í opnum flísum fylgja, líka þegar þau eru fleiri en eitt (smellurinn kallar aftur í fallið)', () => {
+  const kodi = SIDA.match(/function takaMed\(\) \{[\s\S]*?\n  \}/)[0]; let taka;
+  const fl = ['a', 'b', 'c', ''].map((t) => ({ t, checked: false, opin: true }));
+  const form = (x) => ({ querySelector: () => ({ value: x.t }), closest: () => ({ querySelector: () => x.hak }) });
+  fl.forEach((x) => { x.hak = { get checked() { return x.checked; }, click() { x.checked = !x.checked; x.opin = x.checked; taka(); } }; });
+  taka = new Function('document', kodi + ';return takaMed')({ querySelectorAll: () => fl.filter((x) => !x.checked && x.opin).map(form) });
+  taka(); assert.deepEqual(fl.map((x) => x.checked), [true, true, true, false]);
+});
+
 test('öryggissetningarnar standa í textunum', () => {
   const t = (id) => [...verk, ...D.vidbaetur].find((x) => x.id === id).texti;
   for (const id of ['plan', 'prenta', 'tiltekt', 'tolvan']) assert.match(t(id), /Ég bíð eftir já\.“, ekki á spurningu/, id);
-  assert.match(t('tiltekt'), /eyddu engu fyrr en ég segi já/); assert.match(t('tiltekt'), /AjourRegistrationData/); assert.match(t('profa'), /Setja í reikning/); assert.match(t('orukkad'), /krofur:kanna/); assert.match(t('orukkad'), /ekkert er sent/);
+  assert.match(t('tiltekt'), /eyddu engu fyrr en ég segi já/); assert.match(t('tiltekt'), /AjourRegistrationData/); assert.match(t('profa'), /Setja í reikning/); assert.match(t('orukkad'), /krofur:kanna/); assert.match(t('orukkad'), /krofur:hent, þær á ekki að rukka/); assert.match(t('orukkad'), /ekkert er sent/);
   const b = lesa('.claude/skills/sameina-og-birta/SKILL.md');
-  assert.ok(b.indexOf('**Hvað fer út með þessu?**') < b.indexOf('**Sameina.**') && b.indexOf('**Óháð rýni.**') < b.indexOf('**Birta.**')); assert.match(b, /git revert --no-commit/);
+  const rod = ['**Óháð rýni.**', '**Hvað fer út með þessu?**', '**Sameina.**', '**Birta.**'].map((x) => b.indexOf(x));
+  assert.ok(rod.every((x, i) => x > (i ? rod[i - 1] : 0)), 'skrefin vantar eða eru í rangri röð: ' + rod); assert.match(b, /git revert --no-commit/);
 });
 
 test('hlekkur: of langur texti fer aldrei í slóðina, þá opnast auð lota og textinn er afritaður', () => {

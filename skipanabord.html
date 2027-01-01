@@ -196,7 +196,7 @@
   }
   // Svar sem búið er að skrifa í opna flís sem er ekki hökuð á að fylgja þeim sem eru það: annars yrði það þegjandi eftir.
   function takaMed() {
-    [].forEach.call(document.querySelectorAll('.verk:not(.valid) form:not([hidden])'), function (f) { if (f.querySelector('input').value.trim()) f.closest('.verk').querySelector('.hak input').click(); });
+    [].forEach.call(document.querySelectorAll('.verk:not(.valid) form:not([hidden])'), function (f) { var h = f.closest('.verk').querySelector('.hak input'); if (!h.checked && f.querySelector('input').value.trim()) h.click(); });   // smellurinn kallar aftur hingað
   }
   var kassi = function (id) { return document.querySelector('.verk[data-id="' + id + '"]'); };
   var svar = function (id) { if (verk[id].svar) return verk[id].svar; var f = kassi(id).querySelector('form'); return f ? f.querySelector('input').value.trim() : ''; };
