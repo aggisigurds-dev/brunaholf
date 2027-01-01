@@ -637,21 +637,29 @@
   ['pointerover','pointerout','focusin','focusout'].forEach(function (t) { hlusta(t,benda); });
   // Virðum minni hreyfingu í stýrikerfinu. Spilunarhnappurinn er samt
   // alltaf sýnilegur, svo notandinn geti valið hreyfingu á þessu borði.
-  var minniHreyfing = matchMedia('(prefers-reduced-motion: reduce)'), handvalinHreyfing = false;
+  var minniHreyfing = matchMedia('(prefers-reduced-motion: reduce)');
+  var hreyfiVal = new URLSearchParams(location.search).get('hreyfing');
+  var handvalinHreyfing = hreyfiVal === '1' || hreyfiVal === '0';
   function stillaHreyfingu(hle) {
     document.documentElement.classList.toggle('hle', hle);
     var b = $('hle');
     b.setAttribute('aria-pressed', String(hle));
     b.title = hle ? 'Kveikja á hreyfingu' : 'Stöðva hreyfingu';
   }
-  stillaHreyfingu(minniHreyfing.matches);
+  if (handvalinHreyfing) document.documentElement.classList.add('hreyfing-valin');
+  stillaHreyfingu(handvalinHreyfing ? hreyfiVal === '0' : minniHreyfing.matches);
   if (minniHreyfing.addEventListener) minniHreyfing.addEventListener('change', function (ev) {
     if (!handvalinHreyfing) stillaHreyfingu(ev.matches);
   });
   $('hle').addEventListener('click', function () {
     handvalinHreyfing = true;
     document.documentElement.classList.add('hreyfing-valin');
-    stillaHreyfingu(!document.documentElement.classList.contains('hle'));
+    var hle = !document.documentElement.classList.contains('hle');
+    stillaHreyfingu(hle);
+    // Valið fylgir slóð borðsins við endurhleðslu og bókamerki.
+    var slod = new URL(location.href);
+    slod.searchParams.set('hreyfing', hle ? '0' : '1');
+    if (/^https?:$/.test(slod.protocol)) history.replaceState(history.state, '', slod);
   });
   // Lína frá hverju völdu verki að striki þess. Neðri röð fær ytri braut í bilinu, þá krossast engar tvær.
   function linur() {
