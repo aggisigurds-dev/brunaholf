@@ -72,7 +72,7 @@ function samstilling(velar) {
 // id verks á borðinu → { tharf: heimildirnar, vaegi: hve ofarlega í „Mælt með“, f: (gögn, nú) → { l: 0–3, n, t, svar? } }
 // svar = það sem fer í reit verksins (spurt) þegar það er opnað af ráðleggingunni.
 const LJOS = {
-  nlsh: { tharf: ['drog', 'lokid'], vaegi: 8, f: (g, nu) => manadarverk(g.drog, g.lokid, /land+s+p/i, nu) },
+  nlsh: { tharf: ['drog', 'lokid'], vaegi: 8, f: (g, nu) => manadarverk(g.drog, g.lokid, /landss?p/i, nu) },
   heklureitur: { tharf: ['drog', 'lokid'], vaegi: 8, f: (g, nu) => manadarverk(g.drog, g.lokid, /heklu/i, nu) },
   reikningar: { tharf: ['drog', 'krafaSl'], vaegi: 10, f: (g, nu) => {
     const bh = osend(g.drog, nu), sl = fylki(g.krafaSl, 'krafaSl').filter((r) => !r.i_bid), n = bh.length + sl.length;
