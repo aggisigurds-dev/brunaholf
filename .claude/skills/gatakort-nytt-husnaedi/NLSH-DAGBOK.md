@@ -1595,3 +1595,14 @@ Agnar: „Geymum þetta bara í bili. Geturðu reynt að koma skýrslunni saman.
   `_vinnuskjol/nlsh-4h-stadfesting-20261208/` (PNG per teikning + sameinuð PDF). Ekkert `--write`, engri skráningu breytt.
   Prenta-síðan (`/kjarni/skraning/prenta?verk=4&teikning=10&stada=done`, og `teikning=17`) er vafra-prent valkostur; hún les
   deiliteikninguna sjálfa (ekki yfirlit 6), sömu hnit.
+
+## Myndgreining á flokkum (31.12.2026) — sýnin `v_nlsh_rangir_flokkar`
+- **Beiðni Agnars:** „kallað á Jackie Chan agent og gert myndgreiningu eða lagnagreiningu, hvort eitthvað sé í vitlausum flokki", og
+  01.01.2027: „skrá þetta allt vel niður svo ég geti beðið Jackie Chan um listann síðar".
+- **Aðferðin sem virkaði:** (1) samanburðarblöð per flokk úr `skr_myndir`, 40 göt í slembiúrtaki og svo öll göt með mynd; (2) leit að málum og
+  efnisorðum í lýsingu („skúffa", „660*410", „28 mm"); (3) tvær skráningar við sama gat með ólíka stærð, bornar við teiknaða breidd; (4) aðeins
+  það sem sést á mynd eða stendur í texta er „viss". Ein mynd dugir ekki alltaf: #12538 sást aðeins á mynd 2 og 3.
+- **Það sem myndir geta ekki:** stærð röra sést nær aldrei, svo röng stærð í stáli og plasti er ómæld. Netklæddir stokkar fela lögunina.
+- **Algengustu villurnar:** kantaðir stokkar skráðir á Loft Ø eða Raf raufar í stað Raufa í metrum; hvítt PEX á stáli eða Plasti 35-50.
+- **Myndirnar** koma nú sjálfkrafa með innflutningnum (kjarni PR #428); fyrir 31.12.2026 vantaði allar eftir 12.11.
+- Listinn sjálfur er í gagnagrunninum (`sql/2027-01-01_nlsh_flokkayfirferd.sql`), ekki hér: repóið er opið.
