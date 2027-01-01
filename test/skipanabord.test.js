@@ -201,3 +201,39 @@ test('spurningin er sýnilegt merki reitsins, ekki placeholder sem klippist í s
   assert.match(h, /<label for="i-x">Nafn eða &lt;kennitala&gt;<\/label><input id="i-x"/);
   assert.ok(!h.includes('placeholder='));
 });
+
+const G = new Function(SIDA.slice(SIDA.indexOf('/* hreint:'), SIDA.indexOf('/* hreint endar */')) + ';return { serflokkar, gptTexti, lotuSlod };')();
+
+test('ChatGPT-sérverk og samval vísa á sömu verk og rekast ekki á Claude-verk', () => {
+  const ser = G.serflokkar.flatMap(f => f.verk);
+  const ids = new Set(ser.map(v => v.id));
+  assert.equal(ser.length, ids.size);
+  for (const v of ser) {
+    assert.match(v.id, /^gpt-[a-z0-9-]+$/);
+    assert.ok(v.heiti && v.undir && v.texti && v.ser && !verk.some(x => x.id === v.id));
+  }
+  const sett = [...SIDA.matchAll(/data-saman="([^"]+)"/g)];
+  assert.ok(sett.length >= 3);
+  for (const s of sett) for (const id of s[1].split(' ')) assert.ok(ids.has('gpt-' + id));
+});
+
+test('ChatGPT fær heildarlýsingu, innslátt og valdar viðbætur í réttri röð', () => {
+  const v = G.serflokkar[0].verk[0];
+  const t = G.gptTexti([{verk:v}, {verk:verk.find(x => x.id === 'svara'), svar:'$& og ·'}], 'Athugasemd', D.vidbaetur.filter(x => x.id === 'mynd'));
+  assert.ok(t.includes(v.texti) && t.indexOf(v.heiti) < t.indexOf('$& og ·') && t.indexOf('$& og ·') < t.indexOf('Athugasemd'));
+  assert.match(t, /Senda mér skjámynd/);
+  assert.doesNotMatch(t, /\/skipanabord|\/svara-posti|\{x\}|Birta þegar/);
+});
+
+test('ChatGPT-póstverk flytur aðeins númer, aldrei nafn eða efni', () => {
+  const v = H.postverk({id:42, fra:'LEYNINAFN', efni:'LEYNIEFNI', heiti:'Yfirlit'}, verk.find(x => x.id === 'svara'));
+  const t = G.gptTexti([{verk:v, svar:v.svar}], '', []);
+  assert.match(t, /nr\. 42/);
+  assert.doesNotMatch(t, /LEYNINAFN|LEYNIEFNI/);
+});
+
+test('ChatGPT tekur nýtt spjall eða beina HTTPS-lotuslóð án fyrirspurnar og deilitengla', () => {
+  assert.equal(G.lotuSlod(''), 'https://chatgpt.com/');
+  for (const slod of ['https://chatgpt.com/c/abc-123', 'https://chatgpt.com/g/g-prufa/c/xyz']) assert.equal(G.lotuSlod(slod), slod);
+  for (const slod of ['http://chatgpt.com/c/x','https://chatgpt.com.evil/c/x','https://chatgpt.com/share/x','https://chatgpt.com/c/x?q=privat','javascript:alert(1)']) assert.equal(G.lotuSlod(slod), '');
+});
