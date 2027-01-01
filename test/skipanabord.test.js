@@ -36,7 +36,7 @@ test('viðbætur: einkvæmt id, og hver „med“ á verki vísar í viðbót se
 });
 
 // Hreinu föllin eru keyrð úr síðunni sjálfri, ekki afrit af þeim.
-const H = new Function('SLOD', 'HAMARK', SIDA.slice(SIDA.indexOf('/* hreint:'), SIDA.indexOf('/* hreint endar */')) + ';return { hlekkur, fylla, hreinsaSvar, skipun, fjoldi, postverk, smellur, flisHtml };')('claude://code/new', HAMARK);
+const H = new Function('SLOD', 'HAMARK', SIDA.slice(SIDA.indexOf('/* hreint:'), SIDA.indexOf('/* hreint endar */')) + ';return { hlekkur, fylla, hreinsaSvar, skipun, fjoldi, postverk, smellur, flisHtml, skipta, geislar };')('claude://code/new', HAMARK);
 const v = (id) => verk.find((x) => x.id === id);
 
 test('skipunin: öll valin verk, svör og viðbætur, í röðinni sem hakað var', () => {
@@ -157,4 +157,41 @@ test('Landspítalaskipunin vísar á mánaðarlokin og mánaðarlokin enda á Pa
   assert.match(lesa('.claude/skills/landsspitalinn/SKILL.md'), /gata-manadarlok\/SKILL\.md` frá upphafi/);
   const g = lesa('.claude/skills/gata-manadarlok/SKILL.md');
   assert.match(g, /## Síðasta skrefið: í Payday/); assert.match(g, /retention_pct/); assert.match(g, /gjalddagi_dagur/); assert.match(g, /\*\*Agnar ýtir\.\*\*/);
+});
+
+test('flokkarnir skiptast í tvo jafna dálka: hver flokkur einu sinni og upphafleg röð í hvorum dálki', () => {
+  const n = D.bord.map((h) => h.verk.length), d = H.skipta(n);
+  assert.deepEqual(d.flat().sort((a, b) => a - b), n.map((_, i) => i));
+  for (const l of d) assert.deepEqual(l, [...l].sort((a, b) => a - b));
+  const summa = d.map((l) => l.reduce((a, i) => a + n[i], 0));
+  assert.ok(Math.abs(summa[0] - summa[1]) <= Math.min(...n), 'dálkarnir eru ójafnir: ' + summa);
+  assert.deepEqual(H.skipta([3]), [[0], []]);
+  assert.deepEqual(H.skipta([]), [[], []]);
+});
+
+test('hringurinn: eitt strik á verk, strikin fylla hringinn og skarast ekki; vinstri dálkur vinstra megin, pósturinn neðst', () => {
+  for (const [vi, ha, po] of [[14, 16, 0], [14, 16, 3], [14, 16, 20], [1, 1, 1]]) {
+    const g = H.geislar(vi, ha, po);
+    assert.equal(g.length, vi + ha + po);
+    assert.ok(Math.abs(g.reduce((a, x) => a + x[1], 0) - 360) < 1e-6);
+    const r = [...g].sort((a, b) => a[0] - b[0]);
+    for (let i = 1; i < r.length; i++) assert.ok(r[i][0] - r[i][1] / 2 >= r[i - 1][0] + r[i - 1][1] / 2 - 1e-6, 'strik skarast');
+    for (const x of g.slice(0, vi)) assert.ok(x[0] > 180 && x[0] < 360);
+    for (const x of g.slice(vi, vi + ha)) assert.ok(x[0] > 0 && x[0] < 180);
+    for (const x of g.slice(vi + ha)) assert.ok(Math.abs(x[0] - 180) < 45);
+  }
+});
+
+test('heiti flokks kemst fyrir á flipa í síma (þrír í röð á 360 px)', () => {
+  for (const h of D.bord) assert.ok((h.stutt || h.heiti).length <= 11, h.heiti + ': vantar „stutt“');
+});
+
+test('textalitir Agentanetsins lesast: a.m.k. 4,5:1 á öllum flötum borðsins, og enginn ljómi á texta', () => {
+  const litur = (n) => (SIDA.match(new RegExp('--' + n + ':(#[0-9a-f]{6})')) || [])[1];
+  const L = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i], 0);
+  for (const t of ['ink', 'ink2', 'muted', 'acc', 'acc-hi', 'warn', 'bad']) for (const b of ['spjald', 'reitur', 'valid']) {
+    const k = [L(litur(t)), L(litur(b))].sort((x, y) => y - x);
+    assert.ok((k[0] + 0.05) / (k[1] + 0.05) >= 4.5, t + ' á ' + b);
+  }
+  assert.ok(!SIDA.includes('text-shadow'));
 });

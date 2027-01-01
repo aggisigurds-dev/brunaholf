@@ -5,92 +5,159 @@
 <script src="/js/islenskt-snid.js?v=20261224s"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Skipanaborð — Brunahólf</title>
-<meta name="theme-color" content="#f4f1ea">
-<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#061a2a">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap">
 <!-- 01.01.2027 (Agnar: „I kind of want some more comfortable command board to do different tasks“): einn takki á verk.
      Verkin búa í data/claude-skipanir.json (bord), sömu skrá og Claude-skipanir í Jarvis; uppáhaldið er sama stjarnan (Vidmot).
      Takkinn opnar nýja lotu í Claude-forritinu með textann tilbúinn (claude://code/new?q=, tölvur og símaforritin). Ekkert sendist sjálft.
      Á snertiskjá er textinn líka afritaður, og „Opna í vafra“ er varaleið ef forritið svarar ekki. Síðan skrifar ekkert neins staðar.
      Hakið (sama dag, „geta hakað við nokkur svipuð atriði til að keyra í sama session“): valin verk + viðbætur verða að EINNI stuttri
      skipun, /skipanabord <id> · <id>, sem sækir textana sjálf. Hlekkurinn er því stuttur; verði hann samt of langur er textinn afritaður í staðinn, sjá HAMARK.
-     Beiðnir úr pósti (sama dag): /api/skipanabord-postur les Anastasiu með köku þess sem er innskráður. Án innskráningar sést ekkert nafn hér. -->
+     Beiðnir úr pósti (sama dag): /api/skipanabord-postur les Anastasiu með köku þess sem er innskráður. Án innskráningar sést ekkert nafn hér.
+     Útlitið er Agentanetið (sama dag, Agnar valdi mockup B): litirnir eru úr css/agentanet.css, en án ljóma á texta (13.12.2026: „hálf erfitt að lesa“).
+     Hringurinn hefur eitt strik á verk. ≥1180 px: dálkur, miðja, dálkur og lína frá völdu verki í hringinn. Mjórra: bakkinn fastur neðst. ≤700 px: flokkarnir eru flipar. -->
 <style>
-  :root{color-scheme:only light;--bg:#f4f1ea;--card:#fff;--ink:#161513;--muted:#5f594e;--line:#d9d3c6;--edge:#c9c2b3;--gull:#7a5912;--gull-ljos:#fbf3dc;--ok:#1f6b3a}
+  :root{color-scheme:dark;--spjald:#030d19;--reitur:#061827;--valid:#0b2b3f;--brun:#3d7ea3;--lina:rgba(79,216,255,.16);--acc:#4fd8ff;--acc-hi:#bff2ff;--ink:#f1f8fb;--ink2:#d6e3ea;--muted:#a9bfcb;--warn:#f5c542;--bad:#ff9dab;--ok:#3fe0a0;--ok-hi:#8af5c9;
+    --rammi:linear-gradient(135deg,#1c4a66 0%,#3d7ea3 22%,#0b2435 48%,#2a6587 72%,#0e2d42 100%);--bh:0px}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  main{max-width:1120px;margin:0 auto;padding:14px 14px 96px}
-  main.med-bakka{padding-bottom:230px}html:has(main.med-bakka){scroll-padding-bottom:240px}
-  header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-bottom:10px}
-  h1{font-size:20px;margin:0}
-  header p{margin:0;color:var(--muted);font-size:13.5px}
-  h2{font-size:14px;margin:18px 0 7px;color:var(--gull);scroll-margin-top:8px}
-  h2 a{color:inherit}
-  h2 small{font-weight:400;color:var(--muted);font-size:13px}
-  nav{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:6px}nav a{color:var(--gull);font-size:13.5px;padding:12px 0}nav:empty{display:none}
-  .frjalst{display:flex;gap:8px}
-  input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--edge);border-radius:8px;padding:0 12px;min-height:46px}
-  input::placeholder{color:#656056}
-  button,a.t{font:inherit;color:inherit}
-  .gera{flex:none;min-height:46px;padding:0 18px;border:1px solid var(--ink);border-radius:8px;background:var(--ink);color:#fff;font-weight:600;cursor:pointer}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
-  .verk{display:flex;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-  .verk:hover{border-color:var(--gull)}
-  .verk.valid{border-color:var(--gull);background:var(--gull-ljos)}
-  .hak{flex:none;width:44px;display:grid;place-items:center;cursor:pointer}
-  .hak input{flex:none;width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:var(--gull);cursor:pointer}
-  .adal{flex:1;min-width:0;min-height:62px;text-align:left;border:0;background:none;padding:9px 12px 9px 0;cursor:pointer}
-  .valid form .gera{display:none}
-  .adal b{display:block;font-size:15px}
-  .adal span{display:block;color:var(--muted);font-size:13px}
-  .afr{flex:none;width:48px;border:0;border-left:1px solid var(--line);background:none;color:var(--muted);cursor:pointer;display:grid;place-items:center}
-  .afr:hover{background:var(--gull-ljos);color:var(--ink)}
-  .afr svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-  .verk form{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--gull-ljos)}
+  [hidden]{display:none!important}
+  html{background:#02070d;scroll-padding-bottom:calc(var(--bh) + 16px)}
+  body{margin:0;min-height:100vh;color:var(--ink2);font:500 16px/1.2 Rajdhani,"Segoe UI",system-ui,sans-serif;
+    background:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px) 0 0/40px 40px,radial-gradient(ellipse at 50% 0,#061a2a 0,#02090f 620px,#02070d 1100px)}
+  body::before{content:"";display:block;height:3px;background:linear-gradient(90deg,transparent,var(--acc),var(--acc-hi),var(--acc),transparent)}
+  button,input,a.t{font:inherit;color:inherit}button{margin:0;cursor:pointer}
+  svg.t{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  :focus-visible{outline:2px solid var(--acc-hi);outline-offset:-2px}
+  main{position:relative;max-width:1480px;margin:0 auto;padding:0 20px calc(20px + var(--bh))}
+  header{display:flex;align-items:center;gap:6px 22px;padding:12px 0}
+  h1{margin:0;color:var(--acc-hi);font-size:27px;line-height:32px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+  header p{flex:1;margin:0;color:var(--muted);font-size:16px;line-height:20px}
+  .tk{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--brun);background:var(--reitur);color:var(--ink2);font-size:16px;line-height:19px;font-weight:600;text-decoration:none}
+  .tk[aria-pressed=true]{background:var(--valid);border-color:var(--acc);color:var(--acc-hi)}
+  .gera{flex:none;min-height:50px;padding:0 18px;border:1px solid var(--ok);background:linear-gradient(180deg,var(--ok-hi),var(--ok));color:#022417;font-size:18px;font-weight:700}
+  
+  input{min-width:0;font-size:17px;color:var(--ink);background:#02070d;border:1px solid var(--brun);border-radius:0;padding:0 12px;min-height:48px}
+  input::placeholder{color:var(--muted);opacity:1}
+  .pnl{position:relative;border:2px solid transparent;background:linear-gradient(var(--spjald),var(--spjald)) padding-box,var(--rammi) border-box;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+  .ttl{display:flex;align-items:center;gap:10px;margin:0;padding:9px 14px 8px;border-bottom:1px solid rgba(79,216,255,.28);color:var(--acc);font-size:16px;line-height:20px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+  .ttl::before{content:"";flex:none;width:7px;height:7px;background:var(--acc);transform:rotate(45deg)}
+  .ttl small{margin-left:auto;color:var(--acc-hi);font-size:15px;font-weight:700;letter-spacing:0;text-transform:none}
+  #opin .ttl small{color:var(--muted);font-weight:500}
+  .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  /* verk */
+  .verk{display:flex;flex-wrap:wrap;min-height:50px}
+  .verk+.verk{border-top:1px solid var(--lina)}
+  .verk.valid{background:var(--valid)}
+  .hak{flex:none;width:46px;display:grid;place-items:center;cursor:pointer}
+  .hak input{appearance:none;-webkit-appearance:none;width:22px;height:22px;min-height:0;margin:0;padding:0;border:1.5px solid #5f93ad;cursor:pointer}
+  .hak input:checked{border-color:var(--acc-hi);background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2303202f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/17px no-repeat}
+  .hak input:focus-visible{outline-offset:2px}
+  .adal{flex:1;min-width:0;min-height:50px;padding:5px 4px 5px 0;border:0;background:none;text-align:left}
+  .adal b{display:block;color:var(--ink);font-size:17px;line-height:20px;font-weight:700;overflow-wrap:anywhere}.valid .adal b{color:var(--acc-hi)}
+  .adal span{display:block;color:var(--muted);font-size:15px;line-height:18px;overflow-wrap:anywhere}
+  .afr{flex:none;width:44px;padding:0;border:0;background:none;color:#8fb4c8;display:grid;place-items:center}
+  .verk form{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:8px;padding:2px 12px 12px 46px}
   .verk form input{flex:1 1 160px}
-  .verk form[hidden]{display:none}
-  /* Póstlínan hefur fasta hæð frá byrjun, svo verkin fyrir neðan færist ekki undan fingri þegar pósturinn berst. */
-  .post{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;min-height:46px;color:var(--muted);font-size:13.5px}.post a{color:var(--gull);padding:12px 0}
-  .post .flis{min-height:44px;border-color:var(--gull);font-weight:600;color:var(--ink)}#postur .grid{margin-top:8px}#postur .grid[hidden]{display:none}
-  .villa{flex:1 0 100%;margin:0;color:#9b2414;font-size:13px}.villa:empty{display:none}
-  .simi .afr{display:none}
-  .flisar{display:flex;flex-wrap:wrap;gap:6px}
-  .flis{min-height:36px;padding:4px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:13.5px;overflow-wrap:anywhere;text-align:left}
-  .flis:hover{border-color:var(--gull)}
-  .flis[aria-pressed=true]{background:var(--gull);border-color:var(--gull);color:#fff}
-  .flis small{display:block;color:var(--muted);font-size:12.5px}
-  @media (pointer:coarse){.flis{min-height:44px}}
-  .nedst{margin-top:20px;color:var(--muted);font-size:13.5px}.nedst a{color:var(--gull);display:inline-block;padding:12px 0}
-  :focus-visible{outline:2px solid var(--gull);outline-offset:2px}
-  #nedri{position:fixed;left:0;right:0;bottom:0;pointer-events:none}
-  #nedri>*{pointer-events:auto}
-  #sk{margin:0 auto 12px;width:calc(100% - 24px);max-width:620px;background:var(--ink);color:#fff;border-radius:10px;padding:12px 14px;display:flex;gap:12px;align-items:center}
-  #bakki{background:var(--card);border-top:1px solid var(--edge);box-shadow:0 -4px 16px rgba(22,21,19,.1);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
-  #bakki[hidden]{display:none}
-  .bk{max-width:1092px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-  .bk p{flex:1 1 220px;min-width:0;margin:0;font-size:14px}.bk p b{display:block}.bk p span{display:block;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .bk .flisar{flex:1 0 100%;order:-1}
-  .hreinsa{flex:none;min-height:46px;padding:0 10px;border:0;background:none;color:var(--gull);cursor:pointer;text-decoration:underline}
-  @media (max-width:600px){.bk .flisar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px 2px}.bk .flis{flex:none}.bk p{flex-basis:100%}.bk .gera{flex:1}}
-  #sk[hidden]{display:none}
-  #sk div{flex:1;min-width:0;font-size:14px}#sk code{display:block;margin-top:2px;color:#d9d3c6;font:12.5px/1.4 ui-monospace,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  #sk a{flex:none;color:#161513;background:#f5d76e;border-radius:8px;padding:11px 14px;text-decoration:none;font-weight:600}
-  #sk a[hidden]{display:none}
+  .valid form .gera{display:none}
+  .villa{flex:1 0 100%;margin:0;color:var(--bad);font-size:15px}.villa:empty{display:none}
+  .bod{margin:0;padding:14px;color:var(--muted)}
+  /* miðjan: hringur, frjálst verk og póstur, bakki */
+  #midja{display:flex;flex-direction:column;gap:14px;margin-bottom:14px}
+  .hr{position:relative}.hr svg{display:block;width:100%;height:100%}
+  .hr div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:18px;line-height:22px;font-weight:600}
+  .hr b{color:var(--ink);font-size:84px;line-height:76px;font-weight:700}.hr i{font-style:normal;color:var(--ink);font-size:22px;line-height:28px;font-weight:700}
+  #hr-s{width:264px;height:264px;margin:0 auto;display:none}
+  #hr-l{width:102px;height:102px}#hr-l b{font-size:40px;line-height:40px}#hr-l span{display:none}
+  #inn{padding:12px;display:flex;flex-direction:column;gap:8px}
+  .frjalst{display:flex;gap:8px}.frjalst input{flex:1}
+  /* Póstlínan hefur fasta hæð frá byrjun, svo ekkert færist undan fingri þegar pósturinn berst. */
+  .post{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:48px;color:var(--muted)}
+  .post a:not(.tk){color:var(--acc);padding:12px 0}
+  .post .tk{flex:1 1 0;min-height:48px;padding:0 8px;white-space:nowrap}.post .tk b{color:var(--acc-hi);font-size:23px;font-weight:700}
+  #post-t{border-color:var(--warn)}#post-t b{color:var(--warn)}#post-t[aria-expanded=true]{background:var(--valid)}
+  #post-t svg{width:15px;height:15px;transition:transform .15s}#post-t[aria-expanded=true] svg{transform:rotate(180deg)}
+  #post-g{margin-top:8px;border:1px solid rgba(79,216,255,.28)}
+  .flisar{display:flex;flex-wrap:wrap;gap:8px}
+  .flisar .tk{padding:4px 12px;text-align:left;overflow-wrap:anywhere}.flisar .tk svg{width:15px;height:15px;stroke-width:3}
+  #valin{list-style:none;margin:0;padding:0;display:none;flex-direction:column;gap:6px}
+  #valin li{flex:none;display:flex;align-items:center;min-height:46px;border:1px solid var(--acc);background:var(--valid);color:var(--acc-hi);font-size:17px;line-height:20px;font-weight:700}
+  #valin span{flex:1;min-width:0;padding:4px 0 4px 12px;overflow-wrap:anywhere}
+  #valin button{flex:none;align-self:stretch;width:44px;padding:0;border:0;background:none;color:var(--acc-hi);display:grid;place-items:center}
+  .bk-t{display:flex;flex-wrap:wrap;gap:8px}.bk-t .gera{flex:1}
+  #bk-nofn{margin:0;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #stokk{display:none}
+  .dalkur{display:flex;flex-direction:column;gap:14px;min-width:0}
+  #opin,main>#uppah{margin-top:14px}
+  #i-lotu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #i-lotu button{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 13px 9px 14px;border:0;background:none;color:#8fb4c8;text-align:left}
+  #i-lotu button+button{border-left:1px solid rgba(79,216,255,.28)}
+  #i-lotu span{flex:1;min-width:0}#i-lotu b{display:block;color:var(--ink);font-size:17px;line-height:20px;font-weight:700}#i-lotu small{display:block;color:var(--muted);font-size:15px;line-height:17px}
+  #flisar{padding:12px}
+  #linur{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+  #linur path{fill:none;stroke:var(--acc);stroke-width:2}#linur circle{fill:var(--acc-hi)}
+  #sk{position:fixed;z-index:6;left:12px;right:12px;bottom:calc(12px + var(--bh));max-width:620px;margin:0 auto;display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--acc);background:#04121f;color:var(--ink)}
+  #sk div{flex:1;min-width:0}#sk code{display:block;margin-top:2px;color:var(--muted);font:13px/1.4 ui-monospace,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* Aðeins með mús: í síma héldi takkinn annars lýsingunni eftir snertingu. */
+  @media (hover:hover){.tk:hover{border-color:var(--acc);color:var(--acc-hi)}.gera:hover{background:var(--ok-hi)}.verk:hover{background:#06192a}.afr:hover{color:var(--acc-hi)}#valin button:hover{background:#14405a}#i-lotu button:hover{background:#06192a;color:var(--acc-hi)}}
+  @media (min-width:1180px){
+    main{display:grid;grid-template-columns:minmax(0,1fr) 380px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:26px;align-items:start}
+    header{grid-column:1/-1}main>#uppah{grid-column:1;grid-row:3}
+    #bord{display:contents}#bord>.bod{grid-column:1;grid-row:2}
+    .dalkur:nth-child(1){grid-column:1;grid-row:2/span 3}.dalkur:nth-child(2){grid-column:3;grid-row:2/span 3}
+    #midja{grid-column:2;grid-row:2;margin:0}#opin{grid-column:2;grid-row:3}#i-lotu{display:block}#i-lotu button{width:100%}#i-lotu button+button{border-left:0;border-top:1px solid var(--lina)}
+    #hr-s,#linur{display:block}#hr-l,#vidb-t,#bk-nofn{display:none}
+    /* Takkinn er efst í bakkanum: hann stendur þá kyrr hvað sem mörg verk eru valin, og sést líka á lágum skjá. */
+    #bakki{display:flex;flex-direction:column;gap:12px;padding:12px}
+    #valin{display:flex}#vidb .tk{flex:1 0 auto;text-align:center}
+  }
+  @media (max-width:1179px){
+    #bord{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}#bord>.bod{grid-column:1/-1}
+    #bakki{position:fixed;z-index:3;left:0;right:0;bottom:0;clip-path:none;border:0;border-top:2px solid var(--acc);background:var(--spjald);display:grid;grid-template-columns:102px minmax(0,1fr);gap:8px 12px;align-items:center;padding:10px 20px calc(10px + env(safe-area-inset-bottom))}
+    #hr-l{grid-row:span 3}
+  }
+  @media (min-width:701px) and (max-width:1179px){#vidb-t{display:none}}
+  @media (max-width:700px){
+    main{padding:0 10px calc(12px + var(--bh))}
+    header{padding:5px 0 5px 4px}header p{display:none}h1{flex:1;font-size:22px;letter-spacing:.16em}
+    header .tk{width:44px;padding:0;margin-right:-2px}header .tk span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    #midja{margin-bottom:8px}#inn{padding:0;border:0;background:none;clip-path:none}
+    #stokk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}#stokk .tk{padding:2px 4px;gap:6px}#stokk .tk:last-child:nth-child(3n+1){grid-column:1/-1}
+    #stokk i{min-width:20px;padding:0 5px;background:var(--acc);color:#03202f;font-style:normal;font-size:15px;line-height:20px;font-weight:700;text-align:center}
+    #bord{display:block}.hop:not(.synd){display:none}.hop>.ttl{display:none}
+    #opin,main>#uppah{margin-top:0}#opin.synd .ttl{display:flex}#i-lotu{display:block}#i-lotu button{width:100%}#i-lotu button+button{border-left:0;border-top:1px solid var(--lina)}
+    .verk form{padding-left:12px}
+    #bakki{padding:10px 10px calc(10px + env(safe-area-inset-bottom))}#hr-l{grid-row:auto}#bk-nofn{display:none}
+    #vidb{order:-1;grid-column:1/-1;max-height:40vh;overflow-y:auto}#vidb:not(.opid){display:none}#vidb .tk{flex:1 0 auto;text-align:center}
+    .bk-t .gera{flex:1 0 100%}#vidb-t{flex:1;padding:0 8px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-  <header><h1>Skipanaborð</h1><p>Ýttu á verk og ný lota opnast í Claude með textann tilbúinn. Hakaðu við nokkur til að taka þau saman. Þú ýtir á senda.</p></header>
-  <form class="frjalst" id="frjalst"><input id="annad" aria-label="Annað verk" placeholder="Annað verk: skrifaðu hvað á að gera" autocomplete="off"><button class="gera" type="submit">Hefja</button></form>
-  <section id="opin" hidden><h2>Í lotu sem er þegar opin <small>Ýttu til að afrita, límdu svo í lotuna</small></h2><div class="flisar" id="i-lotu"></div></section>
+  <header><h1>Skipanaborð</h1><p>Ýttu á verk og ný lota opnast í Claude með textann tilbúinn. Hakaðu við nokkur til að taka þau saman. Þú ýtir á senda.</p><a class="tk" href="/jarvis.html#claude-skipanir" title="Allar skipanir, og stjörnur til að velja uppáhald"><svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg><span>Allar skipanir</span></a></header>
+  <div id="midja">
+    <div class="hr" id="hr-s" aria-hidden="true"></div>
+    <section class="pnl" id="inn" aria-label="Annað verk og pósturinn">
+      <form class="frjalst" id="frjalst"><input id="annad" aria-label="Annað verk" placeholder="Annað verk: skrifaðu hvað á að gera" autocomplete="off"><button class="tk" type="submit">Hefja</button></form>
+      <div id="postur" role="group" aria-label="Beiðnir í pósti"><div class="post" id="post-l" aria-live="polite">Sæki póstinn…</div><div id="post-g" hidden></div></div>
+    </section>
+    <section class="pnl" id="bakki" aria-label="Valin verk" hidden>
+      <p class="sr" id="bk-fj" aria-live="polite"></p>
+      <div class="hr" id="hr-l" aria-hidden="true"></div><p id="bk-nofn"></p>
+      <div class="bk-t"><button type="button" class="tk" id="vidb-t" aria-expanded="false" aria-controls="vidb"></button><button type="button" class="tk" id="hreinsa">Hreinsa</button><button type="button" class="gera" id="saman">Opna í einni lotu</button></div>
+      <ul id="valin"></ul><div class="flisar" id="vidb" role="group" aria-label="Viðbætur"></div>
+    </section>
+  </div>
   <nav id="stokk" aria-label="Flokkar"></nav>
-  <div id="bord"><p class="nedst">Sæki verkin…</p></div>
-  <section id="uppah" hidden><h2>Uppáhaldið þitt</h2><div class="flisar" id="flisar"></div></section>
-  <p class="nedst"><a href="/jarvis.html#claude-skipanir">Allar skipanir, og stjörnur til að velja uppáhald</a></p>
+  <div id="bord"><p class="bod">Sæki verkin…</p></div>
+  <section class="hop pnl" id="opin" data-fl="opin" aria-labelledby="h-opin" hidden><h2 class="ttl" id="h-opin">Í opinni lotu <small>Ýttu til að afrita, límdu svo</small></h2><div id="i-lotu"></div></section>
+  <section class="hop pnl" id="uppah" data-fl="uppah" aria-labelledby="h-uppah" hidden><h2 class="ttl" id="h-uppah">Uppáhaldið þitt</h2><div class="flisar" id="flisar"></div></section>
+  <svg id="linur" aria-hidden="true"></svg>
 </main>
-<div id="nedri">
-<div id="sk" role="status" aria-live="polite" hidden><div><span id="sk-t"></span><code id="sk-c"></code></div><a id="sk-a" href="https://claude.ai/code" target="_blank" rel="noopener" hidden>Opna í vafra</a></div>
-<section id="bakki" aria-label="Valin verk" hidden><div class="bk"><div class="flisar" id="vidb" role="group" aria-label="Viðbætur"></div><p><b id="bk-fj" aria-live="polite"></b><span id="bk-nofn"></span></p><button type="button" class="hreinsa" id="hreinsa">Hreinsa</button><button type="button" class="gera" id="saman">Opna í einni lotu</button></div></section>
-</div>
+<div id="sk" role="status" aria-live="polite" hidden><div><span id="sk-t"></span><code id="sk-c"></code></div><a class="tk" id="sk-a" href="https://claude.ai/code" target="_blank" rel="noopener" hidden>Opna í vafra</a></div>
 <script src="/js/vidmot.js?v=1"></script>
 <script>
 (function () {
@@ -98,11 +165,12 @@
   var $ = function (id) { return document.getElementById(id); };
   // Snertiskjár, líka sími í „tölvusýn“ (þar segir userAgent ekki Android): textinn er þá afritaður um leið og Claude er opnað.
   var simi = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (!!window.matchMedia && matchMedia('(pointer:coarse)').matches);
-  var AFR = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+  var AFR = '<svg class="t" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+  var HAK = '<svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', X = '<svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>', NIDUR = '<svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  var breitt = matchMedia('(min-width:1180px)');
   // Chrome á Windows hendir þegjandi hlekk í forrit sem er lengri en 2048 stafir, og íslenskur stafur tekur sex.
   var HAMARK = 1900, SLOD = 'claude://code/new';
-  var verk = {}, vidb = [], valin = [], med = {}, skTimi = null;
-  document.body.classList.toggle('simi', simi);
+  var verk = {}, vidb = [], valin = [], med = {}, skTimi = null, flokkar = [], virkur = 'h0', brast = false, hlidar = [[], [], []];   // hlidar: auðkenni í vinstri dálki, hægri dálki og pósti
 
   function syna(t, c, opna) {
     $('sk-t').textContent = t; $('sk-c').textContent = c; $('sk').hidden = false;
@@ -151,6 +219,20 @@
       (reitur ? '<form id="f-' + id + '" hidden><input aria-label="' + esc(v.spurt) + '" aria-describedby="v-' + id + '" placeholder="' + esc(v.spurt) + '" autocomplete="off"><button class="gera" type="submit">Hefja</button><p class="villa" id="v-' + id + '" aria-live="polite"></p></form>'
         : v.svar ? '' : '<button type="button" class="afr" title="Afrita textann" aria-label="Afrita textann: ' + esc(v.heiti) + '">' + afr + '</button>') + '</div>';
   }
+  // Flokkarnir í tvo dálka, sem jafnasta: lengsti fyrst, alltaf í styttri dálkinn. Skilar röð númera, hver dálkur í upphaflegri röð.
+  function skipta(fjoldar) {
+    var d = [[], []], n = [0, 0];
+    fjoldar.map(function (f, i) { return [f, i]; }).sort(function (a, b) { return b[0] - a[0] || a[1] - b[1]; }).forEach(function (x) { var k = n[1] < n[0] ? 1 : 0; d[k].push(x[1]); n[k] += x[0]; });
+    return d.map(function (l) { return l.sort(function (a, b) { return a - b; }); });
+  }
+  // Miðhorn hvers striks í hringnum (gráður réttsælis frá toppi) og breidd þess: vinstri dálkur niður vinstra megin, hægri hægra megin, pósturinn neðst.
+  function geislar(v, h, p) {
+    var bp = Math.min(p * 12, 90), half = (360 - bp) / 2, ut = [], i;
+    for (i = 0; i < v; i++) ut.push([360 - (i + 0.5) * half / v, half / v]);
+    for (i = 0; i < h; i++) ut.push([(i + 0.5) * half / h, half / h]);
+    for (i = 0; i < p; i++) ut.push([180 + bp / 2 - (i + 0.5) * bp / p, bp / p]);
+    return ut;
+  }
   /* hreint endar */
   function hefja(texti) {
     var h = hlekkur(texti), langur = h.langur;
@@ -164,30 +246,81 @@
   }
   function flis(v, lykill) { verk[lykill] = v; return flisHtml(v, lykill, AFR); }
   function teikna(hopar) {
-    $('stokk').innerHTML = hopar.map(function (h, i) { return '<a href="#h' + i + '">' + esc(h.heiti) + '</a>'; }).join('');
-    $('bord').innerHTML = hopar.map(function (h, i) {
-      return '<h2 id="h' + i + '">' + esc(h.heiti) + '</h2><div class="grid">' + h.verk.map(function (v) { return flis(v, v.id); }).join('') + '</div>';
+    flokkar = hopar.map(function (h, i) { return { id: 'h' + i, heiti: h.heiti, stutt: h.stutt || h.heiti, verk: h.verk.map(function (v) { return v.id; }) }; });
+    $('bord').innerHTML = skipta(hopar.map(function (h) { return h.verk.length; })).map(function (d, k) {
+      hlidar[k] = [].concat.apply([], d.map(function (i) { return flokkar[i].verk; }));
+      return '<div class="dalkur">' + d.map(function (i) {
+        return '<section class="hop pnl" data-fl="h' + i + '" aria-labelledby="h' + i + '"><h2 class="ttl" id="h' + i + '">' + esc(hopar[i].heiti) + '<small></small></h2>' + hopar[i].verk.map(function (v) { return flis(v, v.id); }).join('') + '</section>';
+      }).join('') + '</div>';
+    }).join('');
+    document.querySelector('.dalkur').appendChild($('uppah'));   // uppáhaldið neðst í vinstri dálkinn
+    flipar(); bakki();
+    if (window.ResizeObserver) { var ro = new ResizeObserver(linur); [].forEach.call(document.querySelectorAll('.dalkur, #midja'), function (e) { ro.observe(e); }); }
+  }
+  // Flipar flokkanna sjást aðeins í síma (≤700 px). Flokkur sem er ekki til á síðunni fær engan flipa.
+  function flipar() {
+    var l = flokkar.concat($('opin').hidden ? [] : [{ id: 'opin', stutt: 'Opin lota' }], $('uppah').hidden ? [] : [{ id: 'uppah', stutt: 'Uppáhald' }]);
+    if (!l.length || (!flokkar.length && !brast)) return;   // uppáhaldið berst stundum á undan verkunum og má þá ekki verða fremsti flipinn
+    if (!l.some(function (f) { return f.id === virkur; })) virkur = l[0].id;
+    $('stokk').innerHTML = l.map(function (f) { return '<button type="button" class="tk" data-f="' + f.id + '">' + esc(f.stutt) + '</button>'; }).join('');
+    synaFlokk(virkur); talning();
+  }
+  function synaFlokk(id) {
+    virkur = id;
+    [].forEach.call(document.querySelectorAll('.hop'), function (e) { e.classList.toggle('synd', e.getAttribute('data-fl') === id); });
+    [].forEach.call(document.querySelectorAll('#stokk [data-f]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-f') === id)); });
+  }
+  // Hvað er valið í hverjum flokki: í haus spjaldsins og á flipanum.
+  function talning() {
+    flokkar.forEach(function (f) {
+      var n = f.verk.filter(function (id) { return valin.indexOf(id) >= 0; }).length, h = $(f.id), b = document.querySelector('#stokk [data-f="' + f.id + '"]');
+      if (h) h.querySelector('small').textContent = n ? n + (eintala(n) ? ' valið' : ' valin') : '';
+      if (b) b.innerHTML = esc(f.stutt) + (n ? '<i>' + n + '</i>' : '');
+    });
+  }
+  // Hringurinn: eitt strik á hvert verk sem hægt er að velja, valin verk lýsa. Sami hringur stór í miðjunni og lítill í bakkanum.
+  function hringur(allt) {
+    var P = function (r, a) { a = a * Math.PI / 180; return (100 + r * Math.sin(a)).toFixed(2) + ' ' + (100 - r * Math.cos(a)).toFixed(2); };
+    var ids = [].concat.apply([], hlidar), strik = geislar(hlidar[0].length, hlidar[1].length, hlidar[2].length).map(function (g, i) {
+      var a = g[0] - g[1] * 0.34, b = g[0] + g[1] * 0.34, l = valin.indexOf(ids[i]) >= 0, ut = l ? 97 : 95, inn = l ? 76 : 79;
+      return '<path fill="' + (l ? '#4fd8ff' : '#14405a') + '" d="M' + P(inn, a) + 'L' + P(ut, a) + 'A' + ut + ' ' + ut + ' 0 0 1 ' + P(ut, b) + 'L' + P(inn, b) + 'A' + inn + ' ' + inn + ' 0 0 0 ' + P(inn, a) + 'Z"/>';
+    }).join('');
+    var h = '<svg viewBox="0 0 200 200">' + strik + '<circle cx="100" cy="100" r="69" fill="#04121f" stroke="#2f7099" stroke-width="1.2"/></svg><div>' + (allt ? '<b>' + allt + '</b><span>verk ' + (eintala(allt) ? 'valið' : 'valin') + '</span>' : '<i>Ekkert valið</i><span>Hakaðu við verk</span>') + '</div>';
+    $('hr-s').innerHTML = h; $('hr-l').innerHTML = h;
+  }
+  // Lína frá hverju völdu verki að striki þess. Neðri röð fær ytri braut í bilinu, þá krossast engar tvær.
+  function linur() {
+    var L = $('linur'); if (!breitt.matches || !valin.length) { L.innerHTML = ''; return; }
+    var m = document.querySelector('main').getBoundingClientRect(), r = $('hr-s').getBoundingClientRect(), R = r.width * 0.485, cx = r.left + r.width / 2 - m.left, cy = r.top + r.height / 2 - m.top;
+    var g = geislar(hlidar[0].length, hlidar[1].length, hlidar[2].length);
+    L.innerHTML = [0, 1].map(function (k) {
+      var att = k ? -1 : 1, l = hlidar[k].map(function (id, i) { return { id: id, h: g[(k ? hlidar[0].length : 0) + i][0] * Math.PI / 180 }; }).filter(function (x) { return valin.indexOf(x.id) >= 0; });
+      var bil = l.length > 1 ? Math.min(4, 13 / (l.length - 1)) : 0;
+      return l.map(function (x, n) {
+        var rod = kassi(x.id), q = rod.querySelector('.hak').getBoundingClientRect(), s = rod.closest('.pnl').getBoundingClientRect();
+        var x0 = (k ? s.left : s.right) - m.left + att * 4, y0 = q.top + q.height / 2 - m.top, xb = x0 + att * (5 + n * bil), y1 = cy - R * Math.cos(x.h), x1 = cx + R * Math.sin(x.h), t = Math.min(4, Math.abs(y0 - y1) / 2) * (y1 < y0 ? -1 : 1);
+        return '<path d="M' + [x0, y0].join(' ') + 'H' + (xb - att * Math.abs(t)) + 'L' + xb + ' ' + (y0 + t) + 'V' + (y1 - t) + 'L' + (xb + att * Math.abs(t)) + ' ' + y1 + 'H' + x1 + '"/><circle cx="' + x0 + '" cy="' + y0 + '" r="3.5"/>';
+      }).join('');
     }).join('');
   }
-  // Beiðnir um skjöl sem bíða svars: ein lína efst, flísarnar opnast þegar ýtt er á hana.
+  // Beiðnir um skjöl sem bíða svars: tveir takkar, flísarnar opnast undir þeim.
   function postbeidnir() {
-    if (!verk.svara) return;
-    $('bord').insertAdjacentHTML('afterbegin', '<section id="postur" aria-labelledby="hp"><h2 id="hp">Beiðnir í pósti</h2><div class="post" id="post-l" aria-live="polite">Sæki póstinn…</div><div class="grid" id="post-g" hidden></div></section>');
-    var setja = function (h) { $('post-l').innerHTML = h; }, ana = function (t) { return ' <a href="https://slokkvitaeki.netlify.app/#anastasia">' + t + '</a>'; };
+    if (!verk.svara) { $('postur').hidden = true; return; }
+    var setja = function (h) { $('post-l').innerHTML = h; }, SLOD_A = 'https://slokkvitaeki.netlify.app/#anastasia';
     fetch('/api/skipanabord-postur', { cache: 'no-store' }).then(function (r) {
-      if (r.status === 401) { setja('<a href="/adgangar.html?next=/skipanabord.html">Skráðu þig inn til að sjá þær hér</a>'); return; }
+      if (r.status === 401) { setja('<a href="/adgangar.html?next=/skipanabord.html">Skráðu þig inn til að sjá beiðnir í pósti</a>'); return; }
       if (r.status === 403) { setja('Aðeins stjórnandi sér póstinn hér.'); return; }
       if (!r.ok) throw new Error(r.status);
       return r.json().then(function (j) {
-        var l = j.postar || [], allir = ana('Allir póstar sem bíða: ' + Number(j.alls || 0));
-        if (!l.length) { setja('Engin beiðni um skjal bíður.' + allir); return; }
+        var l = j.postar || [], n = Number(j.alls || 0), allir = '<a class="tk" href="' + SLOD_A + '"><b>' + n + '</b>' + (eintala(n) ? 'póstur bíður' : 'póstar bíða') + '</a>';
+        if (!l.length) { setja('<span>Engin beiðni um skjal bíður.</span>' + allir); return; }
         $('post-g').innerHTML = l.map(function (p) { return flis(postverk(p, verk.svara), 'p' + Number(p.id)); }).join('');
-        setja('<button type="button" class="flis" id="post-t" aria-expanded="false" aria-controls="post-g">Sýna ' + l.length + (eintala(l.length) ? ' beiðni' : ' beiðnir') + ' um skjal</button>' + allir);
-        $('post-t').addEventListener('click', function () {
-          var opid = $('post-g').hidden; $('post-g').hidden = !opid; this.setAttribute('aria-expanded', String(opid)); this.textContent = (opid ? 'Fela' : 'Sýna ' + l.length) + (eintala(l.length) ? ' beiðni' : ' beiðnir') + ' um skjal';
-        });
+        hlidar[2] = l.map(function (p) { return 'p' + Number(p.id); });
+        setja('<button type="button" class="tk" id="post-t" aria-expanded="false" aria-controls="post-g"><b>' + l.length + '</b>' + (eintala(l.length) ? 'beiðni' : 'beiðnir') + ' um skjal' + NIDUR + '</button>' + allir);
+        bakki();
+        $('post-t').addEventListener('click', function () { var opid = $('post-g').hidden; $('post-g').hidden = !opid; this.setAttribute('aria-expanded', String(opid)); });
       });
-    }).catch(function () { setja('Pósturinn náðist ekki núna.' + ana('Opna Anastasiu')); });
+    }).catch(function () { setja('Pósturinn náðist ekki núna. <a href="' + SLOD_A + '">Opna Anastasiu</a>'); });
   }
   function opnaSvar(k, opid) {
     var f = k.querySelector('form'); if (!f) return;
@@ -207,20 +340,28 @@
   function bakki() {
     if (valin.length) takaMed();
     var n = valin.length, annad = $('annad').value.trim();
-    $('bakki').hidden = !n; document.querySelector('main').classList.toggle('med-bakka', !!n);
-    if (!n) { med = {}; return; }
-    var allt = n + (annad ? 1 : 0);
+    var allt = n ? n + (annad ? 1 : 0) : 0;
+    $('bakki').hidden = !n; hringur(allt); talning(); linur();
+    if (!n) { med = {}; vidbOpid(false); return; }
     $('bk-fj').textContent = fjoldi(allt);
-    $('bk-nofn').textContent = valin.map(function (id) { return verk[id].heiti; }).concat(annad ? ['það sem þú skrifaðir efst'] : []).join(' · ');
-    $('vidb').innerHTML = vidb.slice().sort(function (a, b) { return maelt(b.id) - maelt(a.id); }).map(function (m) {
-      return '<button type="button" class="flis" data-v="' + esc(m.id) + '" aria-pressed="' + ertu(m.id) + '" title="' + esc(m.texti) + '">' + esc(m.heiti) + '</button>';
+    $('bk-nofn').textContent = valin.map(function (id) { return verk[id].heiti; }).concat(annad ? ['það sem þú skrifaðir'] : []).join(' · ');
+    $('valin').innerHTML = valin.map(function (id) { return [id, verk[id].heiti]; }).concat(annad ? [['', annad]] : []).map(function (x) {
+      return '<li><span>' + esc(x[1]) + '</span><button type="button" data-af="' + esc(x[0]) + '" aria-label="Taka af: ' + esc(x[1]) + '">' + X + '</button></li>';
     }).join('');
+    $('vidb').innerHTML = vidb.map(function (m) {
+      return '<button type="button" class="tk" data-v="' + esc(m.id) + '" aria-pressed="' + ertu(m.id) + '" title="' + esc(m.texti) + '">' + (ertu(m.id) ? HAK : '') + esc(m.heiti) + '</button>';
+    }).join('');
+    vidbTala();
   }
+  function vidbTala() { $('vidb-t').textContent = 'Viðbætur: ' + vidb.filter(function (m) { return ertu(m.id); }).length + ' af ' + vidb.length; }
+  function vidbOpid(a) { $('vidb').classList.toggle('opid', a); $('vidb-t').setAttribute('aria-expanded', String(a)); }
   function samsetning() {
     return skipun(valin.map(function (id) { return { verk: verk[id], svar: svar(id) }; }), $('annad').value.trim(),
       vidb.filter(function (m) { return ertu(m.id); }).map(function (m) { return m.id; }));
   }
-  $('bord').addEventListener('change', function (ev) {
+  // Flísar eru á tveimur stöðum: verkin á borðinu og beiðnirnar undir póstinum. Sömu hlustarar á báðum.
+  function hlusta(teg, f) { [$('bord'), $('postur')].forEach(function (e) { e.addEventListener(teg, f); }); }
+  hlusta('change', function (ev) {
     if (ev.target.type !== 'checkbox') return;
     var k = ev.target.closest('.verk'), id = k.getAttribute('data-id'), a = ev.target.checked;
     valin = valin.filter(function (x) { return x !== id; }).concat(a ? [id] : []);
@@ -229,8 +370,15 @@
   });
   $('vidb').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-v]'); if (!b) return; var id = b.getAttribute('data-v');
-    med[id] = !ertu(id); b.setAttribute('aria-pressed', String(med[id]));
+    med[id] = !ertu(id); b.setAttribute('aria-pressed', String(med[id])); b.innerHTML = (med[id] ? HAK : '') + esc(b.textContent); vidbTala();
   });
+  $('vidb-t').addEventListener('click', function () { vidbOpid(!$('vidb').classList.contains('opid')); });
+  $('valin').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-af]'); if (!b) return; var id = b.getAttribute('data-af');
+    if (id) kassi(id).querySelector('.hak input').click(); else { $('annad').value = ''; bakki(); }
+    var naest = $('valin').querySelector('button'); (valin.length && naest ? naest : $('annad')).focus({ preventScroll: true });
+  });
+  $('stokk').addEventListener('click', function (ev) { var b = ev.target.closest('[data-f]'); if (b) synaFlokk(b.getAttribute('data-f')); });
   $('hreinsa').addEventListener('click', function () {
     valin.forEach(function (id) { var k = kassi(id); k.classList.remove('valid'); k.querySelector('.hak input').checked = false; opnaSvar(k, false);
       var f = k.querySelector('form'); if (f) { f.reset(); f.querySelector('.villa').textContent = ''; } });
@@ -239,11 +387,11 @@
   $('saman').addEventListener('click', function () {
     var autt = valin.filter(function (id) { return verk[id].spurt && !svar(id); });
     autt.forEach(function (id) { kassi(id).querySelector('.villa').textContent = vantar(verk[id]); });
-    if (autt.length) { var k = kassi(autt[0]); opnaSvar(k, true); k.querySelector('form input').focus({ preventScroll: true }); k.scrollIntoView({ block: 'center' }); return; }
+    if (autt.length) { var k = kassi(autt[0]), hop = k.closest('.hop'); if (hop) synaFlokk(hop.getAttribute('data-fl')); opnaSvar(k, true); k.querySelector('form input').focus({ preventScroll: true }); k.scrollIntoView({ block: 'center' }); return; }
     hefja(samsetning());
   });
   $('annad').addEventListener('input', bakki);
-  $('bord').addEventListener('click', function (ev) {
+  hlusta('click', function (ev) {
     var b = ev.target.closest('button'), k = ev.target.closest('.verk'); if (!b || !k || b.type === 'submit') return;
     var v = verk[k.getAttribute('data-id')];
     if (b.classList.contains('afr')) { afrita(v.texti); return; }
@@ -252,7 +400,7 @@
     else if (g === 'opna') hefja(v.svar ? fylla(v, v.svar) : v.texti);
     else opnaSvar(k, k.querySelector('form').hidden);
   });
-  $('bord').addEventListener('submit', function (ev) {
+  hlusta('submit', function (ev) {
     ev.preventDefault();
     var k = ev.target.closest('.verk'), v = verk[k.getAttribute('data-id')], i = ev.target.querySelector('input'), x = i.value.trim();
     ev.target.querySelector('.villa').textContent = x ? '' : vantar(v);
@@ -260,7 +408,7 @@
     if (valin.length) { bakki(); $('saman').focus(); return; }   // eitthvað hakað: svarið fer með hinum verkunum (takaMed hakar við þessa flís)
     hefja(fylla(v, x));
   });
-  $('bord').addEventListener('input', function (ev) { var f = ev.target.closest('form'); if (f) { f.querySelector('.villa').textContent = ''; if (valin.length) bakki(); } });
+  hlusta('input', function (ev) { var f = ev.target.closest('form'); if (f) { f.querySelector('.villa').textContent = ''; if (valin.length) bakki(); } });
   $('frjalst').addEventListener('submit', function (ev) { ev.preventDefault(); var x = $('annad').value.trim(); if (valin.length) $('saman').click(); else if (x) hefja(x); else $('annad').focus(); });
 
   // Uppáhald: sömu stjörnur og í Claude-skipunum (lykill claude_skipanir_fav.<id>). Lesið eingöngu.
@@ -270,8 +418,9 @@
     $('uppah').hidden = !ids.length;
     $('flisar').innerHTML = ids.map(function (id) {
       var ag = id.indexOf('agent:') === 0 ? id.slice(6) : '', t = ag ? 'Notaðu ' + ag + ': ' : id.split('<')[0];
-      return '<button type="button" class="flis" data-t="' + esc(t) + '">' + esc(ag || id) + '</button>';
+      return '<button type="button" class="tk" data-t="' + esc(t) + '">' + esc(ag || id) + '</button>';
     }).join('');
+    flipar();
   }
   $('i-lotu').addEventListener('click', function (ev) { var b = ev.target.closest('[data-l]'); if (b) afrita(b.getAttribute('data-l'), 'Afritað. Límdu í lotuna sem er opin.'); });
   $('flisar').addEventListener('click', function (ev) { var b = ev.target.closest('[data-t]'); if (!b) return; var t = b.getAttribute('data-t');
@@ -281,11 +430,17 @@
   fetch('/data/claude-skipanir.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (j) {
       if (!Array.isArray(j.bord) || !j.bord.length) throw new Error('engin verk í skránni');
-      vidb = j.vidbaetur || []; teikna(j.bord); postbeidnir();
+      vidb = j.vidbaetur || [];
       $('opin').hidden = !(j.i_lotu || []).length;
-      $('i-lotu').innerHTML = (j.i_lotu || []).map(function (l) { return '<button type="button" class="flis" data-l="' + esc(l.skipun) + '"><b>' + esc(l.heiti) + '</b><small>' + esc(l.undir) + '</small></button>'; }).join('');
+      $('i-lotu').innerHTML = (j.i_lotu || []).map(function (l) { return '<button type="button" data-l="' + esc(l.skipun) + '"><span><b>' + esc(l.heiti) + '</b><small>' + esc(l.undir) + '</small></span>' + AFR + '</button>'; }).join('');
+      teikna(j.bord); postbeidnir();
     })
-    .catch(function (e) { $('bord').innerHTML = '<p class="nedst">Verkin náðust ekki (' + esc(e.message) + '). Skrifaðu verkið í reitinn að ofan, hann virkar áfram.</p>'; });
+    .catch(function (e) { brast = !flokkar.length; flipar(); $('postur').hidden = !verk.svara; $('bord').innerHTML = '<p class="bod">Verkin náðust ekki (' + esc(e.message) + '). Skrifaðu verkið í reitinn að ofan, hann virkar áfram.</p>'; });
+  hringur(0);
+  // Bakkinn er fastur neðst á mjórri skjá: síðan og skilaboðin víkja fyrir raunverulegri hæð hans.
+  function baktHaed() { document.documentElement.style.setProperty('--bh', (breitt.matches ? 0 : $('bakki').offsetHeight) + 'px'); linur(); }
+  if (window.ResizeObserver) new ResizeObserver(baktHaed).observe($('bakki'));
+  window.addEventListener('resize', baktHaed);
   if (window.Vidmot) { teiknaUppahald(); Vidmot.vid(teiknaUppahald); Vidmot.hlada(); }
 })();
 </script>

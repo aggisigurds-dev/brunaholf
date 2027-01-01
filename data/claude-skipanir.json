@@ -23,7 +23,7 @@
       ]
     },
     {
-      "heiti": "Borðið og pósturinn",
+      "heiti": "Borðið og pósturinn", "stutt": "Pósturinn",
       "verk": [
         { "id": "svorin", "heiti": "Vinna úr svörunum mínum", "undir": "Þjónustuborðið, það sem ég er búinn að svara",
           "texti": "Notaðu samthykktir: vinndu úr svörunum mínum á Þjónustuborðinu, mældu forsendurnar aftur, kláraðu það sem ég samþykkti og lokaðu með sönnun." },
@@ -44,7 +44,7 @@
       ]
     },
     {
-      "heiti": "Verkstaðir og smíði",
+      "heiti": "Verkstaðir og smíði", "stutt": "Verkstaðir",
       "verk": [
         { "id": "ajour", "heiti": "Ajour: sækja nýtt", "undir": "Hvað er nýtt og hvað vantar",
           "texti": "/ajour Hvenær var síðast sótt úr Ajour, sæktu það nýjasta og segðu mér hvað bættist við á hverju verki." },

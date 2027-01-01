@@ -40,3 +40,8 @@ kennitala, verð og borð annarra starfsmanna: lotan undirbýr og Agnar tekur á
 
 ## Svarið
 Ein lína á verk: hvað kom út (biðji verkið um töflu kemur hún þar undir). Svo það sem bíður Agnars, í einum lista. Ekki endursegja textana af borðinu.
+
+## Þegar borðinu sjálfu er breytt
+Nýtt verk eða viðbót fer aðeins í `data/claude-skipanir.json`; síðan, hringurinn og dálkarnir fylgja sjálf. Heiti flokks yfir 11 stöfum
+þarf `stutt` fyrir flipann í síma. Útlitið er Agentanetið, valið af Agnari 01.01.2027 (undantekning frá „ljóst og létt“, aðeins hér).
+Próf: `node --test test/skipanabord.test.js`.
