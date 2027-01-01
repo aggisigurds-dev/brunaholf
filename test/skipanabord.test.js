@@ -36,7 +36,7 @@ test('viðbætur: einkvæmt id, og hver „med“ á verki vísar í viðbót se
 });
 
 // Hreinu föllin eru keyrð úr síðunni sjálfri, ekki afrit af þeim.
-const H = new Function('SLOD', 'HAMARK', SIDA.slice(SIDA.indexOf('/* hreint:'), SIDA.indexOf('/* hreint endar */')) + ';return { hlekkur, fylla, hreinsaSvar, skipun, fjoldi, postverk, smellur, flisHtml, skipta, geislar };')('claude://code/new', HAMARK);
+const H = new Function('SLOD', 'HAMARK', SIDA.slice(SIDA.indexOf('/* hreint:'), SIDA.indexOf('/* hreint endar */')) + ';return { hlekkur, fylla, hreinsaSvar, skipun, fjoldi, postverk, smellur, flisHtml, skipta, geislar, lampi, verst, radHtml, klukkan };')('claude://code/new', HAMARK);
 const v = (id) => verk.find((x) => x.id === id);
 
 test('skipunin: öll valin verk, svör og viðbætur, í röðinni sem hakað var', () => {
@@ -189,7 +189,7 @@ test('heiti flokks kemst fyrir á flipa í síma (þrír í röð á 360 px)', (
 test('textalitir Agentanetsins lesast: a.m.k. 4,5:1 á öllum flötum borðsins, og enginn ljómi á texta', () => {
   const litur = (n) => (SIDA.match(new RegExp('--' + n + ':(#[0-9a-f]{6})')) || [])[1];
   const L = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i], 0);
-  for (const t of ['ink', 'ink2', 'muted', 'acc', 'acc-hi', 'warn', 'bad']) for (const b of ['spjald', 'reitur', 'valid']) {
+  for (const t of ['ink', 'ink2', 'muted', 'acc', 'acc-hi', 'warn', 'bad', 'ok', 'gult', 'appelsina', 'rautt']) for (const b of ['spjald', 'reitur', 'valid']) {
     const k = [L(litur(t)), L(litur(b))].sort((x, y) => y - x);
     assert.ok((k[0] + 0.05) / (k[1] + 0.05) >= 4.5, t + ' á ' + b);
   }
@@ -236,4 +236,28 @@ test('ChatGPT tekur nýtt spjall eða beina HTTPS-lotuslóð án fyrirspurnar og
   assert.equal(G.lotuSlod(''), 'https://chatgpt.com/');
   for (const slod of ['https://chatgpt.com/c/abc-123', 'https://chatgpt.com/g/g-prufa/c/xyz']) assert.equal(G.lotuSlod(slod), slod);
   for (const slod of ['http://chatgpt.com/c/x','https://chatgpt.com.evil/c/x','https://chatgpt.com/share/x','https://chatgpt.com/c/x?q=privat','javascript:alert(1)']) assert.equal(G.lotuSlod(slod), '');
+});
+
+test('ljósin: verk er merkt ljos í skránni nákvæmlega þegar mælir er til, og lampinn á fast sæti frá byrjun', () => {
+  const { LJOS, LITIR } = require('../netlify/functions/_bordljos');
+  assert.deepEqual(verk.filter((x) => x.ljos).map((x) => x.id).sort(), Object.keys(LJOS).sort());
+  assert.match(H.flisHtml(v('krofur'), 'krofur', ''), /<span class="ljos"><\/span>/); assert.match(H.flisHtml(v('svara'), 'svara', ''), /<span class="ljos einn"><\/span><form/);
+  assert.doesNotMatch(H.flisHtml(v('arnold'), 'arnold', ''), /ljos/);
+  for (const l of [...LITIR, 'omaelt']) { assert.match(H.lampi({ litur: l, n: 3 }), />3<.*class="sr">[A-ZÓ]/); assert.ok(l === 'omaelt' || SIDA.includes('[data-l=' + l + ']{--l:'), l); }
+  assert.doesNotMatch(H.lampi({ litur: 'graenn', n: 0 }), />0</);
+});
+
+test('ljós flokks: versti liturinn ræður, ómælt felur aldrei rautt og verður aldrei grænt', () => {
+  const l = (...x) => H.verst(x.map((litur) => litur && { litur }));
+  assert.deepEqual([l(), l(undefined), l('graenn', 'graenn'), l('graenn', 'omaelt'), l('omaelt', 'gulur'), l('gulur', 'raudur', 'appelsinugulur')], ['', '', 'graenn', 'omaelt', 'gulur', 'raudur']);
+});
+
+test('mælt með: textinn úr mælingunni er óvirkur, og klukkan þolir rangt gildi', () => {
+  const h = H.radHtml('krofur', v('krofur'), { litur: 'raudur', n: 2, texti: '<img src=x onerror=alert(1)>' }, ''); assert.ok(!h.includes('<img') && h.includes('data-rad="krofur"'));
+  assert.equal(H.klukkan('rugl'), ''); assert.match(H.klukkan('2027-01-01T07:20:00Z'), /^\d\d:\d\d$/);
+});
+
+test('innfelld síða talar aðeins við Slökkvitæki-appið og tekur aðeins við svari þaðan', () => {
+  assert.match(SIDA, /APP = 'https:\/\/slokkvitaeki\.netlify\.app'/); assert.match(SIDA, /e\.origin !== APP \|\| e\.source !== window\.parent/);
+  for (const m of SIDA.matchAll(/postMessage\([^;]*;/g)) assert.match(m[0], /, APP\);$/);
 });

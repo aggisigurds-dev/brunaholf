@@ -6,36 +6,36 @@
     {
       "heiti": "Peningar",
       "verk": [
-        { "id": "nlsh", "heiti": "Landspítalinn: loka mánuði", "undir": "Efnislisti kláraður og tilbúinn í Payday", "med": ["uppgjor"],
+        { "id": "nlsh", "ljos": true, "heiti": "Landspítalinn: loka mánuði", "undir": "Efnislisti kláraður og tilbúinn í Payday", "med": ["uppgjor"],
           "texti": "/landsspitalinn Lokaðu fyrsta opna mánuðinum: berðu Ajour saman við síðasta efnislista, kláraðu Efnislistann og gerðu hann tilbúinn í Payday. Ég ýti sjálfur á senda. Spurðu mig í einu lagi um það sem þú getur ekki mælt." },
-        { "id": "heklureitur", "heiti": "Heklureitur: loka mánuði", "undir": "Göt talin úr Ajour, drög og PDF", "med": ["uppgjor"],
+        { "id": "heklureitur", "ljos": true, "heiti": "Heklureitur: loka mánuði", "undir": "Göt talin úr Ajour, drög og PDF", "med": ["uppgjor"],
           "texti": "/gata-manadarlok Heklureitur: lokaðu fyrsta opna mánuðinum, kláraðu drögin og PDF og gerðu hann tilbúinn í Payday. Ég ýti sjálfur á senda. Spurðu mig í einu lagi um það sem þú getur ekki mælt." },
-        { "id": "reikningar", "heiti": "Reikningar: hvað er tilbúið", "undir": "Bæði félög, hvað má senda og hvað vantar",
+        { "id": "reikningar", "ljos": true, "heiti": "Reikningar: hvað er tilbúið", "undir": "Bæði félög, hvað má senda og hvað vantar",
           "texti": "/reikningalota Farðu yfir stöðuna: hvað er tilbúið að senda, hvað vantar og hvað þarf ég að ákveða. Kláraðu það sem þú getur sjálf." },
-        { "id": "krofur", "heiti": "Kröfur: ógreitt og ósent", "undir": "Kröfu yfirlit Brunahólfs yfirfarið",
+        { "id": "krofur", "ljos": true, "heiti": "Kröfur: ógreitt og ósent", "undir": "Kröfu yfirlit Brunahólfs yfirfarið",
           "texti": "/krofuyfirlit Farðu yfir Kröfu yfirlit: hvað er ógreitt, hvað er ósent og hvað stemmir ekki." },
-        { "id": "orukkad", "heiti": "Hvað er órukkað", "undir": "Unnið eða keypt inn fyrir kúnna, ekki á reikningi", "med": ["umferdir"],
+        { "id": "orukkad", "ljos": true, "heiti": "Hvað er órukkað", "undir": "Unnið eða keypt inn fyrir kúnna, ekki á reikningi", "med": ["umferdir"],
           "texti": "Notaðu rukkari: hvað hefur verið unnið eða keypt inn fyrir kúnna en ekki rukkað? Berðu vinnublöð, skýrslur, tímaskýrslur og aðkeypta þjónustu saman við reikninga beggja félaga. Sýndu töflu með sönnun fyrir hverri línu, stærstu upphæðir fyrst. Athugaðu fyrst línur merktar krofur:hent, þær á ekki að rukka. Það sem stendur eftir fer á Kröfur-flipann, ekki í samþykktir: krofur:rukka ef sönnun er fyrir verkinu, annars krofur:kanna. Drögin undirbúa sala-reikningar og bokari, ekkert er sent." },
-        { "id": "kostnadur", "heiti": "Kostnaðarreikningar lesnir", "undir": "Bókhaldsinnhólfið og Vasinn",
+        { "id": "kostnadur", "ljos": true, "heiti": "Kostnaðarreikningar lesnir", "undir": "Bókhaldsinnhólfið og Vasinn",
           "texti": "Kíktu í bókhaldsinnhólfið og Vasann: lestu nýja kostnaðarreikninga, flokkaðu þá og segðu mér hvað þarf að samþykkja." },
-        { "id": "teya", "heiti": "Teya á móti sölum", "undir": "Posagreiðslur án sölu og sölur án greiðslu",
+        { "id": "teya", "ljos": true, "heiti": "Teya á móti sölum", "undir": "Posagreiðslur án sölu og sölur án greiðslu",
           "texti": "Notaðu sala-reikningar: stemmdu Teya við söluborðið frá síðustu stemmingu. Hvaða posagreiðslur vantar sölu, hvaða sölur vantar greiðslu og er eitthvað tvírukkað? Sýndu mér sönnun fyrir hverri línu áður en nokkuð er skráð." }
       ]
     },
     {
       "heiti": "Borðið og pósturinn", "stutt": "Pósturinn",
       "verk": [
-        { "id": "svorin", "heiti": "Vinna úr svörunum mínum", "undir": "Þjónustuborðið, það sem ég er búinn að svara",
+        { "id": "svorin", "ljos": true, "heiti": "Vinna úr svörunum mínum", "undir": "Þjónustuborðið, það sem ég er búinn að svara",
           "texti": "Notaðu samthykktir: vinndu úr svörunum mínum á Þjónustuborðinu, mældu forsendurnar aftur, kláraðu það sem ég samþykkti og lokaðu með sönnun." },
-        { "id": "postur", "heiti": "Ósvaraður póstur", "undir": "Hvað liggur á, með drögum að svari",
+        { "id": "postur", "ljos": true, "heiti": "Ósvaraður póstur", "undir": "Hvað liggur á, með drögum að svari",
           "texti": "Notaðu postur: hvaða póstum er ósvarað hjá báðum félögum og á hverju liggur? Sannreyndu í Sent-möppunni, skrifaðu drög að svörum og sendu ekkert." },
-        { "id": "svara", "heiti": "Svara pósti með skjali", "undir": "Yfirlit, reikningur eða skýrsla, tilbúið til sendingar",
+        { "id": "svara", "ljos": true, "heiti": "Svara pósti með skjali", "undir": "Yfirlit, reikningur eða skýrsla, tilbúið til sendingar",
           "spurt": "Nafn sendanda eða númer póstsins",
           "texti": "/svara-posti {x}" },
-        { "id": "hreyfingarlisti", "heiti": "Hreyfingarlisti sem PDF", "undir": "Skjalið hingað, án þess að svara pósti",
+        { "id": "hreyfingarlisti", "ljos": true, "heiti": "Hreyfingarlisti sem PDF", "undir": "Skjalið hingað, án þess að svara pósti",
           "spurt": "Nafn eða kennitala, og tímabil ef ekki allt árið",
           "texti": "/svara-posti aðeins yfirlit: {x}" },
-        { "id": "verkefni", "heiti": "Næstu verk af listanum", "undir": "Stóri verkefnalistinn, tekið eftir áhrifum", "med": ["umferdir", "birta", "uppgjor"],
+        { "id": "verkefni", "ljos": true, "heiti": "Næstu verk af listanum", "undir": "Stóri verkefnalistinn, tekið eftir áhrifum", "med": ["umferdir", "birta", "uppgjor"],
           "texti": "Farðu yfir stóra verkefnalistann, taktu þau verk sem þú getur klárað sjálf, byrjaðu á þeim sem skipta mestu og vinndu í umferðum. Verk sem er klárað fær mælingu og stöðuna yfirferð, ég loka því. Endaðu á einum lista yfir það sem bíður mín." },
         { "id": "fyrirtaeki", "heiti": "Skoða fyrirtæki", "undir": "Saga, skýrslur, reikningar, hvað er opið", "spurt": "Nafn eða kennitala", "med": ["uppgjor"],
           "texti": "Notaðu fyrirtaeki: farðu yfir {x}. Hvað er í þjónustu, stemma skýrslur og reikningar, hvað er opið og hvað þarf að gera næst?" },
@@ -46,7 +46,7 @@
     {
       "heiti": "Verkstaðir og smíði", "stutt": "Verkstaðir",
       "verk": [
-        { "id": "ajour", "heiti": "Ajour: sækja nýtt", "undir": "Hvað er nýtt og hvað vantar",
+        { "id": "ajour", "ljos": true, "heiti": "Ajour: sækja nýtt", "undir": "Hvað er nýtt og hvað vantar",
           "texti": "/ajour Hvenær var síðast sótt úr Ajour, sæktu það nýjasta og segðu mér hvað bættist við á hverju verki." },
         { "id": "arnold", "heiti": "Teikning eða tilboð", "undir": "Arnold: búnaður, kröfur og staðsetning", "spurt": "Hvaða hús eða teikning og hvað á að gera", "med": ["mynd"],
           "texti": "/arnold {x}" },
@@ -57,21 +57,34 @@
       ]
     },
     {
+      "heiti": "Vaktin",
+      "verk": [
+        { "id": "vakt", "ljos": true, "heiti": "Morgun- og kvöldvaktin", "undir": "Hvað vaktirnar fundu, farið yfir það og lagað", "med": ["ryni", "birta"],
+          "texti": "Notaðu kerfisheilsa: lestu nýjustu færslurnar í vaktskránni (Supabase, app_kv, lykill skipanabord_vakt): ábendingarnar og hvað versnaði. Farðu almennilega yfir hverja þeirra: mældu aftur, finndu orsökina, lagaðu það sem þú getur og prófaðu. Segðu mér hvað er komið í lag, hvað ekki og hvað þarf mig til." },
+        { "id": "innlestur", "ljos": true, "heiti": "Póstinnlesturinn", "undir": "Thunderbird og eldklar-pósturinn lesast inn", "med": ["ryni", "birta"],
+          "texti": "Notaðu gagnaleidslur: skilar pósturinn sér inn í kerfið, bæði úr Thunderbird (luna-bridge) og eldklar-hólfinu (gmail-ingest)? Finndu hvenær hvor um sig las síðast, hvar það stoppaði og hvort póstar vanti á milli. Lagaðu það, sæktu það sem vantar og sýndu mér að nýr póstur berist." },
+        { "id": "tengingar", "ljos": true, "heiti": "Tengingar og lyklar", "undir": "Payday, Google, Tímavera, Teya og hinar", "med": ["ryni", "birta"],
+          "texti": "Notaðu tengingar: farðu yfir allar tengingar á Kerfisheilsu, lagaðu þær sem eru rofnar eða gular og prófaðu hverja með raunverulegu kalli. Þurfi nýjan lykil, segðu mér nákvæmlega hvar ég næ í hann og hvar hann á að fara." },
+        { "id": "velar", "ljos": true, "heiti": "Tölvurnar þrjár í takt", "undir": "Lífsmark og samstilling á minni, skills og kóða",
+          "texti": "Notaðu tengingar: eru tölvurnar þrjár (Heimatölvan, Skrifstofutölvan, Afgreiðslutölvan) í gangi og samstilltar gegnum MasterCenter-möppuna á Google Drive? Berðu saman hvenær hver samstillti síðast, minnið, skills og repóin. Lagaðu það sem þú nærð í héðan og gefðu mér eina línu til að líma í hinar tölvurnar ef þess þarf." }
+      ]
+    },
+    {
       "heiti": "Kerfin",
       "verk": [
-        { "id": "bilad", "heiti": "Eitthvað er bilað", "undir": "Finna villuna, laga, prófa og birta", "spurt": "Hvaða síða og hvað gerist", "med": ["birta", "mynd"],
+        { "id": "bilad", "ljos": true, "heiti": "Eitthvað er bilað", "undir": "Finna villuna, laga, prófa og birta", "spurt": "Hvaða síða og hvað gerist", "med": ["birta", "mynd"],
           "texti": "/codefix {x}" },
         { "id": "ny-virkni", "heiti": "Smíða eða breyta síðu", "undir": "Plan, smíði, próf, rýni og í loftið", "spurt": "Hvaða síða og hvað á hún að gera", "med": ["plan", "ryni", "mynd"],
           "texti": "Smíðaðu þetta í kerfinu: {x}. Byrjaðu á að finna hvað er til og bættu það frekar en að búa til nýja síðu. Skoðaðu í tölvu og síma (412 px), prófaðu hvern takka og birtu þegar óháð rýni er búin." },
         { "id": "profa", "heiti": "Prófa ferli frá byrjun til enda", "undir": "Smellt í gegn með prufufyrirtækinu, villur lagaðar", "spurt": "Hvaða ferli, t.d. skoðun → skýrsla → reikningur", "med": ["ryni", "birta"],
           "texti": "Prófaðu þetta ferli frá byrjun til enda eins og starfsmaður: {x}. Notaðu Test fyrirtæki og fylgdu kaflanum „Prófunarsala enda á milli“ hjá sala-reikningar (slokkvitaeki): skrifköll lokuð og aldrei „Setja í reikning“, það sendir kröfu strax. Skráðu hvar það strandar, lagaðu það og prófaðu aftur." },
-        { "id": "haegt", "heiti": "Síða er hæg", "undir": "Mælt, orsökin löguð, mælt aftur", "spurt": "Hvaða síða", "med": ["ryni", "birta"],
+        { "id": "haegt", "ljos": true, "heiti": "Síða er hæg", "undir": "Mælt, orsökin löguð, mælt aftur", "spurt": "Hvaða síða", "med": ["ryni", "birta"],
           "texti": "Notaðu hradi: {x} er hægt. Mældu hvað tekur tímann, lagaðu stærstu orsökina, mældu aftur og sýndu mér fyrir og eftir." },
         { "id": "afram", "heiti": "Halda áfram með eldra verk", "undir": "Finnur gömlu lotuna, svo hún þarf ekki að bíða opin", "spurt": "Um hvað var lotan",
           "texti": "Finndu síðustu lotu um „{x}“ í samtalaskránum og í Charlize. Lestu hvar hún hætti og hvað er ógert, segðu mér stöðuna í þremur línum og haltu svo áfram hér." },
-        { "id": "agentar", "heiti": "Yfirferð agenta og skills", "undir": "Úreltar reglur lagaðar, þekkingin samræmd", "med": ["ryni", "birta"],
+        { "id": "agentar", "ljos": true, "heiti": "Yfirferð agenta og skills", "undir": "Úreltar reglur lagaðar, þekkingin samræmd", "med": ["ryni", "birta"],
           "texti": "Fylgdu skill agenta-samstilling í slokkvitaeki-repóinu: uppfærðu agenta og skills á móti Charlize, lagaðu það sem er úrelt eða stangast á og segðu mér hvað breyttist." },
-        { "id": "vikan", "heiti": "Gera upp loturnar í vikunni", "undir": "Hvað er hálfklárað og hvað lærðist",
+        { "id": "vikan", "ljos": true, "heiti": "Gera upp loturnar í vikunni", "undir": "Hvað er hálfklárað og hvað lærðist",
           "texti": "Fylgdu skill lotu-uttekt í slokkvitaeki-repóinu fyrir síðustu sjö daga: hvað var gert, hvað er hálfklárað, hvað lærðist og hvar er það skráð. Kláraðu það sem þú getur og segðu mér hvaða lotum má loka." }
       ]
     },
