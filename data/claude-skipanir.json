@@ -139,7 +139,7 @@
     },
     {
       "heiti": "Mods (þín eigin)",
-      "lysing": "Smíðuð fyrir þig. Á skrifstofutölvunni; á hinni eftir setja-upp.cjs úr OneDrive\\ClaudeMods. Græna ljósið yfir skilaboðareitnum er líka mod og þarf enga skipun.",
+      "lysing": "Smíðuð fyrir þig. Á skrifstofutölvunni; á hinum sótt úr möppunni „Claude - MasterCenter“ á Google Drive. Græna ljósið yfir skilaboðareitnum er líka mod og þarf enga skipun.",
       "skipanir": [
         { "skipun": "/lotur", "hvad": "Gluggi: beiðnalisti þessarar lotu (opið og klárað) og hvaða lotur bíða eftir þér, með stjörnu á hverri.", "hvar": "mods" },
         { "skipun": "/samthykkja", "hvad": "Samþykkjaborðinn: samþykkismál af Þjónustuborðinu með ✓ og ✕ beint úr lotunni.", "hvar": "mods" },
@@ -169,17 +169,18 @@
       "lysing": "Skipanir í PowerShell á tölvunni sjálfri, ekki í Claude-lotu. Ein lína í einu. Gerðu þær í þessari röð á nýrri tölvu. Eru repóin í C:\\projects en ekki heimamöppunni? Skiptu þá $env:USERPROFILE út fyrir C:\\projects.",
       "skipanir": [
         {
-          "skipun": "node \"$env:USERPROFILE\\OneDrive\\ClaudeMods\\setja-upp.cjs\"",
-          "hvad": "Setur upp eða uppfærir öll modin: Árekstrarvörn, /lotur, græna ljósið, /samthykkja og /verkefni. Lokaðu Claude-appinu og opnaðu það aftur á eftir.",
+          "skipun": "$m = Get-PSDrive -PSProvider FileSystem | % { Get-ChildItem $_.Root -Directory -ErrorAction SilentlyContinue } | % { Join-Path $_.FullName 'Claude - MasterCenter\\samstilla.cjs' } | ? { Test-Path -LiteralPath $_ } | Select-Object -First 1; node $m --setja-upp --mods",
+          "hvad": "Tengir tölvuna við „Claude - MasterCenter“ á Google Drive: minni og skills samstillast á 30 mínútna fresti. Setur líka upp modin: Árekstrarvörn, /lotur, græna ljósið, /samthykkja og /verkefni. Lokaðu Claude-appinu og opnaðu það aftur á eftir.",
           "hvar": "PowerShell",
           "daemi": [
-            ["node \"$env:USERPROFILE\\OneDrive\\ClaudeMods\\setja-upp.cjs\" --thurrt", "sýnir hvað yrði gert, skrifar ekkert"],
+            ["node \"$env:USERPROFILE\\.claude\\mastercenter\\samstilla.cjs\"", "samstilla strax, eftir fyrstu uppsetningu"],
+            ["node \"$env:USERPROFILE\\.claude\\mastercenter\\samstilla.cjs\" --mods", "uppfæra modin"],
             ["Unregister-ScheduledTask LotuYfirlit -Confirm:$false", "afturkallar tímasetta lotuyfirlitið"]
           ]
         },
         {
-          "skipun": "node \"$env:USERPROFILE\\OneDrive\\ClaudeMods\\pakka.cjs\"",
-          "hvad": "Aðeins á skrifstofutölvunni, eftir breytingu á modi: setur nýjustu útgáfuna í OneDrive. Hin tölvan sækir hana svo með setja-upp.",
+          "skipun": "node \"$env:USERPROFILE\\.claude\\mastercenter\\samstilla.cjs\" --pakka",
+          "hvad": "Aðeins á skrifstofutölvunni, eftir breytingu á modi: setur nýjustu útgáfuna á Google Drive. Hinar tölvurnar sækja hana svo með --mods.",
           "hvar": "PowerShell"
         },
         {
