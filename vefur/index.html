@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="v3-skrar/site/fyrirspurn.css?v=20261231a">
 <link rel="stylesheet" href="v3-skrar/site/lausnir.css?v=20261231a">
 <link rel="stylesheet" href="v3-skrar/hus/hus.css?v=20261231b">
-<script type="module" src="v3-skrar/hus/val.js?v=20270102c"></script>
+<script type="module" src="v3-skrar/hus/val.js?v=20270102d"></script>
 <link rel="stylesheet" href="v3-skrar/site/synigluggi.css?v=1">
 <link rel="stylesheet" href="v3-skrar/site/flokkar.css?v=1">
 <script src="v3-skrar/site/gatt-demo.js?v=solbrik1" defer></script>
@@ -854,13 +854,13 @@
       if(new URLSearchParams(location.search).get("hus")==="raun")(function(){
         var hus=document.getElementById("hus"),t=document.getElementById("hus-raun").content,f=function(v){return hus.querySelector(v)};
         hus.classList.add("hus-raun");
-        var l=document.createElement("link");l.rel="stylesheet";l.href="v3-skrar/hus/raun.css?v=20270102c";document.head.append(l);
+        var l=document.createElement("link");l.rel="stylesheet";l.href="v3-skrar/hus/raun.css?v=20270102d";document.head.append(l);
         f(".hus-levels button").after(t.querySelector("[data-hvert]"));
         f(".hus-viewport").append.apply(f(".hus-viewport"),t.querySelectorAll(".hus-pin"));
         f(".hus-info>div").append.apply(f(".hus-info>div"),t.querySelectorAll(".hus-card"));
         f(".hus-scene").append(t.querySelector(".hus-adgerdir"));
         f(".hus-viewport").setAttribute("aria-label","Sneiðmynd af fjögurra hæða húsi með kjallara");
-        var s=f(".hus-still");s.width=1400;s.height=1120;s.alt="Sneiðmynd af húsi með kjallara, móttöku, eldhúsi, skrifstofum, gistirými og tæknirými";s.src="v3-skrar/hus/raun/900/allt-16.webp?v=20270102c";
+        var s=f(".hus-still");s.width=1400;s.height=1120;s.alt="Sneiðmynd af húsi með kjallara, móttöku, eldhúsi, skrifstofum, gistirými og tæknirými";s.src="v3-skrar/hus/raun/900/allt-16.webp?v=20270102d";
       })();
     </script>
 

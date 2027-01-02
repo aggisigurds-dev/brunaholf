@@ -1,15 +1,16 @@
 /* Raunmyndahúsið: teiknaðir rammar (Blender) í stað líkans í vafra.
    Rammarnir eru í raun/<breidd>/, staðsetning merkjanna á hverjum ramma í raun/merki.js (reiknuð af Blender, aldrei handsett).
    allt = allt húsið, h0–h3 = stakar hæðir, naer = nærmynd af hverjum búnaði. Endingin -m er sami rammi þegar rafmagnið er farið af. */
-import {SJON,UNDIR} from './raun/merki.js?v=20270102c';
+import {SJON,UNDIR} from './raun/merki.js?v=20270102d';
 
-const UTG='?v=20270102c';
+const UTG='?v=20270102d';
 const hus=document.getElementById('hus');
 const finna=v=>hus.querySelector(v), allt=v=>[...hus.querySelectorAll(v)];
 const gluggi=finna('.hus-viewport'), strigi=finna('canvas'), ctx=strigi.getContext('2d');
 const naer=new Image(); naer.className='hus-naermynd'; naer.alt=''; strigi.after(naer);
 const merki=allt('.hus-pin').map(el=>({el,nr:+el.textContent}));
-merki.forEach(m=>m.el.classList.toggle('hus-undir',UNDIR.includes(m.nr)));
+// Merki á búnaði uppi við loft hanga niður. Á stakri hæð er loftið farið og þá stendur reykskynjarinn (11) einn: þar fer merkið upp.
+const hengja=()=>merki.forEach(m=>m.el.classList.toggle('hus-undir',UNDIR.includes(m.nr)&&(sjon==='allt'||m.nr!==11)));
 const kort=allt('.hus-card'), haedir=allt('.hus-levels button'), flettir=allt('.hus-pager button'), snuar=allt('.hus-tools button');
 const auga=finna('.hus-eye'), naerTakki=finna('.hus-naer'), rafTakki=finna('.hus-rafmagn');
 const RADIR=['allt','h0','h1','h2','h3'];
@@ -19,6 +20,7 @@ const B=gluggi.clientWidth*Math.min(2,devicePixelRatio||1)>860?1400:900, H=Math.
 strigi.width=B; strigi.height=H;
 
 let sjon='allt', valid=1, stada=SJON.allt.upphaf, synd=null, myrkt=false, naerri=false, grip=null, hreyfing=0, lota=0;
+hengja();
 const geymsla=new Map();
 function mynd(nafn){
   if(!geymsla.has(nafn)){
@@ -150,7 +152,7 @@ haedir.forEach((b,i)=>b.addEventListener('click',()=>{
   if(naerri){naerri=false;hus.classList.remove('hus-naerri','hus-naer-komin');uppfaera()}
   cancelAnimationFrame(hreyfing);
   const hlutur=stada/sidasti(); haedir.forEach((x,j)=>x.setAttribute('aria-pressed',String(i===j)));
-  sjon=RADIR[i]; stada=Math.round(hlutur*sidasti()); synaKort(valid); teikna(300).then(()=>{aftur();forhlada()});
+  sjon=RADIR[i]; hengja(); stada=Math.round(hlutur*sidasti()); synaKort(valid); teikna(300).then(()=>{aftur();forhlada()});
 }));
 merki.forEach(({el,nr})=>el.addEventListener('click',()=>nr===valid?synaNaer():velja(nr)));
 flettir.forEach((b,i)=>b.addEventListener('click',()=>{const l=synileg(); velja(l[(l.indexOf(valid)+(i?1:-1)+l.length)%l.length])}));
