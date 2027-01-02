@@ -391,6 +391,34 @@ test('saekja(bhAdeins): SL-töflur eru EKKI sóttar (lat) — bilun í þeim fel
   } finally { global.fetch = fyrri; }
 });
 
+test('saekja: Ajour-síðurnar eru sóttar samhliða og skila sömu röðum í sömu röð og síða fyrir síðu', async () => {
+  const fyrri = global.fetch;
+  const N = 2345;
+  const allar = Array.from({ length: N }, (_, i) => ({ project_name: 'NLSH 5-6. hæð', serial_number: 'A' + i, category_group: 'Plast Ø20-34', execution_date: null, checked_date: '2026-11-23', registration_status: 'Done' }));
+  const keyra = async (talning) => {
+    let inni = 0, mest = 0;
+    global.fetch = async (url, init = {}) => {
+      const u = new URL(url);
+      const ajour = u.pathname.endsWith('/skr_hub_skraningar') && (u.searchParams.get('select') || '').includes('project_name');
+      if (ajour && init.method === 'HEAD') return { ok: talning, status: talning ? 206 : 500, headers: { get: () => (talning ? '0-0/' + N : null) } };
+      if (!ajour) return { ok: true, status: 200, json: async () => [], text: async () => '[]' };
+      const [a, b] = String(init.headers.Range).split('-').map(Number);
+      inni += 1; mest = Math.max(mest, inni);
+      await new Promise((r) => setTimeout(r, a === 0 ? 20 : 2));   // fyrsta síðan svarar síðust
+      inni -= 1;
+      return { ok: true, status: 200, json: async () => allar.slice(a, b + 1), text: async () => '' };
+    };
+    const RS = require('../netlify/functions/rekstrarskyrsla.js');
+    const r = await RS._saekja('2026-11-24', { fra: '2026-05-01', bhAdeins: true });
+    return { radir: r.gogn.ajour, mest };
+  };
+  try {
+    const hratt = await keyra(true), haegt = await keyra(false);
+    assert.equal(hratt.mest, 3, 'þrjár síður í einu'); assert.equal(haegt.mest, 1, 'bregðist talningin er sótt í röð');
+    assert.deepEqual(hratt.radir, allar); assert.deepEqual(haegt.radir, allar);
+  } finally { global.fetch = fyrri; }
+});
+
 // ---- Tekjuliðir Slökkvitækis (fasi 3, 22.11.2026): þunnt gegnumstreymi á slokkvitaeki /api/tekjulidir ----
 test('tekjulidir: aðeins stjórnandi (401/403/405), kaka áfram (aðeins hub_user), 200 gegnum, SL-villa/óvænt snið/net → 502 með ástæðu (aldrei tölur)', async () => {
   const fyrri = global.fetch; const grunn = gervi(); const sott = [];
