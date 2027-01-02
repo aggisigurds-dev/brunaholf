@@ -52,6 +52,8 @@
           "texti": "/arnold {x}" },
         { "id": "smidi", "heiti": "Hvað kostar að smíða", "undir": "Apex Constructions: efni, vinna, birgjar", "spurt": "Hvaða framkvæmd",
           "texti": "/apex-constructions {x}" },
+        { "id": "innretta", "heiti": "Innrétta hús í 3D", "undir": "Apex Constructions: herbergi, húsgögn, raunsæ mynd", "spurt": "Hvaða hús og hverju á að breyta eða bæta við", "med": ["mynd"],
+          "texti": "/innretta-3d {x}" },
         { "id": "3d", "heiti": "3D: hanna part", "undir": "Hanna eða laga part", "spurt": "Hvaða partur og hvað á að gera",
           "texti": "/3dJoker {x}" }
       ]
