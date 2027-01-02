@@ -90,7 +90,7 @@
    "sidast": "2026-12-30",
    "skrif": 107,
    "gaetir": 66,
-   "breytt": 1,
+   "breytt": 3,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Flettur, borð og navigation í Slökkvitæki-appinu — Þjónustuborð (368) og undirborð, Bakendi, Bílstjóri, Aksturslisti, URL-routing (218), bakk (3 lög) og app-síð"
@@ -598,7 +598,7 @@
    "hud": null,
    "emoji": null,
    "sidast": "2027-01-01",
-   "skrif": 6,
+   "skrif": 7,
    "gaetir": 10,
    "breytt": 0,
    "daudir": [],
@@ -1007,7 +1007,7 @@
    "sidast": "2026-12-30",
    "skrif": 10,
    "gaetir": 25,
-   "breytt": 1,
+   "breytt": 2,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Layout, CSS and responsive rules specific to the Slokkvitaeki app. Use BEFORE writing any CSS, media query, container query, or layout change in this repo - inc"
@@ -1254,7 +1254,7 @@
    "sidast": "2026-12-31",
    "skrif": 73,
    "gaetir": 22,
-   "breytt": 1,
+   "breytt": 2,
    "daudir": [],
    "merki": "🟡",
    "lysing": "Gagnaleiðslurnar — Tímavera, Ajour, Payday, Redder, email-innsog, luna-bridge róbótarnir og sjálfvirkni-skráin. Notaðu þegar gögn vantar, innsog brotnar eða spu"
@@ -1314,7 +1314,7 @@
    "sidast": "2026-12-28",
    "skrif": 28,
    "gaetir": 26,
-   "breytt": 6,
+   "breytt": 7,
    "daudir": [],
    "merki": "🔴",
    "lysing": "Dagleg yfirsýn + Jarvis-síðan sjálf — svið-kerfið, raddirnar (Fish TTS), cache-ið, HUD-spjöldin og agentaskráin. Hype-yfirlitið („hvernig gengur“, vikuyfirlit, "
@@ -1727,6 +1727,21 @@
    "lysing": "Company rules for the Google Drive connector at Slökkvitæki ehf / Brunahólf ehf — the canonical folder map, the úttektarskýrsla/reikningur/samningur filename co"
   },
   {
+   "nafn": "hradi",
+   "tegund": "skill",
+   "heim": "brunaholf",
+   "slod": ".claude/skills/hradi/SKILL.md",
+   "hud": null,
+   "emoji": null,
+   "sidast": null,
+   "skrif": 0,
+   "gaetir": 2,
+   "breytt": 0,
+   "daudir": [],
+   "merki": "⚪",
+   "lysing": "Hraðaverkferli Bruce Willis (agent hradi) fyrir kerfin þrjú — Slökkvitæki, Brunahólf og Kjarna. Mælir hvar biðin liggur, lagar stærstu orsökina, mælir aftur og "
+  },
+  {
    "nafn": "krofuyfirlit",
    "tegund": "skill",
    "heim": "brunaholf",
@@ -1854,11 +1869,11 @@
    "hud": null,
    "emoji": null,
    "sidast": "2027-01-01",
-   "skrif": 3,
-   "gaetir": 0,
-   "breytt": 0,
+   "skrif": 4,
+   "gaetir": 1,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Keyrir eitt eða fleiri verk af Skipanaborðinu (brunaholf.netlify.app/skipanabord.html) í sömu lotu, í réttri röð, með viðbótunum sem Agnar hakaði við. Skipunin "
   },
   {

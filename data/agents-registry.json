@@ -1,7 +1,7 @@
 {
- "generated": "2027-01-01",
+ "generated": "2027-01-02",
  "agents": 58,
- "skills": 86,
+ "skills": 87,
  "a_odrum_velum": 1,
  "list": [
   {
@@ -3241,13 +3241,15 @@
    "rodd": "Bruce Willis",
    "flokkur": "rodd",
    "svid": "hradi",
-   "lysing": "Mælir og lagar hraða — hleðslutíma síðna, þung API-köll, bundle-stærðir, polling sem étur gagnagrunninn. Notaðu þegar eitthvað er hægt, „skrítið“, hoppar eða á að fara yfir frammistöðu síðna; kallaðu á hann sjálfur þegar Agnar kvartar yfir að síða sé lengi að hlaðast.",
+   "lysing": "Mælir og lagar hraða — hleðslutíma síðna, þung API-köll, bundle-stærðir, polling sem étur gagnagrunninn. Notaðu þegar eitthvað er hægt, „skrítið“, hoppar eða á að fara yfir frammistöðu síðna; kallaðu á hann sjálfur þegar Agnar kvartar yfir að síða sé lengi að hlaðast. Verkferlið er skill hradi (/hradi).",
    "serhaefing": [
     "Mælir hleðslutíma síðna og þung API-köll",
     "Bundle-stærðir og polling sem étur gagnagrunninn",
-    "Mælir fyrir og eftir"
+    "Lagar stærstu orsökina og mælir fyrir og eftir. Stýrir skipuninni /hradi",
+    "Heldur listanum yfir mældar orsakir (skill hradi)"
    ],
    "kveikjuord": [
+    "Bruce Willis",
     "hraði",
     "hægt",
     "lengi að loadast",
@@ -3260,7 +3262,10 @@
     "HT-3.10",
     "LCP",
     "CLS",
-    "INP"
+    "INP",
+    "hleðst mörgum sinnum",
+    "kaldhleðsla",
+    "lengi að vista"
    ],
    "aldrei": [
     "Fullyrða um bata án mælingar fyrir og eftir",
@@ -3271,6 +3276,9 @@
     "Read",
     "Grep",
     "Glob",
+    "Edit",
+    "Write",
+    "Skill",
     "ToolSearch",
     "mcp__supabase__execute_sql",
     "mcp__Supabase__execute_sql",
@@ -3285,12 +3293,12 @@
     {
      "repo": "brunaholf",
      "path": ".claude/agents/hradi.md",
-     "uppfaert": "2026-12-30",
-     "linur": 146
+     "uppfaert": "2027-01-02",
+     "linur": 160
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-30",
+   "uppfaert": "2027-01-02",
    "sidur": [
     {
      "id": "kerfisheilsa",
@@ -3579,6 +3587,12 @@
      "id": "br-jarvis",
      "vefur": "slokkvitaeki",
      "titill": "J.A.R.V.I.S. (Brunahólf)",
+     "hlutverk": "undiragent"
+    },
+    {
+     "id": "br-skipanabord",
+     "vefur": "slokkvitaeki",
+     "titill": "Skipanaborð (Brunahólf)",
      "hlutverk": "undiragent"
     },
     {
@@ -5388,6 +5402,12 @@
      "id": "br-jarvis",
      "vefur": "slokkvitaeki",
      "titill": "J.A.R.V.I.S. (Brunahólf)",
+     "hlutverk": "eigandi"
+    },
+    {
+     "id": "br-skipanabord",
+     "vefur": "slokkvitaeki",
+     "titill": "Skipanaborð (Brunahólf)",
      "hlutverk": "eigandi"
     },
     {
@@ -9972,6 +9992,45 @@
    "sidur": []
   },
   {
+   "id": "skill:hradi",
+   "type": "skill",
+   "name": "hradi",
+   "emoji": "🧩",
+   "rodd": null,
+   "flokkur": "skill",
+   "svid": null,
+   "lysing": "Hraðaverkferli Bruce Willis (agent hradi) fyrir kerfin þrjú — Slökkvitæki, Brunahólf og Kjarna. Mælir hvar biðin liggur, lagar stærstu orsökina, mælir aftur og sannreynir á lifandi vef. Notaðu þegar síða er hæg, hoppar, hleðst oftar en einu sinni, frýs eða er lengi að vista, og þegar fara á yfir hraða kerfanna. Djúp greining á einum pappa í Slökkvitæki er skill frontend-profiler; virkni sem bilar er codefix.",
+   "serhaefing": [],
+   "kveikjuord": [
+    "/hradi",
+    "Bruce Willis",
+    "síða er hæg",
+    "lengi að opnast",
+    "hraðaúttekt",
+    "performance audit",
+    "hleðst mörgum sinnum",
+    "hoppar í hleðslu",
+    "of mörg reload",
+    "lengi að vista"
+   ],
+   "aldrei": [],
+   "tools": [],
+   "heimili": [
+    "brunaholf"
+   ],
+   "skrar": [
+    {
+     "repo": "brunaholf",
+     "path": ".claude/skills/hradi/SKILL.md",
+     "uppfaert": "2027-01-02",
+     "linur": 90
+    }
+   ],
+   "afbrigdi": [],
+   "uppfaert": "2027-01-02",
+   "sidur": []
+  },
+  {
    "id": "skill:improve",
    "type": "skill",
    "name": "improve",
@@ -11013,7 +11072,7 @@
      "repo": "brunaholf",
      "path": ".claude/skills/skipanabord/SKILL.md",
      "uppfaert": "2027-01-01",
-     "linur": 48
+     "linur": 56
     },
     {
      "repo": "notandi",
@@ -16832,6 +16891,31 @@
   {
    "vefur": "slokkvitaeki",
    "repo": "slokkvitaeki",
+   "id": "br-skipanabord",
+   "titill": "Skipanaborð (Brunahólf)",
+   "tegund": "iframe-brunaholf",
+   "leid": "https://brunaholf.netlify.app/skipanabord.html?embed=1",
+   "skilgreind": [
+    "js/patches/261-app-profiles.js"
+   ],
+   "yfir": null,
+   "eigandi": "opp",
+   "undiragentar": [
+    "bh:jarvis"
+   ],
+   "kveikjuord": [
+    "skipanaborð",
+    "ljósin á skipanaborðinu"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "opp",
+   "eigandi_utan": false
+  },
+  {
+   "vefur": "slokkvitaeki",
+   "repo": "slokkvitaeki",
    "id": "br-raddminni",
    "titill": "Raddminni (Brunahólf)",
    "tegund": "iframe-brunaholf",
@@ -20717,6 +20801,9 @@
    "skilgreind": [
     "apps/slokkvitaeki/app/bio/page.tsx",
     "apps/slokkvitaeki/app/bio/BioClient.tsx",
+    "apps/slokkvitaeki/app/bio/Oskalisti.tsx",
+    "apps/slokkvitaeki/app/bio/osk.ts",
+    "apps/slokkvitaeki/app/bio/TengjaSima.tsx",
     "apps/database/supabase/schemas/bio.sql",
     "tools/bio-sync/sync.mjs"
    ],
@@ -21151,8 +21238,8 @@
    "repo": "slokkvitaeki",
    "utgafa": 1,
    "vefagent": "bord-flettur",
-   "alls": 138,
-   "med_eiganda": 138,
+   "alls": 139,
+   "med_eiganda": 139,
    "vidvorun": 0,
    "an_eiganda": 0,
    "hlutfall": 100

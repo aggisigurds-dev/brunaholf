@@ -142,7 +142,8 @@
       "serhaefing": [
         "Mælir hleðslutíma síðna og þung API-köll",
         "Bundle-stærðir og polling sem étur gagnagrunninn",
-        "Mælir fyrir og eftir"
+        "Lagar stærstu orsökina og mælir fyrir og eftir. Stýrir skipuninni /hradi",
+        "Heldur listanum yfir mældar orsakir (skill hradi)"
       ],
       "aldrei": [
         "Fullyrða um bata án mælingar fyrir og eftir",
@@ -1311,7 +1312,8 @@
       "gatakort-nytt-husnaedi",
       "apex-constructions",
       "birgjaverd",
-      "codefix"
+      "codefix",
+      "hradi"
     ],
     "emoji": {
       "arnold": "💪",

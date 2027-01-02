@@ -79,7 +79,7 @@
         { "id": "profa", "heiti": "Prófa ferli frá byrjun til enda", "undir": "Smellt í gegn með prufufyrirtækinu, villur lagaðar", "spurt": "Hvaða ferli, t.d. skoðun → skýrsla → reikningur", "med": ["ryni", "birta"],
           "texti": "Prófaðu þetta ferli frá byrjun til enda eins og starfsmaður: {x}. Notaðu Test fyrirtæki og fylgdu kaflanum „Prófunarsala enda á milli“ hjá sala-reikningar (slokkvitaeki): skrifköll lokuð og aldrei „Setja í reikning“, það sendir kröfu strax. Skráðu hvar það strandar, lagaðu það og prófaðu aftur." },
         { "id": "haegt", "ljos": true, "heiti": "Síða er hæg", "undir": "Mælt, orsökin löguð, mælt aftur", "spurt": "Hvaða síða", "med": ["ryni", "birta"],
-          "texti": "Notaðu hradi: {x} er hægt. Mældu hvað tekur tímann, lagaðu stærstu orsökina, mældu aftur og sýndu mér fyrir og eftir." },
+          "texti": "/hradi {x}" },
         { "id": "afram", "heiti": "Halda áfram með eldra verk", "undir": "Finnur gömlu lotuna, svo hún þarf ekki að bíða opin", "spurt": "Um hvað var lotan",
           "texti": "Finndu síðustu lotu um „{x}“ í samtalaskránum og í Charlize. Lestu hvar hún hætti og hvað er ógert, segðu mér stöðuna í þremur línum og haltu svo áfram hér." },
         { "id": "agentar", "ljos": true, "heiti": "Yfirferð agenta og skills", "undir": "Úreltar reglur lagaðar, þekkingin samræmd", "med": ["ryni", "birta"],
@@ -267,6 +267,16 @@
             ["/codefix brunaholf", "aðeins eitt kerfi: slokkvitaeki, brunaholf eða kjarni"],
             ["/codefix <síða eða hvað er bilað>", "finna og laga það eina, og sömu villu annars staðar"],
             ["/codefix vakt", "stutt: hvað hefur bilað síðan síðast"]
+          ]
+        },
+        {
+          "skipun": "/hradi",
+          "hvad": "Hraðinn: mælir hvar biðin er, lagar stærstu orsökina, mælir aftur og birtir. Bruce Willis stjórnar.",
+          "hvar": "alls staðar",
+          "daemi": [
+            ["/hradi <síða>", "ein síða: fyrir og eftir"],
+            ["/hradi", "öll þrjú kerfin, þrjár stærstu orsakirnar lagaðar"],
+            ["/hradi vakt", "stutt: hvað hefur versnað"]
           ]
         },
         { "skipun": "/ajour", "hvad": "Ajour-teymið. Gagnaleiðslur stjórna.", "hvar": "alls staðar" }

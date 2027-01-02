@@ -238,7 +238,7 @@ Bæði slökkvitæki og brunahólf lesa sama Supabase `osfdzskyvisifcwyjkuk`.
 <!-- SIDUKORT:BEGIN -->
 ## Síðukort — hver á hverja síðu (búið til af `node tools/build-agents-registry.cjs`)
 
-Byggt 2027-01-01 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/sidukort.json`, `kjarni/.claude/sidukort.json`. Staða: ✅ eigandi til · ⚠️ eigandi ekki í registry eða skilgreind-skrá finnst ekki · ❌ enginn eigandi. Breyttu síðukortinu, ekki hér.
+Byggt 2027-01-02 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/sidukort.json`, `kjarni/.claude/sidukort.json`. Staða: ✅ eigandi til · ⚠️ eigandi ekki í registry eða skilgreind-skrá finnst ekki · ❌ enginn eigandi. Breyttu síðukortinu, ekki hér.
 
 | Vefur | Síða | Leið | Skilgreind | Eigandi | Undiragentar | Staða |
 |---|---|---|---|---|---|---|
@@ -442,6 +442,7 @@ Byggt 2027-01-01 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/si
 | slokkvitaeki | Frá verkstað · efnisnotkun per verk | `https://brunaholf.netlify.app/?embed=1#verkstadapostur` | `js/patches/261-app-profiles.js` | `opp` | `bh:verkstadur` | ✅ |
 | slokkvitaeki | Verkkaupar (Brunahólf) | `https://brunaholf.netlify.app/verkkaupar.html` | `js/patches/261-app-profiles.js` | `opp` | `bh:kunnaskra` | ✅ |
 | slokkvitaeki | J.A.R.V.I.S. (Brunahólf) | `https://brunaholf.netlify.app/jarvis.html?embed=1` | `js/patches/261-app-profiles.js` | `opp` | `bh:jarvis` | ✅ |
+| slokkvitaeki | Skipanaborð (Brunahólf) | `https://brunaholf.netlify.app/skipanabord.html?embed=1` | `js/patches/261-app-profiles.js` | `opp` | `bh:jarvis` | ✅ |
 | slokkvitaeki | Raddminni (Brunahólf) | `https://brunaholf.netlify.app/radd.html` | `js/patches/261-app-profiles.js` | `opp` | `bh:jarvis` | ✅ |
 | slokkvitaeki | Kerfisheilsa (Brunahólf) | `https://brunaholf.netlify.app/kerfisheilsa.html` | `js/patches/261-app-profiles.js` | `opp` | `bh:tengingar` | ✅ |
 | slokkvitaeki | Þjónustugátt · stjórnborð (kúnnavefir) | `/gatt-admin/` | `js/patches/261-app-profiles.js` | `thjonustugatt` | `bh:oryggi` | ✅ |
@@ -608,7 +609,7 @@ Byggt 2027-01-01 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/si
 | kjarni | Marks — site | `/marks/[boardId]` | `apps/web/src/app/marks/[boardId]/page.tsx` | `kjarni-vefur` | — | ✅ |
 | kjarni | Marks — kjarni bookmarks | `/marks` | `apps/web/src/app/marks/page.tsx` | `kjarni-vefur` | — | ✅ |
 | kjarni | Ljósastýring Langamýri 22 (Hue Remote API) | `/ljos` | `apps/slokkvitaeki/app/ljos/page.tsx` · `apps/slokkvitaeki/app/api/ljos/route.ts` | `kjarni-vefur` | `oryggi` | ✅ |
-| kjarni | Bíó — Plex-yfirlit: þættir sem fylgst er með, nýir þættir og nýjar myndir | `/bio` | `apps/slokkvitaeki/app/bio/page.tsx` · `apps/slokkvitaeki/app/bio/BioClient.tsx` · `apps/database/supabase/schemas/bio.sql` · `tools/bio-sync/sync.mjs` | `kjarni-vefur` | `oryggi` | ✅ |
+| kjarni | Bíó — Plex-yfirlit: þættir sem fylgst er með, nýir þættir og nýjar myndir | `/bio` | `apps/slokkvitaeki/app/bio/page.tsx` · `apps/slokkvitaeki/app/bio/BioClient.tsx` · `apps/slokkvitaeki/app/bio/Oskalisti.tsx` · `apps/slokkvitaeki/app/bio/osk.ts` · `apps/slokkvitaeki/app/bio/TengjaSima.tsx` · `apps/database/supabase/schemas/bio.sql` · `tools/bio-sync/sync.mjs` | `kjarni-vefur` | `oryggi` | ✅ |
 | kjarni | Andlitsfegrun — Kjarni | `/kjarni/artcraft/andlitsfegrun` | `apps/slokkvitaeki/app/kjarni/artcraft/andlitsfegrun/page.tsx` | — | — | ❌ |
 | kjarni | ArtLinks / Kjarni | `/kjarni/artcraft/artlinks` | `apps/slokkvitaeki/app/kjarni/artcraft/artlinks/page.tsx` | — | — | ❌ |
 | kjarni | DiffBIR — Kjarni | `/kjarni/artcraft/diffbir` | `apps/slokkvitaeki/app/kjarni/artcraft/diffbir/page.tsx` | — | — | ❌ |
@@ -628,7 +629,7 @@ Byggt 2027-01-01 úr `brunaholf/.claude/sidukort.json`, `slokkvitaeki/.claude/si
 | kjarni | Apex Ajour — starfsmenn | `/kjarni/skraning/starfsmadur` | `apps/slokkvitaeki/app/kjarni/skraning/starfsmadur/page.tsx` | — | — | ❌ |
 | kjarni | slokkvitaeki /tonklippa | `/tonklippa` | `apps/slokkvitaeki/app/tonklippa/page.tsx` | — | — | ❌ |
 
-**Samantekt:** brunaholf 120/120 með eiganda (100%), 0 ⚠️, 0 ❌ · slokkvitaeki 138/138 með eiganda (100%), 0 ⚠️, 0 ❌ · kjarni 109/127 með eiganda (86%), 0 ⚠️, 18 ❌
+**Samantekt:** brunaholf 120/120 með eiganda (100%), 0 ⚠️, 0 ❌ · slokkvitaeki 139/139 með eiganda (100%), 0 ⚠️, 0 ❌ · kjarni 109/127 með eiganda (86%), 0 ⚠️, 18 ❌
 
 ### Síður án eiganda
 

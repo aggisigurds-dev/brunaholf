@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01",
+ "generated": "2027-01-02",
  "_athugasemd": "GENERATED af tools/build-agents-registry.cjs úr <repo>/.claude/sidukort.json — breyttu síðukortunum, ekki hér.",
  "vefir": [
   {
@@ -18,8 +18,8 @@
    "repo": "slokkvitaeki",
    "utgafa": 1,
    "vefagent": "bord-flettur",
-   "alls": 138,
-   "med_eiganda": 138,
+   "alls": 139,
+   "med_eiganda": 139,
    "vidvorun": 0,
    "an_eiganda": 0,
    "hlutfall": 100
@@ -5084,6 +5084,31 @@
   {
    "vefur": "slokkvitaeki",
    "repo": "slokkvitaeki",
+   "id": "br-skipanabord",
+   "titill": "Skipanaborð (Brunahólf)",
+   "tegund": "iframe-brunaholf",
+   "leid": "https://brunaholf.netlify.app/skipanabord.html?embed=1",
+   "skilgreind": [
+    "js/patches/261-app-profiles.js"
+   ],
+   "yfir": null,
+   "eigandi": "opp",
+   "undiragentar": [
+    "bh:jarvis"
+   ],
+   "kveikjuord": [
+    "skipanaborð",
+    "ljósin á skipanaborðinu"
+   ],
+   "merki": null,
+   "stada": "✅",
+   "astaeda": [],
+   "eigandi_nafn": "opp",
+   "eigandi_utan": false
+  },
+  {
+   "vefur": "slokkvitaeki",
+   "repo": "slokkvitaeki",
    "id": "br-raddminni",
    "titill": "Raddminni (Brunahólf)",
    "tegund": "iframe-brunaholf",
@@ -8969,6 +8994,9 @@
    "skilgreind": [
     "apps/slokkvitaeki/app/bio/page.tsx",
     "apps/slokkvitaeki/app/bio/BioClient.tsx",
+    "apps/slokkvitaeki/app/bio/Oskalisti.tsx",
+    "apps/slokkvitaeki/app/bio/osk.ts",
+    "apps/slokkvitaeki/app/bio/TengjaSima.tsx",
     "apps/database/supabase/schemas/bio.sql",
     "tools/bio-sync/sync.mjs"
    ],
