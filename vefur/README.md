@@ -57,13 +57,14 @@ Sama skrifta stýrir kaflanum „Hvað þarf mitt húsnæði?“. Myndirnar `eld
 
 ## Húsið í þrívídd (V3)
 
-Kaflinn `#hus` á forsíðunni er til í tveimur útgáfum. `v3-skrar/hus/val.js` velur á milli þeirra:
+Kaflinn `#hus` á forsíðunni sýnir raunmyndahúsið (síðan 2.1.2027). Gamla húsið er til vara. `v3-skrar/hus/val.js` velur á milli þeirra:
 
 | Slóð | Hvað birtist |
 |---|---|
-| `/vefur/#hus` | Núverandi hús: þriggja hæða líkan sem vafrinn teiknar (`hus.js`, `draw.js`, `model.js`, `light.webp`). |
-| `/vefur/?hus=raun#hus` | Raunmyndahúsið (drög frá 2.1.2027): kjallari og þrjár hæðir, 14 þjónustuliðir. Rammarnir eru teiknaðir fyrir fram í Blender, svo vafrinn skiptir aðeins um mynd (`raun.js`, `raun.css`, `raun/`). |
+| `/vefur/#hus` | Raunmyndahúsið: kjallari og þrjár hæðir, 14 þjónustuliðir. Rammarnir eru teiknaðir fyrir fram í Blender, svo vafrinn skiptir aðeins um mynd (`raun.js`, `raun.css`, `raun/`). |
+| `/vefur/?hus=gamla#hus` | Gamla húsið: þriggja hæða líkan með 7 þjónustuliðum sem vafrinn teiknar (`hus.js`, `draw.js`, `model.js`, `light.webp`). |
 
+- **Varaleiðin:** berist skrifta, stílblað eða fyrsta mynd raunmyndahússins ekki, eða ráði vafrinn ekki við hana, sendir `val.js` viðburðinn `hus-gamla`. Þá tekur skriftan í `index.html` viðbæturnar af og `hus.js` teiknar gamla húsið. Þess vegna tengir `raun.js` enga hnappa fyrr en fyrsti ramminn er kominn. Skrár gamla hússins mega ekki hverfa. Án JavaScript stendur kyrrmyndin `img/hus.webp` og fyrsta kortið.
 - Merki, kort og hnappar sem bætast við eru í `<template id="hus-raun">` neðan við kaflann. Skriftan þar fyrir neðan færir þau inn í kaflann áður en efnislagið les síðuna, svo ritillinn sér þau. Lyklarnir `heim.hus.1`–`7` eru óbreyttir, nýju liðirnir eru `heim.hus.8`–`14`.
 - `raun/1400/` er fyrir tölvur og `raun/900/` fyrir síma. Heiti: `allt-00`–`20` (allt húsið hringinn), `h0`–`h3` (kjallari og hæðir, átta horn hver), `naer-01`–`14` (nærmynd af hverjum búnaði). Endingin `-m` er sami rammi þegar rafmagnið er farið af og neyðarlýsingin stendur ein eftir.
 - Fyrsti ramminn er sóttur þegar nálgast er húsið, nágrannar hans þegar það sést, og aðrir ekki fyrr en húsinu er snúið eða hæð valin.
@@ -71,7 +72,6 @@ Kaflinn `#hus` á forsíðunni er til í tveimur útgáfum. `v3-skrar/hus/val.js
 - `raun/merki.js` geymir hvar hvert merki lendir á hverjum ramma. Blender reiknar það um leið og myndirnar. Ekki breyta tölunum í höndum.
 - **Breyta húsinu:** líkanið og skrifturnar eru í `C:/projects/3d-safn/verk/brunaholf-vefhus/` á heimatölvunni (ekki í repóinu). `hus.py` er húsið, `rodun.py` teiknar, `utflutningur.py` skrifar WebP og `merki.js` hingað. Verkferlið er í skill Arnolds, `verkferli/vefhus.md`. Hækkaðu `?v=` í `val.js`, `raun.js` og `index.html` þegar myndum er skipt út.
 - Allir hlutir í húsinu eru eigin smíði eða CC0. Skilti, skjáir og tölur á þeim eru tilbúin dæmi.
-- **Gera raunmyndahúsið að aðalhúsi:** færa innihald sniðmátsins inn í kaflann, setja klasann `hus-raun` og `raun.css` fast, og láta `val.js` hlaða `raun.js` alltaf.
 
 ## Slóðir
 

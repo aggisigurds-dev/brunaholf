@@ -22,7 +22,8 @@
 <link rel="stylesheet" href="v3-skrar/site/fyrirspurn.css?v=20261231a">
 <link rel="stylesheet" href="v3-skrar/site/lausnir.css?v=20261231a">
 <link rel="stylesheet" href="v3-skrar/hus/hus.css?v=20261231b">
-<script type="module" src="v3-skrar/hus/val.js?v=20270102d"></script>
+<link rel="stylesheet" href="v3-skrar/hus/raun.css?v=20270102e">
+<script type="module" src="v3-skrar/hus/val.js?v=20270102e"></script>
 <link rel="stylesheet" href="v3-skrar/site/synigluggi.css?v=1">
 <link rel="stylesheet" href="v3-skrar/site/flokkar.css?v=1">
 <script src="v3-skrar/site/gatt-demo.js?v=solbrik1" defer></script>
@@ -772,7 +773,7 @@
       </div>
     </section>
 
-    <!-- Raunmyndahúsið (drög 2.1.2027): birtist aðeins með ?hus=raun. Merki, kort og hnappar sem bætast við núverandi hús. Sjá README, „Húsið í þrívídd“. -->
+    <!-- Raunmyndahúsið er sjálfgefið. Hér eru merki, kort og hnappar sem bætast við gamla húsið í kaflanum fyrir ofan; það stendur eftir til vara. Sjá README, „Húsið í þrívídd“. -->
     <template id="hus-raun">
       <button type="button" data-hvert="haed" aria-pressed="false">Kjallari</button>
       <button type="button" class="hus-pin" title="Slökkvikerfi í eldhúsum" aria-label="8. Slökkvikerfi í eldhúsum, 1. hæð" aria-pressed="false" aria-controls="hus-kort-8"><span>8</span></button>
@@ -851,16 +852,30 @@
       </div>
     </template>
     <script>
-      if(new URLSearchParams(location.search).get("hus")==="raun")(function(){
-        var hus=document.getElementById("hus"),t=document.getElementById("hus-raun").content,f=function(v){return hus.querySelector(v)};
+      if(new URLSearchParams(location.search).get("hus")!=="gamla")(function(){
+        var hus=document.getElementById("hus"),f=function(v){return hus.querySelector(v)},gluggi=f(".hus-viewport");
+        var vidbot=[].slice.call(document.getElementById("hus-raun").content.children);
+        function setja(breytingar){                       // skilar fyrri gildum, svo varaleiðin geti sett þau aftur
+          return breytingar.map(function(x){
+            var fyrri={};
+            for(var k in x[1]){fyrri[k]=x[0].getAttribute(k);x[0].setAttribute(k,x[1][k])}
+            return [x[0],fyrri];
+          });
+        }
+        var fyrri=setja([
+          [gluggi,{"aria-label":"Sneiðmynd af fjögurra hæða húsi með kjallara"}],
+          [f(".hus-still"),{width:1400,height:1120,alt:"Sneiðmynd af húsi með kjallara, móttöku, eldhúsi, skrifstofum, gistirými og tæknirými",src:"v3-skrar/hus/raun/900/allt-16.webp?v=20270102e"}]
+        ]);
+        vidbot.forEach(function(e){
+          if(e.matches(".hus-pin"))gluggi.append(e);
+          else if(e.matches(".hus-card"))f(".hus-info>div").append(e);
+          else if(e.matches(".hus-adgerdir"))f(".hus-scene").append(e);
+          else f(".hus-levels button").after(e);          // Kjallari, næst á eftir „Allar hæðir“
+        });
         hus.classList.add("hus-raun");
-        var l=document.createElement("link");l.rel="stylesheet";l.href="v3-skrar/hus/raun.css?v=20270102d";document.head.append(l);
-        f(".hus-levels button").after(t.querySelector("[data-hvert]"));
-        f(".hus-viewport").append.apply(f(".hus-viewport"),t.querySelectorAll(".hus-pin"));
-        f(".hus-info>div").append.apply(f(".hus-info>div"),t.querySelectorAll(".hus-card"));
-        f(".hus-scene").append(t.querySelector(".hus-adgerdir"));
-        f(".hus-viewport").setAttribute("aria-label","Sneiðmynd af fjögurra hæða húsi með kjallara");
-        var s=f(".hus-still");s.width=1400;s.height=1120;s.alt="Sneiðmynd af húsi með kjallara, móttöku, eldhúsi, skrifstofum, gistirými og tæknirými";s.src="v3-skrar/hus/raun/900/allt-16.webp?v=20270102d";
+        hus.addEventListener("hus-gamla",function(){      // val.js sendir þetta þegar raunmyndahúsið næst ekki
+          hus.classList.remove("hus-raun"); vidbot.forEach(function(e){e.remove()}); setja(fyrri);
+        },{once:true});
       })();
     </script>
 

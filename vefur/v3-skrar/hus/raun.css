@@ -1,4 +1,5 @@
-/* Raunmyndahúsið: viðbætur ofan á hus.css. Gildir aðeins þegar .hus-raun er á kaflanum (?hus=raun). */
+/* Raunmyndahúsið: viðbætur ofan á hus.css. Gildir aðeins þegar .hus-raun er á kaflanum (sjálfgefið; ekki með ?hus=gamla). */
+.hus-raun{--hus-raun:1}  /* raun.js les þetta til að vita að stílblaðið barst */
 .hus-raun>.wrap{max-width:min(1440px,100%)}
 .hus-raun .hus-shell{grid-template-columns:minmax(0,2.35fr) minmax(315px,1fr)}
 .hus-raun .hus-viewport,.hus-raun.hus-raun .hus-viewport{aspect-ratio:1.25}
