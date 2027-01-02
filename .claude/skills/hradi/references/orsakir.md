@@ -9,7 +9,7 @@ Ein röð á hverja orsök. Bættu aðeins við því sem var **mælt** fyrir og
 | Hubbinn hlóðst aftur við fyrstu opnun | Service worker sem tók við í FYRSTA sinn endurhlóð síðuna | Endurhlaða aðeins þegar nýr `sw.js` leysir eldri af | 28.12.2026: köll 202 → 104 |
 | Síða virkar af smelli en er tóm eftir F5 | Kóðinn las áður en `DB.sb` varð til | `DB.tilbuin()` á undan fyrsta lestri | 30.12.2026: um 10 síður |
 | Hulan stendur þótt efnið sé komið | Hulan bíður eftir öðru en því sem sést | ÓLAGAÐ á Þjónustuborðinu | 30.12.2026: efni 3,1 s, hula 6,3 s |
-| Ein röð á borðinu er síðust | Yfirsýnarröndin sækir tæki mánaðarins | ÓLAGAÐ, stærsta biðin sem er þekkt | 30.12.2026: 10–13 s |
+| Ein röð á borðinu er síðust | Yfirsýnarröndin: seinna kallið beið eftir því fyrra, og 15–16 Ajour-síður voru sóttar í röð | LAGAÐ: köllin samhliða (523), `alltSamhlida` í `rekstrarskyrsla.js`. Eftir stendur álagið í ræsingu (um 77 gagnaköll): köllin taka 3,3 s þar, 2,2 s ein | 02.01.2027: röndin öll komin 10,5–13,4 → um 8,3 s frá opnun |
 | Mikið JS á hverri leið | Öll búntin hlaðast alltaf, 25–27 % keyrir | Frestun, ein fjölskylda í einu: röðin er í `slokkvitaeki/docs/KALDHLEDSLA-20261230.md` §8 | 30.12.2026: 3,26 MB á vír |
 
 ## Hopp

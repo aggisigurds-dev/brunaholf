@@ -156,4 +156,4 @@ og ýtir hnappinum sem verið var að ýta á. Gefðu myndum og kortum fasta st�
   - Mælingar á vél með yfir 50 % álagi gefa efri mörk. Berðu þá saman fjölda kalla, kB og CLS.
   - Stór jsonb-lestur samhliða felldi grunninn 28.12. Eitt kall í einu, mest um 0,9 MB. [C#5137]
   - Hæg heimatölva er oftast minnisskortur af opnum lotum, ekki vefurinn. [C#5371]
-  - Óleyst og stærst: Yfirsýnarröndin, hulan á Þjónustuborðinu, `app_settings` (632–657 kB í hverri kaldhleðslu) og þungir prófílar (langar tasks 2–6 s).
+  - Óleyst og stærst (Yfirsýnarröndin lagfærð 02.01.2027, sjá orsakir.md): fjöldi gagnakalla í ræsingu, hulan á Þjónustuborðinu, `app_settings` (632–657 kB í hverri kaldhleðslu) og þungir prófílar (langar tasks 2–6 s).

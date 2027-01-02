@@ -1,6 +1,6 @@
 {
  "utgafa": 1,
- "nyjast": "2027-01-01",
+ "nyjast": "2027-01-02",
  "throskuldur": 6,
  "osnert_dagar": 30,
  "uppspretta": "slokkvitaeki/tools/audit-agentar.cjs --json",
@@ -1296,12 +1296,12 @@
    "slod": ".claude/agents/hradi.md",
    "hud": "Willis",
    "emoji": "💥",
-   "sidast": "2026-12-30",
-   "skrif": 13,
+   "sidast": "2027-01-02",
+   "skrif": 14,
    "gaetir": 6,
-   "breytt": 1,
+   "breytt": 0,
    "daudir": [],
-   "merki": "🟡",
+   "merki": "🟢",
    "lysing": "Mælir og lagar hraða — hleðslutíma síðna, þung API-köll, bundle-stærðir, polling sem étur gagnagrunninn. Notaðu þegar eitthvað er hægt, „skrítið“, hoppar eða á "
   },
   {
@@ -1391,9 +1391,9 @@
    "sidast": "2027-01-01",
    "skrif": 3,
    "gaetir": 4,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Elle Woods ⚖️ — lög og reglugerðir sem snerta Slökkvitæki og Brunahólf: brunavarnalög og -reglugerðir (75/2000, 112/2012, 723/2017, 1067/2011, 1068/2011), starf"
   },
   {
@@ -1406,9 +1406,9 @@
    "sidast": "2027-01-01",
    "skrif": 15,
    "gaetir": 9,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Natalie 🌸 — staðreyndayfirferð: ber saman það sem kerfið SEGIR og það sem er RAUNVERULEGA í gögnunum og skrifar niðurstöðuna á factcheck_bord. Kallaðu á hana s"
   },
   {
@@ -1421,9 +1421,9 @@
    "sidast": "2027-01-01",
    "skrif": 6,
    "gaetir": 3,
-   "breytt": 0,
+   "breytt": 1,
    "daudir": [],
-   "merki": "🟢",
+   "merki": "🟡",
    "lysing": "Óðinn 👁️ — UMSJÓNARMAÐUR SAMÞYKKTA OG VERKEFNALISTANS, ráðinn af Agnari 16.11.2026. Stendur á milli lota, varða og Agnars — tekur við öllu sem vill verða samþy"
   },
   {
@@ -1733,12 +1733,12 @@
    "slod": ".claude/skills/hradi/SKILL.md",
    "hud": null,
    "emoji": null,
-   "sidast": null,
-   "skrif": 0,
+   "sidast": "2027-01-02",
+   "skrif": 1,
    "gaetir": 2,
    "breytt": 0,
    "daudir": [],
-   "merki": "⚪",
+   "merki": "🟢",
    "lysing": "Hraðaverkferli Bruce Willis (agent hradi) fyrir kerfin þrjú — Slökkvitæki, Brunahólf og Kjarna. Mælir hvar biðin liggur, lagar stærstu orsökina, mælir aftur og "
   },
   {

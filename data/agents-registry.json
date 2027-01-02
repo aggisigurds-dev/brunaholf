@@ -8756,8 +8756,8 @@
     {
      "repo": "kjarni",
      "path": ".claude/skills/apex-constructions/SKILL.md",
-     "uppfaert": "2026-12-26",
-     "linur": 74
+     "uppfaert": "2027-01-02",
+     "linur": 83
     },
     {
      "repo": "notandi",
@@ -8767,7 +8767,7 @@
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-30",
+   "uppfaert": "2027-01-02",
    "sidur": []
   },
   {
@@ -8852,8 +8852,8 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/arnold/SKILL.md",
-     "uppfaert": "2026-12-30",
-     "linur": 120
+     "uppfaert": "2027-01-02",
+     "linur": 121
     },
     {
      "repo": "notandi",
@@ -8863,7 +8863,7 @@
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-30",
+   "uppfaert": "2027-01-02",
    "sidur": []
   },
   {
@@ -10016,7 +10016,8 @@
    "aldrei": [],
    "tools": [],
    "heimili": [
-    "brunaholf"
+    "brunaholf",
+    "notandi"
    ],
    "skrar": [
     {
@@ -10024,6 +10025,12 @@
      "path": ".claude/skills/hradi/SKILL.md",
      "uppfaert": "2027-01-02",
      "linur": 90
+    },
+    {
+     "repo": "notandi",
+     "path": "~/.claude/skills/hradi/SKILL.md",
+     "uppfaert": "2027-01-02",
+     "linur": 20
     }
    ],
    "afbrigdi": [],
