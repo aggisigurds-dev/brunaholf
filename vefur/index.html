@@ -22,7 +22,8 @@
 <link rel="stylesheet" href="v3-skrar/site/fyrirspurn.css?v=20261231a">
 <link rel="stylesheet" href="v3-skrar/site/lausnir.css?v=20261231a">
 <link rel="stylesheet" href="v3-skrar/hus/hus.css?v=20261231b">
-<script type="module" src="v3-skrar/hus/hus.js?v=20261231b"></script>
+<link rel="stylesheet" href="v3-skrar/hus/raun.css?v=20270102f">
+<script type="module" src="v3-skrar/hus/val.js?v=20270102f"></script>
 <link rel="stylesheet" href="v3-skrar/site/synigluggi.css?v=1">
 <link rel="stylesheet" href="v3-skrar/site/flokkar.css?v=1">
 <script src="v3-skrar/site/gatt-demo.js?v=solbrik1" defer></script>
@@ -771,6 +772,112 @@
         </div>
       </div>
     </section>
+
+    <!-- Raunmyndahúsið er sjálfgefið. Hér eru merki, kort og hnappar sem bætast við gamla húsið í kaflanum fyrir ofan; það stendur eftir til vara. Sjá README, „Húsið í þrívídd“. -->
+    <template id="hus-raun">
+      <button type="button" data-hvert="haed" aria-pressed="false">Kjallari</button>
+      <button type="button" class="hus-pin" title="Slökkvikerfi í eldhúsum" aria-label="8. Slökkvikerfi í eldhúsum, 1. hæð" aria-pressed="false" aria-controls="hus-kort-8"><span>8</span></button>
+      <button type="button" class="hus-pin" title="Reyklosun og reyklúgur" aria-label="9. Reyklosun og reyklúgur, þak" aria-pressed="false" aria-controls="hus-kort-9"><span>9</span></button>
+      <button type="button" class="hus-pin" title="Eldvarnamálun og klæðningar" aria-label="10. Eldvarnamálun og klæðningar, kjallari" aria-pressed="false" aria-controls="hus-kort-10"><span>10</span></button>
+      <button type="button" class="hus-pin" title="Reykskynjarar" aria-label="11. Reykskynjarar, 3. hæð" aria-pressed="false" aria-controls="hus-kort-11"><span>11</span></button>
+      <button type="button" class="hus-pin" title="Inntak úðakerfis" aria-label="12. Inntak úðakerfis, kjallari" aria-pressed="false" aria-controls="hus-kort-12"><span>12</span></button>
+      <button type="button" class="hus-pin" title="Þjónustugátt" aria-label="13. Þjónustugátt, 2. hæð" aria-pressed="false" aria-controls="hus-kort-13"><span>13</span></button>
+      <button type="button" class="hus-pin" title="Rýmingaráætlanir" aria-label="14. Rýmingaráætlanir, 2. hæð" aria-pressed="false" aria-controls="hus-kort-14"><span>14</span></button>
+      <article id="hus-kort-8" class="hus-card" hidden>
+        <img width="660" height="437" loading="lazy" src="img/eldhuskerfi.webp" alt="" data-m="heim.hus.8.mynd">
+        <div class="hus-text">
+          <div class="hus-kicker"><b aria-hidden="true">08</b><span data-e="heim.hus.8.stadur">1. hæð · Eldhús</span></div>
+          <h3 data-e="heim.hus.8.heiti">Slökkvikerfi í eldhúsum</h3>
+          <p data-e="heim.hus.8.lysing">Undir háfnum sjást stútar slökkvikerfisins yfir eldavélinni. Við setjum upp og skoðum slökkvikerfi í háfum, og þau á að prófa á sex mánaða fresti.</p>
+          <a href="mailto:slokkvitaeki@brunaholf.is?subject=Fyrirspurn%20%E2%80%93%20Sl%C3%B6kkvikerfi%20%C3%AD%20eldh%C3%BAsi" data-fyrirspurn="eldhuskerfi"><span data-e="heim.hus.8.hlekkur">Óska eftir skoðun</span><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></a>
+        </div>
+      </article>
+      <article id="hus-kort-9" class="hus-card" hidden>
+        <img width="660" height="437" loading="lazy" src="img/reyklosun.webp" alt="" data-m="heim.hus.9.mynd">
+        <div class="hus-text">
+          <div class="hus-kicker"><b aria-hidden="true">09</b><span data-e="heim.hus.9.stadur">Þak · Stigahús</span></div>
+          <h3 data-e="heim.hus.9.heiti">Reyklosun og reyklúgur</h3>
+          <p data-e="heim.hus.9.lysing">Lúgan yfir stigahúsinu stendur opin eins og í reyklosun. Við prófum reyklúgur og annan reyklosunarbúnað og skráum hvort hann opnast eins og hann á að gera.</p>
+          <a href="mailto:slokkvitaeki@brunaholf.is?subject=Fyrirspurn%20%E2%80%93%20Reyklosun" data-fyrirspurn="reyklosun"><span data-e="heim.hus.9.hlekkur">Óska eftir prófun</span><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></a>
+        </div>
+      </article>
+      <article id="hus-kort-10" class="hus-card" hidden>
+        <img width="660" height="437" loading="lazy" src="img/eldvarnamalun.webp" alt="" data-m="heim.hus.10.mynd">
+        <div class="hus-text">
+          <div class="hus-kicker"><b aria-hidden="true">10</b><span data-e="heim.hus.10.stadur">Kjallari · Bílageymsla</span></div>
+          <h3 data-e="heim.hus.10.heiti">Eldvarnamálun og klæðningar</h3>
+          <p data-e="heim.hus.10.lysing">Hér sést grunnaður stálbiti við hlið málaðra bita og klæddrar súlu. Við eldverjum burðarvirki með málningu eða klæðningum samkvæmt brunahönnun hússins.</p>
+          <a href="mailto:brunaholf@brunaholf.is?subject=Fyrirspurn%20%E2%80%93%20Eldvarnam%C3%A1lun" data-fyrirspurn="malun"><span data-e="heim.hus.10.hlekkur">Spyrja um eldvarnamálun</span><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></a>
+        </div>
+      </article>
+      <article id="hus-kort-11" class="hus-card" hidden>
+        <img width="660" height="437" loading="lazy" src="img/reykskynjarar.webp" alt="" data-m="heim.hus.11.mynd">
+        <div class="hus-text">
+          <div class="hus-kicker"><b aria-hidden="true">11</b><span data-e="heim.hus.11.stadur">3. hæð · Gistirými</span></div>
+          <h3 data-e="heim.hus.11.heiti">Reykskynjarar</h3>
+          <p data-e="heim.hus.11.lysing">Skynjarinn er í loftinu í gistirýminu. Við aðstoðum þig við að velja skynjara, slökkvitæki og eldvarnarteppi sem henta húsnæðinu.</p>
+          <a href="mailto:brunaholf@brunaholf.is?subject=Fyrirspurn%20%E2%80%93%20Reykskynjarar" data-fyrirspurn="annad"><span data-e="heim.hus.11.hlekkur">Spyrja um reykskynjara</span><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></a>
+        </div>
+      </article>
+      <article id="hus-kort-12" class="hus-card" hidden>
+        <img width="660" height="437" loading="lazy" src="img/vatnsudakerfi.webp" alt="" data-m="heim.hus.12.mynd">
+        <div class="hus-text">
+          <div class="hus-kicker"><b aria-hidden="true">12</b><span data-e="heim.hus.12.stadur">Kjallari · Dælurými</span></div>
+          <h3 data-e="heim.hus.12.heiti">Inntak úðakerfis</h3>
+          <p data-e="heim.hus.12.lysing">Hér kemur vatnið inn í úðakerfið og greinist upp á hæðirnar. Sendu okkur síðustu skoðunarskýrslu og við förum yfir hvaða eftirlit vantar.</p>
+          <a href="mailto:slokkvitaeki@brunaholf.is?subject=Fyrirspurn%20%E2%80%93%20Vatns%C3%BA%C3%B0akerfi" data-fyrirspurn="vatnsudakerfi"><span data-e="heim.hus.12.hlekkur">Spyrja um úðakerfi</span><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></a>
+        </div>
+      </article>
+      <article id="hus-kort-13" class="hus-card" hidden>
+        <img width="660" height="437" loading="lazy" src="img/gatt-kvold.webp" alt="" data-m="heim.hus.13.mynd">
+        <div class="hus-text">
+          <div class="hus-kicker"><b aria-hidden="true">13</b><span data-e="heim.hus.13.stadur">2. hæð · Fundarherbergi</span></div>
+          <h3 data-e="heim.hus.13.heiti">Þjónustugátt</h3>
+          <p data-e="heim.hus.13.lysing">Á skjánum er þjónustugáttin. Þar fylgist þú með skoðunum og úrbótum í öllum þínum eignum.</p>
+          <a href="#gatt-yfirlit"><span data-e="heim.hus.13.hlekkur">Skoða gáttina</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+      </article>
+      <article id="hus-kort-14" class="hus-card" hidden>
+        <img width="660" height="437" loading="lazy" src="img/ryming.webp" alt="" data-m="heim.hus.14.mynd">
+        <div class="hus-text">
+          <div class="hus-kicker"><b aria-hidden="true">14</b><span data-e="heim.hus.14.stadur">2. hæð · Skrifstofur</span></div>
+          <h3 data-e="heim.hus.14.heiti">Rýmingaráætlanir</h3>
+          <p data-e="heim.hus.14.lysing">Á veggnum hangir rýmingaráætlun. Við teiknum flóttaleiðir og búnað á grunnmynd hússins og áætlunin er hengd upp á hverri hæð.</p>
+          <a href="mailto:slokkvitaeki@brunaholf.is?subject=Fyrirspurn%20%E2%80%93%20R%C3%BDmingar%C3%A1%C3%A6tlun" data-fyrirspurn="ryming"><span data-e="heim.hus.14.hlekkur">Óska eftir rýmingaráætlun</span><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></a>
+        </div>
+      </article>
+      <div class="hus-adgerdir">
+        <button type="button" class="hus-naer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5.5 5.5M10.5 7.8v5.4M7.8 10.5h5.4"/></svg><span>Skoða nánar</span></button>
+        <button type="button" class="hus-rafmagn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H13z"/></svg><span>Taka rafmagnið af</span></button>
+      </div>
+    </template>
+    <script>
+      if(new URLSearchParams(location.search).get("hus")!=="gamla")(function(){
+        var hus=document.getElementById("hus"),f=function(v){return hus.querySelector(v)},gluggi=f(".hus-viewport");
+        var vidbot=[].slice.call(document.getElementById("hus-raun").content.children);
+        function setja(breytingar){                       // skilar fyrri gildum, svo varaleiðin geti sett þau aftur
+          return breytingar.map(function(x){
+            var fyrri={};
+            for(var k in x[1]){fyrri[k]=x[0].getAttribute(k);x[0].setAttribute(k,x[1][k])}
+            return [x[0],fyrri];
+          });
+        }
+        var fyrri=setja([
+          [gluggi,{"aria-label":"Sneiðmynd af húsi með kjallara og þremur hæðum"}],
+          [f(".hus-still"),{width:1400,height:1120,alt:"Sneiðmynd af húsi með kjallara, móttöku, eldhúsi, skrifstofum, gistirými og tæknirými",src:"v3-skrar/hus/raun/900/allt-16.webp?v=20270102f"}]
+        ]);
+        vidbot.forEach(function(e){
+          if(e.matches(".hus-pin"))gluggi.append(e);
+          else if(e.matches(".hus-card"))f(".hus-info>div").append(e);
+          else if(e.matches(".hus-adgerdir"))f(".hus-scene").append(e);
+          else f(".hus-levels button").after(e);          // Kjallari, næst á eftir „Allar hæðir“
+        });
+        hus.classList.add("hus-raun");
+        hus.addEventListener("hus-gamla",function(){      // val.js sendir þetta þegar raunmyndahúsið næst ekki
+          hus.classList.remove("hus-raun"); vidbot.forEach(function(e){e.remove()}); setja(fyrri);
+        },{once:true});
+      })();
+    </script>
 
     <section class="section about" id="um-okkur" aria-labelledby="intro-title" data-k="heim.efni.section">
       <div class="wrap split" data-k="heim.efni.section.split">

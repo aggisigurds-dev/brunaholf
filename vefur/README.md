@@ -55,6 +55,24 @@ Formið sendir á `/api/vefur-fyrirspurn` (`netlify/functions/vefur-fyrirspurn.j
 
 Sama skrifta stýrir kaflanum „Hvað þarf mitt húsnæði?“. Myndirnar `eldhuskerfi`, `ryming` og `reyklosun` í `img/` eru unnar með gervigreind.
 
+## Húsið í þrívídd (V3)
+
+Kaflinn `#hus` á forsíðunni sýnir raunmyndahúsið (síðan 2.1.2027). Gamla húsið er til vara. `v3-skrar/hus/val.js` velur á milli þeirra:
+
+| Slóð | Hvað birtist |
+|---|---|
+| `/vefur/#hus` | Raunmyndahúsið: kjallari og þrjár hæðir, 14 þjónustuliðir. Rammarnir eru teiknaðir fyrir fram í Blender, svo vafrinn skiptir aðeins um mynd (`raun.js`, `raun.css`, `raun/`). |
+| `/vefur/?hus=gamla#hus` | Gamla húsið: þriggja hæða líkan með 7 þjónustuliðum sem vafrinn teiknar (`hus.js`, `draw.js`, `model.js`, `light.webp`). |
+
+- **Varaleiðin:** berist skrifta, stílblað eða fyrsta mynd raunmyndahússins ekki (eða hangi myndin í 20 sekúndur), eða ráði vafrinn ekki við hana, sendir `val.js` viðburðinn `hus-gamla`. Þá tekur skriftan í `index.html` viðbæturnar af og `hus.js` teiknar gamla húsið. Þess vegna tengir `raun.js` enga hnappa fyrr en fyrsti ramminn er kominn. Skrár gamla hússins mega ekki hverfa. Án JavaScript stendur kyrrmyndin `img/hus.webp` og fyrsta kortið.
+- Merki, kort og hnappar sem bætast við eru í `<template id="hus-raun">` neðan við kaflann. Skriftan þar fyrir neðan færir þau inn í kaflann áður en efnislagið les síðuna, svo ritillinn sér þau. Lyklarnir `heim.hus.1`–`7` eru óbreyttir, nýju liðirnir eru `heim.hus.8`–`14`.
+- `raun/1400/` er fyrir tölvur og `raun/900/` fyrir síma. Heiti: `allt-00`–`20` (allt húsið hringinn), `h0`–`h3` (kjallari og hæðir, átta horn hver), `naer-01`–`14` (nærmynd af hverjum búnaði). Endingin `-m` er sami rammi þegar rafmagnið er farið af og neyðarlýsingin stendur ein eftir.
+- Fyrsti ramminn er sóttur þegar nálgast er húsið, nágrannar hans þegar það sést, og aðrir ekki fyrr en húsinu er snúið eða hæð valin.
+- Listinn yfir alla liðina í hliðardálki tölvunnar er búinn til úr kortunum í `raun.js`. Nýr liður birtist þar sjálfkrafa þegar merki og kort bætast við.
+- `raun/merki.js` geymir hvar hvert merki lendir á hverjum ramma. Blender reiknar það um leið og myndirnar. Ekki breyta tölunum í höndum.
+- **Breyta húsinu:** líkanið og skrifturnar eru í `C:/projects/3d-safn/verk/brunaholf-vefhus/` á heimatölvunni (ekki í repóinu). `hus.py` er húsið, `rodun.py` teiknar, `utflutningur.py` skrifar WebP og `merki.js` hingað. Verkferlið er í skill Arnolds, `verkferli/vefhus.md`. Hækkaðu `?v=` í `val.js`, `raun.js` og `index.html` þegar myndum er skipt út.
+- Allir hlutir í húsinu eru eigin smíði eða CC0. Skilti, skjáir og tölur á þeim eru tilbúin dæmi.
+
 ## Slóðir
 
 Hver síða er ein skrá með þremur sýnum sem skipt er á milli með #-slóðum.
