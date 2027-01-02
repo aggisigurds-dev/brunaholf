@@ -111,7 +111,7 @@ test('skástriksskipun á borðinu er skráð „alls staðar“, og skills þes
 test('hver agent og hvert skill sem verk eða viðbót nefnir er til', () => {
   const agentar = new Set(Object.keys(JSON.parse(lesa('netlify/functions/_agent-prompts-all.json')).agents));
   // Skills hinna repóanna eru ekki hér á diski í CI; nýtt nafn fer á listann þegar staðfest er að það sé til þar.
-  const onnur = new Set(['3dJoker', 'arnold', 'apex-constructions', 'codefix', 'svara-posti', 'agenta-samstilling', 'lotu-uttekt', 'samthykki-a-bord', 'verkefnalisti']);
+  const onnur = new Set(['3dJoker', 'arnold', 'apex-constructions', 'innretta-3d', 'codefix', 'svara-posti', 'agenta-samstilling', 'lotu-uttekt', 'samthykki-a-bord', 'verkefnalisti']);
   const til = (n) => onnur.has(n) || fs.existsSync(path.join(ROT, '.claude/skills', n, 'SKILL.md'));
   for (const x of [...verk, ...D.vidbaetur]) {
     for (const m of x.texti.matchAll(/Notaðu ([a-z][\w-]*)(?: og ([a-z][\w-]*))?:/g)) for (const n of [m[1], m[2]].filter(Boolean)) assert.ok(agentar.has(n), x.id + ': agentinn ' + n);

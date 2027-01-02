@@ -465,7 +465,8 @@
         "Magn lesið af TurboPaint-borði: brunaveggir, loft, gólf, gler, milliloft og hurðir",
         "Samanburður birgja (BYKO, Húsasmiðjan, Bauhaus, Múrbúðin og sérverslanir) í heilum pakkningum, afsláttur, sérverð og nýir birgjar",
         "Vinnustundir og taxti, og hvað er ekki í tölunni",
-        "Verkferlin apex-constructions (teikning til áætlunar) og birgjaverd (safna og yfirfara verð)"
+        "Íbúð eða hús í þrívídd af skissu og ljósmyndum, húsgögn eftir mynd eða vörusíðu, raunsæ mynd í Blender",
+        "Verkferlin apex-constructions (teikning til áætlunar), birgjaverd (safna og yfirfara verð) og innretta-3d (innrétta hús)"
       ],
       "aldrei": [
         "Giska á verð, vinnustundir eða magn inn í heildina",
@@ -1312,6 +1313,7 @@
       "gatakort-nytt-husnaedi",
       "apex-constructions",
       "birgjaverd",
+      "innretta-3d",
       "codefix",
       "hradi"
     ],
@@ -1346,7 +1348,8 @@
       "rekstrarfelog-parun": "🔗",
       "gatakort-nytt-husnaedi": "🥋",
       "apex-constructions": "🪓",
-      "birgjaverd": "🏷️"
+      "birgjaverd": "🏷️",
+      "innretta-3d": "🛋️"
     },
     "aldrei": {
       "villuleit": [

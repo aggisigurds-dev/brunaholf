@@ -1,7 +1,7 @@
 {
  "generated": "2027-01-02",
  "agents": 58,
- "skills": 87,
+ "skills": 88,
  "a_odrum_velum": 1,
  "list": [
   {
@@ -330,12 +330,12 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/agents/arnold.md",
-     "uppfaert": "2026-12-30",
-     "linur": 165
+     "uppfaert": "2027-01-02",
+     "linur": 167
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-30",
+   "uppfaert": "2027-01-02",
    "sidur": [
     {
      "id": "turbopaint",
@@ -3623,13 +3623,14 @@
    "rodd": "Johnny",
    "flokkur": "len",
    "svid": null,
-   "lysing": "Johnny 🪓 — smíðastjórinn, á Apex Constructions í Kjarna (/kjarni/apex-constructions): kostnaðaráætlanir og efnislistar smíðaframkvæmda. Les magnið af TurboPaint-borði, reiknar efni og vinnu á hvern verklið (veggir, loft, gólf, gler, milliloft, hurðir), finnur ódýrasta birginn í heilum pakkningum og heldur afslætti, sérverðum og nýjum birgjum réttum. Notaðu þegar spurt er hvað framkvæmd kostar, hvað þarf að kaupa, hvað vantar verð á, eða þegar nýtt verk, birgir eða verð á að fara inn.",
+   "lysing": "Johnny 🪓 — smíðastjórinn, á Apex Constructions í Kjarna (/kjarni/apex-constructions): kostnaðaráætlanir og efnislistar smíðaframkvæmda. Les magnið af TurboPaint-borði, reiknar efni og vinnu á hvern verklið (veggir, loft, gólf, gler, milliloft, hurðir), finnur ódýrasta birginn í heilum pakkningum og heldur afslætti, sérverðum og nýjum birgjum réttum. Notaðu þegar spurt er hvað framkvæmd kostar, hvað þarf að kaupa, hvað vantar verð á, eða þegar nýtt verk, birgir eða verð á að fara inn, og þegar innrétta á íbúð eða hús í þrívídd eftir teikningu, skissu og ljósmyndum.",
    "serhaefing": [
     "Apex Constructions í Kjarna (/kjarni/apex-constructions): kostnaðaráætlanir og efnislistar smíðaframkvæmda",
     "Magn lesið af TurboPaint-borði: brunaveggir, loft, gólf, gler, milliloft og hurðir",
     "Samanburður birgja (BYKO, Húsasmiðjan, Bauhaus, Múrbúðin og sérverslanir) í heilum pakkningum, afsláttur, sérverð og nýir birgjar",
     "Vinnustundir og taxti, og hvað er ekki í tölunni",
-    "Verkferlin apex-constructions (teikning til áætlunar) og birgjaverd (safna og yfirfara verð)"
+    "Íbúð eða hús í þrívídd af skissu og ljósmyndum, húsgögn eftir mynd eða vörusíðu, raunsæ mynd í Blender",
+    "Verkferlin apex-constructions (teikning til áætlunar), birgjaverd (safna og yfirfara verð) og innretta-3d (innrétta hús)"
    ],
    "kveikjuord": [
     "Johnny",
@@ -3664,7 +3665,13 @@
     "smíða milliloft",
     "vantar verð",
     "verð á gifsplötum",
-    "hurðir frá Kína"
+    "hurðir frá Kína",
+    "innrétta",
+    "íbúð í þrívídd",
+    "húsgögn í 3D",
+    "húsgagn eftir mynd",
+    "IKEA í 3D",
+    "raunsæ íbúð"
    ],
    "aldrei": [
     "Giska á verð, vinnustundir eða magn inn í heildina",
@@ -3694,12 +3701,12 @@
     {
      "repo": "kjarni",
      "path": ".claude/agents/johnny.md",
-     "uppfaert": "2026-12-28",
+     "uppfaert": "2027-01-02",
      "linur": 94
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-28",
+   "uppfaert": "2027-01-02",
    "sidur": [
     {
      "id": "slokkvitaeki:/kjarni/apex-constructions",
@@ -8756,8 +8763,8 @@
     {
      "repo": "kjarni",
      "path": ".claude/skills/apex-constructions/SKILL.md",
-     "uppfaert": "2026-12-26",
-     "linur": 74
+     "uppfaert": "2027-01-02",
+     "linur": 93
     },
     {
      "repo": "notandi",
@@ -8767,7 +8774,7 @@
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-30",
+   "uppfaert": "2027-01-02",
    "sidur": []
   },
   {
@@ -8852,8 +8859,8 @@
     {
      "repo": "slokkvitaeki",
      "path": ".claude/skills/arnold/SKILL.md",
-     "uppfaert": "2026-12-30",
-     "linur": 120
+     "uppfaert": "2027-01-02",
+     "linur": 121
     },
     {
      "repo": "notandi",
@@ -8863,7 +8870,7 @@
     }
    ],
    "afbrigdi": [],
-   "uppfaert": "2026-12-30",
+   "uppfaert": "2027-01-02",
    "sidur": []
   },
   {
@@ -10016,7 +10023,8 @@
    "aldrei": [],
    "tools": [],
    "heimili": [
-    "brunaholf"
+    "brunaholf",
+    "notandi"
    ],
    "skrar": [
     {
@@ -10024,6 +10032,12 @@
      "path": ".claude/skills/hradi/SKILL.md",
      "uppfaert": "2027-01-02",
      "linur": 90
+    },
+    {
+     "repo": "notandi",
+     "path": "~/.claude/skills/hradi/SKILL.md",
+     "uppfaert": "2027-01-02",
+     "linur": 20
     }
    ],
    "afbrigdi": [],
@@ -10094,6 +10108,53 @@
    ],
    "afbrigdi": [],
    "uppfaert": "2026-08-19",
+   "sidur": []
+  },
+  {
+   "id": "skill:innretta-3d",
+   "type": "skill",
+   "name": "innretta-3d",
+   "emoji": "🛋️",
+   "rodd": null,
+   "flokkur": "skill",
+   "svid": null,
+   "lysing": "Verkferlið til að innrétta raunverulega íbúð eða hús í þrívídd í Apex Constructions. Af teikningu, skissu og ljósmyndum verður til líkan í réttum málum með eldhúsi, fataskápum, húsgögnum og sérsmíðuðum hlutum, og af því ljósmynd í Blender. Agentinn Johnny á það. Notaðu þegar Agnar sendir ljósmyndir úr herbergi, krotar á teikningu, vill nýtt húsgagn eftir mynd eða vörusíðu (IKEA, JYSK), vill færa, stytta eða mæla eitthvað í þrívíddinni, eða vill raunsærri mynd af íbúð.",
+   "serhaefing": [],
+   "kveikjuord": [
+    "innrétta",
+    "innréttingar",
+    "innanhúss",
+    "íbúð í þrívídd",
+    "húsið í 3D",
+    "húsgögn í 3D",
+    "smíða húsgagn",
+    "húsgagn eftir mynd",
+    "IKEA í 3D",
+    "JYSK",
+    "eldhúsinnrétting í 3D",
+    "fataskápur í 3D",
+    "raða inn",
+    "hús í þrívídd",
+    "raunsæ íbúð",
+    "hyper realistic",
+    "interior",
+    "lagfæra mælingar"
+   ],
+   "aldrei": [],
+   "tools": [],
+   "heimili": [
+    "kjarni"
+   ],
+   "skrar": [
+    {
+     "repo": "kjarni",
+     "path": ".claude/skills/innretta-3d/SKILL.md",
+     "uppfaert": "2027-01-02",
+     "linur": 72
+    }
+   ],
+   "afbrigdi": [],
+   "uppfaert": "2027-01-02",
    "sidur": []
   },
   {

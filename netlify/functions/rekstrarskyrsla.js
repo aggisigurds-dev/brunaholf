@@ -107,7 +107,8 @@ async function saekja(d, opts = {}) {
     allt('timavera_entries', `select=date,hours,project&date=gte.${fra}&date=lte.${d}&order=id.asc`),
     allt('pricing_guide', 'select=worksite_name,dagvinna_rate,effective_from&order=worksite_name.asc,effective_from.asc.nullsfirst,dagvinna_rate.asc'),
     // sýnin hefur engan einkvæman lykil: raðað eftir ÖLLUM völdum dálkum svo síðurnar gefi alltaf sama mengi
-    allt('skr_hub_skraningar', `select=project_name,serial_number,category_group,execution_date,checked_date,registration_status&${ajourSia}`
+    // 02.01.2027: síðurnar sóttar samhliða. Sex mánuðir eru 15–16 síður; í röð báru þær mestan hluta biðarinnar á Yfirsýnarröndinni.
+    alltSamhlida('skr_hub_skraningar', `select=project_name,serial_number,category_group,execution_date,checked_date,registration_status&${ajourSia}`
       + '&order=project_name.asc,serial_number.asc,category_group.asc.nullsfirst,execution_date.asc.nullsfirst,checked_date.asc.nullsfirst'),
     allt('hole_size_rates', 'select=scope,size_min_mm,size_max_mm,rate_an_vsk&category=eq.hole&scope=in.(generic,heklureitur)&order=id.asc'),
     sl(() => allt('krofur_yfirlit_meta', `select=inv_key,sent,sent_at&sent=eq.true&sent_at=gte.${fraTs}&order=inv_key.asc`)),
