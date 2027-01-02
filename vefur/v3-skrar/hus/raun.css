@@ -1,0 +1,84 @@
+/* Raunmyndahúsið: viðbætur ofan á hus.css. Gildir aðeins þegar .hus-raun er á kaflanum (?hus=raun). */
+.hus-raun>.wrap{max-width:min(1440px,100%)}
+.hus-raun .hus-shell{grid-template-columns:minmax(0,2.35fr) minmax(315px,1fr)}
+.hus-raun .hus-viewport,.hus-raun.hus-raun .hus-viewport{aspect-ratio:1.25}
+.hus-raun .hus-scene{padding:38px 10px 56px;background:radial-gradient(ellipse at 52% 44%,#2c5d85,#12314e 54%,#04152a 100%);transition:background-color .5s}
+.hus-raun .hus-scene::after{inset:78% 4% 4%;transform:none}
+.hus-raun .hus-viewport canvas,.hus-raun .hus-still{filter:none}
+.hus-raun .hus-viewport canvas{transition:transform .55s cubic-bezier(.5,0,.15,1),opacity .35s}
+.hus-naermynd{display:none}
+.hus-raun .hus-naermynd{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:13px;opacity:0;transform:scale(.3);pointer-events:none;transition:opacity .3s,transform .55s cubic-bezier(.3,0,.1,1);box-shadow:0 18px 44px -14px #000c}
+.hus-naerri .hus-viewport canvas{transform:scale(2.4)}
+.hus-naer-komin .hus-viewport canvas{opacity:0}
+.hus-naer-komin .hus-naermynd{opacity:1;transform:none}
+#hus.hus-naerri .hus-pin{visibility:hidden}
+.hus-naerri .hus-viewport,.hus-ready.hus-naerri .hus-viewport{cursor:default;overflow:hidden;border-radius:13px}
+
+/* Lág merki: talan situr rétt við búnaðinn svo hún lendi ekki á hæðinni fyrir ofan. */
+#hus.hus-raun .hus-pin{width:40px;height:36px;padding-bottom:8px;place-items:end center}
+.hus-raun .hus-pin span{width:27px;height:27px;font-size:13px}
+.hus-raun .hus-pin::after{height:9px;bottom:0}
+#hus.hus-raun .hus-undir{transform:translate(-50%,0);padding:8px 0 0;place-items:start center}
+.hus-raun .hus-undir::after{bottom:auto;top:0}
+
+.hus-adgerdir{position:absolute;top:12px;left:12px;right:60px;z-index:3;display:flex;gap:8px}
+#hus:not(.hus-ready) .hus-adgerdir{display:none}
+#hus .hus-adgerdir button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 11px;border-radius:11px;color:#e9f5ff;background:#061b30d9;border:1px solid #95c3e34d;font-size:14px;white-space:nowrap}
+#hus .hus-adgerdir button:hover{background:#264f70}
+#hus .hus-adgerdir button[aria-pressed=true]{color:#161f2c;background:linear-gradient(#ffb46a,#ff7d3a);border-color:#ffd3b0}
+#hus .hus-adgerdir button:disabled{opacity:.75}
+.hus-adgerdir .ic{width:19px;height:19px;flex:none}
+.hus-rafmagn .ic{color:#ffb46a}
+.hus-rafmagn[aria-pressed=true] .ic{color:inherit}
+
+/* Listinn fyllir hliðardálkinn í tölvu. Í síma duga merkin og flettihnapparnir. */
+.hus-listi{display:none}
+@media(min-width:941px){
+ .hus-raun.hus-ready .hus-listi{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:2px 4px;align-content:start;margin:auto calc(var(--side) - 12px) 14px;padding-top:14px;border-top:1px solid #deebf4}
+ .hus-raun.hus-ready .hus-listi:has(button[hidden]){grid-template-columns:minmax(0,1fr)}
+ #hus .hus-listi button[hidden]{display:none}
+ #hus .hus-listi button{display:flex;align-items:center;gap:8px;min-height:34px;padding:3px 6px 3px 4px;border-radius:8px;text-align:left;font-size:13px;line-height:1.2;color:#2d4a62}
+ #hus .hus-listi button:hover{background:#edf4fa}
+ #hus .hus-listi button[aria-pressed=true]{background:#ffecdf;color:#8f300b}
+ .hus-listi b{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:12px;color:#fff;background:linear-gradient(#194b70,#06223d)}
+ .hus-listi button[aria-pressed=true] b{color:#161f2c;background:linear-gradient(#ffb46a,#ff712a)}
+ .hus-raun .hus-card img{height:clamp(130px,12vw,176px)}
+}
+
+@media(min-width:941px) and (max-width:1400px){
+ #hus .hus-listi button{font-size:12px;gap:6px;padding-right:2px}
+ .hus-listi b{width:22px;height:22px;font-size:11.5px}
+}
+
+/* Lágur tölvuskjár: dálkurinn þéttist svo allt húsið og listinn rúmist í einni sýn. */
+@media(min-width:941px) and (max-height:860px){
+ .hus-raun .hus-card img{height:92px}
+ #hus .hus-listi button{min-height:30px;padding-block:1px}
+ .hus-raun.hus-ready .hus-listi{margin-bottom:8px;padding-top:9px}
+}
+
+/* Rafmagnið af: bakgrunnurinn dimmist með húsinu svo neyðarlýsingin njóti sín. */
+.hus-raun .hus-scene::before{transition:opacity .4s}
+.hus-myrkt .hus-scene{background:radial-gradient(ellipse at 52% 44%,#0e2438,#071525 54%,#020a14 100%)}
+.hus-myrkt .hus-scene::before{opacity:.4}
+.hus-raun.hus-myrkt .hus-viewport canvas{filter:brightness(1.35)}
+.hus-myrkt .hus-pin[aria-pressed=false]:not(:hover,:focus-visible){opacity:.6}
+
+@media(min-width:941px){.hus-raun.hus-raun .hus-viewport{max-width:max(560px,calc((100svh - 275px)*1.25));justify-self:center}}
+@media(max-width:940px){.hus-raun .hus-shell{grid-template-columns:minmax(0,1.7fr) minmax(290px,1fr)}}
+@media(max-width:780px){
+ .hus-raun .hus-shell{display:block}
+ .hus-raun.hus-raun .hus-viewport{max-width:620px}
+ .hus-raun .hus-scene{padding:52px 2px 52px}
+}
+@media(max-width:520px){
+ .hus-adgerdir{top:6px;left:6px;right:46px;gap:6px}
+ #hus .hus-adgerdir button{min-height:38px;font-size:12.5px;padding:0 10px 0 8px;gap:6px}
+ .hus-adgerdir .ic{width:17px;height:17px}
+ .hus-raun .hus-pin span{width:21px;height:21px;font-size:11px;border-width:1.5px;box-shadow:0 2px 5px #031c36a8}
+ #hus.hus-raun .hus-pin{width:30px;height:28px;padding-bottom:5px}
+ #hus.hus-raun .hus-undir{padding:5px 0 0}
+ .hus-raun .hus-pin::after{height:6px}
+}
+@media(max-width:400px){#hus.hus-raun .hus-levels button{font-size:12px;padding:0 2px}}
+@media(prefers-reduced-motion:reduce){.hus-raun .hus-viewport canvas,.hus-raun .hus-naermynd{transition:none}}
