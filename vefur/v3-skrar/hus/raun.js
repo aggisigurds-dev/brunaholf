@@ -31,6 +31,7 @@ function mynd(nafn){                                               // geymir 45 
   }
   return geymsla.get(nafn);
 }
+const innan=(lof,ms)=>Promise.race([lof,new Promise(r=>setTimeout(r,ms))]);   // tómt svar ef mynd hangir
 const nafn=(s,n,m=myrkt)=>`${s}-${String(n).padStart(2,'0')}${m?'-m':''}`;
 const radir=()=>SJON[sjon].rammar, sidasti=()=>radir().length-1;
 const klemma=x=>Math.max(0,Math.min(sidasti(),x));
@@ -42,8 +43,8 @@ function setja(i,gegn=1){
   const h=Math.round(B*i.naturalHeight/i.naturalWidth);
   ctx.globalAlpha=gegn; ctx.drawImage(i,0,Math.round((H-h)/2),B,h); ctx.globalAlpha=1;
 }
-function teiknaMerki(){
-  const n=Math.round(stada), hl=SJON[sjon].hlutfall;               // hæðarmyndir eru lægri en striginn og sitja í miðju
+function teiknaMerki(n=Math.round(stada)){
+  const hl=SJON[sjon].hlutfall;               // hæðarmyndir eru lægri en striginn og sitja í miðju
   for(const {el,nr} of merki){
     const p=punktur(nr,n); el.hidden=!p||!p[2];
     if(el.hidden)continue;
@@ -54,15 +55,16 @@ function teiknaMerki(){
 /* Næsti rammi sem er kominn er sýndur strax og sá rétti um leið og hann berst. */
 function teikna(mjukt=0){
   const s=sjon, n=Math.round(stada), rett=mynd(nafn(s,n)), minLota=++lota;
-  teiknaMerki();
-  let i=rett.tilbuin?rett.i:null;
-  if(!i&&!mjukt)for(let k=1;k<=sidasti()&&!i;k++)for(const q of [n-k,n+k]){const g=geymsla.get(nafn(sjon,q)); if(g&&g.tilbuin){i=g.i;break}}
-  if(i&&!mjukt){ctx.clearRect(0,0,B,H);setja(i);synd=i;synt={sjon:s,n}}
+  let i=rett.tilbuin?rett.i:null, sest=n;                         // sest: ramminn sem er í raun á skjánum, merkin fylgja honum
+  if(!i&&!mjukt)for(let k=1;k<=sidasti()&&!i;k++)for(const q of [n-k,n+k]){const g=geymsla.get(nafn(sjon,q)); if(g&&g.tilbuin){i=g.i;sest=q;break}}
+  if(!i&&synt.sjon===s)sest=synt.n;
+  teiknaMerki(sest);
+  if(i&&!mjukt){ctx.clearRect(0,0,B,H);setja(i);synd=i;synt={sjon:s,n:sest}}
   gluggi.classList.toggle('hus-bid',synt.sjon!==s&&!rett.tilbuin);   // merki nýrrar hæðar bíða eftir myndinni af henni
   if(!rett.tilbuin||mjukt)return rett.lof.then(ny=>{
     if(minLota!==lota)return;
     if(!ny){if(synt.sjon!==s)veljaHaed(RADIR.indexOf(synt.sjon),synt.n);return}   // náðist ekki: aftur á hæðina sem sést
-    const fra=synd; synd=ny; synt={sjon:s,n}; gluggi.classList.remove('hus-bid');
+    const fra=synd; synd=ny; synt={sjon:s,n}; gluggi.classList.remove('hus-bid'); teiknaMerki(n);
     if(!mjukt||!fra||kyrrt.matches){ctx.clearRect(0,0,B,H);setja(ny);return}
     return new Promise(buid=>{
       const t0=performance.now();
@@ -160,11 +162,12 @@ async function rafmagn(){
   if(skiptir)return; skiptir=true;
   if(naerri){naerri=false;hus.classList.remove('hus-naerri','hus-naer-komin')}
   myrkt=!myrkt; uppfaera();
+  const s=sjon, n=Math.round(stada), heiti=nafn(s,n);
   try{
-    const ny=await mynd(nafn(sjon,Math.round(stada))).lof, gamla=synd;
-    if(!ny){myrkt=!myrkt;uppfaera();return}                          // myndin náðist ekki: rafmagnið helst eins og það var
+    const g=mynd(heiti), ny=await innan(g.lof,8000), gamla=synd;
+    if(!ny){g.i.src='';geymsla.delete(heiti);myrkt=!myrkt;uppfaera();teikna();return}   // myndin náðist ekki: rafmagnið helst eins og það var
     const l=++lota;                                                // sé húsinu snúið eða hæð valin á meðan hættir blikkið
-    if(gamla&&myrkt&&!kyrrt.matches)for(const [i,ms] of [[ny,70],[gamla,90],[ny,60],[gamla,130]]){if(l!==lota)break;ctx.clearRect(0,0,B,H);setja(i);await new Promise(r=>setTimeout(r,ms))}
+    if(gamla&&myrkt&&sjon===s&&Math.round(stada)===n&&!kyrrt.matches)for(const [i,ms] of [[ny,70],[gamla,90],[ny,60],[gamla,130]]){if(l!==lota)break;ctx.clearRect(0,0,B,H);setja(i);await new Promise(r=>setTimeout(r,ms))}
     hus.classList.toggle('hus-myrkt',myrkt);
   }finally{skiptir=false}
   if(myrkt&&!naerri&&synileg().includes(4))synaKort(4);            // nærmynd sem var opnuð á meðan heldur sínu korti
@@ -181,7 +184,7 @@ function tengja(){
   snuar.forEach((b,i)=>b.addEventListener('click',()=>{if(naerri)lokaNaer(); const sk=sjon==='allt'?4:2; snua(i===1?SJON[sjon].upphaf:Math.round(aLeid??stada)+(i-1)*sk)}));
   naerTakki.addEventListener('click',()=>naerri?lokaNaer():synaNaer());
   rafTakki.addEventListener('click',rafmagn);
-  document.addEventListener('keydown',e=>{const v=document.activeElement; if(e.key==='Escape'&&naerri&&(v===document.body||hus.contains(v))){lokaNaer();naerTakki.focus()}});
+  document.addEventListener('keydown',e=>{const v=document.activeElement; if(e.key==='Escape'&&naerri&&(v===document.body||hus.contains(v))){lokaNaer();naerTakki.focus({preventScroll:true})}});
 
   // Lóðrétt skrun og klípa haldast á valdi vafrans; lárétt strok snýr húsinu.
   gluggi.addEventListener('pointerdown',e=>{
@@ -198,7 +201,7 @@ function tengja(){
   function sleppa(e){
     if(!grip||grip.id!==e.pointerId)return;
     const g=grip, upp=e.type==='pointerup', h=upp&&e.timeStamp-g.t<70?g.hradi:0; grip=null; gluggi.classList.remove('hus-moving');
-    const nr=upp&&e.timeStamp-g.t0<500&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<8&&naesta(e.clientX,e.clientY);   // stutt snerting, ekki strok
+    const nr=upp&&e.pointerType!=='mouse'&&e.timeStamp-g.t0<500&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<8&&naesta(e.clientX,e.clientY);   // stutt snerting, ekki strok
     if(nr){stada=Math.round(g.fra);teikna();smella(nr)} else skrida(h);
   }
   for(const t of ['pointerup','pointercancel','lostpointercapture'])gluggi.addEventListener(t,sleppa);
@@ -209,7 +212,7 @@ async function raesa(){
   const still=getComputedStyle(hus).getPropertyValue('--hus-raun');   // tómt ef raun.css barst ekki
   if(!ctx||!still)return false;
   B=gluggi.clientWidth*Math.min(2,devicePixelRatio||1)>860?1400:900; H=Math.round(B/1.25); strigi.width=B; strigi.height=H;
-  if(!await Promise.race([mynd(nafn(sjon,stada)).lof,new Promise(r=>setTimeout(r,20000))]))return false;   // berst ekki eða hangir
+  if(!await innan(mynd(nafn(sjon,stada)).lof,20000))return false;   // berst ekki eða hangir
   synaKort(1); await teikna(); tengja(); hus.classList.add('hus-ready');
   new IntersectionObserver(async(f,o)=>{
     if(!f.some(x=>x.isIntersecting))return; o.disconnect(); forhlada();

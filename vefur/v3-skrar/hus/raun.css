@@ -43,7 +43,7 @@
 #hus.hus-raun:not(.hus-ready) #hus-guide{display:block;visibility:hidden}
 .hus-raun .hus-static{position:absolute;left:0;bottom:8px}
 /* Í nærmynd er ekkert að snúa og engin númer að fela. */
-#hus.hus-naerri :is(.hus-eye,.hus-tools span){visibility:hidden}
+#hus.hus-naerri :is(.hus-eye,.hus-tools span){display:none}
 
 /* Listinn fyllir hliðardálkinn í tölvu. Í síma duga merkin og flettihnapparnir. */
 .hus-listi{display:none}
